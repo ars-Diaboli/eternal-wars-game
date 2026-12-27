@@ -39,9 +39,6 @@ public partial class MapObjectsView : Node3D
     /// <summary>The key of the pickups' sparkle batches.</summary>
     private static readonly object SparkleLook = new();
 
-    /// <summary>Where a town's chimneys smoke, from the middle of its footprint.</summary>
-    private static readonly Vector3[] Chimneys = [new(-0.55f, 1.25f, -0.35f), new(0.6f, 1.05f, 0.1f)];
-
     /// <summary>The colour of a banner's pole.</summary>
     private static readonly Color PoleColour = new(0.36f, 0.3f, 0.24f);
 
@@ -639,26 +636,11 @@ public partial class MapObjectsView : Node3D
             AddBanner(known, model, origin, cells);
         }
 
-        if (known.Definition.Kind == MapObjectKind.Town)
-        {
-            AddSmoke(known, model, origin, cells);
-        }
-
         Sites.AddInteractions(_context, known, cells);
         _cells[known.Id] = cells;
         _tilesOf[known.Id] = tiles;
         _drawn[known.Id] = known;
         SetCaption(known);
-    }
-
-    private void AddSmoke(KnownObject known, SceneryModel? model, Vector3 origin, List<(CellBatch Batch, int Slot)> cells)
-    {
-        var middle = origin + new Vector3((known.Footprint.Width - 1) / 2f, 0, (known.Footprint.Height - 1) / 2f);
-        var place = model?.Place(_context.State.Map, known) ?? new Transform3D(Basis.Identity, middle);
-        foreach (var chimney in Chimneys)
-        {
-            cells.Add(Sites.Smoke(place * chimney));
-        }
     }
 
     private void AddArt(SceneryModel art, Transform3D place, Color tint, List<(CellBatch Batch, int Slot)> cells, bool field = false)

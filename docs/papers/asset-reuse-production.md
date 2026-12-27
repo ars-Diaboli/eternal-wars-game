@@ -170,15 +170,15 @@ weathering. The bindings exclude the saw, effects, mineral stock, glass and pick
 
 The authoring scripts assemble parts before the final shading pass. Each map object keeps its
 original placement, visibility, animation and removal behavior. The [reproduction tests](../../tools/test_model_parts.py)
-compare all 75 outputs byte for byte with their shipped GLBs. This change saves authoring work.
-It makes no reduction in the number of runtime site meshes.
+compare the 63 outputs below byte for byte with their shipped GLBs.
 
 | Generator | Variants | Reusable parts |
 |---|---:|---|
 | [Wayposts](../../tools/site_wayposts.py) | 18 | Four eyes and four windows share the fitted inlay. Eight border posts and two quest posts use badges, gate jambs or pikes. |
 | [Sacred sites](../../tools/site_sacred.py) | 5 | Three monoliths share a frame with distinct marks. Two fountains share basins with separate crowns and jets. |
 | [Mining workshops](../../tools/mine-models.py) | 18 | Six yards share equipment across operating and abandoned states. Each resource has a separate deposit. |
-| [Faction architecture](../../tools/site_architecture.py) | 34 | Eight towns, eight taverns, eight markets and ten dwellings use shared building parts and regional finishes. |
+| [Faction architecture](../../tools/site_architecture.py) | 20 | Ten towns and ten dwellings use shared building parts and regional finishes. |
+| [Roadside services](../../tools/site_roadside.py) | 2 | One tavern and one market share carpentry and masonry across regions. |
 
 Keep the coloured shape cues and directional marks. A runtime split of the eyes would need
 a separate mixed-colour benchmark and a check of the baked shading at each socket.
@@ -315,7 +315,7 @@ whole model including UV2 when changing any moving part.
 Build a regional set from the same fabric, hall shells, hipped roofs, towers, canopies,
 walls, bridges and ornaments. Keep the entrance, landmarks and layout in each site's
 recipe. Haven's sunburst, Sylvan bridges and swamp shells can recur at different sites.
-Conflux and Dragon Utopia supply dwellings only. [Rebuild the assembled models](../technical/geometry.md#reusable-assemblies)
+Conflux and Dragon Utopia supply dwellings and non-playable town exteriors. [Rebuild the assembled models](../technical/geometry.md#reusable-assemblies)
 before replacing any shipped mesh.
 
 ## Cultivated land and regional hamlets

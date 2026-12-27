@@ -23,36 +23,53 @@ public class RegionalArchitectureTests
     private static KnownObject Town(int id, string faction, int gateX) =>
         Site(id, BuiltInMapObjects.TownId(faction), gateX - 3, 0);
 
+    [Theory]
+    [InlineData(BuiltInMapObjects.MapTavern)]
+    [InlineData(BuiltInMapObjects.Marketplace)]
+    public void RoadsideServicesKeepTheirSingleDesign(string id)
+    {
+        var map = Plain();
+        var region = new RegionalArchitecture(map, CreatureCatalog.Default);
+        var service = Site(1, id, 10);
+        Assert.Empty(RegionalArchitecture.Styles(id));
+        Assert.Null(region.Record(service));
+        map.SetTerrain(service.VisitPosition, TerrainType.Lava);
+        var town = Town(2, TownIds.Academy, 10);
+        Assert.True(region.Observe(town.Id, town));
+        Assert.Empty(region.AffectedSites());
+        Assert.Null(region.Variant(service));
+    }
+
     [Fact]
     public void GateInfluenceFollowsMemoryAndDoesNotCrossLevelsOrChangeWithOwnership()
     {
         var region = new RegionalArchitecture(Plain(), CreatureCatalog.Default);
-        var inn = Site(1, BuiltInMapObjects.MapTavern, 10);
-        var market = Site(2, BuiltInMapObjects.Marketplace, 30);
+        var mill = Site(1, "mine.lumber", 10);
+        var mine = Site(2, "mine.ore", 30);
         var town = Town(3, TownIds.Dungeon, 10);
-        Assert.Equal(TownIds.Haven, region.Record(inn));
-        Assert.Equal(TownIds.Haven, region.Record(market));
+        Assert.Equal(TownIds.Haven, region.Record(mill));
+        Assert.Equal(TownIds.Haven, region.Record(mine));
         Assert.False(region.Observe(town.Id, town with { Look = new() { IsRandom = true } }));
         Assert.True(region.Observe(town.Id, town with { Position = town.Position with { Level = 1 } }));
         Assert.Empty(region.AffectedSites());
 
         Assert.True(region.Observe(town.Id, town));
-        Assert.Equal(inn.Id, Assert.Single(region.AffectedSites()));
-        Assert.Equal(TownIds.Dungeon, region.Record(inn));
+        Assert.Equal(mill.Id, Assert.Single(region.AffectedSites()));
+        Assert.Equal(TownIds.Dungeon, region.Record(mill));
         Assert.False(region.Observe(town.Id, town with { Owner = TestWorld.Red }));
         Assert.Empty(region.AffectedSites());
 
-        region.Reset([inn, market]); // hot-seat handoff to a player who has never seen the town
-        Assert.True(region.Changed(inn));
-        Assert.False(region.Changed(market));
-        region.Reset([inn, market, town]);
+        region.Reset([mill, mine]); // hot-seat handoff to a player who has never seen the town
+        Assert.True(region.Changed(mill));
+        Assert.False(region.Changed(mine));
+        region.Reset([mill, mine, town]);
         Assert.Empty(region.AffectedSites());
         Assert.True(region.Observe(town.Id, Town(3, TownIds.Dungeon, 30)));
-        Assert.True(region.Changed(inn));
-        Assert.Equal(TownIds.Dungeon, region.Record(market));
-        region.Forget(inn.Id);
+        Assert.True(region.Changed(mill));
+        Assert.Equal(TownIds.Dungeon, region.Record(mine));
+        region.Forget(mill.Id);
         Assert.True(region.Observe(town.Id, null));
-        Assert.Equal(market.Id, Assert.Single(region.AffectedSites()));
+        Assert.Equal(mine.Id, Assert.Single(region.AffectedSites()));
     }
 
     [Fact]
@@ -61,14 +78,14 @@ public class RegionalArchitectureTests
         var region = new RegionalArchitecture(Plain(), CreatureCatalog.Default);
         var west = Town(1, TownIds.Sylvan, 5);
         var east = Town(2, TownIds.Inferno, 17);
-        var market = Site(3, BuiltInMapObjects.Marketplace, 10);
-        region.Reset([east, market, west]);
-        Assert.Equal(TownIds.Sylvan, region.Variant(market));
-        region.Reset([west, market, east]);
-        Assert.Equal(TownIds.Sylvan, region.Variant(market));
-        Assert.Equal(TownIds.Inferno, region.Variant(Site(4, BuiltInMapObjects.MapTavern, 11)));
-        Assert.Equal(TownIds.Inferno, region.Variant(Site(5, BuiltInMapObjects.MapTavern, 27)));
-        Assert.Equal(TownIds.Haven, region.Variant(Site(6, BuiltInMapObjects.MapTavern, 28)));
+        var mine = Site(3, "mine.ore", 10);
+        region.Reset([east, mine, west]);
+        Assert.Equal(TownIds.Sylvan, region.Variant(mine));
+        region.Reset([west, mine, east]);
+        Assert.Equal(TownIds.Sylvan, region.Variant(mine));
+        Assert.Equal(TownIds.Inferno, region.Variant(Site(4, "mine.lumber", 11)));
+        Assert.Equal(TownIds.Inferno, region.Variant(Site(5, "mine.lumber", 27)));
+        Assert.Equal(TownIds.Haven, region.Variant(Site(6, "mine.lumber", 28)));
         Assert.Null(region.Variant(east));
     }
 
@@ -84,12 +101,12 @@ public class RegionalArchitectureTests
     {
         var map = Plain();
         var region = new RegionalArchitecture(map, CreatureCatalog.Default);
-        var market = Site(1, BuiltInMapObjects.Marketplace, 10);
-        Assert.Equal(TownIds.Haven, region.Record(market));
-        map.SetTerrain(market.VisitPosition, terrain);
-        Assert.True(region.Changed(market));
-        Assert.Equal(expected, region.Record(market));
-        Assert.Contains(expected, RegionalArchitecture.Styles(market.Definition.Id));
+        var mine = Site(1, "mine.ore", 10);
+        Assert.Equal(TownIds.Haven, region.Record(mine));
+        map.SetTerrain(mine.VisitPosition, terrain);
+        Assert.True(region.Changed(mine));
+        Assert.Equal(expected, region.Record(mine));
+        Assert.Contains(expected, RegionalArchitecture.Styles(mine.Definition.Id));
     }
 
     [Theory]
@@ -112,7 +129,7 @@ public class RegionalArchitectureTests
         region.Reset([working]);
         Assert.True(region.Changed(working));
         Assert.Equal(TownIds.Academy, region.Record(working));
-        Assert.Equal(RegionalArchitecture.Styles(BuiltInMapObjects.Marketplace), RegionalArchitecture.Styles(open));
+        Assert.Equal(BuiltInMapObjects.PlayableTowns.Select(t => t.Value), RegionalArchitecture.Styles(open));
         Assert.Equal(RegionalArchitecture.Styles(open), RegionalArchitecture.Styles(closed));
         Assert.Null(region.Variant(Site(3, "mine.gold", 12)));
     }

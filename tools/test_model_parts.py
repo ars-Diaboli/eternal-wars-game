@@ -356,17 +356,25 @@ class ModelPartsTests(unittest.TestCase):
                 base = path.stem.rsplit("_", 1)[0]
                 self.assertTrue(tracks(path) == tracks(MODELS / "objects" / (base+".glb")), path.name)
 
+    def test_roadside_services(self):
+        sites = runpy.run_path(str(TOOLS / "site-models.py"))
+        with TemporaryDirectory() as folder:
+            keys = sites["assemble"](Path(folder), ["roadside"])
+            self.assertCountEqual(keys, ["tavern", "marketplace"])
+            for key in keys:
+                self.check_masonry(Path(folder) / ("object_" + key + ".glb"))
+                self.assertFalse(list((MODELS / "objects").glob("object_" + key + "_*.glb")))
+            self.compare_models(Path(folder), "objects", 2)
+
     def test_faction_buildings(self):
         sites = runpy.run_path(str(TOOLS / "site-models.py"))
         with TemporaryDirectory() as folder:
             for faction in site_architecture.STYLES:
                 with self.subTest(faction=faction):
                     keys = sites["assemble"](Path(folder), faction=faction)
-                    roles = ["dwelling"]
-                    if faction not in ("conflux", "dragon-utopia"):
-                        roles.extend(("town", "tavern", "marketplace"))
-                    self.assertCountEqual(keys, [role + "." + faction for role in roles])
-            self.compare_models(Path(folder), "objects", 34)
+                    self.assertCountEqual(keys, ["dwelling." + faction, "town." + faction])
+                    self.check_masonry(Path(folder) / ("object_town_" + faction + ".glb"))
+            self.compare_models(Path(folder), "objects", 20)
 
     def test_rural_vehicles(self):
         with TemporaryDirectory() as folder:

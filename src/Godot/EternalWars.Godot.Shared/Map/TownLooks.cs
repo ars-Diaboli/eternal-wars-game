@@ -30,52 +30,67 @@ internal static class TownLooks
     /// <summary>A faction's town look: the walls' stone, the roofs' colour, the keep's roof, the towers' roofs (cone or dome) and the walls' tops.</summary>
     private sealed record TownStyle(Color Wall, Color Roof, KeepRoof Keep, bool DomedTowers, float SpireHeight, Crenel Top);
 
-    // Inside the common wall ring of site_towns.py, behind the arch at z=1.65.
+    // Positions in the individual town workshops, behind each gate.
     // Work entirely in the authored coordinates so every addition follows the fitted model.
     internal static void Courtyard(KnownObject known, Transform3D place, Action<Vector3, Basis, Vector3, Color> piece)
     {
         var stage = known.Look.Courtyard;
-        var style = TownLook(known.Definition.Town?.Value);
-        var trim = new Color("d5ac65");
+        var faction = known.Definition.Town?.Value;
+        var style = TownLook(faction);
+        var trim = new Color("b18b5d");
         var timber = new Color("563924");
-        var cloth = style.Roof.Lightened(.11f);
+        var cloth = style.Roof.Lerp(new Color("88694a"), .34f);
         void Box(Vector3 at, Vector3 size, Color paint, float tilt = 0) =>
             piece(size, place.Basis * new Basis(Vector3.Back, tilt), place * at, paint);
 
         // A cloth merchant, then a second covered counter on the opposite side.
         for (var side = -1; side <= (stage >= 2 ? 1 : -1); side += 2)
         {
-            var x = side * .69f;
-            var z = side < 0 ? .50f : .91f;
-            Box(new(x, .27f, z), new(.38f, .29f, .59f), timber);
-            Box(new(x, .43f, z), new(.45f, .055f, .66f), trim);
-            foreach (var end in new[] { -.265f, .265f })
+            var left = side < 0;
+            var (x, z) = faction switch
             {
-                Box(new(x - side * .17f, .60f, z + end), new(.039f, .51f, .039f), timber);
-                Box(new(x + side * .17f, .69f, z + end), new(.039f, .69f, .039f), timber);
+                "academy" => (side * .64f, left ? 1.08f : .04f),
+                "inferno" => left ? (-.68f, .8f) : (.43f, 1.08f),
+                "dungeon" => (side * .6f, left ? 1.04f : .8f),
+                "stronghold" => left ? (-.44f, .8f) : (.48f, .4f),
+                "swamp-bestiary" => left ? (-.45f, 1.16f) : (.8f, .04f),
+                _ => (side * .64f, .8f),
+            };
+            var baseY = faction == "swamp-bestiary" && left ? .26f : .13f;
+            Box(new(x, baseY + .082f, z), new(.32f, .211f, .43f), timber);
+            Box(new(x, baseY + .205f, z), new(.35f, .043f, .47f), trim);
+            foreach (var end in new[] { -.19f, .19f })
+            {
+                Box(new(x - side * .14f, baseY + .33f, z + end), new(.032f, .35f, .032f), timber);
+                Box(new(x + side * .14f, baseY + .39f, z + end), new(.032f, .47f, .032f), timber);
             }
 
             for (var k = -2; k <= 2; k++)
             {
-                var colour = k % 2 == 0 ? cloth : style.Wall.Lightened(.38f);
-                Box(new(x, .92f, z + k * .154f), new(.61f, .046f, .155f), colour, side * .40f);
-                Box(new(x - side * .272f, .76f, z + k * .154f), new(.035f, .118f, .155f), colour);
+                var colour = k % 2 == 0 ? cloth : style.Wall.Lerp(trim, .46f);
+                Box(new(x, baseY + .56f, z + k * .105f), new(.45f, .033f, .106f), colour, side * .40f);
+                Box(new(x - side * .199f, baseY + .43f, z + k * .105f), new(.028f, .093f, .106f), colour);
             }
         }
 
         if (stage >= 3)
         {
-            // A procession carpet on the paving, ending inside the gate.
-            Box(new(0, .189f, .61f), new(.59f, .016f, 1.64f), cloth.Darkened(.17f));
-            for (var i = -1; i <= 1; i += 2)
-            {
-                Box(new(i * .243f, .202f, .61f), new(.035f, .015f, 1.63f), trim);
-            }
-
+            // Step the runner down the sloping timber walks, clear of the inner landmarks.
             for (var i = 0; i < 4; i++)
             {
-                piece(new(.14f, .018f, .14f), place.Basis * new Basis(Vector3.Up, Mathf.Pi / 4),
-                    place * new Vector3(0, .202f, .04f + i * .36f), trim);
+                var y = faction switch
+                {
+                    "sylvan" => .269f - i * .016f,
+                    "swamp-bestiary" => .335f - i * .017f,
+                    "inferno" => .211f,
+                    _ => .196f,
+                };
+                var z = .867f + i * .17f;
+                Box(new(0, y, z), new(.418f, .022f, .174f), cloth.Darkened(.16f));
+                Box(new(-.185f, y+.014f, z), new(.025f, .012f, .17f), trim);
+                Box(new(.185f, y+.014f, z), new(.025f, .012f, .17f), trim);
+                piece(new(.096f, .016f, .096f), place.Basis * new Basis(Vector3.Up, Mathf.Pi / 4),
+                    place * new Vector3(0, y+.014f, z), trim);
             }
         }
     }

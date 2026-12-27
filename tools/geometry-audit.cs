@@ -248,6 +248,8 @@ class Placements
     {
         var oldArena = BuiltInMapObjects.LegacyVerticalCombatPlace;
         objects.Add(oldArena.Id.Replace('.', '_'), oldArena);
+        foreach (var town in RegionalArchitecture.NeutralTownArt())
+            objects.Add(town.Id.Replace('.', '_'), town);
         foreach (var art in plants.Values.Where(a => a.Role != SceneryRole.Clutter))
             Add(art.Model, art.Row == null ? null : objects[art.Row.Replace('.', '_')], art);
         foreach (var variant in SceneryVariants.All)

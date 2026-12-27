@@ -30,37 +30,23 @@ public static class SiteLighting
     private static Dictionary<(string, string?), SiteLight[]> Build()
     {
         Dictionary<(string, string?), SiteLight[]> sites = [];
-        // The paired lanterns flank the same gate in all eight wall rings (site_towns.py).
-        foreach (var (town, color) in new (string, uint)[]
-        {
-            (TownIds.Haven, 0xffc15e), (TownIds.Sylvan, 0xffb94a), (TownIds.Academy, 0x79cfff),
-            (TownIds.Necropolis, 0x45e6fa), (TownIds.Inferno, Coal), (TownIds.Dungeon, 0xb879ff),
-            (TownIds.Stronghold, Amber), (TownIds.SwampBestiary, 0x51e6c8),
-        })
-        {
-            var lamps = Pair(.68f, .92f, 1.94f, 1.46f, color);
-            sites[(BuiltInMapObjects.TownId(town), null)] = town == TownIds.Inferno
-                ? [.. lamps, new(-1.179f, 2.12f, -.204f, 1.47f, Coal, SiteMotion.Furnace)] : lamps;
-            if (town is TownIds.Dungeon or TownIds.Necropolis or TownIds.SwampBestiary or TownIds.Sylvan)
-            {
-                // Inner lamps on either side of the open market aisle (site_markets.py).
-                sites[(BuiltInMapObjects.Marketplace, town)] = Pair(.638f, .88f, .571f, 1.16f, color);
-            }
-        }
+        // Match the gate braziers and actual chimney mouths in site_town_*.py.
+        void Town(string id, uint color, float x, float y, float z, params SiteLight[] effects) =>
+            sites[(BuiltInMapObjects.TownId(id), null)] = [.. Pair(x, y, z, 1.46f, color), .. effects];
 
-        // Inn thresholds and the brewhouses with an actual chimney (site_inns.py, site_village.py).
-        SiteLight door = new(0, .54f, -.065f, 1.21f, Amber);
-        foreach (var style in RegionalArchitecture.Styles(BuiltInMapObjects.MapTavern))
-        {
-            sites[(BuiltInMapObjects.MapTavern, style)] = style switch
-            {
-                TownIds.Haven => [door, Smoke(-.943f, 1.892f, -.593f)],
-                TownIds.Inferno => [door, Smoke(-.09f, 2.056f, -.534f), new(-.682f, 1.78f, -.534f, .8f, Coal, SiteMotion.Furnace)],
-                _ => [door],
-            };
-        }
+        Town(TownIds.Haven, 0xffc15e, .68f, .93f, 1.87f, Smoke(1.738f, 1.952f, .667f));
+        Town(TownIds.Sylvan, 0xffb94a, .568f, 1.144f, 1.803f);
+        Town(TownIds.Academy, 0x79cfff, .68f, .93f, 1.87f, Smoke(2.26f, 1.504f, -.186f));
+        Town(TownIds.Necropolis, 0x45e6fa, .845f, 1.47f, 1.683f);
+        Town(TownIds.Inferno, Coal, .68f, .93f, 1.87f, Smoke(-2.231f, 2.198f, .526f),
+            Smoke(-1.341f, 2.032f, .526f), new SiteLight(-.544f, 2.58f, -1.128f, 1.47f, Coal, SiteMotion.Furnace));
+        Town(TownIds.Dungeon, 0xffae51, .778f, 1.19f, 2.883f);
+        Town(TownIds.Stronghold, Amber, 1.09f, 1.275f, 2.3f, Smoke(-2.164f, 1.976f, -1.166f));
+        Town(TownIds.SwampBestiary, 0x51e6c8, .698f, 1.116f, 1.903f);
 
-        sites[(BuiltInMapObjects.MapTavern, null)] = [new(0, .82f, -.03f, 1.37f, Amber), Smoke(-.838f, 1.853f, -.59f)];
+        // Common roadside buildings in site_roadside.py, including the chimney mouth.
+        sites[(BuiltInMapObjects.MapTavern, null)] = [new(.17f, .9f, -.037f, 1.31f, Amber), Smoke(-.817f, 1.97f, -.535f)];
+        sites[(BuiltInMapObjects.Marketplace, null)] = Pair(.683f, .834f, .612f, 1.13f, Amber);
         sites[(BuiltInMapObjects.WarMachineFactory, null)] =
             [new(-.54f, .46f, -.11f, 1.12f, Coal, SiteMotion.Furnace), Smoke(-1.167f, 1.98f, -.503f)];
 

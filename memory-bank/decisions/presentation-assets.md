@@ -58,6 +58,7 @@
 | [744](#adr-744-one-portrait-source-for-guard-paint-2026-12-21) | One portrait source for guard paint (2026-12-21) | implemented |
 | [751](#adr-751-industrial-buildings-follow-known-town-gates-2026-12-22) | Industrial buildings follow known town gates (2026-12-22) | implemented |
 | [799](#adr-799-solid-map-artifacts-with-inventory-paint-2026-12-27) | Solid map artifacts with inventory paint (2026-12-27) | implemented |
+| [804](#adr-804-common-roadside-services-and-ten-town-exteriors-2026-12-28) | Common roadside services and ten town exteriors (2026-12-28) | implemented |
 
 ### ADR-208: Map objects are drawn in batches; captions show nearby or under the pointer (ADR-031, ADR-207, 2026-11-18)
 **Status**: implemented. Rendering only: no rule, save or map format changes.
@@ -832,7 +833,7 @@ next and hand the loaded resources to the existing model cache on first use. Che
 initial load and viewer switches when changing this limit.
 
 ### ADR-635: Regional buildings and landscapes (2026-12-18)
-**Status**: implemented. Extends ADR-541, ADR-605 and ADR-627.
+**Status**: implemented, partly superseded by ADR-804. Extends ADR-541, ADR-605 and ADR-627.
 
 The owner wants the factions recognisable beyond their town walls. Carry the paintings' masonry,
 roof lines and landmarks into original meshes. Keep the signs of each service and the approach
@@ -955,3 +956,16 @@ binding so inspection, rarity, animation and remembered identity work as before.
 Use the [artifact workshop](../../docs/technical/asset-pipeline.md#named-artifacts)
 to regenerate the assemblies. Keep two screened reductions and compare the
 [camera views](../../docs/papers/artifact-depth/README.md) with the inventory art.
+
+### ADR-804: Common roadside services and ten town exteriors (2026-12-28)
+
+**Status**: implemented. Partly supersedes ADR-635 for inns and markets.
+
+The owner wants travellers to recognise a service anywhere and towns to carry more of the
+identity in the faction paintings. Use one tavern and one marketplace across the adventure
+map, editor and siege streets. Keep regional ore mines and sawmills (ADR-751), recruit
+dwellings and the existing rules for visibility, entrances and ownership.
+
+Give each town its own skyline, courtyard and focal landmark. Fit the ten exteriors to
+the same recessed gate and free corners. Check Conflux and Dragon Utopia as art assets
+without registering playable towns. See the [workshop](../../docs/technical/asset-pipeline.md#roadside-services-and-town-exteriors).

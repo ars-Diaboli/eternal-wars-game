@@ -66,7 +66,12 @@ func catalog(family: String, targeted := false) -> PackedStringArray:
         var row := table.get_csv_line()
         # A targeted rebuild can include a pilot whose new material uses the catalogue reducer.
         if row.size() >= 2 and row[1] == family and (targeted or row[0].get_basename() not in PILOTS):
+            if row[0].begins_with("objects/object_marketplace_") or row[0].begins_with("objects/object_tavern_"):
+                continue  # The dated survey predates the shared roadside designs.
             names.append("cover/" + row[0].get_slice("#", 1) if family == "cover" else row[0].get_basename())
+    if family == "town":
+        names.append("objects/object_town_conflux")
+        names.append("objects/object_town_dragon-utopia")
     # Keep the dated survey immutable. Include regional workshops and authored scenery.
     if family == "mine":
         for file in DirAccess.get_files_at("res://shared/models/objects"):

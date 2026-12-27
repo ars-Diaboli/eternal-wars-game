@@ -796,7 +796,7 @@ python tools/frontier_scenery.py .shots/frontiers
 python tools/industrial_parts.py .shots/workshops
 python tools/mine-models.py .shots/mines
 python tools/mine-models.py .shots/districts --districts
-python tools/site-models.py .shots/sites --group towns --group inns --group markets --group lodges
+python tools/site-models.py .shots/sites --group towns --group roadside --group lodges
 python tools/site-models.py .shots/haven --faction haven
 ```
 

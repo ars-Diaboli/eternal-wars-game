@@ -7,7 +7,6 @@ from site_art import (
 )
 
 lime, bone, amber = "d3bb94", "efe1be", "ffbc60"
-copper, peacock, grape = "c57d48", "407b78", "855a91"
 clay = ("ad4b35", "88372a", "bd6040", "974532")
 pine = ("47775b", "4f7754", "39685a", "578360")
 indigo = ("40578b", "476f9c", "5488aa", "384a72")
@@ -104,43 +103,6 @@ def flue(x, z, height, c):
     rod((x, height, z), (x, height+.009, z), .105, coal)
 
 
-def tavern():
-    hall(0, -.485, 2.45, .622, 1.036, .413, m.tile, bays=5)
-    door(0, -.164)
-    # A dormer over the door, chimney stacks and an outdoor ale bench.
-    hall(0, -.356, .602, .404, 1.277, .351, clay, bays=1)
-    lamp(0, .825, -.121, .254, .304)
-    flue(-.838, -.59, 1.853, m.brick[0])
-    flue(-1.07, -.63, 1.705, m.brick[1])
-    table(-.967, .599, .727, .331)
-    for x in (-1.229, -.741):
-        barrel(x, .165, .16, 0)
-    for x in (-1.14, -.886):
-        rod((x, .302, .535), (x, .43, .535), .052, oak)
-        rod((x, .427, .535), (x, .447, .535), .058, bone)
-    # Brass-hooped tun in a cradle. A suspended foaming mug marks the inn.
-    strip((.962, .354, .052), (.962, .354, .737), timber,
-          [(0, .245), (.46, .324), (1, .25)], 14)
-    for z, r in ((.09, .27), (.346, .333), (.654, .272)):
-        rod((.962, .354, z), (.962, .354, z+.055), r, iron, 14)
-    for x in (.786, 1.134):
-        box(x, 0, .381, .106, .179, .752, bark)
-    rod((.962, .29, .73), (.962, .29, .851), .031, brass)
-    box(1.332, 0, .338, .069, 1.385, .073, post)
-    box(1.064, 1.261, .338, .678, .074, .073, oak)
-    beam((1.33, .969, .338), (1.107, 1.278, .338), .056, wood)
-    rod((.921, .867, .338), (.921, 1.294, .338), .016, iron)
-    rod((.921, .827, .338), (.921, 1.098, .338), .12, brass, 10)
-    for y in (.844, 1.052):
-        rod((.921, y, .338), (.921, y+.026, .338), .127, iron)
-    for i in range(3):
-        stone(.86+.067*i, 1.074, .338, .083, .077, bone)
-    for i in range(7):
-        def handle(j):
-            return (1.016+.102*sin(j*tau/14), .965+.082*cos(j*tau/14), .338)
-        rod(handle(i), handle(i+1), .018, brass)
-
-
 def dwelling():
     hall(0, -.48, 1.875, .67, .844, .407, pine, "bd8c57")
     door(0, -.147, .253)
@@ -162,57 +124,6 @@ def dwelling():
             prev = (x, .277, z)
         roof(s*.928, .257, .631, .568, .461, .167, m.roof_oak, lean=True)
 
-
-
-def canopy(x, z, w, d, h, pigment, stripes):
-    """Stretched striped canvas with alternating scallops along the valance."""
-    for s in (-1, 1):
-        for t in (-1, 1):
-            box(x+s*(w*.5-.053), 0, z+t*(d*.5-.057), .053, h+.036, .053, timber)
-        box(x+s*(w*.5-.05), 0, z, .068, h+.291, .066, oak)
-        rod((x+s*(w*.5-.05), h+.294, z), (x+s*(w*.5-.05), h+.365, z), .041, brass)
-        box(x, h-.04, z+s*(d*.5-.042), w, .054, .052, post)
-        for i in range(stripes):
-            col = pigment if i%2 == 0 else bone
-            left, right = i/stripes-.5, (i+1)/stripes-.5
-
-            def point(u, v, drop=0):
-                return (x+s*w*u, h+.277*(1-v)**2-.042*(1-4*u*u)-drop, z+s*v*d*.5)
-
-            for j in range(3):
-                a, b = j/3, (j+1)/3
-                p = [point(left, a), point(left, b), point(right, b), point(right, a)]
-                face(p, col)
-                face(p[::-1], col, .62)
-            a, b = point(left, 1, .088), point(right, 1, .088)
-            face([point(left, 1), a, point((left+right)*.5, 1, .142), b, point(right, 1)], col)
-    box(x, h+.205, z, w, .056, .054, oak)
-
-
-def marketplace():
-    approach(0)
-    canopy(0, -.491, 2.533, .827, .982, "bb813f", 13)
-    # Opposed stalls and trays of fruit. Scales occupy the high point of the market.
-    for s, cloth, goods in [(-1, "ab4132", ("cd5b34", "dd8238")), (1, peacock, ("a8ab42", "d7c66b"))]:
-        x = s*.992
-        canopy(x, .337, .802, .697, .727, cloth, 5)
-        table(x, .628, .759, .394)
-        for j in range(2):
-            a = x+(j-.5)*.352
-            box(a, .302, .628, .345, .064, .336, wood)
-            for i in range(10):
-                stone(a+rand(-.102, .102), .344, .628+rand(-.092, .092),
-                      .061, rand(.073, .116), goods[j], n=5)
-        barrel(s*.612, -.116, .117, 0)
-        box(s*.81, .02, -.493, .812, .36, .423, post)
-        box(s*.81, .347, -.493, .881, .05, .45, oak)
-    rod((0, 1.163, -.505), (0, 1.777, -.505), .041, brass)
-    box(0, 1.639, -.505, .969, .054, .06, brass)
-    for s in (-1, 1):
-        x = s*.385
-        for t in (-1, 1):
-            rod((x, 1.667, -.505), (x+t*.143, 1.405, -.505), .011, brass)
-        strip((x, 1.331, -.505), (x, 1.419, -.505), brass, [(0, .068), (1, .174)], 12)
 
 
 def service_court(wide=True):
@@ -970,9 +881,7 @@ def refugee_camp():
 
 
 MODELS = {
-    "tavern": tavern,
     "dwelling": dwelling,
-    "marketplace": marketplace,
     "artifact-merchant": artifact_merchant,
     "war-machine-factory": war_machine_factory,
     "hill-fort": hill_fort,

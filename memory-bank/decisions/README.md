@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-804**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-805**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -21,7 +21,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 81 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 22 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
-| [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 52 |
+| [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 53 |
 | [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 11 |
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
@@ -837,3 +837,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [801](adventure-map.md#adr-801-collect-pickups-from-a-neighbouring-cell-at-the-cost-of-the-step-2026-12-27) | adventure-map | Collect pickups from a neighbouring cell at the cost of the step (2026-12-27) | implemented |
 | [802](adventure-map.md#adr-802-separate-walk-on-entrances-and-blocked-interaction-cells-in-footprints-2026-12-27) | adventure-map | Separate walk-on entrances and blocked interaction cells in footprints (2026-12-27) | implemented |
 | [803](adventure-map.md#adr-803-adopt-adjacent-sites-and-orient-their-footprints-2026-12-27) | adventure-map | Adopt adjacent sites and orient their footprints (2026-12-27) | implemented |
+| [804](presentation-assets.md#adr-804-common-roadside-services-and-ten-town-exteriors-2026-12-28) | presentation-assets | Common roadside services and ten town exteriors (2026-12-28) | implemented |

@@ -23,8 +23,18 @@ public sealed class RegionalArchitecture(AdventureMap map, CreatureCatalog creat
     public static IReadOnlyList<string> Styles(string id) =>
         id == BuiltInMapObjects.Dwelling ? LodgeStyles : IsRegional(id) ? CivicStyles : [];
 
-    private static bool IsRegional(string id) => id is BuiltInMapObjects.MapTavern or BuiltInMapObjects.Marketplace
-        or "mine.ore" or "mine.abandoned.ore" or "mine.lumber" or "mine.abandoned.lumber";
+    // Art-only exteriors for previews and intake checks. These are outside the playable catalog.
+    public static IEnumerable<MapObjectDefinition> NeutralTownArt()
+    {
+        foreach (TownTypeId type in new TownTypeId[] { TownIds.Conflux, TownIds.DragonUtopia })
+        {
+            yield return new(BuiltInMapObjects.TownId(type), BuiltInMapObjects.TownName(type),
+                MapObjectKind.Town, BuiltInMapObjects.TownFootprint) { Town = type };
+        }
+    }
+
+    private static bool IsRegional(string id) =>
+        id is "mine.ore" or "mine.abandoned.ore" or "mine.lumber" or "mine.abandoned.lumber";
 
     /// <summary>Index a new viewer's gates before comparing any retained models, independent of drawing order.</summary>
     public void Reset(IEnumerable<KnownObject> visible)

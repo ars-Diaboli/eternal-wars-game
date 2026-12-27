@@ -19,6 +19,8 @@ public class SiteLightingTests
             Assert.Equal(lamps[0] with { X = -lamps[0].X }, lamps[1]);
             Assert.True(lamps[0].Z > 1);
             Assert.Equal(town.Value == TownIds.Inferno, lights.Any(s => s.Motion == SiteMotion.Furnace));
+            Assert.Equal(town.Value is TownIds.Haven or TownIds.Academy or TownIds.Inferno or TownIds.Stronghold,
+                lights.Any(s => s.Motion == SiteMotion.Smoke));
         }
     }
 
@@ -26,15 +28,15 @@ public class SiteLightingTests
     public void OnlyTheDrawnModelGetsItsEffects()
     {
         var inn = BuiltInMapObjects.MapTavern;
-        Assert.Contains(SiteLighting.For(inn, TownIds.Haven).ToArray(), s => s.Motion == SiteMotion.Smoke);
-        Assert.DoesNotContain(SiteLighting.For(inn, TownIds.Sylvan).ToArray(), s => s.Motion == SiteMotion.Smoke);
+        Assert.Single(SiteLighting.For(inn).ToArray(), s => s.Motion == SiteMotion.Smoke);
+        Assert.Equal(SiteLighting.For(inn).ToArray(), SiteLighting.For(inn, TownIds.Sylvan).ToArray());
         Assert.Empty(SiteLighting.For(BuiltInMapObjects.Dwelling).ToArray());
         Assert.Contains(SiteLighting.For(BuiltInMapObjects.Dwelling, TownIds.Inferno).ToArray(), s => s.Motion == SiteMotion.Furnace);
         Assert.Single(SiteLighting.For(BuiltInMapObjects.WaterWheel).ToArray(), s => s.Motion == SiteMotion.Spray);
         Assert.DoesNotContain(SiteLighting.For(BuiltInMapObjects.Windmill).ToArray(), s => s.Motion == SiteMotion.Spray);
         Assert.Empty(SiteLighting.For(BuiltInMapObjects.TreasureChest).ToArray());
         Assert.Single(SiteLighting.For(BuiltInMapObjects.MysticalGarden).ToArray(), s => s.Motion == SiteMotion.Petals);
-        Assert.Empty(SiteLighting.For(BuiltInMapObjects.Marketplace, TownIds.Haven).ToArray());
+        Assert.Equal(2, SiteLighting.For(BuiltInMapObjects.Marketplace).Length);
         Assert.Equal(2, SiteLighting.For(BuiltInMapObjects.Marketplace, TownIds.Sylvan).Length);
     }
 

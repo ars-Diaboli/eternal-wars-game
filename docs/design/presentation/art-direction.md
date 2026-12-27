@@ -38,11 +38,14 @@ creatures and buildings, heraldic player colours, iconic map objects).
   [faction paintings](../../content/faction-art.md). Look for Haven's slate keep and sun belfry, Sylvan's
   branching Elder Grove, Academy's bronze orrery, Necropolis's cyan-tipped obelisk, Inferno's stepped
   furnace, Dungeon's violet crystal, Stronghold's horned lodge and the Bestiary's coiled stone totem.
-  Taverns, marketplaces, ore mines and sawmills follow the nearest known town gate within 12 tiles
+  Conflux's elemental shrines surround a floating orb. A dragon's head crowns the cliffs of
+  Dragon Utopia. These two exteriors are art references outside the playable roster (ADR-804).
+  Ore mines and sawmills follow the nearest known town gate within 12 tiles
   on the same level (ADR-635, ADR-751). Farther away, the terrain at the entrance sets the style.
   A capture changes the flag. Boarded entrances and broken roofs identify abandoned works.
   Decorative workshops have a bench in place of the approach and carry no flag.
-  Look for the hanging inn sign, paired striped market awnings and shield between the dwelling towers.
+  The timber inn with its great cask and the striped market with hanging scales each have one
+  design across all regions. A shield between towers marks a dwelling.
   Dwellings take their style from the recruits, including Conflux and Dragon Utopia. Independent
   creatures share the neutral dwelling.
   Buildings, dwellings and hamlets turn up to 15 degrees to either side of their placed direction by tile.
@@ -87,7 +90,7 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Fog hides the plumes. This activity adds no units or creatures.
 - **Local illumination** (ADR-639). Gate and workshop lanterns light nearby stone and ground.
   Crystal seams pulse softly, hot fissures light the surrounding crust and furnaces shed occasional sparks.
-  Light follows the turned building, including regional inns, market stalls and dwelling braziers.
+  Light follows the turned building, including roadside inns, market stalls and dwelling braziers.
   Each lifting paddle sprays water from the millrace. Petals drift from the mystical garden with the breeze,
   motes rise from shrine books and glints follow the tilted rim of a portal. Small particles fade at overview
   zoom. Fog suppresses the local effects both at their source and on the surface behind them.
@@ -263,7 +266,8 @@ creatures and buildings, heraldic player colours, iconic map objects).
 - **A living world** (ADR-489): trees, shrubs and ground plants sway in the wind (a vertex shader; stiff pieces such as pebbles, bones,
   leaf litter and logs not, and the nature models keep their normal and roughness maps and let light through their leaves);
   water laps on the beaches (bands of foam running up the shore and back); a few birds circle near the camera, on the surface;
-  flags ripple on their poles and a thin column of grey smoke drifts from each town's chimneys (ADR-529).
+  flags ripple on their poles and smoke drifts from the forge stacks in Haven, Academy, Inferno
+  and Stronghold (ADR-529, ADR-804).
 - **Adventure flags** (ADR-211, ADR-683). Cloth shows the last known owner's colour, grey for neutral sites.
   A town bears its own faction's figure, even after capture. Mines, dwellings and resource providers bear the
   starting faction of the owner the viewer last saw. Their flags stay plain when neutral or when the owner

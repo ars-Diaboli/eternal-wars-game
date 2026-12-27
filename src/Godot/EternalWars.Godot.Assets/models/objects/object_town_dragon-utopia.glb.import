@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c4xn3rcx2g2e0"
-path="res://.godot/imported/object_tavern_academy.glb-b74c66916273c754be68ea7e55e1a555.scn"
+uid="uid://dqm621xrpxdd8"
+path="res://.godot/imported/object_town_dragon-utopia.glb-f0ff956b4b0641277d3200f6109a3ff4.scn"
 
 [deps]
 
-source_file="res://shared/models/objects/object_tavern_academy.glb"
-dest_files=["res://.godot/imported/object_tavern_academy.glb-b74c66916273c754be68ea7e55e1a555.scn"]
+source_file="res://shared/models/objects/object_town_dragon-utopia.glb"
+dest_files=["res://.godot/imported/object_town_dragon-utopia.glb-f0ff956b4b0641277d3200f6109a3ff4.scn"]
 
 [params]
 

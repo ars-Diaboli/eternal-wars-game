@@ -325,3 +325,26 @@ def bridge(start, end):
             if i:
                 m.rod((last[0], last[1]+.245, last[2]+s*.208), (u, v+.245, w+s*.208), .023, m.oak, 4)
         last = u, v, w
+
+
+def gate(style):
+    for s in (-1, 1):
+        curtain(style, (s*.79, 1.68), (s*1.04, 2.88), .72)
+        m.box(s*.68, 0, 1.65, .32, .83, .55, style.wall)
+        m.box(s*.68, .68, 1.65, .39, .13, .64, style.trim)
+        m.box(s*.68, 0, 1.65, .38, .17, .61, style.foot)
+        lantern(s*.68, .83, 1.87, .1, style.light)
+    for k in range(9):
+        t = (k+.5)*tau/18
+        r = .786 if k == 4 else .7
+        m.beam((.595*cos(t-.18), .68+.595*sin(t-.18), 1.65),
+               (.595*cos(t+.18), .68+.595*sin(t+.18), 1.65),
+               r-.5, style.trim if k % 2 == 0 else style.wall, .56/(r-.5))
+    # Separate the crest from the arch behind it with a metal rim.
+    m.rod((0, 1.29, 1.917), (0, 1.29, 1.949), .177, m.iron, 8)
+    m.rod((0, 1.29, 1.949), (0, 1.29, 1.973), .131, style.trim, 8)
+    m.rod((0, 1.29, 1.973), (0, 1.29, 1.993), .072, style.roof, 4)
+    # Raised teeth and iron rail behind the front face of the gate.
+    m.box(0, .81, 1.67, 1.22, .064, .085, m.iron)
+    for k in range(-3, 4):
+        taper((k*.146, .72, 1.67), (k*.146, .94, 1.67), .012, .038, m.iron, 4)

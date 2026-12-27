@@ -11,7 +11,7 @@ import site_architecture
 import site_art as art
 
 groups = ("providers", "sacred", "village", "towns", "banks", "schools", "relics", "wayposts",
-          "lodges", "markets", "inns")
+          "lodges", "roadside")
 
 
 def surfaces():
@@ -57,6 +57,7 @@ def site_uv(name, p, ns, slots, uv):
         tiles = {"Timber": (.25, .25), "Alloy": (.75, .25), "Weathered": (.75, .75)}
     elif (name in object_finishes.LANDMARKS or name in object_finishes.PASSAGES
           or name.startswith("object_warehouse_")
+          or name.startswith("object_town_") or name in {"object_tavern", "object_marketplace"}
           or name in {"object_provider_windmill", "object_provider_water-wheel"}
           or name in {"object_training_arena", "object_training_colosseum"}
           or (name.startswith("object_bank_") and name != "object_bank_forest-glen")):
@@ -84,6 +85,16 @@ def site_uv(name, p, ns, slots, uv):
 def export(folder, name, town):
     p, ns, colors, slots, uv = surfaces()
     site_uv(name, p, ns, slots, uv)
+    if town or name in {"object_tavern", "object_marketplace"}:
+        # A damp lower course and weather streaks across connected masonry.
+        # Keep small lamps warm but avoid bleaching the large crystal facets.
+        mask = slots != "Glow"
+        x, y, z = np.moveaxis(p[mask], 2, 0)
+        damp = np.clip(1.0 - 2.4*y + .16*np.sin(9*x+7*z), 0, 1)
+        patina = .87 + .089*np.sin(13*x-6*z)*np.cos(8*z+3*y) - .24*damp
+        paint = colors[mask]
+        colors[mask] = (.88*paint + .12*paint.mean(axis=2, keepdims=True))*patina[:, :, None]
+        colors[~mask] *= .79
     span = np.ptp(p, axis=(0, 1))
     if not np.isfinite(p).all() or np.max(span) > (7 if town else 3) or len(p) > (20000 if town else 12000):
         raise ValueError(f"{name}: check geometry ({len(p)} triangles)")
@@ -138,7 +149,7 @@ def assemble(folder, selected=None, faction=None):
     folder.mkdir(parents=True, exist_ok=True)
     built = []
     for group in selected or groups:
-        if faction and group not in ("towns", "lodges", "markets", "inns"):
+        if faction and group not in ("towns", "lodges"):
             continue
         for key, draw in importlib.import_module("site_"+group).MODELS.items():
             if faction and key.partition(".")[2] != faction:
@@ -155,7 +166,7 @@ if __name__ == "__main__":
     parser.add_argument("folder", type=Path)
     parser.add_argument("--group", choices=groups, action="append")
     parser.add_argument("--faction", choices=site_architecture.STYLES,
-                        help="Build one architectural family. Conflux and Dragon Utopia have dwellings only.")
+                        help="Build one faction's town exterior and dwelling.")
     args = parser.parse_args()
     if not assemble(args.folder, args.group, args.faction):
         parser.error("No buildings of this faction in the selected groups")

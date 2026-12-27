@@ -32,12 +32,20 @@ python tools/site-models.py .shots/sites/objects
 python tools/ground-scatter.py .shots/scatter
 ```
 
-The site generator builds the visitable buildings, gates and towns from the `site_*.py` workshops.
-Use `--group towns` for the eight playable towns or `--group inns --group markets --group lodges`
-for the 26 regional buildings. Compare them with [the faction paintings](../content/faction-art.md).
+### Roadside services and town exteriors
+
+Use `tools/site-models.py` with `--group roadside` for the [shared tavern and marketplace](../../tools/site_roadside.py),
+`--group towns` for [ten exteriors](../../tools/site_towns.py) and `--group lodges` for ten dwellings.
+Compare each skyline with [the faction paintings](../content/faction-art.md). Keep the 7 × 7 town
+corners open and the recessed gate clear of courtyard additions. Check both the current adjacent
+approach and the older walk-in entrance on roadside services. Keep gate lights and smoke aligned
+with the turned model in `SiteLighting`. The runtime finish uses the shared `sepulchre` textures.
+`RegionalArchitecture.NeutralTownArt()` supplies Conflux and Dragon Utopia to the fit checks
+and geometry audit without adding faction choices (ADR-804).
+
 Copy the generated GLBs into `models/objects/`
 beside the mine pack's shared textures. Import all three apps and check `game-map-sites`,
-`game-object-services`, `game-placeholders` and `editor-towns`. The guard checks the fitted approach
+`game-object-services`, `game-placeholders`, `game-siege-citadel` and `editor-towns`. The guard checks the fitted approach
 and material slots for each variant. `RegionalArchitectureTests` checks style selection and viewer changes.
 
 ### Site footprint planner

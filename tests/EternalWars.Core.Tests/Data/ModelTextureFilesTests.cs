@@ -79,7 +79,8 @@ public class ModelTextureFilesTests
     {
         var root = Path.Combine(Root(), Models, "objects");
         var issues = new List<string>();
-        var sites = BuiltInMapObjects.All.Where(d => d.Footprint.HasVisit && d.Id != BuiltInMapObjects.Monster && !d.ArtifactTier.HasValue);
+        var sites = BuiltInMapObjects.All.Concat(RegionalArchitecture.NeutralTownArt())
+            .Where(d => d.Footprint.HasVisit && d.Id != BuiltInMapObjects.Monster && !d.ArtifactTier.HasValue);
         foreach (var site in sites)
         foreach (var name in ModelsOf(site))
         {

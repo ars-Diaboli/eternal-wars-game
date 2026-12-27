@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c7h0nnxxn8dn2"
-path="res://.godot/imported/object_tavern_necropolis.glb-d886d9b1a96f5f5c105a42dce2cf3f3a.scn"
+uid="uid://cc5e52mdncbd7"
+path="res://.godot/imported/object_town_conflux.glb-b2e10ed6800c4d703b82b3f94f7ac114.scn"
 
 [deps]
 
-source_file="res://shared/models/objects/object_tavern_necropolis.glb"
-dest_files=["res://.godot/imported/object_tavern_necropolis.glb-d886d9b1a96f5f5c105a42dce2cf3f3a.scn"]
+source_file="res://shared/models/objects/object_town_conflux.glb"
+dest_files=["res://.godot/imported/object_town_conflux.glb-b2e10ed6800c4d703b82b3f94f7ac114.scn"]
 
 [params]
 

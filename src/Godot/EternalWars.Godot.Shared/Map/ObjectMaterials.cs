@@ -101,6 +101,8 @@ internal static class ObjectMaterials
         // Forest Glen above keeps its bark and foliage. The other banks share the courts' masonry.
         _ when file.StartsWith("object_bank_", StringComparison.Ordinal) => "sepulchre",
         _ when file.StartsWith("object_warehouse_", StringComparison.Ordinal) => "sepulchre",
+        _ when file.StartsWith("object_town_", StringComparison.Ordinal) => "sepulchre",
+        "object_marketplace.glb" or "object_tavern.glb" => "sepulchre",
         "object_provider_windmill.glb" or "object_provider_water-wheel.glb" => "sepulchre",
         _ when file.StartsWith("object_border_gate_", StringComparison.Ordinal)
             || file.StartsWith("object_keymaster_", StringComparison.Ordinal)
