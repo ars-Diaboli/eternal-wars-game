@@ -36,7 +36,7 @@ internal sealed class WindowComposer(EditorParts parts)
     {
         var preferences = parts.Preferences;
         var window = parts.Root.GetWindow();
-        window.ContentScaleFactor = InterfaceSettings.EffectiveUiScale(preferences.UiScalePercent, window.Size.Y) / 100f;
+        window.ContentScaleFactor = InterfaceSettings.EffectiveUiScale(preferences.UiScalePercent, window.Size.X, window.Size.Y) / 100f;
         if (UiTheme.HighContrast != preferences.HighContrast)
         {
             UiTheme.Apply(compact: true, preferences.HighContrast);

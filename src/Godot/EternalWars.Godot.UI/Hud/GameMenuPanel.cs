@@ -479,7 +479,7 @@ public partial class GameMenuPanel : CenterContainer
     }
 
     /// <summary>Shows the interface settings read from the settings file.</summary>
-    public void ShowInterface(InterfaceSettings settings, int height, float effectiveUiScale)
+    public void ShowInterface(InterfaceSettings settings, Vector2I size, float effectiveUiScale)
     {
         _interface = settings;
         _combat.ShowSettings(_speeds.Battle, settings.BattleGrid, settings.BattleReach);
@@ -503,22 +503,22 @@ public partial class GameMenuPanel : CenterContainer
         _icons.Selected = (int)normalized.Icons;
         _cursors.Selected = (int)normalized.Cursors;
         ShowLanguages(normalized.Language);
-        RefreshUiScales(height, effectiveUiScale);
+        RefreshUiScales(size, effectiveUiScale);
         _panelOpacity.Selected = Math.Max(0, InterfaceSettings.PanelOpacities.ToList().IndexOf(normalized.PanelOpacityPercent));
         UpdatePreviews();
     }
 
     /// <summary>Refreshes the available scales without changing the saved preference on a resize.</summary>
-    public void RefreshUiScales(int height, float effectiveUiScale)
+    public void RefreshUiScales(Vector2I size, float effectiveUiScale)
     {
-        var scales = InterfaceSettings.UiScalesForHeight(height);
+        var scales = InterfaceSettings.UiScalesForWindow(size.X, size.Y);
         _uiScale.Clear();
         foreach (var scale in scales)
         {
             _uiScale.AddItem($"{scale} %", scale);
         }
 
-        var effective = InterfaceSettings.EffectiveUiScale(_interface.UiScalePercent, height);
+        var effective = InterfaceSettings.EffectiveUiScale(_interface.UiScalePercent, size.X, size.Y);
         _uiScale.Select(_uiScale.GetItemIndex(effective));
         _effectiveUiScale = effectiveUiScale;
         UpdatePreviews();

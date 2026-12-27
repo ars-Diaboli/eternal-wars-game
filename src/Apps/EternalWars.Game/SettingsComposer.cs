@@ -64,7 +64,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
         parts.Info.Detailed = parts.Interface.DetailedTooltips;
         ScreenMotion.Mode = parts.Interface.Transitions;
         var window = parts.Root.GetWindow();
-        menu.ShowInterface(parts.Interface, window.Size.Y, window.ContentScaleFactor);
+        menu.ShowInterface(parts.Interface, window.Size, window.ContentScaleFactor);
         menu.InterfaceChanged += ChangeInterface;
 
         // The volumes (ADR-486): applied at once, kept with the other settings.
@@ -210,7 +210,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
         }
 
         var window = parts.Root.GetWindow();
-        parts.Menu.ShowInterface(settings, window.Size.Y, window.ContentScaleFactor);
+        parts.Menu.ShowInterface(settings, window.Size, window.ContentScaleFactor);
         ShowCombatSettings();
         KeepSettings();
     }
@@ -220,7 +220,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
     {
         ChangeInterface(parts.Interface.WithWindowToggled());
         var window = parts.Root.GetWindow();
-        parts.Menu.ShowInterface(parts.Interface, window.Size.Y, window.ContentScaleFactor);
+        parts.Menu.ShowInterface(parts.Interface, window.Size, window.ContentScaleFactor);
     }
 
     /// <summary>
@@ -237,6 +237,6 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
     {
         ApplyUiScale();
         var window = parts.Root.GetWindow();
-        parts.Menu.RefreshUiScales(window.Size.Y, window.ContentScaleFactor);
+        parts.Menu.RefreshUiScales(window.Size, window.ContentScaleFactor);
     }
 }

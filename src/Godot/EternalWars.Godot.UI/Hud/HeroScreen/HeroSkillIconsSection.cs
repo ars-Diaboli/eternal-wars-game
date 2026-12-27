@@ -12,19 +12,19 @@ using Godot;
 namespace EternalWars.Godot.UI.Hud.HeroScreen;
 
 /// <summary>
-/// The hero card's secondary skills (ADR-407, ADR-463): one or two groups of three per row (<see cref="HeroSkillTable"/>),
+/// The hero card's secondary skills (ADR-407, ADR-463): one group of three per row (<see cref="HeroSkillTable"/>),
 /// each a large icon with its level as a Roman numeral on the spell book's gilded rank badge at its corner (ADR-502; brighter when an artifact
 /// adds to it). A skill not learned yet is dimmed. The heading over the rows stays as it is; focus and hover name a skill and its level on the
 /// status bar, with what it does. Its highest level, the group's points and what artifacts add are in the information window (ADR-755, ADR-757).
 /// The specialty is the portrait card's (ADR-461).
 /// </summary>
-internal sealed class HeroSkillIconsSection(IHeroSectionHost panel, int iconSize = HeroSkillIconsSection.IconSize, bool paired = false) : HeroSection(panel)
+internal sealed class HeroSkillIconsSection(IHeroSectionHost panel, int iconSize = HeroSkillIconsSection.IconSize) : HeroSection(panel)
 {
     private const int IconSize = 80;
 
     private readonly Label _heading = new() { ThemeTypeVariation = UiTheme.QuietLabel, ClipText = true };
 
-    public GridContainer Rows { get; } = new() { Columns = paired ? 2 : 3 };
+    public GridContainer Rows { get; } = new() { Columns = 3 };
 
     protected override Node Anchor => Rows;
 
@@ -32,12 +32,7 @@ internal sealed class HeroSkillIconsSection(IHeroSectionHost panel, int iconSize
     {
         card.AddChild(_heading);
         var scroll = HeroScreenPanel.Scrolled("SecondarySkills", Rows);
-        if (paired)
-        {
-            Rows.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
-        }
-
-        Rows.AddThemeConstantOverride("h_separation", paired ? UiSpacing.Gap : UiSpacing.Cell);
+        Rows.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
         Rows.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
         scroll.CustomMinimumSize = UiSizes.Height(groups * (iconSize + 8) + (groups - 1) * UiSpacing.Cell);
         scroll.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
@@ -51,16 +46,9 @@ internal sealed class HeroSkillIconsSection(IHeroSectionHost panel, int iconSize
         _heading.Text = rows.Count == 0 ? Texts.Key("hero.no-skills") : Texts.Key("hero.skills");
         foreach (var row in rows)
         {
-            Container group = Rows;
-            if (paired)
-            {
-                group = new HBoxContainer().WithCellGap();
-                Rows.AddChild(group);
-            }
-
             foreach (var cell in row.Skills)
             {
-                group.AddChild(Cell(hero, cell, iconSize));
+                Rows.AddChild(Cell(hero, cell, iconSize));
             }
         }
     }

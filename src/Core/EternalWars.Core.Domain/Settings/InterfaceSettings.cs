@@ -57,14 +57,18 @@ public sealed record InterfaceSettings(
     public const int MaxUiScale = 200;
     public const int MinWindowHeight = 720;
     public const int MaxWindowHeight = 2560;
+    public const int UiScale125MinWidth = 1600, UiScale125MinHeight = 900;
     public const int UiScale150MinHeight = 1080;
     public const int UiScale200MinHeight = 1440;
 
     /// <summary>The UI scales the game offers, in percent (ADR-309, ADR-672).</summary>
-    public static IReadOnlyList<int> UiScales { get; } = [100, 150, 200];
+    public static IReadOnlyList<int> UiScales { get; } = [100, 125, 150, 200];
 
     private static readonly IReadOnlyList<int> UiScalesAt720 = [100];
-    private static readonly IReadOnlyList<int> UiScalesAt1080 = [100, 150];
+    private static readonly IReadOnlyList<int> UiScalesAt900 = [100, 125];
+    private static readonly IReadOnlyList<int> UiScalesAt1080 = [100, 125, 150];
+    private static readonly IReadOnlyList<int> NarrowAt1080 = [100, 150];
+    private static readonly IReadOnlyList<int> NarrowAt1440 = [100, 150, 200];
 
     /// <summary>The panel opacities the game offers, in percent (ADR-310).</summary>
     public static IReadOnlyList<int> PanelOpacities { get; } = [40, 60, 80, 100];
@@ -80,11 +84,12 @@ public sealed record InterfaceSettings(
 
     public static InterfaceSettings Default { get; } = new();
 
-    /// <summary>The UI scales offered at a window height, including 100 % below the supported windowed minimum.</summary>
-    public static IReadOnlyList<int> UiScalesForHeight(int height) => height switch
+    /// <summary>The UI scales offered for a window size, including 100 % below the supported windowed minimum.</summary>
+    public static IReadOnlyList<int> UiScalesForWindow(int width, int height) => height switch
     {
-        >= UiScale200MinHeight => UiScales,
-        >= UiScale150MinHeight => UiScalesAt1080,
+        >= UiScale200MinHeight => width >= UiScale125MinWidth ? UiScales : NarrowAt1440,
+        >= UiScale150MinHeight => width >= UiScale125MinWidth ? UiScalesAt1080 : NarrowAt1080,
+        >= UiScale125MinHeight when width >= UiScale125MinWidth => UiScalesAt900,
         _ => UiScalesAt720,
     };
 
@@ -95,11 +100,11 @@ public sealed record InterfaceSettings(
         return UiScales.MinBy(s => Math.Abs(s - scale));
     }
 
-    /// <summary>The largest offered scale no greater than the user's normalized preference at this height.</summary>
-    public static int EffectiveUiScale(int preferredPercent, int height)
+    /// <summary>The largest offered scale no greater than the user's normalized preference at this window size.</summary>
+    public static int EffectiveUiScale(int preferredPercent, int width, int height)
     {
         var preferred = NormalizeUiScale(preferredPercent);
-        return UiScalesForHeight(height).Last(scale => scale <= preferred);
+        return UiScalesForWindow(width, height).Last(scale => scale <= preferred);
     }
 
     /// <summary>
@@ -108,7 +113,7 @@ public sealed record InterfaceSettings(
     /// </summary>
     public float ScaleFor(int width, int height)
     {
-        var chosen = EffectiveUiScale(UiScalePercent, height) / 100f;
+        var chosen = EffectiveUiScale(UiScalePercent, width, height) / 100f;
         var fits = Math.Min((float)width / MinScaledWidth, (float)height / MinScaledHeight);
         return Math.Max(1f, Math.Min(chosen, fits));
     }

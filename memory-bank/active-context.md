@@ -5,6 +5,8 @@
 
 ## Current work
 
+- Check [UI scaling](../docs/design/presentation/camera-and-ui.md) with `game-ui-scale-125` and `editor-ui-scale-125` at 1600 × 900 (ADR-794).
+
 - [Dwelling choices](../docs/design/towns-and-economy.md#creature-tech-tree) (ADR-030). `DwellingCapacityTests` checks the domain and map loader. Use `game-town-gaps-720p` for a partially built town.
 
 - [Tavern and town controls](../docs/design/presentation/towns.md#town-screen) at minimum resolution (ADR-784). Check with `game-tavern-720p` and `game-tavern-book`.

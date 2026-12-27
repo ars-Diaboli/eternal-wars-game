@@ -197,7 +197,7 @@
   not in saves. An older saved layout loads as the default or its mirror, whichever side its HUD stood on. The Layout page previews the
   effective UI scale and mirrored HUD arrangement in an illustrative map; the Graphics page shows the same sample with atmosphere on or off.
 - **Window size and UI scale** (ADR-672): windowed apps are limited to 720–2560 pixels high; fullscreen keeps the monitor's native size.
-  The game and editor offer 100 % from 720 pixels, 150 % from 1080 and 200 % from 1440, shared by the game's Layout tab and editor
+  The game and editor offer 100 % from 720 pixels high, 125 % from 1600 × 900, 150 % from 1080 pixels high and 200 % from 1440 pixels high, shared by the game's Layout tab and editor
   Preferences. The selected scale is saved, but resizing below its threshold temporarily uses the largest available scale no greater than
   the preference and never overwrites it. The game also lowers the effective scale to keep at least 960 by 540 of its own pixels where the
   HUD fits whole; this width-fit safety can produce a fractional effective scale.

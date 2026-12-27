@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-794**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-795**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -26,7 +26,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 91 |
-| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 59 |
+| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 60 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 22 |
 | [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 79 |
 
@@ -705,7 +705,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [669](presentation-world.md#adr-669-road-crossings-and-known-settlements-2026-12-19) | presentation-world | Road crossings and known settlements (2026-12-19) | implemented |
 | [670](random-maps-and-editor.md#adr-670-visible-area-first-editor-opening-and-resumable-level-builds-adr-533-adr-521-2026-12-19) | random-maps-and-editor | Visible-area-first editor opening and resumable level builds (ADR-533, ADR-521, 2026-12-19) | implemented; representative-hardware performance follow-up open |
 | [671](architecture.md#adr-671-durable-memory-for-significant-changes-2026-12-20) | architecture | Durable memory for significant changes (2026-12-20) | implemented |
-| [672](presentation-rendering.md#adr-672-resolution-based-ui-scales-and-window-bounds-2026-12-20) | presentation-rendering | Resolution-based UI scales and window bounds (2026-12-20) | implemented |
+| [672](presentation-rendering.md#adr-672-resolution-based-ui-scales-and-window-bounds-2026-12-20) | presentation-rendering | Resolution-based UI scales and window bounds (2026-12-20) | scale choices superseded by ADR-794 |
 | [673](presentation-rendering.md#adr-673-scenery-texture-mips-follow-the-reviewed-geometry-lod-2026-12-20) | presentation-rendering | Scenery texture mips follow the reviewed geometry LOD (2026-12-20) | geometry retained, sampling superseded by ADR-750 |
 | [674](random-maps-and-editor.md#adr-674-labeled-random-map-setup-and-retry-without-losing-settings-2026-12-20) | random-maps-and-editor | Labeled random-map setup and retry without losing settings (2026-12-20) | implemented; rendered review open |
 | [675](presentation-interface.md#adr-675-spell-costs-and-details-stay-within-the-open-book-2026-12-20) | presentation-interface | Spell costs and details stay within the open book (2026-12-20) | implemented |
@@ -827,3 +827,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [791](presentation-world.md#adr-791-landscape-details-and-faction-trades-at-travel-zoom-2026-12-27) | presentation-world | Landscape details and faction trades at travel zoom (2026-12-27) | implemented |
 | [792](presentation-world.md#adr-792-regional-scenery-on-existing-adventure-map-footprints-2026-12-27) | presentation-world | Regional scenery on existing adventure map footprints (2026-12-27) | implemented |
 | [793](presentation-world.md#adr-793-distinct-scenery-on-ice-stone-circles-coal-lava-and-beaches-2026-12-27) | presentation-world | Distinct scenery on ice, stone circles, coal, lava and beaches (2026-12-27) | implemented |
+| [794](presentation-rendering.md#adr-794-shared-125-percent-ui-scale-at-1600--900-2026-12-27) | presentation-rendering | Shared 125 percent UI scale at 1600 × 900 (2026-12-27) | implemented |

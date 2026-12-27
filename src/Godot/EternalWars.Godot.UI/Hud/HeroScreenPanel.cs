@@ -145,7 +145,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         var viewport = IsInsideTree() ? GetViewportRect().Size : new Vector2(1920, 1080);
         _narrow = viewport.X < NarrowWidth;
         _skills = viewport.X < 1920 || viewport.Y < 1080
-            ? new HeroSkillIconsSection(this, _narrow ? 38 : 48, paired: true)
+            ? new HeroSkillIconsSection(this, 72)
             : new HeroSkillIconsSection(this);
         var tile = GearTileSize;
         _gear = new HeroGearSection(this, tile, scrollingBackpack: true);
@@ -456,8 +456,6 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         return frame;
     }
 
-    private static Label Heading(string text) => new() { Text = text, ThemeTypeVariation = UiTheme.QuietLabel };
-
     /// <summary>The portrait card, the doll and the hero selector.</summary>
     private HBoxContainer Columns()
     {
@@ -471,9 +469,6 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         _card.Card.Header.AddChild(_header.Build(traitRow: _card.Card.TraitRow));
 
         _skills.AddTo(_card.Card, _narrow ? 2 : 3);
-        _card.Card.AddChild(new HSeparator());
-        _dismiss.Button.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
-        _card.Card.AddChild(_dismiss.Button);
         var card = Frame(_card.Card);
         card.CustomMinimumSize = UiSizes.Width((_narrow ? 320 : 380) + 2 * UiSpacing.PanelSide);
         columns.AddChild(card);
@@ -546,9 +541,9 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         army.AddThemeConstantOverride("separation", UiSpacing.Cell);
         var header = new HBoxContainer();
         header.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        header.AddChild(Heading(Texts.Key("hero.screen.army")));
-        _army.Strip.SizeFlagsHorizontal = SizeFlags.Expand | SizeFlags.ShrinkEnd;
+        _army.Strip.SizeFlagsHorizontal = SizeFlags.Expand | SizeFlags.ShrinkBegin;
         header.AddChild(_army.Strip);
+        header.AddChild(_dismiss.Button);
         army.AddChild(header);
         _army.Bar.ShowsHero = false; // the screen's portrait card is the hero's
         _army.Bar.FillWidth = true;

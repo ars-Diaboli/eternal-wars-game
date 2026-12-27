@@ -357,7 +357,7 @@ through the list, Enter or a click runs the command, Escape closes the palette.
 
 | Preference | Range | At start |
 |---|---|---|
-| UI scale | 100, 125, 150, 175 or 200 % | 100 % |
+| UI scale | [Same choices as the game](presentation/camera-and-ui.md) | 100 % |
 | Contrast | normal, or high: opaque near-black grounds, light frames, white text, the quiet and greyed text lightened | normal |
 | Autosave interval | 1 to 30 minutes | 2 |
 | Camera move speed | 4 to 40 tiles a second (at 100 % zoom) | 12 |

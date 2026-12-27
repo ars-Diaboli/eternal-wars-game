@@ -174,7 +174,7 @@ public partial class PreferencesWindow : Control
     private void Show(EditorPreferences preferences)
     {
         _preferredUiScale = InterfaceSettings.NormalizeUiScale(preferences.UiScalePercent);
-        RefreshUiScales(GetWindow().Size.Y);
+        RefreshUiScales(GetWindow().Size);
         _contrast.ButtonPressed = preferences.HighContrast;
         _autosave.Value = preferences.AutosaveMinutes;
         _pan.Value = preferences.CameraPanSpeed;
@@ -185,18 +185,18 @@ public partial class PreferencesWindow : Control
         _graphics.Select(_graphics.GetItemIndex((int)preferences.Graphics));
     }
 
-    private void OnWindowSizeChanged() => RefreshUiScales(_window?.Size.Y ?? InterfaceSettings.MinWindowHeight);
+    private void OnWindowSizeChanged() => RefreshUiScales(_window?.Size ?? Vector2I.Zero);
 
-    private void RefreshUiScales(int height)
+    private void RefreshUiScales(Vector2I size)
     {
-        var scales = InterfaceSettings.UiScalesForHeight(height);
+        var scales = InterfaceSettings.UiScalesForWindow(size.X, size.Y);
         _scale.Clear();
         foreach (var scale in scales)
         {
             _scale.AddItem($"{scale} %", scale);
         }
 
-        var effective = InterfaceSettings.EffectiveUiScale(_preferredUiScale, height);
+        var effective = InterfaceSettings.EffectiveUiScale(_preferredUiScale, size.X, size.Y);
         _scale.Select(_scale.GetItemIndex(effective));
     }
 

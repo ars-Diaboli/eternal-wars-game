@@ -253,7 +253,7 @@ public class SettingsFileTests
     [InlineData(200, 200)]
     [InlineData(50, 100)]
     [InlineData(400, 200)]
-    [InlineData(125, 100)] // between two: the smaller
+    [InlineData(125, 125)]
     [InlineData(140, 150)]
     [InlineData(175, 150)]
     [InlineData(180, 200)]
@@ -273,7 +273,7 @@ public class SettingsFileTests
 
             Assert.Equal(new InterfaceSettings(ShowGrid: true, UiScalePercent: 150), SettingsFile.LoadInterface(path));
             Assert.Equal(100, SettingsFile.ReadInterface("{\"interface\": {\"showGrid\": true}}").UiScalePercent);
-            Assert.Equal([100, 150, 200], InterfaceSettings.UiScales);
+            Assert.Equal([100, 125, 150, 200], InterfaceSettings.UiScales);
         }
         finally
         {

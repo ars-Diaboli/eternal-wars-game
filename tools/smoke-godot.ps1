@@ -292,6 +292,10 @@ $scenarios = @(
     # Cancel; Z asks again and Z answers it.
     @{ Name = 'game-bottom-row'; App = 'EternalWars.Game'; Frames = 76; Map = $townsMap
        Input = '3:key:Enter;8:key:Tab;14:click:1100,300;22:press:Move [Space];34:rclick:488,800;37:expect:Count: 20;40:key:Escape;46:press:End turn [Z];52:press:Cancel;58:key:Z;64:key:Z' },
+    @{ Name = 'game-ui-scale-125'; App = 'EternalWars.Game'; Frames = 25; MainMenu = $true; Resolution = '1600x900'
+       Input = '3:press:Settings;6:click:@Layout;9:click:@100 %;12:choose:125 %;16:expect:Effective UI scale: 125 %;20:press:Apply' },
+    @{ Name = 'editor-ui-scale-125'; App = 'EternalWars.MapEditor'; Frames = 32; Resolution = '1600x900'
+       Input = '5:key:Ctrl+Comma;10:click:@100 %;14:choose:125 %;18:click:@OK;25:key:Ctrl+Comma;29:expect:125 %' },
     # At 1080p the Layout tab offers 150 % (ADR-672); apply it and inspect the larger HUD on the towns map.
     @{ Name = 'game-ui-scale'; App = 'EternalWars.Game'; Frames = 30; Map = $townsMap; Resolution = '1920x1080'
        Input = '3:key:Enter;8:key:F10;10:click:@Layout;13:click:@100 %;16:choose:150 %;19:key:Escape;24:key:Tab' },

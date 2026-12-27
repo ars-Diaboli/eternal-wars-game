@@ -29,7 +29,7 @@
 | [663](#adr-663-map-rendering-and-editor-refresh-costs-2026-12-19) | Map rendering and editor refresh costs (2026-12-19) | implemented |
 | [665](#adr-665-ground-cover-density-and-canopy-overdraw-2026-12-19) | Ground cover density and canopy overdraw (2026-12-19) | implemented |
 | [668](#adr-668-offline-scenery-index-order-2026-12-19) | Offline scenery index order (2026-12-19) | implemented |
-| [672](#adr-672-resolution-based-ui-scales-and-window-bounds-2026-12-20) | Resolution-based UI scales and window bounds (2026-12-20) | implemented |
+| [672](#adr-672-resolution-based-ui-scales-and-window-bounds-2026-12-20) | Resolution-based UI scales and window bounds (2026-12-20) | scale choices superseded by ADR-794 |
 | [673](#adr-673-scenery-texture-mips-follow-the-reviewed-geometry-lod-2026-12-20) | Scenery texture mips follow the reviewed geometry LOD (2026-12-20) | geometry retained, sampling superseded by ADR-750 |
 | [682](#adr-682-protect-projected-outlines-and-cull-hidden-editor-geometry-2026-12-20) | Protect projected outlines and cull hidden editor geometry (2026-12-20) | limited pilot |
 | [703](#adr-703-adventure-map-shadow-culling-2026-12-20) | Adventure map shadow culling (2026-12-20) | implemented |
@@ -65,6 +65,7 @@
 | [763](#adr-763-reviewed-geometry-exceptions-for-adventure-interactables-2026-12-22) | Reviewed geometry exceptions for adventure interactables (2026-12-22) | implemented |
 | [774](#adr-774-adventure-model-budgets-by-occupied-cells-2026-12-26) | Adventure model budgets by occupied cells (2026-12-26) | planning trial |
 | [776](#adr-776-editor-frame-rates-during-painting-and-animated-standby-2026-12-26) | Editor frame rates during painting and animated standby (2026-12-26) | implemented |
+| [794](#adr-794-shared-125-percent-ui-scale-at-1600--900-2026-12-27) | Shared 125 percent UI scale at 1600 × 900 (2026-12-27) | implemented |
 
 ### ADR-453: Code health Phase 4: the question card by one builder per decision with Core's words; the object panel's refusals and texts from Core (ADR-170, ADR-438, 2026-11-30)
 **Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S7, part). Two buttons follow their command's refusal
@@ -480,7 +481,7 @@ the wider trial. Frame times were effectively unchanged. Leave vertex welding an
 remapping in the offline analysis until a full-stream implementation shows a measured benefit.
 
 ### ADR-672: Resolution-based UI scales and window bounds (2026-12-20)
-**Status**: implemented. Extends ADR-309; replaces its unrestricted scale availability and window-size behavior.
+**Status**: scale choices superseded by ADR-794. Window bounds and HUD fitting remain in effect.
 
 Constrain windowed apps to 720–2560 vertical pixels. Do not resize native fullscreen, where the monitor mode may be outside those bounds.
 Offer 100 % at 720p, 150 % at 1080p and 200 % at 1440p, with smaller options retained at taller heights. Normalize legacy editor
@@ -861,3 +862,12 @@ Use 30 FPS while painting and 90 FPS in standby when animation is running in bot
 Enforce the means in standalone runs and report slow rates as advisory during LOD rollout.
 Keep valid measurements, opening, validation and resource checks mandatory. Leave frame
 pacing, editor hardware support and game performance targets unchanged.
+
+### ADR-794: Shared 125 percent UI scale at 1600 × 900 (2026-12-27)
+
+**Status**: implemented
+
+Supersedes the choices and normalization in ADR-672. At 1600 × 900, scaling by 125 % preserves the same
+1280 × 720 layout as 1080p at 150 % and 1440p at 200 %. Offer 125 % in both apps when both dimensions
+meet the threshold. Include it when normalizing preferences and preserve the saved choice across resizes.
+Keep the other thresholds, window bounds and HUD fitting rules.

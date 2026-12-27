@@ -11,7 +11,7 @@ using Godot;
 namespace EternalWars.Godot.UI.Hud.HeroScreen;
 
 /// <summary>
-/// Dismiss hero (HXS-10, ADR-407), set apart on the portrait card: it asks first and says what is lost (<see cref="HeroDismissal.Question"/>);
+/// Dismiss hero (HXS-10, ADR-407) sits apart from the stack commands and asks first, listing losses (<see cref="HeroDismissal.Question"/>).
 /// when dismissing is refused it is greyed with the reason in its tooltip (<see cref="HeroDismissal.Check"/>). It has no key, on purpose, and
 /// the question has Cancel focused, so Enter alone loses nothing. The hero gone, the screen closes (it follows <see cref="HeroDismissed"/>).
 /// </summary>
@@ -26,7 +26,7 @@ internal sealed class HeroDismissSection : HeroSection
         Button.Pressed += Ask;
     }
 
-    public Button Button { get; } = new Button { Text = Texts.Key("hero.dismiss") }.WithIcon(UiIcon.DismissHero);
+    public Button Button { get; } = new Button { Text = Texts.Key("hero.dismiss") }.WithIcon(UiIcon.DismissHero, keepText: true);
 
     protected override Node Anchor => Button;
 
