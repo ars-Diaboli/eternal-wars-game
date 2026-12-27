@@ -86,13 +86,13 @@ public static class ObstacleFiller
             throw new ArgumentException("The map was not made from this template.", nameof(map));
         }
 
-        var table = map.Content.Objects.OfKind(MapObjectKind.Scenery).OrderBy(d => d.Id, StringComparer.Ordinal).ToList();
-        if (table.Count == 0)
+        var scenery = new SceneryPieces(map.Map, map.Content.Objects, seed);
+        if (scenery.Definitions.Count == 0)
         {
             return;
         }
 
-        var scenery = new SceneryPieces(table);
+        foreach (var seal in map.Objects.OfType<Scenery>()) scenery.Variety.Keep(seal.Definition, seal.Position);
 
         var streams = new SeedStreams(seed);
         var sources = new Dictionary<int, List<Scenery>>();
@@ -206,6 +206,7 @@ public static class ObstacleFiller
             // Only small accents need compensation in the large-piece pass.
             foreach (var accent in pieces)
             {
+                scenery.Variety.Keep(accent.Definition, accent.Position);
                 var count = accent.Footprint.OccupiedCells.Count;
                 if (count < LargePiece) largeGoal += count;
             }
@@ -259,7 +260,10 @@ public static class ObstacleFiller
                 anchor = tile;
                 near.Look(tile);
                 var chosen = fitting.Count == 0 ? scenery.Of(map.Definition(SceneryPlacer.Fallback)) : SceneryPlacer.Pick(fitting, terrain, random, affinity);
-                var piece = map.Add((Scenery)MapObject.Create(map.NextId(), chosen.Definition, chosen.TopLeft(tile)));
+                // Keep the original in the mirror plan. A different terrain list must never change a refit.
+                var piece = new Scenery(map.NextId(), chosen.Definition, chosen.TopLeft(tile));
+                var visible = scenery.Variety.Choose(chosen.Definition, piece.Position);
+                map.Add(visible == chosen.Definition ? piece : new Scenery(piece.Id, visible, piece.Position));
                 var cells = piece.OccupiedCells().Select(c => c.Position).ToList();
                 near.Add(chosen.Kind, cells);
                 free.ExceptWith(cells);
@@ -309,7 +313,7 @@ public static class ObstacleFiller
             var cells = piece.OccupiedCells().Select(c => Image(layout, c.Position, steps)).ToList();
             if (cells.All(free.Contains) && Standing(map, piece.Definition, cells, Substitutes(piece.Definition, pieces, near, ahead)) is var (definition, orientation, topLeft))
             {
-                map.Add(new Scenery(map.NextId(), definition, topLeft, orientation));
+                map.Add(new Scenery(map.NextId(), pieces.Variety.Image(piece, definition, topLeft, cells), topLeft, orientation));
                 near.Add(SceneryPlacer.KindOf(definition), cells);
                 filled += cells.Count;
             }
@@ -317,7 +321,7 @@ public static class ObstacleFiller
                 cells, free, shapes) is var (refitted, turned, topLeftNear, placed))
             {
                 // The image cells it leaves stay open ground: the zone's own fill tops up its share.
-                map.Add(new Scenery(map.NextId(), refitted, topLeftNear, turned));
+                map.Add(new Scenery(map.NextId(), pieces.Variety.Image(piece, refitted, topLeftNear, placed), topLeftNear, turned));
                 near.Add(SceneryPlacer.KindOf(refitted), placed);
                 filled += placed.Count;
                 free.ExceptWith(placed);

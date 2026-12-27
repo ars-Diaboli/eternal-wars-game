@@ -4074,7 +4074,7 @@
     {
       "kind": "scenery",
       "id": 439,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.treeline.spruce-bowl",
       "x": 61,
       "y": 16,
       "level": 0
@@ -4794,7 +4794,7 @@
     {
       "kind": "scenery",
       "id": 529,
-      "definition": "scenery.dead-tree.twisted-3",
+      "definition": "scenery.blight.coiled-bracken",
       "x": 18,
       "y": 4,
       "level": 0
@@ -5154,7 +5154,7 @@
     {
       "kind": "scenery",
       "id": 574,
-      "definition": "scenery.marsh.reed-shingle",
+      "definition": "scenery.marsh.mangrove-islet",
       "x": 33,
       "y": 11,
       "level": 0
@@ -5210,7 +5210,7 @@
     {
       "kind": "scenery",
       "id": 581,
-      "definition": "scenery.marsh.mangrove-islet",
+      "definition": "scenery.marsh.reed-shingle",
       "x": 43,
       "y": 8,
       "level": 0
@@ -5570,7 +5570,7 @@
     {
       "kind": "scenery",
       "id": 626,
-      "definition": "scenery.backwater.fern-cairn",
+      "definition": "scenery.backwater.curtain-willow",
       "x": 42,
       "y": 21,
       "level": 0
@@ -5674,7 +5674,7 @@
     {
       "kind": "scenery",
       "id": 639,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.amber-rift",
       "x": 62,
       "y": 17,
       "level": 0

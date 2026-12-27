@@ -7397,7 +7397,7 @@
     {
       "kind": "scenery",
       "id": 827,
-      "definition": "scenery.bush.small",
+      "definition": "scenery.thicket.strangler-roots",
       "x": 42,
       "y": 27,
       "level": 0
@@ -7453,7 +7453,7 @@
     {
       "kind": "scenery",
       "id": 834,
-      "definition": "scenery.bush.small",
+      "definition": "scenery.thicket.branch-tangle",
       "x": 42,
       "y": 28,
       "level": 0

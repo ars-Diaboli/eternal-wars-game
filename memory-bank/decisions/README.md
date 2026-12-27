@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-795**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-796**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -18,7 +18,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [combat.md](combat.md) | The battlefield, turn order, damage and cover, morale and luck, capabilities, war machines, deployment, sieges, the 3D battle scene. | 25 |
 | [ai.md](ai.md) | The adventure AI and the battle AI: targets, cost maps, estimates, spells, trading, arenas, faction balance runs. | 17 |
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 29 |
-| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 79 |
+| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 80 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 22 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 | [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 51 |
@@ -828,3 +828,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [792](presentation-world.md#adr-792-regional-scenery-on-existing-adventure-map-footprints-2026-12-27) | presentation-world | Regional scenery on existing adventure map footprints (2026-12-27) | implemented |
 | [793](presentation-world.md#adr-793-distinct-scenery-on-ice-stone-circles-coal-lava-and-beaches-2026-12-27) | presentation-world | Distinct scenery on ice, stone circles, coal, lava and beaches (2026-12-27) | implemented |
 | [794](presentation-rendering.md#adr-794-shared-125-percent-ui-scale-at-1600--900-2026-12-27) | presentation-rendering | Shared 125 percent UI scale at 1600 × 900 (2026-12-27) | implemented |
+| [795](random-maps-and-editor.md#adr-795-local-variation-in-natural-scenery-and-generator-version-41-2026-12-27) | random-maps-and-editor | Local variation in natural scenery and generator version 41 (2026-12-27) | implemented |

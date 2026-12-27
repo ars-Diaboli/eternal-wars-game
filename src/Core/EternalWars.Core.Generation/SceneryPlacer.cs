@@ -48,7 +48,7 @@ public static class SceneryPlacer
             near.Look(tile);
             var chosen = fitting.Count == 0 ? scenery.Of(map.Definition(Fallback)) : Pick(fitting, terrain, random, affinity);
             var topLeft = chosen.TopLeft(tile);
-            map.Add(MapObject.Create(map.NextId(), chosen.Definition, topLeft));
+            map.Add(MapObject.Create(map.NextId(), scenery.Variety.Choose(chosen.Definition, topLeft), topLeft));
             var cells = Cells(chosen.Definition, topLeft).ToList();
             near.Add(chosen.Kind, cells);
             left.ExceptWith(cells);
@@ -246,10 +246,12 @@ internal sealed class SceneryPieces
     private readonly Dictionary<MapObjectDefinition, Piece> _of = [];
     private readonly Dictionary<(TerrainType Terrain, bool Large), Piece[]> _on = [];
 
-    public SceneryPieces(IReadOnlyList<MapObjectDefinition> scenery)
+    public SceneryPieces(AdventureMap map, MapObjectCatalog catalog, ulong seed)
     {
+        var scenery = catalog.OfKind(MapObjectKind.Scenery).OrderBy(d => d.Id, StringComparer.Ordinal).ToList();
+        Variety = new SceneryVariation(map, scenery, seed);
         // Named art variants share the base piece's footprint. Do not multiply its generation weight.
-        // Keep authored scenery out of version 40's random draws.
+        // Keep authored scenery out of the weighted draw. SceneryVariation can vary a repeated natural piece afterwards.
         // The editor and its terrain-aware scatter brush still see the full catalog.
         Definitions = [.. scenery.Where(d => !SceneryVariants.IsNamed(d.Id)
             && !d.Id.Contains(".authored-", StringComparison.Ordinal)
@@ -257,6 +259,8 @@ internal sealed class SceneryPieces
             && !d.Id.StartsWith("scenery.hamlet.faction-", StringComparison.Ordinal))];
         _pieces = [.. Definitions.Select(d => new Piece(d))];
     }
+
+    public SceneryVariation Variety { get; }
 
     /// <summary>The table, in its order.</summary>
     public IReadOnlyList<MapObjectDefinition> Definitions { get; }

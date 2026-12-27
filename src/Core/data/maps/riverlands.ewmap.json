@@ -10251,7 +10251,7 @@
     {
       "kind": "scenery",
       "id": 1075,
-      "definition": "scenery.dead-tree.stand",
+      "definition": "scenery.blight.lace-willow",
       "x": 44,
       "y": 96,
       "level": 0
@@ -10515,7 +10515,7 @@
     {
       "kind": "scenery",
       "id": 1108,
-      "definition": "scenery.tree.grove",
+      "definition": "scenery.thicket.authored-woodlot-sett",
       "x": 91,
       "y": 15,
       "level": 0
@@ -11035,7 +11035,7 @@
     {
       "kind": "scenery",
       "id": 1173,
-      "definition": "scenery.tree.grove",
+      "definition": "scenery.thicket.authored-woodlot-sett",
       "x": 46,
       "y": 30,
       "level": 0
@@ -11699,7 +11699,7 @@
     {
       "kind": "scenery",
       "id": 1256,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.treeline.pine-gate",
       "x": 30,
       "y": 26,
       "level": 0
@@ -11707,7 +11707,7 @@
     {
       "kind": "scenery",
       "id": 1257,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.treeline.pine-gate",
       "x": 97,
       "y": 12,
       "level": 0
@@ -11787,7 +11787,7 @@
     {
       "kind": "scenery",
       "id": 1267,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.thicket.authored-woodlot-coppice",
       "x": 4,
       "y": 56,
       "level": 0
@@ -12003,7 +12003,7 @@
     {
       "kind": "scenery",
       "id": 1294,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.bush.row",
       "x": 88,
       "y": 64,
       "level": 0
@@ -12387,7 +12387,7 @@
     {
       "kind": "scenery",
       "id": 1342,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.treeline.stormfall",
       "x": 15,
       "y": 63,
       "level": 0
@@ -12539,7 +12539,7 @@
     {
       "kind": "scenery",
       "id": 1361,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.thicket.authored-woodlot-tracks",
       "x": 105,
       "y": 93,
       "level": 0
@@ -12731,7 +12731,7 @@
     {
       "kind": "scenery",
       "id": 1385,
-      "definition": "scenery.rock.medium",
+      "definition": "scenery.tor.shale-steps",
       "x": 68,
       "y": 4,
       "level": 0
@@ -12747,7 +12747,7 @@
     {
       "kind": "scenery",
       "id": 1387,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.treeline.pine-gate",
       "x": 25,
       "y": 31,
       "level": 0
@@ -12763,7 +12763,7 @@
     {
       "kind": "scenery",
       "id": 1389,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.bush.row",
       "x": 39,
       "y": 62,
       "level": 0
@@ -12835,7 +12835,7 @@
     {
       "kind": "scenery",
       "id": 1398,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.treeline.fir-saddle",
       "x": 3,
       "y": 12,
       "level": 0
@@ -12915,7 +12915,7 @@
     {
       "kind": "scenery",
       "id": 1408,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.treeline.fir-saddle",
       "x": 11,
       "y": 62,
       "level": 0
@@ -13107,7 +13107,7 @@
     {
       "kind": "scenery",
       "id": 1432,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.treeline.pine-gate",
       "x": 70,
       "y": 69,
       "level": 0
@@ -13227,7 +13227,7 @@
     {
       "kind": "scenery",
       "id": 1447,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.treeline.larch-hollow",
       "x": 13,
       "y": 2,
       "level": 0
@@ -13355,7 +13355,7 @@
     {
       "kind": "scenery",
       "id": 1463,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.thicket.authored-woodlot-coppice",
       "x": 104,
       "y": 49,
       "level": 0
@@ -13403,7 +13403,7 @@
     {
       "kind": "scenery",
       "id": 1469,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.bush.row",
       "x": 39,
       "y": 56,
       "level": 0
@@ -13411,7 +13411,7 @@
     {
       "kind": "scenery",
       "id": 1470,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.treeline.larch-hollow",
       "x": 96,
       "y": 14,
       "level": 0
@@ -13547,7 +13547,7 @@
     {
       "kind": "scenery",
       "id": 1487,
-      "definition": "scenery.bush.row",
+      "definition": "scenery.thicket.authored-woodlot-tracks",
       "x": 95,
       "y": 84,
       "level": 0
@@ -13667,7 +13667,7 @@
     {
       "kind": "scenery",
       "id": 1502,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.thicket.authored-woodlot-tracks",
       "x": 85,
       "y": 77,
       "level": 0
@@ -13739,7 +13739,7 @@
     {
       "kind": "scenery",
       "id": 1511,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.bush.row",
       "x": 49,
       "y": 30,
       "level": 0
@@ -14099,7 +14099,7 @@
     {
       "kind": "scenery",
       "id": 1556,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.bush.row",
       "x": 91,
       "y": 59,
       "level": 0
@@ -14115,7 +14115,7 @@
     {
       "kind": "scenery",
       "id": 1558,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.bush.row",
       "x": 53,
       "y": 48,
       "level": 0
@@ -14331,7 +14331,7 @@
     {
       "kind": "scenery",
       "id": 1585,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.thicket.ivy-boulder",
       "x": 73,
       "y": 73,
       "level": 0
@@ -14875,7 +14875,7 @@
     {
       "kind": "scenery",
       "id": 1653,
-      "definition": "scenery.backwater.fern-cairn",
+      "definition": "scenery.backwater.curtain-willow",
       "x": 43,
       "y": 55,
       "level": 0
@@ -15019,7 +15019,7 @@
     {
       "kind": "scenery",
       "id": 1671,
-      "definition": "scenery.tree.small",
+      "definition": "scenery.thicket.nurse-log",
       "x": 87,
       "y": 43,
       "level": 0
@@ -15187,7 +15187,7 @@
     {
       "kind": "scenery",
       "id": 1692,
-      "definition": "scenery.marsh.yellow-flag",
+      "definition": "scenery.marsh.reed-shingle",
       "x": 40,
       "y": 69,
       "level": 0
@@ -15339,7 +15339,7 @@
     {
       "kind": "scenery",
       "id": 1711,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.thicket.abandoned-nest",
       "x": 88,
       "y": 88,
       "level": 0
@@ -15379,7 +15379,7 @@
     {
       "kind": "scenery",
       "id": 1716,
-      "definition": "scenery.bush.small",
+      "definition": "scenery.thicket.nurse-log",
       "x": 5,
       "y": 72,
       "level": 0
@@ -15699,7 +15699,7 @@
     {
       "kind": "scenery",
       "id": 1756,
-      "definition": "scenery.bush.small",
+      "definition": "scenery.thicket.abandoned-nest",
       "x": 109,
       "y": 50,
       "level": 0
@@ -16323,7 +16323,7 @@
     {
       "kind": "scenery",
       "id": 1834,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.tree.small",
       "x": 105,
       "y": 98,
       "level": 0
@@ -16451,7 +16451,7 @@
     {
       "kind": "scenery",
       "id": 1850,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.bush.small",
       "x": 43,
       "y": 64,
       "level": 0
@@ -17275,7 +17275,7 @@
     {
       "kind": "scenery",
       "id": 1953,
-      "definition": "scenery.tree.small",
+      "definition": "scenery.thicket.nurse-log",
       "x": 11,
       "y": 99,
       "level": 0
@@ -17651,7 +17651,7 @@
     {
       "kind": "scenery",
       "id": 2000,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.thicket.split-stump",
       "x": 73,
       "y": 24,
       "level": 0
@@ -17707,7 +17707,7 @@
     {
       "kind": "scenery",
       "id": 2007,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.thicket.bramble-wall",
       "x": 8,
       "y": 42,
       "level": 0
@@ -17755,7 +17755,7 @@
     {
       "kind": "scenery",
       "id": 2013,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.thicket.uprooted-fir",
       "x": 3,
       "y": 7,
       "level": 0
@@ -17787,7 +17787,7 @@
     {
       "kind": "scenery",
       "id": 2017,
-      "definition": "scenery.tree.small",
+      "definition": "scenery.bush.small",
       "x": 48,
       "y": 32,
       "level": 0
@@ -17867,7 +17867,7 @@
     {
       "kind": "scenery",
       "id": 2027,
-      "definition": "scenery.bush.small",
+      "definition": "scenery.thicket.authored-woodlot-ants",
       "x": 109,
       "y": 14,
       "level": 0
@@ -17963,7 +17963,7 @@
     {
       "kind": "scenery",
       "id": 2039,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.thicket.authored-delve-chimney",
       "x": 86,
       "y": 98,
       "level": 0
@@ -18059,7 +18059,7 @@
     {
       "kind": "scenery",
       "id": 2051,
-      "definition": "scenery.tree.small",
+      "definition": "scenery.thicket.thorn-brake",
       "x": 94,
       "y": 14,
       "level": 0
@@ -18067,7 +18067,7 @@
     {
       "kind": "scenery",
       "id": 2052,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.thicket.bramble-wall",
       "x": 95,
       "y": 14,
       "level": 0
@@ -18179,7 +18179,7 @@
     {
       "kind": "scenery",
       "id": 2066,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.thicket.hollow-sentinel",
       "x": 94,
       "y": 15,
       "level": 0
@@ -18203,7 +18203,7 @@
     {
       "kind": "scenery",
       "id": 2069,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.thicket.authored-woodlot-nest",
       "x": 100,
       "y": 49,
       "level": 0
@@ -18235,7 +18235,7 @@
     {
       "kind": "scenery",
       "id": 2073,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.thicket.hollow-sentinel",
       "x": 65,
       "y": 23,
       "level": 0
@@ -18379,7 +18379,7 @@
     {
       "kind": "scenery",
       "id": 2091,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.bush.small",
       "x": 23,
       "y": 23,
       "level": 0
@@ -18635,7 +18635,7 @@
     {
       "kind": "scenery",
       "id": 2123,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.thicket.authored-woodlot-nest",
       "x": 39,
       "y": 48,
       "level": 0
@@ -18859,7 +18859,7 @@
     {
       "kind": "scenery",
       "id": 2151,
-      "definition": "scenery.marsh.weeping-willow",
+      "definition": "scenery.marsh.yellow-flag",
       "x": 78,
       "y": 18,
       "level": 0
@@ -18875,7 +18875,7 @@
     {
       "kind": "scenery",
       "id": 2153,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.thicket.nurse-log",
       "x": 42,
       "y": 30,
       "level": 0
@@ -18939,7 +18939,7 @@
     {
       "kind": "scenery",
       "id": 2161,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.thicket.fallen-spruce-crown",
       "x": 92,
       "y": 97,
       "level": 0
@@ -18963,7 +18963,7 @@
     {
       "kind": "scenery",
       "id": 2164,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.thicket.bramble-wall",
       "x": 86,
       "y": 95,
       "level": 0
@@ -18971,7 +18971,7 @@
     {
       "kind": "scenery",
       "id": 2165,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.tree.small",
       "x": 109,
       "y": 75,
       "level": 0
@@ -19179,7 +19179,7 @@
     {
       "kind": "scenery",
       "id": 2191,
-      "definition": "scenery.tor.glacial-erratic",
+      "definition": "scenery.outcrop.ivy-crag",
       "x": 6,
       "y": 37,
       "level": 0
@@ -19211,7 +19211,7 @@
     {
       "kind": "scenery",
       "id": 2195,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.thicket.fallen-spruce-crown",
       "x": 17,
       "y": 8,
       "level": 0
@@ -19331,7 +19331,7 @@
     {
       "kind": "scenery",
       "id": 2210,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.thicket.bramble-wall",
       "x": 74,
       "y": 67,
       "level": 0
@@ -19339,7 +19339,7 @@
     {
       "kind": "scenery",
       "id": 2211,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.thicket.ivy-boulder",
       "x": 28,
       "y": 20,
       "level": 0
@@ -19451,7 +19451,7 @@
     {
       "kind": "scenery",
       "id": 2225,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.thicket.authored-woodlot-nest",
       "x": 97,
       "y": 95,
       "level": 0
@@ -19571,7 +19571,7 @@
     {
       "kind": "scenery",
       "id": 2240,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.thicket.nurse-log",
       "x": 51,
       "y": 52,
       "level": 0
@@ -19595,7 +19595,7 @@
     {
       "kind": "scenery",
       "id": 2243,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.thicket.bramble-wall",
       "x": 28,
       "y": 47,
       "level": 0
@@ -19667,7 +19667,7 @@
     {
       "kind": "scenery",
       "id": 2252,
-      "definition": "scenery.tree.small",
+      "definition": "scenery.thicket.autumn-mound",
       "x": 77,
       "y": 60,
       "level": 0
@@ -19763,7 +19763,7 @@
     {
       "kind": "scenery",
       "id": 2264,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.thicket.strangler-roots",
       "x": 32,
       "y": 56,
       "level": 0
@@ -19867,7 +19867,7 @@
     {
       "kind": "scenery",
       "id": 2277,
-      "definition": "scenery.tor.glacial-erratic",
+      "definition": "scenery.outcrop.river-shingle",
       "x": 70,
       "y": 83,
       "level": 0
@@ -19915,7 +19915,7 @@
     {
       "kind": "scenery",
       "id": 2283,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.tree.small",
       "x": 71,
       "y": 67,
       "level": 0
@@ -20051,7 +20051,7 @@
     {
       "kind": "scenery",
       "id": 2300,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.thicket.nurse-log",
       "x": 41,
       "y": 19,
       "level": 0
@@ -20139,7 +20139,7 @@
     {
       "kind": "scenery",
       "id": 2311,
-      "definition": "scenery.tree.small",
+      "definition": "scenery.bush.small",
       "x": 79,
       "y": 49,
       "level": 0
@@ -20171,7 +20171,7 @@
     {
       "kind": "scenery",
       "id": 2315,
-      "definition": "scenery.tree.small",
+      "definition": "scenery.bush.small",
       "x": 17,
       "y": 58,
       "level": 0
@@ -20283,7 +20283,7 @@
     {
       "kind": "scenery",
       "id": 2329,
-      "definition": "scenery.tree.small",
+      "definition": "scenery.thicket.authored-woodlot-bramble",
       "x": 20,
       "y": 58,
       "level": 0
@@ -20291,7 +20291,7 @@
     {
       "kind": "scenery",
       "id": 2330,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.thicket.autumn-mound",
       "x": 88,
       "y": 59,
       "level": 0
@@ -20307,7 +20307,7 @@
     {
       "kind": "scenery",
       "id": 2332,
-      "definition": "scenery.tree.small",
+      "definition": "scenery.thicket.bramble-wall",
       "x": 36,
       "y": 56,
       "level": 0
@@ -20331,7 +20331,7 @@
     {
       "kind": "scenery",
       "id": 2335,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.thicket.autumn-mound",
       "x": 34,
       "y": 57,
       "level": 0
@@ -20379,7 +20379,7 @@
     {
       "kind": "scenery",
       "id": 2341,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.thicket.nurse-log",
       "x": 82,
       "y": 48,
       "level": 0
@@ -20387,7 +20387,7 @@
     {
       "kind": "scenery",
       "id": 2342,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.thicket.bramble-wall",
       "x": 79,
       "y": 48,
       "level": 0
@@ -20395,7 +20395,7 @@
     {
       "kind": "scenery",
       "id": 2343,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.thicket.authored-woodlot-bramble",
       "x": 89,
       "y": 63,
       "level": 0
@@ -20515,7 +20515,7 @@
     {
       "kind": "scenery",
       "id": 2358,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.thicket.bramble-wall",
       "x": 107,
       "y": 28,
       "level": 0
@@ -20523,7 +20523,7 @@
     {
       "kind": "scenery",
       "id": 2359,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.thicket.bramble-wall",
       "x": 19,
       "y": 33,
       "level": 0

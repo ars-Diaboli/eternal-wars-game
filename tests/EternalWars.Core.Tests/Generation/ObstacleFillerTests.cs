@@ -15,7 +15,7 @@ public class ObstacleFillerTests
     public void AuthoredFieldsAndVillagesDoNotChangeTheSeededPool()
     {
         var catalog = MapObjectCatalog.Default;
-        var pieces = new SceneryPieces([.. catalog.OfKind(MapObjectKind.Scenery)]);
+        var pieces = new SceneryPieces(new AdventureMap(1, 1), catalog, 1);
         Assert.DoesNotContain(catalog.Get("scenery.farmyard.harvest-wheat"), pieces.Definitions);
         Assert.DoesNotContain(catalog.Get("scenery.hamlet.faction-haven"), pieces.Definitions);
         Assert.DoesNotContain(catalog.Get("scenery.mountain.authored-arete"), pieces.Definitions);
@@ -38,7 +38,7 @@ public class ObstacleFillerTests
         var mine = map.Add(new Mine(map.NextId(), map.Definition("mine.ore"), origin));
         var zone = ZoneOf(map, mine.VisitPosition);
         var groups = new SettlementGroups(map, new SeedStreams(2));
-        var scenery = new SceneryPieces([.. map.Content.Objects.OfKind(MapObjectKind.Scenery)]);
+        var scenery = new SceneryPieces(map.Map, map.Content.Objects, 2);
         var near = new SceneryNeighbourhood();
         var pieces = new List<Scenery>();
         var free = new HashSet<MapPosition>();
@@ -343,7 +343,7 @@ public class ObstacleFillerTests
         int All(int zone) => pieces.Count(p => p.Zone == zone);
         // Some grounds have no large kind (dirt, for one), or only one a fill lays a few of (shallow water's fisher stilts, ADR-560): a start of
         // such a town's terrain has small pieces where its first zone's landmarks are.
-        var large = new SceneryPieces([.. map.Content.Objects.OfKind(MapObjectKind.Scenery)]).Definitions
+        var large = new SceneryPieces(map.Map, map.Content.Objects, seed).Definitions
             .Where(d => d.Footprint.OccupiedCells.Count >= ObstacleFiller.LargePiece
             && SceneryPlacer.MostOf(SceneryPlacer.KindOf(d)) == int.MaxValue).ToList();
         bool HasLargeKinds(int zone) => map.Layout.Tiles(zone).GroupBy(t => map.Map.GetTerrain(new MapPosition(t.X, t.Y, t.Level)))

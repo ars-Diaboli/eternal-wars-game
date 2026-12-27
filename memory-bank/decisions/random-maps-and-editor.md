@@ -85,6 +85,7 @@
 | [674](#adr-674-labeled-random-map-setup-and-retry-without-losing-settings-2026-12-20) | Labeled random-map setup and retry without losing settings (2026-12-20) | implemented; rendered review open |
 | [676](#adr-676-one-searchable-new-game-map-browser-with-cached-preview-2026-12-20) | One searchable new-game map browser with cached preview (2026-12-20) | implemented; rendered review open |
 | [693](#adr-693-smaller-editor-terrain-chunks-and-dock-culling-2026-12-20) | Smaller editor terrain chunks and dock culling (2026-12-20) | implemented, rollout on hold |
+| [795](#adr-795-local-variation-in-natural-scenery-and-generator-version-41-2026-12-27) | Local variation in natural scenery and generator version 41 (2026-12-27) | implemented |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -2151,3 +2152,16 @@ include wind travel. Keep original bounds for mesh selection and stable slots fo
 Restore the complete set for atmosphere previews and the shared-world export camera.
 The [performance review](../../docs/papers/geometry-performance-2026-12-20.md) records
 the remaining integrated GPU limit. Keep the existing budgets and pilot scope.
+
+### ADR-795: Local variation in natural scenery and generator version 41 (2026-12-27)
+
+**Status**: implemented. Extends ADR-555, ADR-637 and ADR-792. Amends ADR-793 for generated maps.
+
+Keep the weighted footprint draw stable. More entries in that draw would change the later
+layout and make a larger art family more common. Give repeated natural pieces a separate
+[local choice](../../docs/design/random-maps.md#free-paths-and-obstacle-fill) compatible with
+the whole footprint. This includes regional outcrops on their home ground. Keep the original
+piece for mirror fitting and use version 41 because the resulting object definitions are saved.
+The [shipped recipes](../../docs/technical/map-composing.md#keeping-a-finished-layout) protect
+their explicit scenes. The [comparison](../../docs/papers/scenery-composition/README.md)
+checks model combinations, occupied cells, navigation and gameplay separately.

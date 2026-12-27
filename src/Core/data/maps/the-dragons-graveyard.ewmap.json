@@ -7588,7 +7588,7 @@
     {
       "kind": "scenery",
       "id": 845,
-      "definition": "scenery.dead-tree.twisted-2",
+      "definition": "scenery.blight.dust-sallow",
       "x": 54,
       "y": 18,
       "level": 0
@@ -7676,7 +7676,7 @@
     {
       "kind": "scenery",
       "id": 856,
-      "definition": "scenery.dead-tree.twisted-1",
+      "definition": "scenery.blight.shroud-larch",
       "x": 27,
       "y": 46,
       "level": 0
@@ -7764,7 +7764,7 @@
     {
       "kind": "scenery",
       "id": 867,
-      "definition": "scenery.tor.basalt-stack",
+      "definition": "scenery.outcrop.wind-pedestal",
       "x": 17,
       "y": 41,
       "level": 0
@@ -7868,7 +7868,7 @@
     {
       "kind": "scenery",
       "id": 880,
-      "definition": "scenery.dead-tree.twisted",
+      "definition": "scenery.dead-tree.twisted-4",
       "x": 34,
       "y": 5,
       "level": 0

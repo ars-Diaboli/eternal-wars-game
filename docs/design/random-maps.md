@@ -217,6 +217,18 @@ even after terrain patches and roads have been added. Unset zones follow each ti
     wheels without a river. In a start zone the scatter pass limits new water to one tile in forty of its
     fillable ground. Scenery fills the surroundings of towns and large landmarks last, keeping views open
     where the zone's density allows.
+  - **Local variation** (ADR-795). After choosing a piece of natural scenery, the fill looks for the same
+    definition within three tiles in both axes on that level. On a repeat it can show another member of
+    the same family with the same rectangular footprint. Every tile must suit that member. Woods, fungi,
+    stone, deadwood, desert plants, marsh plants and backwaters have separate choices. Do not reuse a
+    nearby definition or select a new authored accent beside another. Keep bushes and thickets low
+    so they do not hide treasure. Skip substitutions between the numbered single pines, which draw from
+    the same stand. Keep the original when no alternative fits. Regional outcrops use only their first
+    listed terrain. The fill remembers settlement accents without
+    replacing them. The same choice runs on the scenery sealing guarded treasure.
+    A separate seed stream leaves the original draws, grouping, caps and water budget intact. Fit the original
+    in mirrored zones first, then carry its variation over if the image still uses that original and all
+    transformed cells suit the alternative. Generation version 41 records these scenery choices.
   - **Mirrored zones** (ADR-117, ADR-425): the first zone of a mirror cycle is filled; its images get its pieces through the symmetry, turned
     to lie as the image, or a piece of the same shape made for the image's ground where the terrain differs (a start zone's terrain is its
     town's), one of its own kind first; the copy and the image's own fill are one fill, so landmarks stand in no more often than a fill lays

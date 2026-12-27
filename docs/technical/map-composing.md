@@ -46,8 +46,14 @@ existing object's origin on the current level and the new scenery ID without `sc
 The composer finishes the ordinary draw first. It rejects a missing origin, a different occupied
 footprint or a replacement that cannot grow or stand on every tile. The ID and position stay fixed.
 The dryland, forsaken, fell and [regional terrain](../papers/terrain-variety/README.md) sets are
-reserved for named scenes in these recipes. Authors can use them in the editor. They stay
-outside the random map generator's seeded draw.
+reserved for named scenes in these recipes. Authors can use them in the editor.
+
+The composer applies [local variation](../design/random-maps.md#free-paths-and-obstacle-fill)
+only to ordinary natural scenery from `Dress`. Earlier scenes, rows, lines, authored pieces and
+explicit substitutions inform the nearby choices and keep their original definitions. Match an
+automatic change to its placement index. A tree can occupy the open corner of a lake at the
+same origin. The [composition review](../papers/scenery-composition/README.md) compares all
+sixteen recipes with the generated maps.
 
 `lots` compares alternative stocks before these substitutions because the free ground varies.
 After changing the lot, check the exact origins again. Compose all maps in a staging folder and

@@ -7687,7 +7687,7 @@
     {
       "kind": "scenery",
       "id": 813,
-      "definition": "scenery.tor.snow-scree",
+      "definition": "scenery.tor.lichen-crown",
       "x": 3,
       "y": 55,
       "level": 0
@@ -8023,7 +8023,7 @@
     {
       "kind": "scenery",
       "id": 855,
-      "definition": "scenery.treeline.mugo-bank",
+      "definition": "scenery.treeline.amber-larch",
       "x": 67,
       "y": 67,
       "level": 0
@@ -8087,7 +8087,7 @@
     {
       "kind": "scenery",
       "id": 863,
-      "definition": "scenery.treeline.mugo-bank",
+      "definition": "scenery.treeline.amber-larch",
       "x": 70,
       "y": 86,
       "level": 0
@@ -8183,7 +8183,7 @@
     {
       "kind": "scenery",
       "id": 875,
-      "definition": "scenery.treeline.mugo-bank",
+      "definition": "scenery.treeline.amber-larch",
       "x": 58,
       "y": 85,
       "level": 0
@@ -8559,7 +8559,7 @@
     {
       "kind": "scenery",
       "id": 922,
-      "definition": "scenery.treeline.wind-cut",
+      "definition": "scenery.treeline.spruce-bowl",
       "x": 27,
       "y": 65,
       "level": 0
@@ -8607,7 +8607,7 @@
     {
       "kind": "scenery",
       "id": 928,
-      "definition": "scenery.treeline.spruce-bowl",
+      "definition": "scenery.treeline.larch-hollow",
       "x": 57,
       "y": 73,
       "level": 0
@@ -9351,7 +9351,7 @@
     {
       "kind": "scenery",
       "id": 1021,
-      "definition": "scenery.tor.twin-tors",
+      "definition": "scenery.tor.sea-window",
       "x": 61,
       "y": 52,
       "level": 0
@@ -9895,7 +9895,7 @@
     {
       "kind": "scenery",
       "id": 1089,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.bush.row",
       "x": 55,
       "y": 14,
       "level": 0
@@ -9975,7 +9975,7 @@
     {
       "kind": "scenery",
       "id": 1099,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.treeline.ember-copse",
       "x": 35,
       "y": 86,
       "level": 0
@@ -10175,7 +10175,7 @@
     {
       "kind": "scenery",
       "id": 1124,
-      "definition": "scenery.outcrop.rift-circle",
+      "definition": "scenery.tor.twin-tors",
       "x": 34,
       "y": 43,
       "level": 0
@@ -10319,7 +10319,7 @@
     {
       "kind": "scenery",
       "id": 1142,
-      "definition": "scenery.tor.sea-window",
+      "definition": "scenery.outcrop.rift-circle",
       "x": 55,
       "y": 50,
       "level": 0
@@ -10335,7 +10335,7 @@
     {
       "kind": "scenery",
       "id": 1144,
-      "definition": "scenery.tor.sea-window",
+      "definition": "scenery.outcrop.rift-circle",
       "x": 32,
       "y": 32,
       "level": 0
@@ -10399,7 +10399,7 @@
     {
       "kind": "scenery",
       "id": 1152,
-      "definition": "scenery.tor.twin-tors",
+      "definition": "scenery.tor.sea-window",
       "x": 33,
       "y": 36,
       "level": 0
@@ -10751,7 +10751,7 @@
     {
       "kind": "scenery",
       "id": 1196,
-      "definition": "scenery.tor.capstone",
+      "definition": "scenery.outcrop.tilted-slate",
       "x": 41,
       "y": 36,
       "level": 0
@@ -11151,7 +11151,7 @@
     {
       "kind": "scenery",
       "id": 1246,
-      "definition": "scenery.tor.capstone",
+      "definition": "scenery.outcrop.lichen-wall",
       "x": 30,
       "y": 48,
       "level": 0
@@ -11207,7 +11207,7 @@
     {
       "kind": "scenery",
       "id": 1253,
-      "definition": "scenery.tor.capstone",
+      "definition": "scenery.outcrop.tilted-slate",
       "x": 30,
       "y": 47,
       "level": 0
@@ -11279,7 +11279,7 @@
     {
       "kind": "scenery",
       "id": 1262,
-      "definition": "scenery.treeline.amber-rift",
+      "definition": "scenery.thicket.autumn-mound",
       "x": 56,
       "y": 81,
       "level": 0
@@ -11599,7 +11599,7 @@
     {
       "kind": "scenery",
       "id": 1302,
-      "definition": "scenery.treeline.pine-scour",
+      "definition": "scenery.thicket.uprooted-fir",
       "x": 21,
       "y": 2,
       "level": 0
@@ -11663,7 +11663,7 @@
     {
       "kind": "scenery",
       "id": 1310,
-      "definition": "scenery.treeline.pine-scour",
+      "definition": "scenery.thicket.snapped-birch",
       "x": 3,
       "y": 16,
       "level": 0
@@ -12407,7 +12407,7 @@
     {
       "kind": "scenery",
       "id": 1403,
-      "definition": "scenery.tor.capstone",
+      "definition": "scenery.outcrop.tilted-slate",
       "x": 75,
       "y": 54,
       "level": 0
@@ -12855,7 +12855,7 @@
     {
       "kind": "scenery",
       "id": 1459,
-      "definition": "scenery.treeline.birch-fan",
+      "definition": "scenery.treeline.old-root",
       "x": 29,
       "y": 70,
       "level": 0
@@ -12935,7 +12935,7 @@
     {
       "kind": "scenery",
       "id": 1469,
-      "definition": "scenery.tor.capstone",
+      "definition": "scenery.outcrop.lichen-wall",
       "x": 27,
       "y": 57,
       "level": 0
@@ -13047,7 +13047,7 @@
     {
       "kind": "scenery",
       "id": 1483,
-      "definition": "scenery.tor.capstone",
+      "definition": "scenery.outcrop.heather-circle",
       "x": 55,
       "y": 54,
       "level": 0
@@ -13095,7 +13095,7 @@
     {
       "kind": "scenery",
       "id": 1489,
-      "definition": "scenery.tor.basalt-stack",
+      "definition": "scenery.outcrop.snow-tor",
       "x": 27,
       "y": 27,
       "level": 0
@@ -13127,7 +13127,7 @@
     {
       "kind": "scenery",
       "id": 1493,
-      "definition": "scenery.tor.capstone",
+      "definition": "scenery.outcrop.tilted-slate",
       "x": 44,
       "y": 70,
       "level": 0
@@ -13167,7 +13167,7 @@
     {
       "kind": "scenery",
       "id": 1498,
-      "definition": "scenery.outcrop.tilted-slate",
+      "definition": "scenery.outcrop.heather-circle",
       "x": 43,
       "y": 37,
       "level": 0
@@ -13271,7 +13271,7 @@
     {
       "kind": "scenery",
       "id": 1511,
-      "definition": "scenery.tor.capstone",
+      "definition": "scenery.outcrop.lichen-wall",
       "x": 37,
       "y": 53,
       "level": 0
@@ -13287,7 +13287,7 @@
     {
       "kind": "scenery",
       "id": 1513,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.amber-rift",
       "x": 40,
       "y": 8,
       "level": 0
@@ -13327,7 +13327,7 @@
     {
       "kind": "scenery",
       "id": 1518,
-      "definition": "scenery.outcrop.heather-circle",
+      "definition": "scenery.outcrop.lichen-wall",
       "x": 74,
       "y": 52,
       "level": 0
@@ -13471,7 +13471,7 @@
     {
       "kind": "scenery",
       "id": 1536,
-      "definition": "scenery.tor.capstone",
+      "definition": "scenery.outcrop.tilted-slate",
       "x": 37,
       "y": 55,
       "level": 0
@@ -13511,7 +13511,7 @@
     {
       "kind": "scenery",
       "id": 1541,
-      "definition": "scenery.tor.capstone",
+      "definition": "scenery.outcrop.balanced-cairn",
       "x": 65,
       "y": 55,
       "level": 0
@@ -13591,7 +13591,7 @@
     {
       "kind": "scenery",
       "id": 1551,
-      "definition": "scenery.treeline.old-root",
+      "definition": "scenery.thicket.snapped-birch",
       "x": 4,
       "y": 8,
       "level": 0
@@ -13711,7 +13711,7 @@
     {
       "kind": "scenery",
       "id": 1566,
-      "definition": "scenery.treeline.pine-scour",
+      "definition": "scenery.treeline.old-root",
       "x": 23,
       "y": 74,
       "level": 0
@@ -13943,7 +13943,7 @@
     {
       "kind": "scenery",
       "id": 1595,
-      "definition": "scenery.treeline.amber-rift",
+      "definition": "scenery.thicket.uprooted-fir",
       "x": 56,
       "y": 10,
       "level": 0
@@ -14055,7 +14055,7 @@
     {
       "kind": "scenery",
       "id": 1609,
-      "definition": "scenery.tor.capstone",
+      "definition": "scenery.outcrop.heather-circle",
       "x": 28,
       "y": 49,
       "level": 0
@@ -14095,7 +14095,7 @@
     {
       "kind": "scenery",
       "id": 1614,
-      "definition": "scenery.tor.capstone",
+      "definition": "scenery.outcrop.tilted-slate",
       "x": 43,
       "y": 41,
       "level": 0
@@ -14143,7 +14143,7 @@
     {
       "kind": "scenery",
       "id": 1620,
-      "definition": "scenery.treeline.pine-scour",
+      "definition": "scenery.tree.pine-1",
       "x": 54,
       "y": 20,
       "level": 0
@@ -14207,7 +14207,7 @@
     {
       "kind": "scenery",
       "id": 1628,
-      "definition": "scenery.outcrop.balanced-cairn",
+      "definition": "scenery.tor.capstone",
       "x": 75,
       "y": 51,
       "level": 0
@@ -14367,7 +14367,7 @@
     {
       "kind": "scenery",
       "id": 1648,
-      "definition": "scenery.treeline.birch-fan",
+      "definition": "scenery.treeline.amber-rift",
       "x": 80,
       "y": 43,
       "level": 0
@@ -14431,7 +14431,7 @@
     {
       "kind": "scenery",
       "id": 1656,
-      "definition": "scenery.outcrop.tilted-slate",
+      "definition": "scenery.outcrop.heather-circle",
       "x": 42,
       "y": 41,
       "level": 0
@@ -14455,7 +14455,7 @@
     {
       "kind": "scenery",
       "id": 1659,
-      "definition": "scenery.treeline.amber-rift",
+      "definition": "scenery.tree.small",
       "x": 5,
       "y": 6,
       "level": 0
@@ -14527,7 +14527,7 @@
     {
       "kind": "scenery",
       "id": 1668,
-      "definition": "scenery.treeline.amber-rift",
+      "definition": "scenery.treeline.old-root",
       "x": 18,
       "y": 70,
       "level": 0
@@ -14671,7 +14671,7 @@
     {
       "kind": "scenery",
       "id": 1686,
-      "definition": "scenery.treeline.pine-scour",
+      "definition": "scenery.thicket.ivy-boulder",
       "x": 10,
       "y": 32,
       "level": 0
@@ -14855,7 +14855,7 @@
     {
       "kind": "scenery",
       "id": 1709,
-      "definition": "scenery.tor.riven-tor",
+      "definition": "scenery.outcrop.heather-circle",
       "x": 5,
       "y": 55,
       "level": 0
@@ -14951,7 +14951,7 @@
     {
       "kind": "scenery",
       "id": 1721,
-      "definition": "scenery.treeline.amber-rift",
+      "definition": "scenery.thicket.authored-woodlot-ants",
       "x": 77,
       "y": 36,
       "level": 0
@@ -14959,7 +14959,7 @@
     {
       "kind": "scenery",
       "id": 1722,
-      "definition": "scenery.treeline.amber-rift",
+      "definition": "scenery.treeline.birch-fan",
       "x": 82,
       "y": 69,
       "level": 0
@@ -15039,7 +15039,7 @@
     {
       "kind": "scenery",
       "id": 1732,
-      "definition": "scenery.outcrop.heather-circle",
+      "definition": "scenery.tor.capstone",
       "x": 41,
       "y": 34,
       "level": 0
@@ -15111,7 +15111,7 @@
     {
       "kind": "scenery",
       "id": 1741,
-      "definition": "scenery.tor.capstone",
+      "definition": "scenery.outcrop.lichen-wall",
       "x": 46,
       "y": 41,
       "level": 0
@@ -15159,7 +15159,7 @@
     {
       "kind": "scenery",
       "id": 1747,
-      "definition": "scenery.outcrop.lichen-wall",
+      "definition": "scenery.outcrop.balanced-cairn",
       "x": 39,
       "y": 51,
       "level": 0
@@ -15247,7 +15247,7 @@
     {
       "kind": "scenery",
       "id": 1758,
-      "definition": "scenery.outcrop.heather-circle",
+      "definition": "scenery.outcrop.lichen-wall",
       "x": 32,
       "y": 39,
       "level": 0
@@ -15263,7 +15263,7 @@
     {
       "kind": "scenery",
       "id": 1760,
-      "definition": "scenery.tor.capstone",
+      "definition": "scenery.outcrop.balanced-cairn",
       "x": 49,
       "y": 39,
       "level": 0
@@ -15319,7 +15319,7 @@
     {
       "kind": "scenery",
       "id": 1767,
-      "definition": "scenery.tor.capstone",
+      "definition": "scenery.outcrop.heather-circle",
       "x": 49,
       "y": 40,
       "level": 0
@@ -15359,7 +15359,7 @@
     {
       "kind": "scenery",
       "id": 1772,
-      "definition": "scenery.tor.glacial-erratic",
+      "definition": "scenery.outcrop.snow-tor",
       "x": 77,
       "y": 82,
       "level": 0
@@ -15391,7 +15391,7 @@
     {
       "kind": "scenery",
       "id": 1776,
-      "definition": "scenery.tor.glacial-erratic",
+      "definition": "scenery.tor.basalt-stack",
       "x": 78,
       "y": 81,
       "level": 0
@@ -15407,7 +15407,7 @@
     {
       "kind": "scenery",
       "id": 1778,
-      "definition": "scenery.treeline.amber-rift",
+      "definition": "scenery.treeline.old-root",
       "x": 62,
       "y": 76,
       "level": 0
@@ -15415,7 +15415,7 @@
     {
       "kind": "scenery",
       "id": 1779,
-      "definition": "scenery.tor.capstone",
+      "definition": "scenery.outcrop.tilted-slate",
       "x": 49,
       "y": 38,
       "level": 0
@@ -15423,7 +15423,7 @@
     {
       "kind": "scenery",
       "id": 1780,
-      "definition": "scenery.outcrop.heather-circle",
+      "definition": "scenery.outcrop.balanced-cairn",
       "x": 44,
       "y": 42,
       "level": 0
@@ -15439,7 +15439,7 @@
     {
       "kind": "scenery",
       "id": 1782,
-      "definition": "scenery.tor.capstone",
+      "definition": "scenery.outcrop.heather-circle",
       "x": 40,
       "y": 50,
       "level": 0
@@ -15471,7 +15471,7 @@
     {
       "kind": "scenery",
       "id": 1786,
-      "definition": "scenery.outcrop.heather-circle",
+      "definition": "scenery.outcrop.balanced-cairn",
       "x": 40,
       "y": 43,
       "level": 0
@@ -15495,7 +15495,7 @@
     {
       "kind": "scenery",
       "id": 1789,
-      "definition": "scenery.tor.capstone",
+      "definition": "scenery.outcrop.lichen-wall",
       "x": 60,
       "y": 30,
       "level": 0
@@ -15551,7 +15551,7 @@
     {
       "kind": "scenery",
       "id": 1796,
-      "definition": "scenery.tor.capstone",
+      "definition": "scenery.outcrop.lichen-wall",
       "x": 38,
       "y": 45,
       "level": 0
@@ -15567,7 +15567,7 @@
     {
       "kind": "scenery",
       "id": 1798,
-      "definition": "scenery.tor.capstone",
+      "definition": "scenery.outcrop.balanced-cairn",
       "x": 40,
       "y": 56,
       "level": 0

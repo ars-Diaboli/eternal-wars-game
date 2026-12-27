@@ -1,5 +1,5 @@
-ffa-4 at 96, seed 1, 14 days, generator v40
-commands 529, digest 08A4222C60671A62
+ffa-4 at 96, seed 1, 14 days, generator v41
+commands 529, digest FF2C787D516E80BD
 turns 56, battles 11
 path searches 391, found 391, cost maps 450, tiles expanded 259596
 battle estimates asked 1948, played 86

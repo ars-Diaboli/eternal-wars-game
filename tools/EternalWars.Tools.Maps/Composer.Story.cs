@@ -97,10 +97,11 @@ internal sealed partial class Composer
         OpenWays();
         if (!bare)
         {
+            var firstFill = _placed.Count;
             Dress();
             if (!compareLots)
             {
-                ApplyRedressing();
+                ApplyRedressing(firstFill);
             }
 
             SetMoods();

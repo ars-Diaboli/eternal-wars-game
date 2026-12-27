@@ -4352,7 +4352,7 @@
     {
       "kind": "scenery",
       "id": 454,
-      "definition": "scenery.dead-tree.stand",
+      "definition": "scenery.blight.blighted-elder",
       "x": 59,
       "y": 5,
       "level": 0
@@ -5624,7 +5624,7 @@
     {
       "kind": "scenery",
       "id": 613,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.bush.row",
       "x": 17,
       "y": 45,
       "level": 0
@@ -5808,7 +5808,7 @@
     {
       "kind": "scenery",
       "id": 636,
-      "definition": "scenery.blight.funnel-den",
+      "definition": "scenery.deadwood.white-snags",
       "x": 59,
       "y": 33,
       "level": 0
@@ -6760,7 +6760,7 @@
     {
       "kind": "scenery",
       "id": 755,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.thicket.nurse-log",
       "x": 15,
       "y": 60,
       "level": 0
@@ -7064,7 +7064,7 @@
     {
       "kind": "scenery",
       "id": 793,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.old-root",
       "x": 26,
       "y": 32,
       "level": 0
@@ -7464,7 +7464,7 @@
     {
       "kind": "scenery",
       "id": 843,
-      "definition": "scenery.tree.small",
+      "definition": "scenery.tree.pine-4",
       "x": 19,
       "y": 44,
       "level": 0
@@ -7584,7 +7584,7 @@
     {
       "kind": "scenery",
       "id": 858,
-      "definition": "scenery.bush.small",
+      "definition": "scenery.thicket.authored-woodlot-bramble",
       "x": 30,
       "y": 37,
       "level": 0
@@ -7640,7 +7640,7 @@
     {
       "kind": "scenery",
       "id": 865,
-      "definition": "scenery.tor.glacial-erratic",
+      "definition": "scenery.rock.small",
       "x": 10,
       "y": 34,
       "level": 0

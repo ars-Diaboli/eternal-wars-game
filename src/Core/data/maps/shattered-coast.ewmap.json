@@ -7591,7 +7591,7 @@
     {
       "kind": "scenery",
       "id": 817,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.treeline.ember-copse",
       "x": 81,
       "y": 66,
       "level": 0
@@ -7599,7 +7599,7 @@
     {
       "kind": "scenery",
       "id": 818,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.bush.row",
       "x": 33,
       "y": 21,
       "level": 0
@@ -8055,7 +8055,7 @@
     {
       "kind": "scenery",
       "id": 875,
-      "definition": "scenery.scrub.plume-bank",
+      "definition": "scenery.scrub.hookthorn-brake",
       "x": 52,
       "y": 80,
       "level": 0
@@ -8071,7 +8071,7 @@
     {
       "kind": "scenery",
       "id": 877,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.treeline.pine-gate",
       "x": 72,
       "y": 15,
       "level": 0
@@ -8111,7 +8111,7 @@
     {
       "kind": "scenery",
       "id": 882,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.thicket.authored-woodlot-coppice",
       "x": 22,
       "y": 71,
       "level": 0
@@ -8119,7 +8119,7 @@
     {
       "kind": "scenery",
       "id": 883,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.thicket.authored-woodlot-tracks",
       "x": 21,
       "y": 67,
       "level": 0
@@ -8319,7 +8319,7 @@
     {
       "kind": "scenery",
       "id": 908,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.bush.row",
       "x": 80,
       "y": 90,
       "level": 0
@@ -8807,7 +8807,7 @@
     {
       "kind": "scenery",
       "id": 969,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.bush.row",
       "x": 67,
       "y": 10,
       "level": 0
@@ -8839,7 +8839,7 @@
     {
       "kind": "scenery",
       "id": 973,
-      "definition": "scenery.backwater.red-mangrove",
+      "definition": "scenery.backwater.river-oracle",
       "x": 46,
       "y": 30,
       "level": 0
@@ -9655,7 +9655,7 @@
     {
       "kind": "scenery",
       "id": 1075,
-      "definition": "scenery.backwater.curtain-willow",
+      "definition": "scenery.backwater.fern-cairn",
       "x": 78,
       "y": 37,
       "level": 0
@@ -10439,7 +10439,7 @@
     {
       "kind": "scenery",
       "id": 1173,
-      "definition": "scenery.backwater.curtain-willow",
+      "definition": "scenery.backwater.fern-cairn",
       "x": 62,
       "y": 88,
       "level": 0
@@ -10511,7 +10511,7 @@
     {
       "kind": "scenery",
       "id": 1182,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.thicket.autumn-mound",
       "x": 22,
       "y": 69,
       "level": 0
@@ -10759,7 +10759,7 @@
     {
       "kind": "scenery",
       "id": 1213,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.thicket.ivy-boulder",
       "x": 73,
       "y": 14,
       "level": 0
@@ -11199,7 +11199,7 @@
     {
       "kind": "scenery",
       "id": 1268,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.thicket.bramble-wall",
       "x": 73,
       "y": 12,
       "level": 0
@@ -11263,7 +11263,7 @@
     {
       "kind": "scenery",
       "id": 1276,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.thicket.abandoned-nest",
       "x": 19,
       "y": 68,
       "level": 0
@@ -11519,7 +11519,7 @@
     {
       "kind": "scenery",
       "id": 1308,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.thicket.bramble-wall",
       "x": 67,
       "y": 7,
       "level": 0
@@ -11815,7 +11815,7 @@
     {
       "kind": "scenery",
       "id": 1345,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.tree.small",
       "x": 75,
       "y": 84,
       "level": 0
@@ -11847,7 +11847,7 @@
     {
       "kind": "scenery",
       "id": 1349,
-      "definition": "scenery.backwater.fern-cairn",
+      "definition": "scenery.backwater.curtain-willow",
       "x": 16,
       "y": 37,
       "level": 0
@@ -12175,7 +12175,7 @@
     {
       "kind": "scenery",
       "id": 1390,
-      "definition": "scenery.tor.glacial-erratic",
+      "definition": "scenery.outcrop.river-shingle",
       "x": 10,
       "y": 13,
       "level": 0
@@ -12615,7 +12615,7 @@
     {
       "kind": "scenery",
       "id": 1445,
-      "definition": "scenery.outcrop.tidal-arch",
+      "definition": "scenery.outcrop.salt-ridge",
       "x": 90,
       "y": 20,
       "level": 0

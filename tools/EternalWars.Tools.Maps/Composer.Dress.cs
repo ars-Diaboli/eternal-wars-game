@@ -40,14 +40,31 @@ internal sealed partial class Composer
         }
     }
 
-    private void ApplyRedressing()
+    // Keep the recipe's scenes, rows and explicit substitutions, including the regional sets
+    // reserved above. Only break up repeats from Dress, after its last weighted draw (ADR-795).
+    private void ApplyRedressing(int firstFill)
     {
-        for (var index = 0; index < _placed.Count && _redress.Count > 0; index++)
+        var variety = new SceneryVariation(Map, Content.Objects.OfKind(MapObjectKind.Scenery)
+            .Where(d => !d.Id.Contains(".authored-regional-", StringComparison.Ordinal)), _seed);
+        for (var index = 0; index < _placed.Count; index++)
         {
             var placed = _placed[index];
-            if (placed.Definition.Kind != MapObjectKind.Scenery || !_redress.Remove(placed.At, out var replacement))
+            if (placed.Definition.Kind != MapObjectKind.Scenery) continue;
+            if (_redress.Remove(placed.At, out var replacement))
             {
-                continue;
+                variety.Keep(replacement, placed.At);
+            }
+            else
+            {
+                if (index < firstFill || placed.Definition.Id.Contains(".authored-", StringComparison.Ordinal))
+                {
+                    variety.Keep(placed.Definition, placed.At);
+                    continue;
+                }
+
+                // A tree can share an origin with the open corner of a lake. Use this exact object.
+                replacement = variety.Choose(placed.Definition, placed.At);
+                if (replacement == placed.Definition) continue;
             }
 
             var cells = replacement.Footprint.OccupiedCells;

@@ -5374,7 +5374,7 @@
     {
       "kind": "scenery",
       "id": 556,
-      "definition": "scenery.tree.grove",
+      "definition": "scenery.treeline.mugo-bank",
       "x": 63,
       "y": 68,
       "level": 0
@@ -6102,7 +6102,7 @@
     {
       "kind": "scenery",
       "id": 647,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.treeline.stormfall",
       "x": 0,
       "y": 16,
       "level": 0
@@ -6662,7 +6662,7 @@
     {
       "kind": "scenery",
       "id": 717,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.treeline.pine-saddle",
       "x": 31,
       "y": 19,
       "level": 0
@@ -6750,7 +6750,7 @@
     {
       "kind": "scenery",
       "id": 728,
-      "definition": "scenery.tree.pair",
+      "definition": "scenery.treeline.wind-cut",
       "x": 69,
       "y": 75,
       "level": 0
@@ -7166,7 +7166,7 @@
     {
       "kind": "scenery",
       "id": 780,
-      "definition": "scenery.treeline.larch-hollow",
+      "definition": "scenery.treeline.wind-cut",
       "x": 13,
       "y": 71,
       "level": 0
@@ -7774,7 +7774,7 @@
     {
       "kind": "scenery",
       "id": 856,
-      "definition": "scenery.treeline.amber-rift",
+      "definition": "scenery.tree.small",
       "x": 18,
       "y": 11,
       "level": 0
@@ -8358,7 +8358,7 @@
     {
       "kind": "scenery",
       "id": 929,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.pine-scour",
       "x": 55,
       "y": 11,
       "level": 0
@@ -8558,7 +8558,7 @@
     {
       "kind": "scenery",
       "id": 954,
-      "definition": "scenery.tree.small",
+      "definition": "scenery.treeline.amber-rift",
       "x": 62,
       "y": 70,
       "level": 0
@@ -8806,7 +8806,7 @@
     {
       "kind": "scenery",
       "id": 985,
-      "definition": "scenery.outcrop.snow-tor",
+      "definition": "scenery.outcrop.milky-quartz",
       "x": 76,
       "y": 25,
       "level": 0
@@ -9006,7 +9006,7 @@
     {
       "kind": "scenery",
       "id": 1010,
-      "definition": "scenery.treeline.pine-scour",
+      "definition": "scenery.tree.pine-1",
       "x": 54,
       "y": 9,
       "level": 0
@@ -9086,7 +9086,7 @@
     {
       "kind": "scenery",
       "id": 1020,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.tree.small",
       "x": 71,
       "y": 76,
       "level": 0
@@ -10118,7 +10118,7 @@
     {
       "kind": "scenery",
       "id": 1149,
-      "definition": "scenery.treeline.pine-scour",
+      "definition": "scenery.treeline.birch-fan",
       "x": 65,
       "y": 13,
       "level": 0
@@ -10214,7 +10214,7 @@
     {
       "kind": "scenery",
       "id": 1161,
-      "definition": "scenery.outcrop.milky-quartz",
+      "definition": "scenery.outcrop.snow-tor",
       "x": 40,
       "y": 41,
       "level": 0
@@ -10270,7 +10270,7 @@
     {
       "kind": "scenery",
       "id": 1168,
-      "definition": "scenery.tor.glacial-erratic",
+      "definition": "scenery.outcrop.milky-quartz",
       "x": 49,
       "y": 48,
       "level": 0
@@ -10406,7 +10406,7 @@
     {
       "kind": "scenery",
       "id": 1185,
-      "definition": "scenery.outcrop.milky-quartz",
+      "definition": "scenery.outcrop.snow-tor",
       "x": 27,
       "y": 45,
       "level": 0

@@ -146,6 +146,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Rework [76 volcanic, underground, winter, wetland and woodland models plus 16 faction workshops and villages](../docs/papers/landscape-workshops/README.md). Preserve atlas regions at both distance switches and compare seven sites in play (ADR-791).
 - [x] Review and place [all 54 dryland, cursed and northern scenery models](../docs/papers/frontier-landscapes/README.md) on The Red Canyons, Barrowlands and The Singing Stones. Keep routes and starting conditions intact (ADR-792).
 - [x] Expand [Ice, Stone Circles, Coal Mine, Lava and Beach](../docs/papers/terrain-variety/README.md) with 22 distinct obstacles and place each on a shipped map (ADR-793).
+- [x] Vary repeated natural scenery on [all 16 shipped maps and 12 generator templates](../docs/papers/scenery-composition/README.md) while keeping routes, mirrored footprints and authored scenes intact (ADR-795).
 - [ ] Revisit vegetation and magical effects during the interactable art pass. Review Forest Glen, Clover Field, Faerie Ring, Rainbow, Mystical Garden, Garden of Revelation and Tree of Knowledge together.
 - [ ] Tune the [cell budget trial](../docs/papers/geometry-cell-trial.md) for repeated vegetation and large landmarks before deciding whether to enforce it. Defer guards and artifacts (ADR-774).
 - [x] Reassess [intake caps and projected triangle area](../docs/papers/geometry-intake-2026-12-22.md) under the integrated targets (ADR-643, ADR-648, ADR-748).
