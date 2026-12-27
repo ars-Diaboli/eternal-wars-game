@@ -135,7 +135,7 @@ internal sealed partial class Composer
             }
 
             // Nothing stands right before another object's entrance, nor is visited from under another's wall.
-            if (cell == FootprintCell.Visit && definition.Footprint.OccupiedCells.Count > 1 && !Approach(definition, at).All(Free))
+            if (cell is FootprintCell.Visit or FootprintCell.Adjacent && definition.Footprint.OccupiedCells.Count > 1 && !Approach(definition, at).All(Free))
             {
                 return false;
             }
@@ -165,7 +165,7 @@ internal sealed partial class Composer
         _placed.Add(placed);
         foreach (var (cx, cy, cell) in definition.Footprint.OccupiedCells)
         {
-            Mark(at.Offset(cx, cy), cell == FootprintCell.Visit ? Use.Entrance : Use.Body);
+            Mark(at.Offset(cx, cy), cell is FootprintCell.Visit or FootprintCell.Adjacent ? Use.Entrance : Use.Body);
         }
 
         if (definition.Kind != MapObjectKind.Scenery)

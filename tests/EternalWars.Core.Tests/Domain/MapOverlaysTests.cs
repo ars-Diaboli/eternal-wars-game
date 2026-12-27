@@ -25,9 +25,11 @@ public class MapOverlaysTests
         var state = TestWorld.Create(Row, "....~~..............", Row, Row, Row, Row, Row, Row);
         var town = TestWorld.AddTown(state, TownIds.Haven, 10, 0);
         TestWorld.Add<MonsterGuard>(state, BuiltInMapObjects.Monster, 1, 1);
+        TestWorld.Add<TreasureChest>(state, BuiltInMapObjects.TreasureChest, 6, 1);
 
         var overlay = MapOverlays.Passability(state, 0);
 
+        Assert.Equal("Adjacent interaction", TextAt(overlay, 6, 1));
         Assert.Equal("Entrance", TextAt(overlay, town.VisitPosition.X, town.VisitPosition.Y));
         Assert.Equal("Entrance", TextAt(overlay, 1, 1)); // the monster's own tile is where it is fought
         Assert.Equal("Blocked", TextAt(overlay, 4, 1)); // water

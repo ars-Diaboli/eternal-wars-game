@@ -35,16 +35,16 @@ public class HeroWalksTests
         screen.Session.Events.Subscribe<ResourcePileCollected>(_ => collected.Add(screen.Playback.Now));
 
         screen.Walks.Walk(Blue, A, new MapPosition(4, 0));
-        screen.Play(2.5); // the hero is on its third step of four
+        screen.Play(2.5); // the hero is still approaching the neighbouring tile
         Assert.Equal(gold, state.GetPlayer(Blue).Resources.Gold);
         Assert.Empty(collected);
         Assert.Empty(screen.Told);
 
         screen.Play(0.5);
         Assert.Equal(new MapPosition(3, 0), screen.ShownAt);
-        Assert.Equal(2.75, Assert.Single(collected)); // a frame before the third step ends, so the fourth follows without a pause
+        Assert.Equal(2.75, Assert.Single(collected)); // the pickup command runs a frame before the last stride ends
         Assert.True(state.GetPlayer(Blue).Resources.Gold > gold);
-        Assert.Equal(new MovementOutcome(4, MoveResult.Moved, Arrived: true), Assert.Single(screen.Told));
+        Assert.Equal(new MovementOutcome(3, MoveResult.CollectedFromAdjacent, Arrived: false), Assert.Single(screen.Told));
     }
 
     [Fact]
@@ -414,7 +414,7 @@ public class HeroWalksTests
     public void TheSituations_EndForEveryReasonARouteHas() =>
         Assert.Equal(
             [MoveResult.Moved, MoveResult.DecisionPending, MoveResult.Blocked, MoveResult.NotEnoughMovementPoints, MoveResult.Interrupted,
-                MoveResult.BattleStarted, MoveResult.EnemySpotted, MoveResult.GuardEncountered],
+                MoveResult.BattleStarted, MoveResult.EnemySpotted, MoveResult.GuardEncountered, MoveResult.CollectedFromAdjacent],
             Worlds.Values.Select(world => world()).Select(w => w.Session.MoveTo(A, w.Target).StopReason).Distinct().Order());
 
     [Fact]

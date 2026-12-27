@@ -160,7 +160,7 @@ public static class ScatterEditor
                 case null:
                     ground.Add(next);
                     break;
-                case { Cell: FootprintCell.Visit }:
+                case { Cell: FootprintCell.Visit or FootprintCell.Adjacent }:
                     entrances.Add(next);
                     break;
             }

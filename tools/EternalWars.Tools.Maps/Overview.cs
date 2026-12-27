@@ -70,7 +70,7 @@ internal static class Overview
                     TwoWayGate => (0, 240, 240),
                     _ => o.Definition.Footprint.OccupiedCells.Count == 1 ? (255, 170, 40) : (240, 120, 40),
                 };
-                Square(p, cell == FootprintCell.Visit && o.Definition.Footprint.OccupiedCells.Count > 1 ? (20, 20, 20) : colour, o.Definition.Footprint.OccupiedCells.Count == 1 ? 2 : 0);
+                Square(p, cell is FootprintCell.Visit or FootprintCell.Adjacent && o.Definition.Footprint.OccupiedCells.Count > 1 ? (20, 20, 20) : colour, o.Definition.Footprint.OccupiedCells.Count == 1 ? 2 : 0);
             }
         }
 

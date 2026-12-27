@@ -49,7 +49,8 @@ HoMM3 rules. No sea travel: water and rock are impassable on foot (ADR-051).
   100 movement points (141 diagonally), with road discounts and no terrain or river penalty. The hero must pay
   the full cost to land. A route may cross explored water and blocked scenery, but never impassable rock.
   The hero stays airborne throughout the move and scouts along the route. Passing over clear ground, a pickup
-  or a guard zone does not trigger a visit or a fight. A direction key over an obstacle continues straight to
+  or a guard zone does not trigger a visit or a fight. To collect a pickup, land on a neighbouring tile
+  and pay for the interaction from there. A direction key over an obstacle continues straight to
   the first landing. Using a gate requires landing at its entrance.
   On a manual stop or sighting an enemy under refog, the hero lands on the current tile if possible, otherwise on
   the first passable tile ahead on the route. If only the destination allows landing, the move finishes normally.
@@ -90,12 +91,23 @@ still met unseen is the rule's: a cell blocked in truth stops the hero before it
 encounter; an entrance the route walked over (a garrison that changed flags) is visited and the walk stops there. That happens beside a gate's
 exit or past a level's stairs, which need not have been in sight when the route was planned.
 
-A player's hero walks one tile at a time (ADR-761). Movement is spent, ground is revealed and a visit takes place as the hero takes that
-step, so a pile is collected when the hero stands next to it, never on the click. A
+A player's hero walks one tile at a time (ADR-761). Each stride spends movement and reveals ground. A
 [map click](presentation/controls-and-navigation.md#moving-a-hero) stops the hero on the way. What it has walked stays walked.
 
 ## Map objects
-Objects have a footprint and are entered only through their entrance tile, usually from below.
+Each interactable footprint has one interaction cell (ADR-802). **V** is a walk-on entrance.
+**A** blocks movement and allows interaction from any of its eight neighbours. A hero can target
+it, but cannot stand on it, walk through it or land on it. The editor’s passability overlay shows
+walk-on entrances in white and adjacent interactions in blue. The object decides whether it stays
+or disappears after a visit.
+
+**Pickups** (ADR-801) use **A** for resource piles, treasure chests, loose artifacts, campfires, supply crates,
+travelers’ wagons and mage’s chests. Target the pickup itself. The hero stops on the last neighbouring
+tile, including diagonals, and pays the normal cost of the final step to interact. The usual last-step
+rule applies. No ground is revealed by the interaction. A chest choice costs nothing extra. A full
+backpack leaves a loose artifact in place. Entering the cleared tile later costs a separate step.
+The [guard rules](#neutral-monsters) still apply. Pandora’s Box, permanent search sites, border guards,
+quest guards and prisons use their own visit rules.
 
 - **Town**: 7×7 with the corners free, entrance bottom-middle (`.BBBBB.`, five rows `BBBBBBB`, `.BBVBB.`; ADR-046, ADR-050). Entering an
   enemy or neutral town fights its garrison, if any, and captures it; an own hero on the entrance is the town's visiting hero.

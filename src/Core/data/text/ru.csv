@@ -2261,7 +2261,7 @@ move.met,Встреча.
 move.battle,Бой!
 move.enemy-spotted,Показался вражеский герой: остановка.
 move.guards,Путь преграждает охрана.
-move.picked-up,Взято из-под носа у охраны.
+move.picked-up,Герой взаимодействовал с объектом с соседней клетки.
 move.no-army,Герой без армии не может атаковать.
 move.quest,Задание.
 move.steps,{count} шагов,{count} шаг,{count} шага,{count} шагов
@@ -4822,6 +4822,7 @@ browse.words.scenery,препятствие украшение
 #
 # The map editor's overlays and their legends
 overlay.entrance,Вход
+overlay.adjacent,С соседней клетки
 overlay.blocked,Непроходимо
 overlay.guarded,Под охраной монстра
 overlay.neutral,Нейтральное

@@ -174,7 +174,7 @@ public static class BuiltInMapObjects
     public static IReadOnlyList<MapObjectDefinition> All { get; } =
     [
         .. Enum.GetValues<ResourceType>().Select(r =>
-            new MapObjectDefinition(PileId(r), $"{r} pile", MapObjectKind.ResourcePile, Footprint.Single) { Resource = r }),
+            new MapObjectDefinition(PileId(r), $"{r} pile", MapObjectKind.ResourcePile, Footprint.Adjacent) { Resource = r }),
 
         Mine(ResourceType.Gold, "Gold mine", 1000),
         Mine(ResourceType.Lumber, "Sawmill", 2),
@@ -190,7 +190,7 @@ public static class BuiltInMapObjects
         AbandonedMine(ResourceType.Mercury, "Abandoned alchemist's lab", 1, 100, 245, underground: false),
         AbandonedMine(ResourceType.Sulfur, "Abandoned sulfur dune", 1, 100, 245, underground: false),
 
-        new(TreasureChest, "Treasure chest", MapObjectKind.TreasureChest, Footprint.Single),
+        new(TreasureChest, "Treasure chest", MapObjectKind.TreasureChest, Footprint.Adjacent),
         new(SubterraneanGate, "Subterranean gate", MapObjectKind.TwoWayGate, BuildingFootprint),
         // Called portals since ADR-070 (MAP-18); the ids keep the old monolith names so older maps load.
         new(TwoWayMonolith, "Portal", MapObjectKind.TwoWayGate, MonolithFootprint),
@@ -211,13 +211,13 @@ public static class BuiltInMapObjects
         Warehouse(ResourceType.Gold, 2000),
 
         // Picked up like piles (single tile); the others stay and are visited from their entrance.
-        Loot(Campfire, "Campfire", LootRule.Campfire, Footprint.Single),
-        Loot(SupplyCrates, "Supply crates", LootRule.SupplyCrates, Footprint.Single),
-        Loot(TravelersWagon, "Traveler's wagon", LootRule.TravelersWagon, Footprint.Single),
+        Loot(Campfire, "Campfire", LootRule.Campfire, Footprint.Adjacent),
+        Loot(SupplyCrates, "Supply crates", LootRule.SupplyCrates, Footprint.Adjacent),
+        Loot(TravelersWagon, "Traveler's wagon", LootRule.TravelersWagon, Footprint.Adjacent),
         Loot(Corpse, "Corpse", LootRule.Corpse, Footprint.Single),
         Loot(LeanTo, "Lean-to", LootRule.LeanTo, new(["BV"])),
         Loot(WarriorsTomb, "Warrior's tomb", LootRule.WarriorsTomb, ProviderFootprint),
-        Loot(MagesChest, "Mage's chest", LootRule.MagesChest, Footprint.Single),
+        Loot(MagesChest, "Mage's chest", LootRule.MagesChest, Footprint.Adjacent),
 
         Buff(FaerieRing, "Faerie ring", BuffRule.FaerieRing, VisitScope.DailyPerHero),
         Buff(FountainOfYouth, "Fountain of youth", BuffRule.FountainOfYouth, VisitScope.DailyPerHero),
@@ -298,7 +298,7 @@ public static class BuiltInMapObjects
         Bank(MedusaStores, "Medusa stores", BankRule.MedusaStores),
         Bank(NagaBank, "Naga bank", BankRule.NagaBank),
         .. Enum.GetValues<Artifacts.ArtifactTier>().Select(t =>
-            new MapObjectDefinition(ArtifactId(t), $"{t} artifact", MapObjectKind.Artifact, Footprint.Single) { ArtifactTier = t }),
+            new MapObjectDefinition(ArtifactId(t), $"{t} artifact", MapObjectKind.Artifact, Footprint.Adjacent) { ArtifactTier = t }),
 
         .. PlayableTowns.Select(t => new MapObjectDefinition(TownId(t), TownName(t), MapObjectKind.Town, TownFootprint) { Town = t }),
 

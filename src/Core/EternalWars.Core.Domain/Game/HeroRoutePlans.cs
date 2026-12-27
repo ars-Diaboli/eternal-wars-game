@@ -1,4 +1,6 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Pathfinding;
 
 namespace EternalWars.Core.Domain.Game;
@@ -9,7 +11,7 @@ public readonly record struct HeroRoutePlan(PlayerId Player, HeroId Hero, MapPos
 /// <summary>Map selections for one session. Rebuild routes from destinations on demand (ADR-771, ADR-772).</summary>
 public sealed class HeroRoutePlans(GameSession session)
 {
-    private readonly Dictionary<(PlayerId Player, HeroId Hero), MapPosition> _targets = [];
+    private readonly Dictionary<(PlayerId Player, HeroId Hero), (MapPosition Tile, MapObjectId? Adjacent)> _targets = [];
     private readonly Dictionary<PlayerId, HeroId> _selected = [];
 
     public event Action<HeroRoutePlan>? Changed;
@@ -24,8 +26,8 @@ public sealed class HeroRoutePlans(GameSession session)
     /// <summary>Copy before background writes. A blocked destination may become reachable again.</summary>
     public HeroRoutePlan[] Snapshot(PlayerId? only = null) =>
         [.. _targets.Where(pair => (only is null || pair.Key.Player == only)
-                && Valid(pair.Key.Player, pair.Key.Hero, pair.Value))
-            .Select(pair => new HeroRoutePlan(pair.Key.Player, pair.Key.Hero, pair.Value,
+                && Valid(pair.Key.Player, pair.Key.Hero, pair.Value.Tile))
+            .Select(pair => new HeroRoutePlan(pair.Key.Player, pair.Key.Hero, pair.Value.Tile,
                 _selected.TryGetValue(pair.Key.Player, out var hero) && hero == pair.Key.Hero))];
 
     private bool Valid(PlayerId player, HeroId hero, MapPosition? target) =>
@@ -37,7 +39,7 @@ public sealed class HeroRoutePlans(GameSession session)
     {
         if (!Valid(plan.Player, plan.Hero, plan.Target)) return;
         if (plan.Selected) _selected[plan.Player] = plan.Hero;
-        if (plan.Target is { } target) _targets[(plan.Player, plan.Hero)] = target;
+        if (plan.Target is { } target) Remember(plan.Player, plan.Hero, target);
         else _targets.Remove((plan.Player, plan.Hero));
     }
 
@@ -52,7 +54,7 @@ public sealed class HeroRoutePlans(GameSession session)
 
     public HeroPath? Plan(PlayerId player, HeroId hero, MapPosition target)
     {
-        _targets[(player, hero)] = target;
+        Remember(player, hero, target);
         var path = Remaining(player, hero);
         if (path is null) Forget(player, hero);
         else Changed?.Invoke(new(player, hero, target, ForTurn(player) == hero));
@@ -60,7 +62,23 @@ public sealed class HeroRoutePlans(GameSession session)
     }
 
     public MapPosition? Destination(PlayerId player, HeroId hero) =>
-        _targets.TryGetValue((player, hero), out var target) ? target : null;
+        _targets.TryGetValue((player, hero), out var target) ? target.Tile : null;
+
+    // A LAN update may already have removed the object by the time its visit arrives.
+    private void Remember(PlayerId player, HeroId hero, MapPosition target)
+    {
+        var cell = RouteMap.Of(session.State, player, RouteView.Owner).CellAt(target);
+        _targets[(player, hero)] = (target, cell is { Cell: FootprintCell.Adjacent } point ? point.Id : null);
+    }
+
+    internal void Visited(MapObjectVisited visit)
+    {
+        if (_targets.Count > 0 && session.State.FindHero(visit.Hero) is { } hero
+            && _targets.TryGetValue((hero.Owner, visit.Hero), out var target) && target.Adjacent == visit.Object)
+        {
+            Forget(hero.Owner, visit.Hero);
+        }
+    }
 
     public HeroPath? Remaining(PlayerId player, HeroId hero)
     {

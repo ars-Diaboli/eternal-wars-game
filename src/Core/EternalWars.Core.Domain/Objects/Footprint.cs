@@ -8,13 +8,16 @@ public enum FootprintCell
     /// <summary>Impassable.</summary>
     Blocked,
 
-    /// <summary>The entrance: walking onto it visits the object. Exactly one per footprint.</summary>
+    /// <summary>A walk-on entrance. The hero stands here to visit.</summary>
     Visit,
+
+    /// <summary>A blocked interaction point. The hero pays the step from a neighbouring cell.</summary>
+    Adjacent,
 }
 
 /// <summary>
 /// Shape of a map object, relative to its top-left tile. Written as rows of characters:
-/// <c>B</c> blocked, <c>V</c> visit (entrance), <c>.</c> free. Example mine: <c>["BBB", "BBB", ".V."]</c>. Scenery (<see cref="Obstacle"/>) has no
+/// <c>B</c> blocked, <c>V</c> walk-on visit, <c>A</c> adjacent interaction, <c>.</c> free. Example mine: <c>["BBB", "BBB", ".V."]</c>. Scenery (<see cref="Obstacle"/>) has no
 /// entrance at all (ADR-079).
 /// </summary>
 public sealed class Footprint
@@ -44,11 +47,19 @@ public sealed class Footprint
                     '.' => FootprintCell.Free,
                     'B' => FootprintCell.Blocked,
                     'V' => FootprintCell.Visit,
+                    'A' => FootprintCell.Adjacent,
                     var c => throw new FormatException($"Unknown footprint cell '{c}'."),
                 };
 
-                if (cell == FootprintCell.Visit)
+                if (cell is FootprintCell.Visit or FootprintCell.Adjacent)
                 {
+                    if (!needsVisit || HasVisit)
+                    {
+                        throw new FormatException("An interactable needs exactly one V or A. Scenery allows neither.");
+                    }
+
+                    HasVisit = true;
+                    IsAdjacent = cell == FootprintCell.Adjacent;
                     VisitOffset = (dx, dy);
                 }
 
@@ -59,17 +70,16 @@ public sealed class Footprint
             }
         }
 
-        if (needsVisit && cells.Count(c => c.Item3 == FootprintCell.Visit) != 1)
+        if (needsVisit && !HasVisit)
         {
-            throw new FormatException("Footprint must contain exactly one visit cell 'V'.");
+            throw new FormatException("Footprint must contain exactly one interaction cell 'V' or 'A'.");
         }
 
-        if (!needsVisit && (cells.Count == 0 || cells.Any(c => c.Item3 == FootprintCell.Visit)))
+        if (!needsVisit && cells.Count == 0)
         {
             throw new FormatException("An obstacle's footprint has blocked cells 'B' and no visit cell.");
         }
 
-        HasVisit = needsVisit;
         if (!needsVisit)
         {
             VisitOffset = (cells[0].Item1, cells[0].Item2); // no entrance: the first blocked cell stands for the object
@@ -80,6 +90,8 @@ public sealed class Footprint
     }
 
     public static Footprint Single { get; } = new(["V"]);
+
+    public static Footprint Adjacent { get; } = new(["A"]);
 
     /// <summary>A shape with no entrance that only blocks (scenery, ADR-079): <c>B</c> and <c>.</c> cells only.</summary>
     public static Footprint Obstacle(IReadOnlyList<string> rows) => new(rows, needsVisit: false);
@@ -117,6 +129,9 @@ public sealed class Footprint
 
     /// <summary>Whether heroes can visit the object; false for scenery.</summary>
     public bool HasVisit { get; }
+
+    /// <summary>Whether the interaction point is blocked and visited from beside it.</summary>
+    public bool IsAdjacent { get; }
 
     public IReadOnlyList<string> Rows { get; }
 

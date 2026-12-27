@@ -47,6 +47,7 @@ public sealed record JoinRequest(int Protocol, string Name, PlayerId? Seat = nul
 public sealed record JoinAccepted(PlayerId Seat, MapDocument Ground, IReadOnlyList<PlayerSeat> Players, JsonNode Options, JsonNode Rules,
     IReadOnlyList<HeroRoutePlan>? Routes = null) : NetMessage
 {
+    public int TravelVersion { get; init; } = GameStateDigest.CurrentVersion;
     public string? RejoinToken { get; init; }
 }
 
@@ -185,7 +186,7 @@ public sealed record ClockUpdate(TurnClock Clock) : NetMessage;
 public static class NetSerializer
 {
     /// <summary>Raised whenever a message changes shape; a host and a client of different versions do not play together.</summary>
-    public const int ProtocolVersion = 16;
+    public const int ProtocolVersion = 17;
 
     /// <summary>
     /// A hash of every field the views carry (<see cref="StateCodec.SchemaHash"/>, ADR-218): two builds whose game pieces differ have different

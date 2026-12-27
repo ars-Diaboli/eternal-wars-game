@@ -280,7 +280,7 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
             }
 
             var bus = new EventBus();
-            _session = GameSession.FollowingHost(state, bus);
+            _session = GameSession.FollowingHost(state, bus, accepted.TravelVersion);
             _session.Route = this;
             _mirror = new ViewMirror(state, _session.ViewSink!, accepted.Seat, bus);
             _savedRoutes = accepted.Routes;

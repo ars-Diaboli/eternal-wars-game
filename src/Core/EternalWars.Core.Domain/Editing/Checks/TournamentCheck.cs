@@ -101,8 +101,7 @@ internal sealed class TournamentCheck : IMapCheck
 
         void Visit(MapPosition position)
         {
-            if (map.Contains(position) && scenario.Terrains.IsPassable(map.GetTerrain(position))
-                && scenario.ObjectCellAt(position) is not { Cell: FootprintCell.Blocked })
+            if (MapConnectivity.OpenAfterClearing(scenario, position))
             {
                 reached.Add(position);
             }
@@ -169,8 +168,7 @@ internal sealed class TournamentCheck : IMapCheck
             .Where(p => map.Contains(p) && map.GetStartZone(p) is null);
         return [.. reached.Concat(footprints).Distinct().OrderBy(p => p.Level).ThenBy(p => p.Y).ThenBy(p => p.X)];
 
-        bool Walkable(MapPosition position) =>
-            map.Contains(position) && scenario.Terrains.IsPassable(map.GetTerrain(position)) && scenario.ObjectCellAt(position) is not { Cell: FootprintCell.Blocked };
+        bool Walkable(MapPosition position) => MapConnectivity.OpenAfterClearing(scenario, position);
     }
 
     /// <summary>

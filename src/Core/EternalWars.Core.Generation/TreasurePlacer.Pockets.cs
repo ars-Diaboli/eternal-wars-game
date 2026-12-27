@@ -60,7 +60,7 @@ public static partial class TreasurePlacer
         }
 
         // No other entrance, guard or passage beside the mouth: its guard would stand over them.
-        if (around.Any(p => map.CellAt(p) == FootprintCell.Visit || map.IsPassage(p)) || besidePath != around.Any(map.IsPath))
+        if (around.Any(p => map.CellAt(p) is FootprintCell.Visit or FootprintCell.Adjacent || map.IsPassage(p)) || besidePath != around.Any(map.IsPath))
         {
             return null;
         }

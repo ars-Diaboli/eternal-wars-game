@@ -48,6 +48,8 @@
 | [770](#adr-770-interrupt-player-travel-from-the-map-2026-12-26) | Interrupt player travel from the map (2026-12-26) | implemented |
 | [771](#adr-771-remember-routes-per-hero-2026-12-26) | Remember routes per hero (2026-12-26) | implemented |
 | [772](#adr-772-save-planned-destinations-for-each-hero-2026-12-26) | Save planned destinations for each hero (2026-12-26) | implemented |
+| [801](#adr-801-collect-pickups-from-a-neighbouring-cell-at-the-cost-of-the-step-2026-12-27) | Collect pickups from a neighbouring cell at the cost of the step (2026-12-27) | implemented |
+| [802](#adr-802-separate-walk-on-entrances-and-blocked-interaction-cells-in-footprints-2026-12-27) | Separate walk-on entrances and blocked interaction cells in footprints (2026-12-27) | implemented |
 
 
 ### ADR-005: Square adventure grid; square combat grid with multi-cell units
@@ -981,3 +983,33 @@ Record format 11 makes the list optional. Older files open without plans and rep
 LAN protocol 15 carries each client's changes to the host. The host checks seat and hero ownership
 and returns only that seat's plans on join. The existing permission for whole-game saves also
 covers plans. No plan is a command or a source of simulation events.
+
+### ADR-801: Collect pickups from a neighbouring cell at the cost of the step (2026-12-27)
+
+**Status**: implemented
+
+The pickup is the route target, but the hero finishes beside it. Charge the final step once so taking
+loot still costs travel time without advancing the hero into a cleared cell or granting extra sight.
+Use the existing pickup classification and guard distinctions (ADR-065). A flying hero can cross a
+pickup but must land beside one to take it. Completing a visit clears its planned destination.
+See [map objects](../../docs/design/adventure-map.md#map-objects) for the scope.
+
+Saves and replays reconstruct the hero's position from commands. Digest version 7 selects adjacent
+collection for new sessions. Versions through 6 keep their original pickup movement throughout play
+and on subsequent saves, including the Classic guard exception.
+
+### ADR-802: Separate walk-on entrances and blocked interaction cells in footprints (2026-12-27)
+
+**Status**: implemented
+
+Use the [footprint](../../docs/technical/architecture.md#map-objects) to decide where the hero
+stands. A walk-on entrance (`V`) and a blocked interaction point (`A`) share the same single
+visit offset. Scenery has neither. The object handler owns the reward and removal. This lets a
+persistent site use the same adjacent approach as a resource pile without becoming a pickup.
+
+The [ADR-801 pickup group](../../docs/design/adventure-map.md#map-objects) uses `A`. Other
+definitions keep their existing cells. Route searches treat `A` as a terminal interaction.
+Generation protects the approach to both cell types. The map stores definition IDs, so catalog
+footprints require no map migration. The existing replay boundary also applies to remembered cells.
+LAN protocol 17 sends the host's travel version when joining or reconnecting so an older save keeps the
+same pickup previews and movement on every client.

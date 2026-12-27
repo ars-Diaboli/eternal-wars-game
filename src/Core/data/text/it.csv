@@ -2261,7 +2261,7 @@ move.met,Incontro.
 move.battle,Battaglia!
 move.enemy-spotted,Un eroe nemico è in vista: sosta.
 move.guards,Le guardie sbarrano la strada.
-move.picked-up,Raccolto accanto alle guardie.
+move.picked-up,Interazione dalla casella vicina.
 move.no-army,Un eroe senza esercito non può attaccare.
 move.quest,Una missione.
 move.steps,{count} passi,{count} passo
@@ -4822,6 +4822,7 @@ browse.words.scenery,ostacolo decorazione
 #
 # The map editor's overlays and their legends
 overlay.entrance,Ingresso
+overlay.adjacent,Interazione dalla casella vicina
 overlay.blocked,Bloccata
 overlay.guarded,Sorvegliata da un mostro
 overlay.neutral,Neutrale

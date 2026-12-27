@@ -2261,7 +2261,7 @@ move.met,Begegnung.
 move.battle,Kampf!
 move.enemy-spotted,Ein feindlicher Held kommt in Sicht: angehalten.
 move.guards,Wachen versperren den Weg.
-move.picked-up,Neben den Wachen aufgehoben.
+move.picked-up,Vom Nachbarfeld aus interagiert.
 move.no-army,Ein Held ohne Armee kann nicht angreifen.
 move.quest,Eine Quest.
 move.steps,{count} Schritte,{count} Schritt
@@ -4822,6 +4822,7 @@ browse.words.scenery,hindernis dekoration
 #
 # The map editor's overlays and their legends
 overlay.entrance,Eingang
+overlay.adjacent,Von nebenan interagieren
 overlay.blocked,Blockiert
 overlay.guarded,Von einem Monster bewacht
 overlay.neutral,Neutral

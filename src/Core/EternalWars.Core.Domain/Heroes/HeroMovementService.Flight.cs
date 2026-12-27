@@ -30,7 +30,7 @@ public sealed partial class HeroMovementService
                 return MoveResult.NotEnoughMovementPoints;
             }
 
-            var over = Flight.Over(map, hero, next);
+            var over = Flight.InTransit(map, hero, next);
             route.Add(new PathStep(next, over ? PathStepKind.FlyOver : PathStepKind.Walk, price, cost, 0));
             if (!over)
             {
@@ -97,7 +97,7 @@ public sealed partial class HeroMovementService
 
             var cost = leg[^1].Cost + MovementRules.StepCost(state, hero, at, next, direction);
             var canLand = Flight.SafeLanding(map, hero, next);
-            if (cost > hero.MovementPoints || (!canLand && !Flight.Over(map, hero, next)))
+            if (cost > hero.MovementPoints || (!canLand && !Flight.InTransit(map, hero, next)))
             {
                 break;
             }

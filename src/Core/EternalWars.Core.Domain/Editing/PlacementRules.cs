@@ -39,7 +39,7 @@ public static class PlacementRules
             return EditResult.Overlaps;
         }
 
-        if (cell != FootprintCell.Visit)
+        if (cell is not (FootprintCell.Visit or FootprintCell.Adjacent))
         {
             return EditResult.Ok;
         }

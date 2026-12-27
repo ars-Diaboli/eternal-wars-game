@@ -14,6 +14,11 @@ namespace EternalWars.Core.Domain.Editing;
 /// </summary>
 public static class MapConnectivity
 {
+    // Unlimited movement checks can cross cleared loot, but a permanent interaction still blocks its cell.
+    internal static bool OpenAfterClearing(GameState state, MapPosition position) =>
+        state.Map.Contains(position) && state.Terrains.IsPassable(state.Map.GetTerrain(position))
+        && state.ObjectCellAt(position) is not { Cell: FootprintCell.Blocked } and not { Cell: FootprintCell.Adjacent, Object.IsPickup: false };
+
     /// <summary>The cells a hero standing at <paramref name="start"/> can reach.</summary>
     public static MapFlood Reachable(GameState state, MapPosition start)
     {
@@ -22,6 +27,11 @@ public static class MapConnectivity
         var landed = new HashSet<MapPosition> { start }; // stood on after a gate: the hero walks on from there (ADR-117 fix)
         while (reached.TryNext(out var position))
         {
+            if (state.ObjectCellAt(position) is { Cell: FootprintCell.Adjacent, Object.IsPickup: false })
+            {
+                continue; // The point is reachable for interaction, but still blocked after the visit.
+            }
+
             if (!landed.Contains(position) && state.ObjectCellAt(position) is { Cell: FootprintCell.Visit, Object: var entered })
             {
                 if (entered.TeleportTarget is not null && state.TeleportDestination(entered) is { } exit && landed.Add(exit))

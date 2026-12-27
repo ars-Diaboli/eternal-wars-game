@@ -83,7 +83,7 @@ public class MapWindowTests
         Assert.IsType<TreasureChestDecision>(state.PendingDecision); // the rules ask at once
         Assert.False(screen.QuestionShows());
         Assert.True(screen.Question.IsAhead);
-        screen.Walks.Advance(2.5); // two and a half of three steps
+        screen.Walks.Advance(1.5); // the second stride ends beside the chest
         Assert.False(screen.QuestionShows());
         screen.Walks.Advance(0.5);
         Assert.True(screen.QuestionShows());
@@ -168,9 +168,10 @@ public class MapWindowTests
 
         Assert.True(screen.Cards.HoldsMap(Blue)); // still walking: no second move can be booked behind it
         Assert.Null(screen.Cards.Open(Blue));
-        screen.Walks.Advance(1);
+        Assert.Equal(new MapPosition(1, 0), state.GetHero(A).Position);
+        screen.Walks.Advance(0.5);
         Assert.Null(screen.Cards.Open(Blue));
-        screen.Walks.Advance(1);
+        screen.Walks.Advance(0.5);
         var card = Assert.IsType<string>(screen.Cards.Open(Blue));
         Assert.Equal(state.Artifacts.Get("rusted-blade").Name, card);
         Assert.True(screen.Cards.HoldsMap(Blue));
@@ -195,7 +196,7 @@ public class MapWindowTests
         Assert.False(screen.Cards.HasUnread(Blue));
         Assert.False(screen.Cards.HoldsMap(Blue)); // the hero may walk on at once
         Assert.Empty(screen.Lines);
-        screen.Walks.Advance(2);
+        screen.Walks.Advance(1);
         Assert.Equal([$"{state.GetHero(A).Name} collects 500 gold."], screen.Lines);
     }
 

@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
+using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
@@ -257,6 +258,44 @@ public class AdventureSpellTests
         Assert.True(session.MoveTo(A, new MapPosition(3, 0)).Arrived);
         Assert.Equal(MoveResult.Impassable, session.Step(A, Direction.East));
         Assert.Equal(new MapPosition(3, 0), hero.Position);
+    }
+
+    [Fact]
+    public void Fly_LandsBesideAPickup_AndPaysForTheFinalStep()
+    {
+        var state = Create("A~...B");
+        var hero = Mage(state, AdventureMagic.Fly);
+        var pile = Add<ResourcePile>(state, BuiltInMapObjects.PileId(ResourceType.Gold), 3, 0);
+        var session = Start(state);
+        Assert.True(Cast(session, AdventureMagic.Fly).IsAccepted);
+        var before = hero.MovementPoints;
+        var moves = new List<HeroMoved>();
+        session.Events.Subscribe<HeroMoved>(moves.Add);
+        Assert.Equal(300, new PathFinder(state).CostsFrom(A).CostTo(pile.Position));
+
+        var outcome = session.MoveTo(A, pile.Position);
+
+        Assert.Equal(new MovementOutcome(2, MoveResult.CollectedFromAdjacent, Arrived: false), outcome);
+        Assert.Equal(new MapPosition(2, 0), hero.Position);
+        Assert.Equal(before - 300, hero.MovementPoints);
+        Assert.Single(moves);
+        Assert.Null(state.FindObject(pile.Id));
+    }
+
+    [Fact]
+    public void Fly_CanPassOverAPickup_ButCannotCollectFromOverWater()
+    {
+        var state = Create("A~.~..B");
+        var hero = Mage(state, AdventureMagic.Fly);
+        var pile = Add<ResourcePile>(state, BuiltInMapObjects.PileId(ResourceType.Gold), 2, 0);
+        var session = Start(state);
+        Assert.True(Cast(session, AdventureMagic.Fly).IsAccepted);
+        var finder = new PathFinder(state);
+        Assert.Null(finder.FindPath(A, pile.Position));
+        Assert.Null(finder.CostsFrom(A).CostTo(pile.Position));
+        Assert.True(session.MoveTo(A, new MapPosition(4, 0)).Arrived);
+        Assert.Equal(new MapPosition(4, 0), hero.Position);
+        Assert.Same(pile, state.FindObject(pile.Id));
     }
 
     [Fact]

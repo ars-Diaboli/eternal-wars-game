@@ -38,7 +38,9 @@ public class LootTests
         {
             var (session, site) = World(definition, seed);
             session.Events.Subscribe<LootFound>(found.Add);
-            session.Visit(A, site);
+            var outcome = session.Visit(A, site);
+            Assert.Equal(!site.Vanishes, outcome.Arrived);
+            Assert.Equal(site.Vanishes, session.State.FindObject(site.Id) is null);
         }
 
         return found;
@@ -52,7 +54,8 @@ public class LootTests
         var found = new List<LootFound>();
         session.Events.Subscribe<LootFound>(found.Add);
 
-        Assert.Equal(MoveResult.Moved, session.Step(A, Direction.North));
+        Assert.Equal(MoveResult.CollectedFromAdjacent, session.Step(A, Direction.North));
+        Assert.Equal(new MapPosition(3, 2), session.State.GetHero(A).Position);
 
         var loot = Assert.Single(found).Resources;
         Assert.Contains(loot.Gold, new[] { 400, 500, 600 });

@@ -2267,7 +2267,7 @@ move.met,Meeting.
 move.battle,Battle!
 move.enemy-spotted,An enemy hero comes into sight: stopped.
 move.guards,Guards bar the way.
-move.picked-up,Picked up from beside the guards.
+move.picked-up,Interacted from the neighbouring tile.
 move.no-army,A hero without an army cannot attack.
 move.quest,A quest.
 move.steps,{count} steps,{count} step
@@ -4828,6 +4828,7 @@ browse.words.scenery,obstacle decoration
 #
 # The map editor's overlays and their legends
 overlay.entrance,Entrance
+overlay.adjacent,Adjacent interaction
 overlay.blocked,Blocked
 overlay.guarded,Guarded by a monster
 overlay.neutral,Neutral

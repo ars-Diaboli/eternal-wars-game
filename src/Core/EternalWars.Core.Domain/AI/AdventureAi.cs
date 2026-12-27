@@ -339,7 +339,8 @@ public sealed partial class AdventureAi
             }
 
             var result = _ai.Execute(new MoveHeroCommand(player, id, target.Value));
-            if (!result.IsAccepted || result.Outcome is not MovementOutcome { StepsTaken: > 0 })
+            if (!result.IsAccepted || result.Outcome is not MovementOutcome
+                { StepsTaken: > 0 } and not MovementOutcome { StopReason: MoveResult.CollectedFromAdjacent or MoveResult.DecisionPending })
             {
                 failed.Add(target.Value);
             }

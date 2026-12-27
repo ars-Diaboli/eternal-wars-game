@@ -237,7 +237,7 @@ internal static class PlaceholderLooks
             Cells = [.. footprint.OccupiedCells.Select(c => (c.Dx, c.Dy))];
             Blocked = [.. footprint.OccupiedCells.Where(c => c.Cell == FootprintCell.Blocked).Select(c => (c.Dx, c.Dy))];
             _blocked = [.. Blocked];
-            var visit = footprint.OccupiedCells.Where(c => c.Cell == FootprintCell.Visit).Select(c => (c.Dx, c.Dy)).ToList();
+            var visit = footprint.OccupiedCells.Where(c => c.Cell is FootprintCell.Visit or FootprintCell.Adjacent).Select(c => (c.Dx, c.Dy)).ToList();
             Entrance = visit.Count > 0 ? new Vector3(visit[0].Dx, 0, visit[0].Dy) : null;
             var body = Blocked.Count > 0 ? Blocked : Cells;
             if (body.Count == 0)

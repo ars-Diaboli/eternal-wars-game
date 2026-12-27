@@ -41,7 +41,7 @@ public enum MoveResult
     /// <summary>Stepped onto a monster or into its guarded area: a guard offer or a battle followed; the hero did not move.</summary>
     GuardEncountered,
 
-    /// <summary>Took a pickup lying in a tile guarded only by Classic-mode stacks from outside, without entering it.</summary>
+    /// <summary>Paid the final step to interact with a blocked entrance without entering its tile.</summary>
     CollectedFromAdjacent,
 
     /// <summary>A hero without creatures cannot attack.</summary>
@@ -77,7 +77,7 @@ internal static class MovementRules
     /// <summary>Bounds, terrain and objects (heroes are handled separately as encounters).</summary>
     public static MoveResult CheckTile(GameState state, MapPosition target) =>
         CheckGround(state, target) is var ground && ground != MoveResult.Moved ? ground
-        : state.ObjectCellAt(target) is { Cell: FootprintCell.Blocked } ? MoveResult.Blocked
+        : state.ObjectCellAt(target) is { Cell: FootprintCell.Blocked or FootprintCell.Adjacent } ? MoveResult.Blocked
         : MoveResult.Moved;
 
     /// <summary>Bounds and terrain: the ground, whatever stands on it (a route reads the objects as its view knows them, ADR-542).</summary>

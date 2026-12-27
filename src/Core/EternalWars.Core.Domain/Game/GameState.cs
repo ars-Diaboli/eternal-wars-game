@@ -180,8 +180,10 @@ public sealed class GameState
 
     public IReadOnlyList<MapObject> Objects => _objects;
 
-    // Replaying older command logs must preserve the order of equal-cost paths and caravan arrival days.
-    internal bool LegacyTravel { get; set; }
+    // Older command logs depend on path tie order, caravan arrival days and where a pickup left the hero.
+    internal int TravelVersion { get; set; } = GameStateDigest.CurrentVersion;
+    internal bool LegacyTravel => TravelVersion <= GameStateDigest.FifthVersion;
+    internal bool AdjacentPickups => TravelVersion > GameStateDigest.SixthVersion;
 
     /// <summary>Caravans on their way (ADR-054): virtual, they have no place on the map. Created by commands only, so replays rebuild them.</summary>
     public IReadOnlyList<Towns.Caravan> Caravans => _caravans;
@@ -483,7 +485,12 @@ public sealed class GameState
         _index.Fits(at, kind, cell, moving);
 
     /// <summary>The object on a blocked or visit cell. A neutral guard takes priority over the site at its feet.</summary>
-    public (MapObject Object, FootprintCell Cell)? ObjectCellAt(MapPosition position) => _index.CellAt(position);
+    public (MapObject Object, FootprintCell Cell)? ObjectCellAt(MapPosition position) =>
+        _index.CellAt(position) is { } cell ? (cell.Object, TravelCell(cell.Cell)) : null;
+
+    // Pre-ADR-801 command logs walked onto pickups. Apply this to live and remembered terrain alike.
+    internal FootprintCell TravelCell(FootprintCell cell) =>
+        !AdjacentPickups && cell == FootprintCell.Adjacent ? FootprintCell.Visit : cell;
 
     /// <summary>Highest assigned hero id, including removed heroes (ADR-568).</summary>
     public int HighestHeroId { get; internal set; }

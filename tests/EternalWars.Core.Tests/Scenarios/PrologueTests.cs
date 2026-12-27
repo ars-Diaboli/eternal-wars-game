@@ -79,13 +79,14 @@ public class PrologueTests
         Assert.NotEqual(plain with { Text = hint.Text }, hint);
     }
 
-    [Theory] // about one seed in four stalls: the computer never marches on the keep (of the first 24: 2, 4, 9, 12, 20, 23)
-    [InlineData(1UL)]
-    [InlineData(3UL)]
-    public void TwoComputerPlayers_TakeTheKeep_AndWinTheMap_WithinFourWeeks(ulong seed)
+    [Theory] // The computer can lose its main army. Exercise winning routes under both pickup rules.
+    [InlineData(1UL, GameStateDigest.CurrentVersion)]
+    [InlineData(2UL, GameStateDigest.CurrentVersion)]
+    [InlineData(3UL, GameStateDigest.SixthVersion)]
+    public void TwoComputerPlayers_TakeTheKeep_AndWinTheMap_WithinFourWeeks(ulong seed, int version)
     {
         var state = Map(new GameOptions(Seed: seed, Difficulty: Difficulty.Easy));
-        var session = new GameSession(state);
+        var session = GameSession.FromRecord(state, version);
         var ai = new AdventureAi(session, controlHumanSlots: true);
         session.Start();
         while (!state.IsOver && state.Date.AbsoluteDay <= 28)

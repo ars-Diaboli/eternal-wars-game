@@ -39,9 +39,6 @@ public sealed class LootSite(MapObjectId id, MapObjectDefinition definition, Map
     /// <inheritdoc/>
     internal override string DigestState() => "";
 
-    /// <remarks>Only the sites that vanish once searched are pickups.</remarks>
-    public override bool IsPickup => Vanishes;
-
     public LootRule Rule => Definition.Loot!.Value;
 
     /// <summary>Whether the site disappears when visited (and counts as a pickup a Classic guard lets be stolen, ADR-065).</summary>

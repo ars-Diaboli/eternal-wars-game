@@ -29,9 +29,11 @@ public static class GameStateDigest
     /// </summary>
     public const int FourthVersion = 4;
 
-    /// <summary>The version a new record's digest is computed with.</summary>
     public const int FifthVersion = 5; // invariant nested values
-    public const int CurrentVersion = 6; // caravan progress on detours
+    public const int SixthVersion = 6; // caravan progress on detours
+
+    /// <summary>Version 7 records movement with adjacent pickups (ADR-801).</summary>
+    public const int CurrentVersion = 7;
 
     /// <summary>The digest of <paramref name="state"/> in <paramref name="version"/> (<see cref="CurrentVersion"/> when left out).</summary>
     public static string Compute(GameState state, int version = CurrentVersion)

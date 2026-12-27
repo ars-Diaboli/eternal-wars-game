@@ -122,7 +122,7 @@ public sealed partial class PathFinder(GameState state)
             }
 
             // The route's first tile is left freely; elsewhere the one rule says whether it goes on (RouteRules.After).
-            var airborne = flightBudget.HasValue && Flight.Over(known, hero, position);
+            var airborne = flightBudget.HasValue && current != start && Flight.InTransit(known, hero, position);
             var (onward, gate) = current == start || airborne ? (Onward.Walk, null)
                 : search.CostOf(current) < flightBudget ? Flight.After(known, hero, position, teleported)
                 : RouteRules.After(known, hero, position, teleported);
@@ -156,7 +156,7 @@ public sealed partial class PathFinder(GameState state)
             foreach (var direction in DirectionExtensions.All)
             {
                 var next = position.Step(direction);
-                var crossing = flightBudget.HasValue && Flight.Over(known, hero, next);
+                var crossing = flightBudget.HasValue && next != target && Flight.InTransit(known, hero, next);
                 if (crossing || CanStandOn(next) || (targetIsEncounter && next == target))
                 {
                     var price = flightBudget is { } budget
@@ -287,7 +287,7 @@ public sealed partial class PathFinder(GameState state)
 
             movementLeft = Math.Max(0, movementLeft - stepCost);
             var kind = teleported ? PathStepKind.Teleport
-                : flightBudget.HasValue && Flight.Over(known, hero, position) ? PathStepKind.FlyOver : PathStepKind.Walk;
+                : flightBudget.HasValue && node != nodes[^1] && Flight.InTransit(known, hero, position) ? PathStepKind.FlyOver : PathStepKind.Walk;
             steps.Add(new PathStep(position, kind, stepCost, cost, day));
         }
 

@@ -45,7 +45,7 @@ public sealed class GameSession
     /// </summary>
     internal static bool CheckRefusals { get; } = AppContext.TryGetSwitch(CheckRefusalsSwitch, out var on) && on;
 
-    public int RecordDigestVersion => State.LegacyTravel ? GameStateDigest.FifthVersion : GameStateDigest.CurrentVersion;
+    public int RecordDigestVersion => State.TravelVersion;
 
     public static GameSession FromRecord(GameState state, int digestVersion)
     {
@@ -55,7 +55,7 @@ public sealed class GameSession
             throw new InvalidOperationException("A record needs an unstarted map.");
         }
 
-        state.LegacyTravel = digestVersion <= GameStateDigest.FifthVersion;
+        state.TravelVersion = Math.Max(GameStateDigest.FifthVersion, digestVersion);
         return new GameSession(state);
     }
 
@@ -69,6 +69,7 @@ public sealed class GameSession
         State = state ?? throw new ArgumentNullException(nameof(state));
         Queries = new SessionQueries(this);
         RoutePlans = new HeroRoutePlans(this);
+        _outside.Subscribe<MapObjectVisited>(RoutePlans.Visited);
         Bus = bus ?? new EventBus();
         FollowsHost = followsHost;
         if (followsHost)
@@ -213,7 +214,14 @@ public sealed class GameSession
     /// A LAN client's session (ADR-193, <see cref="FollowingHost"/>): its state is the player's view, which the host keeps up to date and whose
     /// events it publishes on <paramref name="bus"/>; the rules never run here, so every command must go to the host (<see cref="Route"/>).
     /// </summary>
-    public static GameSession FollowingHost(GameState state, IEventBus bus) => new(state, bus, followsHost: true);
+    public static GameSession FollowingHost(GameState state, IEventBus bus, int travelVersion = GameStateDigest.CurrentVersion)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentOutOfRangeException.ThrowIfLessThan(travelVersion, GameStateDigest.FifthVersion);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(travelVersion, GameStateDigest.CurrentVersion);
+        state.TravelVersion = travelVersion;
+        return new(state, bus, followsHost: true);
+    }
 
     /// <summary>
     /// Where a LAN client puts what the host sent (ADR-218): only a session that follows the host has one (<see cref="FollowingHost"/>); null

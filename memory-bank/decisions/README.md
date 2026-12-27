@@ -2,14 +2,14 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-801**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-803**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
 | File | Covers | ADRs |
 |---|---|---|
 | [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 80 |
-| [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 42 |
+| [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 44 |
 | [map-events.md](map-events.md) | Pandora's Box, the event tree (triggers, conditions, actions), quests and quest objects, loops, campaign variables. | 11 |
 | [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 34 |
 | [heroes.md](heroes.md) | Primary stats, skills and levels, specialties, Necromancy, governors, the tavern. | 24 |
@@ -834,3 +834,5 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [798](presentation-world.md#adr-798-materials-and-ground-contact-for-loose-resources-and-treasure-2026-12-27) | presentation-world | Materials and ground contact for loose resources and treasure (2026-12-27) | implemented |
 | [799](presentation-assets.md#adr-799-solid-map-artifacts-with-inventory-paint-2026-12-27) | presentation-assets | Solid map artifacts with inventory paint (2026-12-27) | implemented |
 | [800](presentation-world.md#adr-800-gothic-ironwork-for-removable-guards-and-prisons-2026-12-27) | presentation-world | Gothic ironwork for removable guards and prisons (2026-12-27) | implemented |
+| [801](adventure-map.md#adr-801-collect-pickups-from-a-neighbouring-cell-at-the-cost-of-the-step-2026-12-27) | adventure-map | Collect pickups from a neighbouring cell at the cost of the step (2026-12-27) | implemented |
+| [802](adventure-map.md#adr-802-separate-walk-on-entrances-and-blocked-interaction-cells-in-footprints-2026-12-27) | adventure-map | Separate walk-on entrances and blocked interaction cells in footprints (2026-12-27) | implemented |

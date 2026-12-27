@@ -195,7 +195,11 @@ public class MapFloodTests
 
         void Visit(MapPosition position)
         {
-            if (MovementRules.CheckTile(scenario, position) == MoveResult.Moved && reached.Add(position))
+            // Day one allows enough movement to collect loot and then cross its cleared cell.
+            if (MovementRules.CheckGround(scenario, position) == MoveResult.Moved
+                && (MovementRules.CheckTile(scenario, position) == MoveResult.Moved
+                    || scenario.ObjectCellAt(position) is { Cell: FootprintCell.Adjacent, Object.IsPickup: true })
+                && reached.Add(position))
             {
                 open.Enqueue(position);
             }

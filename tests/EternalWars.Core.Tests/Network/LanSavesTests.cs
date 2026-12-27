@@ -4,6 +4,8 @@ using EternalWars.Core.Domain.AI;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Network;
 using static EternalWars.Core.Tests.TestWorld;
 
@@ -160,6 +162,28 @@ public sealed class LanSavesTests : IDisposable
         var waiting = new GameClient(clientEnd);
         waiting.RequestRecord("x", (_, e) => error = e);
         Assert.Equal("The game has not started yet.", error);
+    }
+
+    [Fact]
+    public void JoiningALegacySave_PreviewsAndEntersTheSameChestCellAsTheHost()
+    {
+        var state = Create("A...B");
+        var chest = Add<TreasureChest>(state, BuiltInMapObjects.TreasureChest, 1, 0);
+        chest.FixedValues = new ChestValues(1000, 500);
+        var initial = MapConverter.ToDocument(state);
+        var original = GameSession.FromRecord(state, GameStateDigest.SixthVersion);
+        original.Start();
+        var (loaded, _) = GameSaves.Load(GameSaves.Save(_folder, "Legacy", initial, original));
+        using var host = new GameHost(loaded, [Blue]);
+        var client = Join(host, Blue);
+        var mirror = client.Session!;
+        Assert.Equal(GameStateDigest.SixthVersion, mirror.RecordDigestVersion);
+        Assert.Equal(MoveResult.Moved, MovementRules.CheckTile(mirror.State, chest.Position));
+        Assert.Equal(loaded.Queries.FindPath(A, chest.Position)!.Steps, mirror.Queries.FindPath(A, chest.Position)!.Steps);
+        mirror.Execute(new StepHeroCommand(Blue, A, Direction.East));
+        Pump(host, client);
+        Assert.Equal(chest.Position, loaded.State.GetHero(A).Position);
+        Assert.Equal(chest.Position, mirror.State.GetHero(A).Position);
     }
 
     [Fact]

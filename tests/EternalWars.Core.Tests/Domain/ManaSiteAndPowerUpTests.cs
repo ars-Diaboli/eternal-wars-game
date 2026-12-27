@@ -147,7 +147,8 @@ public class ManaSiteAndPowerUpTests
         var session = Start(state);
         var found = new List<LootFound>();
         session.Events.Subscribe<LootFound>(found.Add);
-        session.Step(A, Direction.North);
+        Assert.Equal(MoveResult.CollectedFromAdjacent, session.Step(A, Direction.North));
+        Assert.Equal(new MapPosition(1, 1), state.GetHero(A).Position);
         Assert.Single(found);
         Assert.Null(state.FindObject(chest.Id));
     }

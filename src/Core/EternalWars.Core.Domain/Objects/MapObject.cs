@@ -184,10 +184,9 @@ public abstract class MapObject
     public override string ToString() => $"{Definition.Name} {Id} at {Position}";
 
     /// <summary>
-    /// Whether the object is a pickup (ADR-065): a pickup next to Classic monsters can be taken from outside their zone, and only Area stacks
-    /// defend it.
+    /// A pickup is collected from a neighbouring cell (ADR-801). Only Area stacks defend it (ADR-065).
     /// </summary>
-    public virtual bool IsPickup => false;
+    public bool IsPickup => Definition.IsPickup;
 
     /// <summary>
     /// Whether stepping onto the entrance means a fight for a hero of <paramref name="visitor"/> (it then needs an army): a guard of its own, a
@@ -228,9 +227,6 @@ public sealed class ResourcePile(MapObjectId id, MapObjectDefinition definition,
 {
     /// <inheritdoc/>
     internal override string DigestState() => $"amount {Amount}";
-
-    /// <inheritdoc/>
-    public override bool IsPickup => true;
 
     public ResourceType Resource => Definition.Resource!.Value;
 
@@ -307,9 +303,6 @@ public sealed class TreasureChest(MapObjectId id, MapObjectDefinition definition
     /// <inheritdoc/>
     internal override string DigestState() => $"fixed {FixedValues}";
 
-    /// <inheritdoc/>
-    public override bool IsPickup => true;
-
     /// <summary>The owner's table (ADR-068, replacing ADR-039's three equal tiers): weight and values; null values = a Minor artifact instead.</summary>
     public static IReadOnlyList<(int Weight, ChestValues? Values)> Odds { get; } =
         [(30, new(1000, 500)), (30, new(1500, 1000)), (25, new(2000, 1500)), (10, new(2500, 2000)), (5, null)];
@@ -322,7 +315,7 @@ public sealed class TreasureChest(MapObjectId id, MapObjectDefinition definition
 }
 
 /// <summary>
-/// An artifact lying on the map (ADR-061). A hero that steps on it puts it in its backpack (nothing happens when that is
+/// An artifact lying on the map (ADR-061). A hero collects it into their backpack from a neighbouring tile (nothing happens when that is
 /// full). <see cref="Artifact"/> null is rolled from the definition's tier when the game starts.
 /// </summary>
 public sealed class ArtifactPickup(MapObjectId id, MapObjectDefinition definition, MapPosition position, Common.ArtifactId? artifact = null)
@@ -330,9 +323,6 @@ public sealed class ArtifactPickup(MapObjectId id, MapObjectDefinition definitio
 {
     /// <inheritdoc/>
     internal override string DigestState() => $"artifact {Artifact}";
-
-    /// <inheritdoc/>
-    public override bool IsPickup => true;
 
     public Common.ArtifactId? Artifact { get; internal set; } = artifact;
 

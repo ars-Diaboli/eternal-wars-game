@@ -24,6 +24,11 @@ public partial class LanGameTests
         var client = Join(host);
         var screen = new ClientScreen(host, client);
 
+        Assert.NotNull(client.Session!.RoutePlans.Plan(Blue, A, pile.VisitPosition));
+        var visits = new List<MapObjectVisited>();
+        client.Session.Events.Subscribe<MapObjectVisited>(visits.Add);
+        var rewards = new List<ResourcePileCollected>();
+        client.Session.Events.Subscribe<ResourcePileCollected>(rewards.Add);
         screen.Walks.Walk(Blue, A, pile.VisitPosition);
         screen.Play(2.5);
         Assert.Equal(new MapPosition(3, 0), client.Session!.State.GetHero(A).Position);
@@ -32,12 +37,18 @@ public partial class LanGameTests
         screen.Play(2);
         Assert.Null(session.State.FindObject(pile.Id));
         Assert.Null(client.Session.State.FindObject(pile.Id));
-        Assert.Equal(new MapPosition(4, 0), session.State.GetHero(A).Position);
-        Assert.Equal(new MovementOutcome(4, MoveResult.Moved, Arrived: true), Assert.Single(screen.Told).Outcome);
-        Assert.Equal([true, true, true, false], screen.Steps.Select(s => s.Passing));
+        Assert.Equal(new MapPosition(3, 0), session.State.GetHero(A).Position);
+        Assert.Equal(session.State.GetHero(A).Position, client.Session.State.GetHero(A).Position);
+        Assert.Equal(session.State.GetHero(A).MovementPoints, client.Session.State.GetHero(A).MovementPoints);
+        Assert.True(Assert.Single(screen.Told).IsSent); // the host sends the visit and reward, without a fourth stride
+        Assert.Contains(new MapObjectVisited(A, pile.Id), visits);
+        Assert.Equal(pile.Id, Assert.Single(rewards).Object);
+        Assert.Null(client.Session.RoutePlans.Destination(Blue, A));
+        Assert.Null(session.RoutePlans.Destination(Blue, A));
+        Assert.Equal([true, true, true], screen.Steps.Select(s => s.Passing));
 
         // The first step comes back a frame late; the later ones are sent that much ahead, so the walk does not falter.
-        Assert.Equal([1d, 1, 1], screen.Starts.Zip(screen.Starts.Skip(1), (first, second) => second - first));
+        Assert.Equal([1d, 1], screen.Starts.Zip(screen.Starts.Skip(1), (first, second) => second - first));
     }
 
     [Fact]

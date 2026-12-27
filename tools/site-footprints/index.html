@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Site footprints · Eternal Wars</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 42 42" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <path d="M21 3 40 14 21 25 2 14Z M2 21 21 32 40 21 M2 28 21 39 40 28 M12 9 31 20 M30 9 11 20"/>
+    </svg>
+    <div><small>Eternal Wars</small><h1>Site footprints</h1></div>
+  </div>
+  <div class="progress"><div id="progress"></div><progress id="bar" aria-label="Review progress"></progress></div>
+  <span id="save" role="status"></span>
+  <button id="load">Import plan</button>
+  <input id="file" type="file" hidden accept=".json,application/json">
+  <button class="gold" id="export">Export JSON <span aria-hidden="true">↓</span></button>
+</header>
+<main>
+  <aside class="catalog">
+    <div class="filters">
+      <div class="line"><h2>Sites</h2><span id="count"></span></div>
+      <input id="search" type="search" aria-label="Search sites" placeholder="Search name or ID">
+      <div class="line"><select id="group" aria-label="Site family"><option value="">All families</option></select>
+        <select id="status" aria-label="Review status"><option value="">All statuses</option><option>To review</option><option>Changed</option><option>Reviewed</option></select></div>
+      <div class="line">
+        <select id="scopeFilter" aria-label="Object type"><option value="">All objects</option><option value="removable">Removable</option><option value="persistent">Persistent</option></select>
+        <select id="entranceFilter" aria-label="Proposed entrance"><option value="">All entrances</option><option value="V">Walk on</option><option value="A">Adjacent</option></select>
+      </div>
+    </div>
+    <nav id="sites" aria-label="Map objects"></nav>
+    <div class="scope" id="scope"></div>
+  </aside>
+  <section class="reference">
+    <div class="title">
+      <small id="family"></small>
+      <div class="line"><h2 id="name"></h2><span id="state"></span></div>
+      <div class="line"><code id="object"></code><select aria-label="Model variant" id="variant" hidden></select></div>
+    </div>
+    <div class="stage">
+      <div class="views" id="views" role="group" aria-label="Camera angle">
+        <button data-view="0">Front</button><button data-view="1">Angle</button>
+        <button data-view="2">Rear</button><button data-view="3">Top</button>
+      </div>
+      <svg id="scene" role="group" aria-label="Site model and proposed footprint"></svg>
+      <div class="controls">
+        <label><input id="overlay" type="checkbox" checked> Grid</label>
+        <label>Model <input type="range" min="0" max="100" step="5" value="90" id="opacity" aria-label="Model opacity"></label>
+        <button id="zoomOut" aria-label="Zoom out">−</button><button id="zoom" title="Fit to view">100%</button><button id="zoomIn" aria-label="Zoom in">+</button>
+      </div>
+    </div>
+    <div class="comparison">
+      <div><small>Current</small><code id="current"></code></div>
+      <div><small>Proposed</small><code id="proposed"></code></div>
+      <p id="guide"></p>
+    </div>
+  </section>
+  <section class="edit">
+    <div class="line"><h2>Footprint</h2><div class="line actions">
+      <button id="undo" aria-label="Undo" title="Undo (Ctrl+Z)">↶</button>
+      <button id="redo" aria-label="Redo" title="Redo (Ctrl+Y)">↷</button>
+      <button id="reset">Reset</button></div>
+    </div>
+    <div class="line entrance">
+      <small>Entrance</small>
+      <div class="tools" role="group" aria-label="Entrance type">
+        <button data-entrance="V" title="Hero stands on the entrance (V)"><kbd>V</kbd>Walk on</button>
+        <button data-entrance="A" title="Hero interacts from beside the blocked entrance (A)"><kbd>A</kbd>Adjacent</button>
+      </div>
+    </div>
+    <div class="tools paint" role="group" aria-label="Paint cells">
+      <button data-brush="B" title="Block cell (B)"><kbd>B</kbd>Blocked</button>
+      <button data-brush="E" title="Move the selected entrance (E)">Move entrance</button>
+      <button data-brush="." title="Free cell (F or .)"><kbd>·</kbd>Free</button>
+    </div>
+    <p id="hint"></p>
+    <div class="dimensions">
+      <div>Columns <button data-resize="x-" aria-label="Remove column">−</button><b id="cols"></b><button data-resize="x+" aria-label="Add column">+</button></div>
+      <div>Rows <button data-resize="y-" aria-label="Remove row">−</button><b id="rows"></b><button data-resize="y+" aria-label="Add row">+</button></div>
+    </div>
+    <div class="board"><div id="grid" role="group" aria-label="Edit cells"></div></div>
+    <div class="line stats"><span id="occupied"></span><span id="visit"></span></div>
+    <div class="tip">Resize on the right or bottom. Hold Shift for left or top.</div>
+    <div id="warning" role="status"></div>
+    <div id="links"></div>
+    <label class="notes">Review notes<textarea id="notes" rows="2" maxlength="2000" placeholder="Optional notes on the approach or model…"></textarea></label>
+    <div class="footer">
+      <div class="line"><label><input type="checkbox" id="reviewed"> Reviewed</label><span id="position"></span></div>
+      <div class="line"><button id="prev" aria-label="Previous site" title="Previous site">←</button><button id="accept">Review &amp; next</button><button id="next" aria-label="Next site" title="Next site">→</button></div>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog id="importDialog">
+  <h2>Replace this draft?</h2>
+  <p id="summary"></p>
+  <p>Export your current plan first if you want to keep both copies.</p>
+  <form method="dialog" class="line"><button value="cancel" autofocus>Cancel</button><button class="gold" value="import">Replace draft</button></form>
+</dialog>
+<script>/* LOGIC */</script>
+<script>
+const catalog = /* CATALOG */;
+const views = /* VIEWS */;
+/* APP */
+</script>
+</body>
+</html>

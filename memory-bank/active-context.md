@@ -5,6 +5,8 @@
 
 ## Current work
 
+- [Adjacent pickups](../docs/design/adventure-map.md#map-objects) (ADR-801, ADR-802). Check `game-pickup-arrival`, `game-artifact-arrival` and `editor-overlays`. Use a new game for the revised movement rule. The footprint planner supports both `A` and `V`.
+
 - Check [UI scaling](../docs/design/presentation/camera-and-ui.md) with `game-ui-scale-125` and `editor-ui-scale-125` at 1600 × 900 (ADR-794).
 
 - [Dwelling choices](../docs/design/towns-and-economy.md#creature-tech-tree) (ADR-030). `DwellingCapacityTests` checks the domain and map loader. Use `game-town-gaps-720p` for a partially built town.
@@ -23,6 +25,7 @@
   Check [roadside loot](../docs/papers/loot-rework.md) beside the [resources and treasure](../docs/papers/pickup-rework/README.md) at travel distance. Watch the fallen adventurer’s contrast on lava at 720p. Recheck its individual geometry exception against the capped comparison after any mesh change (ADR-763, ADR-798).
   Use the [solid artifact views](../docs/papers/artifact-depth/README.md) when reviewing other named pickups. Check thin edges at 720p, open bands on a turn and matching inventory paint (ADR-799).
   Check the [removable guards and prison](../docs/papers/gothic-guards/README.md) against permanent gates at travel zoom. Preserve the lock shapes, quest seal and rider clearance on turned placements (ADR-800).
+  Review persistent and removable sites with the [footprint planner](../docs/technical/asset-pipeline.md#site-footprint-planner). Keep creature dwellings out of this pass. Proposed rows remain separate from the catalog pending review.
   All 190 [walkable ground covers](../docs/papers/ground-cover-tiers/README.md) select textures by preset. The review identifies the 110 with relief on High and Medium (ADR-786).
   The [cover geometry review](../docs/papers/ground-cover-geometry/README.md) records 162 reduced meshes, 28 unchanged meshes and no remaining intake or 2 px² flags in this group (ADR-790).
   [Forest and fungal landmarks](../docs/technical/asset-pipeline.md#forest-and-fungal-landmarks) use shared seasonal materials (ADR-777).

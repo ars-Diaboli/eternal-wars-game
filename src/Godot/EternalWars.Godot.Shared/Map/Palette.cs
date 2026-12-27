@@ -201,6 +201,7 @@ public static class Palette
     {
         TintKind.Blocked => new Color(0.85f, 0.15f, 0.15f),
         TintKind.Entrance => new Color(0.95f, 0.95f, 0.95f),
+        TintKind.Adjacent => new Color(0.35f, 0.70f, 1.00f),
         TintKind.Guarded => new Color(1.00f, 0.55f, 0.10f),
         TintKind.Player => ForColour(tint.Value),
         TintKind.Neutral => Neutral,

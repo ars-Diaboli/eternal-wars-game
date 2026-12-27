@@ -103,7 +103,11 @@ public class FogInvarianceTests
     private static Action<World>[] Changes(string change) => change switch
     {
         "monster beaten" => [w => Fight(w, w.Monster.Position)],
-        "pile taken" => [w => Assert.True(w.Session.MoveTo(B, w.Pile.Position).Arrived && w.State.FindObject(w.Pile.Id) is null)],
+        "pile taken" => [w =>
+        {
+            Assert.Equal(MoveResult.CollectedFromAdjacent, w.Session.MoveTo(B, w.Pile.Position).StopReason);
+            Assert.Null(w.State.FindObject(w.Pile.Id));
+        }],
         "deposit bought, a mine now" =>
         [
             w =>

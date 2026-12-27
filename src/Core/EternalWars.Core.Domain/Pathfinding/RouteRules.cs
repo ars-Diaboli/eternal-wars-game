@@ -45,7 +45,7 @@ internal enum RouteEnd
     /// <summary>The hero steps onto the tile and stands there.</summary>
     Plain,
 
-    /// <summary>The last step bumps into what stands there: a hero the mover knows of (a meeting or a battle), or a barring quest object (EVT-5).</summary>
+    /// <summary>The final step targets a hero, barring quest object or blocked interaction cell from beside it.</summary>
     Encounter,
 }
 
@@ -90,7 +90,7 @@ internal static class RouteRules
         }
 
         var cell = map.CellAt(tile);
-        return cell is not { Cell: FootprintCell.Blocked } && !BarredByPost(state, hero, cell) && !BarredByQuest(map, hero, cell) &&
+        return cell is not { Cell: FootprintCell.Blocked or FootprintCell.Adjacent } && !BarredByPost(state, hero, cell) && !BarredByQuest(map, hero, cell) &&
             (map.View == RouteView.Full || state.Fog.IsExplored(hero.Owner, tile)) &&
             (state.HeroAt(tile) is not { } other || !IsKnown(state, hero, other, map.View));
     }
@@ -130,16 +130,17 @@ internal static class RouteRules
             kind = RouteEnd.Encounter;
         }
 
-        return BarredByQuest(map, hero, cell) ? RouteEnd.Encounter : kind;
+        return cell is { Cell: FootprintCell.Adjacent } || BarredByQuest(map, hero, cell) ? RouteEnd.Encounter : kind;
     }
 
     /// <summary><see cref="StandsInTheWay(RouteMap, Hero, MapPosition)"/> on the map <paramref name="hero"/>'s route reads in <paramref name="view"/>.</summary>
     public static bool StandsInTheWay(GameState state, Hero hero, MapPosition tile, RouteView view) =>
         StandsInTheWay(RouteMap.Of(state, hero.Owner, view), hero, tile);
 
-    /// <summary>A tile a route may step into only as its target: a hero it knows of, or a barring quest object (EVT-5).</summary>
+    /// <summary>A tile a route may step into only as its target: a hero, an adjacent interaction or a barring quest object.</summary>
     public static bool StandsInTheWay(RouteMap map, Hero hero, MapPosition tile) =>
-        (map.State.HeroAt(tile) is { } other && IsKnown(map.State, hero, other, map.View)) || BarredByQuest(map, hero, map.CellAt(tile));
+        (map.State.HeroAt(tile) is { } other && IsKnown(map.State, hero, other, map.View))
+        || (map.CellAt(tile) is { } cell && (cell.Cell == FootprintCell.Adjacent || BarredByQuest(map, hero, cell)));
 
     /// <summary>
     /// What a route standing on <paramref name="tile"/> (not its first tile) does next, and the gate's id for <see cref="Onward.Teleport"/>.
@@ -153,9 +154,14 @@ internal static class RouteRules
             return (Onward.Guarded, null);
         }
 
-        if (teleported || map.CellAt(tile) is not { Cell: FootprintCell.Visit } entered)
+        if (teleported || map.CellAt(tile) is not { Cell: FootprintCell.Visit or FootprintCell.Adjacent } entered)
         {
             return (Onward.Walk, null);
+        }
+
+        if (entered.Cell == FootprintCell.Adjacent)
+        {
+            return (Onward.Visit, null);
         }
 
         // Only gates have a link; it is the map's, so it is read from the gate with that id, a remembered gate's too.
@@ -201,7 +207,7 @@ internal static class RouteRules
             var step = steps[i];
             if (step.Kind == PathStepKind.FlyOver)
             {
-                if (!hero.IsFlying || i == last || !Flight.Over(map, hero, step.Position))
+                if (!hero.IsFlying || i == last || !Flight.InTransit(map, hero, step.Position))
                 {
                     return false;
                 }

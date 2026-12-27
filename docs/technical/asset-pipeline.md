@@ -40,6 +40,45 @@ beside the mine pack's shared textures. Import all three apps and check `game-ma
 `game-object-services`, `game-placeholders` and `editor-towns`. The guard checks the fitted approach
 and material slots for each variant. `RegionalArchitectureTests` checks style selection and viewer changes.
 
+### Site footprint planner
+
+Use the [offline planner](../../tools/site-footprints.cs) to compare persistent and removable
+adventure objects with their current models. Creature dwellings and neutral armies are outside
+this review. Filter by persistence, proposed entrance, family or review status. Search by
+object name, ID or model variant. The planner links deposits and abandoned mines to the mine
+they become. Portal destinations, Magi eyes and combat places use their cells for special purposes.
+
+1. Import the game after model changes. From the repository root run
+   `dotnet run --file tools/site-footprints.cs -- --godot "<Godot .NET console path>"`.
+   With `GODOT` set or `godot` on the path, omit the arguments after the filename.
+   Open `.shots/site-footprints/index.html` in a desktop browser. It works offline and
+   includes four views of each regional variant and named artifact. Use `--pack` only for page edits
+   with an unchanged catalog and unchanged models.
+2. Select a site, then choose **Top** for a north-up plan. Each variant shares its
+   definition's rows, including all artifacts of the same tier. The model stays at its reference size over the proposed grid.
+   Views use level ground, the authored building orientation and a 15° mine yard.
+   Resource piles use a representative 37.5° turn, reversed for lumber.
+   The standard mine approach occupies the last row (ADR-599). Compact legacy mines
+   remain a map compatibility case. Static previews omit animation and terrain effects.
+3. Choose **Walk on** (**V**) or **Adjacent** (**A**) to change the entrance in place.
+   Heroes stand on **V** or pay the final step cost from beside a blocked **A** (ADR-802).
+   **Move entrance** (**E**) relocates it on either grid and frees its previous cell.
+   Each site has exactly one **V** or **A**. **B** blocks movement. **F** or **.** frees
+   a cell. Dimensions range from 1 to 16 per side in this tool. Hold Shift to resize
+   from the left or top. Visit coordinates count from column 1, row 1 in the upper left.
+   Undo and redo apply to the selected site's grid.
+4. Add notes, mark reviewed and export JSON for handoff. Browser storage depends on
+   the profile and file location. Import a saved plan to resume elsewhere. Older persistent-only
+   drafts start the removable entries at their catalog defaults. Export to save the expanded plan. Run
+   `dotnet run --file tools/site-footprints.cs -- --check "<plan.json>"` to check the
+   IDs and original rows against the current catalog and validate proposed rows with
+   [Footprint](../../src/Core/EternalWars.Core.Domain/Objects/Footprint.cs). Differences
+   between conversion stages are flagged for review.
+
+The planner writes no game data. Before adopting a proposal check rider clearance at
+the permitted turns (ADR-627), route access and existing map placements separately.
+Run `node --test tools/site-footprints/layout.test.js` for the planner's row and projection tests.
+
 ### Shared object finishes
 
 The site and mine workshops use [one recipe source](../../tools/object_finishes.py) for Weathered

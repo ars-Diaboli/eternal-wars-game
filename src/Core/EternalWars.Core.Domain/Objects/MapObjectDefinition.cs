@@ -158,6 +158,9 @@ public enum MapObjectKind
 /// </summary>
 public sealed record MapObjectDefinition(string Id, string Name, MapObjectKind Kind, Footprint Footprint)
 {
+    // Shared by live interactions and route planning from the player's remembered objects (ADR-801).
+    internal bool IsPickup => MapObjectKinds.Get(Kind).Pickup && (Loot is not { } rule || LootRules.Vanishes(rule));
+
     public SceneryTreatment Dressing { get; init; }
 
     /// <summary>Resource of piles, mines and warehouses.</summary>

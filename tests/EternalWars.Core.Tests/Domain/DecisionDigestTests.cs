@@ -74,7 +74,7 @@ public class DecisionDigestTests
         var chest = Add<TreasureChest>(state, BuiltInMapObjects.TreasureChest, 1, 0);
         chest.FixedValues = new ChestValues(0, 2000);
         var map = MapConverter.ToDocument(state);
-        var session = new GameSession(MapConverter.ToGameState(map));
+        var session = GameSession.FromRecord(MapConverter.ToGameState(map), GameStateDigest.SixthVersion);
         session.Start();
         session.MoveTo(A, chest.VisitPosition);
         session.ResolveChest(TreasureChestReward.Experience);
@@ -83,7 +83,7 @@ public class DecisionDigestTests
         var record = GameRecordSerializer.Deserialize(GameRecordSerializer.Serialize(GameReplay.Record(map, session)));
         var third = record with { DigestVersion = GameStateDigest.ThirdVersion, FinalDigest = GameStateDigest.Compute(session.State, GameStateDigest.ThirdVersion) };
 
-        Assert.Equal(6, record.DigestVersion);
+        Assert.Equal(GameStateDigest.SixthVersion, record.DigestVersion);
         var fifth = record with { DigestVersion = GameStateDigest.FifthVersion, FinalDigest = GameStateDigest.Compute(session.State, GameStateDigest.FifthVersion) };
         var resumed = GameReplay.Replay(fifth);
         Assert.Equal(GameStateDigest.FifthVersion, GameReplay.Record(map, resumed).DigestVersion);
@@ -92,6 +92,26 @@ public class DecisionDigestTests
         GameReplay.Replay(record);
         GameReplay.Replay(third); // a save of version 3 loads as it did
         ReplayPlayer.Open(third);
+    }
+
+    [Theory]
+    [InlineData(GameStateDigest.SixthVersion, 1)]
+    [InlineData(GameStateDigest.CurrentVersion, 0)]
+    public void ReplayingThePickup_PreservesTheRecordedPositionAndFollowingStep(int version, int x)
+    {
+        var state = Create("A...", "...B");
+        var pile = Add<ResourcePile>(state, BuiltInMapObjects.PileId(ResourceType.Gold), 1, 0);
+        var map = MapConverter.ToDocument(state);
+        var session = GameSession.FromRecord(MapConverter.ToGameState(map), version);
+        session.Start();
+        session.MoveTo(A, pile.VisitPosition);
+        session.Step(A, Direction.South);
+
+        var record = GameReplay.Record(map, session);
+        var loaded = GameReplay.Replay(record);
+        Assert.Equal(version, loaded.RecordDigestVersion);
+        Assert.Equal(new MapPosition(x, 1), loaded.State.GetHero(A).Position);
+        Assert.Null(loaded.State.FindObject(pile.Id));
     }
 
     /// <summary>

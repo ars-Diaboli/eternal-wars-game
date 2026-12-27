@@ -32,7 +32,8 @@ internal static class SessionCommands
         }
 
         var outcome = session.MoveTo(hero, mapObject.VisitPosition);
-        return outcome.Arrived ? outcome : throw new InvalidOperationException($"The hero stopped short of {mapObject.Definition.Id}: {outcome.StopReason}.");
+        return outcome.Arrived || (mapObject.IsPickup && outcome.StopReason == MoveResult.CollectedFromAdjacent)
+            ? outcome : throw new InvalidOperationException($"The hero stopped short of {mapObject.Definition.Id}: {outcome.StopReason}.");
     }
 
     /// <summary>Steps off the entrance the hero stands on, towards <paramref name="off"/>, and back on: another visit.</summary>

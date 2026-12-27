@@ -414,7 +414,8 @@ Top-down view, orthographic like a plan, every tile the same size); it goes out 
   still paint terrain, roads, rivers and start zones. The grid hides with the terrain. "Show and unlock all" undoes it all; every map
   opened starts with everything shown and unlocked.
 - **Overlays** (ADR-264, the Overlays panel of the right region, View > Overlays, or View > Overlay): one at a time over the shown level,
-  with a legend in the map view's lower left corner. Passability tints entrances, blocked cells and the cells a monster guards;
+  with a legend in the map view's lower left corner. Passability distinguishes [walk-on and adjacent interaction cells](adventure-map.md#map-objects),
+  blocked cells and the cells a monster guards.
   Owners tints everything that can have an owner, and every hero, in its owner's colour (unowned: grey); Guard strength is a heat map
   of the army power guarding each cell in five bands from the level's weakest to its strongest guard; Reach tints every tile by the
   days a hero needs from a chosen start (a player's start, or the first selected cell, for the first player), up to 7 and then

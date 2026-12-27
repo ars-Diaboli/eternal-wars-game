@@ -429,7 +429,7 @@ public class ArtifactTests
     // The map -------------------------------------------------------------------------------------------------
 
     [Fact]
-    public void SteppingOnAPickup_PutsItInTheBackpack_AfterItLeavesTheMap()
+    public void TakingAnAdjacentPickup_PutsItInTheBackpack_AfterItLeavesTheMap()
     {
         var state = Create("A.B");
         Add<ArtifactPickup>(state, BuiltInMapObjects.ArtifactId(ArtifactTier.Minor), 1, 0).Artifact = "rusted-blade";
@@ -437,8 +437,11 @@ public class ArtifactTests
         var events = new List<IEvent>();
         session.Events.Subscribe<IEvent>(events.Add);
 
+        var before = state.GetHero(A).MovementPoints;
         session.MoveTo(A, new MapPosition(1, 0));
 
+        Assert.Equal(new MapPosition(0, 0), state.GetHero(A).Position);
+        Assert.Equal(before - 100, state.GetHero(A).MovementPoints);
         Assert.Equal(["rusted-blade"], state.GetHero(A).Artifacts.Backpack);
         Assert.DoesNotContain(state.Objects, o => o is ArtifactPickup);
         Assert.Equal([new ArtifactGained(A, "rusted-blade", ArtifactSource.Pickup)], events.OfType<ArtifactGained>());
@@ -455,8 +458,11 @@ public class ArtifactTests
         var full = new List<ArtifactBackpackFull>();
         session.Events.Subscribe<ArtifactBackpackFull>(full.Add);
 
+        var before = state.GetHero(A).MovementPoints;
         session.MoveTo(A, new MapPosition(1, 0));
 
+        Assert.Equal(new MapPosition(0, 0), state.GetHero(A).Position);
+        Assert.Equal(before - 100, state.GetHero(A).MovementPoints);
         Assert.Contains(state.Objects, o => o is ArtifactPickup);
         Assert.Single(full);
     }

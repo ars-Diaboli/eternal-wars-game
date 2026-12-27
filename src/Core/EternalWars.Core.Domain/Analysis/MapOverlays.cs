@@ -36,6 +36,7 @@ public enum TintKind
     Blocked,
     Entrance,
     Guarded,
+    Adjacent,
 
     /// <summary>A player's colour (<see cref="OverlayTint.Value"/> is the colour index).</summary>
     Player,
@@ -112,6 +113,7 @@ public static class MapOverlays
             int? band = state.ObjectCellAt(tile)?.Cell switch
             {
                 FootprintCell.Visit => 0,
+                FootprintCell.Adjacent => 3,
                 FootprintCell.Blocked => 1,
                 _ when !state.Terrains.IsPassable(state.Map.GetTerrain(tile)) => 1,
                 _ when state.IsGuarded(tile) => 2,
@@ -125,7 +127,7 @@ public static class MapOverlays
 
         return new MapOverlay(OverlayKind.Passability, level,
             [new(Texts.Line("overlay.entrance"), new(TintKind.Entrance)), new(Texts.Line("overlay.blocked"), new(TintKind.Blocked)),
-                new(Texts.Line("overlay.guarded"), new(TintKind.Guarded))],
+                new(Texts.Line("overlay.guarded"), new(TintKind.Guarded)), new(Texts.Line("overlay.adjacent"), new(TintKind.Adjacent))],
             cells, [], "");
     }
 

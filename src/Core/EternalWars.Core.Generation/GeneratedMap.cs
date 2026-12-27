@@ -99,6 +99,7 @@ public sealed class GeneratedMap
         Clearing = 1 << 7,
         Mouth = 1 << 8,
         MineEntrance = 1 << 9,
+        Adjacent = 1 << 10,
     }
 
     /// <summary>What keeps a free tile from later objects (<see cref="IsOpen"/>): a road, passage, free path or pile's mouth.</summary>
@@ -246,6 +247,7 @@ public sealed class GeneratedMap
 
         var flags = _flags[i];
         return (flags & TileFlags.Occupied) == 0 ? null
+            : (flags & TileFlags.Adjacent) != 0 ? FootprintCell.Adjacent
             : (flags & TileFlags.Visit) != 0 ? FootprintCell.Visit
             : (flags & TileFlags.FreeCell) != 0 ? FootprintCell.Free
             : FootprintCell.Blocked;
@@ -372,9 +374,15 @@ public sealed class GeneratedMap
             }
 
             // An object's cell replaces what an earlier one left on the tile.
-            _flags[i] = (_flags[i] & ~(TileFlags.Visit | TileFlags.FreeCell | TileFlags.MineEntrance)) | TileFlags.Occupied
+            _flags[i] = (_flags[i] & ~(TileFlags.Visit | TileFlags.Adjacent | TileFlags.FreeCell | TileFlags.MineEntrance)) | TileFlags.Occupied
                 | (cell == FootprintCell.Visit && mapObject is Mine or Deposit ? TileFlags.MineEntrance : TileFlags.None)
-                | (cell == FootprintCell.Visit ? TileFlags.Visit : cell == FootprintCell.Free ? TileFlags.FreeCell : TileFlags.None);
+                | (cell switch
+                {
+                    FootprintCell.Visit => TileFlags.Visit,
+                    FootprintCell.Adjacent => TileFlags.Adjacent,
+                    FootprintCell.Free => TileFlags.FreeCell,
+                    _ => TileFlags.None,
+                });
             _changes.Add(i);
         }
 

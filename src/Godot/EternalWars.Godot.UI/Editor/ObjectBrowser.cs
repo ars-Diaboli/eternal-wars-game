@@ -1,4 +1,5 @@
 using EternalWars.Godot.Shared.Events;
+using EternalWars.Core.Domain.Analysis;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
@@ -623,7 +624,12 @@ public partial class ObjectBrowser : VBoxContainer
 
             foreach (var (dx, dy, kind) in footprint.OccupiedCells)
             {
-                var colour = kind == FootprintCell.Visit ? UiTheme.BorderBright : UiTheme.Border;
+                var colour = kind switch
+                {
+                    FootprintCell.Visit => UiTheme.BorderBright,
+                    FootprintCell.Adjacent => Shared.Map.Palette.ForTint(new(TintKind.Adjacent)),
+                    _ => UiTheme.Border,
+                };
                 DrawRect(new Rect2(origin + new Vector2(dx * cell, dy * cell), new Vector2(cell - 1, cell - 1)), colour);
             }
         }

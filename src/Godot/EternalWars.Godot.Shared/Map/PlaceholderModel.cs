@@ -77,7 +77,7 @@ public static class PlaceholderModel
             {
                 parts.Add(new ModelPart(ModelShape.Box, new Vector3(0.9f, 0.5f, 0.9f), at + (Vector3.Up * 0.25f), color, (dx, dy)));
             }
-            else if (cell == FootprintCell.Visit)
+            else if (cell is FootprintCell.Visit or FootprintCell.Adjacent)
             {
                 var height = definition.Kind is MapObjectKind.Monster or MapObjectKind.ResourcePile or MapObjectKind.TreasureChest or MapObjectKind.Artifact or MapObjectKind.Loot ? 0.35f : 0.06f;
                 parts.Add(new ModelPart(ModelShape.Box, new Vector3(0.6f, height, 0.6f), at + (Vector3.Up * height / 2), color.Lightened(0.15f), (dx, dy)));

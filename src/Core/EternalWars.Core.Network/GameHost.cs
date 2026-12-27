@@ -451,7 +451,7 @@ public sealed class GameHost : ICommandRoute, IDisposable
             [.. state.Players.Select(p => new PlayerSeat(p.Id, p.Name, p.IsHuman, p.Team))],
             codec.Write(state.Options with { Seed = 0 })!,
             codec.Write(state.Rules)!,
-            _session.RoutePlans.Snapshot(taken)) { RejoinToken = _seats.TokenFor(taken) });
+            _session.RoutePlans.Snapshot(taken)) { RejoinToken = _seats.TokenFor(taken), TravelVersion = _session.RecordDigestVersion });
         peer.Connection.Send(feed.First());
         if (_clockSent is { } clock)
         {

@@ -228,7 +228,7 @@ public class PlacementRulesTests
                 return EditResult.Overlaps;
             }
 
-            if (cell == FootprintCell.Visit && !scenario.Terrains.IsPassable(scenario.Map.GetTerrain(position)))
+            if (cell is FootprintCell.Visit or FootprintCell.Adjacent && !scenario.Terrains.IsPassable(scenario.Map.GetTerrain(position)))
             {
                 return EditResult.ImpassableTerrain;
             }
@@ -239,7 +239,7 @@ public class PlacementRulesTests
 
     private static bool FormerCellFits(GameState scenario, MapPosition position, FootprintCell cell) =>
         scenario.Map.Contains(position) && scenario.ObjectCellAt(position) is null && scenario.HeroAt(position) is null
-        && (cell != FootprintCell.Visit || scenario.Terrains.IsPassable(scenario.Map.GetTerrain(position)));
+        && (cell is not (FootprintCell.Visit or FootprintCell.Adjacent) || scenario.Terrains.IsPassable(scenario.Map.GetTerrain(position)));
 
     private static EditResult FormerHeroFits(GameState scenario, PlayerId owner, MapPosition position) =>
         !scenario.Map.Contains(position) ? EditResult.OutOfBounds
@@ -251,7 +251,7 @@ public class PlacementRulesTests
         !scenario.Map.Contains(to) ? EditResult.OutOfBounds
         : scenario.ObjectCellAt(to) is { } other && !moving.Contains(other.Object) ? EditResult.Overlaps
         : scenario.HeroAt(to) is { } hero && !movingHeroes.Contains(hero) ? EditResult.Overlaps
-        : kind == FootprintCell.Visit && !scenario.Terrains.IsPassable(scenario.Map.GetTerrain(to)) ? EditResult.ImpassableTerrain
+        : kind is FootprintCell.Visit or FootprintCell.Adjacent && !scenario.Terrains.IsPassable(scenario.Map.GetTerrain(to)) ? EditResult.ImpassableTerrain
         : EditResult.Ok;
 
     private static EditResult FormerMovedHero(GameState scenario, Hero hero, MapPosition to, HashSet<MapObject> moving, HashSet<Hero> movingHeroes) =>

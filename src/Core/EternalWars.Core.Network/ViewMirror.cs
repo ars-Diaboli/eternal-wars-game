@@ -19,8 +19,8 @@ namespace EternalWars.Core.Network;
 /// <remarks>
 /// The views know heroes from the events that bring them onto the map; a hero that comes into sight is announced with
 /// <see cref="HeroPlaced"/> before the host's events, one that goes out of it with <see cref="HeroRemoved"/> after them. An event naming a hero
-/// or an object the view does not hold (it was in sight only in between two updates) is left out, unless it takes one away or the hero is a
-/// town's former governor.
+/// or an object the view does not hold (it was in sight only in between two updates) is left out, except for departures,
+/// a town's former governor and the player's own pickup visits and rewards accompanying a removal.
 /// </remarks>
 internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewer, IEventBus bus)
 {
@@ -48,6 +48,7 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
         var remembered = new List<MapObjectId>();
         var lines = new HostLines(); // one allowance for all that the update says
         var events = ReadEvents(update, lines);
+        var pickups = RemovedPickups(events);
         try
         {
             Put(update, lines, arrived, departed, remembered);
@@ -87,7 +88,7 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
 
         foreach (var e in events)
         {
-            if (Holds(e))
+            if (Holds(e) || (pickups is not null && OwnPickup(e, pickups)))
             {
                 bus.Publish(e);
             }
@@ -262,6 +263,35 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
         }
 
         sink.AddObject(mapObject, index >= 0 ? Math.Min(index, state.Objects.Count) : null);
+    }
+
+    // The host can send the visit, reward and removal together. By delivery the pickup is gone,
+    // but its owner still needs the visit to finish the route and the reward to show the result.
+    private HashSet<MapObjectId>? RemovedPickups(List<IEvent> events)
+    {
+        HashSet<MapObjectId>? pickups = null;
+        foreach (var e in events)
+        {
+            if (e is MapObjectRemoved gone && state.FindObject(gone.Object) is { IsPickup: true })
+            {
+                (pickups ??= []).Add(gone.Object);
+            }
+        }
+
+        return pickups;
+    }
+
+    private bool OwnPickup(IEvent e, HashSet<MapObjectId> pickups)
+    {
+        return e switch
+        {
+            MapObjectVisited visit => Removed(visit.Hero, visit.Object),
+            ResourcePileCollected pile => Removed(pile.Hero, pile.Object),
+            LootFound loot => Removed(loot.Hero, loot.Object),
+            _ => false,
+        };
+
+        bool Removed(HeroId hero, MapObjectId id) => state.MapHero(hero)?.Owner == viewer && pickups.Contains(id);
     }
 
     /// <summary>Whether the view holds every hero and object the event names, a former governor aside (or the event takes one away).</summary>

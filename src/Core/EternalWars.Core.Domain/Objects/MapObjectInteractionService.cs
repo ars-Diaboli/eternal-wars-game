@@ -115,7 +115,7 @@ public sealed class MapObjectInteractionService
     /// <summary>Whether visiting an object of the type has a rule (every <see cref="MapObjectKinds.Types"/> entry must).</summary>
     internal bool HasVisitRule(Type type) => VisitRules.ContainsKey(type);
 
-    /// <summary>A hero steps onto the object's entrance: <see cref="MapObjectVisited"/>, then what its kind does.</summary>
+    /// <summary>Publish <see cref="MapObjectVisited"/> before resolving the interaction, including adjacent pickups.</summary>
     internal void Visit(Hero hero, MapObject mapObject)
     {
         var rule = VisitRules.GetValueOrDefault(mapObject.GetType())

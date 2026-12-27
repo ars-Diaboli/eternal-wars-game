@@ -1,10 +1,13 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Pathfinding;
 using EternalWars.Core.Events;
 using static EternalWars.Core.Tests.TestWorld;
 
@@ -63,6 +66,59 @@ public class AdventureMovementTests
     }
 
     [Fact]
+    public void AdjacentInteraction_IsARepeatableTarget_ButNeverAPassageOrLanding()
+    {
+        var state = Create("A...B");
+        var definition = MapObjectCatalog.Default.Get(BuiltInMapObjects.Sign) with { Footprint = new Footprint([".A"]) };
+        var sign = new SignPost(state.NextObjectId(), definition, new MapPosition(1, 0), "Keep out");
+        state.AddObject(sign);
+        var session = Start(state);
+        var hero = state.GetHero(A);
+        var before = hero.MovementPoints;
+        var visits = new List<SignRead>();
+        session.Events.Subscribe<SignRead>(visits.Add);
+        var at = sign.VisitPosition;
+        Assert.Equal(new MapPosition(2, 0), at);
+        Assert.Equal(FootprintCell.Adjacent, state.ObjectCellAt(at)?.Cell);
+        Assert.Equal(MoveResult.Blocked, MovementRules.CheckTile(state, at));
+        Assert.False(RouteRules.Passable(state, hero, at, RouteView.Owner));
+        Assert.False(MapConnectivity.OpenAfterClearing(state, at));
+        Assert.Equal(200, new PathFinder(state).CostsFrom(A).CostTo(at));
+        Assert.Null(new PathFinder(state).FindPath(A, new MapPosition(3, 0)));
+
+        Assert.False(session.MoveTo(A, at).Arrived);
+        Assert.Equal(new MapPosition(1, 0), hero.Position);
+        Assert.Equal(before - 200, hero.MovementPoints);
+        Assert.Single(visits);
+        Assert.Same(sign, state.FindObject(sign.Id));
+        session.Step(A, Direction.East);
+        Assert.Equal(2, visits.Count);
+        Assert.Equal(new MapPosition(1, 0), hero.Position);
+        Assert.Equal(before - 300, hero.MovementPoints);
+        Assert.Equal(MoveResult.Blocked, MovementRules.CheckTile(state, at));
+    }
+
+    [Fact]
+    public void InteractionCells_AreExclusive_AndTheCatalogDistinguishesThemFromRemoval()
+    {
+        Assert.Throws<FormatException>(() => new Footprint(["VA"]));
+        Assert.Throws<FormatException>(() => new Footprint(["AA"]));
+        Assert.Throws<FormatException>(() => Footprint.Obstacle(["BA"]));
+        var adjacent = new Footprint(["B.", ".A"]);
+        Assert.True(adjacent.HasVisit);
+        Assert.True(adjacent.IsAdjacent);
+        Assert.Equal((1, 1), adjacent.VisitOffset);
+        Assert.Equal(2, adjacent.OccupiedCells.Count);
+        Assert.False(Footprint.Single.IsAdjacent);
+        Assert.All(BuiltInMapObjects.All.Where(d => d.IsPickup), d => Assert.True(d.Footprint.IsAdjacent));
+        foreach (var id in new[] { BuiltInMapObjects.Prison, BuiltInMapObjects.QuestGuard,
+            BuiltInMapObjects.ColouredId(BuiltInMapObjects.BorderGuard, ObjectColour.Green) })
+        {
+            Assert.False(MapObjectCatalog.Default.Get(id).Footprint.IsAdjacent);
+        }
+    }
+
+    [Fact]
     public void VisitingResourcePile_GrantsResourcesAndRemovesPile()
     {
         var state = Create("A..", "..B");
@@ -72,12 +128,59 @@ public class AdventureMovementTests
         session.Events.Subscribe<IEvent>(events.Add);
 
         var amount = pile.Amount!.Value; // rolled at the start
-        session.MoveTo(A, pile.VisitPosition);
+        Assert.Equal(MoveResult.Blocked, MovementRules.CheckTile(state, pile.VisitPosition));
+        Assert.True(MapConnectivity.OpenAfterClearing(state, pile.VisitPosition));
+        Assert.NotNull(session.RoutePlans.Plan(Blue, A, pile.VisitPosition));
+        var hero = state.GetHero(A);
+        var before = hero.MovementPoints;
+        var outcome = session.MoveTo(A, pile.VisitPosition);
 
+        Assert.Equal(new MovementOutcome(1, MoveResult.CollectedFromAdjacent, Arrived: false), outcome);
+        Assert.Null(session.RoutePlans.Destination(Blue, A));
+        Assert.Equal(new MapPosition(1, 0), hero.Position);
+        Assert.Equal(before - 200, hero.MovementPoints);
+        Assert.Single(events.OfType<HeroMoved>());
+        Assert.Contains(new HeroMovementGained(A, -100, before - 200), events);
         Assert.Equal(amount, session.State.GetPlayer(Blue).Resources.Lumber);
         Assert.Empty(session.State.Objects);
         Assert.Contains(new ResourcePileCollected(A, pile.Id, ResourceType.Lumber, amount), events);
         Assert.Contains(new MapObjectRemoved(pile.Id), events);
+
+        Assert.Equal(MoveResult.Moved, MovementRules.CheckTile(state, pile.VisitPosition));
+        Assert.Equal(MoveResult.Moved, session.Step(A, Direction.East));
+        Assert.Equal(pile.VisitPosition, hero.Position);
+        Assert.Equal(before - 300, hero.MovementPoints);
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1, 0)]
+    [InlineData(200, 59)]
+    public void AdjacentPickup_ChargesTheDiagonalStep_OnlyWithMovementLeft(int before, int after)
+    {
+        var state = Create("A...", "....", "...B");
+        var pile = Add<ResourcePile>(state, BuiltInMapObjects.PileId(ResourceType.Lumber), 2, 1);
+        // The first step leaves 1,400 points. A map event spends the rest down to the test budget.
+        state.Setup.SetMapEvents(new MapEventSet
+        {
+            Events = [new MapEventDefinition("toll", MapEventKind.Hero, [new MovementAction(new NumberExpr(before - 1400))])],
+            Cells = [new EventCell(1, 0, 0, "toll")],
+        });
+        var session = Start(state);
+        var hero = state.GetHero(A);
+        Assert.Equal(MoveResult.Moved, session.Step(A, Direction.East));
+        Assert.Equal(before, hero.MovementPoints);
+        var events = new List<IEvent>();
+        session.Events.Subscribe<IEvent>(events.Add);
+
+        var result = session.MoveTo(A, pile.VisitPosition);
+
+        Assert.Equal(before == 0 ? MoveResult.NotEnoughMovementPoints : MoveResult.CollectedFromAdjacent, result.StopReason);
+        Assert.Equal(new MapPosition(1, 0), hero.Position);
+        Assert.Equal(after, hero.MovementPoints);
+        Assert.Equal(before == 0, state.FindObject(pile.Id) is not null);
+        Assert.Empty(events.OfType<HeroMoved>());
+        Assert.Equal(after - before, events.OfType<HeroMovementGained>().Sum(e => e.Amount));
     }
 
     [Fact]
@@ -132,8 +235,12 @@ public class AdventureMovementTests
         chest.FixedValues = new ChestValues(1500, 1000);
         var session = Start(state);
 
+        var hero = state.GetHero(A);
+        var before = hero.MovementPoints;
         var outcome = session.MoveTo(A, chest.VisitPosition);
 
+        Assert.Equal(new MapPosition(1, 0), hero.Position);
+        Assert.Equal(before - 200, hero.MovementPoints);
         Assert.Equal(MoveResult.DecisionPending, outcome.StopReason);
         Assert.IsType<TreasureChestDecision>(session.State.PendingDecision);
         Assert.Equal(MoveResult.DecisionPending, session.Step(A, Direction.East));
@@ -141,6 +248,8 @@ public class AdventureMovementTests
 
         session.ResolveChest(reward);
 
+        Assert.Equal(new MapPosition(1, 0), hero.Position);
+        Assert.Equal(before - 200, hero.MovementPoints);
         // 1000 experience is level 2: a level-up choice follows the chest.
         Assert.Equal(reward == TreasureChestReward.Experience ? typeof(LevelUpDecision) : null, session.State.PendingDecision?.GetType());
         Assert.Empty(session.State.Objects);

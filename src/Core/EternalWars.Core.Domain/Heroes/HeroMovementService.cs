@@ -129,7 +129,9 @@ public sealed partial class HeroMovementService(
             return FlyStraight(hero, direction);
         }
 
-        var tile = MovementRules.CheckTile(state, target);
+        // An A cell is a legal interaction target, never a place to stand.
+        var tile = state.ObjectCellAt(target) is { Cell: FootprintCell.Adjacent }
+            ? MovementRules.CheckGround(state, target) : MovementRules.CheckTile(state, target);
         if (tile != MoveResult.Moved)
         {
             return tile;
@@ -181,7 +183,8 @@ public sealed partial class HeroMovementService(
             return MoveResult.QuestVisited;
         }
 
-        var entrance = state.ObjectCellAt(target) is { Cell: FootprintCell.Visit } cell ? cell.Object : null;
+        var cell = state.ObjectCellAt(target);
+        var entrance = cell is { Cell: FootprintCell.Visit or FootprintCell.Adjacent } point ? point.Object : null;
 
         // Monsters are attacked from where the hero stands; guards intercept anyone entering their area (ADR-040).
         if (entrance is MonsterGuard monster)
@@ -195,26 +198,13 @@ public sealed partial class HeroMovementService(
             return MoveResult.GuardEncountered;
         }
 
-        if (FirstGuard(target) is ({ } firstGuard, var area))
+        // Classic guards defend entry. Area guards also defend an adjacent interaction (ADR-065).
+        var (firstGuard, area) = FirstGuard(target);
+        var adjacent = cell is { Cell: FootprintCell.Adjacent }
+            || (!state.AdjacentPickups && firstGuard is not null && entrance?.IsPickup == true);
+        var guard = adjacent ? area : firstGuard;
+        if (guard is not null)
         {
-            var isPickup = entrance?.IsPickup == true;
-            if (isPickup && entrance is not null && area is null)
-            {
-                // HoMM3: a pickup next to Classic monsters can be grabbed from outside their zone without a fight; the grab costs the step.
-                var before = hero.MovementPoints;
-                hero.MovementPoints = Math.Max(0, before - cost);
-                if (hero.MovementPoints != before)
-                {
-                    events.Publish(new HeroMovementGained(hero.Id, hero.MovementPoints - before, hero.MovementPoints));
-                }
-
-                interactions.Visit(hero, entrance);
-                return MoveResult.CollectedFromAdjacent;
-            }
-
-            // A pickup is defended by the Area stacks guarding it (ADR-065); anything else by the first guard.
-            var guard = isPickup ? area! : firstGuard;
-
             if (hero.Army.IsEmpty)
             {
                 return MoveResult.NoArmy;
@@ -222,6 +212,20 @@ public sealed partial class HeroMovementService(
 
             interactions.Visit(hero, guard);
             return MoveResult.GuardEncountered;
+        }
+
+        // Pay for the approach without moving, revealing terrain or triggering arrival effects (ADR-801).
+        if (adjacent && entrance is not null)
+        {
+            var before = hero.MovementPoints;
+            hero.MovementPoints = Math.Max(0, before - cost);
+            if (hero.MovementPoints != before)
+            {
+                events.Publish(new HeroMovementGained(hero.Id, hero.MovementPoints - before, hero.MovementPoints));
+            }
+
+            interactions.Visit(hero, entrance);
+            return state.PendingDecision is null ? MoveResult.CollectedFromAdjacent : MoveResult.DecisionPending;
         }
 
         if (entrance?.IsDefendedAgainst(state, hero.Owner) == true && hero.Army.IsEmpty)

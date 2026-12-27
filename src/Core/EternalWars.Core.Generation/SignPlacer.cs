@@ -55,7 +55,7 @@ public static class SignPlacer
                 var topLeft = entrance.Offset(-vx, -vy);
                 var cells = definition.Footprint.OccupiedCells.Select(c => topLeft.Offset(c.Dx, c.Dy)).ToList();
                 if (cells.All(c => map.Map.Contains(c) && map.Layout.ZoneAt(c.X, c.Y, c.Level) == zone && map.IsOpen(c) && !ObstacleFiller.Kept(map, c)
-                                   && !Around(c).Any(n => map.IsMouth(n) || map.CellAt(n) == FootprintCell.Visit)))
+                                   && !Around(c).Any(n => map.IsMouth(n) || map.CellAt(n) is FootprintCell.Visit or FootprintCell.Adjacent)))
                 {
                     map.Add(new SignPost(map.NextId(), definition, topLeft, Lines[random.Next(Lines.Count)]));
                     break;

@@ -36,7 +36,7 @@ internal readonly struct RouteMap
             return State.ObjectCellAt(position) is { } live ? new RouteCell(live.Object, null, live.Cell) : null;
         }
 
-        return _memory.CellAt(position) is { } remembered ? new RouteCell(null, remembered.Known, remembered.Cell) : null;
+        return _memory.CellAt(position) is { } remembered ? new RouteCell(null, remembered.Known, State.TravelCell(remembered.Cell)) : null;
     }
 
     /// <summary>Whether a monster this map knows of guards <paramref name="position"/> (ADR-040).</summary>

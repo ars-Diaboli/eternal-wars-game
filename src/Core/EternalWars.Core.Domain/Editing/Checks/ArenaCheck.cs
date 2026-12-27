@@ -1,6 +1,5 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
-using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
@@ -108,7 +107,7 @@ internal sealed class ArenaCheck : IMapCheck
 
         void Visit(MapPosition position)
         {
-            if (MovementRules.CheckTile(scenario, position) == MoveResult.Moved)
+            if (MapConnectivity.OpenAfterClearing(scenario, position))
             {
                 reached.Add(position);
             }

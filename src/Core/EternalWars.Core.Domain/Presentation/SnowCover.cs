@@ -46,7 +46,7 @@ public static class SnowCover
         {
             var tile = position.Offset(dx, dy);
             var finish = map.Contains(tile) ? For(map.GetTerrain(tile), tile.Level, architecture) : RegionalFinish.Plain;
-            if (cell == FootprintCell.Visit)
+            if (cell is FootprintCell.Visit or FootprintCell.Adjacent)
             {
                 entrance = finish;
             }

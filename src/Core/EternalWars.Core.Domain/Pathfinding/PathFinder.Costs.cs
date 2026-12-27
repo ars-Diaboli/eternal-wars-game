@@ -305,7 +305,8 @@ public sealed partial class PathFinder
             }
 
             var walk = Finder.Node(target, teleported: false);
-            var key = CostOf(walk) == cost ? walk : CostOf(walk + 1) == cost ? walk + 1 : ~walk;
+            var key = _flightBudget.HasValue && Known.CellAt(target) is { Cell: FootprintCell.Adjacent } ? ~walk
+                : CostOf(walk) == cost ? walk : CostOf(walk + 1) == cost ? walk + 1 : ~walk;
             return _arrivals![key].Turns;
         }
 
@@ -356,7 +357,7 @@ public sealed partial class PathFinder
             foreach (var node in _touched)
             {
                 var (position, teleported) = Finder.Decode(node);
-                if (_flightBudget.HasValue && (Flight.Over(Known, Hero, position) || CostOf(node) > budget))
+                if (_flightBudget.HasValue && (Flight.InTransit(Known, Hero, position) || CostOf(node) > budget))
                 {
                     continue;
                 }
@@ -373,7 +374,7 @@ public sealed partial class PathFinder
             {
                 var position = Finder.Decode(tile * 2).Position;
                 if (_guardEnd[tile] < int.MaxValue
-                    || (_bump[tile] < int.MaxValue && State.HeroAt(position) is not null))
+                    || (_bump[tile] < int.MaxValue && (State.HeroAt(position) is not null || Known.CellAt(position) is { Cell: FootprintCell.Adjacent })))
                 {
                     if (!_flightBudget.HasValue || Math.Min(_guardEnd[tile], _bump[tile]) <= budget)
                     {
@@ -401,7 +402,8 @@ public sealed partial class PathFinder
             }
 
             var walk = Finder.Node(target, teleported: false);
-            var best = Best(walk, kind);
+            var adjacent = _flightBudget.HasValue && Known.CellAt(target) is { Cell: FootprintCell.Adjacent };
+            var best = Best(walk, kind, adjacent);
             if (!Open.TryPeek(out _, out var cheapest) || cheapest >= best)
             {
                 return best == int.MaxValue ? null : best; // final already: nothing to settle and nothing to time
@@ -410,16 +412,22 @@ public sealed partial class PathFinder
             StartAnswer();
             while (SettleOneBelow(best))
             {
-                best = Best(walk, kind);
+                best = Best(walk, kind, adjacent);
             }
 
             return Answer(best);
         }
 
         /// <summary>The cheapest route found so far onto the tile of <paramref name="walk"/>: to stand there, or to end there as <paramref name="kind"/> may.</summary>
-        private int Best(int walk, RouteEnd kind)
+        private int Best(int walk, RouteEnd kind, bool adjacent)
         {
             var tile = walk >> 1;
+            // The walk node prices overflight. Only an approach from land can interact.
+            if (adjacent)
+            {
+                return _endStamp[tile] == Generation ? _bump[tile] : int.MaxValue;
+            }
+
             var best = Math.Min(CostOf(walk), CostOf(walk + 1));
             if (_endStamp[tile] == Generation)
             {
@@ -443,7 +451,7 @@ public sealed partial class PathFinder
             var (position, teleported) = Finder.Decode(node);
 
             // The origin is left freely; elsewhere the one rule says whether the route goes on (RouteRules.After).
-            var airborne = _flightBudget.HasValue && Flight.Over(Known, Hero, position);
+            var airborne = _flightBudget.HasValue && node != _start && Flight.InTransit(Known, Hero, position);
             var (onward, gate) = node == _start || airborne ? (Onward.Walk, null)
                 : cost < _flightBudget ? Flight.After(Known, Hero, position, teleported)
                 : RouteRules.After(Known, Hero, position, teleported);
@@ -488,11 +496,22 @@ public sealed partial class PathFinder
             foreach (var direction in DirectionExtensions.All)
             {
                 var next = position.Step(direction);
-                var crossing = _flightBudget.HasValue && Flight.Over(Known, Hero, next);
-                switch (crossing ? TileRule.Stands : Rule(next))
+                var crossing = _flightBudget.HasValue && Flight.InTransit(Known, Hero, next);
+                // The analysis scout walks on after clearing loot. Permanent adjacent cells stay blocked.
+                var cleared = _passThrough && Known.CellAt(next) is { Cell: FootprintCell.Adjacent, Definition.IsPickup: true };
+                switch (crossing || cleared ? TileRule.Stands : Rule(next))
                 {
                     case TileRule.Stands:
                         var walk = Finder.Node(next, teleported: false);
+                        if (_flightBudget is { } available && Known.CellAt(next) is { Cell: FootprintCell.Adjacent })
+                        {
+                            if (!airborne && Flight.Price(Known, Hero, position, next, direction, cost, available, TerrainCosts,
+                                airborne: false, crossing: false) is { } approach)
+                            {
+                                End(node, _bump, next, cost + approach);
+                            }
+                        }
+
                         var price = _flightBudget is { } budget
                             ? Flight.Price(Known, Hero, position, next, direction, cost, budget, TerrainCosts, airborne, crossing)
                             : StepCost(position, next, direction);

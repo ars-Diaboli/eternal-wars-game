@@ -5,7 +5,7 @@ using EternalWars.Core.Events;
 
 namespace EternalWars.Core.Domain.Events;
 
-/// <summary>Published first whenever a hero enters an object's visit tile; specific outcome events follow.</summary>
+/// <summary>Published before an object's interaction, including pickups taken from a neighbouring tile.</summary>
 [SeenBy(Audience.Witnesses)]
 public sealed record MapObjectVisited(HeroId Hero, MapObjectId Object) : IEvent;
 

@@ -55,7 +55,7 @@ public sealed class ShownLanguageTests : IDisposable
         static List<string> Play(string language)
         {
             Texts.Language = language;
-            var session = new GameSession(DemoScenario.Create());
+            var session = new GameSession(DemoScenario.Create(width: 36, height: 28));
             session.Start();
             var ai = new AdventureAi(session, controlHumanSlots: true);
             var states = new List<string>();

@@ -16,23 +16,24 @@ public static class MapObjectKinds
     /// A kind, its instance type, a factory for an instance with default per-instance values, and whether stepping onto its entrance ends a route
     /// (<see cref="EndsRoute"/>).
     /// </summary>
-    public sealed record Entry(MapObjectKind Kind, Type Type, Func<MapObjectId, MapObjectDefinition, MapPosition, MapObject> Create, bool EndsRoute = true, EntranceRole Entrance = EntranceRole.Exclusive);
+    public sealed record Entry(MapObjectKind Kind, Type Type, Func<MapObjectId, MapObjectDefinition, MapPosition, MapObject> Create,
+        bool EndsRoute = true, EntranceRole Entrance = EntranceRole.Exclusive, bool Pickup = false);
 
     private static readonly Dictionary<MapObjectKind, Entry> Entries = new Entry[]
     {
-        Of(MapObjectKind.ResourcePile, (id, d, p) => new ResourcePile(id, d, p)),
+        Of(MapObjectKind.ResourcePile, (id, d, p) => new ResourcePile(id, d, p), pickup: true),
         Of(MapObjectKind.Mine, (id, d, p) => new Mine(id, d, p), endsRoute: false, entrance: EntranceRole.ResourceSite),
-        Of(MapObjectKind.TreasureChest, (id, d, p) => new TreasureChest(id, d, p)),
+        Of(MapObjectKind.TreasureChest, (id, d, p) => new TreasureChest(id, d, p), pickup: true),
         Of(MapObjectKind.TwoWayGate, (id, d, p) => new TwoWayGate(id, d, p)),
         Of(MapObjectKind.OneWayGateEntrance, (id, d, p) => new OneWayGateEntrance(id, d, p)),
         Of(MapObjectKind.OneWayGateExit, (id, d, p) => new OneWayGateExit(id, d, p), endsRoute: false),
         Of(MapObjectKind.Monster, (id, d, p) => new MonsterGuard(id, d, p), entrance: EntranceRole.Guard),
         Of(MapObjectKind.Town, (id, d, p) => new Towns.Town(id, d, p)),
-        Of(MapObjectKind.Artifact, (id, d, p) => new ArtifactPickup(id, d, p)),
+        Of(MapObjectKind.Artifact, (id, d, p) => new ArtifactPickup(id, d, p), pickup: true),
         Of(MapObjectKind.Dwelling, (id, d, p) => new CreatureDwelling(id, d, p)),
         Of(MapObjectKind.Marketplace, (id, d, p) => new Marketplace(id, d, p)),
         Of(MapObjectKind.ResourceProvider, (id, d, p) => new ResourceProvider(id, d, p)),
-        Of(MapObjectKind.Loot, (id, d, p) => new LootSite(id, d, p)),
+        Of(MapObjectKind.Loot, (id, d, p) => new LootSite(id, d, p), pickup: true),
         Of(MapObjectKind.Buff, (id, d, p) => new BuffSite(id, d, p)),
         Of(MapObjectKind.Training, (id, d, p) => new TrainingSite(id, d, p)),
         Of(MapObjectKind.Sign, (id, d, p) => new SignPost(id, d, p)),
@@ -100,6 +101,7 @@ public static class MapObjectKinds
         return ends;
     }
 
-    private static Entry Of<T>(MapObjectKind kind, Func<MapObjectId, MapObjectDefinition, MapPosition, T> create, bool endsRoute = true, EntranceRole entrance = EntranceRole.Exclusive)
-        where T : MapObject => new(kind, typeof(T), create, endsRoute, entrance);
+    private static Entry Of<T>(MapObjectKind kind, Func<MapObjectId, MapObjectDefinition, MapPosition, T> create,
+        bool endsRoute = true, EntranceRole entrance = EntranceRole.Exclusive, bool pickup = false)
+        where T : MapObject => new(kind, typeof(T), create, endsRoute, entrance, pickup);
 }

@@ -272,7 +272,7 @@ public static class CaravanRules
     {
         var state = map.State;
         var cell = map.CellAt(position);
-        if (cell is { Cell: FootprintCell.Blocked } ||
+        if (cell is { Cell: FootprintCell.Blocked or FootprintCell.Adjacent } ||
             (state.Fog.IsExplored(owner, position) && MovementRules.CheckGround(state, position) != MoveResult.Moved))
         {
             return false;
