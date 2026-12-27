@@ -16,7 +16,7 @@
 | [083](#adr-083-smaller-roadmap-items-town-type-in-the-editor-team-victory-skill-specialties-teleporters-machine-exchange-sim-complexity-2026-10-28) | Smaller roadmap items: town type in the editor, team victory, skill specialties, teleporters, machine exchange, sim complexity (2026-10-28) | implemented |
 | [085](#adr-085-godot-smoke-pass-2026-10-28) | Godot smoke pass (2026-10-28) | done |
 | [088](#adr-088-diagonal-battle-movement-speed-settings-turn-timer-auto-combat-lan-multiplayer-2026-10-28) | Diagonal battle movement, speed settings, turn timer, auto combat, LAN multiplayer (2026-10-28) | accepted |
-| [099](#adr-099-sieges-before-10-spells-and-artifacts-re-drafted-clients-view-smooth-fog-start-zones-2026-10-29) | Sieges before 1.0; spells and artifacts re-drafted; clients' view, smooth fog, start zones (2026-10-29) | accepted |
+| [099](#adr-099-sieges-before-10-spells-and-artifacts-re-drafted-clients-view-smooth-fog-start-zones-2026-10-29) | Sieges before 1.0; spells and artifacts re-drafted; clients' view, smooth fog, start zones (2026-10-29) | spell counts amended by ADR-766 |
 | [100](#adr-100-artifacts-with-homm-names-and-assembled-relics-the-arena-before-10-with-lan-pandoras-box-2026-10-29) | Artifacts with HoMM names and assembled relics; the arena before 1.0 with LAN; Pandora's Box (2026-10-29) | accepted |
 | [113](#adr-113-the-godot-check-of-what-was-built-but-never-run-sieges-garrison-heroes-dwellings-and-caravans-generated-connections-adr-085-adr-109-adr-112-2026-11-02) | The Godot check of what was built but never run: sieges, garrison heroes, dwellings and caravans, generated connections (ADR-085, ADR-109, ADR-112, 2026-11-02) | — |
 | [114](#adr-114-phase-3-close-out-spell-buildings-the-town-screens-tree-the-tavern-screen-specialties-inspector-rows-ember-march-adr-072-adr-083-adr-093-adr-107-2026-11-02) | Phase 3 close-out: spell buildings, the town screen's tree, the tavern screen, specialties, inspector rows, Ember March (ADR-072, ADR-083, ADR-093, ADR-107, 2026-11-02) | implemented |
@@ -352,7 +352,7 @@ planned (before 1.0, ADR-098).
   send commands (MP-1). The timer's end of turn is an ordinary `EndTurnCommand`, and auto combat can preview a battle on a copy of the state.
 
 ### ADR-099: Sieges before 1.0; spells and artifacts re-drafted; clients' view, smooth fog, start zones (2026-10-29)
-**Status**: accepted (2026-10-29), the owner's answers to CMB-5, MAG-1, CONT-3, MP-3 and MP-4; the re-drafts are **content drafts** (docs),
+**Status**: accepted (2026-10-29), spell counts amended by ADR-766, the owner's answers to CMB-5, MAG-1, CONT-3, MP-3 and MP-4; the re-drafts are **content drafts** (docs),
 nothing in code. New questions: CMB-11 (siege rules), MAG-13 (guild selection, spell review), CONT-6 (artifact review).
 
 - **Sieges come before 1.0** (CMB-5; changes ADR-066's and ADR-063's "post-1.0"): a battle at a town with a Fort is a siege on the

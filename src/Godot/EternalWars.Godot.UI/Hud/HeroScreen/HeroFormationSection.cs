@@ -18,6 +18,7 @@ namespace EternalWars.Godot.UI.Hud.HeroScreen;
 /// </summary>
 internal sealed class HeroFormationSection : HeroSection
 {
+    private const int FormationIconWidth = UiIcons.BarSize / 2 - UiIcons.IconPadding;
     private readonly Dictionary<ArmyFormation, Button> _buttons = [];
     private readonly FormationDiagram _diagram = new();
 
@@ -39,6 +40,16 @@ internal sealed class HeroFormationSection : HeroSection
                 ButtonGroup = group,
                 TooltipText = Formations.Describe(formation),
             }.WithIcon(Icon(formation), UiIcons.BarSize);
+            if (button.Icon is { } texture)
+            {
+                button.Icon = new AtlasTexture
+                {
+                    Atlas = texture,
+                    Region = new Rect2((UiIcons.BarSize - FormationIconWidth) / 2, 0, FormationIconWidth, UiIcons.BarSize),
+                };
+                button.CustomMinimumSize = new Vector2(button.CustomMinimumSize.X / 2, button.CustomMinimumSize.Y);
+            }
+
             button.Pressed += () => Choose(formation);
             button.MouseEntered += () => Preview(formation);
             button.FocusEntered += () => Preview(formation);
