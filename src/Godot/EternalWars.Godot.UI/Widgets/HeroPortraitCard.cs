@@ -113,7 +113,7 @@ public partial class HeroPortraitCard : BoxContainer
         top.AddChild(portraitColumn);
 
         var details = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        details.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        details.AddThemeConstantOverride("separation", side >= LargePortrait ? UiSpacing.Cell : UiSpacing.Gap);
         details.AddChild(Header);
         details.AddChild(_stats);
         details.AddChild(_spirits);
@@ -302,7 +302,7 @@ public partial class HeroPortraitCard : BoxContainer
                 MouseFilter = MouseFilterEnum.Pass,
             });
         var number = new Label { Text = value, HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = MouseFilterEnum.Pass };
-        number.AddThemeFontSizeOverride("font_size", _prospect ? UiFonts.HeadingSize : UiFonts.EmphasisSize);
+        number.AddThemeFontSizeOverride("font_size", _prospect || _side >= LargePortrait ? UiFonts.HeadingSize : UiFonts.EmphasisSize);
         column.AddChild(number);
         return column;
     }
@@ -366,6 +366,11 @@ public partial class HeroPortraitCard : BoxContainer
             VerticalAlignment = VerticalAlignment.Center,
             MouseFilter = MouseFilterEnum.Ignore,
         };
+        if (_side >= LargePortrait)
+        {
+            value.AddThemeFontSizeOverride("font_size", UiFonts.AmountSize);
+        }
+
         SlotOverlay.Outline(value);
         box.AddChild(value);
         _bars.AddChild(box);

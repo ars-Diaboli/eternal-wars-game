@@ -184,6 +184,8 @@ public partial class ArtifactTile : Button, ISelectionHighlight
 {
     /// <summary>A tile's side on the hero screen.</summary>
     public const int DefaultSize = 56;
+    internal const int ExchangeSize = 64;
+    internal const int ExchangeIconSize = 48;
 
     private static readonly string[] States = ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"];
 
@@ -228,7 +230,8 @@ public partial class ArtifactTile : Button, ISelectionHighlight
         AddChild(_wash);
         _wash.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         SetInset(_wash, 3);
-        AddChild(SlotOverlay.Place(_picture, LayoutPreset.FullRect, 6));
+        var inset = size == ExchangeSize ? (ExchangeSize - ExchangeIconSize) / 2 : 6;
+        AddChild(SlotOverlay.Place(_picture, LayoutPreset.FullRect, inset));
         SlotOverlay.Outline(_letters);
         if (UiFonts.BodyBold is { } bold)
         {

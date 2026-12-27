@@ -54,19 +54,20 @@ internal sealed class HeroGearSection : HeroSection
     private ArtifactInHand? _clicked;
     private Color _selectionColour;
 
-    /// <param name="tile">The side of the doll's and the backpack's tiles: the exchange screen's are smaller.</param>
+    /// <param name="tile">The side of the doll's and the backpack's tiles.</param>
     /// <param name="scrollingBackpack">Shows the scrolling backpack beside the paper doll.</param>
-    public HeroGearSection(IHeroSectionHost panel, int tile = ArtifactTile.DefaultSize, bool scrollingBackpack = false, int? backpackColumns = null)
+    /// <param name="exchange">Use a single backpack row and keep the spellbook in the upper right.</param>
+    public HeroGearSection(IHeroSectionHost panel, int tile = ArtifactTile.DefaultSize, bool scrollingBackpack = false, bool exchange = false)
         : base(panel)
     {
         Doll = new PaperDoll(tile);
-        _compact = tile < 50;
+        _compact = exchange;
         BookButton.CustomMinimumSize = UiSizes.Square(tile);
         BookButton.AddThemeColorOverride("icon_disabled_color", UiTheme.DimmedMissing);
         _bookIcon = UiIcons.Get(UiIcon.SpellBook, tile - 16);
         _disabledBookIcon = IconLibrary.Path("spell_book", IconStyle.Aluminium) is { } silverBook
             ? UiIcons.LoadScaled(silverBook, tile - 16) : _bookIcon;
-        Backpack = new BackpackGrid(columns: backpackColumns ?? (scrollingBackpack ? 5 : 10), tile: tile, scrolling: scrollingBackpack);
+        Backpack = new BackpackGrid(columns: scrollingBackpack ? 5 : 10, rows: exchange ? 1 : 2, tile: tile, scrolling: scrollingBackpack);
         foreach (var (_, dollTile) in Doll.Places)
         {
             var on = dollTile;
@@ -135,11 +136,11 @@ internal sealed class HeroGearSection : HeroSection
         TakeOffAll.CustomMinimumSize = UiSizes.Width(_compact ? 86 : 112);
         Relics.SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd;
         Relics.CustomMinimumSize = TakeOffAll.CustomMinimumSize;
-        Doll.PlaceActions(BookButton, actions);
+        Doll.PlaceActions(BookButton, actions, bookAtTopRight: _compact);
         Relics.Hide();
 
         var row = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        row.AddThemeConstantOverride("separation", UiSpacing.Section);
+        row.AddThemeConstantOverride("separation", _compact ? UiSpacing.Gap : UiSpacing.Section);
         row.AddChild(column);
         row.AddChild(centre);
         return row;

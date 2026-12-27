@@ -71,7 +71,7 @@ internal static class RecruitControls
     {
         var treasury = state.CurrentPlayer.Resources;
         var preview = new HBoxContainer();
-        var face = Slot(creature, available, 72);
+        var face = Slot(creature, available, 72, UiFonts.AmountSize);
         face.CustomMinimumSize = ArmyBar.SlotSize;
         face.FocusMode = Control.FocusModeEnum.None;
         face.MouseFilter = Control.MouseFilterEnum.Ignore;
@@ -103,7 +103,7 @@ internal static class RecruitControls
 
         return new SliderRequest(title, 1, available, Math.Max(1, TownRules.MaxAffordable(treasury, price, available)), action, price, treasury)
         {
-            Preview = preview, Quick = quick,
+            Preview = preview, Quick = quick, AmountFontSize = UiFonts.AmountSize,
         };
     }
 

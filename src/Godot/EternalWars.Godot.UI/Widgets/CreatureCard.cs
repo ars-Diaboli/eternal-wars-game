@@ -143,13 +143,12 @@ public partial class CreatureCard : PanelContainer
         {
             var offer = RecruitmentOffer.InTown(_state, town, creature);
             _body.AddChild(new HSeparator());
-            _body.AddChild(new Label
-            {
-                Text = RecruitControls.Stock(offer), TooltipText = Texts.Key("recruit.forecast"),
-            });
+            var stock = new Label { Text = RecruitControls.Stock(offer), TooltipText = Texts.Key("recruit.forecast") };
+            stock.AddThemeFontSizeOverride("font_size", UiFonts.AmountSize);
+            _body.AddChild(stock);
             var cost = new HBoxContainer();
             cost.AddChild(new Label { Text = Texts.Key("widget.creature-card.each"), ThemeTypeVariation = UiTheme.QuietLabel });
-            cost.AddChild(new CostLabel(offer.Each, _treasury));
+            cost.AddChild(new CostLabel(offer.Each, _treasury, fontSize: UiFonts.AmountSize));
             _body.AddChild(cost);
         }
         else

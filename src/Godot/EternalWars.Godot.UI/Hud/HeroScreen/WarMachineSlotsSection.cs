@@ -16,13 +16,12 @@ namespace EternalWars.Godot.UI.Hud.HeroScreen;
 /// The new hero screen's war machines (ADR-407): one slot per machine a hero can own (ADR-056: its town's offensive machine, the healing tent and
 /// the ammo cart). A dim silver image and a dashed edge mark an empty slot. Only restrictions need a caption. Hover or focus names the
 /// machine and its availability (ADR-699). On the exchange screen (<see cref="Across"/>) an owned machine the other hero lacks has a hover
-/// badge that gives it across (<see cref="GiveWarMachineCommand"/>). The slots stand in a column (<c>vertical</c>) on both screens.
+/// badge that gives it across (<see cref="GiveWarMachineCommand"/>). Both screens place the cart below the tent, beside the offensive machine.
 /// </summary>
-internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, bool vertical = false, int slotSize = ArtifactTile.DefaultSize)
+internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, int slotSize)
     : HeroSection(panel)
 {
-
-    public BoxContainer Row { get; } = new BoxContainer { Vertical = vertical }.WithCellGap();
+    public VBoxContainer Row { get; } = new VBoxContainer().WithCellGap();
 
     /// <summary>The exchange's other hero and the arrow pointing to it; null (the hero screen): no badges.</summary>
     public Func<(Hero Other, string Arrow)?>? Across { get; set; }
@@ -36,7 +35,13 @@ internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, bool vertic
         var town = ProgressionService.TownOf(state, hero);
         var tint = SlotOverlay.SelectionColour(state, hero.Owner);
         var across = Across?.Invoke();
-        foreach (var slot in Enum.GetValues<WarMachineSlot>())
+        var top = new HBoxContainer().WithCellGap();
+        top.AddChild(Slot(WarMachineSlot.Tent));
+        top.AddChild(Slot(WarMachineSlot.Offensive));
+        Row.AddChild(top);
+        Row.AddChild(Slot(WarMachineSlot.Cart));
+
+        Control Slot(WarMachineSlot slot)
         {
             var machine = WarMachines.Definition(WarMachines.KindOf(slot, town));
             var owned = hero.WarMachines.Contains(slot);
@@ -44,13 +49,15 @@ internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, bool vertic
             var availability = !owned ? Texts.Line("hero.machine-missing") : siegeOnly ? Texts.Line("hero.machine-siege") : Texts.Line("hero.machine-ready");
             var hint = siegeOnly ? Texts.Line("hero.machine-field") : !owned ? Texts.Line("hero.machine-buy") : "";
             var detail = hint.Length > 0 ? $"{availability} · {hint}" : availability;
+            var iconSize = slotSize == ArtifactTile.ExchangeSize ? ArtifactTile.ExchangeIconSize : slotSize - 8;
             var frame = new Button
             {
                 ThemeTypeVariation = UiTheme.SlotButton,
                 CustomMinimumSize = UiSizes.Square(slotSize),
                 SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter,
+                SizeFlagsVertical = Control.SizeFlags.ShrinkBegin,
                 IconAlignment = HorizontalAlignment.Center,
-                Icon = owned ? HeroIcons.Machine(state, hero, slot, slotSize - 8) : HeroIcons.EmptyMachineSlot(state, hero, slot, slotSize - 8),
+                Icon = owned ? HeroIcons.Machine(state, hero, slot, iconSize) : HeroIcons.EmptyMachineSlot(state, hero, slot, iconSize),
                 AccessibilityName = $"{Texts.Shown(machine.Name)} · {availability}",
                 TooltipText = detail,
             };
@@ -85,12 +92,11 @@ internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, bool vertic
                 var status = new Label { Text = availability, HorizontalAlignment = HorizontalAlignment.Center, Modulate = UiTheme.TextCaution };
                 status.AddThemeFontSizeOverride("font_size", UiFonts.CompactBodySize);
                 column.AddChild(status);
-                Row.AddChild(column);
+                return column;
             }
-            else
-            {
-                Row.AddChild(frame);
-            }
+
+            frame.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+            return frame;
         }
     }
 

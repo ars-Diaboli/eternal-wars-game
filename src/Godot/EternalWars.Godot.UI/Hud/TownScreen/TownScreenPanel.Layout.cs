@@ -206,7 +206,7 @@ public partial class TownScreenPanel
         };
         daily.AddChild(_income);
         economy.AddChild(daily);
-        _growth.AddThemeFontSizeOverride("font_size", UiFonts.CaptionSize);
+        _growth.AddThemeFontSizeOverride("font_size", UiFonts.BodySize);
         _growth.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         economy.AddChild(_growth);
         right.AddChild(economy);

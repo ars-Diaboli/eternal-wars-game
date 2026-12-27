@@ -57,13 +57,13 @@ public partial class ArmyActionStrip : GridContainer
             }));
         // The same order in a row or a narrow grid (ADR-696). Separate the last action with space, never a second frame.
         Columns = columns;
-        AddThemeConstantOverride("h_separation", columns == 2 ? UiSpacing.Gap : UiSpacing.Cell);
+        AddThemeConstantOverride("h_separation", columns <= 3 ? UiSpacing.Gap : UiSpacing.Cell);
         AddThemeConstantOverride("v_separation", UiSpacing.Cell);
         foreach (var (button, icon) in Icons)
         {
             button.WithIcon(icon, iconSize);
             UiFrames.Bevel(button, BevelKind.Button, padding: UiIcons.IconPadding);
-            if (columns > 2 && button == (separateTransfer ? _sendKind : _dismiss))
+            if (columns > 3 && button == (separateTransfer ? _sendKind : _dismiss))
             {
                 var apart = new MarginContainer();
                 apart.AddThemeConstantOverride("margin_left", UiSpacing.Section - UiSpacing.Cell);

@@ -16,6 +16,8 @@ namespace EternalWars.Godot.UI.Widgets;
 public sealed record SliderRequest(
     string Title, int Min, int Max, int Value, string Confirm, ResourceSet? CostOfOne = null, ResourceSet? Treasury = null, Func<int, string>? Describe = null)
 {
+    public int? AmountFontSize { get; init; }
+
     /// <summary>Optional context above the count, such as a stack and its arrival details.</summary>
     public Control? Preview { get; init; }
 
@@ -69,6 +71,12 @@ public partial class SliderDialog : CanvasLayer
     {
         Layer = 40;
         _request = request;
+        if (request.AmountFontSize is { } size)
+        {
+            _count.AddThemeFontSizeOverride("font_size", size);
+            _typed.GetLineEdit().AddThemeFontSizeOverride("font_size", size);
+        }
+
         _confirmed = confirmed;
         _choice = request.Choice;
     }
@@ -211,11 +219,11 @@ public partial class SliderDialog : CanvasLayer
 
         if (_request.CostOfOne is { } one)
         {
-            _total = new CostLabel();
+            _total = new CostLabel { FontSize = _request.AmountFontSize };
             _after = new HBoxContainer();
             if (!one.IsEmpty)
             {
-                frame.Content.AddChild(Line(Texts.Line("widget.slider-dialog.cost-one"), new CostLabel(one, null)));
+                frame.Content.AddChild(Line(Texts.Line("widget.slider-dialog.cost-one"), new CostLabel(one, null, fontSize: _request.AmountFontSize)));
             }
             frame.Content.AddChild(Line(Texts.Line("widget.slider-dialog.total"), _total));
             var balance = Line(Texts.Line("widget.slider-dialog.after-paying"), _after);
@@ -309,6 +317,11 @@ public partial class SliderDialog : CanvasLayer
             _after.AddChild(ResourceIcons.Badge(resource));
             var left = have[resource] - total[resource];
             var amount = new Label { Text = FormattableString.Invariant($"{have[resource]} → {left}") };
+            if (_request.AmountFontSize is { } size)
+            {
+                amount.AddThemeFontSizeOverride("font_size", size);
+            }
+
             if (left < 0)
             {
                 amount.AddThemeColorOverride("font_color", UiTheme.TextRefusal);

@@ -24,7 +24,7 @@ namespace EternalWars.Godot.UI.Hud;
 /// player's heroes in a column on the right, from the top;</item>
 /// <item>under the doll the army with its formation (loose or tight, ADR-462) and its action strip.</item>
 /// </list>
-/// The close button stands on the resources' bar above the screen (ADR-463); every panel is 16 px inside at the sides, 12 at the top and bottom.
+/// The close button stands on the resources' bar above the screen (ADR-463); every panel is normally 16 px inside at the sides, 12 at the top and bottom.
 /// The spell book opens as a window over the screen.
 /// Refusals and notes go to the status bar (ADR-204).
 /// The parts are <see cref="HeroSection"/>s (ADR-223), each rebuilt alone on its own events; the screen rebuilds them all when it opens and when
@@ -146,7 +146,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         _narrow = IsInsideTree() && GetViewportRect().Size.X < NarrowWidth;
         var tile = GearTileSize;
         _gear = new HeroGearSection(this, tile, scrollingBackpack: true);
-        _machines = new WarMachineSlotsSection(this, vertical: true, tile);
+        _machines = new WarMachineSlotsSection(this, tile);
         _sections = [_header, _card, _gear, _skills, _spellBook, _army, _formation, _machines, _dismiss];
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         OffsetBottom = -StatusBar.Height; // the status bar stays in sight below (ADR-204)
@@ -445,12 +445,12 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     /// A panel's frame: drawn by the shader (ADR-310), the flat box in high contrast; 16 px inside at the sides and 12 at the top and bottom
     /// (ADR-463). The exchange screen's panels too (ADR-503).
     /// </summary>
-    internal static PanelContainer Frame(Control content)
+    internal static PanelContainer Frame(Control content, int horizontal = UiSpacing.PanelSide)
     {
         var frame = new PanelContainer();
         var flat = UiTheme.Box(UiTheme.Face, UiTheme.Border, UiSpacing.PanelEnd);
-        flat.ContentMarginLeft = flat.ContentMarginRight = UiSpacing.PanelSide;
-        frame.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Panel, UiSpacing.PanelEnd, horizontal: UiSpacing.PanelSide, flat: flat));
+        flat.ContentMarginLeft = flat.ContentMarginRight = horizontal;
+        frame.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Panel, UiSpacing.PanelEnd, horizontal: horizontal, flat: flat));
         frame.AddChild(content);
         return frame;
     }
@@ -462,6 +462,11 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     {
         var columns = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
         columns.AddThemeConstantOverride("separation", UiSpacing.Gap);
+
+        if (_narrow)
+        {
+            _card.Card.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        }
 
         _card.Card.Header!.AddChild(_header.Build());
 
@@ -516,7 +521,6 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     {
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", UiSpacing.Section);
-        row.AddChild(_formation.Row);
 
         var army = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         army.AddThemeConstantOverride("separation", UiSpacing.Cell);
@@ -531,6 +535,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         _army.Bar.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         army.AddChild(_army.Bar);
         row.AddChild(army);
+        row.AddChild(_formation.Row);
         return Frame(row);
     }
 

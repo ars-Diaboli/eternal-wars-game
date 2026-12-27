@@ -39,7 +39,6 @@ public partial class BackpackGrid : VBoxContainer
     private Color? _destination;
     private int _pageIndex;
     private readonly ScrollContainer? _scroll;
-    private readonly int _columns;
     private readonly int _tileSize;
 
     /// <param name="columns">Cells in a row (10 on the hero screen, 8 at small sizes).</param>
@@ -47,11 +46,17 @@ public partial class BackpackGrid : VBoxContainer
     /// <param name="tile">A cell's side in pixels.</param>
     public BackpackGrid(int columns = 10, int rows = 2, int tile = ArtifactTile.DefaultSize, bool scrolling = false)
     {
-        _columns = columns;
         _tileSize = tile;
         var header = new HBoxContainer();
-        header.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        if (scrolling)
+        var singleRow = scrolling && rows == 1;
+        header.AddThemeConstantOverride("separation", singleRow ? UiSpacing.Cell : UiSpacing.Gap);
+        if (singleRow)
+        {
+            _sort.SizeFlagsStretchRatio = 1.25f; // allow for the sort icon beside the selected order
+            header.AddChild(_count);
+            header.AddChild(_search);
+        }
+        else if (scrolling)
         {
             var heading = new HBoxContainer();
             heading.AddChild(_count);
@@ -105,7 +110,7 @@ public partial class BackpackGrid : VBoxContainer
             }
         }
 
-        if (UiIcons.Get(UiIcon.Filter) is { } funnel)
+        if (!singleRow && UiIcons.Get(UiIcon.Filter) is { } funnel)
         {
             header.AddChild(new TextureRect { Texture = funnel, StretchMode = TextureRect.StretchModeEnum.KeepCentered, MouseFilter = MouseFilterEnum.Ignore });
         }
@@ -134,7 +139,8 @@ public partial class BackpackGrid : VBoxContainer
 
         _grid.Columns = columns;
         _grid.Resized += QueueRedraw;
-        _grid.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
+        var gap = singleRow ? UiSpacing.CompactBackpackGap : UiSpacing.Cell;
+        _grid.AddThemeConstantOverride("h_separation", gap);
         _grid.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
         if (scrolling)
         {
@@ -145,7 +151,21 @@ public partial class BackpackGrid : VBoxContainer
                 VerticalScrollMode = ScrollContainer.ScrollMode.Auto, // only while the shown rows do not fit (ADR-463)
                 SizeFlagsVertical = SizeFlags.ExpandFill,
             };
-            _scroll.CustomMinimumSize = UiSizes.Width(columns * tile + (columns - 1) * UiSpacing.Cell + _scroll.GetVScrollBar().GetCombinedMinimumSize().X);
+            var barWidth = _scroll.GetVScrollBar().GetCombinedMinimumSize().X;
+            if (rows == 1)
+            {
+                _scroll.CustomMinimumSize = UiSizes.Height(tile);
+                _scroll.SizeFlagsVertical = SizeFlags.ShrinkBegin;
+                _scroll.Resized += () =>
+                {
+                    var available = _scroll.Size.X - barWidth + gap;
+                    _grid.Columns = Math.Max(1, (int)(available / (tile + gap)));
+                };
+            }
+            else
+            {
+                _scroll.CustomMinimumSize = UiSizes.Width(columns * tile + (columns - 1) * UiSpacing.Cell + barWidth);
+            }
             AddChild(_scroll);
             _scroll.AddChild(_grid);
             _scroll.Resized += Refresh; // as many rows as the box holds
@@ -347,8 +367,8 @@ public partial class BackpackGrid : VBoxContainer
         {
             // The rows the box holds, more only as the artifacts need them with an empty cell after them: the scroll bar shows only then.
             var fit = Math.Max(1, (int)((_scroll.Size.Y + UiSpacing.Cell) / (_tileSize + UiSpacing.Cell)));
-            var needed = (order.Count + 1 + _columns - 1) / _columns;
-            var shown = Math.Min(_tiles.Length, Math.Max(fit, needed) * _columns);
+            var needed = order.Count / _grid.Columns + 1;
+            var shown = Math.Min(_tiles.Length, Math.Max(fit, needed) * _grid.Columns);
             for (var i = 0; i < _tiles.Length; i++)
             {
                 _tiles[i].Visible = i < shown;

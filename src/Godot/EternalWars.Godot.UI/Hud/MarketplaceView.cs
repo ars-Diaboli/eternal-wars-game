@@ -32,13 +32,16 @@ internal sealed class MarketplaceView
         var giveName = ResourceName(_give);
         var getName = ResourceName(_get);
         middle.AddChild(new Label { Text = $"{giveName}  →  {getName}", ThemeTypeVariation = UiTheme.HeadingLabel, HorizontalAlignment = HorizontalAlignment.Center });
-        middle.AddChild(new Label { Text = trade.Rate, AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center });
+        var rate = AmountLabel();
+        rate.Text = trade.Rate;
+        rate.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        middle.AddChild(rate);
         if (trade.Max > 0)
         {
             _amount = Math.Clamp(_amount, 1, trade.Max);
             var slider = new HSlider { MinValue = 1, MaxValue = trade.Max, Step = 1, Value = _amount, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-            var amounts = new Label { HorizontalAlignment = HorizontalAlignment.Center };
-            var balances = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+            var amounts = AmountLabel();
+            var balances = AmountLabel();
             balances.AddThemeColorOverride("font_color", UiTheme.Accent);
             void Show()
             {
@@ -51,8 +54,6 @@ internal sealed class MarketplaceView
                 _amount = (int)v;
                 Show();
             };
-            var max = new Button { Text = Texts.Key("market.max") };
-            max.Pressed += () => slider.Value = trade.Max;
             var row = new HBoxContainer();
             Button Step(string text, Action change)
             {
@@ -64,9 +65,14 @@ internal sealed class MarketplaceView
             row.AddChild(Step("−", () => slider.Value--));
             row.AddChild(slider);
             row.AddChild(Step("+", () => slider.Value++));
-            row.AddChild(Step(Texts.Key("market.half"), () => slider.Value = Math.Max(1, trade.Max / 2)));
-            row.AddChild(max);
             middle.AddChild(row);
+            var presets = new HBoxContainer();
+            var half = Step(Texts.Key("market.half"), () => slider.Value = Math.Max(1, trade.Max / 2));
+            var max = Step(Texts.Key("market.max"), () => slider.Value = trade.Max);
+            half.SizeFlagsHorizontal = max.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+            presets.AddChild(half);
+            presets.AddChild(max);
+            middle.AddChild(presets);
             middle.AddChild(amounts);
             middle.AddChild(balances);
             Show();
@@ -78,6 +84,13 @@ internal sealed class MarketplaceView
         {
             middle.AddChild(new Label { Text = trade.Refusal ?? "", AutowrapMode = TextServer.AutowrapMode.WordSmart, Modulate = UiTheme.TextRefusal });
         }
+    }
+
+    private static Label AmountLabel()
+    {
+        var label = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+        label.AddThemeFontSizeOverride("font_size", UiFonts.AmountSize);
+        return label;
     }
 
     private static string ResourceName(ResourceType resource) => Texts.Line($"report.resource.{resource.ToString().ToLowerInvariant()}");
@@ -125,6 +138,7 @@ internal sealed class MarketplaceView
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = button.Icon is null ? VerticalAlignment.Center : VerticalAlignment.Bottom,
             };
+            amount.AddThemeFontSizeOverride("font_size", UiFonts.AmountSize);
             button.AddChild(amount);
             amount.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
             amount.OffsetBottom = -UiSpacing.Padding;

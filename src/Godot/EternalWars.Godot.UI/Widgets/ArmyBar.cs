@@ -306,6 +306,8 @@ public partial class ArmyBar : HBoxContainer
     private Army? _shown;
     private GameState? _state;
 
+    public int? CountFontSize { get; init; }
+
     /// <param name="group">The screen's bars, with what their moves do.</param>
     /// <param name="army">The army this bar shows, as the screen names it in an <see cref="ArmySlot"/>.</param>
     public ArmyBar(ArmyBarGroup group, object army)
@@ -537,6 +539,11 @@ public partial class ArmyBar : HBoxContainer
         if (UiFonts.BodyBold is { } bold)
         {
             count.AddThemeFontOverride("font", bold);
+        }
+
+        if (CountFontSize is { } size)
+        {
+            count.AddThemeFontSizeOverride("font_size", size);
         }
 
         SlotOverlay.Outline(count);

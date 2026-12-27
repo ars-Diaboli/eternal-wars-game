@@ -39,7 +39,7 @@ internal sealed class HeroArmySection : HeroSection
                 ? TownArmiesSection.UpgradeBadge(Panel.Session.State, town, TownArmy.VisitingHero, at.Slot)
                 : null,
         };
-        Bar = new ArmyBar(Bars, "hero");
+        Bar = new ArmyBar(Bars, "hero") { CountFontSize = UiFonts.AmountSize };
         Strip = new ArmyActionStrip(Bars);
     }
 

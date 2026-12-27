@@ -53,7 +53,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
     ];
 
     private readonly VBoxContainer _page = new();
-    private readonly Label _title = new() { ThemeTypeVariation = UiTheme.TitleLabel, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+    private readonly Label _title = new() { ThemeTypeVariation = UiTheme.TitleLabel };
 
     private readonly Button _revert = new Button { Text = Texts.Key("exchange.undo") }.WithIcon(UiIcon.Undo, keepText: true);
     private GameSession _session = null!;
@@ -529,13 +529,17 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
     private HBoxContainer TitleRow()
     {
         var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", UiSpacing.Section);
+        row.AddThemeConstantOverride("separation", UiSpacing.Gap);
         if (OS.IsDebugBuild())
         {
             row.AddChild(new Control { CustomMinimumSize = UiSizes.Width(64) }); // leave the live frame rate clear
         }
 
         row.AddChild(_title);
+        row.AddChild(new VSeparator());
+        row.AddChild(_left.TitleGroup());
+        row.AddChild(new VSeparator());
+        row.AddChild(_right.TitleGroup());
         _details.Toggled += _ => FitPanels();
         row.AddChild(_details);
         _revert.SizeFlagsVertical = SizeFlags.ShrinkCenter;
@@ -554,7 +558,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
     {
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        _strip = new ArmyActionStrip(_bars, separateTransfer: true) { SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        _strip = new ArmyActionStrip(_bars, separateTransfer: true, columns: 3) { SizeFlagsVertical = SizeFlags.ShrinkCenter };
         WatchMove(_strip.SendKind, Transfer.SendKind);
         row.AddChild(_left.ArmyFrame);
         row.AddChild(_strip);

@@ -17,7 +17,7 @@ internal sealed class HeroHeaderSection(IHeroSectionHost panel) : HeroSection(pa
 
     protected override Node Anchor => _identity.Title;
 
-    public HBoxContainer Build()
+    public HBoxContainer Build(bool compact = false)
     {
         var title = _identity.Title;
         title.MouseFilter = Control.MouseFilterEnum.Stop;
@@ -30,7 +30,7 @@ internal sealed class HeroHeaderSection(IHeroSectionHost panel) : HeroSection(pa
             }
         };
         title.WithInfo(detailed => Panel.Shown is { } hero ? InfoSheets.Hero(State, hero, State.CurrentPlayer.Id, detailed) : null);
-        return _identity.Build();
+        return compact ? _identity.Build() : _identity.Build(UiFonts.TitleSize, UiFonts.HeadingSize);
     }
 
     public override void Show(Hero hero) =>

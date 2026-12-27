@@ -19,14 +19,17 @@ public partial class CostLabel : HBoxContainer
     }
 
     /// <summary>A label showing <paramref name="cost"/> against <paramref name="treasury"/> (null: nothing marked).</summary>
-    public CostLabel(ResourceSet cost, ResourceSet? treasury, string suffix = "", int size = ResourceIcons.TextSize)
+    public CostLabel(ResourceSet cost, ResourceSet? treasury, string suffix = "", int size = ResourceIcons.TextSize, int? fontSize = null)
         : this()
     {
+        FontSize = fontSize;
         Show(cost, treasury, suffix, size);
     }
 
     /// <summary>What the treasury lacks for the cost shown; empty when it covers it (or no treasury was given).</summary>
     public ResourceSet Lacking { get; private set; } = ResourceSet.Empty;
+
+    public int? FontSize { get; init; }
 
     /// <summary>Shows <paramref name="cost"/>, marking what <paramref name="treasury"/> lacks, then <paramref name="suffix"/> (" each").</summary>
     public void Show(ResourceSet cost, ResourceSet? treasury, string suffix = "", int size = ResourceIcons.TextSize)
@@ -54,6 +57,11 @@ public partial class CostLabel : HBoxContainer
             }
 
             var amount = ResourceIcons.AmountLabel(resource, cost[resource]);
+            if (FontSize is { } fontSize)
+            {
+                amount.AddThemeFontSizeOverride("font_size", fontSize);
+            }
+
             if (ResourceIcons.Get(resource, size) is null)
             {
                 amount.Text += $" {resource.NameInSentence()}";

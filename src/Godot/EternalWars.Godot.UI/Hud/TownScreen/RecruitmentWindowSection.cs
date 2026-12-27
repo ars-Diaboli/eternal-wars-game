@@ -123,7 +123,7 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         row.AddThemeConstantOverride("separation", UiSpacing.Section);
         body.AddChild(row);
         var details = new VBoxContainer { CustomMinimumSize = UiSizes.Width(CreatureCard.Width + 40) };
-        details.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        details.AddThemeConstantOverride("separation", UiSpacing.Cell);
         row.AddChild(details);
         // Keep the entire painting and both buttons above the armies at minimum window height.
         var pictureSize = Mathf.Clamp((int)panel.Window!.CustomMinimumSize.Y - 88, 256, RecruitPictureSize);
@@ -205,7 +205,7 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         var level = town.DwellingLevel(line.Id);
         var face = level >= 2 && line.UpgradesTo is { } up ? state.Creatures.Get(up) : line;
         var waiting = town.AvailableOf(line.Id);
-        var slot = RecruitControls.Slot(face, level > 0 ? waiting : null, RecruitIconSize);
+        var slot = RecruitControls.Slot(face, level > 0 ? waiting : null, RecruitIconSize, UiFonts.AmountSize);
         slot.ToggleMode = true;
         slot.ButtonGroup = group;
         slot.TooltipText = level == 0 ? Texts.Line("town.recruitment-window.slot-unbuilt", ("creature", face.Name)) : face.Name;
@@ -239,7 +239,7 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         details.AddChild(new Control { SizeFlagsVertical = Control.SizeFlags.ExpandFill });
 
         var recruit = new VBoxContainer();
-        recruit.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        recruit.AddThemeConstantOverride("separation", UiSpacing.Cell);
         details.AddChild(recruit);
         void Show(CreatureDefinition creature)
         {
@@ -323,7 +323,7 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
                 Text = level == 0 ? Texts.Key("town.recruitment-window.build") : Texts.Key("town.recruitment-window.upgrade"),
                 Disabled = refusal is not null,
                 TooltipText = refusal ?? "",
-            }.WithCost(TownRules.BuildCost(state, town, next), treasury: panel.Treasury);
+            }.WithCost(TownRules.BuildCost(state, town, next), treasury: panel.Treasury, fontSize: UiFonts.AmountSize);
             build.Pressed += () => panel.Run(new BuildDwellingCommand(panel.Player, town.Id, line.Id));
             side.AddChild(build);
         }
@@ -381,7 +381,7 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         body.AddChild(new HSeparator());
         var total = new HBoxContainer();
         total.AddChild(new Label { Text = Texts.Key("recruit.total"), ThemeTypeVariation = UiTheme.QuietLabel });
-        total.AddChild(new CostLabel(plan.Cost, panel.Treasury));
+        total.AddChild(new CostLabel(plan.Cost, panel.Treasury, fontSize: UiFonts.AmountSize));
         body.AddChild(total);
         ConfirmDialog.Open(panel, Texts.Key("recruit.all"), body, Texts.Key("recruit.hire"),
             () => panel.Run(new RecruitManyCommand(panel.Player, town.Id, plan.Orders)));

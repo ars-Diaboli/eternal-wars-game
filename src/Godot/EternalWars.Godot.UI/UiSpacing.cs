@@ -13,6 +13,9 @@ public static class UiSpacing
     /// <summary>Between the cells of a grid or a flow and between slots: army slots, paper-doll slots, the backpack.</summary>
     public const int Cell = 4;
 
+    /// <summary>Fits eight 64 px slots in the single-row exchange backpack at 720p.</summary>
+    public const int CompactBackpackGap = 3;
+
     /// <summary>Between the rows of a panel.</summary>
     public const int Row = 6;
 

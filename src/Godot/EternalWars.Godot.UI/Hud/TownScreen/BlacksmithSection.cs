@@ -48,7 +48,7 @@ internal sealed class BlacksmithSection(ITownSectionHost panel) : TownSection(pa
                 };
                 if (!hero.HasSpellBook)
                 {
-                    book.WithCost(MagicRules.SpellBookCost, treasury: State.CurrentPlayer.Resources);
+                    book.WithCost(MagicRules.SpellBookCost, treasury: State.CurrentPlayer.Resources, fontSize: UiFonts.AmountSize);
                 }
                 else
                 {
@@ -131,7 +131,7 @@ internal sealed class BlacksmithSection(ITownSectionHost panel) : TownSection(pa
         body.AddChild(status);
         var price = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         price.AddChild(new Label { Text = Texts.Key("smith.price"), ThemeTypeVariation = UiTheme.QuietLabel });
-        price.AddChild(new CostLabel(WarMachines.Cost(slot), hero is null || owned ? null : player.Resources));
+        price.AddChild(new CostLabel(WarMachines.Cost(slot), hero is null || owned ? null : player.Resources, fontSize: UiFonts.AmountSize));
         body.AddChild(price);
         if (hero is not null && !owned && refusal is not null)
         {

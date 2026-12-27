@@ -11,7 +11,7 @@ public sealed record DollPlace(ArtifactSlot Slot, int Index);
 /// <summary>
 /// The paper doll (ADR-701, ADR-704): a painted Might or Magic figure with the thirteen <see cref="ArtifactTile"/>s placed on it: the head above, the neck
 /// and cloak at the shoulders, the weapon and shield at the hands, the body on the chest, the rings at the hips, the boots at the feet, and the
-/// four misc places in a column on its left (ADR-461). The tiles stay from one
+/// four misc places on its left (ADR-461). The tiles stay from one
 /// <see cref="Show"/> to the next, each on its own place, so a screen binds their clicks once (<see cref="Places"/>, <see cref="PlaceOf"/>);
 /// what they do is the screen's.
 /// </summary>
@@ -32,7 +32,7 @@ public partial class PaperDoll : Control
 
     private readonly int _tile;
     private float _unit;
-    internal VBoxContainer MiscSlots { get; } = new();
+    internal GridContainer MiscSlots { get; } = new() { Columns = 1, SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
     private readonly List<(DollPlace Place, ArtifactTile Tile)> _places = [];
     private readonly List<(ArtifactTile Tile, float X, float Y)> _figureTiles = [];
     // Estimated landmarks measured down from the top of each costume, in texture coordinates.
@@ -45,12 +45,13 @@ public partial class PaperDoll : Control
     public PaperDoll(int tile = ArtifactTile.DefaultSize)
     {
         _tile = tile;
-        _unit = tile * 1.15f;
+        _unit = tile == ArtifactTile.ExchangeSize ? tile + UiSpacing.Row : tile * 1.15f;
         MouseFilter = MouseFilterEnum.Pass;
         CustomMinimumSize = new Vector2(3 * _unit + tile, 4.05f * _unit + tile);
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         SizeFlagsVertical = SizeFlags.ExpandFill;
-        MiscSlots.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        MiscSlots.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
+        MiscSlots.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
         for (var i = 0; i < 4; i++)
         {
             var misc = new ArtifactTile(tile) { SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
@@ -77,6 +78,7 @@ public partial class PaperDoll : Control
     public DollPlace PlaceOf(ArtifactTile tile) => _places.First(p => p.Tile == tile).Place;
 
     private float _actionWidth;
+    private float _shoulderClearance;
     private float FigureLeft
     {
         get
@@ -88,8 +90,8 @@ public partial class PaperDoll : Control
         }
     }
 
-    /// <summary>Keep the book under the left ring and align the action column with the relic controls below.</summary>
-    internal void PlaceActions(Button spellBook, VBoxContainer actions)
+    /// <summary>Exchange puts the book at the top right. The hero screen keeps it under the left ring.</summary>
+    internal void PlaceActions(Button spellBook, VBoxContainer actions, bool bookAtTopRight)
     {
         AddChild(spellBook);
         AddChild(actions);
@@ -98,7 +100,15 @@ public partial class PaperDoll : Control
         actions.GrowHorizontal = GrowDirection.Begin;
         actions.GrowVertical = GrowDirection.Begin;
         actions.MinimumSizeChanged += actions.ResetSize;
-        Resized += () => spellBook.Position = new Vector2(FigureLeft, Size.Y - _tile);
+        if (bookAtTopRight)
+        {
+            spellBook.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
+            _shoulderClearance = _tile + UiSpacing.Cell;
+        }
+        else
+        {
+            Resized += () => spellBook.Position = new Vector2(FigureLeft, Size.Y - _tile);
+        }
     }
 
     private void FitFigure()
@@ -107,7 +117,9 @@ public partial class PaperDoll : Control
         _unit = Mathf.Min((Size.X - _tile) / 3, (Size.Y - _tile) / 4.05f);
         foreach (var (tile, x, y) in _figureTiles)
         {
-            tile.Position = new Vector2(FigureLeft + x * _unit, y * _unit);
+            // Keep the neck and cloak aligned and clear of the exchange spellbook.
+            var top = y == 0.75f ? Mathf.Max(y * _unit, _shoulderClearance) : y * _unit;
+            tile.Position = new Vector2(FigureLeft + x * _unit, top);
         }
 
         QueueRedraw();

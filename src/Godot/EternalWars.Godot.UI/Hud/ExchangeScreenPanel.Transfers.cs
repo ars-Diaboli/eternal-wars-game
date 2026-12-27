@@ -11,8 +11,8 @@ namespace EternalWars.Godot.UI.Hud;
 public partial class ExchangeScreenPanel
 {
     private readonly CheckBox _details = new() { Text = Texts.Key("exchange.cards") };
-    private readonly Label _leftName = DirectionLabel();
-    private readonly Label _rightName = DirectionLabel();
+    private readonly Label _leftName = DirectionLabel(HorizontalAlignment.Left);
+    private readonly Label _rightName = DirectionLabel(HorizontalAlignment.Right);
     private readonly Label _transferHeading = new() { HorizontalAlignment = HorizontalAlignment.Center };
     private readonly Button _reverse = new() { Text = Texts.Key("exchange.reverse") };
     private readonly List<(Button Button, Texture2D Right, Texture2D Left)> _directional = [];
@@ -36,17 +36,16 @@ public partial class ExchangeScreenPanel
     private ArtifactInHand? Item => _draggedStack is null ? _draggedItem ?? _left.Gear.Selection ?? _right.Gear.Selection : null;
     private ArmySlot? SelectedSlot => _draggedItem is null ? _draggedStack ?? _bars.Picked : null;
 
-    private static Label DirectionLabel() => new()
+    private static Label DirectionLabel(HorizontalAlignment alignment) => new()
     {
-        HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, SizeFlagsHorizontal = SizeFlags.ExpandFill,
-        AutowrapMode = TextServer.AutowrapMode.WordSmart, MaxLinesVisible = 2, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
+        HorizontalAlignment = alignment, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
         MouseFilter = MouseFilterEnum.Stop, Modulate = UiTheme.TextHeroName,
     };
 
     private void FitPanels()
     {
         // Below this width the four transfer buttons, both inventories and both portrait cards no longer fit together.
-        var compact = Size.X < 1580;
+        var compact = Size.X < 1600;
         _details.Visible = compact;
         _left.ShowDetails(compact, _details.ButtonPressed);
         _right.ShowDetails(compact, _details.ButtonPressed);
@@ -56,7 +55,7 @@ public partial class ExchangeScreenPanel
     private Control TransferPanel()
     {
         var box = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        box.AddThemeConstantOverride("separation", UiSpacing.Section);
+        box.AddThemeConstantOverride("separation", UiSpacing.Gap);
         _leftName.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
         _rightName.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
         _reverse.Pressed += () =>
@@ -65,41 +64,48 @@ public partial class ExchangeScreenPanel
             ClearSelection();
             ShowStatus("");
         };
-        box.AddChild(Row(_leftName, IconButton(_reverse, UiIcon.ReverseDirection), _rightName));
+        var direction = new VBoxContainer();
+        direction.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        direction.AddChild(_leftName);
+        direction.AddChild(IconButton(_reverse, UiIcon.ReverseDirection));
+        _reverse.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        direction.AddChild(_rightName);
+        box.AddChild(direction);
 
         _splitAcross.Pressed += SplitAcross;
         _selected.MouseEntered += () => _selected.TooltipText = _selected.GetLineCount() > _selected.MaxLinesVisible ? _selected.Text : ""; // only cut off (ADR-757)
-        AddGroup(_selected, Row(
+        AddGroup(_selected, Actions(
             MoveButton(Transfer.Selected, Texts.Key("exchange.selected"), UiIcon.TransferSelected),
             IconButton(_splitAcross, UiIcon.SplitSend)));
-        AddGroup(_transferHeading, Row(
+        AddGroup(_transferHeading, Actions(
             MoveButton(Transfer.GiveArmy, Texts.Key("exchange.army"), UiIcon.TransferArmy),
             MoveButton(Transfer.GiveArtifacts, Texts.Key("exchange.artifacts"), UiIcon.TransferArtifacts),
             MoveButton(Transfer.GiveMachines, Texts.Key("exchange.machines"), UiIcon.TransferMachines),
             MoveButton(Transfer.GiveAll, Texts.Key("exchange.all"))));
-        AddGroup(new Label { HorizontalAlignment = HorizontalAlignment.Center }.Rewritten(h => h.Text = Texts.Line("exchange.swap") + " ⇄"), Row(
+        AddGroup(new Label { HorizontalAlignment = HorizontalAlignment.Center }.Rewritten(h => h.Text = Texts.Line("exchange.swap") + " ⇄"), Actions(
             MoveButton(Transfer.SwapArmies, Texts.Key("exchange.swap-army"), UiIcon.SwapArmies),
             MoveButton(Transfer.SwapWorn, Texts.Key("exchange.swap-gear"), UiIcon.SwapGear)));
-        return HeroScreenPanel.Frame(box);
+        return HeroScreenPanel.Frame(box, horizontal: UiSpacing.PanelEnd);
 
-        static HBoxContainer Row(params Control[] controls)
+        static GridContainer Actions(params Button[] buttons)
         {
-            var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-            row.AddThemeConstantOverride("separation", UiSpacing.Gap);
-            foreach (var control in controls)
+            var grid = new GridContainer { Columns = 2, SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
+            grid.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
+            grid.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
+            foreach (var button in buttons)
             {
-                row.AddChild(control);
+                grid.AddChild(button);
             }
 
-            return row;
+            return grid;
         }
 
-        void AddGroup(Label heading, HBoxContainer row)
+        void AddGroup(Label heading, GridContainer actions)
         {
             var group = new VBoxContainer();
             group.AddThemeConstantOverride("separation", UiSpacing.Gap);
             group.AddChild(heading);
-            group.AddChild(row);
+            group.AddChild(actions);
             box.AddChild(group);
         }
 
