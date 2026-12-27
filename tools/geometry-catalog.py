@@ -132,7 +132,7 @@ def protected_surface(surface):
     # Neither the rest pose nor the geometric outline represents animated or alpha-tested parts.
     name = surface["material"].lower()
     return (name in {"minemotion", "mineair", "mineheat", "millsaw", "sails", "paddles", "portal", "glow",
-                     "stillwater", "ghostfire"}
+                       "stillwater", "ghostfire", "pickup_fire"}
             or surface["cutout"] or name.endswith(("_leaves", "_twigs", "_foliage")))
 
 
@@ -587,7 +587,9 @@ def build(job):
     landscape = path.stem.startswith(("cinder_", "delve_", "winter_", "tidal_", "woodlot_", "workshop_", "village_",
                                       "dryland_", "forsaken_", "fell_", "regional_", "wild_", "cropland_"))
     pickup = path.stem in {"object_chest", "object_pile_lumber", "object_pile_gold", "object_pile_ore",
-                           "object_pile_sulfur", "object_pile_mercury", "object_pile_crystal"}
+                           "object_pile_sulfur", "object_pile_mercury", "object_pile_crystal",
+                           "object_loot_mages-chest", "object_pandoras-box", "object_loot_campfire",
+                           "object_loot_supply-crates", "object_loot_travelers-wagon", "object_loot_corpse"}
     complete |= grove or path.stem in WEATHERED_PROPS or fitted_cover or landscape or pickup
     simplify = builder.load_simplifier(library)
     data = json.loads(path.read_text(encoding="utf-8"))

@@ -729,8 +729,8 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
             origin.Y = ground + Math.Min(rise - (depthBelow * stretch), -0.02f);
         }
 
-        // The loose coins around the stacks sit only a few centimetres above ground.
-        if (known.Definition.Id == GoldPileId)
+        // Keep the loose coins, trailing cloak and outstretched limbs on the slope.
+        if (known.Definition.Id == GoldPileId || known.Definition.Id == BuiltInMapObjects.Corpse)
         {
             basis = MapSpace.OnSlope(map, known.Position) * basis;
         }

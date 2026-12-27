@@ -40,6 +40,8 @@ internal static class ObjectMaterials
                 "Pickup_fire" => "campfire",
                 "Pickup_coins" => "coin_gold",
                 "Pickup_jewels" => "chest_jewels",
+                "Pickup_165cdc" when file == "object_loot_mages-chest.glb" => "chest_jewels",
+                "Pickup_b70e31" when file is "object_pandoras-box.glb" or "object_loot_supply-crates.glb" => "chest_jewels",
                 "Pickup_crystal" => "red_crystal",
                 _ => null,
             };
@@ -53,6 +55,10 @@ internal static class ObjectMaterials
                 if (shader == "site_machinery")
                 {
                     effect.SetShaderParameter("wheel", material.ResourceName == "Paddles");
+                }
+                else if (shader == "chest_jewels" && file == "object_pandoras-box.glb")
+                {
+                    effect.SetShaderParameter("sealed_eye", true);
                 }
                 else if (shader == "coin_gold" && file == "object_chest.glb")
                 {
@@ -84,7 +90,9 @@ internal static class ObjectMaterials
     {
         "object_pile_ore.glb" or "object_pile_sulfur.glb" or "object_pile_crystal.glb" => "strata",
         "object_pile_lumber.glb" or "object_pile_mercury.glb" => "timber_relic",
-        "object_chest.glb" => "rural_timber_wagon_fields",
+        "object_chest.glb" or "object_loot_mages-chest.glb" or "object_pandoras-box.glb"
+            or "object_loot_supply-crates.glb" or "object_loot_travelers-wagon.glb"
+            or "object_loot_campfire.glb" or "object_loot_corpse.glb" => "rural_timber_wagon_fields",
         _ => null,
     };
 

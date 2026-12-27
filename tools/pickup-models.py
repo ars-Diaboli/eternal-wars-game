@@ -13,9 +13,14 @@ import numpy as np
 
 import pickup_surfaces
 
-from pickup_parts import (bark, beam, blue, bone, box, bronze, color, dark, faces, flame, gold,
-                          honey, iron, lib, navy, oak, rand, rng, rod, rotate, ruby, sides,
-                          silver, stone, strip, wheel)
+from pickup_camp import campfire, crates
+from pickup_cart import wagon
+from pickup_coffer import mage
+from pickup_mantle import remains
+from pickup_seal import pandora
+from pickup_parts import (bark, beam, blue, bronze, color, dark, faces, flame, gold,
+                          honey, iron, lib, oak, rand, rng, rod, rotate, ruby, sides,
+                          silver, stone, strip)
 from pickup_treasure import chest, coins
 
 
@@ -295,242 +300,6 @@ def mercury():
         faces.append(([(.004,.671,-.003), rim[i-1], point], color("cf905d"), oak))
 
 
-def campfire():
-    rod((0,0,0),(0,.05,0),.32,"391d17",18)
-    for i in range(16):
-        t=i*tau/16
-        stone(.334*cos(t),0,.334*sin(t),.075,rand(.072,.124),rng.choice(["665751","9a8070","847977"]),n=6)
-    for i in range(8):
-        t=i*tau/8
-        strip((.27*cos(t),.063,.27*sin(t)),(-.045*cos(t),.31,-.045*sin(t)),
-              "402519",[(0,.046),(.53,.052),(1,.038)],9,rough=.09)
-    # Hot embers break up the gaps under the charred logs.
-    for i in range(52):
-        t = i * 2.4
-        r = .245 * (i / 52)**.5
-        stone(r*cos(t), .042, r*sin(t), rand(.014,.047), rand(.04,.081),
-              "e64108" if i%3 else "6b2614", n=5)
-    # Separate sheets between the logs let the wood occlude the fire at different depths.
-    # The shader reads their local X/Y and depth. Keep them within the stone ring's bounds.
-    for z in (-.15, -.05, .05, .15):
-        faces.append(([(-.35,.028,z),(.35,.028,z),(.35,.90,z),(-.35,.90,z)], color(flame), flame))
-
-
-def crates():
-    for j,(x,z) in enumerate([(0,-.196),(-.193,.17),(.193,.17)]):
-        box(x,.02,z,.34,.04,.34,bark)
-        for s in sides:
-            for d in sides:
-                box(x+s*.155,.16,z+d*.155,.037,.32,.037,honey)
-            for i in range(4):
-                y=.043+i*.078
-                box(x,y,z+s*.154,.291,.074,.025,oak)
-                box(x+s*.154,y,z,.025,.074,.291,oak)
-            beam((x-.14,.03,z+s*.174),(x+.14,.29,z+s*.174),.036,honey,.44)
-            beam((x+s*.174,.03,z-.14),(x+s*.174,.29,z+.14),.036,honey,.44)
-            for y in (.033,.285):
-                rod((x+s*.155,y,z+.17),(x+s*.155,y,z+.181),.01,iron,6)
-        for k in range(3):
-            a=k*tau/3
-            px,pz=x+.055*cos(a),z+.066*sin(a)
-            if j==0:
-                spike((px,.035,pz),(px+.031,.3+.03*k,pz),.058,ruby)
-            else:
-                stone(px,.035,pz,.085,.18+k*.025,"ffda21" if j==1 else "99a4ae",n=6)
-
-    # One loose lid bridges the inner rims, leaving the outer corners exposed.
-    start = len(faces)
-    for i, tint in enumerate((oak, "9e6138", "b67b46", oak)):
-        box(0, .332, (i - 1.5) * .082, .33, .024, .079, tint)
-    for x in (-.116, .116):
-        box(x, .354, 0, .034, .021, .327, honey)
-        for z in (-.124, .124):
-            rod((x, .364, z), (x, .368, z), .009, iron, 8)
-    rotate(start, -.23)
-    for i in range(start, len(faces)):
-        pts, c, mat = faces[i]
-        faces[i] = (np.asarray(pts) + (0, 0, .056), c, mat)
-
-
-def mage():
-    for lid in (False,True):
-        start=len(faces)
-        y=.27 if lid else 0
-        top=y+(.065 if lid else .26)
-        strip((0,y,0),(0,top,0),navy,[(0,.41),(1,.41)],6)
-        for i in range(6):
-            t=i*tau/6
-            x,z=.41*cos(t),.41*sin(t)
-            rod((x,y,z),(x,top,z),.021,silver)
-            for h in (y+.009,top):
-                rod((x,h,z),(.41*cos(t+pi/3),h,.41*sin(t+pi/3)),.016,silver)
-                ball(x,h,z,.024,gold,n=5)
-        if lid:
-            mark=len(faces)
-            star(0,top+.004,0,.238,gold)
-            rotate(mark,-pi/2,0,(0,top+.004,0))
-            loop(0,top+.006,0,.272,.008,silver)
-            rotate(start,-.61,0,(0,.27,-.354))
-        else:
-            star(0,.13,.36,.104,silver)
-    for i in range(3):
-        x=-.245+i*.073
-        rod((x,.28,-.05),(x,.366,.232),.041,bone,10)
-        rod((x,.31,-.02),(x,.32,.009),.045,bronze)
-    for i in range(3):
-        spike((.07*i-.085,.26,.18),(.1*i-.115,.4+.063*(i%2),.2),.054,blue)
-    box(.208,.324,.094,.179,.096,.28,bone)
-    for y in (.27,.377):
-        box(.208,y,.094,.2,.018,.296,bark)
-    loop(.208,.39,.094,.06,.008,gold,count=8)
-
-    # A sapphire set in the centre of the lid's star, following the open lid.
-    setting = len(faces)
-    strip((0,.338,0),(0,.38,0),silver,[(0,.088),(.7,.117),(1,.103)],8)
-    strip((0,.38,0),(0,.487,0),blue,[(0,.085),(.4,.094),(1,.042)],6)
-    for s in sides:
-        spike((s*.088,.365,0),(s*.075,.468,0),.026,gold)
-    rotate(setting,-.61,0,(0,.27,-.354))
-
-
-def pandora():
-    strip((0,0,0),(0,.82,0),"191727",[(0,.144),(.44,.408),(.5,.408),(1,.013)],8)
-    for y,r in [(.016,.16),(.366,.418),(.401,.42),(.79,.045)]:
-        loop(0,y,0,r,.014,gold,count=8)
-    for i in range(8):
-        t=i*tau/8
-        def v(rad,h,offset=0):
-            return rad*cos(t+offset),h,rad*sin(t+offset)
-        curve([v(.16,.01),v(.416,.36),v(.42,.404),v(.012,.825)],.012,bronze)
-        for s in sides:
-            curve([v(.422,.38),v(.369,.443,s*.19),v(.261,.559,s*.205),v(.156,.669)],.013,gold)
-        spike(v(.421,.363),v(.287,.616),.046,bronze)
-    mask=len(faces)
-    ball(0,.35,.4,.109,gold,.5,14,1.3)
-    for s in sides:
-        curve([(s*.067,.391,.44),(s*.039,.37,.45),(s*.016,.377,.45)],.007,dark)
-        spike((s*.083,.419,.379),(s*.146,.642,.25),.037,gold)
-    spike((0,.391,.453),(0,.331,.477),.017,bronze)
-    rod((-.032,.302,.45),(.032,.302,.45),.005,bark)
-    rotate(mask,-.46,0,(0,.35,.4))
-
-    # Seal the apex with a slit pupil inside an almond-shaped gold bezel.
-    strip((0,.66,0),(0,.824,0),"98122e",[(0,.071),(.6,.162),(1,.113)],10,aspect=.62)
-    for s in sides:
-        curve([(.211*cos(t),.78,s*.109*sin(t)) for t in np.linspace(0,pi,9)],.021,gold)
-    strip((0,.817,0),(0,.847,0),dark,[(0,.028),(1,.019)],6,aspect=2.7)
-
-
-def wagon():
-    for s in sides:
-        for z in (-.21,.183):
-            wheel(.267*s,.131,z,.13,14,1,7)
-        for i in range(4):
-            box(s*.221,.16+i*.055,0,.024,.052,.604,oak if i%2 else bark)
-        box(.15*s,.143,.4,.03,.038,.335,oak)
-        for z in (-.274,.25,0):
-            box(s*.237,.259,z,.025,.227,.029,bronze)
-    box(0,.153,0,.439,.052,.58,bark)
-    for i in range(3):
-        rod((-.135+i*.13,.243,.007),(-.135+i*.13,.243,.31),.063,["8f3526",navy,honey][i],10)
-    for j in range(9):
-        z=-.305+j*.061
-        curve([(.221*cos(t),.338+.204*sin(t),z) for t in np.linspace(0,pi,13)],.015,bark)
-    for i in range(16):
-        t=(i+.5)*pi/16
-        x,y=.22*cos(t),.34+.204*sin(t)
-        start=len(faces)
-        box(x,y,-.04,.049,.019,.555+rand(-.035,.035),bone if i%3 else "bf996d")
-        rotate(start,t-pi/2,2,(x,y,0))
-        if i%3:
-            spike((x,y,.218),(x,y-rand(.031,.124),.27),.027,bone,4)
-
-
-def remains():
-    # Bunched fabric at the neck spreads into a torn, uneven train.
-    ivory, joint, brass = "dcc097", "b79a71", "b68950"
-    steel, oxide, cloth = "665755", "7c4328", "662736"
-    for i in range(24):
-        t = i / 23
-        end = rand(.09, .26) + .1 * (1-t)
-        fold = rand(.013, .028)
-        strip(((t-.5)*.28, .028, -.274), (t*.54-.36, .013, end),
-              (cloth, "4c232c", "793241", "56202b")[i % 4],
-              [(0, .012), (.28, .02), (.8, fold), (1, .003)], 6, rough=.13, aspect=1.5)
-    # Head tipped sideways below a riveted iron helm.
-    start = len(faces)
-    ball(0, .098, -.344, .074, ivory, 1.05, 14, .94)
-    strip((0,.112,-.35), (0,.107,-.265), ivory,
-          [(0,.061), (.57,.059), (.8,.041), (1,.034)], 10, aspect=.94)
-    for s in sides:
-        ball(s*.031, .159, -.328, .023, "180f0d", 1.18, 9, .51)
-        rod((s*.009,.171,-.349),(s*.058,.151,-.353),.008,joint)
-        ball(s*.046,.142,-.301,.014,ivory,n=7)
-        rod((s*.048,.099,-.316),(s*.032,.11,-.246),.009,joint)
-    spike((0,.16,-.295),(0,.17,-.318),.012,dark)
-    box(0,.135,-.262,.065,.037,.023,"261612")
-    for j in range(-3,4):
-        box(j*.009,.156-.001*j*j,-.272,.008,.013,.013,ivory)
-    box(0,.118,-.245,.065,.028,.017,joint)
-    strip((0,.097,-.438),(0,.111,-.362),steel,
-          [(0,.015),(.18,.053),(.68,.083),(1,.089)],16,rough=.037)
-    for z, r in ((-.37,.091),(-.358,.094)):
-        rod((0,.11,z),(0,.11,z+.006),r,brass,16)
-    for j in range(-3,4):
-        a = j*.45
-        ball(.088*sin(a),.11+.088*cos(a),-.381,.006,brass,n=5)
-    rotate(start, -.33, 2, (0,.1,-.34))
-
-    # Overlapping plates, tarnished edging and a broken sun emblem.
-    def plate(x, y, z, length, radius, tint):
-        strip((x,y,z),(x,y,z+length),tint,
-              [(0,.72*radius),(.32,radius),(.92,.93*radius),(1,.98*radius)],
-              14,rough=.045,aspect=1.2)
-        strip((x,y,z+length-.009),(x,y,z+length),brass,
-              [(0,.98*radius),(1,radius)],14,aspect=1.2)
-
-    plate(0,.09,-.21,.17,.098,steel)
-    for j in range(3):
-        plate(0,.074,-.068+j*.037,.059,.073+j*.003,oxide if j==2 else steel)
-    curve([(-.147,.119,-.192),(-.064,.174,-.208),(.015,.183,-.205),
-           (.114,.159,-.24),(.161,.071,-.214)],.021,cloth,8)
-    for s in sides:
-        curve([(0,.188,-.142),(s*.035,.18,-.155),(s*.058,.172,-.143)],.006,brass)
-        curve([(0,.188,-.142),(s*.022,.188,-.116),(0,.179,-.083)],.005,brass)
-    box(0,.153,.031,.053,.012,.037,brass)
-    box(0,.16,.031,.035,.005,.021,bark)
-    for i in range(-3,4):
-        strip((i*.03,.139-abs(i)*.012,.045),(i*.042,.088,rand(.114,.162)),
-              steel if i%2 else "64372b",[(0,.018),(.92,.023),(1,.019)],6,aspect=2.2)
-
-    def limb(a, b, r):
-        strip(a,b,ivory,[(0,1.35*r),(.12,1.14*r),(.52,.72*r),(.9,r),(1,1.43*r)],7,rough=.07)
-
-    for s in sides:
-        elbow = (s*.218,.064 if s<0 else .048,-.008+s*.024)
-        wrist = (s*.204,.059 if s<0 else .045,.147+s*.026)
-        limb((s*.135,.099,-.174),elbow,.015)
-        plate(s*.136,.096,-.202,.08,.056,steel)
-        plate(s*.157,.087,-.151,.043,.049,oxide)
-        for offset in (-.011,.011):
-            limb(np.add(elbow,(offset,0,0)),np.add(wrist,(offset,0,0)),.008)
-        x,y,z = wrist
-        for j in range(-2,3):
-            curve([(x,y,z),(x+j*.012,.039,z+.054),
-                   (x+j*.017,.022,z+.085-.006*abs(j))],.005,ivory)
-        knee = (s*.082,.075+s*.018,.263+s*.018)
-        heel = (s*.049+.032,.029,.464+s*.018)
-        limb((s*.059,.062,.093),knee,.021)
-        ball(*knee,.024,joint,n=8)
-        limb(knee,heel,.016)
-        limb(np.add(knee,(s*.022,-.012,0)),np.add(heel,(s*.018,0,0)),.007)
-        for j in range(5):
-            x = heel[0]+s*(j-2)*.011
-            curve([heel,(x+s*.018,.071,heel[2]+.024),
-                   (x+s*.033,.095-j*.006,heel[2]+.049)],.006,ivory)
-    rotate(0,.64)
-
-
 def wings(y, z, c):
     for s in sides:
         for i in range(6):
@@ -622,7 +391,8 @@ def export(folder, name, width):
 
     total=0
     shade = pickup_surfaces.crevices(groups, mid, scale) if (
-        name.startswith("object_pile_") and name != "object_pile_mercury" or name == "object_chest") else None
+        name.startswith("object_pile_") and name != "object_pile_mercury" or
+        name in pickup_surfaces.LOOT_YAW) else None
     ore_data = pickup_surfaces.ore_corners(groups) if name == "object_pile_ore" else None
     for finish,tri in groups.items():
         points,tints,mapping=zip(*tri)
@@ -690,18 +460,25 @@ def grain(folder):
     lib["png"](folder/"textures/object_quarry_grain.png",np.stack([value+6,value,value-8],-1))
 
 
-def generate(folder):
+def generate(folder, capped_corpse=False):
     folder.mkdir(parents=True,exist_ok=True)
     grain(folder)
     for name,make,width in models:
         rng.seed(name)
-        make()
-        if name in ("chest","loot_mages-chest","loot_travelers-wagon","loot_supply-crates"):
-            rotate(0,.68 if name=='loot_travelers-wagon' else .41)
+        if capped_corpse and name == "loot_corpse":
+            remains(detailed=False)
+        else:
+            make()
+        yaw = pickup_surfaces.LOOT_YAW.get("object_"+name)
+        if yaw:
+            rotate(0,yaw)
         export(folder,"object_"+name,width)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    generate(parser.parse_args().folder)
+    parser.add_argument("--capped-corpse", action="store_true",
+                        help="Stage the comparison with the regular 3,000-triangle cap (ADR-763).")
+    args = parser.parse_args()
+    generate(args.folder, args.capped_corpse)

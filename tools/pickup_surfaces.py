@@ -4,6 +4,18 @@ from math import cos, pi, sin, tau
 import numpy as np
 
 
+# Rotate the assembled pickup for the map and undo the same yaw for texture projection.
+LOOT_YAW = {
+    "object_chest": .41,
+    "object_loot_mages-chest": .41,
+    "object_pandoras-box": 0,
+    "object_loot_campfire": 0,
+    "object_loot_supply-crates": .41,
+    "object_loot_travelers-wagon": .68,
+    "object_loot_corpse": .64,
+}
+
+
 def lumber(faces, rng, color, bark, dark):
     """Six felled lengths. Wrap the fibres along each log, then map both cuts
     around the pith in the lower left of the timber_relic sheet."""
@@ -89,15 +101,29 @@ def projection(p, n):
 
 def coordinates(name, finish, p, n):
     """Leave a gutter inside each quadrant for the 256 px sheet's mips."""
-    if name == "object_chest":
-        # Undo the pickup's yaw so the long boards follow the grain.
-        c, s = cos(.41), sin(.41)
+    if name in LOOT_YAW:
+        # Return to the workshop axes before projecting. The wagon's canvas
+        # spans the hoops and the fibres of the box slats run along the grain.
+        c, s = cos(LOOT_YAW[name]), sin(LOOT_YAW[name])
         undo = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
-        uv = projection(p @ undo, n @ undo)
-        uv[..., 1] -= .30 * (np.argmax(abs(n @ undo), axis=1) != 1)[:, None]
+        local = p @ undo
+        if name == "object_chest":
+            uv = projection(local, n @ undo)
+            uv[..., 1] -= .30 * (np.argmax(abs(n @ undo), axis=1) != 1)[:, None]
+            if finish == "timber":
+                return (.25, .25) + .445 * uv[..., ::-1]
+            return (.75, .75) + .445 * uv
+        local[..., 1] -= .5 * local[..., 1].max()
+        uv = projection(local, n @ undo)
         if finish == "timber":
-            return (.25, .25) + .445 * uv[..., ::-1]
-        return (.75, .75) + .445 * uv
+            uv = uv[..., ::-1]
+            centre = (.25, .25)
+        elif finish == "matte" and name in ("object_loot_travelers-wagon", "object_loot_corpse",
+                                            "object_loot_mages-chest"):
+            centre = (.75, .25)
+        else:
+            centre = (.75, .75)
+        return centre + uv*(.222 / max(.30, abs(uv).max()))
     if name in ("object_pile_ore", "object_pile_sulfur", "object_pile_crystal"):
         uv = projection(p, n)
         uv[..., 1] -= .345 * (np.argmax(abs(n), axis=1) != 1)[:, None]

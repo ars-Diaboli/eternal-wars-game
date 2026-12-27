@@ -184,6 +184,7 @@
   "object_artifact_elixir-of-life": [],
   "object_artifact_necklace-of-swiftness": [[50,-45,[[-27.0,-15.0],[-24.0,-27.0],[7.0,-32.0]]],[50,0,[[-22.0,-37.0]]]],
   "object_border_gate_blue": [],
+  "object_loot_campfire": [[50,45,[[-13.5,32.5]]]],
   "object_mine_abandoned_lumber_academy": [[50,0,[[-25.0,-12.0],[-25.0,-11.0],[-24.0,-12.0],[-24.0,-11.0],[-23.0,-12.0]]],[50,45,[[-29.0,-1.0]]]],
   "object_mine_abandoned_lumber_dungeon": [[50,-45,[[14.0,-20.0]]],[50,0,[[-25.0,-12.0],[-25.0,-11.0],[-24.0,-12.0],[-24.0,-11.0],[-23.0,-12.0]]]],
   "object_mine_abandoned_lumber_haven": [[50,-45,[[14.0,-24.0]]],[50,0,[[-24.0,-10.0],[-24.0,-9.0]]]],

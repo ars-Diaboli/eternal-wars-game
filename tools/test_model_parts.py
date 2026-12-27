@@ -109,6 +109,12 @@ class ModelPartsTests(unittest.TestCase):
         for model, surfaces in {
             "pile_ore": {"matte", "metal"}, "pile_sulfur": {"matte"}, "pile_crystal": {"matte"},
             "pile_mercury": {"timber"}, "pile_lumber": {"timber", "matte"}, "chest": {"timber", "metal", "matte"},
+            "loot_mages-chest": {"timber", "metal", "matte"},
+            "pandoras-box": {"timber", "metal", "matte"},
+            "loot_campfire": {"matte", "timber"},
+            "loot_supply-crates": {"timber", "metal", "matte"},
+            "loot_travelers-wagon": {"timber", "metal", "matte"},
+            "loot_corpse": {"timber", "metal", "matte"},
         }.items():
             with self.subTest(model=model):
                 path = MODELS / "objects" / ("object_" + model + ".glb")

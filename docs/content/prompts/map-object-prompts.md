@@ -117,7 +117,7 @@ Half-open oak treasure chest with a domed lid, teal crest and worn brass fitting
 ```text
 One dark fantasy 3D map pickup, steep overhead view, weathered PBR materials, clear silhouette within a single tile.
 No ground plane, pedestal, text or baked glow.
-Half-open hexagonal midnight blue coffer with silver stars. Show scrolls, a blue crystal and a bound book. Face the viewer like the treasure chest.
+Half-open hexagonal midnight blue coffer with worn silver edges. Centre a cut blue stone on the lid's metal star. Show tied scrolls, a stoppered vial and a leather-bound book. Face the viewer like the treasure chest.
 ```
 
 **`object_pandoras-box.glb`** · `pandoras-box` (anything its author put in: a blessing or a trap)
@@ -125,7 +125,7 @@ Half-open hexagonal midnight blue coffer with silver stars. Show scrolls, a blue
 ```text
 One dark fantasy 3D map pickup, steep overhead view, weathered PBR materials, clear silhouette within a single tile.
 No ground plane, pedestal, text or baked glow.
-A sealed black faceted vessel with a pointed crown, gold ribs and a solemn gold face. Keep the distinctive silhouette closed.
+A sealed black faceted vessel with aged gold ribs and a solemn sculpted mask. A single red eye with a dark slit pupil fills the raised bezel on top. Keep the silhouette closed.
 ```
 
 Keep both chests half open and Pandora’s Box sealed.
@@ -172,7 +172,7 @@ stays.
 ```text
 One dark fantasy 3D map pickup, steep overhead view, weathered PBR materials, clear silhouette within a single tile.
 No ground plane, pedestal, text or baked glow.
-Tall orange flames with bright cores, rising sparks and glowing embers between charred logs inside a low ring of small stones. Keep the perimeter empty.
+Tall orange flames with bright cores, rising sparks and glowing embers between split, blackened logs. Build the low ring from uneven heat-stained stones with ash in the gaps. Keep the perimeter empty.
 ```
 
 **`object_loot_supply-crates.glb`** · `loot.supply-crates` (two resources)
@@ -180,7 +180,7 @@ Tall orange flames with bright cores, rising sparks and glowing embers between c
 ```text
 One dark fantasy 3D map pickup, steep overhead view, weathered PBR materials, clear silhouette within a single tile.
 No ground plane, pedestal, text or baked glow.
-Three square plank crates in a triangle, with a little red crystal, yellow sulfur and grey ore visible. One loose lid lies across the three inner rims.
+Three square plank crates in a triangle, with iron corner straps and visible wood grain. Show separate heaps of red crystal, yellow sulfur and grey ore. One loose lid lies across the three inner rims.
 ```
 
 **`object_loot_travelers-wagon.glb`** · `loot.travelers-wagon` (a minor artifact or a resource)
@@ -188,7 +188,7 @@ Three square plank crates in a triangle, with a little red crystal, yellow sulfu
 ```text
 One dark fantasy 3D map pickup, steep overhead view, weathered PBR materials, clear silhouette within a single tile.
 No ground plane, pedestal, text or baked glow.
-A weathered four-wheel wagon with a torn canvas hood, exposed cargo and twin wooden shafts.
+A weathered four-wheel wagon with twin wooden shafts. Sag the stained canvas between the hoops and tear the leading edge. Leave the barrel and rolled bedding visible through the opening.
 ```
 
 **`object_loot_corpse.glb`** · `loot.corpse` (now and then a minor artifact; stays)
@@ -196,7 +196,7 @@ A weathered four-wheel wagon with a torn canvas hood, exposed cargo and twin woo
 ```text
 One dark fantasy 3D map pickup, steep overhead view, weathered PBR materials, clear silhouette within a single tile.
 No ground plane, pedestal, text or baked glow.
-A fallen adventurer lying diagonally on a ragged burgundy cloak. Weathered skull in a riveted helmet, rusted armor, belt, articulated fingers and exposed leg bones.
+A fallen adventurer slumped diagonally on a torn burgundy cloak. Turn the helmeted skull to one side. Rest one skeletal hand on the cuirass and let the other arm fall loose. Bend one knee outwards. Leave a single rusting greave, worn boots and scraps of cloth on the bones.
 ```
 
 **Avoid**: horses or oxen at the wagon, a person at the fire, gore on the corpse (bones and gear only), a tent (the lean-to is a

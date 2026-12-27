@@ -54,6 +54,7 @@ guidance changes. The documentation check verifies coverage, status labels and d
 | [geometry-rollout-2026-12-19](geometry-rollout-2026-12-19.md) | Rendering | Historical | — |
 | [geometry-shadow-culling-2026-12-20](geometry-shadow-culling-2026-12-20.md) | Rendering | Historical | ADR-703 |
 | [interactables-2026-12-26](interactables-2026-12-26.md) | Rendering | Active | ADR-763 |
+| [loot-rework](loot-rework.md) | Rendering | Implemented | ADR-763, ADR-798 |
 | [mercury-flask-2026-12-22](mercury-flask-2026-12-22.md) | Rendering | Historical | ADR-763 |
 | [geometry-intake-2026-12-22](geometry-intake-2026-12-22.md) | Rendering | Active | ADR-643, ADR-648 |
 | [geometry-cell-trial](geometry-cell-trial.md) | Rendering | Active | ADR-774 |

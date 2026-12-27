@@ -71,14 +71,21 @@ map mesh, `ObjectMaterials` selects the following finishes by filename and surfa
 |---|---|
 | Ore, sulfur and the crystal base | Fractures, granular crust and iron seams from `strata` |
 | Logs and flask stopper | Bark and end grain from `timber_relic` |
-| Chest boards and fittings | Wood and metal from `rural_timber_wagon_fields` |
-| Gold, red shards, flask glass and liquid, chest contents | Separate highlights, transparency and reflection shaders |
+| Both chests, Pandora’s Box, campfire, crates, wagon and fallen adventurer | Wood, cloth and weathered surfaces from `rural_timber_wagon_fields` |
+| Gold, red shards, flask glass and liquid, chest contents, crate crystals and Pandora’s eye | Separate highlights, transparency and reflection shaders |
 
 Use the nature colour, normal and packed surface maps at 1024 px on High and Medium and
 256 px on Low. Keep the UVs in [pickup_surfaces.py](../../tools/pickup_surfaces.py) inside
 their quadrants with a 0.02 gutter. The flask's metal slot also carries the brass bands.
 Only the cool silver vertices follow the liquid surface. Apply slope alignment to the loose
-gold spill so its lowest coins stay visible. Keep the centre of the visit on the original tile.
+gold spill and fallen adventurer to keep coins, cloak and limbs against the terrain.
+Keep the centre of the visit on the original tile.
+
+Use `LOOT_YAW` for pickup orientation and texture projection. Preserve the four layers of
+flame during simplification. Only the red stone in Pandora’s Box uses the `sealed_eye`
+branch of the jewel shader. For the [fallen adventurer comparison](../papers/loot-rework.md),
+stage a second copy in a separate directory with `--capped-corpse`. Reassess the
+[individual exception](geometry.md#reviewed-interactable-exceptions) if the shipped model changes.
 
 Run `python tools/test_model_parts.py` to check regeneration and atlas seams. Rebuild both
 [geometry levels](geometry.md) for each changed pickup, check `pickup` in all three apps,
