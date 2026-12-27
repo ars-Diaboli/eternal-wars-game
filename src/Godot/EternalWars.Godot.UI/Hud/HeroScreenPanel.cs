@@ -58,7 +58,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     private readonly HBoxContainer _equipmentRow = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
     private bool _mirrored;
     private bool _narrow; // a window under NarrowWidth: smaller tiles and narrower side columns
-    private int GearTileSize => _narrow ? ArtifactTile.CompactSize : GearTile;
+    private int GearTileSize => _narrow ? ArtifactTile.CompactHeroSize : GearTile;
     private GameSession _session = null!;
     private HeroId? _hero;
 

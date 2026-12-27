@@ -61,13 +61,19 @@ internal sealed class HeroGearSection : HeroSection
         : base(panel)
     {
         Doll = new PaperDoll(tile);
-        _compact = tile == ArtifactTile.CompactSize;
+        _compact = tile is ArtifactTile.CompactSize or ArtifactTile.CompactHeroSize;
         _exchange = exchange;
         BookButton.CustomMinimumSize = UiSizes.Square(tile);
+        if (tile == ArtifactTile.CompactHeroSize)
+        {
+            BookButton.ThemeTypeVariation = UiTheme.SlotButton;
+        }
+
         BookButton.AddThemeColorOverride("icon_disabled_color", UiTheme.DimmedMissing);
-        _bookIcon = UiIcons.Get(UiIcon.SpellBook, tile - 16);
+        var bookSize = tile == ArtifactTile.CompactHeroSize ? ArtifactTile.CompactHeroIconSize : tile - 16;
+        _bookIcon = UiIcons.Get(UiIcon.SpellBook, bookSize);
         _disabledBookIcon = IconLibrary.Path("spell_book", IconStyle.Aluminium) is { } silverBook
-            ? UiIcons.LoadScaled(silverBook, tile - 16) : _bookIcon;
+            ? UiIcons.LoadScaled(silverBook, bookSize) : _bookIcon;
         var columns = _compact ? 4 : 5;
         Backpack = new BackpackGrid(columns: scrollingBackpack ? columns : 10, rows: exchange ? 1 : 2, tile: tile, scrolling: scrollingBackpack);
         foreach (var (_, dollTile) in Doll.Places)
@@ -132,15 +138,24 @@ internal sealed class HeroGearSection : HeroSection
         _relicName.AddThemeFontSizeOverride("font_size", UiFonts.CompactBodySize);
         _relicName.AddThemeConstantOverride("outline_size", 3);
         _relicName.AddThemeColorOverride("font_outline_color", Colors.Black);
-        actions.AddChild(_relicName);
-        actions.AddChild(TakeOffAll);
+        TakeOffAll.CustomMinimumSize = UiSizes.Width(_exchange ? 86 : 112);
         if (_exchange)
         {
+            actions.AddChild(_relicName);
             // Leave room for the boots in the narrower equipment column.
             TakeOffAll.Icon = null;
         }
+        else
+        {
+            _heroRelic = new VBoxContainer().WithCellGap();
+            _heroRelic.CustomMinimumSize = TakeOffAll.CustomMinimumSize;
+            _heroRelicButton = new VBoxContainer();
+            _heroRelic.AddChild(_relicName);
+            _heroRelic.AddChild(_heroRelicButton);
+            Doll.PlaceRelic(_heroRelic);
+        }
 
-        TakeOffAll.CustomMinimumSize = UiSizes.Width(_exchange ? 86 : 112);
+        actions.AddChild(TakeOffAll);
         Relics.SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd;
         Relics.CustomMinimumSize = TakeOffAll.CustomMinimumSize;
         Doll.PlaceActions(BookButton, actions, exchange: _exchange);
@@ -157,6 +172,8 @@ internal sealed class HeroGearSection : HeroSection
 
     /// <summary>Under the figure: each relic and set the hero has pieces of.</summary>
     public VBoxContainer Relics { get; } = new();
+    private VBoxContainer? _heroRelic;
+    private VBoxContainer? _heroRelicButton;
     private readonly bool _compact;
     private readonly bool _exchange;
     private readonly Label _relicName = new() { HorizontalAlignment = HorizontalAlignment.Center, ClipText = true, Visible = false };
@@ -591,6 +608,7 @@ internal sealed class HeroGearSection : HeroSection
     private void ShowRelics(Hero hero)
     {
         Relics.ClearChildren(detach: true);
+        _heroRelicButton?.ClearChildren(detach: true);
         _relicName.Hide();
         var state = State;
         var artifacts = state.Artifacts;
@@ -623,7 +641,11 @@ internal sealed class HeroGearSection : HeroSection
             }
         }
 
-        Relics.Visible = _relicName.Visible;
+        Relics.Visible = Relics.GetChildCount() > 0;
+        if (_heroRelic is not null)
+        {
+            _heroRelic.Visible = _relicName.Visible;
+        }
     }
 
     private void AddRelic(ArtifactDefinition relic, string bonus, Button button)
@@ -646,7 +668,15 @@ internal sealed class HeroGearSection : HeroSection
             button.Icon = null;
         }
 
-        Relics.AddChild(button);
+        // Extra relics still get their own rows instead of covering equipment slots.
+        if (_heroRelicButton is not null && label == _relicName)
+        {
+            _heroRelicButton.AddChild(button);
+        }
+        else
+        {
+            Relics.AddChild(button);
+        }
     }
 
     /// <summary>The picked artifact and its place: a doll place, or a backpack index.</summary>

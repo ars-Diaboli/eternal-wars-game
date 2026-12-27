@@ -45,7 +45,7 @@ public partial class PaperDoll : Control
     public PaperDoll(int tile = ArtifactTile.DefaultSize)
     {
         _tile = tile;
-        _unit = tile == ArtifactTile.CompactSize ? tile + UiSpacing.Row : tile * 1.15f;
+        _unit = tile is ArtifactTile.CompactSize or ArtifactTile.CompactHeroSize ? tile + UiSpacing.Row : tile * 1.15f;
         MouseFilter = MouseFilterEnum.Pass;
         CustomMinimumSize = new Vector2(3 * _unit + tile, 4.05f * _unit + tile);
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
@@ -78,6 +78,7 @@ public partial class PaperDoll : Control
     public DollPlace PlaceOf(ArtifactTile tile) => _places.First(p => p.Tile == tile).Place;
 
     private float _actionWidth;
+    private const int HeroInset = UiSpacing.Gap + UiSpacing.Cell;
     private VBoxContainer? _heroActions;
     private float FigureLeft
     {
@@ -88,7 +89,8 @@ public partial class PaperDoll : Control
             var clearance = _actionWidth + (4.05f * _unit + _tile) * 0.2f;
             // The hero’s left equipment column can use the space beneath the offensive machine.
             var minimum = _heroActions is null ? 0f : Mathf.Min(0f, space);
-            return Mathf.Max(minimum, space / 2 - Mathf.Max(0, clearance - Size.X / 2));
+            var left = Mathf.Max(minimum, space / 2 - Mathf.Max(0, clearance - Size.X / 2));
+            return _heroActions is null ? left : left - HeroInset;
         }
     }
 
@@ -106,8 +108,19 @@ public partial class PaperDoll : Control
         if (!exchange)
         {
             _heroActions = actions;
+            spellBook.Position += Vector2.Left * HeroInset;
             actions.Resized += FitFigure;
         }
+    }
+
+    /// <summary>Use the space beside the bottom accessory without taking a row from the figure.</summary>
+    internal void PlaceRelic(VBoxContainer relic)
+    {
+        AddChild(relic);
+        relic.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
+        relic.Position += Vector2.Left * (_tile + UiSpacing.Cell);
+        relic.GrowVertical = GrowDirection.Begin;
+        relic.MinimumSizeChanged += relic.ResetSize;
     }
 
     private void FitFigure()
@@ -115,7 +128,7 @@ public partial class PaperDoll : Control
         // Keep the costume proportional and the tiles at backpack size, even when relic actions take a row.
         var availableWidth = Size.X + (_heroActions is null ? 0 : _tile);
         _unit = Mathf.Min((availableWidth - _tile) / 3, (Size.Y - _tile) / 4.05f);
-        // Lower both side columns together, leaving room for the relic name above Take off all.
+        // Lower both side columns together, leaving room for Take off all.
         var offset = _heroActions is null ? 0f : Mathf.Clamp(
             Size.Y - _heroActions.Size.Y - UiSpacing.Cell - (3.15f * _unit + _tile), 0f, _tile / 2f);
         foreach (var (tile, x, y) in _figureTiles)
@@ -131,6 +144,7 @@ public partial class PaperDoll : Control
             {
                 var distance = 1.95f * _unit + offset - top;
                 top += Mathf.Sign(distance) * Mathf.Max(0f, Mathf.Abs(distance) - _tile) / 3f;
+                top -= UiSpacing.Gap;
             }
 
             tile.Position = new Vector2(FigureLeft + x * _unit, top);

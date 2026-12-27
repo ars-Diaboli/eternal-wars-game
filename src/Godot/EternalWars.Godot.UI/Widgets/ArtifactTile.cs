@@ -186,6 +186,8 @@ public partial class ArtifactTile : Button, ISelectionHighlight
     public const int DefaultSize = 56;
     internal const int CompactSize = 64;
     internal const int CompactIconSize = 48;
+    internal const int CompactHeroSize = 68;
+    internal const int CompactHeroIconSize = 56;
 
     private static readonly string[] States = ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"];
 
@@ -230,7 +232,12 @@ public partial class ArtifactTile : Button, ISelectionHighlight
         AddChild(_wash);
         _wash.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         SetInset(_wash, 3);
-        var inset = size == CompactSize ? (CompactSize - CompactIconSize) / 2 : 6;
+        var inset = size switch
+        {
+            CompactSize => (CompactSize - CompactIconSize) / 2,
+            CompactHeroSize => (CompactHeroSize - CompactHeroIconSize) / 2,
+            _ => 6,
+        };
         AddChild(SlotOverlay.Place(_picture, LayoutPreset.FullRect, inset));
         SlotOverlay.Outline(_letters);
         if (UiFonts.BodyBold is { } bold)

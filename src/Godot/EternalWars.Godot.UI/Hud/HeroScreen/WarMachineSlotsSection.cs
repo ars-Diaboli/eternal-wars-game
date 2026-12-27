@@ -14,14 +14,14 @@ namespace EternalWars.Godot.UI.Hud.HeroScreen;
 
 /// <summary>
 /// The new hero screen's war machines (ADR-407): one slot per machine a hero can own (ADR-056: its town's offensive machine, the healing tent and
-/// the ammo cart). A dim silver image and a dashed edge mark an empty slot. Only restrictions need a caption. Hover or focus names the
+/// the ammo cart). Only Exchange marks empty slots with a dim silver image and a dashed edge. Hover or focus names the
 /// machine and its availability (ADR-699). On the exchange screen (<see cref="Across"/>) an owned machine the other hero lacks has a hover
 /// badge that gives it across (<see cref="GiveWarMachineCommand"/>). Both screens place the cart below the tent, beside the offensive machine.
 /// </summary>
 internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, int slotSize)
     : HeroSection(panel)
 {
-    public VBoxContainer Row { get; } = new VBoxContainer().WithCellGap();
+    public HBoxContainer Row { get; } = new HBoxContainer().WithCellGap();
 
     /// <summary>The exchange's other hero and the arrow pointing to it; null (the hero screen): no badges.</summary>
     public Func<(Hero Other, string Arrow)?>? Across { get; set; }
@@ -35,11 +35,12 @@ internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, int slotSiz
         var town = ProgressionService.TownOf(state, hero);
         var tint = SlotOverlay.SelectionColour(state, hero.Owner);
         var across = Across?.Invoke();
-        var top = new HBoxContainer().WithCellGap();
-        top.AddChild(Slot(WarMachineSlot.Tent));
-        top.AddChild(Slot(WarMachineSlot.Offensive));
-        Row.AddChild(top);
-        Row.AddChild(Slot(WarMachineSlot.Cart));
+        // Keep the siege caption out of the gap between the tent and cart.
+        var support = new VBoxContainer().WithCellGap();
+        support.AddChild(Slot(WarMachineSlot.Tent));
+        support.AddChild(Slot(WarMachineSlot.Cart));
+        Row.AddChild(support);
+        Row.AddChild(Slot(WarMachineSlot.Offensive));
 
         Control Slot(WarMachineSlot slot)
         {
@@ -49,7 +50,12 @@ internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, int slotSiz
             var availability = !owned ? Texts.Line("hero.machine-missing") : siegeOnly ? Texts.Line("hero.machine-siege") : Texts.Line("hero.machine-ready");
             var hint = siegeOnly ? Texts.Line("hero.machine-field") : !owned ? Texts.Line("hero.machine-buy") : "";
             var detail = hint.Length > 0 ? $"{availability} · {hint}" : availability;
-            var iconSize = slotSize == ArtifactTile.CompactSize ? ArtifactTile.CompactIconSize : slotSize - 8;
+            var iconSize = slotSize switch
+            {
+                ArtifactTile.CompactSize => ArtifactTile.CompactIconSize,
+                ArtifactTile.CompactHeroSize => ArtifactTile.CompactHeroIconSize,
+                _ => slotSize - 8,
+            };
             var frame = new Button
             {
                 ThemeTypeVariation = UiTheme.SlotButton,
@@ -57,14 +63,20 @@ internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, int slotSiz
                 SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter,
                 SizeFlagsVertical = Control.SizeFlags.ShrinkBegin,
                 IconAlignment = HorizontalAlignment.Center,
-                Icon = owned ? HeroIcons.Machine(state, hero, slot, iconSize) : HeroIcons.EmptyMachineSlot(state, hero, slot, iconSize),
+                Icon = owned ? HeroIcons.Machine(state, hero, slot, iconSize) : null,
                 AccessibilityName = $"{Texts.Shown(machine.Name)} · {availability}",
                 TooltipText = detail,
             };
             frame.SetMeta(AutoInput.LabelMeta, owned ? machine.Name : frame.AccessibilityName);
             frame.SetMeta(UiIcons.StatusLabelMeta, machine.Name);
             frame.AddThemeColorOverride(UiTheme.SelectionColor, tint);
-            if (frame.Icon is null)
+            if (!owned && Across is not null)
+            {
+                frame.Icon = HeroIcons.EmptyMachineSlot(state, hero, slot, iconSize);
+                MarkEmpty(frame, tint);
+            }
+
+            if (frame.Icon is null && (owned || Across is not null))
             {
                 frame.Text = ArtifactLook.Initials(Texts.Shown(machine.Name));
             }
@@ -75,11 +87,7 @@ internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, int slotSiz
                 Texts.Line("smith.health", ("min", machine.MinDamage), ("max", machine.MaxDamage), ("health", machine.Health)),
             ]));
             frame.Pressed += () => InfoWindowExtensions.Inspect(frame);
-            if (!owned)
-            {
-                MarkEmpty(frame, tint);
-            }
-            else if (across is { } other && !other.Other.WarMachines.Contains(slot))
+            if (owned && across is { } other && !other.Other.WarMachines.Contains(slot))
             {
                 Badge(frame, hero, slot, other.Other, other.Arrow);
             }

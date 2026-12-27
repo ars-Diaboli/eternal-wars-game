@@ -38,11 +38,13 @@ ADR-407, ADR-460, ADR-461, ADR-463 and ADR-689. See the [hero screen plan](../..
     Scale the figure proportionally to fit, keeping the artifact tiles the same size as the backpack tiles.
     In both views, show machine names and
     availability in the status bar on hover or focus (ADR-699). Keep
-    “Siege only” visible for an offensive machine below Advanced Ballistics. Use a dashed slot for absent equipment.
+    “Siege only” visible for an offensive machine below Advanced Ballistics. On the Hero screen, use the same blank
+    recessed cells as other empty slots. On Exchange, mark absent machines with a dashed slot and a dim icon.
     Keep “Missing” if the empty slot can be mistaken for disabled equipment. Inspection sheets retain machine names.
-  - **Equipment actions** flank the boots on both screens. Give the spell book an artifact-sized cell
-    under the left ring. On the right, stack the relic name above Take off all and align Join or Take
-    apart beneath it. Ctrl + Tab toggles the hero screen's book. During an exchange each hero's book
+  - **Equipment actions** use an artifact-sized spell book at the top right and Take off all at the bottom right.
+    On the hero screen, place the first relic name above Join or Take apart to the left of the boots.
+    On Exchange, keep the relic name and action above and below Take off all respectively.
+    Ctrl + Tab toggles the hero screen's book. During an exchange each hero's book
     opens for inspection only. Escape returns to the same transfer.
   - **Artifact descriptions** (ADR-757): what it gives, after its slot when it is carried; a relic's or set's piece adds the whole and how
     many of its pieces are worn; a carried one what putting it on would change if that is more than its own bonus, or why it cannot be worn.
