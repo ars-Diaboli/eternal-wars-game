@@ -49,7 +49,7 @@ internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, int slotSiz
             var availability = !owned ? Texts.Line("hero.machine-missing") : siegeOnly ? Texts.Line("hero.machine-siege") : Texts.Line("hero.machine-ready");
             var hint = siegeOnly ? Texts.Line("hero.machine-field") : !owned ? Texts.Line("hero.machine-buy") : "";
             var detail = hint.Length > 0 ? $"{availability} · {hint}" : availability;
-            var iconSize = slotSize == ArtifactTile.ExchangeSize ? ArtifactTile.ExchangeIconSize : slotSize - 8;
+            var iconSize = slotSize == ArtifactTile.CompactSize ? ArtifactTile.CompactIconSize : slotSize - 8;
             var frame = new Button
             {
                 ThemeTypeVariation = UiTheme.SlotButton,

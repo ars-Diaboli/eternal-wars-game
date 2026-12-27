@@ -58,7 +58,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     private readonly HBoxContainer _equipmentRow = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
     private bool _mirrored;
     private bool _narrow; // a window under NarrowWidth: smaller tiles and narrower side columns
-    private int GearTileSize => _narrow ? 50 : GearTile;
+    private int GearTileSize => _narrow ? ArtifactTile.CompactSize : GearTile;
     private GameSession _session = null!;
     private HeroId? _hero;
 
@@ -480,7 +480,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
 
         _gear.BookButton.Pressed += OpenBook;
         var inventory = new HBoxContainer();
-        inventory.AddThemeConstantOverride("separation", UiSpacing.Section);
+        inventory.AddThemeConstantOverride("separation", _narrow ? UiSpacing.Gap : UiSpacing.Section);
         inventory.AddChild(_gear.Equipment(_machines.Row));
         inventory.AddChild(_gear.Backpack);
         var centre = Frame(inventory);

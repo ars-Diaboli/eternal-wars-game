@@ -56,18 +56,20 @@ internal sealed class HeroGearSection : HeroSection
 
     /// <param name="tile">The side of the doll's and the backpack's tiles.</param>
     /// <param name="scrollingBackpack">Shows the scrolling backpack beside the paper doll.</param>
-    /// <param name="exchange">Use a single backpack row and keep the spellbook in the upper right.</param>
+    /// <param name="exchange">Use a single backpack row and compact action buttons.</param>
     public HeroGearSection(IHeroSectionHost panel, int tile = ArtifactTile.DefaultSize, bool scrollingBackpack = false, bool exchange = false)
         : base(panel)
     {
         Doll = new PaperDoll(tile);
-        _compact = exchange;
+        _compact = tile == ArtifactTile.CompactSize;
+        _exchange = exchange;
         BookButton.CustomMinimumSize = UiSizes.Square(tile);
         BookButton.AddThemeColorOverride("icon_disabled_color", UiTheme.DimmedMissing);
         _bookIcon = UiIcons.Get(UiIcon.SpellBook, tile - 16);
         _disabledBookIcon = IconLibrary.Path("spell_book", IconStyle.Aluminium) is { } silverBook
             ? UiIcons.LoadScaled(silverBook, tile - 16) : _bookIcon;
-        Backpack = new BackpackGrid(columns: scrollingBackpack ? 5 : 10, rows: exchange ? 1 : 2, tile: tile, scrolling: scrollingBackpack);
+        var columns = _compact ? 4 : 5;
+        Backpack = new BackpackGrid(columns: scrollingBackpack ? columns : 10, rows: exchange ? 1 : 2, tile: tile, scrolling: scrollingBackpack);
         foreach (var (_, dollTile) in Doll.Places)
         {
             var on = dollTile;
@@ -110,8 +112,13 @@ internal sealed class HeroGearSection : HeroSection
     public HBoxContainer Equipment(Control machines)
     {
         var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", UiSpacing.Section);
+        column.AddThemeConstantOverride("separation", _compact ? UiSpacing.Gap : UiSpacing.Section);
         column.AddChild(machines);
+        if (!_exchange)
+        {
+            Doll.MiscSlots.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+        }
+
         Doll.MiscSlots.SizeFlagsVertical = Control.SizeFlags.Expand | Control.SizeFlags.ShrinkEnd;
         column.AddChild(Doll.MiscSlots);
 
@@ -127,16 +134,16 @@ internal sealed class HeroGearSection : HeroSection
         _relicName.AddThemeColorOverride("font_outline_color", Colors.Black);
         actions.AddChild(_relicName);
         actions.AddChild(TakeOffAll);
-        if (_compact)
+        if (_exchange)
         {
-            // Leave room for the boots between the exchange's two smaller equipment columns.
+            // Leave room for the boots in the narrower equipment column.
             TakeOffAll.Icon = null;
         }
 
-        TakeOffAll.CustomMinimumSize = UiSizes.Width(_compact ? 86 : 112);
+        TakeOffAll.CustomMinimumSize = UiSizes.Width(_exchange ? 86 : 112);
         Relics.SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd;
         Relics.CustomMinimumSize = TakeOffAll.CustomMinimumSize;
-        Doll.PlaceActions(BookButton, actions, bookAtTopRight: _compact);
+        Doll.PlaceActions(BookButton, actions, exchange: _exchange);
         Relics.Hide();
 
         var row = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -151,6 +158,7 @@ internal sealed class HeroGearSection : HeroSection
     /// <summary>Under the figure: each relic and set the hero has pieces of.</summary>
     public VBoxContainer Relics { get; } = new();
     private readonly bool _compact;
+    private readonly bool _exchange;
     private readonly Label _relicName = new() { HorizontalAlignment = HorizontalAlignment.Center, ClipText = true, Visible = false };
 
     /// <summary>Takes off everything worn into the backpack (<see cref="UnequipAllCommand"/>).</summary>
@@ -633,7 +641,7 @@ internal sealed class HeroGearSection : HeroSection
         label.MouseFilter = Control.MouseFilterEnum.Pass;
         label.AddThemeColorOverride("font_color", ArtifactLook.Colour(relic));
         label.Show();
-        if (_compact)
+        if (_exchange)
         {
             button.Icon = null;
         }

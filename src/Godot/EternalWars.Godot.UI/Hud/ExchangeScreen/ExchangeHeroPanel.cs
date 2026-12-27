@@ -43,7 +43,7 @@ internal sealed class ExchangeHeroPanel : IHeroSectionHost
         Header = new HeroHeaderSection(this);
         var wide = width >= 1760;
         // Both slot types share the same square frame.
-        const int tile = ArtifactTile.ExchangeSize;
+        const int tile = ArtifactTile.CompactSize;
         Card = new HeroCardSection(this, wide ? 112 : 88);
         Skills = new HeroSkillIconsSection(this, SkillIcon);
         Gear = new HeroGearSection(this, tile, scrollingBackpack: true, exchange: true) { Arrow = left ? "→" : "←" };

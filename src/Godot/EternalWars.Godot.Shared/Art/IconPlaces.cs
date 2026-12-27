@@ -352,6 +352,7 @@ internal static class IconPlaces
         ["mana"] = "game/both/{0}/hero",
         ["morale"] = "game/both/{0}/hero",
         ["movement"] = "game/both/{0}/hero",
+        ["scouting"] = "game/both/{0}/hero",
         ["sleep"] = "game/both/{0}/hero",
         ["spell_power"] = "game/both/{0}/hero",
         ["ammo_cart"] = "game/both/{0}/machines",

@@ -45,7 +45,7 @@ public partial class PaperDoll : Control
     public PaperDoll(int tile = ArtifactTile.DefaultSize)
     {
         _tile = tile;
-        _unit = tile == ArtifactTile.ExchangeSize ? tile + UiSpacing.Row : tile * 1.15f;
+        _unit = tile == ArtifactTile.CompactSize ? tile + UiSpacing.Row : tile * 1.15f;
         MouseFilter = MouseFilterEnum.Pass;
         CustomMinimumSize = new Vector2(3 * _unit + tile, 4.05f * _unit + tile);
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
@@ -78,7 +78,7 @@ public partial class PaperDoll : Control
     public DollPlace PlaceOf(ArtifactTile tile) => _places.First(p => p.Tile == tile).Place;
 
     private float _actionWidth;
-    private float _shoulderClearance;
+    private VBoxContainer? _heroActions;
     private float FigureLeft
     {
         get
@@ -86,12 +86,14 @@ public partial class PaperDoll : Control
             var space = Size.X - 3 * _unit - _tile;
             // In a narrow panel use the spare left margin to keep the robe clear of the relic name.
             var clearance = _actionWidth + (4.05f * _unit + _tile) * 0.2f;
-            return Mathf.Max(0, space / 2 - Mathf.Max(0, clearance - Size.X / 2));
+            // The hero’s left equipment column can use the space beneath the offensive machine.
+            var minimum = _heroActions is null ? 0f : Mathf.Min(0f, space);
+            return Mathf.Max(minimum, space / 2 - Mathf.Max(0, clearance - Size.X / 2));
         }
     }
 
-    /// <summary>Exchange puts the book at the top right. The hero screen keeps it under the left ring.</summary>
-    internal void PlaceActions(Button spellBook, VBoxContainer actions, bool bookAtTopRight)
+    /// <summary>Keep the book above the cloak and the actions below the right ring.</summary>
+    internal void PlaceActions(Button spellBook, VBoxContainer actions, bool exchange)
     {
         AddChild(spellBook);
         AddChild(actions);
@@ -100,25 +102,30 @@ public partial class PaperDoll : Control
         actions.GrowHorizontal = GrowDirection.Begin;
         actions.GrowVertical = GrowDirection.Begin;
         actions.MinimumSizeChanged += actions.ResetSize;
-        if (bookAtTopRight)
+        spellBook.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
+        if (!exchange)
         {
-            spellBook.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
-            _shoulderClearance = _tile + UiSpacing.Cell;
-        }
-        else
-        {
-            Resized += () => spellBook.Position = new Vector2(FigureLeft, Size.Y - _tile);
+            _heroActions = actions;
+            actions.Resized += FitFigure;
         }
     }
 
     private void FitFigure()
     {
         // Keep the costume proportional and the tiles at backpack size, even when relic actions take a row.
-        _unit = Mathf.Min((Size.X - _tile) / 3, (Size.Y - _tile) / 4.05f);
+        var availableWidth = Size.X + (_heroActions is null ? 0 : _tile);
+        _unit = Mathf.Min((availableWidth - _tile) / 3, (Size.Y - _tile) / 4.05f);
+        // Lower both side columns together, leaving room for the relic name above Take off all.
+        var offset = _heroActions is null ? 0f : Mathf.Clamp(
+            Size.Y - _heroActions.Size.Y - UiSpacing.Cell - (3.15f * _unit + _tile), 0f, _tile / 2f);
         foreach (var (tile, x, y) in _figureTiles)
         {
-            // Keep the neck and cloak aligned and clear of the exchange spellbook.
-            var top = y == 0.75f ? Mathf.Max(y * _unit, _shoulderClearance) : y * _unit;
+            var top = y * _unit + (x == 1.5f ? 0f : offset);
+            if (y == 0.75f)
+            {
+                top = Mathf.Max(top, _tile + (FigureLeft < 0 ? UiFonts.CompactBodySize * 2 : UiSpacing.Cell));
+            }
+
             tile.Position = new Vector2(FigureLeft + x * _unit, top);
         }
 

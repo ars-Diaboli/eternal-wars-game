@@ -27,9 +27,6 @@ public partial class HeroPortraitCard : BoxContainer
     private const int BarIcon = 24;
     private const int CreatureSize = 64;
 
-    /// <summary>The Scouting skill, whose icon stands for the scouting radius.</summary>
-    private const string ScoutingIcon = "pathfinding.scouting";
-
     private readonly int _side; // the portrait's side
     private readonly bool _prospect; // the tavern's card: no portrait, the gauges as stats (ADR-508)
     private readonly int _tileIcon; // the preferred creature's and specialty's icons, two tiles as wide as the portrait
@@ -172,7 +169,8 @@ public partial class HeroPortraitCard : BoxContainer
         {
             _spirits.AddChild(Stat(state, hero, HeroStat.Morale, HeroStatIcon.Morale, Texts.Line("stat.morale"), HeroCard.Signed(hero.TotalMorale)));
             _spirits.AddChild(Stat(state, hero, HeroStat.Luck, HeroStatIcon.Luck, Texts.Line("stat.luck"), HeroCard.Signed(hero.TotalLuck)));
-            _spirits.AddChild(Scouting(state, hero));
+            _spirits.AddChild(Stat(state, hero, HeroStat.Scouting, HeroStatIcon.Scouting, Texts.Line("widget.hero-portrait-card.scouting"),
+                hero.ScoutingRadius.ToString(CultureInfo.InvariantCulture)));
         }
 
         _levelUps.Visible = hero.PendingLevelUps > 0;
@@ -279,12 +277,6 @@ public partial class HeroPortraitCard : BoxContainer
     /// <summary>A stat's icon above its number (ADR-461), its tooltip the stat's sources.</summary>
     private Control Stat(GameState state, Hero hero, HeroStat stat, HeroStatIcon icon, string name, string value) =>
         Upright(HeroIcons.Stat(icon, LargeStatIcon), name, value, Sources(state, hero, stat, name));
-
-    /// <summary>The scouting radius with the Scouting skill's icon (it has no stat icon of its own); the word where the icon is missing.</summary>
-    private Control Scouting(GameState state, Hero hero) =>
-        Upright(HeroIcons.Skill(ScoutingIcon, LargeStatIcon), Texts.Line("widget.hero-portrait-card.scouting"),
-            hero.ScoutingRadius.ToString(CultureInfo.InvariantCulture),
-            Sources(state, hero, HeroStat.Scouting, Texts.Line("widget.hero-portrait-card.scouting")));
 
     /// <summary>The hero screen's stat: its icon (the name where it is missing) over its value, both centred, sharing the row's width.</summary>
     private Control Upright(Texture2D? icon, string name, string value, string tooltip)

@@ -113,6 +113,7 @@ stat's name instead.
 | mana.png (drop) / experience.png (star) | the hero screen's mana and experience; mana also the battle side plate's |
 | morale.png (banner) / luck.png (clover) | the hero card's morale and luck badges, the battle stack panel's |
 | movement.png (winged boot) / sleep.png (crescent moon) | the hero's condition |
+| scouting.png (spyglass, generated with OpenAI ImageGen in aluminium and bronze using the project's Scouting skill as reference) | the hero card's scouting radius |
 | damage.png (crossed swords) / health.png (heart) / speed.png (horseshoe) / initiative.png (pocket watch) / shots.png (quiver) | the battle stack panel's numbers |
 | native_terrain.png (pine on a mound) | the battle stack panel's native-terrain mark |
 
