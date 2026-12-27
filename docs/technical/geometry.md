@@ -652,6 +652,12 @@ mesh bounds. Triangle counts must never increase at a switch. Follow the
 Leave cutouts, moving parts and light markers intact. Where multiple disconnected
 parts share a mesh, a middle cut can restore a whole part of a passing far mesh.
 
+For [fitted walkable cover](asset-pipeline.md#walkable-ground-cover), the fitting table opts
+every reworked mesh into the switch checks (ADR-790). Only the extra camera constraints need
+entries in the recipe. A failed far cut can restore individual groups of changed triangles
+that touch the lost pixels. Weld coincident corners when finding these groups, then repeat
+the full comparison against both closer levels before retaining a cut.
+
 Run [geometry-pairs.gd](../../tools/geometry-pairs.gd) on the packed results. At
 160 px allow two pixels of silhouette movement and at 50 px allow one. Use the
 three rendered views alongside the nine offline projections. After a source shape

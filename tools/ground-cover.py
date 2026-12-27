@@ -1,4 +1,4 @@
-"""Bake walkable meshes with vertex tint and shared 256 px albedos (NumPy and Pillow).
+"""Bake walkable meshes with vertex tint and shared 256 px albedos (NumPy, Pillow and MESHOPTIMIZER).
 The source models and both texture sets stay intact. Run after changing a
 clutter mesh, its albedo, or the shared gravel bindings in ScreeArt.
 """
@@ -12,6 +12,7 @@ import numpy as np
 from PIL import Image
 
 import cover_materials as cover
+import cover_geometry
 
 GLB = runpy.run_path(str(Path(__file__).with_name("simplify-models.py")))
 MODELS = GLB["MODELS"]
@@ -179,6 +180,21 @@ def reduce_mesh(points, normals, colours, uv, albedo, importance, faces, target=
     return vertices, unit(normals[corner]), colours[corner], uv[corner] if uv is not None else None, albedo, idx.reshape(-1, 3)
 
 
+def bake(name, source):
+    base = reduce_mesh(*source)
+    spec = cover_geometry.FIT[name]
+    if spec["source"] == "keep":
+        return base
+    if spec["source"] not in ("source", "blades", "flowers", "pads", "rings", "whorl", "base"):
+        raise ValueError(f"{name}: unknown cover profile {spec['source']}")
+    raw = (reduce_mesh(*source, target=len(source[-1]))
+           if spec["source"] in ("source", "blades", "flowers", "pads") else base)
+    mesh = cover_geometry.fit(spec, base, raw)
+    if len(mesh[-1]) > int(spec["intake"]):
+        raise ValueError(f"{name}: review the travel fit after changing source geometry")
+    return mesh
+
+
 def pack(models):
     data = bytearray()
     doc = dict(asset=dict(version="2.0", generator="Eternal Wars ground cover"),
@@ -246,7 +262,7 @@ def main():
             raise ValueError(f"{name}: duplicate model")
         source = read(path, texture, fit)
         before += len(source[-1])
-        models[name] = reduce_mesh(*source)
+        models[name] = bake(name, source)
         if args.report:
             print(f"{name}: {len(source[-1])} -> {len(models[name][-1])}")
     with CATALOG.open(encoding="utf-8-sig", newline="") as catalog:

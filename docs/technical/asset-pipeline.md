@@ -346,11 +346,21 @@ when a model or picture would change.
 ### Walkable ground cover
 
 The game and editor use the same named meshes for scatter and flower beds at all presets (ADR-623, ADR-786).
-Each of the 190 meshes has one opaque surface. The 160 pieces with source textures retain their UVs and
-vertex tints. The baker samples the albedo to choose which small parts to keep, then collapses short edges
-within the remaining parts. For the other 30, `tools/cover_materials.py` adds texture coordinates after
+Each of the 190 meshes has one opaque surface. On the 160 pieces with source textures, keep UVs and
+tints together on surviving corners. New faces use the same material and atlas. The baker samples
+the albedo when choosing which small parts to keep. For the other 30, `tools/cover_materials.py` adds texture coordinates after
 simplification and balances the vertex tint against nine shared 256 px albedos (ADR-781). Preserve
 the grain direction on wood, radial shell ribs and the different roughness of frost, flint and soil.
+
+Use the [cover fitting table](../../tools/cover-fit.csv) for the fitted dimensions, 1440p travel
+projection and intake limit of each piece (ADR-790). The `keep` rows use the original bake.
+`base` simplifies that bake further. `source` starts with all the source islands to retain small
+teeth, leaves or stems. `rings` resamples the profiles from `ground-scatter.py`, while `whorl`,
+`blades`, `flowers` and `pads` rebuild specific forms. Keep the original bounds and ground contact.
+The target controls the reduction before adding any basal leaves. Measure the finished mesh
+with `dotnet run --file tools/geometry-audit.cs -- --review .shots/cover.csv` and check both
+`over` and `flag_2` for the cover group. Inspect [the scale comparisons](../papers/ground-cover-geometry/README.md)
+when deciding which secondary fragments can merge or disappear.
 
 The pack records the original Low albedo for each surface. On import `models/cover_tiers.gd`
 stores that path on the material and clears the image reference. `ClutterModels` loads just the
@@ -365,7 +375,8 @@ Keep the vertex tint, tangents, sway and roughness when binding either set.
 | Low | Original 256 px | None |
 
 After changing a clutter source, its albedo or a shared gravel binding in `ScreeArt`, refresh the
-[texture sets](#model-texture-sets) and run `python tools/ground-cover.py` with NumPy and Pillow.
+[texture sets](#model-texture-sets) and run `python tools/ground-cover.py` with NumPy, Pillow and
+`MESHOPTIMIZER` set to the same meshoptimizer 1.1 shared library used for the geometry catalog.
 Then run `python tools/cover_tiers.py`. This step reuses the native 512 px regional images, reduces
 larger alpine and gravel maps and repaints the meadow, woodland and scatter sheets. Store only
 additional maps under `models/cover/`. Preserve unique texture import IDs, mipmaps, normal-map

@@ -1,5 +1,8 @@
 # Walkable ground cover at three presets
 
+The counts and images here describe the texture review. See the [geometry review](../ground-cover-geometry/README.md)
+for current triangle counts, fitted shapes and distance switches.
+
 The [surface review](../scenery-materials/README.md) found the same 190 pieces in both
 the 256 px and missing-normal groups. They now use 512 px colour at High. Medium uses
 256 px colour with the same relief selection. Low keeps the original 256 px colour and

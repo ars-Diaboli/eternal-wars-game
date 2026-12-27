@@ -81,6 +81,7 @@
 | [787](#adr-787-fitted-dry-vegetation-animal-remains-and-fractured-outcrops-2026-12-27) | Fitted dry vegetation, animal remains and fractured outcrops (2026-12-27) | implemented |
 | [788](#adr-788-blighted-landscapes-burial-grounds-and-fitted-tree-crowns-2026-12-27) | Blighted landscapes, burial grounds and fitted tree crowns (2026-12-27) | implemented |
 | [789](#adr-789-weathered-relics-shorelines-settlements-and-large-remains-2026-12-27) | Weathered relics, shorelines, settlements and large remains (2026-12-27) | implemented |
+| [790](#adr-790-travel-geometry-for-walkable-ground-cover-2026-12-27) | Travel geometry for walkable ground cover (2026-12-27) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -1095,3 +1096,14 @@ features such as woven cloth, mineral inclusions, sedges and silk during reducti
 [shared fitting process](../../docs/technical/asset-pipeline.md#relics-shorelines-and-village-scenery)
 for the modular builds and the two catalogue meshes as well. Keep map placement, occupancy,
 intake limits and the advisory status of the block budget unchanged.
+
+### ADR-790: Travel geometry for walkable ground cover (2026-12-27)
+
+**Status**: implemented. Extends ADR-752, ADR-781 and ADR-786.
+
+Fit the [walkable meshes](../../docs/technical/asset-pipeline.md#walkable-ground-cover) at their
+map size. A uniform reduction lost flower heads and the openings of shells. Use shape-specific
+profiles where needed and preserve the original footprint, ground contact and adaptive material
+bindings. Retain the intake limits, the 2 px² review and the minimum saving per switch.
+Restore disconnected pieces around failed silhouette samples before discarding an entire cut.
+See the [comparison and measurements](../../docs/papers/ground-cover-geometry/README.md).

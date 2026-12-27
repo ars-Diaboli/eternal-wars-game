@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import binary_dilation, minimum_filter
 from conifer_lod import CONIFERS, leaf_levels
+from cover_geometry import FIT as COVER
 from geometry_levels import retained_levels, select_cuts
 from landmarks import WEATHERED_MODELS
 from obstacle_fit import CARVINGS, GROVE, OBSTACLES, WEATHERED_PROPS
@@ -316,7 +317,58 @@ def projection_locks(surface, side, centre, misses):
     return locked
 
 
-def complete_pair(surface, side, simplify, original, protected=False, pins=None, fixed=None):
+def recover_scatter(surface, side, previous, trial):
+    """Restore just the changed islands around a miss, including the new faces of each collapse."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    points = np.asarray(surface["positions"]).reshape(-1, 3)
+    source = surface["indices"]
+    full, cut = (np.array(seq).reshape(-1, 3) for seq in (source, trial))
+    # Compare triangles ignoring corner rotation. Join seams so a chip cannot tear.
+    pairs = np.sort(np.vstack((full, cut)), axis=1)
+    _, group, counts = np.unique(pairs, axis=0, return_inverse=True, return_counts=True)
+    change = counts[group.ravel()] == 1
+    old, new = change[:len(full)], change[len(full):]
+    if not old.any():
+        return None
+    diff = np.vstack((full[old], cut[new]))
+    _, weld = np.unique(points, axis=0, return_inverse=True)
+    links = weld.ravel()[diff]
+    edges = links.ravel(), np.roll(links, 1, axis=1).ravel()
+    graph = coo_matrix((np.ones(links.size), edges), shape=(len(points), len(points)))
+    count, labels = connected_components(graph, directed=False)
+    parts = labels[links[:, 0]]
+    dropped, added = parts[:old.sum()], parts[old.sum():]
+    restore = np.zeros(count, bool)
+    grids = [pixels(project(points, yaw * math.pi/4, 0 if yaw == 8 else math.radians(26.5)), 50/side)
+             for yaw in range(9)]
+    for _ in range(4):
+        candidate = np.vstack([full[~old], full[old][restore[dropped]], cut[new][~restore[added]]]).ravel().tolist()
+        if len(candidate) >= len(previous)*.95:
+            return None
+        before = restore.sum()
+        for grid in grids:
+            a = mask(grid, candidate)
+            expanded = binary_dilation(a)
+            for reference in (source,) if previous == source else (source, previous):
+                b = mask(grid, reference)
+                miss = (a & ~binary_dilation(b)) | (b & ~expanded)
+                if not miss.any():
+                    continue
+                x, y = (grid[diff].min(axis=1)-1).T
+                u, v = grid[diff].max(axis=1).T
+                area = miss.astype(np.int32).cumsum(0).cumsum(1)
+                restore[parts[area[v, u] + area[y, x] > area[v, x] + area[y, u]]] = True
+        if before == restore.sum():
+            check = [previous, candidate]
+            if not screen(surface, side, check, False, None, None, False, start=1)[0]:
+                return candidate
+            break
+    return None
+
+
+def complete_pair(surface, side, simplify, original, protected=False, pins=None, fixed=None, scatter=False):
     """Retry each threshold independently. A failed far cut must not pin the middle mesh."""
     if protected_surface(surface):
         return [], 0
@@ -353,7 +405,8 @@ def complete_pair(surface, side, simplify, original, protected=False, pins=None,
             if not cuts or (best is not None and len(cuts[0]) >= len(best)):
                 break
             candidate = previous + cuts
-            failed, retry = screen(surface, side, candidate, True, locks, None, not frost, start=level, check_atlas=protected)
+            failed, retry = screen(surface, side, candidate, True, locks, None, not (frost or scatter),
+                                   start=level, check_atlas=protected)
             if not failed and match is not None:
                 if len(cuts[0]) <= len(match):
                     break
@@ -363,10 +416,33 @@ def complete_pair(surface, side, simplify, original, protected=False, pins=None,
             if not failed:
                 best = cuts[0]
                 break
+            if scatter and level and attempt == 0:
+                restored = recover_scatter(surface, side, previous[0], cuts[0])
+                if restored and (not best or len(restored) < len(best)):
+                    best = restored
             if np.array_equal(locks, retry) or attempt >= 2:
                 error *= .5
             locks = retry
         return best
+
+    if scatter:
+        # A few millimetres can span a whole chip. Screen both cuts independently
+        # and retain a useful far cut even when the middle has no room to move.
+        total = len(source)//3
+        mid = choose([], .013, int(.88*total))
+        if not mid or retained_levels(total, len(mid)//3, len(mid)//3)[1] == 0:
+            mid = choose([], .032, int(.934*total), mid)
+        if not mid or retained_levels(total, len(mid)//3, len(mid)//3)[1] == 0:
+            mid = source
+        last = choose([mid], .035, total//2)
+        for ratio, error in ((.82, .023), (.92, .045), (.65, .011)):
+            previous = len(mid)//3
+            if last and len(last) < .84*len(mid):
+                break
+            last = choose([mid], error, int(previous*ratio), last)
+        if last and len(last) < len(mid):
+            return [mid, last], failures
+        return ([mid] if mid != source else []), failures
 
     if fixed is not None:
         # A dense spray can leave too little work for either one of the two cuts.
@@ -495,7 +571,8 @@ def build(job):
     if complete and (path.stem.startswith("guard_") or path.stem in CONIFERS):
         raise ValueError("use the dedicated motion or canopy profile")
     grove = path.stem in GROVE and path.stem not in CONIFERS
-    complete |= grove or path.stem in WEATHERED_PROPS
+    fitted_cover = path.stem in COVER and COVER[path.stem]["source"] != "keep"
+    complete |= grove or path.stem in WEATHERED_PROPS or fitted_cover
     simplify = builder.load_simplifier(library)
     data = json.loads(path.read_text(encoding="utf-8"))
     surfaces = data["surfaces"]
@@ -561,7 +638,8 @@ def build(job):
             pins = projection_locks(surface, side, centre, misses) if misses else None
             fixed = (sum(len(s["indices"])//3 for s in surfaces if protected_surface(s))
                      if grove or path.stem in WEATHERED_PROPS else None)
-            levels, extra = complete_pair(surface, side, simplify, levels, path.stem in PROTECTED, pins, fixed)
+            levels, extra = complete_pair(surface, side, simplify, levels, path.stem in PROTECTED, pins,
+                                          fixed, scatter=fitted_cover)
             failures += extra
             if grove and not protected_surface(surface) and fixed and not useful_pair(surface["indices"], levels, fixed):
                 retry, extra = branch_pair(surface, side, simplify, fixed, pins)
@@ -573,8 +651,7 @@ def build(job):
         sizes = [len(surface["indices"])] + [len(level) for level in levels]
         for i in range(3):
             totals[i] += sizes[min(i, len(sizes) - 1)] // 3
-    # The direct full-to-far transition loses a tip at 50 px, yaw 0 (ADR-752).
-    if complete and path.stem != "clutter_juniper_mat":
+    if complete:
         cuts, totals = select_cuts(surfaces, cuts, totals)
     output = {"signature": data["signature"], "side": side, "surfaces": cuts}
     path.with_suffix(".lod.json").write_text(json.dumps(output, separators=(",", ":")), encoding="utf-8")

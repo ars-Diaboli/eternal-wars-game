@@ -16,6 +16,24 @@ SIMPLIFY = runpy.run_path(str(Path(__file__).with_name("geometry-simplify.py")))
 CATALOG = runpy.run_path(str(Path(__file__).with_name("geometry-catalog.py")))
 
 
+class ScatterTests(unittest.TestCase):
+    def test_partial_cut_restores_a_lost_chip_without_restoring_an_interior_edge(self):
+        # A square stone with a redundant central vertex, then a small separate chip.
+        surface = dict(positions=[0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, .5, 0, .5,
+                                  1.6, 0, .2, 1.8, 0, .2, 1.7, 0, .5],
+                       indices=[0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0, 4, 5, 6, 7], material="scatter")
+        square = [0, 1, 2, 2, 3, 0]
+        result = CATALOG["recover_scatter"](surface, 1, surface["indices"], square)
+        self.assertEqual(len(result), 9)
+        self.assertIn([5, 6, 7], np.array(result).reshape(-1, 3).tolist())
+        self.assertNotIn(4, result)
+
+    def test_removing_the_only_visible_chip_does_not_count_as_a_cut(self):
+        surface = dict(positions=[0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1],
+                       indices=[0, 1, 2, 2, 3, 0], material="scatter")
+        self.assertIsNone(CATALOG["recover_scatter"](surface, 1, surface["indices"], [0, 1, 2]))
+
+
 class ConiferTests(unittest.TestCase):
     def setUp(self):
         self.cards = np.array([[0, 3, 2, 0, 1, 3, 2, 3, 5, 2, 5, 4]])
