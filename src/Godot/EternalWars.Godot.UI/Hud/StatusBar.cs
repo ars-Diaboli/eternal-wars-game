@@ -82,6 +82,20 @@ public partial class StatusBar : PanelContainer
 
     private float _bottomOffset;
 
+    /// <summary>Match the edges of a full-screen panel covering the adventure map.</summary>
+    internal bool FullWidth
+    {
+        get;
+        set
+        {
+            field = value;
+            if (IsInsideTree())
+            {
+                Place();
+            }
+        }
+    }
+
     /// <summary>Width kept free at the bar's right end, for the menu button the app puts there.</summary>
     public float RightReserve { get; set; }
 
@@ -93,9 +107,9 @@ public partial class StatusBar : PanelContainer
     }
 
     /// <summary>The bar's place on <paramref name="screen"/>, <paramref name="bottomOffset"/> above the bottom edge.</summary>
-    public static Rect2 Bounds(Vector2 screen, float bottomOffset)
+    public static Rect2 Bounds(Vector2 screen, float bottomOffset, bool fullWidth = false)
     {
-        var width = Math.Min(screen.X, screen.Y * MaxAspect);
+        var width = fullWidth ? screen.X : Math.Min(screen.X, screen.Y * MaxAspect);
         return new Rect2((screen.X - width) / 2, screen.Y - bottomOffset - Height, width, Height);
     }
 
@@ -329,7 +343,7 @@ public partial class StatusBar : PanelContainer
 
     private void Place()
     {
-        var bounds = Bounds(GetViewportRect().Size, BottomOffset);
+        var bounds = Bounds(GetViewportRect().Size, BottomOffset, FullWidth);
         Position = bounds.Position;
         Size = bounds.Size;
     }

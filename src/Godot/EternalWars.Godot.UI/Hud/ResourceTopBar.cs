@@ -9,7 +9,7 @@ namespace EternalWars.Godot.UI.Hud;
 /// <summary>
 /// The adventure map's top bar (ADR-309): the six resources (<see cref="ResourceBar"/>) in the top corner away from the minimap, within the
 /// status bar's 16:9 width. It stands on its own layer over the full-screen panels, which stop <see cref="Height"/> short of the top; while
-/// one is open (<see cref="Wide"/>) the bar runs across that width, so nothing of the map shows above the panel, and a screen may put its close
+/// one is open (<see cref="Wide"/>) the bar spans the viewport, so nothing of the map shows above the panel, and a screen may put its close
 /// button at the bar's far end (<see cref="ShowClose"/>; the hero screen's, ADR-463).
 /// </summary>
 public partial class ResourceTopBar : PanelContainer
@@ -111,7 +111,7 @@ public partial class ResourceTopBar : PanelContainer
     /// <summary>The bar's place on <paramref name="screen"/>: <paramref name="width"/> wide in the top corner, or across the status bar's width.</summary>
     public static Rect2 Bounds(Vector2 screen, float width, bool wide, bool onRight)
     {
-        var area = StatusBar.Bounds(screen, 0);
+        var area = StatusBar.Bounds(screen, 0, wide);
         if (wide)
         {
             return new Rect2(area.Position.X, 0, area.Size.X, Height);

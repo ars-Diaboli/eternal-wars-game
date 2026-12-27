@@ -14,8 +14,9 @@ ADR-407, ADR-460, ADR-461, ADR-463 and ADR-689. See the [hero screen plan](../..
     with the values under them, then morale, luck and scouting; each tooltip lists the value's sources. Experience, mana and movement are
     icons before bars with "current/total" inside (experience out of what the next level needs); the status bar adds how much is left to
     the next level and what a day's movement is made of. When level-ups wait, a line with Open.
-    Under them the secondary skills: each group the hero has as a whole row of its three skills, large icons (80 px), each learned one's level as I … IV on the spell book's rank badge at its corner (ADR-502), packed close
-    together. The heading above the grid stays "Secondary skills" (ADR-755). Hover or focus a skill to read its name, effective level and
+    Below 1920 × 1080 the hero screen shows two groups of three secondary skills per row with 8 px between groups.
+    At 1920 × 1080 and above, each group has its own row of 80 px icons. Each learned skill shows its level as I … IV
+    on the spell book's rank badge (ADR-502). The heading stays "Secondary skills" (ADR-755). Hover or focus a skill to read its name, effective level and
     effect on the status bar. Unlearned skills are dim.
     A click or controller Y opens the information window, with the highest level, the group's points and what artifacts add.
   - **Dismiss hero** sits at the foot of the portrait card. The question names the hero and lists the troops,

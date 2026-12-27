@@ -60,9 +60,9 @@
   Z or Enter confirms, and a new turn closes the question.
 - **Top bar** (ADR-309): the six resources (short amounts past 6 digits for gold and 4 for the others, the full one in the tooltip) in the
   top corner away from the minimap, within the status bar's 16:9 width, on a layer over the full-screen panels. The town, hero and exchange
-  screens stop short of it, and while one is open it runs across that width.
+  screens stop short of it. While any of them is open, both the top and status bars span the full viewport.
 - **Status bar** (ADR-186, ADR-204, ADR-309): a narrow stripe along the bottom of the adventure map, as wide as the screen up to 16:9 and a
-  centred 16:9 width on a wider screen. The battle, town and hero screens and the screens before a game have the same stripe; windows over
+  centred 16:9 width on a wider screen. The battle and pre-game screens use the same width. Windows over
   a screen use that screen's bar; the map editor keeps pop-up tooltips. On the left the subject: the icon and name of what the pointer is
   over (a HUD control's icon and label, a town building's name, the hero, object or ground under it on the map), then a divider and the
   detail: the subject's description while the pointer is over it (a control's tooltip, a building's state, what a map object gives, as

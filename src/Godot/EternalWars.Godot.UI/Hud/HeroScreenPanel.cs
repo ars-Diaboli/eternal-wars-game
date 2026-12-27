@@ -44,7 +44,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     private readonly HeroHeaderSection _header;
     private readonly HeroCardSection _card;
     private HeroGearSection _gear = null!; // sized for the window when the screen is built
-    private readonly HeroSkillIconsSection _skills;
+    private HeroSkillIconsSection _skills = null!;
     private readonly SpellBookSection _spellBook;
     private readonly HeroArmySection _army;
     private readonly HeroFormationSection _formation;
@@ -66,7 +66,6 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     {
         _header = new HeroHeaderSection(this);
         _card = new HeroCardSection(this);
-        _skills = new HeroSkillIconsSection(this);
         _spellBook = new SpellBookSection(this);
         _army = new HeroArmySection(this);
         _formation = new HeroFormationSection(this);
@@ -143,7 +142,11 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     public void Bind(GameSession session)
     {
         _session = session;
-        _narrow = IsInsideTree() && GetViewportRect().Size.X < NarrowWidth;
+        var viewport = IsInsideTree() ? GetViewportRect().Size : new Vector2(1920, 1080);
+        _narrow = viewport.X < NarrowWidth;
+        _skills = viewport.X < 1920 || viewport.Y < 1080
+            ? new HeroSkillIconsSection(this, _narrow ? 38 : 48, paired: true)
+            : new HeroSkillIconsSection(this);
         var tile = GearTileSize;
         _gear = new HeroGearSection(this, tile, scrollingBackpack: true);
         _machines = new WarMachineSlotsSection(this, tile);

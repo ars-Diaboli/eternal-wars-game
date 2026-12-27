@@ -259,6 +259,7 @@ public partial class AdventureHud : CanvasLayer
             screen.VisibilityChanged += () =>
             {
                 TopBar.Wide = _screens.FullScreens.Any(s => s.Visible);
+                StatusBar.FullWidth = TopBar.Wide;
                 // The hero screen's close (ADR-463), else the town screen's while nothing covers it.
                 var town = _screens.TownScreen.Visible && _screens.FullScreens.All(s => s == _screens.TownScreen || !s.Visible);
                 if (_screens.HeroScreen.Visible)
