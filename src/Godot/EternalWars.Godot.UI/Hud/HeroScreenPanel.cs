@@ -52,7 +52,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     private readonly HeroDismissSection _dismiss;
     private HeroSection[] _sections = [];
     private readonly VBoxContainer _page = new();
-    private readonly HeroListPanel _heroes = new() { CardToLeft = true };
+    private readonly HeroListPanel _heroes = new() { CardToLeft = true, PortraitSide = 48 };
     private readonly ColorRect _bookOverlay = new() { Color = UiTheme.WindowDim, Visible = false, MouseFilter = MouseFilterEnum.Stop };
     private HBoxContainer _columns = null!;
     private readonly HBoxContainer _equipmentRow = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
@@ -151,8 +151,6 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         OffsetBottom = -StatusBar.Height; // the status bar stays in sight below (ADR-204)
         OffsetTop = ResourceTopBar.Height; // and the top bar above (ADR-309)
-        this.UseOpaqueBackground(UiSpacing.Padding);
-        _page.AddThemeConstantOverride("separation", UiSpacing.Gap);
         this.AddScrollingPage(_page); // scrolls only when the window is too small for it (ADR-460)
         _columns = Columns();
         _page.AddChild(_columns);
@@ -461,7 +459,6 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     private HBoxContainer Columns()
     {
         var columns = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
-        columns.AddThemeConstantOverride("separation", UiSpacing.Gap);
 
         if (_narrow)
         {
@@ -485,13 +482,33 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         inventory.AddChild(_gear.Backpack);
         var centre = Frame(inventory);
         centre.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _equipmentRow.AddThemeConstantOverride("separation", UiSpacing.Gap);
         _equipmentRow.AddChild(centre);
         var side = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        side.AddThemeConstantOverride("separation", UiSpacing.Gap);
         side.AddChild(_equipmentRow);
         side.AddChild(BottomRow());
         columns.AddChild(side);
+
+        bool? compact = null;
+        void UpdateHeroSpacing()
+        {
+            var shortScreen = IsInsideTree() && GetViewportRect().Size.Y < 768;
+            if (compact == shortScreen)
+            {
+                return;
+            }
+
+            compact = shortScreen;
+            var gap = shortScreen ? UiSpacing.Cell : UiSpacing.Gap;
+            this.UseOpaqueBackground(shortScreen ? UiSpacing.Cell : UiSpacing.Padding);
+            _page.AddThemeConstantOverride("separation", gap);
+            columns.AddThemeConstantOverride("separation", gap);
+            _equipmentRow.AddThemeConstantOverride("separation", gap);
+            side.AddThemeConstantOverride("separation", gap);
+            _heroes.AddThemeConstantOverride("separation", shortScreen ? UiSpacing.CompactHeroGap : UiSpacing.Cell);
+        }
+
+        Resized += UpdateHeroSpacing;
+        UpdateHeroSpacing();
         _heroes.Bind(_session);
         _heroes.HeroSelected += id =>
         {

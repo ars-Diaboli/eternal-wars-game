@@ -126,6 +126,13 @@ public partial class PaperDoll : Control
                 top = Mathf.Max(top, _tile + (FigureLeft < 0 ? UiFonts.CompactBodySize * 2 : UiSpacing.Cell));
             }
 
+            // Close one third of the empty gap toward the weapon and shield row.
+            if (_heroActions is not null && x != 1.5f)
+            {
+                var distance = 1.95f * _unit + offset - top;
+                top += Mathf.Sign(distance) * Mathf.Max(0f, Mathf.Abs(distance) - _tile) / 3f;
+            }
+
             tile.Position = new Vector2(FigureLeft + x * _unit, top);
         }
 

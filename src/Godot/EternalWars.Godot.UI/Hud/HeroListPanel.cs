@@ -10,7 +10,7 @@ namespace EternalWars.Godot.UI.Hud;
 
 /// <summary>
 /// The hero list (ADR-309): one entry per hero of the listed player, a column growing with the heroes, no heading. An entry is the hero's
-/// portrait, as tall as a town's picture in the town list (<see cref="UiSizes.ListPictureHeight"/>, ADR-553), and two thin upright bars,
+/// portrait, by default as tall as a town picture (<see cref="UiSizes.ListPictureHeight"/>, ADR-553), and two thin upright bars,
 /// movement left (green) and mana (blue); the selected hero's entry is framed in the player's colour.
 /// The name goes to the status bar on hover, and a card beside the list (<see cref="HeroHoverCard"/>) gives the numbers, the four stats and
 /// the army, except of the selected hero, whose own panel shows them (ADR-757). Clicking one selects it (the app centres the map on it).
@@ -19,6 +19,8 @@ public partial class HeroListPanel : BoxContainer
 {
     /// <summary>The portrait's side in an entry: a town picture's height in the town list (ADR-553).</summary>
     public const int PortraitSize = UiSizes.ListPictureHeight;
+
+    internal int PortraitSide { get; init; } = PortraitSize;
 
     /// <summary>The portrait's margin inside the entry's rim, as the town list's picture's.</summary>
     private const int PortraitInset = UiSizes.ListPictureInset;
@@ -168,7 +170,7 @@ public partial class HeroListPanel : BoxContainer
             AnchorBottom = 1,
             OffsetLeft = PortraitInset,
             OffsetTop = PortraitInset,
-            OffsetRight = PortraitInset + PortraitSize,
+            OffsetRight = PortraitInset + PortraitSide,
             OffsetBottom = -PortraitInset,
         };
         button.AddChild(portrait);
@@ -218,8 +220,8 @@ public partial class HeroListPanel : BoxContainer
             entry.Shown = (card.Portrait, hero.Name);
             (button.Text, button.TooltipText) = (hero.Name, "");
             button.WithoutText(); // the name is the label on the status bar
-            entry.Portrait.Texture = HeroIcons.PortraitOrPlaceholder(card.Portrait, hero.Name, PortraitSize);
-            button.CustomMinimumSize = UiSizes.Size(PortraitInset + PortraitSize + (2 * BarWidth) + (3 * UiSpacing.Cell), UiSizes.ListEntryHeight);
+            entry.Portrait.Texture = HeroIcons.PortraitOrPlaceholder(card.Portrait, hero.Name, PortraitSide);
+            button.CustomMinimumSize = UiSizes.Size(PortraitInset + PortraitSide + (2 * BarWidth) + (3 * UiSpacing.Cell), PortraitSide + 2 * PortraitInset);
         }
 
         button.SetPressedNoSignal(hero.Id == _selected);

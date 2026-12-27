@@ -16,6 +16,9 @@ public static class UiSpacing
     /// <summary>Fits eight 64 px slots in the single-row exchange backpack at 720p.</summary>
     public const int CompactBackpackGap = 3;
 
+    /// <summary>Between hero portraits on screens below 768 px high.</summary>
+    public const int CompactHeroGap = 3;
+
     /// <summary>Between the rows of a panel.</summary>
     public const int Row = 6;
 
