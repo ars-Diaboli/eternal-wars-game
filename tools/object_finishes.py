@@ -14,6 +14,32 @@ IRONWORK = {"object_border_guard_" + colour for colour in ("red", "green", "blue
     "object_quest_guard", "object_prison"}
 CHANNELS = ("stone", "normal", "orm", "grain")
 
+# Match ObjectMaterials.Atlas. The obelisk is assembled by the mine workshop.
+LANDMARKS = {
+    "object_artifact-merchant", "object_astrologers-tower", "object_buff_rally-flag",
+    "object_buff_stables", "object_buff_temple", "object_cartographer_surface",
+    "object_cartographer_underground", "object_den-of-thieves", "object_hill-fort",
+    "object_loot_lean-to", "object_loot_warriors-tomb", "object_observatory",
+    "object_refugee-camp", "object_sacrificial-altar", "object_sanctuary",
+    "object_seer-hut", "object_shrine_1", "object_shrine_2",
+    "object_shrine_3", "object_sign", "object_sphinx",
+    "object_training_dream-teacher", "object_training_gazebo", "object_training_learning-stone",
+    "object_training_library", "object_training_marletto-tower", "object_training_star-axis",
+    "object_training_training-grounds", "object_university", "object_war-academy",
+    "object_war-machine-factory", "object_witch-hut",
+}
+PASSAGES = {
+    f"object_{kind}_{colour}"
+    for kind in ("border_gate", "keymaster", "magi_window", "magi_eye")
+    for colour in ("red", "green", "blue", "black")
+} | {
+    "object_quest_gate", "object_garrison", "object_garrison_vertical", "object_combat-place",
+    "object_gate_subterranean", "object_town-gate", "object_monolith_two-way",
+    "object_monolith_entrance", "object_monolith_exit",
+}
+MASONRY = {"Weathered": (.25, .25), "Earth": (.75, .25), "Leaf": (.75, .25),
+           "Timber": (.25, .75), "Bark": (.25, .75), "Alloy": (.75, .75)}
+
 
 def quadrant_uv(points, normals, slots, uv, centres):
     """Project connected faces together and leave a gutter between atlas tiles."""

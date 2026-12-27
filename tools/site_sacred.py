@@ -2,7 +2,9 @@
 from functools import partial
 from math import cos, sin, tau
 
-from site_art import arch, bark, beam, box, brass, face, finish, iron, oak, rand, rng, rod, roof, stone, strip
+import site_gothic as gothic
+from site_architecture import lancet
+from site_art import arch, beam, box, brass, face, finish, iron, m, oak, rand, rng, rod, roof, stone, strip
 from site_waters import fountain, magic_well, vortex
 
 
@@ -86,56 +88,143 @@ def spire(x, z, y, w, d, h, colors):
     turned(x, z, brass, [(y+h*.82, .052), (y+h*.95, .058), (y+h+.096, .008)], 6)
 
 
-def shrine(level):
-    colors, jewel = [
-        (("378099", "4f90ad", "386f8a"), "8eedf0"),
-        (("2f5399", "466aab", "29497d"), "709fff"),
-        (("684895", "4e387a", "875ca7"), "dc9efa")
-    ][level-1]
-    paving(.45)
-    step(0, -.472, 0, 1.77, .897, .118, umber)
-    step(0, -.492, .118, 1.68, .767, .102, choose(ashlar))
-    step(.45, -.115, .085, .68, .19, .053, ivory)
-    # Open gallery. A coloured lozenge hangs from each peak, one per spell level.
-    spring = .86+.105*level
-    box(0, .21, -.762, 1.507, spring-.21, .116, "3d3947")
-    for i in range(4):
-        x = -.741+i*.494
-        column(x, -.217, .2, spring, .071)
-        column(x, -.73, .2, spring, .074, choose(ashlar))
-        if i:
-            arch(x-.247, spring-.217, -.221, .224, 7, ashlar, .071)
-    step(0, -.474, spring-.058, 1.702, .76, .115, ivory)
-    for i in range(level):
-        x = 1.716*((i+.5)/level-.5)
-        h = .398+.047*level+(.064 if level == 3 and i == 1 else 0)
-        spire(x, -.479, spring+.051, 1.706/level, .836, h, colors)
-        rod((x, spring, -.47), (x, spring-.245, -.47), .016, brass)
-        gem(x, spring-.32, -.47, .12, jewel)
-        gem(x, spring+h+.172, -.479, .076, jewel)
-
-    # An oversized open folio on an ivory lectern sits beside the path.
-    step(-.48, .367, 0, .813, .863, .128, choose(ashlar))
-    column(-.483, .357, .122, .489, .132)
-    step(-.483, .357, .472, .654, .379, .077, umber)
+def foundation(x, z, width, depth, dark=False):
+    """Weathered broken courses worn low around the perimeter of a platform."""
+    palette = basalt if dark else gothic.ashlar
+    step(x, z, 0, width-.056, depth-.053, .088, palette[2])
     for s in (-1, 1):
-        x = -.483 + s*.152
-        box(x, .548, .361, .308, .041, .402, "672e29")
+        for i in range(7):
+            u = x+width*(i-3)/7
+            v = z+s*(depth/2-.078)
+            box(u, 0, v, width/7, rand(.104, .146), .151, choose(palette), .046)
+            with finish("Earth"):
+                m.rubble(u, .004, v+s*.074, rand(.055, .087), rand(.073, .125),
+                         choose(("6b5245", "674538", "62543d") if dark else m.moss))
+        for i in range(4):
+            box(x+s*(width/2-.079), 0, z+(i-1.5)*(depth-.294)/4,
+                .161, .139, (depth-.294)/4, choose(palette), .04)
+
+
+def ogive(x, z, top, half, palette=ashlar):
+    """A two-centred arch springing from the capitals on either side."""
+    for s in (-1, 1):
+        def at(t):
+            return x+s*half*(2*cos(t*tau/6)-1), top+half*(1.55*sin(t*tau/6)-1.342), z
+        for j in range(5):
+            beam(at(j/5), at((j+1)/5), .082, choose(palette), 1.49)
+    strip((x, top-.114, z), (x, top+.039, z), palette[0], [(0, .037), (1, .073)], 5)
+
+
+def pinnacle(x, z, y, radius, height, tiles, jewel):
+    # Steep, lapped slate courses with a flared skirt and gilt finial.
+    def course(t):
+        return (x, y+t*height, z), radius*(.035+.965*(1-t)**1.39)
+
+    for i in range(6):
+        a, r = course(i/6)
+        b, q = course((i+1)/6)
+        strip(a, b, tiles[i%len(tiles)], [(0, r), (.15, r*.926), (1, q*.883)],
+              8, tau/16, aspect=.376/radius)
+    for i in range(8):
+        angle = (i+.5)*tau/8
+        path = []
+        for t in (0, .28, .63, .94):
+            point, r = course(t)
+            path.append((x+cos(angle)*r, point[1], z+sin(angle)*r*.376/radius))
+        for a, b in zip(path, path[1:]):
+            rod(a, b, .014, bronzework, 4)
+    turned(x, z, brass, [(y+height-.055, .045), (y+height+.052, .058)], 7)
+    gem(x, y+height+.119, z, .074, jewel)
+
+
+def folio(x, z, r):
+    # A red leather binding beneath two banks of arched parchment.
+    step(x, z, 0, 2.46*r, 2.01*r, .144, choose(ashlar))
+    column(x, z, .136, .503, .456*r)
+    step(x, z, .493, 2.08*r, 1.32*r, .083, umber)
+    for s in (-1, 1):
+        beam((x, .577, z), (x+s*r, .649, z), .035, "6a3027", 1.25*r/.035)
         for i in range(3):
-            start = (-.483+s*.097*i, .583+.025*min(i, 2), .361)
-            end = (start[0]+s*.097, .583+.025*min(i+1, 2)-.018*(i == 2), .361)
-            beam(start, end, .041, "ffe9b7", 8.6)
+            a = (x+s*r*.308*i, .608+.035*min(i, 2), z)
+            b = (x+s*r*.308*(i+1), .608+.035*min(i+1, 2)-.009*(i == 2), z)
+            beam(a, b, .053, "ffe9b7", 1.17*r/.053)
         for j in range(4):
-            rod((x-s*.101, .614, .251+j*.064), (x+s*.094, .652, .251+j*.064), .008, umber, 4)
-        votive(-.48+s*.3, .683, .124, .217, .06)
+            v = z+(.237*j-.35)*r
+            rod((x+s*.21*r, .662, v), (x+s*.763*r, .714, v), .009, umber, 4)
+    box(x, .624, z+.283*r, .031, .031, .838*r, "8c3328")
+
+
+def shrine(level):
+    tiles, jewel = [
+        (("376368", "45757c", "3e6872"), "8eedf0"),
+        (("304464", "435577", "354a6a"), "709fff"),
+        (("57465e", "423952", "685072"), "dc9efa")
+    ][level-1]
+    # One illuminated bay and one spire for every spell tier.
+    width = (1.076, 1.769, 1.811)[level-1]
+    span = (width-.231)/level
+    cornice = 1.008+.082*level
+    paving(.243 if level == 1 else .451, .454 if level == 1 else .641)
+    foundation(0, -.489, width, .833)
+    step(0, -.493, .129, width-.065, .739, .103, choose(ashlar))
+    box(0, .213, -.775, width-.183, cornice-.213, .113, "594f4c")
+    for i in range(level+1):
+        x = (i-level/2)*span
+        for z in (-.728, -.224):
+            column(x, z, .201, cornice, .073, choose(ashlar))
+            for j in range(4):
+                t = j*tau/4
+                rod((x+.073*cos(t), .291, z+.073*sin(t)),
+                    (x+.061*cos(t), cornice-.103, z+.061*sin(t)), .023, choose(ashlar), 5)
+        beam((x, cornice-.018, -.823), (x, cornice-.018, -.14), .087, oak)
+        if i == level:
+            continue
+        u = x+span/2
+        ogive(u, -.187, cornice-.026, span*.499)
+        lancet(u, .271, -.716, span*.686, cornice-.305, jewel)
+        # A continuous ledge of interlocking slabs under each tower.
+        pitch = width/level
+        step((i+.5-level/2)*pitch, -.481, cornice, pitch-.004, .796, .109, choose(gothic.ashlar))
+        for j in range(4):
+            box(u+(j-1.5)*span/4, cornice-.047, -.132, span*.176, .116, .129,
+                choose(gothic.ashlar), .045)
+        for j in range(5):
+            box(u+(j-2)*span*.164, .223, -.453, span*.161, .026, .383,
+                choose(gothic.ashlar))
+        height = .499+.051*level+(.247 if level == 3 and i == 1 else 0)
+        pinnacle(u, -.477, cornice+.101, span*.5+.058, height, tiles, jewel)
+        rod((u, cornice, -.423), (u, cornice-.338, -.423), .024, brass)
+        gem(u, cornice-.417, -.423, .125, jewel)
+        for s in (-1, 1):
+            beam((u+s*span*.44, cornice-.212, -.431), (u, cornice, -.431), .052, oak)
+    for s in (-1, 1):
+        gothic.creeper(s*(width/2-.133), cornice, -.159, rand(.379, .65))
+    folio(-.254 if level == 1 else -.488, .298, .197 if level == 1 else .312)
+    if level > 1:
+        for s in (-1, 1):
+            votive(-.48+s*.26, .526, .124, .217, .06)
+
+
+def threshold(width, dark=False):
+    """Worn apron and split treads. Only the rear cell carries raised stone."""
+    foundation(0, -.507, .792, .755, dark)
+    palette = basalt if dark else gothic.ashlar
+    for i in range(7):
+        z = -.051+.139*i
+        joint = rand(-.099, .099)
+        for s in (-1, 1):
+            w = width*(.55-.018*i)-s*joint+rand(-.031, .031)
+            box(joint+s*w/2, 0, z, w-.009, .083-i*.009, .14, choose(palette), .031)
+            if i < 5:
+                with finish("Earth"):
+                    m.rubble(joint+s*(w+.021), .002, z, rand(.044, .073),
+                             rand(.039, .074), choose(("645848", "6b7042", "7b7c42")))
 
 
 def portal_frame(tint):
-    """Moonstone bezel with a separately shaded aperture."""
-    paving(0, .588, True)
-    step(0, -.515, 0, .888, .856, .095, "433d50")
-    step(0, -.508, .095, .816, .766, .093, "796979")
-    step(0, -.066, 0, .612, .122, .06, basalt[2])
+    """The animated face stays in shader coordinates. The stone rim is separate."""
+    threshold(.53, True)
+    step(0, -.5, .127, .823, .702, .068, "716965")
 
     def ring(t, extra=0, depth=0):
         # Shader coordinates are (x/.305, (y-.79)/.58).
@@ -147,17 +236,27 @@ def portal_frame(tint):
         a, b = i*tau/n, (i+1)*tau/n
         with finish("Portal"):
             face([(0, .79, -.49), ring(a), ring(b)], tint)
-        # Individually bevelled voussoirs. Bronze binding and diamond cuts on the lip.
-        bead = i%7 == 0
-        c = brass if bead else choose(basalt)
-        w = .138
-        section = [(-.009, -.081), (w, -.081), (w, .066), (w-.028, .117), (.021, .112), (-.009, .062)]
-        for j, p in enumerate(section):
-            q = section[j-1]
-            face([ring(a, *q), ring(b, *q), ring(b, *p), ring(a, *p)], c, 1.36 if j == 3 else 1)
-        rod(ring(a, .002, .092), ring(b, .002, .092), .017, brass, 5)
-        if i%2 == 0:
-            gem(*ring((a+b)*.5, .065, .116), .032, "ca97ee", 1.21)
+        # Recessed mortar joints between the tapered moonstone blocks.
+        w = rand(.131, .159)
+        depth = rand(.092, .119)
+        colour = choose(("5c5559", "797174", "57525b", "8a8076", "726b70"))
+        profile = [(-.009, -.102), (w-.028, -.115), (w, -.065), (w, depth-.056),
+                   (w-.031, depth), (.026, depth), (-.009, .062)]
+        left = [ring(a+.005, *p) for p in profile]
+        right = [ring(b-.005, *p) for p in profile]
+        for j in range(len(profile)):
+            face([left[j-1], right[j-1], right[j], left[j]], colour, 1.21 if j == 4 else 1)
+        face(left, colour, .58)
+        face(right[::-1], colour, .58)
+        # Riveted bronze bezel and four armoured keystones.
+        rod(ring(a, .002, .092), ring(b, .002, .092), .019, brass, 5)
+        if i%7 == 0:
+            with finish("Alloy"):
+                beam(ring(a, .083, depth), ring(b, .083, depth), .111, "986639", .489)
+            gem(*ring((a+b)*.5, .079, depth+.026), .043, "cb9df2", 1.19)
+        elif i%2 == 0:
+            rod(ring((a+b)*.5, .071, depth-.009), ring((a+b)*.5, .071, depth+.027),
+                .027, iron, 6)
 
 
 def portal_marks(direction, tint):
@@ -168,16 +267,34 @@ def portal_marks(direction, tint):
         for u in (-1, 1):
             v = y-.096*d
             with finish("Alloy"):
-                beam((u*.162, v, -.455-.521*(v-.79)), (0, y+.093*d, -.455-.521*(y+.093*d-.79)),
-                     .056, "fce3a2")
+                for z, w, c in ((-.456, .081, "463630"), (-.421, .058, "fce3a2")):
+                    beam((u*.162, v, z-.521*(v-.79)), (0, y+.093*d, z-.521*(y+.093*d-.79)),
+                         w, c, .575)
         if direction:
             break
     for s in (-1, 1):
-        x = .312*s
+        x = .336*s
         top = {0: .656, 1: .853, -1: .476}[direction]
-        turned(x, -.301, "665d72", [(.126, .142), (.301, .144), (top, .068)], 5)
-        turned(x, -.301, brass, [(top-.048, .09), (top+.016, .074)], 5)
-        gem(x, top+.095, -.301, .083, tint)
+        # Buttresses lean back into the ring. The one-way exit has a broken crown.
+        for i in range(4):
+            y = .137+i*.145
+            box(x, y, -.63, .192, .149, .233, choose(gothic.ashlar), .046)
+        h = {0: 1.424, 1: 1.18, -1: 1.364+.222*s}[direction]
+        strip((x, .661, -.642), (x-.043*s, h, -.737), choose(basalt),
+              [(0, .141), (.62, .087), (.81, .093), (1, .018)], 6, rough=.096)
+        beam((x, .342, -.522), (x, .882, -.703), .147, iron)
+        turned(x, -.247, "716470", [(.126, .141), (.252, .146), (.279, .104),
+                                    (top-.088, .067), (top-.037, .106)], 7)
+        for y in (.238, top-.065):
+            turned(x, -.247, brass, [(y, .115), (y+.038, .103)], 7)
+        for j in range(5):
+            a = j*tau/5
+            strip((x+.073*cos(a), top-.034, -.247+.073*sin(a)),
+                  (x+.095*cos(a), top+.117, -.247+.095*sin(a)), iron, [(0, .032), (1, .007)], 4)
+        gem(x, top+.071, -.247, .086, tint)
+        for i in range(7):
+            m.rubble(s*rand(.278, .384), .103, rand(-.762, -.159),
+                     rand(.059, .091), rand(.084, .218), choose(basalt))
 
 
 def portal(direction):
@@ -188,78 +305,141 @@ def portal(direction):
 
 
 def town_gate():
-    paving(0, .472)
-    step(0, -.51, 0, .895, .782, .119, umber)
-    step(0, -.078, 0, .523, .146, .07, ivory)
-    box(0, .117, -.494, .699, .907, .416, "776f6a")
-    arc_door(0, -.243, .631, .232, "274874")
+    threshold(.481)
+    # A recessed, oak double door between the two road towers.
+    box(0, .118, -.518, .724, .942, .478, "796f63")
+    box(0, .111, -.268, .421, .621, .079, shadow)
+    ogive(0, -.237, .912, .228, gothic.ashlar)
+    for i in range(10):
+        x = (i-4.5)*.041
+        h = .756-.205*(abs(x)/.194)**1.72
+        box(x, .123, -.222, .038, h, .041, oak)
     for s in (-1, 1):
+        for j in range(5):
+            box(s*.211, .117+j*.106, -.236, .097, .109, .132, choose(gothic.ashlar), .025)
+        for y in (.212, .615):
+            box(.105*s, y, -.189, .19, .029, .028, iron)
         for i in range(4):
-            rod((0, .47, -.191), (.157*s*cos(i*.49), .47+.347*sin(i*.49), -.191), .012, brass, 5)
-    gem(0, .463, -.152, .085, "6cc7ff")
-    step(0, -.482, 1.013, .764, .541, .114, ivory)
+            rod((0, .448, -.163), (.169*s*cos(i*.49), .448+.316*sin(i*.49), -.163), .013, brass, 5)
+    gem(0, .449, -.148, .084, "6cc7ff")
+    # Alternating corbels support the projecting wall walk and its raised central crown.
+    for i in range(7):
+        x = (i-3)*.099
+        beam((x, .882, -.292), (x, 1.019, -.193), .069, choose(ashlar))
+    step(0, -.47, 1.008, .767, .581, .105, ivory)
     for j in range(5):
-        box((j-2)*.138, 1.118, -.288, .083, .103, .125, choose(ashlar))
+        x = (j-2)*.138
+        box(x, 1.106, -.263, .088, .141, .132, choose(gothic.ashlar), .034)
+        box(x, 1.232, -.263, .104, .047, .149, choose(ashlar), .019)
     for s in (-1, 1):
-        x = s*.324
-        for i in range(8):
-            turned(x, -.459, choose(ashlar), [(.153*i, .134), (.153*i+.144, .134)], 8)
-        turned(x, -.459, umber, [(1.19, .115), (1.267, .139), (1.327, .139)], 8)
-        for i in range(3):
-            y = .284+i*.357
-            box(x, y, -.335, .054, .176, .027, shadow)
-            with finish("Glow"):
-                box(x, y+.032, -.318, .021, .123, .011, honey)
-        spire(x, -.459, 1.346, .247, .344, .371, ("416b9a", "385985", "2f4464"))
-    # A high stepped crown is visible over the connecting battlements.
+        x = s*.322
+        for i in range(9):
+            y = .126+i*.143
+            turned(x, -.459, choose(gothic.ashlar), [(y, .155), (y+.131, .154), (y+.143, .143)], 10)
+        for y in (.247, .951, 1.362):
+            turned(x, -.459, choose(ashlar), [(y, .162), (y+.068, .177), (y+.09, .169)], 10)
+        for j in (-1, 0, 1):
+            t = j*tau/5
+            for y in (.41, .704, 1.076):
+                lancet(x+.149*sin(t), y, -.459+.149*cos(t), .079, .237, honey, t)
+        # Leaded seams and deep blue overlapping slate skirts.
+        for j in range(6):
+            y = 1.436+j*.086
+            r = .174*(1-j/6)**1.31
+            strip((x, y, -.459), (x, y+.091, -.459), choose(("334b6e", "475f7c", "394660")),
+                  [(0, r), (.177, r*.912), (1, max(.014, r-.055))], 10)
+        turned(x, -.459, brass, [(1.908, .038), (1.977, .041), (2.062, .007)], 7)
+        gothic.creeper(s*.298, .99, -.286, .49)
     for i in range(5):
         x = (i-2)*.079
-        turned(x, -.556, brass, [(1.122, .046), (1.345+.103*(i%2 == 0), .061)], 5)
+        turned(x, -.556, brass, [(1.107, .046), (1.345+.103*(i%2 == 0), .061)], 5)
     gem(0, 1.492, -.556, .065, "8fdafe")
+
+
+def fault(x, z, width, height, lean):
+    """Split rock in offset, dipping beds. Broad changes in plane break up the talus."""
+    palette = ("766b60", "635b55", "514c51", "756c68", "575658", "82786a")
+    angle = rand(0, tau)
+    ledges = (0, rand(.21, .401), rand(.473, .684), rand(.791, .91), 1)
+    for j, (a, b) in enumerate(zip(ledges, ledges[1:])):
+        r = width*(1-a*.46)*rand(.859, 1.16)
+        u = rand(-.051, .059)
+        strip((x+lean*a+u, a*height*.911, z-.056*a), (x+lean*b, b*height, z-.056*b),
+              choose(palette), [(0, r), (.729, r*.893), (1, rand(.551, .931)*r)],
+              6, angle+j*.227, .204, .766)
 
 
 def underpass():
     paving(0, .839, True)
-    # Split, craggy outcrop with a dressed arched opening cut into the cliff.
-    for i in range(10):
-        x = (i-4.5)*.24
-        h = rand(1.43, 1.81)-abs(x)*.62
-        stone(x, 0, -.613, .25, h, choose(basalt), .895)
-        stone(x, 0, -.473, .228, h*.89, choose(basalt), .83)
-    box(0, 0, -.343, 1.32, .998, .359, "524c52")
-    arc_door(0, -.194, .73, .451, "17141e")
-    for i in range(5):
-        box(0, 0, -.125+.022*i, .818-.07*i, .181-.032*i, .042, choose(basalt))
-    # Descending tooth motif repeated in brass above the entry.
+    for i in range(9):
+        x = (i-4)*.223
+        h = rand(1.573, 2.154)-abs(x+.205)*.756
+        fault(x, -.608, .33, h, rand(-.183, .175))
+        fault(x, -.416, .257, h*.832, rand(-.181, .155))
+    # A recessed descending vault. A second arch steps back into the shadow.
+    box(0, .034, -.312, 1.28, 1.036, .258, "4b4746")
+    box(0, .027, -.169, .926, .671, .076, "191722")
+    rod((0, .686, -.226), (0, .686, -.132), .457, "191722", 18)
+    for z, r, w, palette in ((-.154, .405, .088, basalt), (-.117, .492, .125, gothic.ashlar)):
+        arch(0, .686, z, r, 17, palette, w)
+        for s in (-1, 1):
+            for j in range(6):
+                box(s*r, .114*j, z, w, .115, w*1.206, choose(palette), .03)
+    for i in range(4):
+        box(0, 0, -.109+.044*i, .788-.046*i, .131-.024*i, .059, choose(basalt))
+    # The downward strokes in brass stay readable even without the portal glow.
     for i in range(3):
         for s in (-1, 1):
-            beam((s*.18, 1.02-.112*i, -.128), (0, .896-.112*i, -.128), .039, brass)
+            beam((s*.208, .962-.139*i, -.088), (0, .838-.139*i, -.088), .054, brass)
+    strip((0, 1.032, -.112), (0, 1.289, -.112), "927a62", [(0, .076), (1, .143)], 5)
+    gem(0, 1.206, -.052, .073, "aa72d6")
     for s in (-1, 1):
         for j in range(5):
-            z = -.252+.231*j
+            z = -.197+.219*j
             for k in range(2):
-                x = (.797+.319*k)*s
-                stone(x, 0, z, .227, rand(.94, 1.32)-j*.169-.171*k, choose(basalt), .886, 6)
-        for j in range(7):
-            stone(rand(.65, 1.289)*s, 0, rand(.358, .806), .092, rand(.127, .349), umber)
-        votive(.621*s, .148, 0, .532)
-    gem(0, 1.244, -.101, .087, "aa72d6")
+                x = (.859+.228*k)*s
+                h = rand(1.053, 1.394)-j*.166-.216*k
+                fault(x, z, .217, h, rand(-.126, .132)*s)
+        for i in range(22):
+            x, z = rand(.653, 1.301)*s, rand(.242, .802)
+            with finish("Earth"):
+                m.rubble(x, .003, z, .139, rand(.084, .244), choose(m.moss))
+            m.rubble(x, .032, z, .102, rand(.093, .347), choose(gothic.ashlar))
+        # Rusted bracing, cages around warm lamps and trailing ivy on the retaining wall.
+        beam((s*.608, .157, -.054), (s*.608, 1.173, -.071), .105, oak)
+        beam((s*.617, .541, -.08), (s*.331, 1.155, -.118), .082, oak)
+        for y in (.241, .537, .814, 1.094):
+            box(s*.608, y, -.072, .129, .056, .166, iron)
+        gothic.creeper(s*.641, 1.108, .014, .578)
+        x, z = s*.645, .214
+        votive(x, z, 0, .554, .091)
+        for j in range(6):
+            a = j*tau/6
+            rod((x+.108*cos(a), .531, z+.108*sin(a)), (x+.076*cos(a), .769, z+.076*sin(a)),
+                .013, iron, 4)
+        turned(x, z, iron, [(.739, .127), (.789, .091), (.858, .023)], 6)
 
 
 def sanctuary():
-    paving(0, .791)
+    gothic.precinct()
     step(0, -.49, 0, 2.533, .88, .101, umber)
     step(0, -.49, .097, 2.417, .799, .114, ivory)
     # A ribbed beaten-gold cupola and matching side apses above the cloister.
     for x, r, h in [(0, .681, 1.116), (-.91, .383, .846), (.91, .383, .846)]:
         z = -.491
         scale = .428/r
-        turned(x, z, "ab9378", [(.2, .838*r), (h, .838*r)], 12, .87*scale)
+        turned(x, z, "a79478", [(.2, .838*r), (h, .838*r)], 12, .87*scale)
+        for i in range(-2, 3):
+            a = i*tau/12
+            lancet(x+sin(a)*.821*r, .289, z+.366*cos(a), .129, h-.407, "ffe0a2", a)
+        for j in range(3):
+            y = h-.12+j*.077
+            turned(x, z, choose(gothic.ashlar), [(y, .93*r), (y+.063, .941*r)], 12, scale)
         turned(x, z, ivory, [(h-.081, r*.92), (h, r), (h+.082, r)], 12, scale)
         profile = [(h+.091, r), (h+.179, .986*r), (h+.09+.49*r, .821*r),
                    (h+.09+.747*r, .534*r), (h+.09+.896*r, .163*r)]
         with finish("Alloy"):
-            turned(x, z, "d89b42", profile, 12, scale)
+            turned(x, z, "b28749", profile, 12, scale)
             for i in range(0, 12, 1 if x == 0 else 2):
                 angle = (i+.5)*tau/12
                 points = [(x+cos(angle)*a, y, z+sin(angle)*a*scale) for y, a in profile]
@@ -269,7 +449,7 @@ def sanctuary():
         turned(x, z, brass, [(y-.022, .095), (y+.065, .088), (y+.227, .008)], 8)
         for s in (-1, 1):
             column(x+s*r*.702, -.245, .194, h-.023, .074)
-    arc_door(0, -.151, .657, .293)
+    gothic.pointed_gate(.274, .572, -.169, honey)
     for s in (-1, 1):
         x = .934*s
         step(x, .337, 0, .767, 1.089, .113, "b5a68d")
@@ -283,27 +463,61 @@ def sanctuary():
                         return 1.207*s, .52+.13*sin(a), z-.134+.134*cos(a)
                     beam(spring(k*tau/12), spring((k+1)*tau/12), .082, choose(ashlar))
         box(1.207*s, .681, .247, .198, .099, 1.017, ivory)
-        box(1.207*s, .772, .247, .21, .061, 1.047, copper[0])
+        for i in range(8):
+            v = -.175+.125*i
+            beam((1.207*s, .844, v), (1.207*s, .844, v+.132), .114, choose(copper), 2.094)
+            beam((1.207*s, .69, v), (1.207*s, .819, v), .047, oak, 4)
+        gothic.creeper(1.204*s, .839, .734, .551)
         votive(.697*s, .663, .113, .432)
-        # Clipped cypresses leave the centre of the court completely open.
-        turned(x, .212, "305648", [(.097, .082), (.247, .172), (.718, .13), (1.189, .012)], 7)
+        # Feathered juniper sprays show through the cloister arches.
+        turned(x, .203, oak, [(.087, .069), (1.227, .013)], 6)
+        with finish("Earth"):
+            for i in range(39):
+                a, t = i*2.4, i/39
+                h = .217+t*.968
+                r = rand(.147, .229)*(1-.745*t*t)
+                u, v = cos(a)*r, sin(a)*r
+                tip = (x+u, h+r*(t-.49)+.084, .203+v)
+                root = (x, h, .203)
+                mid = (x+.629*u, h+.16, .203+.629*v)
+                for k in (-1, 1):
+                    edge = (x+u*.591-k*v*.565, h+.033, .203+v*.591+k*u*.565)
+                    tint = choose(("476042", "395d49", "6b8045", "526d48"))
+                    face([root, edge, mid][::k], tint)
+                    face([mid, edge, tip][::k], tint, 1.26)
 
 
 def temple():
     paving(.454)
-    for i in range(3):
+    foundation(0, -.483, 1.782, .868)
+    for i in range(1, 3):
         step(0, -.469-i*.025, i*.076, 1.811-i*.112, .894-i*.086, .079, choose(ashlar))
-    box(0, .218, -.605, 1.508, .658, .406, "ad8361")
+    box(0, .218, -.605, 1.508, .658, .406, "92745e")
+    for s in (-1, 1):
+        for j in range(6):
+            box(s*.748, .209+.109*j, -.464, .137, .111, .192 if j%2 else .143,
+                choose(gothic.ashlar), .025)
     arc_door(.414, -.371, .533, .195)
+    for i in range(6):
+        x = .268+.057*i
+        box(x, .219, -.315, .049, .482-.049*abs(i-2.5), .031, oak)
+    for y in (.309, .55):
+        box(.414, y, -.291, .339, .033, .022, iron)
     for i in range(5):
         x = -.742+.371*i
         column(x, -.163, .185, .883, .076)
+        for j in range(6):
+            t = j*tau/6
+            rod((x+.073*cos(t), .291, -.163+.073*sin(t)),
+                (x+.063*cos(t), .779, -.163+.063*sin(t)), .021, choose(ashlar), 5)
+        if i:
+            ogive(x-.185, -.147, .869, .185, gothic.ashlar)
         if i != 3:
-            box(x, .341, -.397, .09, .316, .04, shadow)
+            lancet(x, .289, -.374, .154, .507, honey)
     step(0, -.481, .876, 1.719, .792, .094, ivory)
-    roof(0, -.481, 1.768, .806, .982, .445, ("9e503d", "b76647", "cb7951"))
+    roof(0, -.481, 1.768, .806, .982, .523, ("89483a", "945240", "aa6546", "764238"))
     for s in (-1, 1):
-        face([(.81*s, .959, -.481-.389*s), (.81*s, 1.426, -.481), (.81*s, .959, -.481+.389*s)], "ae805d")
+        face([(.81*s, .959, -.481-.389*s), (.81*s, 1.504, -.481), (.81*s, .959, -.481+.389*s)], "ae805d")
     # The rising sun has its own pediment above the portico.
     face([(-.68, .976, -.072), (.68, .976, -.072), (0, 1.434, -.462)], "6c3426")
     for s in (-1, 1):
@@ -311,8 +525,22 @@ def temple():
     for i in range(11):
         a = i*tau/20
         rod((0, .988, -.065), (.4*cos(a), .987+.216*sin(a), -.066-.183*sin(a)), .021, brass, 5)
+    # A rear prayer turret rises through the terracotta courses.
+    x, z = -.471, -.534
+    turned(x, z, "baac8f", [(1.116, .224), (1.761, .221)], 8)
+    for i in range(8):
+        t = i*tau/8
+        lancet(x+.207*sin(t), 1.403, z+.207*cos(t), .137, .319, honey, t)
+    turned(x, z, ivory, [(1.704, .251), (1.782, .254)], 8)
+    spire(x, z, 1.781, .565, .571, .496, ("935042", "ad6042", "7e4033"))
+    gothic.creeper(-.74, .934, -.105, .61)
+    gothic.creeper(.726, .954, -.102, .414)
     # A votive bowl on its own dais is visible from overhead.
     dais(-.47, .395, .407, ashlar)
+    for i in range(15):
+        t = i*tau/15
+        with finish("Earth"):
+            m.rubble(-.47+.388*cos(t), 0, .395+.395*sin(t), .083, .121, choose(m.moss))
     votive(-.47, .395, .146, .579, .188)
     for i in range(6):
         a = i*tau/6
@@ -329,84 +557,120 @@ def dais(x, z, r, colors):
 
 def altar():
     paving(.393, dark=True)
-    step(0, -.476, 0, 1.729, .884, .099, basalt[2])
-    step(0, -.476, .09, 1.551, .707, .135, "794042")
-    step(.089, -.339, .213, 1.26, .469, .284, basalt[0])
-    step(.089, -.339, .485, 1.425, .562, .114, "451f2d")
-    # A bloodstone slab between hooked basalt horns, edged in bronze.
+    foundation(0, -.488, 1.744, .829, dark=True)
+    step(0, -.476, .121, 1.581, .724, .103, "674b43")
+    step(.036, -.342, .219, 1.334, .459, .096, basalt[2])
+    step(.036, -.342, .315, 1.218, .392, .267, "372f35")
+    # Sealed niches beneath the bloodstone slab.
+    for i in range(5):
+        x = -.445+i*.24
+        ogive(x, -.138, .527, .115, basalt)
+        lancet(x, .337, -.132, .096, .137, "ce5228")
+        for s in (-1, 1):
+            box(x+s*.092, .296, -.128, .039, .129, .082, choose(basalt))
+    step(.036, -.342, .517, 1.419, .548, .132, "663230")
+    # A bronze solar seal between two hooked banks of black stone.
+    for i in range(16):
+        a, b = i*tau/16, (i+1)*tau/16
+        beam((.036+.191*cos(a), .652, -.342+.191*sin(a)),
+             (.036+.191*cos(b), .652, -.342+.191*sin(b)), .019, brass)
+        if i%2 == 0:
+            beam((.036, .652, -.342), (.036+.23*cos(a), .652, -.342+.23*sin(a)), .021, brass)
     for s in (-1, 1):
-        beam((.09+.62*s, .598, -.09), (.09+.62*s, .598, -.572), .041, brass)
-        for j, height in enumerate([1.52, 1.203, .933]):
-            x = s*(.693-.208*j)
-            a, b, tip = (x, .206, -.675), (x+.092*s, height*.683, -.753), (x-.087*s, height, -.635)
-            strip(a, b, choose(basalt), [(0, .138), (.732, .104), (1, .123)], 6)
-            strip(b, tip, "382535", [(0, .12), (.48, .074), (1, .008)], 6)
-            strip(b, tip, brass, [(.27, .114), (.381, .101)], 6)
-        for i in range(5):
-            x = .087+i*.124*s
-            rod((x-.041*s, .593, -.091), (x, .595, -.462), .015, "ba4138", 5)
+        for j in range(3):
+            x = .036+s*(.364+.121*j)
+            beam((x, .653, -.096), (x, .653, -.582), .036, iron)
+            for v in (-.116, -.542):
+                turned(x, v, brass, [(.664, .032), (.693, .019)], 5)
+        for j, height in enumerate([1.711, 1.352, 1.071]):
+            x = s*(.669-.232*j)
+            z = -.706+rand(-.039, .024)
+            a, b, tip = (x, .134, z), (x+.112*s, height*.681, z-.04), (x-.148*s, height, z+.114)
+            strip(a, b, choose(basalt), [(0, .151), (.318, .152), (.73, .098), (1, .128)], 7, j, .137)
+            strip(b, tip, "49383a", [(0, .129), (.437, .097), (.77, .05), (1, .013)], 7, j, .077)
+            for t in (.544, .911):
+                strip(a, b, iron, [(t-.079, .133), (t, .138), (t+.045, .129)], 7)
+            strip(b, tip, brass, [(.27, .127), (.381, .119)], 7)
+            for i in range(6):
+                m.rubble(x+rand(-.106, .106), .132, z+rand(-.09, .069),
+                         .119, rand(.273, .593), choose(basalt))
+        # Chains sag between the outer horns and forged rings at the altar corners.
+        for i in range(12):
+            t = i/11
+            x = s*(.773-.091*t)
+            y = 1.122-.47*t-.136*sin(t*tau/2)
+            v = -.639+.536*t
+            rod((x-.027, y+.034, v-.032), (x+.027, y-.034, v+.032), .019, iron, 5)
+            rod((x+.027, y+.034, v-.032), (x-.027, y-.034, v+.032), .019, iron, 5)
     dais(-.486, .441, .39, basalt)
-    votive(-.486, .441, .161, .456, .171, "ff6234")
-    for i in range(9):
-        a = tau*i/9
+    turned(-.486, .441, iron, [(.161, .197), (.244, .166), (.321, .114),
+                               (.438, .092), (.567, .215), (.615, .216)], 9)
+    turned(-.486, .441, brass, [(.573, .221), (.605, .224)], 9)
+    for i in range(11):
+        a = i*2.4
+        x, z = -.486+.116*cos(a), .441+.116*sin(a)
+        stone(x, .575, z, .076, .122, choose(basalt), n=5)
+        with finish("Glow"):
+            strip((x, .607, z), (x+.058, rand(.747, .921), z-.035),
+                  choose(("ea5324", "ff8a2c", "ffbc53")), [(0, .074), (.44, .047), (1, .004)], 5, a, .178)
+    for i in range(13):
+        a = tau*i/13
         x, z = -.486+.294*cos(a), .441+.294*sin(a)
-        turned(x, z, "572b35", [(.145, .074), (.291, .068), (.422, .019)], 5)
-        gem(x, .414, z, .038, "ff7d46")
+        h = rand(.273, .474)
+        turned(x, z, choose(basalt), [(.145, .062), (h-.029, .042), (h, .044)], 5)
+        gem(x, h+.036, z, .031, "ff9752")
+        with finish("Earth"):
+            m.rubble(-.486+.383*cos(a), 0, .441+.381*sin(a), .079, .125, "66513d")
 
 
-def pool(x, z, y, r, c, colors):
-    turned(x, z, colors[0], [(y-.144, r*.71), (y-.083, r), (y-.031, r)], 14)
-    for i in range(14):
-        a, b = i*tau/14, (i+.983)*tau/14
-        beam((x+.93*r*cos(a), y, z+.93*r*sin(a)), (x+.93*r*cos(b), y, z+.93*r*sin(b)),
-             r*.193, choose(colors), 1.11)
+def armillary(x, y, z, radius, solar):
+    """Meridian, inclined ecliptic and equatorial bands on a common spindle."""
+    from site_prison import forging
+
     with finish("Alloy"):
-        turned(x, z, c, [(y-.035, .896*r), (y-.006, .903*r)], 24)
-        if c != "273857":
-            # Broken bright arcs above the darker water, visible with all animation disabled.
-            for i in range(20):
-                if i%7 in (3, 5):
-                    continue
-                a, b = i*tau/20, (i+1)*tau/20
-                for radius in (.53*r, .72*r):
-                    rod((x+radius*cos(a), y-.003, z+radius*sin(a)),
-                        (x+radius*cos(b), y-.003, z+radius*sin(b)), .009, c, 4)
+        for j, normal in enumerate(((0, 0, 1), (.6, -.8, 0), (0, -.6, .8))):
+            def orbit(t):
+                u, v = radius*cos(t), radius*sin(t)
+                dx, dy, dz = [(u, v, 0), (.729*u, .547*u, .91*v), (.733*u, .586*v, .44*v)][j]
+                return x+dx, y+dy, z+dz
+            forging([orbit(i*tau/24) for i in range(25)], normal,
+                    .038 if j == 0 else .028, (brass, "56827c", "be9053")[j], 5)
+            if j == 1:
+                for i in range(6):
+                    a, b, c = orbit(i*tau/6)
+                    turned(a, c, "b78d59", [(b-.055, .029), (b, .061), (b+.055, .029)], 6)
+        rod((x-.53*radius, y-.85*radius, z), (x+.53*radius, y+.85*radius, z), .034, brass)
+    if solar:
+        gem(x, y, z, .148, "ffca78", 1.24)
+    else:
+        turned(x, z, "394365", [(y-.177, .062), (y-.087, .162), (y, .189),
+                                (y+.087, .162), (y+.177, .062)], 12)
+        turned(x, z, brass, [(y-.019, .193), (y+.019, .193)], 12)
 
 
 def star_axis():
-    paving(.447)
-    step(0, -.469, 0, 1.724, .859, .153, umber)
-    step(0, -.469, .15, 1.531, .71, .141, basalt[2])
-    # A meridian, an inclined ecliptic and a graduated equatorial ring.
-    x, z = -.018, -.476
-    column(x, z, .286, .649, .168)
+    # A narrow broken terrace keeps the instrument at full scale on the 1x2 plot.
+    paving(0, .694, True)
+    z = -.433
+    step(0, z, 0, .926, .861, .119, umber)
+    step(0, z, .118, .818, .759, .117, basalt[2])
+    column(0, z, .215, .745, .158, "857873")
     for s in (-1, 1):
-        stars = [(.286, .199), (.503, .142), (.441, -.032), (.634, -.191), (.282, -.234)]
-        for i, (u, v) in enumerate(stars):
-            gem(x+s*u, .291, z+v, .034, gilt, 1.1)
-            if i:
-                a, b = stars[i-1]
-                rod((x+s*a, .291, z+b), (x+s*u, .291, z+v), .009, brass, 4)
-    for j in range(3):
-        def orbit(t):
-            u, v = cos(t), sin(t)
-            dx, dy, dz = [(.647*u, .642*v, 0), (.542*u, .351*v, .392*v),
-                          (.28*u, .456*u, .336*v)][j]
-            return x+dx, 1.24+dy, z+dz
-        for i in range(32):
-            a, b = i*tau/32, (i+1)*tau/32
-            rod(orbit(a), orbit(b), .036 if j == 0 else .024, brass if j != 2 else iron, 6)
-            if j == 1 and i%4 == 0:
-                gem(*orbit(a), .049, "96d2ec")
-    rod((-.42, .618, z), (.394, 1.883, z), .041, brass)
-    gem(x, 1.24, z, .192, "ffda82", 1.19)
-    dais(-.46, .426, .42, ashlar)
-    pool(-.46, .426, .239, .373, "273857", ashlar)
+        beam((s*.301, .204, z), (s*.155, .603, z), .127, choose(basalt))
+        with finish("Earth"):
+            for i in range(6):
+                stone(s*rand(.256, .359), .207, z+rand(-.276, .256), .069, .103,
+                      choose(("535937", "636844", "696139")), n=5)
+    turned(0, z, brass, [(.729, .22), (.799, .263), (.838, .198)], 12)
+    armillary(0, 1.254, z, .445, True)
+    # Bronze compass rose let into the paving on the approach.
+    turned(0, .358, brass, [(0, .35), (.064, .344)], 12)
+    turned(0, .358, "363545", [(.062, .323), (.074, .321)], 12)
     for i in range(8):
         a = tau*i/8
-        r = .264 if i%2 == 0 else .174
-        strip((-.46, .25, .426), (-.46+r*cos(a), .252, .426+r*sin(a)), brass,
-              [(0, .057), (1, .009)], 4)
+        r = .296 if i%2 == 0 else .173
+        strip((0, .081, .358), (r*cos(a), .081, .358+r*sin(a)), brass,
+              [(0, .026), (1, .005)], 4, aspect=1.05)
 
 
 MODELS = {

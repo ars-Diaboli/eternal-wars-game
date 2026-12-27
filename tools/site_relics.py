@@ -4,26 +4,12 @@ from math import cos, sin, tau
 
 import numpy as np
 
-from site_art import bark, beam, box, brass, face, faces, finish, iron, oak, pick, rand, rod, stone, strip, wood
-from site_sacred import ashlar, basalt, dais, gem, gilt, ivory, paving, shadow, step, turned, umber, votive
+from site_art import bark, beam, box, brass, face, faces, finish, iron, pick, rand, rod, stone, strip, wood
+from site_sacred import ashlar, basalt, dais, ivory, paving, shadow, step, turned, umber, votive
 
 
 lichen = ("82954b", "57844a", "456538", "7c853e")
 chalk = ("ddcca1", "c4ae88", "ad9b7c", "98866e")
-
-
-def stepping_stones():
-    for i in range(6):
-        x = .4+rand(-.059, .059)
-        turned(x, .054+i*.14, pick(chalk), [(0, .185), (.028, .179), (.045, .136)], 7, .42)
-
-
-def leaves(x, z, y, h, count=8):
-    for i in range(count):
-        a = i*tau/count
-        top = rand(.53, 1)*h
-        strip((x, y, z), (x+.41*h*cos(a), y+top, z+.41*h*sin(a)), pick(lichen),
-              [(0, .068*h), (.48, .102*h), (1, .007*h)], 4, a)
 
 
 def meadow():
@@ -263,95 +249,165 @@ def rainbow():
         fringe(x, z, .094, h)
 
 
+def footing(x, z, w, d, colors):
+    """Exposed roots of a plinth, with grit in the beds and dark soil at the joints."""
+    with finish("Earth"):
+        for i in range(14):
+            a = tau*i/14
+            r = rand(.056, .114)
+            stone(x+w*cos(a), .004, z+d*sin(a), r, rand(.073, .157), pick(colors), n=5)
+
+
+def war_drum(x, z, r, h):
+    # Sectioned oak shell with a skin stretched over the top lip.
+    turned(x, z, bark, [(.023, r*.82), (h*.47, r*.98), (h, r*.945)], 12)
+    for i in range(12):
+        def stave(k, y, f):
+            return x+r*f*cos(k*tau/12), y, z+r*f*sin(k*tau/12)
+        a, b = i, i+.962
+        c = pick(("734434", "623b30", "794936", "604538"))
+        with finish("Timber"):
+            for y, t, u, v in ((.035, .46*h, .856, 1), (.46*h, h, 1, .968)):
+                face([stave(a, y, u), stave(a, t, v), stave(b, t, v), stave(b, y, u)], c)
+    for f, y in ((.91, .017), (1.025, h-.063)):
+        turned(x, z, iron, [(y, r*f), (y+.072, r*f)], 12)
+        turned(x, z, brass, [(y+.034, r*f+.009), (y+.057, r*f+.009)], 12)
+    turned(x, z, "c4aa80", [(h, r*.976), (h+.024, r*.934)], 12)
+    for i in range(12):
+        def tie(k):
+            return stave(k, .053 if k%2 else h-.044, 1.058)
+        rod(tie(i), tie(i+1), .013, "b09873", 4)
+    for s in (-1, 1):
+        tip = (x+s*r*.69, h+.079, z-r*.524)
+        rod((x-s*r*.683, h+.042, z+r*.672), tip, .019, bark, 5)
+        rod(tip, (tip[0]+s*.03, tip[1], tip[2]-.03), .044, "ad9272", 7)
+
+
 def rally():
-    paving(.416)
-    dais(-.508, -.439, .382, basalt)
-    rod((-.508, .163, -.439), (-.508, 1.816, -.439), .048, wood)
-    for y in (.264, .372, 1.132, 1.728):
-        turned(-.508, -.439, brass, [(y, .069), (y+.064, .071)], 8)
-    gem(-.508, 1.882, -.439, .071, gilt)
-    # Sewn, forked field standard in neutral charcoal and ochre. Two pale saltire bands
-    # distinguish it from the small solid player pennants that mark ownership.
-    def cloth(i, j):
-        u, v = i/16, j/8
-        return (-.512+1.328*u-.223*min(v, 1-v)*u**6, 1.753-.694*v-.13*sin(u*3.1),
-                -.426+.18*sin(u*6.4+.83*v)+.208*v-.111*u)
-    for i in range(16):
+    paving(.416, dark=True)
+    x, z = -.538, -.439
+    dais(x, z, .365, basalt)
+    footing(x, z, .346, .335, ("524832", "645637", "654c31"))
+    rod((x, .115, z), (x, 2.016, z), .051, wood)
+    for y in (.238, .394, 1.122, 1.877):
+        turned(x, z, iron, [(y, .078), (y+.088, .075)], 8)
+        turned(x, z, brass, [(y+.036, .081), (y+.072, .081)], 8)
+    for i in range(4):
+        a = i*tau/4
+        beam((x+.254*cos(a), .136, z+.254*sin(a)), (x, .521, z), .087, bark)
+    turned(x, z, brass, [(1.944, .063), (2.028, .129), (2.262, .004)], 5, .61)
+    # Sewn saltire. The diagonal braid follows the folds, including at the deeply forked fly.
+    def cloth(u, v, lift=0):
+        gust = u**.54
+        return (x+.038+1.398*u-.366*(1-abs(2*v-1))*u**5,
+                1.919-.788*v-.159*sin(u*3.22)+gust*(.053*sin(12*u+2*v)+.048*v),
+                z+.177*gust*sin(u*9+v*1.41)+.189*v*gust-.154*u+lift)
+    for i in range(18):
+        a, b = i/18, (i+1)/18
         for j in range(8):
-            c = "43343a" if j < 4 else "b57f37"
-            if j in (0, 7) or abs(i-2*j) < 2 or abs(15-i-2*j) < 2:
-                c = ivory
-            points = [cloth(i, j), cloth(i, j+1), cloth(i+1, j+1), cloth(i+1, j)]
+            c = "412e35" if j < 4 else "a36429"
+            u, v = j/8, (j+1)/8
+            points = [cloth(a, u), cloth(a, v), cloth(b, v), cloth(b, u)]
             face(points, c)
             face(points[::-1], c)
-    # A pair of horizontal rope-tensioned war drums beneath the standard.
-    for x, z, r, y in [(-.432, .394, .319, .618), (.389, -.374, .248, .469)]:
-        turned(x, z, wood, [(0, r*.863), (y, r)], 12)
-        for h in (.065, y-.047):
-            turned(x, z, brass, [(h, r*1.041), (h+.061, r*1.041)], 12)
-        turned(x, z, ivory, [(y, r*.947), (y+.027, r*.947)], 12)
-        for i in range(16):
-            def tie(k):
-                return x+r*1.017*cos(k*tau/16), .103 if k%2 else y-.022, z+r*1.017*sin(k*tau/16)
-            rod(tie(i), tie(i+1), .013, oak, 4)
-        for s in (-1, 1):
-            tip = (x+s*r*.69, y+.077, z-r*.524)
-            rod((x-s*r*.683, y+.048, z+r*.672), tip, .019, bark, 5)
-            rod(tip, (tip[0]+s*.03, tip[1], tip[2]-.03), .043, "b49566", 7)
+        for k, band in enumerate((lambda u: 0, lambda u: 1, lambda u: u, lambda u: 1-u)):
+            for s in (-1, 1):
+                def braid(u, edge):
+                    v = max(0, min(1, band(u)+edge*.052))
+                    return cloth(u, v, s*(.009+.003*k))
+                quad = [braid(a, -1), braid(a, 1), braid(b, 1), braid(b, -1)]
+                face(quad[::s], "cbb482" if k < 2 else ivory)
+    war_drum(-.432, .394, .319, .618)
+    war_drum(.389, -.374, .248, .469)
 
 
 def sphinx():
-    """The riddle court. A solar disk, hieroglyphs and broken pylons flank a sealed door."""
-    paving(0, .828)
-    sandstone = ("d0a063", "e1b478", "c08c57", "d3a771")
-    lapis = "265174"
-    step(0, -.472, 0, 2.71, .887, .143, sandstone[2])
-    step(0, -.341, .133, 1.194, .574, .095, chalk[0])
-    box(0, .203, -.542, 1.42, 1.01, .484, shadow)
+    """Sandstone oracle. Its paws flank the steps, leaving room for the rider."""
+    paving(0, .829)
+    sandstone = ("af8250", "b99469", "a07651", "c39d72")
+    lapis = "29505b"
+    step(0, -.485, 0, 2.746, .871, .156, sandstone[2])
+    step(0, -.351, .148, 1.287, .632, .085, chalk[0])
+    box(0, .219, -.528, 1.208, .784, .621, shadow)
+    for i in range(-4, 5):
+        box(i*.102, .219, -.213, .097, .718, .039, bark)
+    # A leonine chest emerging from the lintel above a dark bronze door.
+    for y in (.324, .746):
+        box(0, y, -.181, .879, .044, .032, iron)
+    strip((0, .526, -.171), (0, .526, -.092), brass, [(0, .128), (.6, .128), (1, .079)], 10)
+    step(0, -.421, .888, 1.33, .714, .137, sandstone[1])
+    strip((0, .952, -.459), (0, 1.482, -.39), sandstone[1],
+          [(0, .639), (.44, .602), (.79, .53), (1, .372)], 16, rough=.023, aspect=.717)
     for s in (-1, 1):
-        x = .875*s
-        # Battered walls and contrasting fillets beneath the cavetto cornice.
-        for i in range(8):
-            step(x, -.457, .116+i*.163, .93-.038*i, .78-.033*i, .166, pick(sandstone))
-        for y, w, c in [(1.398, .691, lapis), (1.468, .746, brass), (1.541, .843, sandstone[1])]:
-            box(x, y, -.457, w, .081, w*.76, c)
-        if s == -1:
-            for j in range(3):
-                step(x, -.457, 1.62+j*.077, .655-j*.167, .486-j*.141, .083, pick(sandstone))
-            turned(x, -.457, brass, [(1.857, .131), (2.024, .012)], 4)
-        else:
-            for i in range(6):
-                box(x+rand(-.234, .221), 1.61, -.475+rand(-.163, .166),
-                    .172, rand(.073, .208), .124, pick(sandstone), .11)
+        # Paired courses and recumbent lion forelegs with carved toes.
+        x = .981*s  # Allow the rider through even at the extreme legacy building angles.
+        step(x, .263, 0, .613, 1.274, .164, sandstone[2])
+        for j in range(5):
+            box(x, .158, -.219+j*.245, .613, .117, .238, pick(sandstone), .034)
+        strip((x, .24, -.396), (s*.612, 1.23, -.452), sandstone[1],
+              [(0, .29), (.28, .274), (.746, .329), (1, .217)], 11, rough=.039, aspect=1.255)
+        strip((x, .536, -.379), (x, .362, .712), sandstone[1],
+              [(0, .281), (.472, .229), (.73, .186), (.889, .247), (1, .223)], 10, rough=.025, aspect=.94)
+        for j in range(4):
+            t = j-1.5
+            toe = x+.113*t
+            strip((toe, .369, .603), (toe, .34, .87-.018*abs(t)), pick(sandstone),
+                  [(0, .064), (.56, .068), (.89, .057), (1, .032)], 8, aspect=1.53)
+        # Broken pylons, each retaining part of its turquoise-and-gold collar.
+        col = s*1.164
+        step(col, -.563, .13, .516, .594, .137, pick(sandstone))
+        count = 6 if s < 0 else 4
+        for j in range(count):
+            y = .248+j*.261
+            strip((col, y, -.563), (col, y+.265, -.563), pick(sandstone),
+                  [(0, .258-.008*j), (.901, .256-.008*j), (1, .234-.008*j)], 10, rough=.032)
+            if j in (0, 3):
+                turned(col, -.563, lapis, [(y+.042, .267), (y+.131, .267)], 10)
+                turned(col, -.563, brass, [(y+.124, .269), (y+.151, .269)], 10)
+        h = .241+count*.261
+        for i in range(6):
+            stone(col+.105*cos(i), h, -.566+.099*sin(i), .085, rand(.073, .237), pick(sandstone), n=6)
+        for j in range(7):
+            stone(s*rand(1.115, 1.231), .013, rand(-.158, .672), rand(.084, .142),
+                  rand(.128, .342), pick(sandstone), n=6)
+        footing(1.199*s, .189, .117, .527, ("8b6e4a", "80664a", "88643c"))
+    # Royal collar and the winged sun are visible over the gate from travel height.
+    for y, r, c in ((1.139, .614, lapis), (1.219, .575, brass), (1.294, .537, lapis)):
+        turned(0, -.448, c, [(y, r), (y+.079, r-.034)], 14, .724)
+    for s in (-1, 1):
         for j in range(3):
-            y = .466+j*.284
-            z = -.048-j*.032
-            for u in (-1, 1):
-                beam((x, y-.103, z), (x+.142*u, y, z-.012), .043, lapis)
-                beam((x, y+.103, z-.023), (x+.142*u, y, z-.012), .043, lapis)
-            rod((x, y, z-.047), (x, y, z), .045, brass)
-        box(.39*s, .161, -.259, .116, 1.047, .223, chalk[0])
-        for i in range(3):
-            box(.39*s, .247+i*.364, -.237, .155, .047, .266, brass)
-        step(.974*s, .39, 0, .784, .928, .109, sandstone[2])
-        for j in range(2):
-            for i in range((5 if s == 1 else 3) - j*2):
-                y = .106+i*.183
-                turned((.783+.37*j)*s, .283+.248*j, pick(sandstone),
-                       [(y, .155), (y+.158, .157), (y+.181, .128)], 9)
-        for i in range(9):
-            stone(s*rand(.678, 1.264), .081, rand(.42, .798), .088, rand(.143, .326), pick(chalk), n=6)
-    step(0, -.484, 1.139, 1.334, .684, .139, sandstone[1])
-    step(0, -.484, 1.271, 1.201, .613, .124, lapis)
-    rod((0, 1.311, -.499), (0, 1.516, -.317), .318, brass, 20)
-    rod((0, 1.492, -.338), (0, 1.548, -.286), .231, "cd5d32", 16)
-    for j in range(3):
-        for s in (-1, 1):
-            strip((.059*s, 1.392-j*.084, -.121), (s*(.621-j*.085), 1.457-j*.081, -.119),
-                  brass, [(0, .048), (.828, .044), (1, .013)], 5)
+            strip((.059*s, 1.151-j*.072, -.046), (s*(.621-j*.085), 1.217-j*.086, -.049),
+                  brass, [(0, .042), (.828, .044), (1, .013)], 5)
+    rod((0, 1.082, -.131), (0, 1.082, .004), .154, brass, 14)
+    # Carved headdress with flared, stepped lappets framing the cheeks.
+    turned(0, -.539, sandstone[1], [(1.372, .441), (1.912, .525), (2.132, .467),
+                                   (2.25, .312), (2.29, .187)], 16, .716)
+    for s in (-1, 1):
+        for j in range(8):
+            def band(t):
+                return s*(.398+.183*sin(t*3.14)), 1.185+t*.886, -.371-.195*t
+            a, b = band(j/8), band((j+1)/8)
+            strip(a, b, lapis if j%2 else sandstone[1], [(0, .183), (.968, .186)], 7, aspect=1.663)
+        # Side panels connect the headdress to the shoulders.
+        strip((s*.277, 1.313, -.418), (s*.306, 1.887, -.512), sandstone[0],
+              [(0, .154), (.77, .204), (1, .167)], 8, aspect=1.33)
+    turned(0, -.437, "c4a077", [(1.365, .134), (1.421, .224), (1.604, .299), (1.774, .339),
+                                (1.878, .334), (2.025, .374), (2.132, .306)], 16, .962)
+    turned(0, -.499, lapis, [(1.99, .482), (2.095, .451)], 16, .978)
+    turned(0, -.499, brass, [(2.082, .46), (2.117, .446)], 16, .978)
+    for s in (-1, 1):
+        beam((s*.048, 1.876, -.112), (s*.258, 1.89, -.209), .063, sandstone[2])
+        beam((s*.062, 1.794, -.129), (s*.236, 1.827, -.202), .065, shadow)
+        with finish("Glow"):
+            beam((s*.079, 1.799, -.094), (s*.184, 1.817, -.129), .03, "d99a44")
+    strip((0, 1.663, -.099), (0, 1.893, -.144), sandstone[1],
+          [(0, .041), (.212, .074), (1, .034)], 6, aspect=1.32)
+    beam((-.113, 1.561, -.144), (.113, 1.561, -.144), .027, umber)
+    strip((0, 1.331, -.156), (0, 1.438, -.214), sandstone[2], [(0, .087), (1, .103)], 7)
+    turned(0, -.068, brass, [(1.994, .044), (2.124, .075), (2.257, .033)], 6)
 
 
-def sword(x, y, z, dx, dy, dz, w):
+def sword(x, y, z, dx, dy, dz, w, worn=False):
     """A broad diamond-section blade with a bronze guard, leather grip and faceted pommel."""
     a = np.array([x, y, z])
     axis = np.array([dx, dy, dz])
@@ -359,9 +415,25 @@ def sword(x, y, z, dx, dy, dz, w):
     side = np.array([dz, 0, -dx]) if abs(dy) < .1 else np.array([dy, -dx, 0])
     side = side/np.linalg.norm(side)
     with finish("Alloy"):
-        r = w*.278 if abs(dy) < .1 else w
-        strip(a, b, "cfdae2", [(0, .045*r), (.137, r*.803), (.866, .947*r), (1, r)],
-              4, aspect=1/.278 if abs(dy) < .1 else .278)
+        if worn:
+            # Small notches interrupt one cutting edge of the old arena blades.
+            normal = np.cross(axis, side)/np.linalg.norm(axis)
+            for s in (-1, 1):
+                last = None
+                chip = .681 if dx*s > 0 else .827
+                for t, r in ((0, .05), (.149, .78), (chip-.016, .919), (chip, .62),
+                             (chip+.025, .924), (.956, 1), (1, 1)):
+                    p = a+t*axis
+                    edge = p+s*side*w*r
+                    ridge = [p+normal*w*.277, edge, p-normal*w*.277]
+                    if last:
+                        for k in (0, 1):
+                            face([last[k], last[k+1], ridge[k+1], ridge[k]][::-s], "9ba0a4")
+                    last = ridge
+        else:
+            r = w*.278 if abs(dy) < .1 else w
+            strip(a, b, "cfdae2", [(0, .045*r), (.137, r*.803), (.866, .947*r), (1, r)],
+                  4, aspect=1/.278 if abs(dy) < .1 else .278)
     rod(b-2.37*w*side, b+2.37*w*side, .34*w, brass, 6)
     for s in (-1, 1):
         rod(b+side*s*2.091*w, b+side*s*2.447*w, .464*w, brass, 6)
@@ -381,59 +453,156 @@ def tomb():
         x = -.649+.217*j
         box(x, .157, -.111, .133, .363, .119, pick(ashlar))
         box(x, .223, -.061, .082, .247, .031, basalt[0])
+        if j:
+            # A row of recessed Gothic lancets in the apron.
+            for s in (-1, 1):
+                u = x-.108+.073*s
+                beam((u, .16, -.066), (u, .407, -.066), .038, pick(ashlar))
+                beam((u, .391, -.066), (x-.108, .488, -.066), .04, pick(ashlar))
+    for s in (-1, 1):
+        for j in range(4):
+            box(s*.727, .169, -.206-.168*j, .088, .331, .14, pick(ashlar), .044)
+        for j in range(5):
+            box(-.656+.328*j, .119, -.464+s*.366, .318, .081, .094, pick(basalt), .048)
     step(0, -.47, .514, 1.618, .809, .137, ashlar[1])
     step(0, -.47, .649, 1.468, .681, .063, basalt[1])
-    turned(.267, -.47, brass, [(.717, .26), (.754, .254)], 12)
-    turned(.267, -.47, "874137", [(.751, .221), (.799, .16)], 12)
-    sword(.632, .826, -.47, -.911, 0, 0, .093)
-    # A broken memorial slab with an old gilt cross and clustered votives.
+    # Iron-bound shield with a hammered boss and recessed panel.
+    turned(.267, -.47, brass, [(.712, .279), (.779, .275), (.796, .252)], 14)
+    turned(.267, -.47, "743428", [(.788, .239), (.815, .224)], 14)
+    turned(.267, -.47, iron, [(.793, .132), (.837, .116), (.871, .063)], 10)
+    for i in range(8):
+        a = i*tau/8
+        turned(.267+.214*cos(a), -.47+.214*sin(a), brass, [(.804, .023), (.832, .018)], 5)
+    sword(.632, .854, -.47, -.911, 0, 0, .093)
+    # Crumbling memorial stele with an old gilt cross and clustered votives.
     dais(-.464, .464, .412, basalt)
     step(-.47, .406, .137, .492, .334, .197, ashlar[2])
     strip((-.47, .27, .404), (-.47, 1.309, .404), "928979",
           [(0, .265), (.53, .221), (.773, .262), (1, .074)], 4, tau/8, aspect=.481)
+    for s in (-1, 1):
+        x = -.47+s*.215
+        turned(x, .419, pick(ashlar), [(.279, .089), (.414, .066), (.809, .064),
+                                      (.869, .085), (.904, .071), (1.076, .007)], 6)
+        beam((x, .986, .414), (-.47, 1.354, .414), .083, ashlar[2], 2.67)
     box(-.47, .483, .498, .058, .649, .048, brass)
     box(-.47, .879, .499, .351, .064, .052, brass)
+    rod((-.47, .912, .521), (-.47, .912, .568), .064, iron, 8)
     for i in range(4):
         votive(-.713+i*.157, .671, .139, rand(.17, .313), .045)
+    footing(-.493, .462, .291, .319, ("646638", "484a2f", "5a572c"))
+    with finish("Earth"):
+        for i in range(10):
+            stone(rand(-.768, .671), .642, rand(-.826, -.739), .079, rand(.073, .134), pick(lichen), n=5)
+
+
+def watch_platform(x, h):
+    # Oak boards across the drum and a strap-hinged hatch in the fighting deck.
+    for i in range(-4, 5):
+        d = (.271**2-(i*.058)**2)**.5
+        box(x+i*.058, h+.009, 0, .055, .029, d*2, pick((bark, wood, "79563b")))
+    box(x, h+.035, -.035, .289, .031, .286, bark)
+    for i in range(5):
+        box(x-.104+i*.052, h+.065, -.035, .049, .021, .246, "976d45")
+    for s in (-1, 1):
+        z = -.035+.067*s
+        box(x, h+.086, z, .287, .023, .03, iron)
+        rod((x-.133, h+.099, z-.034), (x-.133, h+.099, z+.034), .019, iron, 6)
+    # Recessed brass handle on the hatch.
+    box(x, h+.084, .046, .107, .026, .035, brass)
+
+
+def gate_leaf(s, j):
+    """The two leaves are swung back against the jambs. Keep the centre open."""
+    def at(t, y, d=0):
+        return s*(.579+.294*t), y, j*(.316+.071*t+d)
+    for k in range(4):
+        t = k/3
+        strip(at(t, .031), at(t, .696-.233*t+rand(-.034, .038)), pick((wood, bark, "745136")),
+              [(0, .068), (.74, .068), (.86, .057), (1, .006)], 5, .21, .033)
+    for y in (.16, .402):
+        beam(at(-.176, y, .056), at(1.116, y, .056), .054, iron)
+        for t in (0, .667, 1):
+            rod(at(t, y, .071), at(t, y, .101), .017, brass, 5)
+    beam(at(.041, .196, .059), at(.926, .37, .059), .033, iron)
+    # Banded oak hinge post and spear cap.
+    x, z = s*.573, j*.212
+    rod((x, .024, z), (x, .843, z), .067, bark)
+    for y in (.112, .391, .721):
+        turned(x, z, iron, [(y, .076), (y+.083, .076)], 7)
+    turned(x, z, iron, [(.805, .043), (.874, .084), (1.019, .008)], 5, .6)
 
 
 def garrison(vertical):
-    # Keep a whole tile open between the towers for the owner, attacker or guard.
+    from site_banks import keep_tower
+
+    # Stagger the paving stones between the two towers. Recessed mortar and
+    # rutted edges stay below the rider's feet in either orientation.
+    with finish("Earth"):
+        box(0, 0, 0, 1.223, .029, .873, "554934")
     for i in range(7):
-        for j in range(3):
-            box(-.352+j*.352, 0, -.382+.128*i, .344, .035, .123, pick(ashlar), .014)
+        n = 4 if i%2 else 3
+        for j in range(n):
+            x = (j-(n-1)*.5)*1.17/n
+            box(x, .014, -.382+.128*i, 1.17/n-.007, rand(.031, .061), .125, pick(chalk), .026)
     for s in (-1, 1):
-        x = s*.969
-        h = 1.016 if vertical and s < 0 else 1.333
-        turned(x, 0, basalt[2], [(0, .442), (.179, .442), (.379, .363), (h, .338)], 12)
-        for i in range(5):
-            y = .242+i*(h-.242)/5
-            turned(x, 0, pick(ashlar), [(y, .377-.008*i), (y+(h-.24)/5-.011, .373-.008*i)], 12)
+        x = s*.989
+        # The near tower on a north-south road stays lower for visibility.
+        h = 1.205 if vertical and s < 0 else 1.497+.056*s
+        keep_tower(x, 0, h, False)
+        watch_platform(x, h)
         for i in range(8):
-            a = i*tau/8
-            u, v = cos(a), sin(a)
-            rod((x+u*.36, .532, v*.36), (x+u*.35, .803, v*.35), .036, shadow, 5)
-            rod((x+u*.346, h-.174, v*.346), (x+u*.407, h, v*.407), .052, bark, 5)
-        turned(x, 0, basalt[1], [(h-.077, .38), (h+.021, .444), (h+.106, .444)], 12)
-        turned(x, 0, wood, [(h+.081, .371), (h+.127, .371)], 12)
-        # A trapdoor in the timber fighting platform.
-        box(x, h+.121, -.035, .289, .031, .286, bark)
-        for i in range(5):
-            box(x-.104+i*.052, h+.15, -.035, .049, .021, .246, oak)
-        for i in (-1, 1):
-            box(x, h+.168, -.035+.067*i, .287, .023, .03, iron)
-        for i in range(10):
-            a = tau*i/10
-            def at(t):
-                return x+.365*cos(t), h+.187, .365*sin(t)
-            beam(at(a-.152), at(a+.152), .137, pick(ashlar), 1.33)
-        # The gate hinge and raised outer stakes bracket the pass on both sides.
+            a = tau*i/8
+            def slit(t, y, r):
+                return x+sin(t)*r, y, cos(t)*r
+            if (i+s)%3:
+                with finish("Glow"):
+                    beam(slit(a, .514, .355), slit(a, .624, .354), .026, "e6a351")
+            # Tapered stone corbels and an iron binding below the parapet.
+            beam(slit(a, h-.323, .337), slit(a, h-.071, .404), .091, pick(chalk))
+        turned(x, 0, iron, [(h-.132, .391), (h-.093, .406)], 16)
+        with finish("Earth"):
+            for i in range(12):
+                a = tau*i/12
+                stone(x+.382*cos(a), .016, .339*sin(a), .073, rand(.099, .227),
+                      pick(("52572e", "675b3a", "534c34")), n=5)
         for j in (-1, 1):
-            for k in range(3):
-                u, v = s*(.597+k*.092), j*.33
-                strip((u, 0, v), (u, .547+k*.093, v), wood, [(0, .052), (.761, .06), (1, .005)], 6)
-            beam((.57*s, .245, j*.379), (.817*s, .245, j*.379), .064, iron)
-            votive(s*1.287, .32*j, 0, .503, .071)
+            gate_leaf(s, j)
+            u, v = s*1.287, .322*j
+            step(u, v, .016, .228, .211, .147, basalt[2])
+            votive(u, v, .151, .461, .076)
+            for k in (-1, 1):
+                beam((u+.057*k, .487, v), (u+.102*k, .723, v), .019, iron)
+            turned(u, v, iron, [(.715, .132), (.748, .13), (.858, .017)], 6)
+
+
+def field_buckler(a, b):
+    """Iron-bound red hide over a curved plank core, with a battered bronze boss."""
+    strip(a, b, bark, [(.285, .303), (.483, .336), (.58, .297)], 16)
+    strip(a, b, iron, [(.399, .333), (.54, .344), (.646, .328), (.676, .283)], 20)
+    strip(a, b, brass, [(.607, .336), (.647, .332)], 20)
+    normal = b-a
+    tangent = np.array([0, normal[2], -normal[1]])/np.linalg.norm(normal)
+
+    def at(t, radius, depth):
+        return a+normal*depth+np.array([radius*cos(t), 0, 0])+tangent*(radius*sin(t))
+
+    # Radial panels. Scratches run down the dish away from the raised boss.
+    for i in range(20):
+        u, v = i*tau/20, (i+1)*tau/20
+        c = pick(("742922", "87312a", "722326", "752723"))
+        for r, d, r2, d2 in ((.296, .67, .235, .789), (.235, .789, .098, .887)):
+            face([at(u, r, d), at(v, r, d), at(v, r2, d2), at(u, r2, d2)], c)
+        if i%2 == 0:
+            rod(at(u, .309, .65), at(u, .309, .706), .021, brass, 5)
+        if i in (0, 5, 10, 15):
+            for side in (-1, 1):
+                face([at(u, .282, .72), at(u+.201*side, .116, .91),
+                      at(u, .105, .963)][::side], brass)
+        if i in (2, 6, 7, 11, 12, 19):
+            face([at(u, .239, .793), at(u+.049, .24, .796), at(v, .139, .874)], "c1a17f")
+    with finish("Alloy"):
+        strip(a, b, "a07942", [(.84, .131), (.913, .136), (.937, .102)], 12)
+        strip(a, b, "75614b", [(.921, .097), (1.048, .078), (1.081, .034)], 12)
 
 
 def combat(vertical):
@@ -446,16 +615,31 @@ def combat(vertical):
     turned(0, -.481, ashlar[1], [(.119, .337), (.212, .331)], 12)
     turned(0, -.481, basalt[2], [(.201, .327), (.312, .313), (.36, .266)], 12)
     for s in (-1, 1):
-        sword(-.249*s, .272, -.303+.041*s, .498*s, .817, -.301, .073)
-    # A tilted crimson buckler over two crossed swords.
+        sword(-.249*s, .272, -.303+.041*s, .498*s, .817, -.301, .073, worn=not vertical)
     a, b = np.array([0, .491, -.493]), np.array([0, .817, -.188])
-    strip(a, b, brass, [(.34, .322), (.591, .329), (.62, .293)], 16)
-    strip(a, b, "952f32", [(.608, .286), (.763, .245), (.89, .117)], 16)
-    strip(a, b, brass, [(.847, .131), (.961, .116), (1, .044)], 12)
-    for i in range(12):
-        angle = tau*i/12
-        p = a+(b-a)*.607 + [.311*cos(angle), .211*sin(angle), -.225*sin(angle)]
-        rod(p, p+(b-a)*.066, .022, iron, 5)
+    if vertical:
+        # Keep the older north-south encounter marker for legacy exports.
+        strip(a, b, brass, [(.34, .322), (.591, .329), (.62, .293)], 16)
+        strip(a, b, "952f32", [(.608, .286), (.763, .245), (.89, .117)], 16)
+        strip(a, b, brass, [(.847, .131), (.961, .116), (1, .044)], 12)
+        for i in range(12):
+            angle = tau*i/12
+            p = a+(b-a)*.607 + [.311*cos(angle), .211*sin(angle), -.225*sin(angle)]
+            rod(p, p+(b-a)*.066, .022, iron, 5)
+    else:
+        field_buckler(a, b)
+        # Bind the blades to a weathered timber stand, with sockets in the plinth.
+        turned(0, -.481, iron, [(.302, .321), (.34, .306)], 12)
+        for s in (-1, 1):
+            beam((s*.139, .284, -.636), (s*.137, .83, -.46), .09, bark)
+            strip((-.211*s, .281, -.338+.041*s), (-.131*s, .452, -.375+.041*s), iron,
+                  [(0, .097), (.716, .078), (1, .084)], 6)
+        beam((-.226, .748, -.461), (.226, .748, -.461), .093, wood)
+        for i in range(10):
+            t = i*tau/10
+            stone(.338*cos(t), .115, -.481+.339*sin(t), .078,
+                  rand(.083, .164), pick(ashlar), n=6)
+        footing(0, -.481, .35, .304, ("4f5334", "686540", "535435"))
     for s in (-1, 1):
         votive(s*.369, -.229, 0, .338, .061)
     if not vertical:

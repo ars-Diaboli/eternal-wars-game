@@ -11,8 +11,14 @@ void vertex() {
 
 void fragment() {
 	float radius = length(disc);
-	float spiral = sin(atan(disc.y, disc.x + 0.0001) * 3.0 - radius * 9.0 + phase);
-	float rim = smoothstep(0.70, 0.99, radius + 0.05 * spiral);
-	float bands = smoothstep(0.32, 1.0, spiral) * smoothstep(0.05, 0.54, radius);
-	ALBEDO = COLOR.rgb * (0.25 + 0.74 * radius + 0.48 * bands) + vec3(0.42, 0.28, 0.54) * rim;
+	// Layer slow, uneven currents around a dark centre so the gilt directions stay legible.
+	float angle = atan(disc.y, disc.x + 0.0001);
+	float curl = sin(5.0 * angle - phase - 7.0 * radius);
+	float eddy = sin(3.0 * angle + phase - 9.0 * radius + 0.55 * curl);
+	float current = 0.5 + 0.5 * eddy;
+	float mist = smoothstep(0.08, 0.78, radius) * (0.23 + 0.54 * current);
+	float filament = smoothstep(0.84, 1.0, current) * smoothstep(0.27, 0.68, radius);
+	float rim = smoothstep(0.76, 0.99, radius + 0.035 * curl);
+	ALBEDO = COLOR.rgb * (0.13 + mist + 0.35 * rim)
+			+ vec3(0.24, 0.21, 0.36) * (rim + 0.49 * filament);
 }

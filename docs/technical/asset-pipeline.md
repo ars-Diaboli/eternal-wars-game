@@ -138,6 +138,19 @@ Check the entrances against both sets of footprints with `ModelTextureFilesTests
 Run `test_banks_and_training_courts` in [test_model_parts.py](../../tools/test_model_parts.py)
 to check the rebuilt models and atlas gutters before preparing the two reduced levels.
 
+### Shrines, training and service landmarks
+
+Stage the `sacred`, `schools`, `relics`, `village` and `wayposts` groups with
+`site-models.py`. Select the 32 names in [LANDMARKS](../../tools/object_finishes.py).
+The 33rd landmark, the Obelisk, comes from `mine-models.py`. All use the banks'
+`sepulchre` quadrants. Keep the two workshops and `ObjectMaterials.Atlas` in sync.
+Run `test_service_and_training_landmarks` to check the meshes and texture coordinates.
+
+The three spell shrines have one, two and three roof peaks. Keep their books and paths
+visible and leave the empty corners of the second shrine clear. Test the Sphinx paws
+at both extremes of building rotation on the legacy layout. Check the single-cell
+markers at travel zoom as the old walk-on approaches affect their fitted size.
+
 ### Loose resources and treasure
 
 Run `python tools/pickup-models.py .shots/pickups/objects` to stage the 16 pickups.
@@ -174,17 +187,33 @@ and inspect `game-pickups`, `editor-pickups` and `game-pickup-arrival`.
 Run `python tools/site-models.py .shots/sites --group wayposts --group schools`.
 The four removable border guards and the quest guard use [paired posts](../../tools/site_ironwork.py).
 The [prison](../../tools/site_prison.py) fits a single blocked interaction cell. Preserve the
-east paving on the source mesh for legacy maps with a walk-on entrance. Permanent border
-and quest gates use one model for both axes. The posts stand on the two blocked tiles so
-the rider can pass through the middle. Check the source mesh and the fitted placement on
-current and legacy footprints with `ModelTextureFilesTests`.
+east paving on the source mesh for legacy maps with a walk-on entrance.
 
 The six models in `object_finishes.IRONWORK` use the shared site imports. On the prepared
 map mesh, `ObjectMaterials` selects `rural_timber_wagon_fields` for Timber (upper left),
 Alloy (upper right) and Weathered (lower right). Keep the glow shader on lantern glass and
-the quest marker. Permanent gates retain their tiled UVs. Rebuild both geometry reductions
+the quest marker. Rebuild both geometry reductions
 in the `site` family and check the [camera comparison](../papers/gothic-guards/README.md)
 with `test_model_parts.py` and the rendered `editor-generated-connections` scene (ADR-800).
+
+### Permanent gates and magical markers
+
+Stage the `wayposts`, `relics` and `sacred` groups with `site-models.py`. Select the
+25 models in [PASSAGES](../../tools/object_finishes.py) and check `test_interactables`.
+They share the banks' `sepulchre` quadrants. Keep Glow and the animated Portal separate.
+The [portal shader](../../src/Godot/EternalWars.Godot.Assets/shaders/site_portal.gdshader)
+uses the local aperture centre and radii from `portal_frame`. Keep the gold chevrons
+readable against the centre even with animation disabled.
+
+Permanent border and quest gates share the guards' shields and writs. Use one model per
+gate for both axes. Its piers stand on the outer blocked tiles with a clear lane between
+them. Keep the single-cell source passable on old maps. Garrisons have separate meshes
+for each axis. Check current and legacy layouts with `ModelTextureFilesTests`.
+
+Match each gate to its keymaster and each Window to its Eyes by colour and shape.
+Keep the Eye inlays flush with the road. The geometry catalogue lists the four Eyes
+under `pickup` and the remaining 21 under `site`. Rebuild both reduced levels and
+verify both groups in all three apps.
 
 ### Named artifacts
 

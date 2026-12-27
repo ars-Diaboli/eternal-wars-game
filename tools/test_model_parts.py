@@ -221,9 +221,40 @@ class ModelPartsTests(unittest.TestCase):
                                 self.check_atlas(doc, data, primitive)
             self.compare_models(out, "objects", len(effects))
 
+    def check_masonry(self, path):
+        quadrants = {"Weathered": (0, 0), "Earth": (1, 0), "Timber": (0, 1), "Alloy": (1, 1)}
+        doc, data = scenery_parts.glb["read_glb"](path.read_bytes())
+        slots = {m["name"] for m in doc["materials"]}
+        self.assertIn("Weathered", slots)
+        if path.stem != "object_obelisk":
+            self.assertIn("Earth", slots)
+        self.assertEqual("Portal" in slots, path.stem.startswith("object_monolith_"))
+        for primitive in doc["meshes"][0]["primitives"]:
+            slot = doc["materials"][primitive["material"]]["name"]
+            if slot not in ("Glow", "Portal"):
+                self.check_atlas(doc, data, primitive, quadrants[slot])
+
+    def test_service_and_training_landmarks(self):
+        sites = runpy.run_path(str(TOOLS / "site-models.py"))
+        with TemporaryDirectory() as folder:
+            out = Path(folder)
+            for group in ("relics", "schools", "sacred", "wayposts", "village"):
+                for key, draw in importlib.import_module("site_" + group).MODELS.items():
+                    name = "object_" + key.replace(".", "_")
+                    if name in object_finishes.LANDMARKS:
+                        sites["art"].reset(key)
+                        draw()
+                        sites["export"](out, name, False)
+            mines = runpy.run_path(str(TOOLS / "mine-models.py"))
+            mines["obelisk"]()
+            mines["export"](out, "object_obelisk")
+            for path in out.glob("*.glb"):
+                with self.subTest(model=path.stem):
+                    self.check_masonry(path)
+            self.compare_models(out, "objects", 33)
+
     def test_banks_and_training_courts(self):
         sites = runpy.run_path(str(TOOLS / "site-models.py"))
-        quadrants = {"Weathered": (0, 0), "Earth": (1, 0), "Timber": (0, 1), "Alloy": (1, 1)}
         with TemporaryDirectory() as folder:
             out = Path(folder)
             for group in ("banks", "schools"):
@@ -237,26 +268,24 @@ class ModelPartsTests(unittest.TestCase):
                         draw()
                         name = "object_" + key.replace(".", "_")
                         sites["export"](out, name, False)
-                        doc, data = scenery_parts.glb["read_glb"]((out / (name + ".glb")).read_bytes())
-                        slots = {m["name"] for m in doc["materials"]}
-                        self.assertTrue({"Weathered", "Earth"} <= slots)
-                        for primitive in doc["meshes"][0]["primitives"]:
-                            slot = doc["materials"][primitive["material"]]["name"]
-                            if slot != "Glow":
-                                self.check_atlas(doc, data, primitive, quadrants[slot])
+                        self.check_masonry(out / (name + ".glb"))
             self.compare_models(out, "objects", 14)
 
     def test_interactables(self):
         sites = runpy.run_path(str(TOOLS / "site-models.py"))
         with TemporaryDirectory() as folder:
             out = Path(folder)
-            for group in ("wayposts", "sacred"):
+            for group in ("wayposts", "sacred", "relics"):
                 for key, draw in importlib.import_module("site_" + group).MODELS.items():
-                    if key.startswith(("magi.", "border.", "quest.", "monolith.", "buff.fountain")):
+                    name = "object_" + key.replace(".", "_")
+                    if name in object_finishes.PASSAGES or key.startswith(("border.guard.", "quest.guard", "buff.fountain")):
                         sites["art"].reset(key)
                         draw()
-                        sites["export"](out, "object_" + key.replace(".", "_"), False)
-            self.compare_models(out, "objects", 23)
+                        sites["export"](out, name, False)
+                        if name in object_finishes.PASSAGES:
+                            with self.subTest(model=key):
+                                self.check_masonry(out / (name + ".glb"))
+            self.compare_models(out, "objects", 32)
 
     def test_mine_workshops(self):
         mines = runpy.run_path(str(TOOLS / "mine-models.py"))

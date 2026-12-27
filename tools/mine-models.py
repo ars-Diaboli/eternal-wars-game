@@ -1228,43 +1228,70 @@ def mine(kind, stage, faction=None):
 
 def obelisk():
     rng.seed("wayfinding")
+    # Broken fan of ashlar steps. Keep the entire southern half low for the old walk-on approach.
+    z0 = -.49
+    masonry = ("7b786e", "969087", "777078", "a0917a")
     for j in range(3):
+        radius = .401-j*.064
         for i in range(12):
-            t = i*tau/12
-            r = .399-j*.073
-
+            t = (i+j*.5)*tau/12
             def pos(a):
-                return r*cos(a), .054+j*.102, -.49+r*sin(a)
-            beam(pos(t-.255), pos(t+.255), .102, rng.choice([rock, shale, sand]), 1.42)
-    rod((0, .06, -.49), (0, .31, -.49), .275, shale, 12)
+                return radius*cos(a), .047+j*.091, z0+radius*sin(a)
+            beam(pos(t-.258), pos(t+.258), rand(.084, .103), rng.choice(masonry), 1.53)
+    rod((0, .01, z0), (0, .265, z0), .258, shale, 12)
+    for i in range(6):
+        cut = rand(-.158, .124)
+        for left, right in ((-.28, cut), (cut, .28)):
+            box((left+right)*.5, 0, .061+i*.157, right-left, rand(.044, .073), .161,
+                rng.choice(masonry), .026)
+    for i in range(20):
+        t = i*tau/20
+        x, z = .406*cos(t), z0+.389*sin(t)
+        if z < -.156:
+            rubble(x, 0, z, rand(.055, .074), rand(.103, .226), rng.choice(masonry))
+            stone(x*.94, .082, z, .053, .067, rng.choice(("616137", "514f32")), n=5)
+    for s in (-1, 1):
+        for j in range(7):
+            rubble(rand(.271, .345)*s, 0, .046+j*.136, rand(.035, .083), rand(.042, .088),
+                   rng.choice(("5c623c", "666444", "6e685a")))
 
-    def shaft(lo, hi, start, end, c):
-        strip((0, lo, -.49), (0, hi, -.49), c, [(0, start), (1, end)], 4, tau/8)
-    shaft(.305, 1.782, .262, .154, "454755")
-    shaft(1.776, 2.035, .162, .003, brass)
-    for y, r in [(.315, .30), (.431, .278), (.485, .268), (1.57, .196), (1.72, .181), (1.768, .19)]:
-        shaft(y, y+.048, r, r-.009, brass)
+    # Chamfers on the taper catch narrow highlights along the dark shaft.
+    def ring(y, r):
+        w = r*.78
+        return [(x, y, z0+z) for x, z in
+                ((w,r),(r,w),(r,-w),(w,-r),(-w,-r),(-r,-w),(-r,w),(-w,r))]
+    def course(lo, hi, base, top, tint):
+        a, b = ring(lo, base), ring(hi, top)
+        for j in range(8):
+            face([a[j-1], a[j], b[j], b[j-1]], tint, rand(.89, 1.08))
+        face(b, tint, 1.15)
+        face(a[::-1], tint, .72)
+    course(.257, .323, .264, .25, "817970")
+    course(.321, .397, .242, .209, "46454b")
+    course(.393, .443, .225, .217, brass)
+    course(.442, 1.697, .20, .128, "444452")
+    course(1.69, 1.747, .138, .151, brass)
+    course(1.744, 1.812, .16, .139, "43695f")
+    course(1.81, 2.062, .144, .003, brass)
+
+    # An eight-point compass rose in aged brass around a turquoise sight.
     for i in range(4):
-        angle = i*tau/4
-
-        def at(u, y, d=0):
-            r = .185-(y-.305)*.051+d
-            return r*cos(angle)+u*sin(angle), y, -.49+r*sin(angle)-u*cos(angle)
+        t = i*tau/4
+        def at(u, y, depth=0):
+            r = .20-(y-.442)*(.072/1.255)+depth
+            return r*cos(t)+u*sin(t), y, z0+r*sin(t)-u*cos(t)
         for s in (-1, 1):
-            rod(at(.148*s, .45), at(.094*s, 1.73), .013, brass, 5)
-            for j in range(4):
-                y = .58+j*.24
-                rod(at(0, y), at(.069*s, y+.092), .012, brass, 5)
-                rod(at(.069*s, y+.092), at(0, y+.184), .012, brass, 5)
-                rod(at(0, y+.068), at(0, y+.119), .018, "4cdacf", 6)
-    for i in range(26):
-        t = i*tau/26
-        stone(.412*cos(t), 0, -.483+.393*sin(t), .054, rand(.09, .17), rock, n=6)
-    for i in range(8):
-        z = .048+i*.131
-        beam((-.267, .027, z), (.267, .027, z), .059, shale, 1.98)
-        for s in (-1, 1):
-            beam((s*.18, .063, z), (s*.232, .063, z), .013, brass)
+            beam(at(.145*s, .444), at(.091*s, 1.697), .018, brass)
+            for y, h in ((.484, .372), (1.176, .465)):
+                beam(at(0, y), at(.065*s, y+h*.35), .021, brass)
+                beam(at(.065*s, y+h*.35), at(0, y+h), .018, brass)
+        for j in range(8):
+            a = tau*j/8
+            def tip(r, offset=0):
+                return at(r*cos(a+offset), 1.018+1.23*r*sin(a+offset), .008)
+            face([tip(.048, -.38), tip(.125 if j%2==0 else .085), tip(.048, .38)], brass)
+        rod(at(0, 1.018), at(0, 1.018, .027), .061, brass, 8)
+        strip(at(0, 1.018, .026), at(0, 1.018, .062), "58a398", [(0, .045), (1, .012)], 6)
 
 
 def occlusion(p, normals):
@@ -1312,7 +1339,7 @@ def export(folder, name, faction=None):
     centre = p[np.abs(p[:, :, 0] - mid[0]) < .5]
     if monument and centre[centre[:, 2] > mid[2], 1].max(initial=0) > .15:
         raise ValueError(f"{name}: entrance obstructed")
-    if not monument and not 4000 <= len(p) <= 10000:
+    if (monument and len(p) > 6000) or (not monument and not 4000 <= len(p) <= 10000):
         raise ValueError(f"{name}: triangle budget exceeded ({len(p)})")
     ns /= np.linalg.norm(ns, axis=1, keepdims=True)
     # Product in shadow still needs to read against the dark cut and the shed.
@@ -1326,7 +1353,11 @@ def export(folder, name, faction=None):
     uv = np.take_along_axis(p, ((axis[:, None, None]+np.array([1, 2])) % 3), 2)
     uv *= 1.6
     pictures = ["stone", "normal", "orm"]
-    if not monument:
+    if monument:
+        object_finishes.quadrant_uv(p, ns, finishes, uv, object_finishes.MASONRY)
+        colors *= occlusion(p, ns)
+        colors[finishes == "Alloy"] *= [.68, .68, .74]
+    else:
         # Keep pickup highlights readable in recessed yards. Only the structure receives full contact shading.
         structure = np.isin(finishes, ("Weathered", "Timber", "Alloy"))
         shade = occlusion(p, ns)

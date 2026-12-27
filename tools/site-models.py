@@ -55,17 +55,16 @@ def surfaces():
 def site_uv(name, p, ns, slots, uv):
     if name in object_finishes.IRONWORK:
         tiles = {"Timber": (.25, .25), "Alloy": (.75, .25), "Weathered": (.75, .75)}
-    elif (name.startswith("object_bank_") and name != "object_bank_forest-glen") or name in {
-            "object_training_arena", "object_training_colosseum", "object_buff_mineral-spring",
-            "object_buff_magic-well", "object_buff_fountain-of-magic", "object_buff_fountain-of-youth",
-            "object_buff_mana-vortex"}:
-        # Sepulchre has laid stone, moss, split timber and oxidised iron.
-        if name.startswith(("object_bank_", "object_training_")):
-            # Match the grain across the structure. Water sites project plants separately.
-            slots[slots == "Bark"] = "Timber"
-            slots[slots == "Leaf"] = "Earth"
-        tiles = {"Weathered": (.25, .25), "Earth": (.75, .25), "Leaf": (.75, .25),
-                 "Timber": (.25, .75), "Bark": (.25, .75), "Alloy": (.75, .75)}
+    elif (name in object_finishes.LANDMARKS or name in object_finishes.PASSAGES
+          or name in {"object_training_arena", "object_training_colosseum"}
+          or (name.startswith("object_bank_") and name != "object_bank_forest-glen")):
+        slots[slots == "Bark"] = "Timber"
+        slots[slots == "Leaf"] = "Earth"
+        tiles = object_finishes.MASONRY
+    elif name in {"object_buff_mineral-spring", "object_buff_magic-well", "object_buff_fountain-of-magic",
+                  "object_buff_fountain-of-youth", "object_buff_mana-vortex"}:
+        # Water sites project the plants separately.
+        tiles = object_finishes.MASONRY
     elif np.isin(slots, ("Bark", "Earth", "Fungus", "Leaf")).any():
         # Understory. Preserve the tiled workshop stone and metal on the gate and book.
         tiles = {"Bark": (.25, .25), "Leaf": (.75, .25), "Fungus": (.75, .75), "Earth": (.75, .75)}

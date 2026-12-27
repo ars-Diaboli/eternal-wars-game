@@ -100,7 +100,25 @@ internal static class ObjectMaterials
             or "object_training_garden-of-revelation.glb" or "object_training_tree-of-knowledge.glb" => "understory",
         // Forest Glen above keeps its bark and foliage. The other banks share the courts' masonry.
         _ when file.StartsWith("object_bank_", StringComparison.Ordinal) => "sepulchre",
+        _ when file.StartsWith("object_border_gate_", StringComparison.Ordinal)
+            || file.StartsWith("object_keymaster_", StringComparison.Ordinal)
+            || file.StartsWith("object_magi_eye_", StringComparison.Ordinal)
+            || file.StartsWith("object_magi_window_", StringComparison.Ordinal)
+            || file.StartsWith("object_monolith_", StringComparison.Ordinal) => "sepulchre",
+        "object_quest_gate.glb" or "object_garrison.glb" or "object_garrison_vertical.glb"
+            or "object_combat-place.glb" or "object_gate_subterranean.glb" or "object_town-gate.glb" => "sepulchre",
         "object_training_arena.glb" or "object_training_colosseum.glb"
+            or "object_artifact-merchant.glb" or "object_astrologers-tower.glb" or "object_buff_rally-flag.glb"
+            or "object_buff_stables.glb" or "object_buff_temple.glb" or "object_cartographer_surface.glb"
+            or "object_cartographer_underground.glb" or "object_den-of-thieves.glb" or "object_hill-fort.glb"
+            or "object_loot_lean-to.glb" or "object_loot_warriors-tomb.glb" or "object_obelisk.glb"
+            or "object_observatory.glb" or "object_refugee-camp.glb" or "object_sacrificial-altar.glb"
+            or "object_sanctuary.glb" or "object_seer-hut.glb" or "object_shrine_1.glb"
+            or "object_shrine_2.glb" or "object_shrine_3.glb" or "object_sign.glb"
+            or "object_sphinx.glb" or "object_training_dream-teacher.glb" or "object_training_gazebo.glb"
+            or "object_training_learning-stone.glb" or "object_training_library.glb" or "object_training_marletto-tower.glb"
+            or "object_training_star-axis.glb" or "object_training_training-grounds.glb" or "object_university.glb"
+            or "object_war-academy.glb" or "object_war-machine-factory.glb" or "object_witch-hut.glb"
             or "object_buff_mineral-spring.glb" or "object_buff_magic-well.glb" or "object_buff_mana-vortex.glb"
             or "object_buff_fountain-of-magic.glb" or "object_buff_fountain-of-youth.glb" => "sepulchre",
         "object_deposit_lumber.glb" => "timber_relic",
