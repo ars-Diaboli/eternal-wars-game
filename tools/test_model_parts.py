@@ -226,7 +226,7 @@ class ModelPartsTests(unittest.TestCase):
         self.assertIn("Weathered", slots)
         if path.stem != "object_obelisk":
             self.assertIn("Earth", slots)
-        self.assertEqual("Portal" in slots, path.stem.startswith("object_monolith_"))
+        self.assertEqual("Portal" in slots, path.stem.startswith("object_monolith_") or path.stem == "object_town-gate")
         self.assertEqual(slots & {"Paddles", "Water", "Sails"}, set(machinery))
         for primitive in doc["meshes"][0]["primitives"]:
             slot = doc["materials"][primitive["material"]]["name"]

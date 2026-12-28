@@ -89,6 +89,7 @@ public static class SiteLighting
         }
 
         sites[(BuiltInMapObjects.WarcrySiteId(3), null)] = Pair(.995f, 1.10f, .45f, .76f, Coal, SiteMotion.Furnace);
+        sites[(BuiltInMapObjects.TownGate, null)] = [new(0, 1.1f, -.49f, 1.82f, 0x41caff, SiteMotion.Portal)];
 
         foreach (var id in new[] { BuiltInMapObjects.OneWayMonolithEntrance, BuiltInMapObjects.OneWayMonolithExit, BuiltInMapObjects.TwoWayMonolith })
         {

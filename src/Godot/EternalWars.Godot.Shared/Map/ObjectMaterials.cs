@@ -59,6 +59,10 @@ internal static class ObjectMaterials
                     effect.SetShaderParameter("cascade", material.ResourceName == "Cascade");
                     effect.SetShaderParameter("mana", material.ResourceName == "Mana");
                 }
+                else if (shader == "site_portal" && file == "object_town-gate.glb")
+                {
+                    effect.SetShaderParameter("town_gate", true);
+                }
                 else if (shader == "site_machinery")
                 {
                     effect.SetShaderParameter("wheel", material.ResourceName == "Paddles");

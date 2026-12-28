@@ -254,70 +254,111 @@ def portal(direction):
             box(x, .164+j*.137, -.335, .152, .147, .186, choose(gothic.ashlar), .059)
 
 
-def town_gate():
-    threshold(.481)
-    # A recessed, oak double door between the two road towers.
-    box(0, .118, -.518, .724, .942, .478, "796f63")
-    box(0, .111, -.268, .421, .621, .079, shadow)
-    ogive(0, -.237, .912, .228, gothic.ashlar)
-    for i in range(10):
-        x = (i-4.5)*.041
-        h = .756-.205*(abs(x)/.194)**1.72
-        box(x, .123, -.222, .038, h, .041, oak)
-    for s in (-1, 1):
-        for j in range(5):
-            box(s*.211, .117+j*.106, -.236, .097, .109, .132, choose(gothic.ashlar), .025)
-        for y in (.212, .615):
-            box(.105*s, y, -.189, .19, .029, .028, iron)
-        for i in range(4):
-            rod((0, .448, -.163), (.169*s*cos(i*.49), .448+.316*sin(i*.49), -.163), .013, brass, 5)
-    gem(0, .449, -.148, .084, "6cc7ff")
-    # Alternating corbels support the projecting wall walk and its raised central crown.
+def portal_bastion(x):
+    """A round watchtower, with a crenellated gallery under a blue slate spire."""
+    z = -.488
+    step(x, z, .006, .681, .824, .128, choose(basalt))
+    turned(x, z, umber, [(.129, .342), (.199, .347), (.31, .284)], 12)
     for i in range(7):
-        x = (i-3)*.099
-        beam((x, .882, -.292), (x, 1.019, -.193), .069, choose(ashlar))
-    step(0, -.47, 1.008, .767, .581, .105, ivory)
-    for j in range(5):
-        x = (j-2)*.138
-        box(x, 1.106, -.263, .088, .141, .132, choose(gothic.ashlar), .034)
-        box(x, 1.232, -.263, .104, .047, .149, choose(ashlar), .019)
-    for s in (-1, 1):
-        x = s*.322
-        for i in range(9):
-            y = .126+i*.143
-            turned(x, -.459, choose(gothic.ashlar), [(y, .155), (y+.131, .154), (y+.143, .143)], 10)
-        for y in (.247, .951, 1.362):
-            turned(x, -.459, choose(ashlar), [(y, .162), (y+.068, .177), (y+.09, .169)], 10)
-        for j in (-1, 0, 1):
-            t = j*tau/5
-            for y in (.41, .704, 1.076):
-                lancet(x+.149*sin(t), y, -.459+.149*cos(t), .079, .237, honey, t)
-        # Leaded seams and deep blue overlapping slate skirts.
-        for j in range(6):
-            y = 1.436+j*.086
-            r = .174*(1-j/6)**1.31
-            strip((x, y, -.459), (x, y+.091, -.459), choose(("334b6e", "475f7c", "394660")),
-                  [(0, r), (.177, r*.912), (1, max(.014, r-.055))], 10)
-        turned(x, -.459, brass, [(1.908, .038), (1.977, .041), (2.062, .007)], 7)
-        gothic.creeper(s*.298, .99, -.286, .49)
+        y = .302+.128*i
+        turned(x, z, choose(gothic.ashlar), [(y, .269), (y+.11, .266), (y+.128, .256)], 12)
+    for i in range(8):
+        t = i*tau/8
+        u, v = sin(t), cos(t)
+        if i%2:
+            strip((x+.274*u, .196, z+.274*v), (x+.23*u, .868, z+.23*v), choose(ashlar),
+                  [(0, .085), (.26, .078), (.9, .06), (1, .049)], 5)
+        else:
+            lancet(x+.255*u, .555, z+.255*v, .122, .395, honey, t)
+        beam((x+.223*u, .979, z+.223*v), (x+.32*u, 1.18, z+.32*v), .079, choose(ashlar))
+    turned(x, z, brass, [(.394, .277), (.435, .277)], 12)
+    turned(x, z, ivory, [(1.135, .288), (1.209, .348), (1.273, .348), (1.305, .313)], 12)
+    for i in range(10):
+        a = i*tau/10
+        b = a+.061*tau
+        def merlon(t, r, h):
+            return x+r*sin(t), h, z+r*cos(t)
+        beam(merlon(a, .282, 1.36), merlon(b, .282, 1.36), .116, choose(ashlar))
+        beam(merlon(a, .282, 1.438), merlon(b, .282, 1.438), .047, ivory, 2.71)
+    turned(x, z, umber, [(1.27, .188), (1.53, .181)], 10)
     for i in range(5):
-        x = (i-2)*.079
-        turned(x, -.556, brass, [(1.107, .046), (1.345+.103*(i%2 == 0), .061)], 5)
-    gem(0, 1.492, -.556, .065, "8fdafe")
-    # Socket the gate in a second, projecting arch with a lead flashing.
-    ogive(0, -.145, .949, .239, gothic.ashlar)
-    for s in (-1,1):
+        t = i*tau/5
+        lancet(x+.173*sin(t), 1.311, z+.173*cos(t), .074, .174, honey, t)
+    # Stepped courses with brass hips and a luminous capstone.
+    def radius(i):
+        return .035+.224*(1-i/5)**1.37
+    for j in range(5):
+        y = 1.513+.103*j
+        r = radius(j)
+        turned(x, z, choose(("31445e", "435677", "334966", "426077")),
+               [(y, r), (y+.022, r), (y+.107, radius(j+1)*.92)], 12)
+        for k in range(6):
+            t = k*tau/6+tau/24
+            beam((x+r*sin(t), y, z+r*cos(t)), (x+radius(j+1)*sin(t), y+.103, z+radius(j+1)*cos(t)),
+                 .016, brass)
+    turned(x, z, brass, [(1.985, .046), (2.057, .065), (2.093, .032)], 8)
+    gem(x, 2.118, z, .061, "71eaff", 1.53)
+    gothic.creeper(x+.104, .495, z+.251, .32)
+
+
+def town_gate():
+    """Three blocked bays and one paved walk-in tile, with both front corners free."""
+    # The portal and its towers sit entirely behind the edge of the walk-in tile.
+    step(0, -.505, 0, 1.643, .883, .122, umber)
+    step(0, -.48, .117, 1.488, .783, .113, choose(ashlar))
+    for side in (-1, 1):
+        portal_bastion(1.105*side)
         for i in range(5):
-            box(s*.239, .112+i*.108, -.15, .108, .11, .129,
-                choose(gothic.ashlar), .049)
-        for j in range(6):
-            x = s*rand(.204,.264)
-            z = .027+.131*j
-            m.rubble(x, .004, z, rand(.049,.089), rand(.067,.098),choose(gothic.ashlar))
+            box(side*(.744+.012*i), .12+i*.136, -.47, .274-.021*i, .138, .614-.052*i,
+                choose(gothic.ashlar), .037)
+        for i in range(6):
+            x = side*rand(.52, 1.38)
             with finish("Earth"):
-                m.rubble(x+s*.053,.003,z-.037,.048,.066,choose(m.moss))
-    for j in range(6):
-        box((j-2.5)*.117,1.109,-.442,.112,.026,.188,choose(basalt),.037)
+                m.rubble(x, .004, rand(-.13, -.09), .062, rand(.073, .116), choose(m.moss))
+    # A shallow stair inset in the dais leads to the portal's lower lip.
+    for j in range(3):
+        step(0, -.218+.071*j, 0, .912, .095, .218-.07*j, choose(ashlar))
+    paving(0, .837)
+    for side in (-1, 1):
+        for j in range(6):
+            x = side*(.432-.017*j)
+            box(x, .003, .064+.156*j, .076, .056-.005*j, .153, choose(basalt), .029)
+
+    # The plane leans back so the aperture stays open from the adventure camera.
+    # Match the local radii in site_portal.gdshader and the light in SiteLighting.
+    def ring(angle, extra=0, depth=0):
+        return ((.635+extra)*cos(angle), 1.1+(.8+.94*extra)*sin(angle)+.342*depth,
+                -.49-(.291+.342*extra)*sin(angle)+.94*depth)
+
+    n = 32
+    for i in range(n):
+        a, b = i*tau/n, (i+1)*tau/n
+        with finish("Portal"):
+            face([(0, 1.1, -.49), ring(a), ring(b)], "56cdff")
+        # A continuous dark lining closes the joints between carved voussoirs.
+        face([ring(a, -.009), ring(a, .014, .079), ring(b, .014, .079), ring(b, -.009)], shadow)
+        stonework = choose(gothic.ashlar)
+        width = .183 if i%4 == 0 else .156
+        profile = [(0, -.107), (width-.012, -.107), (width, -.077),
+                   (width, .065), (width-.028, .107), (.039, .107), (0, .077)]
+        left = [ring(a+.005, *p) for p in profile]
+        right = [ring(b-.005, *p) for p in profile]
+        for j in range(len(profile)):
+            face([left[j-1], right[j-1], right[j], left[j]], stonework)
+        face(left, umber)
+        face(right[::-1], umber)
+        rod(ring(a, .014, .086), ring(b, .014, .086), .019, brass, 6)
+        rod(ring(a, .132, .109), ring(b, .132, .109), .014, bronzework, 5)
+        t = (a+b)*.5
+        if i%4 == 0:
+            with finish("Alloy"):
+                beam(ring(a+.008, .089, .113), ring(b-.008, .089, .113), .143, bronzework, .35)
+            gem(*ring(t, .088, .138), .048, "6cdfff", 1.23)
+        else:
+            # Raised lozenges inlaid in the stone at each hour mark.
+            with finish("Alloy"):
+                face([ring(t, .044, .111), ring(t+.046, .082, .111),
+                      ring(t, .117, .111), ring(t-.046, .082, .111)], gilt)
 
 
 def fault(x, z, width, height, lean):

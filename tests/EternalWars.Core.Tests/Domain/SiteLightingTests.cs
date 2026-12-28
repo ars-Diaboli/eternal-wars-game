@@ -43,9 +43,10 @@ public class SiteLightingTests
     [Fact]
     public void ThePortalAndShrineVariantsRetainTheirOwnLightColours()
     {
-        var portals = new[] { BuiltInMapObjects.OneWayMonolithEntrance, BuiltInMapObjects.OneWayMonolithExit, BuiltInMapObjects.TwoWayMonolith };
+        var portals = new[] { BuiltInMapObjects.OneWayMonolithEntrance, BuiltInMapObjects.OneWayMonolithExit,
+            BuiltInMapObjects.TwoWayMonolith, BuiltInMapObjects.TownGate };
         var shrines = Enumerable.Range(1, 3).Select(BuiltInMapObjects.ShrineId);
-        Assert.Equal(3, portals.Select(id => Assert.Single(SiteLighting.For(id).ToArray(), s => s.Motion == SiteMotion.Portal).Rgb).Distinct().Count());
+        Assert.Equal(4, portals.Select(id => Assert.Single(SiteLighting.For(id).ToArray(), s => s.Motion == SiteMotion.Portal).Rgb).Distinct().Count());
         Assert.Equal(3, shrines.Select(id => Assert.Single(SiteLighting.For(id).ToArray(), s => s.Motion == SiteMotion.Votive).Rgb).Distinct().Count());
     }
 

@@ -257,8 +257,13 @@ Stage the `wayposts`, `relics` and `sacred` groups with `site-models.py`. Select
 25 models in [PASSAGES](../../tools/object_finishes.py) and check `test_interactables`.
 They share the banks' `sepulchre` quadrants. Keep Glow and the animated Portal separate.
 The [portal shader](../../src/Godot/EternalWars.Godot.Assets/shaders/site_portal.gdshader)
-uses the local aperture centre and radii from `portal_frame`. Keep the gold chevrons
-readable against the centre even with animation disabled.
+uses the local aperture centre and radii from `portal_frame` for monoliths. Keep the gold
+chevrons readable against the centre even with animation disabled.
+
+The Town Gate has a blue vortex between two watchtowers. Match its shader coordinates
+and light to the aperture in `town_gate`. The towers and rim fill the three blocked cells.
+Only the low path extends onto the central visit tile. Leave the two front corners free.
+Check the full span and the older single-column fit with `ModelTextureFilesTests`.
 
 Permanent border and quest gates use paired shields and writs. Use one model per
 gate for both axes. Its piers stand on the outer blocked tiles with a clear lane between

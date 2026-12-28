@@ -63,10 +63,12 @@ public readonly record struct BuildingLayout(float Degrees, float Scale, float O
                 : new(0, Math.Min(1, Math.Min(footprint.Width / width, footprint.Height / depth)), 0);
         }
 
-        if (site.Id == BuiltInMapObjects.TownGate && footprint.Rows is ["BBB", ".V."])
+        if (site.Id == BuiltInMapObjects.TownGate)
         {
-            // Keep the entire threshold between the two free corners.
-            return new(0, Math.Min(1, 1 / width), 0);
+            // The towers fill the back row. Keep the arch over its middle cell when fitting
+            // the older one-column gate, with the paved approach pointing towards the rider.
+            var size = Math.Min(1, Math.Min(footprint.Width / width, footprint.Height / depth));
+            return new(0, size, 0, (size - 1) * .5f);
         }
 
         // Keep the rider clear of narrow passages and the inside corner of an L-shaped site.

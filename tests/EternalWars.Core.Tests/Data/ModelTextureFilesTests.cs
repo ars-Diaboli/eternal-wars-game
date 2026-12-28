@@ -110,7 +110,8 @@ public class ModelTextureFilesTests
             }
             Assert.Equal(site.Id == BuiltInMapObjects.Windmill, slots.Contains("Sails"));
             Assert.Equal(site.Id == BuiltInMapObjects.WaterWheel, slots.Contains("Paddles"));
-            Assert.Equal(site.Id.StartsWith("monolith.", StringComparison.Ordinal), slots.Contains("Portal"));
+            Assert.Equal(site.Id == BuiltInMapObjects.TownGate || site.Id.StartsWith("monolith.", StringComparison.Ordinal),
+                slots.Contains("Portal"));
             var points = SitePositions(glb, File.ReadAllBytes(path));
             var min = points.Aggregate(Vector3.Min);
             var max = points.Aggregate(Vector3.Max);
@@ -137,11 +138,11 @@ public class ModelTextureFilesTests
                 issues.Add($"{name} exceeds its footprint or skyline ({max - min})");
             }
 
-            // Shrines are authored for the current layouts. Older meshes such as gates and
-            // temples still use the legacy entrance. Check both fitted placements below.
+            // Shrines and the town gate use the current entrance. Some older meshes still
+            // use the legacy entrance. Check both fitted placements below.
             var centre = (max + min) * .5f;
-            var shrine = name.StartsWith("object_shrine_", StringComparison.Ordinal);
-            var authored = shrine ? site.Footprint : footprint;
+            var currentApproach = site.Id == BuiltInMapObjects.TownGate || name.StartsWith("object_shrine_", StringComparison.Ordinal);
+            var authored = currentApproach ? site.Footprint : footprint;
             var (dx, dy) = authored.VisitOffset;
             var x = centre.X + dx - ((authored.Width - 1) * .5f);
             var z = centre.Z + dy - ((authored.Height - 1) * .5f);
@@ -171,7 +172,11 @@ public class ModelTextureFilesTests
                         : new BuildingLayout(0, Math.Min(1, Math.Min(fp.Width / across, fp.Height / along)), 0);
                     var (sin, cos) = MathF.SinCos(fit.Degrees * MathF.PI / 180);
                     var pass = placed.CanRotate ? .48f : fp.Width * fp.Height == 1 ? .19f : site.Footprint.IsAdjacent ? .5f : .29f;
-                    if (shrine) pass = .45f;
+                    if (currentApproach) pass = .45f;
+                    if (site.Id == BuiltInMapObjects.TownGate && fp.Width == 3)
+                    {
+                        Assert.InRange(across * fit.Scale, 2.7f, 3f);
+                    }
                     var occupied = false;
                     if (placed.CanRotate) Assert.InRange(across * fit.Scale * fit.StretchX, 2.5f, 3f);
                     foreach (var point in points)
@@ -186,6 +191,11 @@ public class ModelTextureFilesTests
                             occupied = true;
                         }
                         var cell = fp.Rows[Math.Clamp((int)v, 0, fp.Height - 1)][Math.Clamp((int)u, 0, fp.Width - 1)];
+                        if (site.Id == BuiltInMapObjects.TownGate && cell == 'V' && point.Y * fit.Scale > .07f)
+                        {
+                            issues.Add($"{name} has raised portal geometry on the walk-in tile at {u:F2}, {v:F2}");
+                            return;
+                        }
                         if (Math.Abs(u - halfX) > halfX + .0001f || Math.Abs(v - halfZ) > halfZ + .0001f || cell == '.' ||
                             (!fp.IsAdjacent && point.Y * fit.Scale > .11f && Math.Abs(u - vx - .5f) < pass && Math.Abs(v - vy - .5f) < pass))
                         {
