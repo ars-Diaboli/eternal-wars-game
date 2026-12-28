@@ -232,16 +232,17 @@ and inspect `game-pickups`, `editor-pickups` and `game-pickup-arrival`.
 ### Guards and prisons
 
 Run `python tools/site-models.py .shots/sites --group wayposts --group schools`.
-The four removable border guards and the quest guard use [paired posts](../../tools/site_ironwork.py).
+The [tower generator](../../tools/site_ironwork.py) fits each removable guard to one cell.
+Check the shield or open book from above and keep the doorway facing the approach.
 The [prison](../../tools/site_prison.py) fits a single blocked interaction cell. Face the lock and
 short landing outwards. The legacy layout seats the cage west of the walk-on visit.
 
 The six models in `object_finishes.IRONWORK` use the shared site imports. On the prepared
 map mesh, `ObjectMaterials` selects `rural_timber_wagon_fields` for Timber (upper left),
 Alloy (upper right) and Weathered (lower right). Keep the glow shader on lantern glass and
-the quest marker. Rebuild both geometry reductions
+the scribe’s windows. Rebuild both geometry reductions
 in the `site` family and check the [camera comparison](../papers/gothic-guards/README.md)
-with `test_model_parts.py` and the rendered `editor-generated-connections` scene (ADR-800).
+with `test_model_parts.py` and the rendered `editor-generated-connections` scene (ADR-800, ADR-823).
 
 ### Permanent gates and magical markers
 
@@ -252,7 +253,7 @@ The [portal shader](../../src/Godot/EternalWars.Godot.Assets/shaders/site_portal
 uses the local aperture centre and radii from `portal_frame`. Keep the gold chevrons
 readable against the centre even with animation disabled.
 
-Permanent border and quest gates share the guards' shields and writs. Use one model per
+Permanent border and quest gates use paired shields and writs. Use one model per
 gate for both axes. Its piers stand on the outer blocked tiles with a clear lane between
 them. Keep the single-cell source passable on old maps. Garrisons have separate meshes
 for each axis. Check current and legacy layouts with `ModelTextureFilesTests`.

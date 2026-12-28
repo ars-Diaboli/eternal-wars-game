@@ -35,6 +35,8 @@ These are fixed scenery choices in the map editor. Passing weeks do not advance 
 
 When scenery blocks the camera, a gold diamond marks the selected rider and a small pale ring
 marks a currently visible visit point. Both fade at overview distance and hide in clean captures.
+The one-cell Quest Guard and Border Guards omit the ring so the scribe’s book and coloured
+keyhole shields stay visible. Quest Gates and Border Gates keep the ring.
 Route lights have a dark edge to keep them distinct against bright roofs, stone and snow.
 
 At normal play zoom, players should see who can act, where they can travel and what is worth approaching

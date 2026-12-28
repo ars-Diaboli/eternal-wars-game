@@ -34,6 +34,8 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 
 ## Phase 1: Adventure map ✅
 
+- [x] Make [removable guard towers](../docs/papers/gothic-guards/README.md#guard-towers-at-travel-zoom) recognisable on one tile at travel zoom (ADR-823).
+
 [Delivery history](completed/adventure-map.md) · [Stopping, saving and resuming travel](../docs/design/adventure-map.md#movement) (ADR-770, ADR-771, ADR-772) · [Rock and sight](../docs/design/adventure-map.md#fog-of-war) (ADR-765)
 
 ## Phase 2: Armies and combat ✅

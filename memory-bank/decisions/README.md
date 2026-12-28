@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-823**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-824**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -28,7 +28,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 93 |
 | [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 60 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 22 |
-| [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 83 |
+| [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 84 |
 
 ## All decisions
 
@@ -833,7 +833,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [797](presentation-world.md#adr-797-terrain-deposits-and-seasonal-farm-plots-2026-12-27) | presentation-world | Terrain deposits and seasonal farm plots (2026-12-27) | implemented |
 | [798](presentation-world.md#adr-798-materials-and-ground-contact-for-loose-resources-and-treasure-2026-12-27) | presentation-world | Materials and ground contact for loose resources and treasure (2026-12-27) | implemented |
 | [799](presentation-assets.md#adr-799-solid-map-artifacts-with-inventory-paint-2026-12-27) | presentation-assets | Solid map artifacts with inventory paint (2026-12-27) | implemented |
-| [800](presentation-world.md#adr-800-gothic-ironwork-for-removable-guards-and-prisons-2026-12-27) | presentation-world | Gothic ironwork for removable guards and prisons (2026-12-27) | implemented |
+| [800](presentation-world.md#adr-800-gothic-ironwork-for-removable-guards-and-prisons-2026-12-27) | presentation-world | Gothic ironwork for removable guards and prisons (2026-12-27) | implemented; guard silhouettes superseded by ADR-823 |
 | [801](adventure-map.md#adr-801-collect-pickups-from-a-neighbouring-cell-at-the-cost-of-the-step-2026-12-27) | adventure-map | Collect pickups from a neighbouring cell at the cost of the step (2026-12-27) | implemented |
 | [802](adventure-map.md#adr-802-separate-walk-on-entrances-and-blocked-interaction-cells-in-footprints-2026-12-27) | adventure-map | Separate walk-on entrances and blocked interaction cells in footprints (2026-12-27) | implemented |
 | [803](adventure-map.md#adr-803-adopt-adjacent-sites-and-orient-their-footprints-2026-12-27) | adventure-map | Adopt adjacent sites and orient their footprints (2026-12-27) | implemented |
@@ -856,3 +856,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [820](presentation-battle.md#adr-820-portrait-materials-for-haven-sylvan-and-academy-creatures-2026-12-28) | presentation-battle | Portrait materials for Haven, Sylvan and Academy creatures (2026-12-28) | implemented |
 | [821](presentation-battle.md#adr-821-creature-specific-motion-for-the-entire-roster-2026-12-28) | presentation-battle | Creature-specific motion for the entire roster (2026-12-28) | implemented |
 | [822](presentation-battle.md#adr-822-tailored-creature-surfaces-and-movement-previews-2026-12-28) | presentation-battle | Tailored creature surfaces and movement previews (2026-12-28) | implemented |
+| [823](presentation-world.md#adr-823-one-cell-towers-for-removable-guards-2026-12-28) | presentation-world | One-cell towers for removable guards (2026-12-28) | implemented |

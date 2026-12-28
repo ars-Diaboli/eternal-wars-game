@@ -1,8 +1,18 @@
 # Removable guards and prisons
 
+## Guard towers at travel zoom
+
+![Four Border Guards and the Quest Guard shown as paired posts and as towers at 15 m](towers.webp)
+
+At 15 m the square battlements frame the keyhole shield. The book and quill distinguish
+the Scribe’s Tower from all four Border Guards. The game camera uses the same position
+for each pair at 2560 × 1440. Each tower occupies one interaction cell (ADR-823).
+
+## Paired posts and prison study (ADR-800)
+
 ![Six adventure sites before and after the rework, with a camera turn and all three travel presets](comparison.webp)
 
-The game camera shows the previous and current models at 7 m, a 45° turn and the
+The game camera shows the original models and the ADR-800 designs at 7 m, a 45° turn and the
 three quality presets at 15 m. The crops preserve the output pixels. High and Medium
 use 2560 × 1440. Low uses 1280 × 720 with an internal scale of 0.75. The comparison
 uses the same grass clearing in daylight, with ambient wildlife enabled.

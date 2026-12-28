@@ -194,11 +194,12 @@ creatures and buildings, heraldic player colours, iconic map objects).
   physical depth. Show the rims of shields and helms, the folds of cloaks, open chain links,
   rolled scroll ends, bevelled cutting edges and curved glass above a separate mount.
   Keep the inventory painting on these forms so players can recognise the same item from either view (ADR-799).
-- **Removable guards and prisons** (ADR-800). Leave daylight between the ironbound posts.
-  Pair the lantern colour with a gilded shield showing the key bow in silhouette. Red uses a
-  triangle, blue a square, green a hexagon and black a decagon. Give the quest guard a peaked
-  hood, amber light and parchment with a red wax seal. Keep the prison's curved ribs open above
-  the cell and the brass padlock facing the approach. Check the [six sites at travel zoom](../../papers/gothic-guards/README.md).
+- **Removable guards and prisons** (ADR-800, ADR-823). Give each Border Guard a square
+  stone tower with an arched door and a gilded shield tilted towards the camera. The keyhole
+  identifies the colour by shape too. Red uses a triangle, blue a square, green a hexagon
+  and black a decagon. Crown the Quest Guard’s Scribe’s Tower with an open book, quill
+  and red wax seal. Keep the prison's curved ribs open above the cell and the brass padlock
+  facing the approach. Check the [towers at travel zoom](../../papers/gothic-guards/README.md).
 - **The week's light** (ADR-489): the adventure map is lit by the day of the week, a look only: day 1 dawn (a low rose sun in the east,
   mist in the valleys), day 2 morning, days 3–5 full day, day 6 a golden afternoon, day 7 dusk (a low orange sun in the west, a violet
   sky, fireflies over grass, forest and marsh). A new day's light eases in over 3 s. The underground keeps one steady light.

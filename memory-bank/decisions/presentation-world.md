@@ -87,8 +87,9 @@
 | [793](#adr-793-distinct-scenery-on-ice-stone-circles-coal-lava-and-beaches-2026-12-27) | Distinct scenery on ice, stone circles, coal, lava and beaches (2026-12-27) | implemented |
 | [797](#adr-797-terrain-deposits-and-seasonal-farm-plots-2026-12-27) | Terrain deposits and seasonal farm plots (2026-12-27) | implemented |
 | [798](#adr-798-materials-and-ground-contact-for-loose-resources-and-treasure-2026-12-27) | Materials and ground contact for loose resources and treasure (2026-12-27) | implemented |
-| [800](#adr-800-gothic-ironwork-for-removable-guards-and-prisons-2026-12-27) | Gothic ironwork for removable guards and prisons (2026-12-27) | implemented |
+| [800](#adr-800-gothic-ironwork-for-removable-guards-and-prisons-2026-12-27) | Gothic ironwork for removable guards and prisons (2026-12-27) | implemented; guard silhouettes superseded by ADR-823 |
 | [819](#adr-819-skinned-adventure-guards-with-shared-idle-motion-2026-12-28) | Skinned adventure guards with shared idle motion (2026-12-28) | implemented |
+| [823](#adr-823-one-cell-towers-for-removable-guards-2026-12-28) | One-cell towers for removable guards (2026-12-28) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -1181,7 +1182,7 @@ object IDs, visits, rewards and the two distance reductions.
 
 ### ADR-800: Gothic ironwork for removable guards and prisons (2026-12-27)
 
-**Status**: implemented. Extends ADR-798.
+**Status**: implemented. Extends ADR-798. Guard silhouettes superseded by ADR-823.
 
 Players need to recognise a removable obstacle, its condition and the way through at
 travel distance. Use paired ironbound posts with a coloured keyhole shield or a sealed
@@ -1205,3 +1206,14 @@ Sample a quiet [idle loop](../../docs/technical/asset-pipeline.md#skinned-advent
 type and vary its phase by tile so repeated guards move independently inside the existing regional
 batches. Keep the remembered identity, fog, footprint, contact shadow and encounter rules unchanged.
 Retain the portrait library for UI and existing fallback workflows.
+
+### ADR-823: One-cell towers for removable guards (2026-12-28)
+
+**Status**: implemented. Supersedes the removable guard silhouettes in ADR-800.
+
+The paired signs are hard to distinguish at travel distance on a single tile.
+Use [one tower per guard](../../docs/papers/gothic-guards/README.md#guard-towers-at-travel-zoom)
+with a large shield for the border colour or an open book for the quest. Omit the
+[visit ring](../../docs/design/presentation/adventure-map.md#adventure-map-readability)
+on these guards because it overlaps the identifying detail. Keep permanent gate cues,
+prison art, shared materials, interaction cells and removal rules unchanged.
