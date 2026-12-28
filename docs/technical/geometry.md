@@ -7,6 +7,12 @@ to prioritize nature obstacles and scenery.
 
 ## Authoring limits
 
+Every adventure creature has a **10,000 triangle** ceiling across all sizes and presets.
+The retained portrait relief library is separate from the live map roster and follows
+the static intake checks. For dedicated battle meshes use the
+[combat caps by size](../../tools/haven/roster/README.md#fitted-size-and-limits).
+Count the complete actor with equipment in either view. Keep the 2 px² travel review.
+
 For adventure models other than guards and artifacts, include the [quarter-cell planning budget](#cell-budget-trial) alongside the
 enforced LOD0 limit in the brief. Use the screen-space limit below for pass/fail during tuning.
 
@@ -291,7 +297,7 @@ Keep these binary Godot resources in Git LFS. They carry up to two reduced trian
 surface and the corresponding shadow indices. Both reuse the imported vertex streams. A changed
 vertex or index fingerprint triggers a warning and leaves that import on its original levels.
 
-The [skinned adventure guards](asset-pipeline.md#skinned-adventure-guards) use the combat mesh and
+The [skinned adventure guards](asset-pipeline.md#skinned-adventure-guards) use the travel mesh and
 its imported levels on both presets. The static model audit and guard index checks cover the
 portrait relief library. Check the skinned files with the [roster preview](../../tools/haven/README.md#rebuild-and-review)
 and both adventure guard fixtures.

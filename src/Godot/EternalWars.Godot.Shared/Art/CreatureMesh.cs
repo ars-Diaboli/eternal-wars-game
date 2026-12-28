@@ -12,6 +12,8 @@ internal static class CreatureMesh
 
     public static string PathFor(string id) => $"res://shared/scenes/battle/{id.Replace('.', '/')}.glb";
 
+    public static string BattlePathFor(string id) => PathFor($"detail/{id}");
+
     public static ShaderMaterial Paint(string shader)
     {
         var material = new ShaderMaterial { Shader = GD.Load<Shader>($"res://shared/shaders/{shader}.gdshader") };

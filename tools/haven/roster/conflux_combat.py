@@ -1,0 +1,1111 @@
+"""Close combat sculpts. All distances and bone names follow the travel rig."""
+from math import cos, sin, tau
+
+import numpy as np
+
+from skin import (BRONZE, CLOTH, EDGE, FUR, GOLD, IVORY, LIGHT, METAL, PALE,
+                  SIDES, STEEL, TEAM, Skin, X, Y, Z, blend, colour, unit, v)
+
+
+def sculpt(guard):
+    # Reuse the exact rig, including asymmetric arm pivots and release sockets.
+    m = Skin(guard.name, guard.metres, True)
+    m.joints = guard.joints
+    joints = {name: i for i,(name,_,_) in enumerate(m.joints)}
+    if m.name in ('wisp', 'worldwatcher'):
+        armillary(m,joints)
+    elif m.name in ('psychic-elemental','magic-elemental','specter','banshee'):
+        vestments(m,joints)
+    elif m.name in ('gog','magog'):
+        artillery(m,joints)
+    elif m.name in ('breeder','fel-breeder'):
+        brood(m,joints)
+    else:
+        incarnate(m,joints)
+    return m
+
+
+def bulb(m,b,c,r,paint,field=10,n=16):
+    x,y,z = r if not np.isscalar(r) else (r,r,r)
+    m.loft(b,paint,[(c+Y*y*sin(a),x*cos(a),z*cos(a))
+           for a in np.linspace(-1.48,1.48,max(6,n//2+2))],n,field)
+
+
+def path(m,b,points,widths,paint,field=CLOTH,n=8,steps=3,tip=None,flat=1.):
+    """Parallel transport along a cubic spline, e.g. a lock, ripple, tendon or fillet."""
+    if np.isscalar(widths):
+        widths = [widths]*len(points)
+    nodes = np.column_stack((points,widths))
+    slope = np.gradient(nodes,axis=0)
+    t = np.linspace(0,len(nodes)-1,steps*(len(nodes)-1)+1)[:,None]
+    i = np.minimum(t.astype(int).ravel(),len(nodes)-2)
+    u = t-i[:,None]
+    arr = nodes[i]+u*u*(3-2*u)*(nodes[i+1]-nodes[i])+u*(1-u)*((1-u)*slope[i]-u*slope[i+1])
+    centers = arr[:,:3]
+    tangents = np.gradient(centers,axis=0)
+    tangents /= np.linalg.norm(tangents,axis=1)[:,None]
+    across = X if abs(tangents[0,0])<.8 else Z
+    angles = np.arange(n)*tau/n
+    first = len(m.xyz)
+    base,light = colour(paint),colour(tip or paint)
+    for k,(p,d) in enumerate(zip(centers,tangents)):
+        across = unit(across - d*(d@across))
+        normal = np.cross(d,across)
+        radius = max(.00016,arr[k,3])
+        tone = base+(light-base)*(k/(len(arr)-1))
+        ring = p+radius*(np.cos(angles)[:,None]*across+flat*np.sin(angles)[:,None]*normal)
+        for q in ring:
+            m.point(b,q,tone,field)
+        if k:
+            m.join(first+(k-1)*n,n)
+    last = len(m.xyz)-n
+    for i in range(1,n-1):
+        m.tris.extend([(first,first+i+1,first+i),(last,last+i,last+i+1)])
+
+
+def hoop(m,b,c,u,w,radius,width,paint,field=METAL,count=32):
+    path(m,b,[c+radius*(cos(a)*u+sin(a)*w) for a in np.linspace(0,tau,count+1)],
+         width,paint,field,8,1)
+
+
+def fleuron(m,b,c,across,up,r,paint=GOLD):
+    """Four chased petals around a stud."""
+    for side in SIDES:
+        for vertical in SIDES:
+            path(m,b,[c+r*(side*x*across+vertical*y*up) for x,y in
+                 ((0,0),(.27,.46),(.66,.59),(.95,.11),(.65,.19),(.35,.07),(0,0))],
+                 .055*r,paint,13,5,2)
+    bulb(m,b,c,.18*r,EDGE,13,8)
+
+
+def armillary(m,j):
+    large = m.name=='worldwatcher'
+    body,eye = j['Spine_C'],j['Skull_C']
+    c = m.joints[body][2]
+    r = .364 if large else .294
+    bulb(m,body,c,r,'ffddb2',LIGHT,72)
+    # Wisps of moving light skim the pearl inside its three rotating petals.
+    for i in range(11 if not large else 4):
+        axis = unit(v(cos(i),sin(i),cos(i*4)))
+        across = unit(np.cross(axis,Y))
+        normal = np.cross(axis,across)
+        points = []
+        widths = []
+        for t in np.linspace(0,1,39):
+            a = 4.7*t+.82*i
+            d = unit(cos(a)*across+sin(a)*normal+.26*sin(t*8+i)*axis)
+            points.append(c+(r+.004+.019*sin(8*t+i)**2)*d)
+            widths.append(.0006+.0047*sin(t*3.14)**2)
+        path(m,body,points,widths,'fda935',LIGHT,8,1,'fff4de')
+    if large:
+        # Domed honey-coloured iris with individual dark and bright striae.
+        face = c+.343*X
+        m.loft(eye,'c58632',[(face-.016*X,.15,.15,IVORY),(face+.023*X,.113,.113,'fff0b5'),
+               (face+.038*X,.087,.087,'feb63c'),(face+.045*X,.046,.046,'db982b'),
+               (face+.046*X,.034,.034,'301700')],64,13,X,Y,smooth=3)
+        for k in range(48):
+            d = cos(k*tau/48)*Y+sin(k*tau/48)*Z
+            path(m,eye,[face+.047*X+.035*d,face+.043*X+.069*d,face+.032*X+.098*d],
+                 [.001,.0035,.0003],'ffe4a0' if k%3 else '9e5218',LIGHT if k%3 else METAL,5,2)
+        bulb(m,eye,face+.046*X,(.004,.035,.035),'241204',10,24)
+        bulb(m,eye,face+v(.054,.028,.019),.012,IVORY,LIGHT,12)
+        for s in SIDES:
+            line = [c+v(.289+.095*sin(t),s*.109*sin(t),.203*cos(t))
+                    for t in np.linspace(0,tau/2,36)]
+            path(m,eye,line,[.003+.013*sin(i*tau/70) for i in range(36)],'a55d1f',13,10,1,EDGE)
+    for i,name in enumerate(('Train_C','Mantle_C','Neck_C')):
+        band = j[name]
+        u,w = ((unit(v(.81,-.43,0)),Z),(unit(v(.43,.11,.84)),Y),
+               (unit(v(.38,0,-.87)),unit(v(.58,.8,.327))))[i] if large else (unit(v(.48,0,-.87)),Y)
+        w = unit(w-u*(u@w))
+        normal = np.cross(u,w)
+        radius = .387+i*.019 if large else .356
+        n = 120 if large else 76
+        start = len(m.xyz)
+        lips = [[],[]]
+        stamps = []
+        for k in range(n+1):
+            t = k/n
+            a = tau*t if large else i*tau/3-.74+1.53*t
+            direction = u*cos(a)+w*sin(a)
+            tangent = -u*sin(a)+w*cos(a)
+            p = c+direction*radius
+            width = .036 if large else .005+.106*sin(t*tau/2)**.81
+            sections = ((-1,0,BRONZE),(-.94,.008,GOLD),(-.84,.011,EDGE),(-.76,.007,BRONZE),
+                        (-.65,.006,'6e412b'),(0,.009,'975f33'),(.65,.006,'8a5123'),
+                        (.76,.007,BRONZE),(.84,.011,EDGE),(.94,.008,GOLD),(1,0,BRONZE),
+                        (.88,-.012,'583110'),(0,-.015,'3f2213'),(-.88,-.012,'48230f'))
+            for z,h,paint in sections:
+                m.point(band,p-normal*(z*width)+direction*h,paint,13)
+            if k:
+                m.join(start+(k-1)*len(sections),len(sections))
+            for s in SIDES:
+                lips[int(s>0)].append(p+direction*.01+normal*s*width*.84)
+            if k%(10 if large else 8)==5 and width>.023:
+                stamps.append((p+.011*direction,tangent,normal,min(.028,width*.75)))
+        if not large:
+            end = len(m.xyz)-len(sections)
+            for k in range(1,len(sections)-1):
+                m.tris.extend([(start,start+k+1,start+k),(end,end+k,end+k+1)])
+        for stamp in stamps:
+            fleuron(m,band,*stamp)
+        for lip in lips:
+            path(m,band,lip,.0023,'ffdc8a',METAL,6,1)
+        p = c+radius*(u*cos(i*tau/3)+w*sin(i*tau/3))
+        bulb(m,band,p,.032,GOLD,METAL)
+        bulb(m,band,p+.024*unit(p-c),.016,EDGE,TEAM)
+        axis = unit(v(0,.48*(-1)**i,1))
+        path(m,band,[c+(r+.033+i*.036)*(X*cos(a)+axis*sin(a))
+                      for a in np.linspace(i*2.08,i*2.08+2.01,48)],.0037,IVORY,LIGHT,8,1)
+        bulb(m,band,c+(r+.033+i*.036)*(X*cos(i*2.08)+axis*sin(i*2.08)),.019,IVORY,LIGHT)
+
+
+def cloth_panel(m,b,rows,paint,trim,frayed=False,body=False,braid=False):
+    """Gravity folds tapering into the shoulders. Additional silhouette tabs share the hem."""
+    n = 104 if body else 76
+    layers = 5
+    start = len(m.xyz)
+    rows = np.array(rows)
+    slope = np.gradient(rows,axis=0)
+    count = (len(rows)-1)*layers
+    for h in range(count+1):
+        j = min(h//layers,len(rows)-2)
+        t = h/layers-j
+        y,x,r,w,slit = (rows[j]+t*t*(3-2*t)*(rows[j+1]-rows[j])
+                        +t*(1-t)*((1-t)*slope[j]-t*slope[j+1]))
+        bone = blend(0,b,min(1,y/.61)) if body and y<.61 else b
+        for i in range(n+1):
+            u = i/n
+            a = slit+(tau-2*slit)*u
+            sway = sin(a*3+2*y)+.72*sin(a*5+5*y)
+            k = 15*a+1.01*sway
+            ridge = .074*cos(k)+.055*cos(2*k+.4)-.041*sin(a*8+y*3)
+            twist = a+.12*(1-y)*sin(a*2+3*y)*sin(u*tau/2)
+            hem = (1-h/count)**4
+            height = y+hem*(.025*sin(k*.5)**2+.02*sin(a*3)**2)
+            if frayed:
+                height += hem*(.097*sin(1.12*i)**4+.034*sin(.68*i)**2)
+            p = v(x+r*(1+ridge)*cos(twist),height,w*(1+ridge)*sin(twist))
+            m.point(bone,p,trim if h==0 or (not body and i in (0,n)) else paint,CLOTH)
+            m.colours[-1] *= .83+2.63*ridge
+            if h and i:
+                a0 = start+(h-1)*(n+1)+i-1
+                m.tris.extend([(a0,a0+n+1,a0+1),(a0+1,a0+n+1,a0+n+2)])
+    if not body:
+        edges = [m.xyz[start:start+n+1]]
+        for k in (0,n):
+            edges.append([m.xyz[start+i*(n+1)+k] for i in range(count+1)])
+        for i,line in enumerate(edges):
+            if frayed and i==0:
+                continue
+            path(m,b,line,.0039 if braid else .0027,trim,13 if braid else CLOTH,8,2)
+        if braid:
+            for i in range(3,n-2,3):
+                p = m.xyz[start+i+n+1]
+                up = unit(m.xyz[start+i+2*(n+1)]-p)
+                right = unit(m.xyz[start+i+n+2]-p)
+                fleuron(m,b,p+.004*unit(np.cross(up,right)),right,up,.0095,trim)
+
+
+def stone(m,b,c,paint,magic=False):
+    """A faceted pectoral in a deep double collet."""
+    for q,r,dy,tint,f in ((0,.074,.108,'7d512f',13),(.008,.066,.094,EDGE,13),
+                          (.016,.059,.084,'33213a',METAL),(.023,.055,.079,paint,LIGHT)):
+        p = c+q*X
+        m.loft(b,tint,[(p-dy*Y,.003,.001),(p,.027,r),(p+dy*Y,.003,.001)],6,f)
+    for i in range(8):
+        a = i*tau/8
+        p = c+v(.025,.079*cos(a),.056*sin(a))
+        if magic:
+            m.vane(b,c+.051*X,p,.014,X,('2c96f9','82ffaf','ffde48','f78d1b',
+                                         'd11141','763ce6','3f1cd1','f34ab1')[i],IVORY,LIGHT,.13)
+        bulb(m,b,p,.006,EDGE,13,9)
+    bulb(m,b,c+v(.03,-.103),(.009,.025,.013),IVORY,TEAM)
+
+
+def face(m,head,c,tint,hair,shade,dead=False,jaw=None):
+    """Model the socket, eyelid, nose, cheeks and jaw separately from the cranium."""
+    m.loft(head,tint,[(c+v(.028,-.096),.031,.031),(c+v(.019,-.084),.059,.047),
+           (c+v(.01,-.047),.076,.065),(c+v(.003,-.017),.084,.078),
+           (c,.086,.073),(c+.039*Y,.091,.076),(c+.068*Y,.073,.064),
+           (c+.086*Y,.051,.041),(c+.092*Y,.023,.019)],24,10,smooth=3)
+    for s in SIDES:
+        socket = c+v(.076,.003,.032*s)
+        bulb(m,head,socket,(.009,.013,.024),'251819',10)
+        bulb(m,head,socket+.009*X,(.006,.005,.015),shade,10 if dead else LIGHT)
+        bulb(m,head,socket+.015*X,(.002,.004,.002),'0f1013',10,10)
+        path(m,head,[socket+v(.009,.006,-.02*s),socket+v(.011,.013),socket+v(-.002,.023,.021*s),
+                      socket+v(-.023,.018,.036*s)],[.006,.012,.009,.002],hair,10,9,4)
+        bulb(m,head,c+v(.066,-.023,.045*s),(.017,.014,.026),tint)
+        path(m,head,[c+v(.068,-.035,.051*s),c+v(.073,-.044,.034*s),
+             c+v(.079,-.067,.025*s)],[.003,.005,.001],tint,10)
+        bulb(m,head,c+v(.096,-.029,.008*s),(.006,.003,.005),'331f20')
+        bulb(m,head,c+v(-.011,-.014,.074*s),(.016,.03,.012),tint)
+    m.loft(head,tint,[(c+v(.093,-.035),.009,.014),(c+v(.093,-.027),.015,.013),
+           (c+v(.083,-.003),.011,.008),(c+v(.078,.021),.008,.011)],14,10,smooth=3)
+    chin = head if jaw is None else jaw
+    bulb(m,chin,c+v(.07,-.091 if dead else -.078),(.023,.019,.032),tint)
+    mouth = c+v(.09,-.067 if dead else -.055)
+    bulb(m,chin,mouth,(.012,.037 if dead else .005,.024),'1c1018')
+    path(m,head,[mouth+v(.011,-.002,.027*s) for s in (-1,-.5,0,.5,1)],
+         [.001,.003,.002,.003,.001],hair,10,6,2)
+    if dead:
+        for i in range(-3,4):
+            p = mouth+v(.008,.026-.001*i*i,.0049*i)
+            bulb(m,head,p,(.002,.004,.0022),IVORY,8,8)
+
+
+def vestments(m,j):
+    ghost = m.name in ('specter','banshee')
+    wail = m.name=='banshee'
+    mage = m.name=='magic-elemental'
+    chest,cape,head = j['Spine_C'],j['Mantle_C'],j['Gaze_C' if ghost else 'Skull_C']
+    cloth = ('463339' if wail else '676269') if ghost else ('272632' if mage else '2b252b')
+    trim = ('8c643e' if wail else '96928e') if ghost else ('93111f' if mage else '641724')
+    border = '987049' if wail or mage else 'a7a4a0' if ghost else '994638'
+    cloth_panel(m,chest,[(.008,-.064,.293,.311,0),(.048,-.056,.271,.283,0),
+                (.154,-.037,.213,.231,0),(.304,-.013,.177,.211,0),(.494,-.01,.14,.164,0),
+                (.634,0,.117,.141,0),(.805,.003,.125,.166,0),(.913,0,.121,.156,0),
+                (.967,0,.081,.087,0)],cloth,cloth,body=True)
+    if mage or ghost:
+        cloth_panel(m,cape,[(.012,-.196,.401,.352,.74),(.11,-.139,.337,.329,.76),
+              (.29,-.091,.262,.275,.76),(.526,-.063,.206,.246,.65),
+              (.785,-.014,.183,.22,.46),(.91,0,.155,.191,.19),(.99,0,.104,.112,.12)],
+              cloth if ghost else trim,border,frayed=ghost,braid=mage)
+    for i in range(2):
+        cloth_panel(m,cape,[(.621+.104*i,-.041,.214,.312+.01*i,.73-.14*i),
+              (.728+.081*i,-.031,.207,.28,.59-.11*i),(.814+.054*i,-.014,.194,.258,.36),
+              (.896+.023*i,-.009,.173,.219,.24),(.943+.021*i,0,.134,.173,.15),
+              (.978+.018*i,0,.118,.128,.09)],cloth if ghost else trim,border,
+              frayed=ghost,braid=not ghost or wail)
+    if not ghost:
+        stone(m,chest,v(.164,.826),'77edfc' if mage else 'a639c2',mage)
+    c = v(.049,1.068)
+    if wail:
+        face(m,head,v(.105,1.079),'c5bdb3','6d5e5e','29222a',True,j['Jaw_C'])
+        m.tube(head,'a19691',v(.003,.916),c,.068,.071,20,10)
+        for i in range(42):
+            a = tau*i/42
+            p = c+v(.055+.078*cos(a),.052,.074*sin(a))
+            flow = sin(4.79*i)
+            line = [p+v(-.037-.518*t-.061*t*i/42,.137*t*flow-.19*t+.049*sin(9*t+i)*t,
+                        .131*sin(i)*t+.023*sin(13*t+i)) for t in np.linspace(0,1,13)]
+            path(m,head,line,[.002+.027*(1-k/12)**1.37 for k in range(13)],
+                 '716765' if i%2 else 'b2a7a1',FUR,8,2,'dad2ca',.57)
+        hoop(m,head,c+v(.054,.059),X,Z,.086,.011,'633928',13)
+        for i in range(16):
+            p = c+v(.054+.086*cos(tau*i/16),.062,.086*sin(tau*i/16))
+            m.spike(head,'8c5a35',p,p+v(-.026,.041+.042*(i%2)),.013,13,12)
+        for s in SIDES:
+            p = v(.02,.933,.139*s)
+            m.loft(cape,'76462c',[(p-.033*Y,.126,.115),(p,.12,.099,BRONZE),
+                   (p+.05*Y,.089,.073),(p+.07*Y,.033,.031)],24,13,smooth=3)
+            fleuron(m,cape,p+.125*X,Z,Y,.035)
+    else:
+        hood = '61575b' if ghost else '837370' if mage else trim
+        m.loft(head,hood,[(v(-.005,.939),.135,.121),(v(0,1.009),.116,.123),
+               (c,.111,.111),(c+.053*Y,.102,.107),(c+.094*Y,.088,.084),
+               (c+.114*Y,.058,.063),(c+.123*Y,.022,.021)],36,METAL if mage else CLOTH,smooth=4)
+        opening = c+.108*X
+        bulb(m,head,opening,(.042,.105,.087),'140f16',CLOTH,32)
+        for k in range(3):
+            lip = [opening+v(.018-.017*k+.022*cos(a),(.115+.008*k)*cos(a),
+                    (.089+.008*k)*sin(a)*(.92+.08*cos(a))) for a in np.linspace(0,tau,52)]
+            path(m,head,lip,.011 if mage else .016,border if k==1 else hood,
+                 METAL if mage else CLOTH,12,1)
+        if mage:
+            for s in SIDES:
+                for i in range(-5,6):
+                    row = []
+                    for z in np.linspace(-.082,.082,28):
+                        y = i*.031+.96*z*s
+                        k = (y/.103)**2+(z/.078)**2
+                        if k<1.:
+                            row.append(opening+v(.021+.029*(1-k)**.5,y,z))
+                    if len(row)>2:
+                        path(m,head,row,.0038,'d2a475',13,8,1)
+        if ghost:
+            for s in SIDES:
+                bulb(m,head,opening+v(.04,.014,s*.031),(.005,.007,.006),'62e2ff',LIGHT)
+    if ghost:
+        for s in SIDES:
+            arm = j['Prayer_R' if s>0 else 'Prayer_L']
+            wrist = v(.19,.664+s*.03,s*.026)
+            elbow = v(.041,.651,s*.175)
+            path(m,arm,[v(.01,.858,s*.151),elbow,wrist],[.081,.089,.038],cloth,CLOTH,24,9)
+            base = len(m.xyz)
+            cloth_panel(m,arm,[(.259,-.019,.129,.072,.59),(.43,.042,.127,.089,.62),
+                        (.597,.093,.092,.084,.35),(.694,.121,.077,.075,.11)],
+                        cloth,border,True)
+            for q in m.xyz[base:]:
+                q[2] += (.14+.064*(1-q[1]))*s
+            bulb(m,arm,wrist,(.048,.042,.047),'858181')
+            for k in range(4):
+                p = wrist+v(.028,.023-.014*k,s*.023)
+                path(m,arm,[p,p+v(.016,.004,-.027*s),p+v(.023,-.01,-.056*s),
+                     p+v(.012,-.022,-.079*s)],[.009,.01,.009,.005],'b5aea9',10)
+            p = v(.114,.921,s*.119)
+            m.vane(chest,p,v(.163,.856,s*.039),.013,X,trim,border,TEAM)
+        for i in range(17):
+            a = .72+i*(tau-1.44)/16
+            d = v(cos(a),0,sin(a))
+            points = []
+            for t in np.linspace(0,1,12):
+                p = v(-.039-.289*t*t,.821-t*(.61+.16*sin(i*1.347)**2))
+                points.append(p+d*(.199+.189*t+.028*sin(11*t+i)))
+            path(m,cape,points,[.001+.054*sin(t*tau/2)**.62 for t in np.linspace(0,1,12)],
+                 cloth,CLOTH,8,2,'99878c' if wail else 'ada6a0',.32)
+
+
+def embers(m,b,root,size,n,phase=0):
+    """Nested flames blown backwards. The inner filament remains gold."""
+    for k in range(n):
+        a = phase+tau*k/n
+        off = v(cos(a),0,sin(a))
+        curl = v(-sin(a),0,cos(a))
+        h = size*(.61+.56*sin(17*a+2)**2)
+        pts = []
+        radii = []
+        for t in np.linspace(0,1,16):
+            p = root+size*(.15+.19*t)*off+Y*h*t
+            p += size*(t**1.3*(.114*sin(a+8*t)-.46)*X+.088*sin(9*t+a)*curl)
+            pts.append(p)
+            radii.append(size*(.027+.138*sin(t*3.1))*(1-t**.83)+.0005)
+        path(m,b,pts,radii,'ffb11b' if k%3 else 'ffe688',LIGHT if k%3 else CLOTH,
+             8,2,'db2c02' if k%2 else 'f8740a',.51)
+        if k%2==0:
+            strand = [p+r*(off+.32*curl) for p,r in zip(pts,radii)]
+            path(m,b,strand,np.array(radii)*.126,IVORY,LIGHT,5,1,'ff6506')
+
+
+def flash(m,b,p,q,hue,seed,size=.005):
+    """A streamer that forks twice, with a bright line at the centre."""
+    d = unit(q-p)
+    u = unit(np.cross(d,X if abs(d[0])<.87 else Z))
+    w = np.cross(d,u)
+    line = []
+    for i,t in enumerate(np.linspace(0,1,21)):
+        k = i*4.77+seed
+        line.append((1-t)*p+t*q+size*(2+6*sin(3.14*t))*
+                    (u*(sin(k*.31)+.32*sin(k*2))+w*(.56*cos(k*.73)+.21*cos(k*4))))
+    widths = size*(.04+np.sin(np.linspace(.1,3.01,21)))
+    path(m,b,line,widths,hue,LIGHT,6,1,'ffeaae' if hue=='ffb42c' else 'ebfaff')
+    for i in (6,13):
+        g = line[i]
+        path(m,b,[g,g+4*size*(d-u),g+size*(11*d-4*u),g+size*(14*d-10*u),
+             g+size*(19*d-10*u)],size*np.array([.59,.48,.31,.16,.03]),hue,LIGHT,5,1)
+
+
+def swirl(m,b,c,size,seed,kind):
+    # A roll of condensed air, storm cloud or sea foam. Its hollow underside
+    # follows the same current as the tighter curl on the outside.
+    water = kind=='water'
+    paint,lit = {'water':('0f9093','85fff0'),'storm':('4b405e','968ba3'),
+                 'air':('b7bdc8','fff9ec'),'efreet':('392d3c','804732')}[kind]
+    a = seed*1.733
+    d = v(cos(a),0,sin(a))
+    w = v(-sin(a),0,cos(a))
+    pts = []
+    radii = []
+    for t in np.linspace(0,1,13):
+        angle = 6.4*t-.84
+        p = c+size*((.59+.24*t)*cos(angle)*d+(.72-.42*t)*sin(angle)*Y
+                    +.26*cos(angle*1.3)*w-1.11*(1-t)**2*X)
+        pts.append(p)
+        radii.append(size*(.008+.56*sin(t*3.14)**1.11))
+    path(m,b,pts,radii,paint,15 if water else CLOTH,10,2,lit,.76)
+    path(m,b,[p+r*(.7*d+.6*w) for p,r in zip(pts,radii)],np.array(radii)*.12,
+         paint,15 if water else CLOTH,5,1,lit)
+
+
+def tornado(m,j,kind,broad):
+    """The funnel has no straight centreline. The whole outer layer rotates
+    from the tail joint up into the spine, including the fine trailing edges."""
+    chest,tail = j['Spine_C'],j['Tail_C']
+    air = kind in ('air','storm')
+    smoke = kind=='efreet'
+    hot = kind=='fire'
+    width = .188 if broad else .106
+    base = {'air':'afb9c4','storm':'413851','efreet':'3c3140','fire':'ec4204'}[kind]
+    lit = {'air':'f9f2ed','storm':'8a8493','efreet':'754233','fire':'ffb214'}[kind]
+    samples = 84
+    slices = 68
+    first = len(m.xyz)
+    for k,t in enumerate(np.linspace(0,1,slices)):
+        u = 14.7*t if smoke else 9.2*t
+        center = v(.078*sin(u)-.097*(1-t),.018+.747*t,.054*cos(u*.78)*(1-t))
+        radius = .003+width*(t**.8)*(.96+.105*sin(u*1.77))
+        for i in range(samples):
+            a = -tau*i/samples
+            twist = a+u+.15*sin(t*8)
+            fold = sin(4*a+sin(7*t))+.26*sin(11*a-4*t)+.18*cos(9*a+10*t)
+            r = radius*(1+.168*fold)
+            q = center+r*v(cos(twist),.097*cos(4*a),sin(twist))
+            m.point(blend(tail,chest,t*t),q,lit if fold>.76 else base,CLOTH)
+            m.colours[-1] *= .91+.18*fold
+        if k:
+            m.join(first+(k-1)*samples,samples)
+    last = first+(slices-1)*samples
+    for i in range(1,samples-1):
+        m.tris.extend([(first,first+i+1,first+i),(last,last+i,last+i+1)])
+    for i in range(13):
+        line = []
+        widths = []
+        for k,t in enumerate(np.linspace(0,1,slices)):
+            q = m.xyz[first+k*samples+(i*6)%samples]
+            line.append(q)
+            widths.append(.0005+.024*t*(.83+.24*sin(i*1.4+k*.63)))
+        root = len(m.xyz)
+        hue = 'ff6012' if smoke and i%3==0 else lit
+        finish = LIGHT if hot or (smoke and i%3==0) else CLOTH
+        path(m,tail,line,np.array(widths)*(.44 if finish==LIGHT else 1),hue,finish,7,1,
+             'ffdd49' if finish==LIGHT else base)
+        # Distribute every longitudinal sample onto the same joints as the vortex.
+        for idx in range(root,len(m.xyz)):
+            t = ((idx-root)//7)/(slices-1)
+            m.bones[idx] = (tail,chest,0,0)
+            m.weights[idx] = (1-t*t,t*t,0,0)
+    if smoke or air:
+        for i in range(32 if broad else 17):
+            tier = 9+i*53//(32 if broad else 17)
+            p = m.xyz[first+tier*samples+(i*31)%samples]
+            swirl(m,blend(tail,chest,(tier/slices)**2),p,
+                  width*tier/slices*(.32+.34*cos(i)**2),i,kind)
+    else:
+        for i in range(6):
+            embers(m,tail,m.xyz[first+(14+i*6)*samples+9*i],.23,3,i)
+
+
+def breaker(m,j):
+    """A low wave replaces the legs. Its lip rolls back over a hollow barrel."""
+    tail,chest = j['Tail_C'],j['Spine_C']
+    m.loft(tail,'08717a',[(v(.012,.009),.473,.357),(v(-.063,.036),.328,.258),
+           (v(-.089,.143),.158,.213),(v(-.104,.263),.125,.159),(v(-.077,.371),.088,.143),
+           (v(-.043,.467),.119,.162),(v(-.043,.587),.162,.184)],44,15,smooth=5)
+    for i in range(38):
+        s = 2*i/37-1
+        z = s*.309
+        p = v(.403-.069*s*s,.015,z)
+        line = [p,v(.24,.044,z),v(.081,.116,z*.92),v(.093,.205,z*.82),
+                v(.158,.252,z*.73),v(.246,.232,z*.61),v(.277,.174,z*.53)]
+        for k,pt in enumerate(line):
+            pt[1] += .017*sin(i*1.59+k*.74)**2-.091*abs(s)*(k/6)**2
+        path(m,tail,line,[.006,.019,.042,.041,.032,.019,.001],
+             '0d8885' if i%2 else '0e656e',15,9,4,'a2fff5',.7)
+        if i%2:
+            bulb(m,tail,line[-1]+v(.02,-.029,.017*sin(i)),.008+.012*cos(i*4)**2,'85d5d4',15,10)
+    for i in range(13):
+        a = tau*i/13
+        path(m,blend(tail,chest,.26),[v(-.1+.12*cos(a+t*3),.106+.531*t,.164*sin(a+t*3))
+             for t in np.linspace(0,1,19)],.023,'056374',15,8,2,'1ce0c7')
+
+
+def rock(m,b,c,r,i,ice):
+    """An uneven shelf of earth or a cleaved crystal with a paler upper edge."""
+    start = len(m.xyz)
+    n = 7 if ice else 13
+    base = '5285a7' if ice else '412419'
+    mid = '95cbea' if ice else ('75462f' if i%3 else '593220')
+    lit = 'def6ff' if ice else '966745'
+    for k,(y,w,paint) in enumerate(((-.75,.41,base),(-.39,.86,base),(.17,1,mid),
+                                    (.37,.91,mid),(.61,.43,lit),(.67,.26,mid))):
+        for h in range(n):
+            angle = -tau*h/n
+            drift = 1+.17*sin(h*5+i)+.1*cos(k*3+h+i)
+            p = c+r*(v(cos(angle)*w*drift,.79*y+.13*sin(i+h*2),
+                        sin(angle)*w*drift)+y*v(.35*cos(i*7),0,.41*sin(i*11)))
+            p[1] = max(p[1],.005+.001*sin(i*2+k+h))
+            m.point(b,p,paint,15 if ice else 14)
+            m.colours[-1] *= .83+.38*cos(i+angle*3)
+        if k:
+            m.join(start+n*(k-1),n)
+    end = len(m.xyz)-n
+    for k in range(1,n-1):
+        m.tris.extend([(start,start+k+1,start+k),(end,end+k,end+k+1)])
+
+
+def outcrop(m,b,c,r,seed,ice):
+    if ice:
+        for i in range(3):
+            a = i*tau/3+seed
+            d = v(cos(a),0,sin(a))
+            rock(m,b,c+r*.48*d,r*.79,i+seed,True)
+            if i==0:
+                m.loft(b,'378db2',[(c,.44*r,.36*r),(c+r*(.81*d+.21*Y),.27*r,.3*r,'83e9ee'),
+                      (c+r*(1.3*d+.99*Y),.019*r,.018*r,'e9ffff')],6,15,axis=d+Y,across=Y)
+    else:
+        rock(m,b,c,r,seed,False)
+        for i in range(7):
+            a = seed+tau*i/7
+            t = .19*sin(4*i+seed)
+            p = c+r*v(.85*cos(a),t,.84*sin(a))
+            rock(m,b,p,r*(.11+.19*cos(i*7+seed)**2),i+seed,False)
+
+
+def fingers(m,b,c,s,paint,field,r,claw=False,open_hand=False):
+    """Opposed thumb and four uneven, individually curved fingers."""
+    size = r/.061
+    bulb(m,b,c,(.061*size,.036*size if open_hand else .077*size,.064*size),paint,field,18)
+    for i in range(4):
+        u = (1.5-i)*.024
+        if open_hand:
+            p = c+size*v(.039,-.004,s*u)
+            d = size*v(.074-.005*abs(i-1),.072,.48*s*u)
+            line = [p,p+.57*d-.038*size*Y,p+d-.019*size*Y,p+d+size*v(-.014,.016)]
+        else:
+            p = c+size*v(u,-.049,.011*s)
+            d = size*v(.027,-.107+.009*abs(i-1),.36*s*u)
+            line = [p,p+.47*d-.019*size*X,p+d,p+d+size*v(.027,-.016,-.024*s)]
+        path(m,b,line,size*np.array([.016,.014,.011,.006]),paint,field,10,4)
+        bulb(m,b,line[1],size*.014,paint,field,10)
+        if claw:
+            m.spike(b,'3c231a',line[-1]-.01*size*X,line[-1]+size*v(.048,-.018),size*.009,8,9)
+    path(m,b,[c,c+.051*size*X,c+size*v(.083,-.048,-.018*s),
+         c+size*v(.086,-.073,-.04*s)],size*np.array([.026,.018,.015,.007]),paint,field,10,4)
+
+
+def contours(m,b,p,q,r,kind,paint,lit,finish,lower=False):
+    """Model the flexor bulge and the narrow tendons at the wrist or ankle."""
+    d = unit(q-p)
+    u = unit(np.cross(d,X if abs(d[0])<.9 else Z))
+    w = np.cross(d,u)
+    m.loft(b,paint,[(p-.016*d,.74*r,.74*r),(p+.09*(q-p),.92*r,.88*r),
+           (p+.29*(q-p),r*1.05,r,lit),(p+.52*(q-p),.92*r,.89*r),
+           (p+.84*(q-p),.66*r,.61*r),(q,.55*r,.57*r),(q+.022*d,.45*r,.5*r)],
+           24,finish,d,u,smooth=4)
+    for i in range(5):
+        h = i*tau/5
+        a = u*cos(h)+w*sin(h)
+        path(m,b,[p+.44*r*a,.64*p+.36*q+.83*r*a,.35*p+.65*q+.65*r*a,q+.34*r*a],
+             np.array([.19,.25,.16,.07])*r,paint,finish,9,5,lit,.6)
+    if kind in ('void','energy','fire'):
+        charged = kind=='energy'
+        for i in range(3):
+            seam = []
+            for t in np.linspace(0,1,18):
+                a = .44+2.42*i+2.8*t+.082*sin(12*t+i)
+                factor = .79+.326*sin(4.05*t)-.083*t
+                seam.append(p+t*(q-p)+r*factor*(u*cos(a)+w*sin(a)))
+            path(m,b,seam,.004 if not charged else .006,'5893ff' if charged else
+                 'ffba17' if kind=='fire' else '774397',LIGHT,7,2)
+            if charged and lower:
+                flash(m,b,seam[7],seam[-1]+.067*w,'66adff',i,.0029)
+    if kind in ('air','water','storm'):
+        for i in range(7):
+            a = i*tau/7
+            f = r*(cos(a)*u+sin(a)*w)
+            line = [p+.82*f,.7*p+.3*q+f,.3*p+.7*q+.92*f,q+.73*f,q+.46*f-.037*Y]
+            path(m,b,line,r*np.array([.34,.4,.36,.19,.003]),paint,finish,10,5,lit,.64)
+            if i%2==0:
+                swirl(m,b,line[1],r*.7,i,kind)
+    if kind=='fire':
+        embers(m,b,p,.174,4)
+    if kind in ('ice','earth'):
+        for i in range(6 if kind=='earth' else 10):
+            t = i/(5 if kind=='earth' else 9)
+            outcrop(m,b,p+(q-p)*t,r*(1.3-.26*t),13*i+1,kind=='ice')
+
+
+def incarnate(m,j):
+    kind = m.name.split('-')[0]
+    hot = kind=='fire'
+    upgraded = m.name.endswith('elemental')
+    giant = kind in ('water','ice','earth')
+    spectral = kind in ('void','energy')
+    paint,lit,glow,finish = {
+        'air':('b3bfca','e1e2ef','fff8ed',CLOTH),'storm':('3a384b','726680','ffe482',CLOTH),
+        'water':('046569','158e8d','42ffe2',15),'ice':('73b7d4','c8f2fe','6af8ff',15),
+        'earth':('492d21','75492e','ffb326',14),'efreet':('a73c22','c3552d','ff7c15',10),
+        'fire':('f44402','ff8c07','fff496',10),'void':('1b1524','2b2037','b293e2',10),
+        'energy':('0c1027','182958','a1cdff',10)}[kind]
+    chest,head = j['Spine_C'],j['Skull_C']
+    c = m.joints[head][2]+.091*Y
+    h = .849 if giant and kind!='ice' else .92
+    r = .181 if giant or kind=='storm' else .086 if kind=='air' or (hot and not upgraded) else .138
+    m.loft(chest,paint,[(v(-.024,.366),r*.63,r*.66),(v(-.019,.464),r*.82,r*.92),
+           (v(-.021,.54),r*.81,r*.97),(v(-.026,.623),r*.78,r*.89,lit),
+           (v(-.031,.699),r*.87,r*1.14),(v(-.014,h-.081),r*1.09,r*1.32),
+           (v(0,h),r*1.14,r*1.56,lit),(v(.014,h+.06),r*.81,r*.96),
+           (v(.027,h+.094),r*.48,r*.52)],32,finish,smooth=4)
+    if 'Tail_C' in j:
+        if kind=='water':
+            breaker(m,j)
+        else:
+            tornado(m,j,kind,kind in ('storm','efreet'))
+    if kind=='earth' and not upgraded:
+        mantle = j['Mantle_C']
+        m.loft(mantle,paint,[(v(-.009,.008),.476,.437),(v(-.019,.084),.342,.351,lit),
+           (v(-.01,.217),.247,.233),(v(-.045,.427),.16,.182),(v(-.036,.579),.157,.191)],
+           48,14,smooth=4)
+        for k in range(6):
+            y = .05+.08*k
+            r0 = .301-.033*k
+            for i in range(17):
+                a = tau*i/17+.31*k
+                p = v(r0*cos(a)-.028,y+.031*sin(4*a),r0*sin(a))
+                rock(m,mantle,p,.147-.011*k,i*5+k,False)
+        for k in range(91):
+            a = tau*k/91
+            p = v(.449*cos(a),.024,.427*sin(a))
+            rock(m,mantle,p,.033+.038*sin(4*k)**2,k,False)
+    # The coalescing crest of air, water and smoke flows past the shoulders.
+    if kind in ('air','storm','water'):
+        for k in range(46 if kind=='storm' else 26):
+            a = k*2.39
+            y = .572+(h-.505)*k/46 if kind=='storm' else .61+(h-.56)*k/26
+            p = v(r*.81*cos(a),y,1.26*r*sin(a))
+            swirl(m,chest,p,r*(.58+.42*cos(a*.7)**2),k,kind)
+        for i in range(18):
+            swirl(m,head,c+v(-.041-.011*i,.014+.051*sin(i),.091*cos(i)),
+                  r*(.57+.19*sin(7*i)),7*i,kind)
+    if kind=='efreet':
+        face(m,head,c,paint,'64231f',glow)
+        path(m,head,[v(.009,.896),c-.087*Y,c],[.103,.076,.063],paint,10,22,6)
+    else:
+        skull = .131 if giant else .109 if kind=='storm' else .081
+        m.loft(head,paint,[(c-v(.029,.171),skull,.89*skull),(c-.094*Y,skull*.85,.68*skull),
+                   (c+v(.023,-.067),skull*.72,.74*skull),(c+v(.013,-.012),skull*.96,.91*skull),
+                   (c+.036*Y,skull,skull,lit),(c+.066*Y,.84*skull,.84*skull),
+                   (c+.09*Y,.52*skull,.51*skull),(c+.1*Y,.23*skull,.22*skull)],24,finish,smooth=4)
+    if hot:
+        embers(m,head,c-.014*Y,.276,15)
+        embers(m,chest,v(-.04,h-.134),.195,8)
+    if kind in ('earth','ice'):
+        ice = kind=='ice'
+        for i in range(9):
+            a = i*tau/9
+            p = c+v(.065*cos(a),.047*cos(a*3),.084*sin(a))
+            if ice:
+                outcrop(m,head,p,.073,i,True)
+            else:
+                rock(m,head,p,.112,i,False)
+        for i in range(21):
+            a = 2.4*i
+            p = v(-.022+.129*cos(a),.482+(h-.421)*i/21,.162*sin(a))
+            if ice:
+                outcrop(m,chest,p,.114,i,True)
+            else:
+                rock(m,chest,p,.145,i,False)
+                for k in range(4):
+                    rock(m,chest,p+.117*v(cos(a),.72*sin(k),sin(a)),.044,i*5+k,False)
+    for s in SIDES:
+        side = Z*s
+        suffix = '_R' if s>0 else '_L'
+        if 'Thigh'+suffix in j:
+            thigh,shin = j['Thigh'+suffix],j['Shin'+suffix]
+            hip,knee = m.joints[thigh][2],m.joints[shin][2]
+            foot = v(-.027+.105*s,.081,s*.186)
+            contours(m,thigh,hip,knee,.136 if giant else .091,kind,paint,lit,finish)
+            contours(m,shin,knee,foot,.112 if giant else .058,kind,paint,lit,finish,True)
+            width = .136 if giant else .063
+            m.loft(shin,paint,[(foot+v(.067,-.076),.142,width),
+                  (foot+v(.079,-.048),.137,width*.93),(foot+v(.048,-.014),.098,width*.79,lit),
+                  (foot+.019*Y,.062,width*.68),(foot+.046*Y,.048,width*.67)],26,finish,smooth=3)
+            for i in range(5):
+                toe = foot+v(.184-.009*i,-.058,(i-2)*width*.36*s)
+                bulb(m,shin,toe,(.051-i*.004,.02,width*.22),lit,finish,12)
+            if hot:
+                embers(m,shin,foot,.143,5)
+            if giant:
+                for k in range(5):
+                    rock(m,shin,foot+v(.145,0,(k-2)*.049),.082,k,kind=='ice')
+        arm = j[('Cast' if 'Cast'+suffix in j else 'UpperArm')+suffix]
+        hand = j['Elbow'+suffix]
+        a,b = m.joints[arm][2],m.joints[hand][2]
+        palm = (v(.259+.038*s,h-.311,s*(r*1.43+.124)) if kind in ('earth','efreet') else
+                v(.143+.054*s,h-.472,s*(r*1.43+.14)))
+        t = r*(.73 if giant else .64)
+        bulb(m,arm,a,(1.13*t,1.28*t,1.18*t),lit,finish,24)
+        bulb(m,hand,b,(.81*t,.92*t,.83*t),paint,finish,16)
+        contours(m,arm,a,b,t,kind,paint,lit,finish)
+        contours(m,hand,b,palm,t*.91,kind,paint,lit,finish,True)
+        if kind in ('earth','ice'):
+            outcrop(m,hand,palm,.13,31,kind=='ice')
+            for i in range(4):
+                p = palm+v(.057,-.049,(i-1.5)*.047)
+                rock(m,hand,p,.053,i,kind=='ice')
+                if kind=='earth':
+                    for k in range(3):
+                        bulb(m,hand,p+v(.008*k,-.078-.025*k,.003*i),.007-.0017*k,paint,14,9)
+            if kind=='earth':
+                bulb(m,head,c+v(.149,-.021,.051*s),(.011,.008,.016),glow,LIGHT)
+        else:
+            fingers(m,hand,palm,s,lit,finish,min(.085,t*.93),open_hand=kind=='efreet')
+        if spectral or hot or kind=='efreet':
+            # Paired pectoral fans, serratus, obliques and segmented rectus.
+            p = v(r*.76,h-.095,.61*r*s)
+            m.loft(chest,paint,[(p-.062*Y,.22*r,.37*r),(p-.037*Y,.43*r,.63*r,lit),
+                   (p+.014*Y,.55*r,.69*r,lit),(p+.06*Y,.39*r,.69*r),
+                   (p+.113*Y,.18*r,.46*r)],22,finish,smooth=4)
+            for i in range(3):
+                q = v(r*(.71-.049*i),h-.195-.057*i,.26*r*s)
+                bulb(m,chest,q,(.048,.043,.048),lit,finish)
+                path(m,chest,[p+.073*side-.022*i*Y,q+.061*side,q-.032*Y+.031*side],
+                     [.018,.027,.016],paint,finish,9,4)
+            if spectral:
+                for i in range(5):
+                    target = p+v(.008,.028*i-.049,.124*s)
+                    flash(m,chest,v(.179,h-.098),target,glow,i*7,.0023)
+                for k in range(3):
+                    g = b+side*.086+v(.04,-.062*k)
+                    flash(m,hand,g,g+v(.03,.129,.034*s),glow,k,.0027)
+                for k in range(4):
+                    q = a+v(-.111,.079-.171*k,s*.194)
+                    fragment = [q+v(.013*cos(i),.032*sin(.44*i),.011*i*s) for i in range(4)]
+                    path(m,arm,fragment,.006,'958b65',13,6,2)
+                    m.spike(arm,'8f744c',q,q+.024*Y,.016,13,6)
+        if kind=='efreet':
+            chain = j['Censer'+suffix]
+            p = m.joints[chain][2]
+            d = unit(palm-b)
+            m.loft(hand,BRONZE,[(p+d*offset,radius,radius,tint) for offset,radius,tint in
+                   ((-.062,.083,BRONZE),(-.057,.093,GOLD),(-.049,.093,EDGE),(-.045,.085,BRONZE),
+                    (-.04,.086,'278fa1'),(.025,.081,'176574'),(.03,.081,BRONZE),
+                    (.031,.091,GOLD),(.039,.091,EDGE),(.044,.075,BRONZE))],32,METAL,d,Z)
+            across = unit(np.cross(d,Z))
+            for i in range(10):
+                out = cos(i*tau/10)*across+sin(i*tau/10)*np.cross(d,across)
+                bulb(m,hand,p+.084*out,.008,EDGE,13,9)
+            for i in range(5):
+                hoop(m,chain,p-Y*(.097+.041*i),Y,X if i%2 else Z,.028,.006,BRONZE,13,19)
+                if i%2==0:
+                    bulb(m,chain,p-Y*(.093+.041*i)-.028*X,.008,GOLD,13,9)
+        if kind=='storm':
+            flash(m,chest,v(.153,h-.03),a+.117*X,glow,7*s,.006)
+            flash(m,arm,a+.117*X,b+.108*X,glow,9*s,.006)
+            flash(m,hand,b+.108*X,palm+.059*X,glow,11*s,.005)
+        if hot:
+            embers(m,hand,palm-.031*Y,.188,7)
+        if kind=='water':
+            for i in range(9):
+                angle = tau*i/9
+                p = a+.144*v(cos(angle),.21,sin(angle))
+                swirl(m,arm,p,.096,3*i+7,kind)
+                bulb(m,hand,palm+v(.014*i,-.18-.062*sin(i*3),.043*s*cos(i)),
+                     .006+.009*cos(i)**2,'7fdfde',15,10)
+    p = v(1.28*r,h-.077)
+    if kind in ('water','storm','ice'):
+        # A submerged beacon shines through the current. On the storm form
+        # the same centre feeds branching forks that cross the cloud bank.
+        p = v(.287 if kind!='ice' else .239,h-.048)
+        m.loft(chest,lit,[(p-.175*X,.121,.118,paint),(p-.067*X,.111,.094),
+               (p-.013*X,.089,.073),(p,.074,.048,glow)],12,finish,X,Y,smooth=3)
+        m.loft(chest,glow,[(p-.081*Y,.003,.003),(p,.036,.053,'e6fffb'),
+               (p+.081*Y,.003,.003)],6,LIGHT)
+        for s in SIDES:
+            path(m,chest,[p-.092*Y,p+v(.004,0,.068*s),p+.092*Y],
+                 [.002,.007,.002],glow,LIGHT,7,3)
+            if kind=='storm':
+                flash(m,chest,p,v(.192,.926,.332*s),glow,37*s,.005)
+                flash(m,chest,p,v(.184,.671,.29*s),glow,19*s,.006)
+                flash(m,chest,p,v(.191,.541,.123*s),glow,7*s,.004)
+            elif kind=='water':
+                for i in range(3):
+                    path(m,chest,[p-.04*i*Y,p+v(-.028,.016-.025*i,.098*s),
+                         p+v(-.083,.062-.029*i,.168*s),p+v(-.167,.067-.041*i,.252*s)],
+                         [.006,.007,.003,.001],glow,LIGHT,6,6,'289ba5')
+    elif kind not in ('air','efreet'):
+        scalar = .54 if giant else .39
+        m.loft(chest,glow,[(p-.123*scalar*Y,.003,.003),
+               (p,.046*scalar,.079*scalar),(p+.125*scalar*Y,.003,.003)],8,LIGHT)
+    m.vane(chest,v(-.091,.661),v(-.133,.562),.022,-X,lit,paint,TEAM)
+
+
+def horn(m,b,p,s,h,r,sweep):
+    """Grooved swept horn, keels curving back from the socket to an ivory tip."""
+    def curve(t):
+        return p+v(-sweep*(.84*t+.16*sin(2.7*t)**2),
+                   h*(.76*t+.16*sin(5.9*t)+.34*t**4),s*.098*sin(1.95*t))
+    path(m,b,[curve(t) for t in np.linspace(0,1,39)],
+         [max(.0003,r*(1-t**1.45)*(1+.054*cos(72*t))) for t in np.linspace(0,1,39)],
+         '341c1b',16,16,2,'be8a57')
+    for k in range(3):
+        a = tau*k/3
+        line = []
+        for t in np.linspace(.01,.973,26):
+            d = unit(curve(t+.001)-curve(t-.001))
+            u = unit(np.cross(d,Z))
+            line.append(curve(t)+r*(1-t**1.45)*(u*cos(a)+np.cross(d,u)*sin(a)))
+        path(m,b,line,np.linspace(.07*r,.0004,len(line)),'543121',16,6,1,'bd9768')
+
+
+def artillery(m,j):
+    large = m.name=='magog'
+    chest,head,jaw = j['Spine_C'],j['Skull_C'],j['Jaw_C']
+    throw = j['Cast_C' if large else 'Prayer_C']
+    paint,lit = ('73211e','a6382b') if large else ('923121','bd5033')
+    shade = '501d1b'
+    ball = m.joints[j['Grip_C_muzzle']][2]
+    # High humped spine flowing into the short neck.
+    bulb(m,0,v(-.096,.399),(.144,.105,.139),paint,10,26)
+    m.loft(chest,paint,[(v(-.105,.398),.11,.107),(v(-.131,.493),.084,.089),
+           (v(-.129,.562),.101,.102),(v(-.118,.652),.125,.137),
+           (v(-.064,.75),.18,.167),(v(-.031,.821),.19,.159),
+           (v(.027,.897),.159,.119),(v(.082,.941),.094,.079),
+           (v(.11,.953),.049,.045)],36,10,smooth=5)
+    c = v(.191,.883)
+    bulb(m,head,c,(.131,.099,.124),paint,10,32)
+    bulb(m,head,c+v(.096,-.049),(.082,.052,.095),'2c1015')
+    bulb(m,jaw,c+v(.085,-.097),(.09,.032,.089),paint,10,20)
+    bulb(m,head,c+v(.113,-.013),(.069,.031,.083),lit,10,22)
+    for i,(x,y) in enumerate(((.184,.97),(.12,.95),(.064,.938),(-.003,.923),
+                              (-.068,.89),(-.116,.853),(-.173,.812),(-.208,.76),(-.232,.68))):
+        p = v(x,y)
+        d = v(-.082,.106 if large else .073)
+        path(m,head if i<2 else chest,[p-.016*Y,p,p+.57*d+.018*X,p+d],
+             [.024,.027,.014,.0005],shade,16,13,5,'cf9a73')
+    for s,side in zip(SIDES,('L','R')):
+        def q(x,y,z):
+            return c+v(x,y,s*z)
+        # Recessed eyes tucked between overlapping orbital crests.
+        bulb(m,head,q(.103,.016,.06),(.026,.02,.033),'331015')
+        bulb(m,head,q(.122,.017,.058),(.012,.008,.021),'ff8721',LIGHT)
+        bulb(m,head,q(.133,.017,.058),(.004,.006,.003),'ffda53',LIGHT,10)
+        path(m,head,[q(.125,.017,.009),q(.122,.032,.055),q(.087,.054,.084),
+             q(.026,.07,.111),q(-.04,.082,.122)],[.016,.02,.017,.014,.002],lit,10,14,5,paint)
+        path(m,head,[q(.119,-.011,.036),q(.113,-.009,.076),q(.061,.007,.107),
+             q(.015,.006,.124)],[.009,.022,.021,.005],paint,10,12,4,lit)
+        path(m,head,[q(.043,-.021,.091),q(.017,-.015,.13),q(-.08,.026,.172)],
+             [.027,.023,.001],paint,10,10,5,shade,.44)
+        bulb(m,head,q(.178,-.013,.018),(.006,.011,.008),'351015')
+        horn(m,head,q(.016,.052,.077),s,.219 if large else .106,
+             .042 if large else .031,.234 if large else .16)
+        # Stagger the lower teeth so the two rows interlock.
+        for i in range(8):
+            a = .105+i*.211
+            d = v(cos(a),0,s*sin(a))
+            u = c+v(.088,-.029)+.093*d
+            l = c+v(.088,-.09)+.09*v(cos(a-.09),0,s*sin(a-.09))
+            h = .051 if i==4 else .028+.009*sin(2*i)**2
+            for b,p,k in ((head,u,-1),(jaw,l,1)):
+                path(m,b,[p-k*.009*Y,p,p+k*h*.51*Y+.004*d,p+k*h*Y-.004*d],
+                     [.008,.009,.006,.00032],'9a6840',16,9,3,'f3d9aa')
+        path(m,jaw,[q(.087,-.103,.036),q(.122,-.134,.028),q(.133,-.177,.036)],
+             [.035,.017,.001],shade,16,10,5,'b48566')
+        # Serratus and oblique muscles crossing the ribs.
+        for i in range(5):
+            p = v(-.038+.026*i,.559+.04*i,s*(.064+.013*i))
+            path(m,chest,[p,p+v(-.033,.014,.033*s),p+v(-.099,.044,.04*s),
+                 p+v(-.149,.099,.023*s)],[.008,.021,.019,.004],lit,10,12,4,paint,.59)
+        thigh,shin = j['Thigh_'+side],j['Shin_'+side]
+        hip,knee = m.joints[thigh][2],m.joints[shin][2]
+        ankle = v(-.086+s*.146,.101,s*.181)
+        hock = .3*knee+.7*ankle-.069*X
+        contours(m,thigh,hip,knee,.078,'demon',paint,lit,10)
+        bulb(m,shin,knee,(.049,.051,.041),paint)
+        contours(m,shin,knee,hock,.047,'demon',paint,lit,10)
+        path(m,shin,[hock,ankle,ankle+v(.023,-.05),ankle+v(.092,-.069)],
+             [.038,.034,.048,.024],paint,10,20,6)
+        for k in (-1,0,1):
+            p = ankle+v(.127,-.056,.044*k)
+            path(m,shin,[ankle-.03*Y,p-.038*X,p,p+.014*X],[.023,.031,.024,.014],paint,10,12,4,lit)
+            path(m,shin,[p,p+v(.024,0,.009*k),p+v(.042,-.011,.016*k),p+v(.053,-.037,.019*k)],
+                 [.022,.017,.011,.001],'774533',16,12,4,'e0b389')
+        a = v(.012,.758,s*.146)
+        elbow = v(.151,.553,s*.241) if large or s<0 else v(-.218,.693,.267)
+        hold = large or s>0
+        hand = ball+v(-.046,-.074,s*(.11 if large else 0)) if hold else v(.356,.434,-.296)
+        arm = throw if hold else j['UpperArm_L']
+        bulb(m,arm,a,(.093,.099,.085),paint,10,24)
+        contours(m,arm,a,elbow,.067,'demon',paint,lit,10)
+        contours(m,arm,elbow,hand,.049,'demon',paint,lit,10)
+        bulb(m,arm,hand,(.059,.052,.041),paint)
+        for k in range(5):
+            t = (k-2)*.49
+            d = v(cos(t),sin(t),0)
+            p = hand+.034*d
+            line = [p,p+.051*d+.014*Y,p+.091*d+.026*Y-.024*s*Z,p+.104*d-.046*s*Z]
+            if not hold:
+                line = [p,p+.071*d,p+.131*d,p+.154*d-.036*Y]
+            path(m,arm,line,[.019,.015,.013,.008],paint,10,12,4,lit)
+            path(m,arm,[line[-2],line[-1],line[-1]-.034*Y-.012*s*Z],
+                 [.011,.009,.001],shade,16,9,4,'dba57d')
+        if large:
+            u = unit(hand-elbow)
+            w = unit(np.cross(Z,u))
+            y = np.cross(u,w)
+            path(m,arm,[elbow+t*(hand-elbow) for t in (.32,.48,.67,.794)],
+                 [.059,.057,.055,.052],BRONZE,METAL,32,3)
+            for t in (.321,.37,.747,.791):
+                hoop(m,arm,elbow+t*(hand-elbow),w,y,.064-.014*t,.004,GOLD)
+            for t in np.linspace(0,tau,7)[:-1]:
+                fleuron(m,arm,.433*elbow+.567*hand+.056*(w*cos(t)+y*sin(t)),
+                        y*cos(t)-w*sin(t),u,.036)
+            path(m,chest,[v(-.012,.799,s*.151),v(.071,.729,s*.133),v(.119,.683)],
+                 [.016,.024,.017],BRONZE,METAL,13,8,GOLD)
+    if large:
+        hoop(m,chest,v(.133,.652),Y,Z,.039,.008,GOLD)
+    # Twisted cord and staggered strips of tanned hide.
+    waist = v(-.096,.44)
+    for i in range(3):
+        line = [waist+.137*v(cos(t),0,sin(t))+.009*Y*sin(18*t+i*tau/3)
+                for t in np.linspace(0,tau,121)]
+        path(m,0,line,.009,'70442b',7,7,1)
+    for i in range(19):
+        t = i*tau/19
+        d,w = v(cos(t),0,sin(t)),v(-sin(t),0,cos(t))
+        line = [waist+d*(.132+.058*u)+Y*u*(-.192+.07*sin(3*i))+w*.02*sin(i+5*u)
+                for u in np.linspace(0,1,9)]
+        path(m,0,line,[.022,.031,.034,.032,.034,.026,.021,.012,.001],
+             '6b4732',TEAM if i in (0,10) else 7,10,3,'2f201c',.41)
+    r = .127 if large else .079
+    bulb(m,throw,ball,r,'ff9816',LIGHT,32)
+    embers(m,throw,ball-.58*r*Y,r*2.35,21)
+    for k in range(8):
+        line = [ball+r*v(cos(t)*sin(u),-cos(u),sin(t)*sin(u))
+                for u in np.linspace(.1,2.95,30) for t in (tau*k/8+u*1.41,)]
+        path(m,throw,line,.006,'ffe783',LIGHT,7,2,'fc5006')
+
+
+def hatchling(m,b,p,d):
+    """A small horned imp walking across an abdominal plate."""
+    red = '953624'
+    z = unit(np.cross(X,d))
+    def loc(x,y,k):
+        return p+x*X+y*d+k*z
+    bulb(m,b,p,(.062,.046,.048),red,10,14)
+    head = loc(.049,.04,0)
+    bulb(m,b,head,.042,'ac422b',10,16)
+    bulb(m,b,loc(.078,.029,0),(.025,.013,.024),'6b2119',10,12)
+    for s in SIDES:
+        path(m,b,[head+.02*s*z,loc(.031,.091,s*.026),loc(-.004,.112,.033*s)],
+             [.015,.012,.001],'602315',16,8,4,'e4aa74')
+        bulb(m,b,loc(.085,.045,.016*s),.007,'ffa41a',LIGHT,8)
+        for k in (-1,1):
+            a = .046*k
+            path(m,b,[loc(a,.013,.022*s),loc(a-.011,.029,.052*s),
+                 loc(a+.01,-.013,.071*s),loc(a+.039,-.041,.079*s)],
+                 [.017,.015,.013,.006],red,10,9,3,'b75333')
+    path(m,b,[loc(-.043,0,0),loc(-.098,.023,0),loc(-.12,.071,0),loc(-.099,.089,.015),
+         loc(-.087,.071,.015),loc(-.093,.062,.015)],
+         [.013,.009,.006,.004,.003,.001],red,10,8,6)
+
+
+def brood(m,j):
+    fel = m.name=='fel-breeder'
+    chest,sac,head = j['Spine_C'],j['Tail_C'],j['Skull_C']
+    shell = '5f2b1d' if fel else '704229'
+    paint = '9a5640' if fel else 'b17f65'
+    light = 'c9815a' if fel else 'd39e77'
+    belly = 'ae3224' if fel else 'a9685b'
+    # Six swollen lobes with recessed sutures. The crests arch up behind the
+    # waist while the underside remains close to the floor.
+    def surface(t,a):
+        h = .018+(.345 if fel else .279)*sin(t*2.83)**.85
+        r = h*(1.025-.091*(.5+.5*cos(t*tau*6))**4)
+        p = v(-.793+1.052*t,.048+.92*h+.19*t)
+        p += r*v(-.231*sin(a),-sin(a),.94*cos(a))
+        return p
+    first = len(m.xyz)
+    n = 64
+    for k,t in enumerate(np.linspace(0,1,145)):
+        for i in range(n):
+            a = i*tau/n
+            p = surface(t,a)
+            crease = cos(t*tau*6)
+            m.point(sac,p,shell if crease>.93 else belly,14)
+            m.colours[-1] *= (.81-.29*sin(a))*(1.07-.24*crease)
+        if k:
+            m.join(first+(k-1)*n,n)
+    last = len(m.xyz)-n
+    for k in range(1,n-1):
+        m.tris.extend([(first,first+k+1,first+k),(last,last+k,last+k+1)])
+    for k in range(1,6):
+        t = k/6
+        line = [surface(t,a) for a in np.linspace(0,tau,71)]
+        path(m,sac,line,.009,'704422' if fel else '824036',METAL if fel else 14,9,1)
+        if fel:
+            for s in SIDES:
+                p = surface(t,0 if s>0 else tau/2)+.016*s*Z
+                hoop(m,sac,p,X,Y,.035,.007,GOLD,count=22)
+                bulb(m,sac,p+.035*Y,.012,BRONZE,METAL,10)
+    m.loft(chest,paint,[(v(.161,.27),.127,.16,shell),(v(.2,.372),.184,.174,shell),
+           (v(.224,.493),.168,.155,shell),(v(.234,.596),.13,.131,shell),
+           (v(.231,.697),.087,.093),(v(.251,.804),.093,.118),
+           (v(.268,.863),.121,.129),(v(.259,.916),.091,.134),
+           (v(.267,.951),.055,.061),(v(.298,1.024),.042,.046)],30,10,smooth=4)
+    c = v(.326,1.057)
+    face(m,head,c,paint,'49231d','ff8626',jaw=j['Jaw_C'])
+    bulb(m,head,c+v(-.039,.021),(.087,.077,.081),'3f1e1b',FUR,26)
+    for s,side in zip(SIDES,('L','R')):
+        def q(x,y,z):
+            return c+v(x,y,s*z)
+        # Crown tines fan above the temples, the lower horns turning outwards.
+        for i in range(3 if fel else 2):
+            horn(m,head,q(.036-.031*i,.065-.021*i,.048+.015*i),s,
+                 (.257 if fel else .129)-.043*i,.019+.003*i,.163+.04*i)
+            path(m,head,[q(.081,.033-.012*i,.018+i*.009),q(.056,.05-i*.011,.055),
+                 q(.023-i*.03,.074-.019*i,.062+i*.01)],
+                 [.001,.009,.016],'472019',16,9,5,shell)
+        path(m,head,[q(-.011,0,.071),q(-.038,.017,.106),q(-.088,.043,.159)],
+             [.024,.017,.001],paint,10,10,5,shell,.56)
+        for i in range(11):
+            a = i*.291
+            k = .052*sin(i*7)
+            line = [q(-.058-.025*cos(a),.044,.069*sin(a)),q(-.103,-.042,.072*sin(a)),
+                    q(-.142+k*.34,-.127,.079*sin(a)+k*.38),
+                    q(-.191+k*.72,-.196,.099*sin(a)),q(-.236,-.225+k,.087*sin(a)),
+                    q(-.333+k,-.286,.106*sin(a)+.19*k),q(-.422+k,-.309+k,.131*sin(a))]
+            path(m,head,line,[.019,.025,.023,.017,.012,.008,.001],
+                 '2b1817' if i%2 else '4d2620',FUR,10,4,'723822',.59)
+        # Overlapping chitin around the ribs with polished bevels.
+        for i,(x,y,r) in enumerate(((.375,.859,.125),(.371,.811,.12),(.341,.765,.105),
+               (.324,.717,.098),(.341,.663,.109),(.367,.605,.131),(.389,.546,.156),
+               (.401,.481,.168),(.394,.414,.178),(.367,.354,.17))):
+            p = v(x,y)
+            line = [p,p+v(-.016,.021,s*r*.56),p+v(-.067,.049,s*r*.92),
+                    p+v(-.119,.067,s*r),p+v(-.183,.074,s*r*.82)]
+            path(m,chest,line,[.015,.026,.023,.02,.004],shell,16,14,5,paint,.67)
+            path(m,chest,[u+v(.012,-.009,s*.006) for u in line],
+                 [.004,.007,.006,.004,.001],light,16,8,5,shell)
+            if fel and i%2==0:
+                path(m,chest,[u+v(.006,-.022,s*.007) for u in line],
+                     [.001,.004,.003,.002,.001],'f4561a',LIGHT,7,3)
+        path(m,chest,[v(.321,.931,.1*s),v(.356,.906,.06*s),v(.382,.863)],
+             [.01,.013,.003],shell,TEAM,10,6)
+        upper,hand = j['UpperArm_'+side],j['Elbow_'+side]
+        a,b = m.joints[upper][2],m.joints[hand][2]
+        wrist = b+v(.201,-.112,.031*s)
+        bulb(m,upper,a,(.056,.054,.05),paint,10,18)
+        contours(m,upper,a,b,.039,'demon',paint,light,10)
+        contours(m,hand,b,wrist,.031,'demon',paint,light,10)
+        fingers(m,hand,wrist,s,shell,16,.041,True)
+        # Each pair has its own diagonal stride. The centre pair alternates
+        # left and right labels on the inherited rig.
+        for i in range(3):
+            suffix = ('L' if s*(1 if i!=1 else -1)<0 else 'R')+'_'+str(i)
+            joint,shin = j['Haunch_'+suffix],j['Hock_'+suffix]
+            a,b = m.joints[joint][2],m.joints[shin][2]
+            d = v(.418-.32*i,.107,s*.398)
+            tip = d+v(.086-.056*i,-.096,.044*s)
+            path(m,joint,[a,.57*a+.43*b+.026*Y,b],
+                 [.05,.046,.032],shell,16,18,6,paint)
+            bulb(m,shin,b,.042,shell,16,16)
+            path(m,shin,[b,.71*b+.29*d,.33*b+.67*d,d,tip],
+                 [.041,.043,.019,.023,.008],paint,16,18,6,shell)
+            for k in SIDES:
+                off = unit(np.cross(d-b,Z))*k
+                path(m,shin,[b+.028*off,.71*b+.29*d+.04*off,.33*b+.67*d+.017*off,d+.018*off],
+                     [.008,.011,.007,.002],light,16,8,5,shell)
+                path(m,shin,[tip+.021*Y,tip+.018*k*X,tip+v(.041*k,-.007,s*.019)],
+                     [.011,.008,.001],shell,16,8,4,'cb975f')
+            for k in range(5):
+                p = b+k*.15*(d-b)+.02*Z*s
+                path(m,shin,[p,p+v(-.009,.017,.02*s),p+v(-.023,.041,.039*s)],
+                     [.016,.011,.0006],shell,16,8,4,light)
+        for k in range(1,5):
+            t = (k+.5)/6
+            a = -.34 if s>0 else tau/2+.34
+            if fel:
+                p = surface(t,a)-.009*s*Z
+                bulb(m,sac,p,(.043,.056,.019),'d04a1b',14,16)
+                bulb(m,sac,p+.015*s*Z,(.022,.025,.01),'ff701a',LIGHT,16)
+            for i in range(4):
+                line = [surface(t+.045*cos(5*u+i),a+s*(.73*u-.72+.29*i))
+                        for u in np.linspace(0,1,17)]
+                path(m,sac,line,[.001+.005*sin(u*tau/32) for u in range(17)],
+                     'bd5939' if fel else '8e473a',14,6,1)
+            if k in ((3,4) if fel else (1,3)):
+                hatchling(m,sac,surface(t,a),unit(.82*s*Z+.38*Y))
+    if not fel:
+        hatchling(m,sac,surface(.58,-tau/4)+.023*Y,Y)

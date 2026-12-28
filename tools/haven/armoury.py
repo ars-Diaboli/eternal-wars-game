@@ -1,0 +1,886 @@
+"""Close combat equipment for Haven. All distances and sockets are in bind space."""
+from math import cos, sin, tau
+
+import numpy as np
+
+from skin import (BELT, BLUE, BOOT, BRONZE, CLOTH, DARK, EDGE, GOLD, IVORY, LIGHT,
+                  LINEN, MAIL, METAL, PALE, SIDES, SKIN, STEEL, TEAM, WOOD,
+                  X, Y, Z, blend, unit, v)
+
+TIMBER, LEATHER, FLESH = 6, 7, 10
+IRON, RUSSET, TARNISH = '585864', '84482c', '8b633d'
+
+
+def radial(d, normal):
+    """Project a preferred direction into the local section of a limb."""
+    return unit(normal-d*np.dot(normal, d))
+
+
+def sweep(m, bone, points, across, finish, n=10):
+    """Turn sections at each knuckle, keeping the width axis in the finger plane."""
+    first = len(m.xyz)
+    for k, (p, width, depth, colour) in enumerate(points):
+        tangent = unit(points[min(k+1, len(points)-1)][0] - points[max(k-1, 0)][0])
+        a = radial(tangent, across)
+        b = np.cross(tangent, a)
+        for i in range(n):
+            angle = i*tau/n
+            m.point(bone, p+width*cos(angle)*a+depth*sin(angle)*b, colour, finish)
+        if k:
+            m.join(first+(k-1)*n, n)
+    end = len(m.xyz)-n
+    for i in range(1, n-1):
+        m.tris.extend([(first, first+i+1, first+i), (end, end+i, end+i+1)])
+
+
+def pin(m, bone, p, normal, radius, colour):
+    m.loft(bone, colour, [(p-.42*radius*normal, radius, radius),
+                          (p+.29*radius*normal, radius, radius),
+                          (p+.7*radius*normal, .56*radius, .56*radius)],
+           10, METAL, normal, Y if abs(normal[1]) < .9 else X)
+
+
+def open_hand(m, wrist, p, side, tint):
+    # The cleric offers the palm upwards. The spirit's unused arm hangs relaxed.
+    relaxed = m.name == 'radiant-spirit'
+    d = unit(v(.72, .24, .69*side)) if m.name == 'seraph' else unit(v(1, .213))
+    if relaxed:
+        d = unit(v(.21, -1, .176))
+    up = radial(d, -Z if relaxed else Y)
+    span = side*np.cross(d, up)
+    m.loft(wrist, tint, [(p-.049*d, .024, .022, 'ac664b'),
+                         (p-.028*d, .03, .019), (p, .037, .017),
+                         (p+.026*d, .035, .013), (p+.033*d, .028, .009)],
+           18, FLESH, d, span)
+    # Cupped centre and a fleshy rise at the base of the thumb.
+    m.loft(wrist, tint, [(p-.034*d-.011*span, .012, .012),
+                         (p-.021*span+.006*up, .016, .017),
+                         (p+.017*d-.021*span+.007*up, .012, .009)], 8, FLESH, d, span)
+    for i, length in enumerate((.059, .064, .059, .046)):
+        base = p+d*(.022-.002*i)+span*(i-1.5)*.016
+        forward = d+span*(i-1.38)*.116
+        arc = ((.006 if relaxed else .012)+.0032*i)*up
+        pad = base+length*forward+arc
+        w = .0086-.00045*i
+        path = [(base-.007*d, w*1.17, .013, tint), (base+.013*d, w, .011, tint),
+                (base+.47*length*forward+.25*arc, w*1.04, .009, 'c9825c'),
+                (base+.72*length*forward+.61*arc, w*.91, .0079, tint),
+                (pad-.004*d, w*.89, .007, tint), (pad, w*.53, .004, 'e2a983')]
+        sweep(m, wrist, path, span, FLESH)
+        m.vane(wrist, pad-.015*d-.007*up, pad-.003*d-.006*up,
+               .0044, -up, 'b47657', 'efbf98', FLESH, .13)
+        m.vane(wrist, p-.024*d+(i-1.5)*.009*span-.018*up,
+               base+.008*d-.011*up, .0039, -up, 'ab6b49', 'eab58a', FLESH, .69)
+    thumb = [(p-.02*d-.023*span, .016, .012, tint),
+             (p-.037*span+.006*up, .015, .014, tint),
+             (p+.011*d-.05*span+.015*up, .011, .011, 'be7856'),
+             (p+.026*d-.055*span+.026*up, .009, .01, tint),
+             (p+.033*d-.055*span+.03*up, .005, .006, 'e8aa84')]
+    sweep(m, wrist, thumb, up, FLESH, 12)
+
+
+def hand(m, wrist, p, side, grip, plated, palm):
+    glove = m.name == 'marksman'
+    finish = METAL if plated else LEATHER if glove else FLESH
+    tint, shadow, bright = ((STEEL, DARK, PALE) if plated else
+                            ('673d2a', '39231c', '926045') if glove else
+                            ('d38d64', '9c5e40', 'edb68d'))
+    if palm or (side > 0 and m.name == 'radiant-spirit'):
+        open_hand(m, wrist, p, side, tint)
+        return
+    if m.name == 'seraph':
+        grip = v(.6*grip[0], grip[1], -.8*grip[0])
+    pull = m.name == 'archer' and side > 0
+    trigger = glove and side > 0
+    if pull:
+        p = p-.029*Z
+    out = radial(grip, side*Z)
+    front = np.cross(grip, out)*side
+    length = .028 if pull or m.name == 'monk' else .034
+    back = p+length*out
+    m.loft(wrist, tint, [(back-.046*front-.009*out, .022, .018, shadow),
+                         (back-.031*front-.003*out, .034, .019),
+                         (back-.004*front, .037, .014),
+                         (back+.013*front, .035, .012),
+                         (back+.022*front, .027, .008, shadow)], 16, finish, front, grip)
+    # Proximal joints follow an arc. Shorten and tuck in the little finger.
+    for i in range(4):
+        y = (.026-.017*i)*grip
+        r = .0096-i*.0005
+        knuckle = back+y+front*(.013-.001*i**2)
+        end = p+y-.022*out+front*(.006+.002*i)
+        a = knuckle+.016*front-.008*out
+        b = p+y+.035*front+.003*out
+        c = p+y+.028*front-.017*out
+        if trigger and not i:
+            b += .019*front
+            c += .034*front+.009*out
+            end += .045*front
+        if pull:
+            a -= .007*front
+            b -= .018*front
+            c += .003*out-.018*front
+            end += .013*out-.008*front
+        sweep(m, wrist, [(knuckle-.015*front, r, .011, tint),
+                         (knuckle, 1.12*r, .013, bright), (a, r, .011, tint),
+                         (b, 1.03*r, .01, shadow), (c, .94*r, .009, tint),
+                         (end, .82*r, .008, tint), (end-.005*front, .61*r, .005, bright)],
+              grip, finish, 10)
+        if plated:
+            # Separate steel knuckle and middle phalanx plates overlap the glove.
+            m.loft(wrist, STEEL, [(knuckle-.013*front+.007*out, r, .006, IRON),
+                                  (knuckle+.007*out, r*1.13, .011, PALE),
+                                  (a+.006*out, r, .006, STEEL)], 10, METAL, front, grip)
+            sweep(m, wrist, [(a+.007*out, r*.94, .006, IRON),
+                             (b+.009*front, r*1.03, .006, PALE),
+                             (c+.006*front, r*.93, .005, STEEL)], grip, METAL, 9)
+            pin(m, wrist, knuckle+.017*out, out, .0039, BRONZE)
+            m.vane(wrist, back+.67*y-.029*front+.014*out,
+                   knuckle+.015*out, .0069, out, IRON, PALE, METAL, .34)
+        else:
+            m.vane(wrist, back-.032*front+.64*y+.012*out, knuckle+.012*out,
+                   .004, out, shadow, bright, finish, .49)
+    thumb = [(back-.03*front+.011*grip, .02, .014, shadow),
+             (p-.027*front+.011*out+.027*grip, .016, .017, tint),
+             (p-.014*front-.013*out+.033*grip, .014, .014, bright),
+             (p+.008*front-.025*out+.028*grip, .012, .012, tint),
+             (p+.022*front-.023*out+.019*grip, .011, .011, tint),
+             (p+.027*front-.022*out+.015*grip, .006, .007, bright)]
+    sweep(m, wrist, thumb, grip, finish, 12)
+
+
+def links(m, start, n, rows, axis, bone):
+    """Alternate the lay of exposed mail. Seat each link on the creased sleeve."""
+    for k, row in enumerate(rows):
+        i = int(row)
+        t = row-i
+        begin = start+i*n
+        a = np.array(m.xyz[begin:begin+n])
+        b = np.array(m.xyz[begin+n:begin+2*n])
+        rim = a+t*(b-a)
+        centre = rim.mean(axis=0)
+        radius = np.linalg.norm(rim-centre, axis=1).mean()
+        count = round(tau*radius/.013)
+        for j in range(count):
+            step = (j+.5*(k%2))*n/count
+            u = int(step)
+            p = rim[u]+(step-u)*(rim[(u+1)%n]-rim[u])
+            out = unit(p-centre)
+            normal = unit(out+(.46 if k%2 else -.46)*axis)
+            ring(m, bone, p+.0016*out, normal, .0071, .00165,
+                 '716c68' if k%2 else '938a82', axis, 8, 4, 1.08)
+
+
+def vestment(m, upper, fore, wrist, hinge, join, root, elbow, palm, side, cloth):
+    priest = m.name == 'priest'
+    hem = GOLD if priest else 'ab7244'
+    lining = '405d77' if priest else '4c2b1d'
+    axis = unit(palm-elbow)
+    limb = unit(elbow-root)
+    fall = unit(axis-Y*axis[1])
+    cuff = palm-.055*axis-(.151 if side < 0 else .109)*Y
+    m.loft(upper, cloth, [(root-.047*limb, .054, .061), (root+.041*limb, .087, .085),
+                          (.47*root+.53*elbow, .081, .089),
+                          (.28*root+.72*elbow, .092, .081),
+                          (elbow, .082, .076, cloth, hinge)], 20, CLOTH, limb, Z, .094)
+    start = len(m.xyz)
+    n = 64
+    rings = [(elbow-.05*fall, .058, .079, cloth, hinge),
+             (elbow-.041*fall-.039*Y, .076, .131, cloth, hinge),
+             (elbow-.082*Y, .086, .172, cloth, hinge),
+             (.73*elbow+.27*palm-.108*Y, .09, .187, cloth, hinge),
+             (.54*elbow+.46*palm-.113*Y, .097, .191, cloth, fore),
+             (cuff-.042*axis, .1, .216, cloth, join),
+             (cuff-.038*axis, .101, .217, hem, join),
+             (cuff-.032*axis, .102, .219, lining, join),
+             (cuff-.009*axis, .102, .219, lining if priest else cloth, join),
+             (cuff-.007*axis, .101, .219, hem, join),
+             (cuff, .099, .218, hem, join),
+             (cuff+.003*axis, .088, .211, lining, join),
+             (cuff-.044*axis, .071, .183, lining, join),
+             (cuff-.095*axis, .049, .106, BOOT, fore)]
+    # Interpolate just the cloth between the shoulder and trim. Gather it into
+    # sweeping folds near the elbow and release it at the hanging cuff.
+    trim_start = 5
+    folds = []
+    for r in range(trim_start):
+        a, b = rings[r:r+2]
+        for i in range(4):
+            t = i*.25
+            p, w, h = ((1-t)*a[k]+t*b[k] for k in range(3))
+            folds.append((p, w, h, cloth, a[4] if t < .5 else b[4]))
+    rings = folds+rings[trim_start:]
+    first = len(folds)
+    m.loft(fore, cloth, rings, n, CLOTH, fall, np.cross(Y, fall))
+    for i, p in enumerate(m.xyz[start:]):
+        row, col = divmod(i, n)
+        a = tau*col/n
+        below = max(0, palm[1]-.086-p[1])
+        t = min(first, row)/first
+        wave = sin(6*a-1.86*t)+.53*cos(9*a+1.68*t)
+        p += (p-rings[row][0])*(.073*wave+.067*sin(26*t+cos(3*a)*2)*sin(tau*.5*t))
+        p[0] -= below*.42
+        p[1] += .023*sin(3*a)*min(1, below*6)
+        m.colours[start+i] *= .84+.22*wave
+    if priest:
+        for i in range(0, n, 2):
+            a = m.xyz[start+(first+2)*n+i]
+            b = m.xyz[start+(first+3)*n+(i+2)%n]
+            normal = unit(a-rings[first+2][0])
+            mid = m.xyz[start+(first+2)*n+(i+1)%n]
+            m.vane(join, a, mid+.024*axis, .0036, normal, GOLD, EDGE, METAL, .34)
+            m.vane(join, mid, b, .0036, normal, GOLD, EDGE, METAL, .34)
+            pin(m, join, mid+.012*axis, normal, .0029, GOLD)
+    else:
+        for i in range(n):
+            p = m.xyz[start+(first+5)*n+i]
+            d = unit(p-rings[first+5][0])
+            m.vane(join, p-.005*axis, p+.004*d+.011*axis*(.93+.49*cos(i*13.47)),
+                   .0036, d, '9f6836', 'a47147', CLOTH, .29)
+    m.tube(join, SKIN, palm-.136*axis, palm, .034, .022, 10, FLESH, tip=wrist)
+
+
+def harness(m, upper, hinge, fore, join, root, elbow, palm, side, metal, deep):
+    """Nested shoulder lames, couter, tapering vambrace and flared wrist defence."""
+    limb, d = unit(elbow-root), unit(palm-elbow)
+    out = radial(limb, side*Z)
+    front = np.cross(limb, out)
+    if front[0] < 0:
+        front = -front
+    hub = root+.019*out
+    trim = 'c29b67' if m.name == 'paladin' else GOLD
+    layers = 3 if deep or m.name == 'guardian' else 2
+    n = 32
+    rings = [(-.081, .024, PALE), (-.069, .053, metal), (-.045, .081, metal),
+             (-.009, .097, metal), (.014, .101, metal), (.016, .104, trim),
+             (.024, .105, trim), (.028, .089, DARK)]
+    for k in range(layers-1):
+        y = .036+.044*k
+        r = .094-.009*k
+        rings.extend([(y, r-.008, metal), (y+.029, r, metal), (y+.032, r+.003, trim),
+                      (y+.038, r+.003, trim), (y+.041, r-.013, DARK)])
+    start = len(m.xyz)
+    m.loft(upper, metal, [(hub+limb*y, r, r*1.04, tone) for y, r, tone in rings],
+           n, METAL, limb, out)
+    for i, p in enumerate(m.xyz[start:]):
+        a = tau*i/n
+        reach = min(1, (rings[i//n][0]+.081)*10)
+        p += limb*reach*(.017*cos(a)+.045*min(0, cos(a))-.007*cos(4*a))
+    for j in range(0, n, 4):
+        a = tau*j/n
+        if cos(a) > -.5:
+            p = m.xyz[start+5*n+j]
+            pin(m, upper, p, unit(p-hub), .006, BRONZE)
+    if deep or m.name in ('crusader', 'seraph', 'radiant-spirit'):
+        m.sun(upper, hub+.101*front+.009*limb, front, .032, rays=7)
+    if deep:
+        for k in range(-2, 3):
+            a = m.xyz[start+2*n+(2*k)%n]
+            p = m.xyz[start+4*n+(2*k)%n]
+            m.vane(upper, a, p, .008, out, trim, metal, METAL, .37)
+        if m.name != 'seraph':
+            m.loft(upper, metal, [(root+t*(elbow-root), r, r*1.04, colour)
+                                  for t, r, colour in [(.29, .062, DARK), (.33, .069, trim),
+                                                       (.41, .067, metal), (.57, .068, metal),
+                                                       (.592, .07, trim), (.606, .067, DARK),
+                                                       (.63, .064, metal), (.74, .065, metal),
+                                                       (.765, .066, trim), (.79, .062, IRON)]],
+                   24, METAL, limb, out)
+    m.loft(hinge, metal, [(elbow-.064*limb, .049, .051, DARK),
+                          (elbow-.047*limb, .06, .062, trim),
+                          (elbow-.041*limb, .059, .061),
+                          (elbow+.008*limb, .062, .061),
+                          (elbow+.031*limb, .056, .054),
+                          (elbow+.051*limb, .035, .033, trim)], n, METAL, limb, out)
+    wing = elbow+.058*out
+    m.loft(hinge, metal, [(wing+limb*h, r, w, tone) for h, r, w, tone in [
+        (-.079, .006, .004, trim), (-.044, .044, .01, trim),
+        (-.038, .046, .012, metal), (.004, .052, .017, metal),
+        (.032, .046, .01, trim), (.063, .004, .002, trim)]], 14, METAL, limb, front)
+    pin(m, hinge, wing+.016*out, out, .014, trim)
+    ring(m, hinge, wing+.016*out, out, .016, .0022, BRONZE, limb)
+    start = len(m.xyz)
+    m.loft(fore, metal, [(elbow+t*(palm-elbow), r, r*.94, colour, joint)
+                         for t, r, colour, joint in (
+                             (.13, .051, DARK, hinge), (.23, .056, trim, fore),
+                             (.263, .056, trim, fore), (.28, .054, metal, fore),
+                             (.42, .052, metal, fore), (.61, .043, metal, fore),
+                             (.69, .041, trim, join), (.73, .042, trim, join),
+                             (.749, .039, DARK, join), (.82, .038, metal, join),
+                             (.877, .042, metal, join), (.905, .043, trim, join))],
+           n, METAL, d, side*Z)
+    for i, p in enumerate(m.xyz[start:]):
+        t, col = divmod(i, n)
+        if t < 5:
+            p += d*(.013*sin(tau*col/n))
+    if deep:
+        for k in (-1, 0, 1):
+            a = m.xyz[start+3*n+(k*3)%n]
+            b = m.xyz[start+6*n+(k*3)%n]
+            m.vane(fore, a, b, .008, out, trim, metal, METAL, .4)
+        if m.name != 'paladin':
+            for s in SIDES:
+                # Raised scrolls mirror one another along the top of the vambrace.
+                for j in range(3):
+                    angle = .62*j+.34
+                    w = radial(d, side*Z)
+                    t = np.cross(d, w)
+                    last = None
+                    for i in range(18):
+                        u = i/17
+                        a = s*(angle+(.28-.19*u)*cos(tau*1.35*u))
+                        x = .42+.073*u+(.136-.077*u)*sin(tau*1.35*u)
+                        r = .054-.04*(x-.3)
+                        p = elbow+x*(palm-elbow)+r*(w*cos(a)+t*sin(a))
+                        if last is not None:
+                            m.tube(fore, GOLD, last, p, .00165, .00152, 5, METAL)
+                        last = p
+    if m.name in ('sacred-warrior', 'radiant-spirit', 'seraph'):
+        # Acanthus leaves follow the actual outer curve of the cap and lower lames.
+        for row in (3, 5, 9, 14):
+            for j in range(0, n, 2):
+                a = tau*j/n
+                if cos(a) < -.5:
+                    continue
+                tangent = unit(np.cross(limb, out))
+                direction = cos(a)*out+sin(a)*tangent
+                h, r, _ = rings[row]
+                h += .017*cos(a)+.045*min(0, cos(a))-.007*cos(4*a)
+                p = hub+h*limb+r*direction
+                m.vane(upper, p-.016*limb+.004*direction,
+                       p+.007*limb+.004*direction, .0061, direction, trim, EDGE, METAL, .33)
+
+
+def sleeve(m, root, side, upper, elbow, fore, palm, wrist, grip, metal, cloth, plate, monk,
+           open_palm, follow):
+    hinge = blend(fore, wrist, .27) if follow else fore
+    join = blend(fore, wrist, .76)
+    angel = m.name in ('radiant-spirit', 'seraph')
+    deep = angel or m.name in ('paladin', 'sacred-warrior')
+    if monk:
+        vestment(m, upper, fore, wrist, hinge, join, root, elbow, palm, side, cloth)
+        hand(m, wrist, palm, side, grip, False, open_palm)
+        return
+    zeal = m.name == 'zealot'
+    bare = zeal or m.name == 'seraph'
+    limb, d = unit(elbow-root), unit(palm-elbow)
+    tint = SKIN if bare else '45434a'
+    start = len(m.xyz)
+    n = 28
+    scale = 1.12 if bare else 1
+    # Deltoid, triceps and inner elbow occupy different planes of the arm.
+    m.loft(upper, tint, [(root+t*(elbow-root)+.005*sin(4*t)*X, w*scale, r*scale,
+                          tint, hinge if t >= 1 else upper)
+                         for t, w, r in [(-.21, .033, .032), (-.05, .058, .059),
+                                         (.13, .061, .067), (.31, .057, .059),
+                                         (.46, .049, .055), (.64, .051, .059),
+                                         (.77, .049, .053), (.93, .042, .043),
+                                         (1, .04, .04), (1.11, .03, .031)]],
+           n, FLESH if bare else MAIL, limb, Z)
+    for i, p in enumerate(m.xyz[start:]):
+        row, k = divmod(i, n)
+        a = tau*k/n
+        if bare:
+            p += X*(.012*max(0, sin(a))**2*sin(row*.57))
+            m.colours[start+i] *= .91+.16*cos(a*3+row*.53)
+        else:
+            p += limb*(.009*sin(a*3+row))
+            m.finish[start+i] = (MAIL, np.dot(p-root, radial(limb, X)), np.dot(p-root, limb))
+    if not bare and not deep:
+        first = 4.38 if plate else 3.92 if m.name == 'marksman' else 1.27
+        links(m, start, n, np.arange(first, 7.87, .42), limb, upper)
+    if zeal:
+        # Sample the actual deltoid rings so scars stay flush with the muscle.
+        for i in range(2):
+            previous = None
+            for j in range(13):
+                row = 1.72+1.79*i+.052*j
+                at = start+int(row)*n+((j-6+(n//2 if side < 0 else 0))%n)
+                p = m.xyz[at]+(row%1)*(m.xyz[at+n]-m.xyz[at])
+                if previous is not None:
+                    m.tube(upper,'ac6951',previous,p,.0016,.0016,7,FLESH)
+                previous = p
+    if m.name == 'marksman':
+        m.loft(upper, cloth, [(root-.048*limb, .038, .034), (root-.02*limb, .067, .071),
+                              (root+.012*limb, .076, .078), (root+.056*limb, .081, .082),
+                              (root+.067*limb, .079, .081, BLUE),
+                              (root+.08*limb, .081, .083, BLUE)], 14, CLOTH, limb, Z, .059)
+    start = len(m.xyz)
+    radius = .89 if plate else 1
+    m.loft(fore, tint, [(elbow+t*(palm-elbow), radius*w, radius*r, tint, bone)
+                         for t, w, r, bone in [(-.09, .033, .033, hinge), (.08, .045, .044, hinge),
+                                               (.20, .051, .053, fore), (.33, .05, .049, fore),
+                                               (.45, .046, .044, fore), (.59, .04, .038, fore),
+                                               (.7, .036, .034, join), (.79, .033, .03, join),
+                                               (.9, .029, .028, join), (1, .023, .022, wrist)]],
+           n, FLESH if bare else MAIL, d, Z)
+    if not bare:
+        across = radial(d, Z if abs(d[2]) < .86 else X)
+        for i in range(start, len(m.xyz)):
+            q = m.xyz[i]-elbow
+            m.finish[i] = (MAIL, np.dot(q, across), np.dot(q, d))
+        if not plate:
+            short = m.name == 'marksman' or (m.name == 'archer' and side < 0)
+            links(m, start, n, np.arange(1.07, 3 if short else 7.27, .46), d, fore)
+    if plate:
+        harness(m, upper, hinge, fore, join, root, elbow, palm, side, metal, deep)
+    elif zeal:
+        # Bias the wrappings diagonally across the wrist, with a tucked loose end.
+        for i in range(9):
+            t = .284+i*.07
+            p = elbow+t*(palm-elbow)
+            r = .072-.04*t
+            axis = unit(d+.085*side*Z+.073*cos(1.7*i)*Y)
+            m.loft(blend(fore, wrist, t), LINEN, [(p-.017*axis, r, r, '9a6d4c'),
+                                                 (p-.011*axis, r+.002, r+.002, IVORY),
+                                                 (p-.006*axis, r+.001, r+.001),
+                                                 (p+.013*axis, r, r)], 24, CLOTH, axis, Z)
+    elif m.name == 'marksman' or (m.name == 'archer' and side < 0):
+        for i, t in enumerate((.44, .75)):
+            p = elbow+t*(palm-elbow)
+            r = .056-.011*i
+            m.tube(fore if not i else join, BOOT, p-.014*d, p+.014*d, r, r, 12, LEATHER)
+        m.loft(fore, BELT, [(elbow+t*(palm-elbow), r, r, tint, bone)
+                            for t, r, tint, bone in [(.33, .055, BOOT, fore), (.37, .055, BELT, fore),
+                                                     (.65, .042, RUSSET, fore), (.83, .036, BOOT, join)]],
+           18, LEATHER, d, Z)
+    hand(m, wrist, palm, side, grip, plate and not angel, open_palm)
+
+
+def ring(m, bone, p, normal, width, radius, metal=GOLD, across=Y, n=20, sides=6, stretch=1):
+    """Oval forged links, raised borders and the pierced head of the crozier."""
+    normal = unit(normal)
+    u = radial(normal, across)
+    w = np.cross(normal, u)
+    start = len(m.xyz)
+    for i in range(n):
+        x, y = cos(tau*i/n), sin(tau*i/n)
+        c = p+width*(stretch*x*u+y*w)
+        d = unit(x*u+y*stretch*w)
+        for j in range(sides):
+            m.point(bone, c+radius*(d*cos(tau*j/sides)+normal*sin(tau*j/sides)), metal, METAL)
+    for i in range(n):
+        a = start+i*sides
+        b = start+(i+1)%n*sides
+        for j in range(sides):
+            k = (j+1)%sides
+            m.tris.extend([(a+j, b+j, a+k), (b+j, b+k, a+k)])
+
+
+def turned(m, bone, centre, axis, rings, segments=20, finish=METAL):
+    across = Z if abs(axis[2]) < .88 else X
+    m.loft(bone, rings[0][2], [(centre+axis*h, r, r, metal) for h, r, metal in rings],
+           segments, finish, axis, across)
+
+
+def rosette(m, bone, p, normal, radius, bright=False, rays=8):
+    u = radial(normal, Y if abs(normal[1]) < .88 else X)
+    across = np.cross(normal, u)
+    ring(m, bone, p, normal, radius*.46, radius*.059, BRONZE, u)
+    for i in range(rays):
+        d = cos(tau*i/rays)*u+sin(tau*i/rays)*across
+        m.vane(bone, p+.26*radius*d, p+radius*d*(1 if i%2 == 0 else .79),
+               radius*.136, normal, GOLD, EDGE, METAL, .21)
+    turned(m, bone, p, normal, [(-.08*radius, .34*radius, BRONZE),
+                                (.04*radius, .38*radius, GOLD),
+                                (.13*radius, .26*radius, EDGE),
+                                (.17*radius, .1*radius, IVORY)], 14, LIGHT if bright else METAL)
+
+
+def blade(m, bone, hand, axis, length, trim, great, flame):
+    edge = unit(np.cross(Z, axis))
+    normal = np.cross(axis, edge)
+    guard = hand+(.154 if great else .082)*axis
+    pommel = hand-(.212 if great else .102)*axis
+    width = .042 if great else .031 if flame else .023
+    reach = .133 if great else .116 if flame else .088
+    m.tube(bone, BOOT, pommel, guard, .016, .017, 16, LEATHER)
+    for i in range(19 if great else 9):
+        p = pommel+(guard-pommel)*(i+.48)/(19 if great else 9)
+        m.tube(bone, RUSSET, p-.009*axis, p+.009*axis, .018, .016, 14, LEATHER)
+    if great:
+        turned(m, bone, pommel, axis, [(-.041, .002, trim), (-.01, .044, trim),
+                                       (-.003, .047, PALE), (.004, .047, trim),
+                                       (.031, .026, trim), (.038, .025, DARK),
+                                       (.047, .026, trim)], 8)
+    else:
+        turned(m, bone, pommel, axis, [(-.034, .012, trim), (-.024, .027, trim),
+                                       (-.009, .034, trim), (.003, .034, STEEL if trim==DARK else EDGE),
+                                       (.022, .027, trim), (.029, .019, trim)], 16)
+    # A recessed fuller runs into a flat diamond point. Keep the two bevels
+    # narrow and bright on both faces rather than painting a stripe down the blade.
+    section = [(-1, 0, PALE), (-.87, .37, IVORY), (-.73, .49, STEEL),
+               (-.28, 1, PALE), (-.24, .93, STEEL), (-.16, .64, IRON), (0, .61, STEEL),
+               (.16, .64, IRON), (.24, .93, STEEL), (.28, 1, PALE), (.73, .49, STEEL),
+               (.87, .37, IVORY), (1, 0, PALE)]
+    profile = section+[(x, -y, c) for x, y, c in reversed(section[1:-1])]
+    n = len(profile)
+    first = len(m.xyz)
+    for i, (t, breadth, depth) in enumerate(((0, 1.03, .012), (.054, 1, .011),
+                                            (.107, .985, .011), (.57, .81, .009),
+                                            (.76, .68, .008), (.867, .55, .006),
+                                            (.945, .287, .004), (1, .013, .0003))):
+        p = guard+axis*length*t
+        for x, z, colour in profile:
+            if t > .76 and abs(x) < .24:
+                z *= 1.38
+            m.point(bone, p+x*width*breadth*edge+z*depth*normal,
+                    (IVORY if abs(x) < .17 else EDGE if abs(x) < .85 else 'ff9418') if flame else colour,
+                    LIGHT if flame else METAL)
+        if i:
+            m.join(first+(i-1)*n, n)
+    end = len(m.xyz)-n
+    for i in range(1, n-1):
+        m.tris.extend([(first, first+i+1, first+i), (end, end+i, end+i+1)])
+    m.loft(bone, trim, [(guard+t*edge*reach+axis*(.021*abs(t)**3 if great or flame else 0), r, r*.8)
+                         for t, r in [(-1, .018), (-.966, .021), (-.906, .014), (-.71, .012),
+                                      (-.3, .017), (0, .026), (.3, .017), (.71, .012),
+                                      (.906, .014), (.966, .021), (1, .018)]], 14, METAL, edge, axis)
+    for s in SIDES:
+        if great:
+            for h in (.103, .197):
+                p = guard+axis*h
+                m.loft(bone, STEEL, [(p+edge*s*.026, .035, .009), (p+edge*s*.05, .019, .008),
+                                     (p+edge*s*.063-axis*.012, .012, .007),
+                                     (p+edge*s*.071-axis*.034, .001, .001, PALE)],
+                       8, METAL, s*edge, axis)
+        if great or flame:
+            rosette(m, bone, guard+s*.019*normal, s*normal, .056, flame)
+            for t in SIDES:
+                a = guard+.014*t*normal+.016*s*edge
+                m.vane(bone, a, a+s*edge*(reach-.024)+axis*.016, .006,
+                       t*normal, BRONZE, trim, METAL, .23)
+        if flame:
+            for i in range(11):
+                p = guard+axis*(.041+.048*i)+s*edge*width*(.72-.018*i)
+                tip = p+axis*(.163-.005*i)+s*edge*(.016+.015*(i%2))
+                m.vane(bone, p, tip, .018, s*normal, 'fa7024', EDGE, LIGHT, .45)
+                m.vane(bone, p-.007*s*edge, tip-.026*axis, .011,
+                       -s*normal, 'ffb42c', IVORY, LIGHT, .57)
+            hook = guard+.83*s*edge*reach
+            m.loft(bone, GOLD, [(hook, .019, .015), (hook+.031*s*edge, .019, .011),
+                                (hook+.054*s*edge-.022*axis, .014, .009),
+                                (hook+.063*s*edge-.053*axis, .004, .003)], 10, METAL, s*edge-axis, normal)
+
+
+def shield(m, wrist, hand, kite):
+    normal = unit(v(1, .035, -.122))
+    centre = hand+(.098 if kite else .077)*normal-(.039 if kite else 0)*Y
+    right = unit(np.cross(Y, normal))
+    up = np.cross(normal, right)
+    if kite:
+        half = [(.013, 0), (.137, .042), (.32, .125), (.441, .181), (.49, .23),
+                (.5, .31), (.477, .421), (.42, .56), (.335, .676), (.24, .78),
+                (.112, .911), (.008, 1)]
+        outline = [(x, y) for x, y in reversed(half)]+[(-x, y) for x, y in half]
+        width, depth = .469, .715
+    else:
+        outline = [(.5*cos(tau*i/64), .5-.5*sin(tau*i/64)) for i in range(64)]
+        width = depth = .399
+    n = len(outline)
+    rim = GOLD if kite else STEEL
+    def point(x, y, scale, h):
+        bend = (.137*x*x if kite else .012)*scale*scale
+        return centre+scale*(width*x*right+depth*(.5-y)*up)+(h-bend)*normal
+    # Domed central panel, open plank back, inset livery panel and rolled lip.
+    profile = [(.15, -.026, BOOT), (.58, -.026, WOOD), (.87, -.026, BELT), (.91, -.028, BOOT),
+               (.96, -.03, BRONZE), (.996, -.026, DARK), (1, -.02, rim), (1, .005, rim),
+               (.993, .011, rim), (.968, .014, rim), (.937, .014, rim),
+               (.931, .011, TARNISH), (.92, .011, rim), (.915, .007, DARK)]
+    start = len(m.xyz)
+    for k, (scale, offset, paint) in enumerate(profile):
+        for x, y in outline:
+            m.point(wrist, point(x, y, scale, offset), paint, METAL)
+        if k:
+            m.join(start+n*(k-1), n)
+    rear = m.point(wrist, centre-.026*normal, BELT, METAL)
+    panel = 'ebdfc4' if kite else 'ffffff'
+    face = m.point(wrist, centre+.007*normal, panel, CLOTH)
+    code = CLOTH if kite else 8
+    m.finish[face] = (code, .5, .5)
+    for i in range(n):
+        j = (i+1)%n
+        m.tris.extend([(face, face+1+i, face+1+j), (rear, start+j, start+i)])
+    for k in range(1, 7):
+        for x, y in outline:
+            j = m.point(wrist, point(x, y, .915*k/6, .007), panel, CLOTH)
+            m.finish[j] = (code, x*k/6+.5, .5+(y-.5)*k/6)
+        if k > 1:
+            m.join(face+1+(k-2)*n, n)
+    for i in range(0, n, 1 if kite else 2):
+        x, y = outline[i]
+        pin(m, wrist, point(x, y, .96, .014), normal, .0048 if kite else .0057, BRONZE)
+    if kite:
+        # Chase the painted sun into the crown of the curved shield.
+        boss = centre+.012*normal+.042*up
+        turned(m,wrist,boss,normal,[(-.007,.054,BRONZE),(.001,.055,GOLD),
+                                     (.005,.05,EDGE),(.003,.045,BRONZE),
+                                     (.011,.041,GOLD),(.018,.021,EDGE)],36)
+        for i in range(24):
+            a = tau*i/24
+            ray = cos(a)*right + sin(a)*up
+            length = .092 if i%2 else .155
+            tip = boss+length*ray-.137*(length*cos(a)/width)**2*normal
+            m.vane(wrist,boss+.042*ray,tip,.01 if i%2 else .016,normal,
+                   BRONZE,GOLD,METAL,.32)
+    else:
+        turned(m, wrist, centre, normal, [(.003, .067, DARK), (.009, .068, STEEL),
+                                         (.014, .064, STEEL), (.0145, .056, IRON),
+                                         (.023, .054, STEEL), (.039, .046, STEEL),
+                                         (.05, .032, STEEL), (.056, .013, PALE)], 32)
+        for i in range(8):
+            p = centre+.061*(cos(tau*i/8)*up+sin(tau*i/8)*right)
+            pin(m, wrist, p+.015*normal, normal, .0043, TARNISH)
+    m.tube(wrist, BOOT, hand-.061*up, hand+.061*up, .016, .016, 12, LEATHER)
+    for s in SIDES:
+        a = hand+.055*s*up
+        reach = .07 if kite else .049
+        m.tube(wrist, BELT, a, a+(reach+.007)*normal+.023*s*up, .014, .022, 10, LEATHER)
+        p = a+reach*normal+.025*s*up
+        pin(m, wrist, p, -normal, .016, BRONZE)
+        m.loft(wrist, BELT, [(p-.087*right, .023, .007), (p, .024, .008),
+                             (p+.087*right, .023, .007)], 10, LEATHER, right, up)
+
+
+def polearm(m, haft, base, top, axis, edge, trim, flag):
+    angel = m.name == 'radiant-spirit'
+    normal = np.cross(axis, edge)
+    turned(m, haft, base, axis, [(0, .022, BRONZE), (.006, .025, trim),
+                                 (.014, .025, trim), (.019, .023, BRONZE),
+                                 (.058, .022, trim), (.063, .024, trim),
+                                 (.071, .024, BRONZE), (.075, .017, trim)])
+    m.tube(haft, GOLD if angel else WOOD, base+.033*axis, top, .017, .015, 20, METAL if angel else TIMBER)
+    turned(m, haft, top, axis, [(-.137, .019, trim), (-.128, .025, BRONZE),
+                                (-.115, .024, trim), (-.109, .019, IRON), (-.08, .019, trim),
+                                (-.076, .023, trim), (-.07, .024, BRONZE), (-.053, .023, trim),
+                                (-.047, .03, trim), (.025, .03, DARK), (.039, .028, trim),
+                                (.047, .031, trim), (.052, .024, trim)])
+    if m.name == 'zealot':
+        turned(m, haft, top, axis, [(0, .033, DARK), (.024, .036, IRON), (.077, .035, DARK),
+                                    (.114, .026, STEEL), (.118, .026, IRON), (.134, .009, STEEL)])
+        for i in range(7):
+            d = cos(tau*i/7)*edge+sin(tau*i/7)*normal
+            rings = [(-.017, .027), (-.004, .054), (.02, .059), (.041, .071),
+                     (.054, .081), (.068, .069), (.087, .054), (.113, .043), (.123, .014)]
+            m.loft(haft, IRON, [(top+y*axis+r*d*.68, r*.38, .011) for y, r in rings],
+                   8, METAL, axis, d)
+            for (y, r), (h, w) in zip(rings, rings[1:]):
+                m.tube(haft, STEEL, top+y*axis+r*d, top+h*axis+w*d, .0047, .0047, 6, METAL)
+    elif m.name == 'inquisitor':
+        # Chamfer all eight corners, then set the striking plates into the brass frame.
+        n = len(m.xyz)
+        profile = [(-.115, .052, STEEL), (-.11, .061, IRON), (-.104, .061, GOLD),
+                   (-.096, .064, GOLD), (-.093, .061, DARK), (.093, .061, DARK),
+                   (.096, .064, GOLD), (.104, .061, GOLD), (.11, .061, IRON), (.115, .052, STEEL)]
+        corners = [(1, .84), (.84, 1), (-.84, 1), (-1, .84),
+                   (-1, -.84), (-.84, -1), (.84, -1), (1, -.84)]
+        for i, (at, size, paint) in enumerate(profile):
+            for x, z in corners:
+                m.point(haft, top+at*edge+size*(x*normal+z*axis), paint, METAL)
+            if i:
+                m.join(n+8*(i-1), 8)
+        end = len(m.xyz)-8
+        for i in range(1, 7):
+            m.tris.extend([(n, n+i+1, n+i), (end, end+i, end+i+1)])
+        for s in SIDES:
+            rosette(m, haft, top+s*.061*normal, normal*s, .048, rays=10)
+            for t in SIDES:
+                a = top+s*.054*normal+t*.054*axis
+                m.tube(haft, GOLD, a-.105*edge, a+.105*edge, .004, .004, 8, METAL)
+    else:
+        reach = .248 if angel else .201
+        m.loft(haft, GOLD if angel else STEEL, [(top+.038*axis, .027, .017),
+                                               (top+.057*axis, .034, .017),
+                                               (top+.083*axis, .029, .013),
+                                               (top+reach*axis, .0006, .0006, PALE)], 6, METAL, axis, edge)
+        for s in SIDES:
+            m.vane(haft, top+.047*axis+s*.017*normal, top+reach*axis, .004, s*normal, trim, PALE, METAL)
+        if angel:
+            for s in SIDES:
+                rosette(m, haft, top+.027*axis+.026*s*normal, normal*s, .121, True)
+                for i in range(4):
+                    a = top-.053*axis+.013*i*axis
+                    m.vane(haft, a, a+.058*axis+s*(.043+.013*i)*edge, .014, normal, BRONZE, EDGE, METAL, .36)
+            m.spike(haft, GOLD, base, base-.065*axis, .026, METAL, 10)
+        if m.name == 'guardian':
+            halberd(m, haft, top, axis, edge, normal)
+        if flag is not None:
+            tied = top-.083*axis
+            for s in SIDES:
+                m.vane(flag, tied+s*.012*axis, tied-.136*edge+(.019*s-.082)*axis,
+                       .013, normal, BLUE, BLUE, TEAM, .48)
+
+
+def halberd(m, haft, top, axis, edge, normal):
+    first = len(m.xyz)
+    profile = [(-.163, .069, .074), (-.135, .089, .115), (-.103, .092, .143),
+               (-.078, .083, .16), (-.059, .070, .172), (-.046, .044, .178),
+               (-.041, .016, .18), (-.021, .011, .182), (.019, .011, .182),
+               (.039, .017, .178), (.045, .045, .175), (.057, .065, .171),
+               (.081, .074, .155), (.106, .075, .132), (.127, .06, .092), (.14, .039, .044)]
+    section = [(0, 0, STEEL), (.054, .64, PALE), (.10, .72, DARK), (.154, .79, IRON),
+               (.67, .72, STEEL), (.761, .65, PALE), (1, 0, IVORY)]
+    shape = section+[(t, -z, c) for t, z, c in reversed(section[1:-1])]
+    n = len(shape)
+    for i, (y, left, right) in enumerate(profile):
+        for t, z, colour in shape:
+            p = top+y*axis+(left+t*(right-left))*edge
+            m.point(haft, p+z*min(.017, .28*(right-left))*normal, colour, METAL)
+        if i:
+            m.join(first+n*(i-1), n)
+    end = len(m.xyz)-n
+    for i in range(1, n-1):
+        m.tris.extend([(first, first+i+1, first+i), (end, end+i, end+i+1)])
+    sweep(m, haft, [(top+x*edge+y*axis, r, d, colour)
+                    for x, y, r, d, colour in [(-.014, 0, .016, .037, IRON),
+                                               (-.037, .007, .015, .027, IRON),
+                                               (-.058, .017, .012, .02, STEEL),
+                                               (-.087, .008, .01, .018, STEEL),
+                                               (-.108, -.016, .007, .011, STEEL),
+                                               (-.124, -.052, .001, .001, PALE)]], normal, METAL, 10)
+
+
+def thurible(m, censer, link, bowl):
+    ring(m, censer, link, Z, .017, .0028, GOLD)
+    for s in SIDES:
+        end = bowl+.044*s*X
+        # Alternate link orientation so both sides of the chain are legible.
+        for i in range(13):
+            p = link+(end-link)*(i+.54)/13
+            ring(m, censer, p, Z if i%2 else X, .0053, .00165, GOLD,
+                 unit(end-link), 10, 5, 1.76)
+    turned(m, censer, bowl, Y, [(-.079, .008, BRONZE), (-.075, .029, GOLD),
+                                (-.069, .027, GOLD), (-.063, .019, BRONZE),
+                                (-.058, .027, GOLD), (-.046, .039, BRONZE),
+                                (-.03, .047, GOLD), (-.019, .049, GOLD),
+                                (-.017, .054, BRONZE), (-.011, .054, GOLD),
+                                (-.007, .049, GOLD), (-.004, .049, BRONZE),
+                                (.001, .045, GOLD), (.018, .035, GOLD),
+                                (.032, .022, BRONZE), (.034, .016, GOLD),
+                                (.041, .018, GOLD), (.047, .009, BRONZE)], 28)
+    for i in range(12):
+        d = X*cos(tau*i/12)+Z*sin(tau*i/12)
+        p = bowl+.039*d+.011*Y
+        pin(m, censer, p, d, .0053, '392011')
+        m.vane(censer, bowl-.063*Y+.018*d, bowl-.019*Y+.047*d,
+               .006, d, BRONZE, EDGE, METAL, 1.23)
+
+
+def relic(m, wrist, hand, priest):
+    if not priest:
+        centre = hand+.047*Y
+        m.tube(wrist, BELT, hand, centre, .006, n=10, finish=LEATHER)
+        turned(m, wrist, centre, X, [(-.011, .036, BRONZE), (-.008, .041, GOLD),
+                                     (.006, .041, GOLD), (.009, .036, BRONZE)], 24)
+        ring(m, wrist, centre+.011*X, X, .035, .0031, GOLD, Y, 28)
+        rosette(m, wrist, centre+.01*X, X, .032, rays=10)
+        ring(m, wrist, centre+.04*Y, Z, .008, .002, BRONZE)
+        return
+    top = hand+.172*Y
+    m.tube(wrist, WOOD, hand-.745*Y, top, .016, .013, 16, TIMBER)
+    for h in (.06, .466, .637, .745):
+        turned(m, wrist, top-h*Y, Y, [(-.028, .016, BRONZE), (-.024, .023, GOLD),
+                                      (-.02, .025, GOLD), (-.015, .021, TARNISH),
+                                      (-.01, .022, GOLD), (-.006, .025, GOLD),
+                                      (.002, .024, GOLD), (.005, .017, BRONZE)])
+    turned(m, wrist, top, Y, [(-.038, .016, TARNISH), (-.034, .026, GOLD), (-.029, .028, GOLD),
+                              (-.024, .019, BRONZE), (-.019, .027, GOLD), (-.011, .033, GOLD),
+                              (0, .034, GOLD), (.011, .023, BRONZE), (.017, .026, GOLD),
+                              (.022, .026, GOLD), (.028, .021, BRONZE), (.033, .018, GOLD)])
+    centre = top+.111*Y
+    normal = unit(v(.72, 0, 1))
+    across = np.cross(normal, Y)
+    ring(m, wrist, centre, normal, .083, .014, GOLD, Y, 44, 10)
+    for s in SIDES:
+        ring(m, wrist, centre+.009*s*normal, normal, .087, .004, BRONZE, Y, 44)
+        for d in (s*Y, s*across):
+            m.tube(wrist, GOLD, centre, centre+.102*d, .013, .011, 10, METAL)
+            hub = centre+.083*d
+            turned(m, wrist, hub, d, [(-.019, .014, BRONZE), (-.011, .021, GOLD),
+                                      (.004, .022, GOLD), (.013, .017, BRONZE),
+                                      (.018, .012, GOLD), (.042, .001, GOLD)], 10)
+            for t in SIDES:
+                pin(m, wrist, hub+.015*t*normal, t*normal, .011, GOLD)
+        rosette(m, wrist, centre+.01*s*normal, s*normal, .053)
+
+
+def bow(m, bow, nock, origin, centre, string, axis, up, rear, stock):
+    if stock:
+        # Polygonal walnut stock, paired brass lock plates and a trigger guard.
+        m.loft(bow, WOOD, [(origin+x*axis-h*up, y, z, tint)
+                           for x, h, y, z, tint in (
+                               (0, .057, .065, .033, BOOT), (.009, .057, .072, .038, BELT),
+                               (.032, .057, .071, .038, WOOD), (.118, .054, .052, .031, WOOD),
+                               (.151, .049, .041, .028, WOOD), (.236, .048, .042, .031, RUSSET),
+                               (.369, .043, .035, .032, WOOD), (.536, .036, .031, .034, WOOD),
+                               (.583, .036, .031, .034, WOOD), (.61, .04, .025, .029, BELT))],
+               12, TIMBER, axis, up)
+        m.tube(bow, STEEL, origin+.158*axis, centre+.061*axis, .016, .017, 10, METAL)
+        for s in SIDES:
+            p = origin+.242*axis-.035*up+.029*s*Z
+            m.loft(bow, GOLD, [(p+h*axis, r, w, shade) for h, r, w, shade in [
+                (-.078, .009, .006, BRONZE), (-.064, .018, .007, GOLD),
+                (.002, .024, .008, TARNISH), (.087, .014, .009, GOLD),
+                (.104, .004, .006, BRONZE)]], 10, METAL, axis, up)
+            for t in (-.058, .015, .078):
+                pin(m, bow, p+t*axis+.007*s*Z, Z*s, .0061, BRONZE)
+            m.tube(bow, BRONZE, origin+.17*axis+.027*s*Z-.012*up,
+                   centre+.055*axis+.027*s*Z-.012*up, .004, .005, 8, METAL)
+        ring(m, bow, rear+.047*axis-.013*up, Z, .029, .005, TARNISH, axis, 22, 6, 1.36)
+        m.tube(bow, IRON, rear+.041*axis, string+.019*axis, .006, .008, 8, METAL)
+        turned(m, bow, centre, axis, [(-.031, .038, BRONZE), (-.028, .043, GOLD),
+                                      (-.019, .042, TARNISH), (.009, .041, BRONZE),
+                                      (.015, .043, GOLD), (.018, .039, BRONZE)])
+    else:
+        m.tube(bow, BOOT, centre-.067*up, centre+.067*up, .019, n=16, finish=LEATHER)
+        for i in range(10):
+            p = centre+(.012*i-.054)*up
+            m.tube(bow, BELT, p-.005*up, p+.005*up, .02, .019, 12, LEATHER)
+    for s in SIDES:
+        side = s*(Z if stock else up)
+        tip = centre+side*(.365 if stock else .548)-axis*.169
+        finish, colour = (METAL, STEEL) if stock else (TIMBER, WOOD)
+        def at(t):
+            return centre+(tip-centre)*t+axis*(.169*t*(1-t))
+        rings = []
+        for i in range(21):
+            t = i/20
+            x = .015-.008*t*t
+            y = (.029 if stock else .021)-(.02 if stock else .013)*t
+            rings.append((at(t), x, y))
+        m.loft(bow, colour, rings, 12, finish, side, axis)
+        for i in (0, 1):
+            # Narrow contrasting laminations along the limbs.
+            m.loft(bow, IRON if stock else 'c38342',
+                   [(p+axis*(w-.001)*(1 if i else -1), .0021, h*.49) for p, w, h in rings],
+                   6, finish, side, axis)
+        m.tube(bow, LINEN, tip, string, .0028, .0028, 8, tip=nock)
+        for t in (.086, .124, .942, .965):
+            a, b = at(t-.012), at(t+.012)
+            r = (.024 if not stock else .031)-(.014 if not stock else .02)*t
+            m.tube(bow, BRONZE if stock else BOOT, a, b, r, r*.98, 12,
+                   METAL if stock else LEATHER)
+        m.tube(bow, GOLD if stock else BELT, tip, at(.945), .009, .011, 10,
+               METAL if stock else LEATHER)
+    # The battle view owns the flying projectile. Keep spare arrows in the quiver.
+    base = v(-.072, .451, .139)
+    lip = base+v(-.087, .188, .028)
+    d = unit(lip-base)
+    m.loft(0, BELT, [(base, .038, .036, BOOT), (base+.017*d, .043, .039),
+                     (lip-.044*d, .047, .045), (lip, .051, .048), (lip+.009*d, .049, .047, BOOT),
+                     (lip+.006*d, .043, .041, BOOT), (lip-.074*d, .038, .037, BOOT)],
+           18, LEATHER, d, Z)
+    for t in (.067, .795, .976):
+        p = base+t*(lip-base)
+        m.tube(0, TARNISH, p-.007*d, p+.007*d, .044+.009*t, .044+.009*t, 18, METAL)
+    for i in range(5 if stock else 9):
+        a = tau*i/9
+        u = unit(v(-.46+.263*cos(a), 1, .151*sin(a)))
+        root = lip+v(.029*cos(a), -.027, .024*sin(a))
+        tail = root+u*(.103 if stock else .133-.003*i)
+        m.tube(0, WOOD, root, tail, .0046, n=8, finish=TIMBER)
+        m.tube(0, BOOT, tail-.016*u, tail-.011*u, .0053, n=7, finish=LEATHER)
+        for j in range(3):
+            f = unit(radial(u, Z*cos(a+j*tau/3)+X*sin(a+j*tau/3)))
+            m.vane(0, tail-.068*u, tail-.006*u+.014*f, .008, np.cross(u, f),
+                   LINEN, IVORY, CLOTH, .18)

@@ -211,7 +211,7 @@ func record_page(ids: Array, page: int, start: int, destination: String, paint: 
     var cast: Array[Marcher] = []
     for i in ids.size():
         var id: String = ids[i]
-        var scene := load("res://shared/scenes/battle/" + id.replace(".", "/") + ".glb") as PackedScene
+        var scene := load("res://shared/scenes/battle/detail/" + id.replace(".", "/") + ".glb") as PackedScene
         var art := load("res://shared/textures/ui/creatures/icon_creature_" + id + ".png") as Texture2D
         if not scene or not art:
             push_error("Could not load " + id)
@@ -237,7 +237,9 @@ func record_page(ids: Array, page: int, start: int, destination: String, paint: 
         actor.player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
         actor.part = actor.model.find_children("*", "MeshInstance3D", true, false)[0]
         actor.rig = actor.part.get_node(actor.part.skeleton)
-        actor.part.material_override = paint
+        var painted := paint.duplicate() as ShaderMaterial
+        painted.set_shader_parameter("combat_surface", load("res://shared/textures/combat/" + id + ".png"))
+        actor.part.material_override = painted
         actor.part.set_instance_shader_parameter("heraldry", Vector3(.032, .21, .53))
         actor.measure()
         actor.move(0)

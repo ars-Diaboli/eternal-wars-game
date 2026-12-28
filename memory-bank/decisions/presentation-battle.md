@@ -23,6 +23,7 @@
 | [820](#adr-820-portrait-materials-for-haven-sylvan-and-academy-creatures-2026-12-28) | Portrait materials for Haven, Sylvan and Academy creatures (2026-12-28) | implemented |
 | [821](#adr-821-creature-specific-motion-for-the-entire-roster-2026-12-28) | Creature-specific motion for the entire roster (2026-12-28) | implemented |
 | [822](#adr-822-tailored-creature-surfaces-and-movement-previews-2026-12-28) | Tailored creature surfaces and movement previews (2026-12-28) | implemented |
+| [824](#adr-824-separate-close-combat-meshes-from-the-travel-budget-2026-12-28) | Separate close combat meshes from the travel budget (2026-12-28) | implemented |
 
 ### ADR-314: The battle HUD restyle: side plates, a bottom row of the stack panel, the timeline and a 4 × 2 action grid; spells and warcries in a battle spell book; an attack estimate with kills and the return blow (ADR-110, ADR-156, ADR-195, ADR-309, owner, 2026-11-26)
 
@@ -246,3 +247,14 @@ slot alongside the finish so each unit can retain its own pigments and relief wi
 one skinned surface and the existing travel budgets. Keep the shared skeleton and
 motion conventions of ADR-821. Inspect the moving models alongside their source art
 and check them at battle and adventure scale.
+
+### ADR-824: Separate close combat meshes from the travel budget (2026-12-28)
+
+**Status**: implemented
+
+Close views need enough geometry for facial contours, individual fingers, armour seams and
+weapon edges. Give dedicated combat meshes their own [size limits](../../tools/haven/roster/README.md#fitted-size-and-limits)
+and one mipmapped 2K material sheet for each of the 189 creatures. Keep a
+single guard ceiling across sizes so repeated stacks on the adventure map retain bounded
+geometry costs. Both views use identical rigs, release positions and sampled clips. Verify
+the two meshes against each other on export and inspect each at its own camera distance.

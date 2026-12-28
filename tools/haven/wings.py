@@ -45,10 +45,51 @@ def sample(points, t):
     return b + .5*u*(c-a + u*((2*a - 5*b + 4*c - d) + u*(3*(b-c) + d-a)))
 
 
+def flight_feather(m, bone, root, tip, breadth, curve, colours, edge, face, short):
+    """Camber both webs around the quill with a tapered tip on the long vanes."""
+    stations = ((.12, .43), (.25, .71), (.41, .96), (.53, 1.), (.67, .92),
+                (.77, .81), (.88, .53), (.95, .25)) if short else (
+        (.07, .27), (.14, .49), (.23, .68), (.31, .81), (.4, .94), (.49, 1.),
+        (.59, .99), (.68, .94), (.75, .86), (.81, .78), (.86, .68),
+        (.92, .48), (.95, .38), (.98, .21), (.99, .13))
+    # Keep the leading lip and trailing lip coincident on the two faces.
+    # Each face has its own normals for the change in angle along the perimeter.
+    def put(p, t, u, shade):
+        j = m.point(bone, p, colours[shade], FUR)
+        m.finish[j] = (11, u, t)
+        return j
+
+    ribs = (-1., -.17, 0., .16, 1.) if short else (-1., -.61, -.08, 0., .07, .63, 1.)
+    for sign in SIDES:
+        root_id = put(root, 0., .5, 0)
+        for i, (t, width) in enumerate(stations):
+            spine = root + (tip-root)*t + curve*(4*t*(1-t))
+            band = min(3, int(4.2*t))
+            first = len(m.xyz)
+            for u in ribs[::sign]:
+                w = u*width*(.87 if u > 0 else 1.08)
+                h = ((1.-u*u)*.135 + sign*((1.-abs(u))*.065+.045*(u == 0)))*width
+                p = spine + breadth*(edge*w+face*h)
+                shade = min(4, band + int(u == 0) + int(sign > 0 and u > 0))
+                put(p, t, .5+.5*u, shade)
+            for b in range(first, len(m.xyz)-1):
+                if i:
+                    a = b-len(ribs)
+                    m.tris.extend([(a, a+1, b), (a+1, b+1, b)])
+                else:
+                    m.tris.append((root_id, b+1, b))
+        end = put(tip, 1., .5, 4)
+        for b in range(first, end-1):
+            m.tris.append((b, b+1, end))
+
+
 def feather(m, bone, root, tip, breadth, normal, curve, colours, short=False):
     """A cambered vane with a central rachis, separate upper and lower normals."""
     edge = unit(np.cross(tip-root, normal))
     face = unit(np.cross(edge, tip-root))
+    if m.detail and m.name in ('griffin', 'royal-griffin', 'radiant-spirit', 'seraph'):
+        flight_feather(m, bone, root, tip, breadth, curve, colours, edge, face, short)
+        return
     mounted = m.name in ('pegasus', 'silver-pegasus')
     if mounted:
         rows = ((.34, 1), (.75, .79)) if short else ((.24, .8), (.58, 1), (.86, .64))
@@ -99,6 +140,16 @@ def wings(m, parent, angel=False):
     ridge, margin, colours = PROFILES[m.name]
     n = 18 if angel else 19
     width = .043 if folded else .054 if m.name == 'radiant-spirit' else .072
+    portrait = m.detail and not angel
+    if portrait:
+        n = 23
+        width = .055 if folded else .075
+        if folded:
+            margin = [(-.126, .5, .201), (-.376, .509, .256), (-.582, .487, .275),
+                      (-.746, .392, .296), (-.841, .307, .307), (-.789, .478, .296), (-.62, .618, .313)]
+        else:
+            margin = [(-.097, .352, .179), (-.364, .371, .321), (-.59, .436, .469),
+                      (-.784, .683, .568), (-.904, .89, .695), (-.937, 1.134, .698), (-.775, 1.328, .662)]
     for side in SIDES:
         sign = v(1, 1, side)
         leading = np.array(ridge)*sign
@@ -143,27 +194,40 @@ def wings(m, parent, angel=False):
             paint = colours
             # Stagger the free ends. Long flight feathers curl back into the wind
             # near the tips, while shorter pinions sit in the gaps.
-            if folded and t < .71:
+            if portrait and folded:
+                paint = ('291d18', '3a2a27', '544033', '7b5741', 'bc8950')
+            elif portrait:
+                paint = ('453a35', '635657', '978c87', 'd4b992', 'f7d58d')
+            elif folded and t < .71:
                 paint = ('291e1b', '392a29', '513f36', '6a5441', '976c47')
             elif m.name == 'royal-griffin' and t > .47:
                 paint = ('554846', '7e706b', 'b5ada4', 'e2b574', 'fff5d0')
             end += (.046*np.sin(4.4*i)-.024)*(end-start)
             end -= normal*.045*np.cos(5.2*t)
+            if portrait:
+                end += .044*np.cos(1.59*i)*unit(end-start)
+                bend += (.028*t-.013)*normal
             feather(m, span(t), start, end, width*(.71 + .31*np.sin(np.pi*t)), normal, bend, paint)
 
         # Stagger the short rows on both faces. Their tips tuck into the next
         # course so the joint stays covered during the upstroke.
         for face in (normal, -normal):
-            for count, reach in ((11 if angel else 12, .66), (7 if angel else 8, .36)):
+            rows = ((20, .7), (18, .52), (16, .34), (11, .2)) if portrait else (
+                (11 if angel else 12, .66), (7 if angel else 8, .36))
+            if angel and m.detail:
+                rows = ((16, .68), (13, .47), (10, .28))
+            for count, reach in rows:
                 for i in range(count):
                     t = (i+.21)/(count-.47)
                     start, end, bend = course(t)
                     k = reach + .042*np.sin(i*3.67)
                     offset = face*(.058 if reach > .5 else .089)
+                    if portrait:
+                        offset = face*(.118-.085*reach)
                     p = start + offset*.39 + Y*.013
                     sweep = sample(tips, max(0, t-.052)) - end
                     q = start + k*(end-start) + bend*(4*k*(1-k)) + offset*.52 + .72*sweep
-                    feather(m, span(t), p, q, min(width*.83, .31*np.linalg.norm(q-p)), face,
+                    feather(m, span(t), p, q, min(width*(.71 if portrait else .83), .31*np.linalg.norm(q-p)), face,
                             bend*k*k + offset*.21, colours, True)
             for i in range(4 if angel else 5):
                 t = i/(4 if angel else 5)

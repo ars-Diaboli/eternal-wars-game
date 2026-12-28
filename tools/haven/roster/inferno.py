@@ -4,6 +4,7 @@ from math import cos, sin, tau
 import numpy as np
 
 from beasts import barrel
+from roster import inferno_close as high
 from skin import (BLUE, BRONZE, CLOTH, DARK, FUR, GOLD, IVORY, LIGHT, LINEN,
                   METAL, SHADOW, SIDES, STEEL, TEAM, X, Y, Z, Skin, blend, unit, v)
 
@@ -17,6 +18,8 @@ HIDE, WEB, FLESH, INLAY, BASALT = 7, 9, 10, 13, 14
 
 def sweep(m, bone, path, radii, tones, finish, n=5, depth=1, across=Z):
     """Continuous ridged horn, lock or talon with a moving cross-section."""
+    if m.detail:
+        return high.curve(m, bone, path, radii, tones, finish, n*2+2, depth, across)
     start = len(m.xyz)
     for k, (p, r) in enumerate(zip(path, radii)):
         tangent = unit(path[min(k+1, len(path)-1)] - path[max(0, k-1)])
@@ -34,17 +37,24 @@ def sweep(m, bone, path, radii, tones, finish, n=5, depth=1, across=Z):
 
 
 def hook(m, b, a, bend, tip, radius, paint=COAL, edge=SLATE, n=6):
+    if m.detail:
+        return high.curve(m, b, [a, bend, tip], [radius, radius*.7, .001],
+                          [paint, paint, edge], HIDE, 14)
     m.tube(b, paint, a, bend, radius, radius*.66, n, METAL)
     m.spike(b, edge, bend, tip, radius*.72, LIGHT if edge in (HOT, FIRE) else METAL, n)
 
 
 def flame(m, b, a, height):
+    if m.detail:
+        return high.fire(m, b, a, height)
     for i in (-1, 0, 1):
         m.vane(b, a+v(i*.015, -.01, .01*i), a+height*v(-.33+i*.29, 1-.34*abs(i), .28*i),
                .25*height, Z, HOT if not i else EMBER, FIRE, LIGHT, .45)
 
 
 def link(m, b, p, radius, colour=STEEL, sections=8):
+    if m.detail:
+        return high.ring(m, b, p, radius, colour)
     start = len(m.xyz)
     for i in range(sections):
         d = X*cos(tau*i/sections)+Y*sin(tau*i/sections)
@@ -58,6 +68,8 @@ def link(m, b, p, radius, colour=STEEL, sections=8):
 
 
 def cracks(m, b, anchor, scale, s):
+    if m.detail:
+        return high.seam(m, b, anchor, anchor-scale*1.52*X, s*Z, scale*.043)
     for i in range(3):
         a = anchor+scale*v(-.51*i, .14 if i%2 else -.17, .01*s)
         p = a+scale*v(-.64, -.41 if i%2 else .41, 0)
@@ -91,6 +103,8 @@ def charger_leg(m, coat, s, front, wild):
                           (.52*base+.48*ankle, .05, .039, SLATE),
                           (ankle+.011*Y, .039, .034, coat)], 8, HIDE)
     m.tube(shank, FIRE if wild else EMBER, base, base+.008*Y, .06, .058, 9, LIGHT)
+    if m.detail:
+        high.charger_leg(m, leg, shank, hip, knee, ankle, front, coat, s, wild)
     if wild:
         flame(m, shank, base+v(-.046, .016, .016*s), .057)
     else:
@@ -100,9 +114,9 @@ def charger_leg(m, coat, s, front, wild):
         m.oval(leg, coat, hip+v(.012, .007, .063*s), (.079, .163, .032), 9, FUR)
 
 
-def horse(name):
+def horse(name, detail=False):
     wild = name == 'nightmare'
-    m = Skin(name, 2.15 if wild else 1.94)
+    m = Skin(name, 2.15 if wild else 1.94, detail)
     coat = '241f23' if wild else '31282a'
     barrel(m, coat, [(-.469, .57, .057, .065), (-.422, .548, .133, .127),
                      (-.351, .551, .17, .159), (-.268, .567, .136, .142),
@@ -128,6 +142,8 @@ def horse(name):
                        (v(.61, .707), .033, .018)], 10, FUR, X-Y, Z)
     anchor = v(-.395, .632)
     tail = m.bone('Tail', 0, anchor)
+    if detail:
+        high.charger(m, neck, skull, jaw, tail, coat, wild)
     for i in range(-5, 6):
         a = i*.016
         strand = (anchor+.32*a*Z, v(-.535, .571+.37*a, a),
@@ -150,8 +166,11 @@ def horse(name):
         else:
             path = [horn, v(.478, 1.077, .079*s), v(.472, 1.123, .096*s),
                     v(.453, 1.159, .103*s), v(.425, 1.181, .116*s), v(.391, 1.186, .126*s)]
-        sweep(m, skull, path, [.044, .035, .029, .021, .011, .001],
-              [COAL, '473439', COAL, '604a42', '372c30', SLATE], HIDE, 8)
+        if detail:
+            high.horn(m, skull, path, [.044, .035, .029, .021, .011, .001], COAL, '604a42')
+        else:
+            sweep(m, skull, path, [.044, .035, .029, .021, .011, .001],
+                  [COAL, '473439', COAL, '604a42', '372c30', SLATE], HIDE, 8)
         if not wild:
             for i in range(7):
                 a = v(.313-.026*i, .987-.034*i, .059*s)
@@ -159,9 +178,10 @@ def horse(name):
                 sweep(m, neck, [a, a+v(-.119, .053, .074*s), a+v(-.224, -.032, .094*s),
                               a+v(-.253, -.156, .098*s), a+v(-.297, -.149+.036*q, .105*s)],
                       [.021, .031, .029, .017, .002], [COAL, SLATE, COAL, SLATE, COAL], FUR, 6, .71)
-        m.oval(skull, SHADOW, v(.511, .948, .08*s), (.028, .021, .013), 7, HIDE)
-        m.oval(skull, EMBER, v(.514, .946, .089*s), (.013, .009, .008), 7, LIGHT)
-        m.oval(skull, SHADOW, v(.639, .799, .056*s), (.017, .014, .012))
+        if not detail:
+            m.oval(skull, SHADOW, v(.511, .948, .08*s), (.028, .021, .013), 7, HIDE)
+            m.oval(skull, EMBER, v(.514, .946, .089*s), (.013, .009, .008), 7, LIGHT)
+            m.oval(skull, SHADOW, v(.639, .799, .056*s), (.017, .014, .012))
         m.vane(skull, v(.452, .998, .089*s), v(.553, .945, .076*s), .018, Z*s,
                SLATE, COAL, FUR)
         if wild:
@@ -226,7 +246,7 @@ def horse(name):
     return m
 
 
-def canine(name):
+def canine(name, detail=False):
     wolf = name in ('wolf', 'dire-wolf')
     dire, triple = name == 'dire-wolf', name == 'cerberus'
     heavy = dire or triple
@@ -234,7 +254,7 @@ def canine(name):
             'hell-hound': '633529'}[name]
     ruff = ('584944' if dire else 'c5b7a4') if wolf else '392728'
     saddle = ('272327' if dire else '514844') if wolf else '3f2724'
-    m = Skin(name, 1.55 if wolf else 2.25)
+    m = Skin(name, 1.55 if wolf else 2.25, detail)
     lift = .055 if heavy else 0
     m.loft(0, coat, [(v(-.455,.46),.065,.069), (v(-.379,.46),.15,.149),
                      (v(-.261,.471),.154,.151), (v(-.188,.493),.131,.126),
@@ -244,6 +264,8 @@ def canine(name):
                      (v(.25,.49+lift),.202+lift,.171+lift),
                      (v(.344,.497),.116,.123,ruff)],10,FUR,X,Y)
     tail = m.bone('Tail', 0, v(-.397, .508))
+    if detail:
+        high.canine(m, tail, coat, saddle, ruff, wolf, dire, triple, lift)
     if wolf:
         tip = v(-.761, .154)
         sweep(m, tail,[v(-.386,.518),v(-.512,.461),v(-.616,.342),v(-.69,.211),tip],
@@ -283,11 +305,14 @@ def canine(name):
                         (hip,.119*width,.087*width),
                         (hip+.081*Y-.017*X,.096,.073,saddle),
                         (hip+.129*Y-.028*X,.047,.034,saddle)], 7 if wolf else 9,FUR)
-            m.oval(shank, paw, ankle+.038*X, (.092, .066, .079), 7, FUR)
-            for i in range(-1, 2):
-                toe = ankle+v(.093-.018*abs(i), -.021, .046*i)
-                m.oval(shank, paw, toe, (.052, .041, .035), 5, FUR)
-                m.spike(shank, SHADOW, toe+.021*X, toe+v(.067, -.029), .017, HIDE,4)
+            if detail:
+                high.dog_leg(m, leg, shank, hip, knee, ankle, paw, coat, front, s, wolf)
+            else:
+                m.oval(shank, paw, ankle+.038*X, (.092, .066, .079), 7, FUR)
+                for i in range(-1, 2):
+                    toe = ankle+v(.093-.018*abs(i), -.021, .046*i)
+                    m.oval(shank, paw, toe, (.052, .041, .035), 5, FUR)
+                    m.spike(shank, SHADOW, toe+.021*X, toe+v(.067, -.029), .017, HIDE,4)
             if not wolf:
                 m.loft(leg, COAL, [(hip+v(-.042, -.171, .051*s), .052, .049),
                        (hip+v(-.033, -.047, .048*s), .113, .086),
@@ -358,6 +383,8 @@ def dog_head(m, s, coat, ruff, wolf, dire, triple):
         p = p+v(.006,-.041)
     def at(x, y, z=0):
         return p+v(x-.37*z*s, y-(.34 if wolf else .27)*x, z+.37*x*s)
+    if m.detail:
+        return high.dog_head(m, skull, jaw, neck, at, s, coat, ruff, wolf, dire, triple)
     m.loft(skull, coat, [(at(-.119, .018), .111, .123), (at(-.038, .016), .144, .146),
                          (at(.033, .023), .129, .139), (at(.091, .019), .09, .11),
                          (at(.141, .003), .063, .079), (at(.212,-.014), .049,.073,ruff),
@@ -433,6 +460,9 @@ def bat(m, spine, root, s, span, burning, skeletal=False):
     else:
         tips = [(-.145, .533, .412), (-.318, .291, .642), (-.408, .044, .743),
                 (-.464, -.251, .695), (-.449, -.536, .493)]
+    if m.detail:
+        return high.wing(m, arm, hand, spine, root, elbow, wrist, s, span, tips, rib,
+                         burning and not imp, skeletal)
     previous = None
     for i, coords in enumerate(tips):
         x, y, z = coords
@@ -523,6 +553,8 @@ def greaves(m, s, skin, devil, elite):
     thigh = m.bone('Thigh', 0, hip, s)
     leg = m.bone('Shin', thigh, knee, s)
     foot = m.bone('Hoof', leg, hock, s)
+    if m.detail:
+        high.boot(m, thigh, leg, foot, hip, knee, hock, s, skin, devil, elite)
     trim = GOLD if devil else 'a46742' if elite else SLATE
     m.loft(thigh, COAL if devil else skin, [(knee-.016*Y, .043, .048),
            (.74*knee+.26*hip, .052, .063), (.43*knee+.57*hip+.009*X, .07, .084),
@@ -546,6 +578,8 @@ def greaves(m, s, skin, devil, elite):
 
 def tabard(m, thighs, elite):
     """Two-tone split skirt with hemmed panels following the weight-bearing thigh."""
+    if m.detail:
+        return high.skirt(m, thighs, elite)
     for side in SIDES:
         for layer in range(2):
             for i in range(12):
@@ -598,11 +632,13 @@ def goat_legs(m, s, coat, spread, knee_y, bulky=False, rocky=False):
         for j in range(start+8*i, start+8*(i+1)):
             m.xyz[j] += (direction-X)*(m.xyz[j][0]-p[0])
     m.tube(ankle, shin, hock+.02*Y, foot, .041*size, .033*size)
+    if m.detail:
+        high.hind(m, thigh, leg, ankle, hip, knee, hock, foot, coat, s, size, rocky)
     if bulky:
         for i in SIDES:
             p = foot+v(.032, -.062, .046*i)
             if m.name.startswith('pit-'):
-                sweep(m,ankle,[p+.058*Y,p+.087*X+.04*Y,p+.132*X],
+                sweep(m,ankle,[p+.058*Y,p+.087*X+.04*Y,p+.132*X+(.003*Y if m.detail else 0)],
                       [.052,.033,.003],[coat,SLATE,COAL],HIDE,6)
             else:
                 m.loft(ankle, COAL, [(p, .097, .046), (p+.029*Y, .099, .045, SLATE),
@@ -626,6 +662,11 @@ def goat_legs(m, s, coat, spread, knee_y, bulky=False, rocky=False):
 
 def maw(m, head, p, s, wide, length, skin, tusks=False, glow=False, eyes=True):
     """Wedge-shaped upper muzzle, separate hinged lower jaw and interleaving teeth."""
+    if m.detail:
+        if s == -1:
+            jaw = m.bone('Jaw', head, p+v(.012, -.034))
+            high.maw(m, head, jaw, p, wide, length, skin, tusks, glow, eyes)
+        return
     if s == -1:
         jaw = m.bone('Jaw', head, p+v(.012, -.034))
         m.loft(head, skin, [(p-.122*X, .086, wide*.59), (p-.015*X, .136, wide),
@@ -664,13 +705,13 @@ def maw(m, head, p, s, wide, length, skin, tusks=False, glow=False, eyes=True):
              HORN, HOT if glow else IVORY)
 
 
-def brute(name):
+def brute(name, detail=False):
     rock = name in ('juggernaut', 'ravager')
     big = name in ('horned-overseer', 'ravager')
     molten = name == 'ravager'
     skin = {'juggernaut': '945636', 'ravager': '76281c', 'horned-overseer': '713029',
             'horned-demon': '9c4630'}[name]
-    m = Skin(name, 2.92 if rock else 1.63)
+    m = Skin(name, 2.92 if rock else 1.63, detail)
     spine = m.bone('Spine', 0, v(-.04, .46))
     shoulder = v(.073 if rock else .111, .916 if rock else .751)
     head = shoulder+v(.323, -.074 if rock else -.052)
@@ -700,7 +741,10 @@ def brute(name):
                                 s*(.036+.113*sin(t*2.7)+.099*t)))
             radii.append((.079 if big else .067)*(1-.975*t**1.65)*(.89 if i%2 else 1))
             tones.append('704230' if i%2 else 'c09363')
-        sweep(m, skull, path, radii, tones, HIDE, 8 if rock else 6)
+        if detail:
+            high.horn(m, skull, path, radii, '71452c', 'c5a176', ribs=27 if rock else 22)
+        else:
+            sweep(m, skull, path, radii, tones, HIDE, 8 if rock else 6)
         if big:
             a = head+v(.032, -.042, .116*s)
             if not rock:
@@ -747,6 +791,8 @@ def brute(name):
             m.vane(arm, a, elbow+v(.097-.079*i, .027, .059*s), .077,
                    s*Z, skin, '6b3326', FLESH, .76)
         cuff = .35*elbow+.65*palm
+        if detail:
+            high.brute(m, spine, arm, shoulder, root, elbow, palm, cuff, s, skin, rock, big)
         m.tube(arm, BLUE, cuff, cuff+.032*(palm-elbow), .146, .137, 8, TEAM)
         if not rock:
             m.tube(arm, '634037', cuff-.169*(palm-elbow), cuff, .169, .151, 9, METAL)
@@ -829,6 +875,8 @@ def pole(m, hand, palm, scythe=False, little=False):
     axis = Y+(.096 if little else .259)*X
     butt, crown = palm-.691*axis, palm+(.586 if little else .682)*axis
     metal = '89502b' if little else COAL
+    if m.detail:
+        return high.pole(m, haft, palm, axis, butt, crown, metal, scythe, little)
     m.tube(haft, metal, butt, crown, .019, .016, 8, METAL)
     m.tube(haft, GOLD, crown-.111*axis, crown, .029, .042, 7, METAL)
     m.spike(haft, metal, butt+.024*Y, butt-.072*Y, .036)
@@ -874,6 +922,8 @@ def cleaver(m, hand, palm, burning):
     blade = m.bone('Cleaver', hand, palm)
     d = v(.087, -.996)
     guard = palm+.177*d
+    if m.detail:
+        return high.sword(m, blade, palm, guard, d, burning)
     m.tube(blade, COPPER, palm-.16*d, guard, .032, .034, 8, METAL)
     m.spike(blade, COAL, palm-.115*d, palm-.254*d, .056)
     edge = v(.996, .087)
@@ -900,6 +950,8 @@ def cleaver(m, hand, palm, burning):
 
 
 def talons(m, b, hand, s, length, colour, bright=False):
+    if m.detail:
+        return high.claw(m, b, hand, s, length, colour, bright)
     rake = length>.18
     for i in range(-1, 2):
         root = hand+v(.015, -.01, .032*i)
@@ -922,6 +974,9 @@ def talons(m, b, hand, s, length, colour, bright=False):
 def humanoid_head(m, spine, face, skin, style, elite):
     devil, witch = style == 'devil', style == 'witch'
     head = m.bone('Skull', spine, face-.071*Y)
+    if m.detail:
+        high.portrait(m, head, face, skin, devil, witch, elite)
+        return head
     m.loft(head, skin, [(face+v(.057, -.093), .026, .021), (face+v(.035,-.074), .054,.049),
                         (face+v(.022,-.048),.068,.064),(face+v(.007,-.021),.081,.077),
                         (face,.084,.074),(face+.034*Y,.091,.077),
@@ -971,7 +1026,7 @@ def humanoid_head(m, spine, face, skin, style, elite):
     return head
 
 
-def humanoid(name):
+def humanoid(name, detail=False):
     style = {'imp': 'imp', 'familiar': 'imp', 'devil': 'devil', 'arch-devil': 'devil',
              'succubus': 'witch', 'succubus-mistress': 'witch', 'tormentor': 'rake',
              'lacerator': 'rake', 'pit-lord': 'pit', 'pit-fiend': 'pit'}[name]
@@ -986,7 +1041,7 @@ def humanoid(name):
         'pit': ('77432e', '832921', 2.83, .904, .165, .261),
     }[style]
     skin = upgrade if elite else base
-    m = Skin(name, metres)
+    m = Skin(name, metres, detail)
     spine = m.bone('Spine', 0, v(-.018, .568))
     shoulder = v(lean, height)
     belly = v(-.021, .645)
@@ -1023,6 +1078,8 @@ def humanoid(name):
         m.tube(0, COAL, v(-.032,.535),v(-.022,.62),.146 if devil else .121,.109,8,METAL)
         m.tube(0, GOLD if devil else COPPER, v(-.027,.592),v(-.023,.608),.135 if devil else .117,.114,8,METAL)
         m.oval(0, FIRE if elite else GOLD, v(.124, .584), (.014, .05, .044), 6, METAL)
+    if m.detail:
+        high.torso(m, spine, shoulder, belly, width, radius, skin, style, elite)
     if pit or rake:
         head = m.bone('Skull', spine, face-.087*X)
     else:
@@ -1136,6 +1193,9 @@ def humanoid(name):
                (root,r*1.32,r*1.29),(root+.063*Y,r*.66,r*.68)],
                6 if witch else 8,FLESH,root-elbow,X)
         gauntlet = COAL if witch and s > 0 or devil and elite else skin
+        if m.detail:
+            high.arm(m, arm, hand, root, elbow, palm, skin, r, style, elite, s,
+                     blade or polearm or witch and s == 1)
         m.loft(hand,gauntlet,[(elbow-.017*X,r*.76,r*.77,skin,blend(arm,hand,.62)),
                               (elbow*.67+palm*.33,r*1.056,r*1.127),
                               (elbow*.31+palm*.69,r*.68,r*.75),
@@ -1192,7 +1252,7 @@ def humanoid(name):
             for i in range(3):
                 a = shoulder+v(.067-.019*i, -.116-.035*i, .029*s)
                 m.oval(spine, skin, a, (.032, .034, .036), 5, FLESH)
-        if blade or polearm:
+        if (blade or polearm) and not detail:
             for i in range(-1, 2):
                 a = palm+v(.014, .028*i, .034)
                 m.tube(hand, skin, a-.051*X, a+.053*X, .016, .017, 5, FLESH)
@@ -1202,8 +1262,11 @@ def humanoid(name):
             cleaver(m, hand, palm, elite)
         elif witch and s == 1:
             dagger = m.bone('Sword', hand, palm)
-            sweep(m, dagger, [palm, palm+v(-.063, -.08), palm+v(-.158, -.166), palm+v(-.201, -.286)],
-                  [.012, .029, .026, .002], [COAL, COPPER, SLATE, FIRE if elite else SLATE], METAL, 4, .35)
+            if detail:
+                high.sickle(m, dagger, palm, elite)
+            else:
+                sweep(m, dagger, [palm, palm+v(-.063, -.08), palm+v(-.158, -.166), palm+v(-.201, -.286)],
+                      [.012, .029, .026, .002], [COAL, COPPER, SLATE, FIRE if elite else SLATE], METAL, 4, .35)
         else:
             talons(m, hand, palm, s, (.354 if elite else .257) if rake else .117,
                    gauntlet, elite and (rake or pit))
@@ -1232,11 +1295,15 @@ def humanoid(name):
     return m
 
 
-def model(name):
+def model(name, detail=False):
     if name in ('hell-charger', 'nightmare'):
-        return horse(name)
-    if name in ('hell-hound', 'cerberus', 'wolf', 'dire-wolf'):
-        return canine(name)
-    if name in ('horned-demon', 'horned-overseer', 'juggernaut', 'ravager'):
-        return brute(name)
-    return humanoid(name)
+        m = horse(name, detail)
+    elif name in ('hell-hound', 'cerberus', 'wolf', 'dire-wolf'):
+        m = canine(name, detail)
+    elif name in ('horned-demon', 'horned-overseer', 'juggernaut', 'ravager'):
+        m = brute(name, detail)
+    else:
+        m = humanoid(name, detail)
+    if detail:
+        m.round_lofts()
+    return m

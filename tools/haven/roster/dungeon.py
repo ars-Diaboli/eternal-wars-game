@@ -4,6 +4,7 @@ from math import cos, sin, tau
 import numpy as np
 
 from roster.sylvan_heads import features
+from roster import dungeon_fine as fine, dungeon_beasts as wild, dungeon_abyss as abyss
 from arms import direction, shoulder
 from beasts import barrel, lion_leg
 from skin import (BELT, BOOT, BRONZE, CLOTH, FUR, GOLD, IVORY, LIGHT, LINEN,
@@ -17,6 +18,8 @@ BONE, CYAN, MOUTH = 'dfc99e', '79ebdd', '321428'
 
 def curve(m, bone, paint, points, radii, n=6, finish=CLOTH, end=None):
     """Sweep circular rings normal to the path, carrying the section around bends."""
+    if m.detail:
+        return fine.cord(m, bone, points, radii, paint, finish, n=max(10, n*2), tip=end)
     first = len(m.xyz)
     u = None
     for i, (p, r) in enumerate(zip(points, radii, strict=True)):
@@ -42,6 +45,8 @@ def muzzle(m, parent, p):
 
 def bolt_case(m, short, full):
     a, b = v(-.08, .39, .157), v(-.18, .575, .19)
+    if m.detail:
+        return fine.quiver(m, a, b, short, full)
     m.tube(0, BOOT, a, b, .049, .064, 7)
     m.tube(0, EDGE, b-.028*Y, b+.004*Y, .068, n=6, finish=METAL)
     for i in range(5 if full else 3):
@@ -55,6 +60,8 @@ def bolt_case(m, short, full):
 def elf_face(m, chest, p, flesh, mask=False, hood=False, helm=False):
     head = m.bone('Skull', chest, p-.092*Y, label='elf')
     elf = flesh == ELF
+    if m.detail:
+        return fine.court_face(m, head, p, flesh, elf, mask, hood, helm)
     # Keep the woodland faces' cheek planes and narrow eyelids. Cool the
     # undertone and pull the hairline back from the temples of the dark court.
     first = len(m.xyz)
@@ -106,6 +113,8 @@ def elf_face(m, chest, p, flesh, mask=False, hood=False, helm=False):
 
 def cloak(m, chest, origin, hem, colour, lining, width):
     cape = m.bone('Mantle', chest, origin)
+    if m.detail:
+        return fine.cloak(m, cape, origin, hem, colour, lining, width)
     # A flared, fluted hem with a different lining on the inside. Wind lifts
     # the outer edges of the silk, leaving the central folds in shadow.
     n = 20
@@ -135,6 +144,9 @@ def elf_legs(m, witch):
         thigh = m.bone('Thigh', 0, hip, s)
         shin = m.bone('Shin', thigh, knee, s)
         boot = m.bone('Hoof', shin, ankle, s)
+        if m.detail:
+            fine.boot(m, thigh, shin, boot, hip, knee, ankle, s, witch)
+            continue
         m.loft(thigh, PLATE, [(knee-.012*Y, .047, .047, INK, blend(thigh, shin, .55)),
                               (knee*.45+hip*.55+.009*X, .077, .067), (hip, .082, .076, INK)],
                7, 7 if witch else CLOTH)
@@ -149,6 +161,8 @@ def elf_legs(m, witch):
 
 def court(m, witch, medusa, elite, flesh):
     chest = m.bone('Spine', 0, v(0, .536))
+    if m.detail:
+        fine.cuirass(m, chest, witch, medusa, elite, flesh)
     # Continuous cinched cuirass, narrowing again into the neck. The scales
     # and leather straps of the snake archers follow the same ribcage.
     m.loft(chest, PLATE if not medusa else '695240',
@@ -195,6 +209,9 @@ def sleeve(m, s, arm, elbow, hand, glove, elite, magic=False, hinge=None):
     grip = m.bone('Grip', fore, hand, s) if glove is None else glove
     scaled = 'medusa' in m.name
     base = 'dfabc1' if elite else 'a7aa56'
+    if m.detail:
+        fine.sleeve(m, s, root, elbow, hand, arm, fore, grip, elite, magic, scaled, base)
+        return grip
     m.loft(arm, base if scaled else ELF if magic else INK,
            [(root, .052, .049), (.57*root+.43*elbow+.008*X, .047, .044),
             (elbow, .033, .035, base if scaled else 'a18f9d' if magic else PLATE, blend(arm, fore, .52))],
@@ -234,6 +251,9 @@ def scout(m, elite):
         d = direction(-.86 if s > 0 else -.54)
         u = np.cross(Z, d)
         guard = hand+.083*d
+        if m.detail:
+            fine.scimitar(m, chest, arm, sword, hand, d, u, s, elite)
+            continue
         for i in (-1, 0, 1):
             a = hand+i*.019*d+.029*s*Z
             m.vane(blade, a-.029*u, a+.032*u, .013, Z*s, SLATE, INK, 7, .96)
@@ -293,6 +313,8 @@ def witch(m, elite):
     head = elf_face(m, chest, p, ELF)
     tie = p+v(-.063, .076)
     pony = m.bone('Plume', head, tie)
+    if m.detail:
+        fine.diadem(m, head, pony, p, tie, elite)
     for i in range(-2, 3):
         curve(m, pony, PALE if i % 2 else 'bfb1aa',
               [tie, tie+v(-.065, .046, i*.013), tie+v(-.114, .008, i*.017),
@@ -341,6 +363,8 @@ def witch(m, elite):
         grip = sleeve(m, s, arm, v(.105 if active else -.079, .666, .248*s), hand, None, elite, active)
         if active:
             centre = hand+v(.067, .082)
+            if m.detail:
+                fine.shadow_spell(m, grip, centre, s)
             for j in range(2):
                 points = [centre+v(.037*cos(1.13*i+j*2.7)-.002*i*i, .026*i-.059, .042*sin(1.13*i+j*2.7))
                           for i in range(7)]
@@ -369,13 +393,16 @@ def medusa(m, elite):
             radii.append(.5*(widths[i]+widths[i+1]))
         points.append(b)
         radii.append(widths[i+1])
-    start = len(m.xyz)
-    curve(m, tail, flesh, points, radii, 8, 16, belly)
-    for j in range(start, len(m.xyz)):
-        delta = m.xyz[j]-points[(j-start)//8]
-        m.colours[j] *= (.79+.15*cos((j-start)*tau/8))*np.array([.92, .91, .86])
-        if delta[1] < -.045:
-            m.colours[j] *= [1.32, 1.12, .91]
+    if m.detail:
+        fine.coils(m, tail, flesh, belly, keys, widths, elite)
+    else:
+        start = len(m.xyz)
+        curve(m, tail, flesh, points, radii, 8, 16, belly)
+        for j in range(start, len(m.xyz)):
+            delta = m.xyz[j]-points[(j-start)//8]
+            m.colours[j] *= (.79+.15*cos((j-start)*tau/8))*np.array([.92, .91, .86])
+            if delta[1] < -.045:
+                m.colours[j] *= [1.32, 1.12, .91]
     for s in SIDES:
         for i in range(3):
             a = v(.105-.046*i, .545, s*(.089+.036*i))
@@ -389,6 +416,8 @@ def medusa(m, elite):
         end = p+v(.035-strand*.017+.051*sin(5*i), .168-strand*.053+.031*sin(4*i),
                   side*(.024+.183*sin(strand*.49)))
         snake = m.bone('Plume', head, a, label=str(i+3))
+        if m.detail:
+            fine.viper(m, snake, end, side, elite, i)
         curve(m, snake, '957282' if elite else '79763c',
               [a, a+v(-.063, .028-.023*strand, i*.004), a+v(-.116, -.053+.043*sin(i), i*.011),
                end+v(-.163, -.042, -.053*side), end+v(-.136, .017, -.021*side),
@@ -417,6 +446,8 @@ def medusa(m, elite):
     for s in SIDES:
         limb = s*up*(.51 if elite else .405)
         tip = hand+limb-.104*axis
+        if m.detail:
+            fine.bow_limb(m, bow, hand, limb, axis, tip, elite)
         curve(m, bow, 'cc9565' if elite else '795439',
               [hand, hand+.25*limb+.006*axis, hand+.47*limb-.022*axis,
                hand+.71*limb-.112*axis, tip-.037*axis-.151*limb, tip-.029*axis-.054*limb, tip],
@@ -434,6 +465,9 @@ def medusa(m, elite):
 def saurianskull(m, parent, p, hide, trim, blind, elite):
     head = m.bone('Skull', parent, p)
     jaw = m.bone('Jaw', head, p+v(.029, -.066))
+    if m.detail:
+        wild.saurian(m, head, jaw, p, hide, trim, blind, elite)
+        return head
     if blind:
         # A long eyeless dome flows into the swept lip. The lower jaw opens
         # below the lip while the nostrils, gill slits and crown stay fixed.
@@ -504,6 +538,9 @@ def scaly_legs(m, hip, skin, claws, mount, elite):
         shin = m.bone('Shin', thigh, knee, s)
         foot = m.bone('Hoof', shin, ankle, s)
         radius = .148 if mount else .113
+        if m.detail:
+            wild.saurian_leg(m, thigh, shin, foot, root, knee, hock, ankle, skin, claws, s, mount, elite)
+            continue
         m.loft(thigh, skin, [(knee-.044*Y, .059, .059), (knee, .082, .074),
                              (.46*knee+.54*root, radius, .105), (root, radius, radius*.86),
                              (root+.112*Y, .083, .074)], 9)
@@ -531,6 +568,8 @@ def spear(m, grip, hand, angle, reach, elite, mounted):
     u = np.cross(Z, d)
     point = hand+reach*d
     butt = hand-(.418 if mounted else .53)*d
+    if m.detail:
+        return wild.stone_spear(m, grip, hand, d, u, point, butt, elite)
     m.tube(grip, INK if mounted else WOOD, butt, point, .023, .017, 7)
     m.tube(grip, EDGE if mounted else BELT, point-.093*d, point+.014*d, .033, .027, 7)
     m.spike(grip, STEEL, butt+.04*d, butt-.072*d, .026)
@@ -562,6 +601,8 @@ def reptile(m, elite):
     neck = m.bone('Neck', chest, v(.013, .848))
     m.tube(neck, skin, v(-.02, .85), v(.159, .978), .145, .116, 9)
     head = saurianskull(m, neck, v(.208, .99), skin, trim, True, elite)
+    if m.detail:
+        wild.cave_hide(m, chest, neck, hip, skin, trim, elite)
     for i, (bone, x, y) in enumerate([(head, .236, 1.091), (head, .149, 1.104),
                                      (neck, .059, 1.026), (chest, -.062, .952),
                                      (chest, -.169, .886), (chest, -.238, .814),
@@ -586,6 +627,11 @@ def reptile(m, elite):
         arm = m.bone('UpperArm', chest, root, s)
         fore = m.bone('Elbow', arm, elbow, s)
         grip = m.bone('Sword' if s > 0 else 'Grip', fore, hand, s)
+        if m.detail:
+            wild.cave_arm(m, arm, fore, grip, root, elbow, hand, skin, trim, s, elite)
+            if s > 0:
+                spear(m, grip, hand, .54, .919, elite, False)
+            continue
         m.oval(arm, skin, root, (.092, .12, .086), 8)
         m.loft(arm, skin, [(root, .078, .077), (.44*root+.56*elbow, .072, .077),
                           (elbow, .052, .051)], 9, 8, elbow-root, Z)
@@ -673,6 +719,8 @@ def raider(m, elite):
     m.tube(rider, ELF, v(-.046, 1.015), v(-.03, 1.113), .059)
     cloak(m, rider, v(-.136, .993), v(-.629, .686), '603663', '3f273f', .221)
     skull = elf_face(m, rider, v(-.026, 1.154), ELF, helm=elite)
+    if m.detail:
+        wild.raider_harness(m, rider, head, neck, tail, path, elite)
     for s in SIDES:
         if elite:
             m.vane(skull, v(.043, 1.187), v(.052, 1.135, .016*s),
@@ -714,6 +762,8 @@ def raider(m, elite):
                 m.vane(0, a, a+v(-.166, .076, .111*s), .06, Z*s, SLATE, EDGE, 13, .31)
 
     plume = m.bone('Plume', skull, v(-.049, 1.232))
+    if m.detail:
+        wild.horsehair(m, plume, elite)
     for i in range(-2, 3):
         rise = .045 if elite else -.013
         curve(m, plume, '643068' if elite else PALE,
@@ -740,11 +790,16 @@ def raider(m, elite):
         m.loft(arm, PLATE, [(elbow, .045, .046), (.73*elbow+.27*hand, .054, .049, SLATE),
                              (hand, .03, .029)], 7, METAL, hand-elbow, Y)
         m.oval(arm, INK, hand, (.052, .058, .046))
+        if m.detail:
+            wild.rider_arm(m, arm, root, elbow, hand, knee, boot, s, elite)
         if s > 0:
             lance = m.bone('Lance', arm, hand, s)
             d = direction(.539)
             u = np.cross(Z, d)
             point = hand+.708*d
+            if m.detail:
+                wild.lance(m, lance, hand, d, u, point, elite)
+                continue
             m.tube(lance, BOOT, hand-.674*d, point, .018, .014, 8, 7)
             m.spike(lance, STEEL, hand-.646*d, hand-.77*d, .021)
             m.loft(lance, SLATE, [(point, .024, .012), (point+.072*d, .043, .016, EDGE),
@@ -779,6 +834,8 @@ def minotaur(m, elite):
     m.loft(head, '4c3634', [(v(.37, 1.015), .067, .093), (v(.432, .989), .071, .111),
                             (v(.48, .993), .044, .079, '755249')], 12, 10, X, Y)
     jaw = m.bone('Jaw', head, v(.223, .984))
+    if m.detail:
+        wild.bull_head(m, head, jaw, hair, rust, elite)
     m.tube(jaw, hair, v(.186, .977), v(.418, .932), .097, .054, 9, FUR)
     for i in range(-4, 5):
         a = v(.239, 1.204, .027*i)
@@ -813,6 +870,9 @@ def minotaur(m, elite):
     cross = unit(cross+.48*np.cross(d, cross))
     broad = np.cross(d, cross)
     top = pivot+.637*d
+    if m.detail:
+        wild.bull_harness(m, chest, tail, hair, rust, elite)
+        wild.labrys(m, haft, pivot, top, d, cross, broad, elite)
     m.tube(haft, WOOD, pivot-.37*d, top+.128*d, .036, .029, 9)
     m.tube(haft, SLATE, top-.143*d, top+.123*d, .056, .064, 9, METAL)
     for t in (-.351, .499, .594, .698):
@@ -845,6 +905,8 @@ def minotaur(m, elite):
         arm = m.bone('Support', chest, root, s)
         fore = m.bone('Forearm', arm, elbow, s)
         grip = m.bone('Grip', haft, hand, s)
+        if m.detail:
+            wild.bull_arm(m, arm, fore, grip, root, elbow, hand, d, s, hair, rust, elite)
         m.loft(arm, rust, [(root+.116*Y, .063, .072, hair), (root+.054*Y, .153, .138),
                             (root-.019*Y, .166, .148), (.66*root+.34*elbow, .141, .128),
                             (.4*root+.6*elbow, .14, .115), (elbow, .079, .087, hair)],
@@ -879,10 +941,11 @@ def minotaur(m, elite):
                             (hand, .063, .07, hair, grip)], 10, FUR, hand-elbow, Y)
         m.tube(blend(fore, grip, .68), BELT, .51*hand+.49*elbow, .83*hand+.17*elbow,
                .103, .091, 8, tip=grip)
-        m.oval(grip, rust, hand, (.099, .107, .094), 9)
-        for i in range(-1, 2):
-            a = hand+i*.04*d
-            m.tube(grip, hair, a+.061*X, a+.091*X, .031, .023, 6, FUR)
+        if not m.detail:
+            m.oval(grip, rust, hand, (.099, .107, .094), 9)
+            for i in range(-1, 2):
+                a = hand+i*.04*d
+                m.tube(grip, hair, a+.061*X, a+.091*X, .031, .023, 6, FUR)
         for i in range(5):
             a = root+v(.091-.051*i, .044, .111*s)
             m.vane(arm, a, a+v(-.081, -.16, .055*s), .046, side, rust, hair, FUR, .41)
@@ -906,6 +969,9 @@ def minotaur(m, elite):
             toe = ankle+v(.048, -.089, i*.051)
             m.loft(hoof, INK, [(toe, .119, .048), (toe+.046*Y, .114, .044, SLATE),
                               (ankle+i*.028*Z, .064, .044)], 7)
+        if m.detail:
+            wild.bull_leg(m, thigh, shin, hoof, hip, knee, ankle, s, hair, rust, elite)
+            continue
         u = cross*s*scale
         # A narrow neck, flared horns and a continuous convex cutting edge.
         m.loft(haft, PLATE, [(top+.134*u-.199*d, .004, .002, PALE),
@@ -933,6 +999,9 @@ def bat_wings(m, elite):
         wing = m.bone('Wing', 0, root, s)
         fore = m.bone('Forewing', wing, elbow, s)
         fan = m.bone('Fan', fore, tip, s)
+        if m.detail:
+            wild.bat_wing(m, wing, fore, fan, root, elbow, tip, s, elite)
+            continue
         m.tube(wing, INK, root, elbow, .067, .055, 8, tip=fore)
         m.tube(fore, INK, elbow, tip, .056, .033, 8, tip=fan)
         curve(m, fan, '64514d', [tip, tip+v(.044, .014), tip+v(.084, -.009),
@@ -975,6 +1044,9 @@ def scorpion(m, elite):
     for i, (a, b) in enumerate(zip(points, points[1:])):
         bone = tail if i < 3 else sting
         r = (.084 if elite else .066)-.003*i
+        if m.detail:
+            wild.sting_plate(m, bone, a, b, r, venom)
+            continue
         m.loft(bone, venom, [(a, r*.79, r*.76, INK), (a+.165*(b-a), r, r),
                              (a+.72*(b-a), r*1.18, r*1.14), (b, r*.94, r*.94, '37262c')],
                8, 8, b-a, Z)
@@ -1077,6 +1149,8 @@ def cat(m, elite):
         m.loft(head, fur, [(p-.161*X, .121, .128), (p-.061*X, .171, .183),
                             (p+.064*X, .147, .162), (p+v(.143, -.014), .079, .099),
                             (p+v(.221, -.059), .058, .07, bib)], 11, FUR, X, Y)
+    if m.detail:
+        wild.cat_face(m, head, jaw, neck, p, fur, mane, bib, jungle, elite)
     m.tube(jaw, MOUTH, p+v(.011, -.08), p+v(.194, -.149), .093, .046, 8)
     m.oval(jaw, bib, p+v(.137, -.164), (.098, .051, .093), 8, FUR)
     m.oval(head, INK, p+v(.221, -.029), (.047, .039, .069), 7)
@@ -1118,6 +1192,8 @@ def cat(m, elite):
             a = p+v(.011-.016*i, .082-.046*i, .131*s)
             m.vane(head, a, a+v(-.177, .031-.032*i, .051*s), .051, s*Z, bib if jungle else fur, mane, FUR, .32)
         lion_leg(m, s, fur)
+        if m.detail:
+            wild.hind_leg(m, s, fur, mane, bib, jungle)
         for i in range(8):
             a = v(.262-.033*i, .372+.018*i, s*.131)
             m.vane(neck, a, a+v(-.061, -.114-.025*sin(i), .047*s), .038,
@@ -1128,6 +1204,8 @@ def cat(m, elite):
         arm = m.bone('Foreleg', 0, root, s)
         fore = m.bone('Hock', arm, elbow, s, 'front')
         paw = m.bone('Toe', fore, ankle, s)
+        if m.detail:
+            wild.front_leg(m, s, arm, fore, paw, root, elbow, ankle, fur, mane, bib, jungle)
         if jungle:
             jungle_foreleg(m, s, root, elbow, ankle, arm, fore, fur, mane, bib)
         else:
@@ -1213,6 +1291,8 @@ def eye(m, elite):
     neck = m.bone('Neck', 0, p-.168*Y)
     skull = m.bone('Skull', neck, p)
     head = m.bone('Gaze', skull, p)
+    if m.detail:
+        abyss.carapace(m, head, p, plate, elite)
     m.loft(head, '563d54', [(p-.321*Y, .149, .194), (p-.252*Y, .249, .273),
                          (p-.128*Y, .308, .324), (p+.036*Y, .338, .357),
                          (p+.194*Y, .278, .319), (p+.303*Y, .192, .222, plate),
@@ -1244,6 +1324,8 @@ def eye(m, elite):
     m.oval(head, PALE, p+v(.404, .097, .035), (.018, .029, .021), 6, LIGHT)
     muzzle(m, head, p+v(.413, .045))
     jaw = m.bone('Jaw', head, p+v(.1, -.188))
+    if m.detail:
+        abyss.maw(m, head, jaw, p, elite)
     m.oval(head, '20101f', p+v(.233, -.19), (.114, .076, .249), 13)
     m.oval(jaw, '55384b', p+v(.176, -.261), (.161, .077, .241), 13)
     for s in SIDES:
@@ -1270,6 +1352,8 @@ def eye(m, elite):
         a = p+.213*Y+.194*d
         b = a+d*(.246 if elite else .158)+Y*(.209+.063*sin(3*theta)+.031*elite)
         stalk = m.bone('Pulse', head, a, 1 if d[2] >= 0 else -1, str(i))
+        if m.detail:
+            abyss.stalk(m, stalk, a, b, d, plate, elite)
         curve(m, stalk, '442e43', [a, .77*a+.23*b-.035*d, .5*(a+b)+.059*Y-.063*d,
               b-.106*d-.008*Y, b-.052*d+.019*Y, b],
               [.047, .033, .026, .021, .021, .023], 6, 8, '69475b')
@@ -1288,6 +1372,8 @@ def eye(m, elite):
         c += .074*d
         points = [a, .65*a+.35*b+.051*d, .3*a+.7*b+.049*d, b,
                   .65*b+.35*c-.048*d, .3*b+.7*c-.031*d, c, c+v(.036, -.042)+.051*d]
+        if m.detail:
+            abyss.tendril(m, tendril, points, d, elite, i)
         curve(m, tendril, '463044', points, [.073, .059, .041, .031, .025, .016, .009, .001],
               6, TEAM if i == count//2 else 10, '745572')
 
@@ -1301,6 +1387,8 @@ def horror(m, elite):
                           (v(.095, 1.187), .069, .059, SLATE)], 9, 10, X+Y, Z)
     p = v(.129, 1.189)
     head = m.bone('Skull', chest, p-.086*X)
+    if m.detail:
+        abyss.torso(m, chest, head, p, elite)
     # A seamless reflective mask with a swept crown and tapered chin.
     m.loft(head, '63718b', [(p+v(.093, -.127), .007, .01, PLATE),
               (p+v(.056, -.096), .051, .059, SLATE),
@@ -1351,6 +1439,8 @@ def horror(m, elite):
         arm = m.bone('UpperArm', chest, root, s)
         fore = m.bone('Elbow', arm, elbow, s)
         hand = m.bone('Sword', fore, wrist, s)
+        if m.detail:
+            abyss.arm(m, arm, fore, hand, root, elbow, wrist, s, elite)
         m.loft(arm, PLATE, [(root+.061*Y, .026, .029), (root, .078, .073, SLATE),
                             (.52*root+.48*elbow, .055, .058), (elbow, .041, .037)], 8, 10, -Y, X)
         m.tube(fore, INK, elbow, wrist, .056, .035, 8)
@@ -1392,6 +1482,8 @@ def horror(m, elite):
         foot = v(-.074+.15*s, .061, .165*s)
         thigh = m.bone('Thigh', 0, hip, s)
         shin = m.bone('Shin', thigh, knee, s)
+        if m.detail:
+            abyss.leg(m, thigh, shin, hip, knee, foot, s, elite)
         m.tube(thigh, INK, hip, knee, .072, .042, 8)
         m.tube(shin, INK, knee, foot, .049, .029, 8)
         m.loft(shin, SLATE, [(foot+v(.033, -.059), .076, .052),
@@ -1428,10 +1520,10 @@ PAIRS = (
 )
 
 
-def model(name):
+def model(name, detail=False):
     for build, metres, base, upgrade in PAIRS:
         if name in (base, upgrade):
-            m = Skin(name, metres)
+            m = Skin(name, metres, detail)
             build(m, name == upgrade)
             if build == minotaur:
                 # The long hocks of the painted bull support a high, broad chest.
@@ -1440,5 +1532,7 @@ def model(name):
                     return p+.172*np.clip((p[1]-.1)/.41, 0, 1)*Y
                 m.xyz = [rise(p) for p in m.xyz]
                 m.joints = [m.joints[0]] + [(kind, parent, rise(p)) for kind, parent, p in m.joints[1:]]
+            if detail:
+                m.round_lofts()
             return m
     raise KeyError(name)

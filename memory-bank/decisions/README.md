@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-824**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-825**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -22,7 +22,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 22 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 | [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 60 |
-| [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 17 |
+| [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 18 |
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 93 |
@@ -857,3 +857,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [821](presentation-battle.md#adr-821-creature-specific-motion-for-the-entire-roster-2026-12-28) | presentation-battle | Creature-specific motion for the entire roster (2026-12-28) | implemented |
 | [822](presentation-battle.md#adr-822-tailored-creature-surfaces-and-movement-previews-2026-12-28) | presentation-battle | Tailored creature surfaces and movement previews (2026-12-28) | implemented |
 | [823](presentation-world.md#adr-823-one-cell-towers-for-removable-guards-2026-12-28) | presentation-world | One-cell towers for removable guards (2026-12-28) | implemented |
+| [824](presentation-battle.md#adr-824-separate-close-combat-meshes-from-the-travel-budget-2026-12-28) | presentation-battle | Separate close combat meshes from the travel budget (2026-12-28) | implemented |

@@ -1,0 +1,1377 @@
+"""Combat-scale anatomy, costume and equipment of the Badlands clans."""
+from math import cos, sin, tau
+
+import numpy as np
+
+from skin import (BELT, BLUE, BOOT, BRONZE, CLOTH, DARK, FUR, GOLD,
+                  IVORY, LIGHT, LINEN, METAL, PALE, SHADOW, SIDES, SKIN,
+                  STEEL, TEAM, X, Y, Z, blend, curved_sections,
+                  unit, v)
+
+FLESH, LEATHER, FEATHER = 10, 7, 11
+BONE, CORD, TAR, COAL = 'd3bc93', 'ad8856', '35251f', '181010'
+OCHRE, IRON, RUST = '912f1c', '544d47', '804322'
+
+
+def tint(paint, factor):
+    return bytes(min(255,round(value*factor**.46)) for value in bytes.fromhex(paint)).hex()
+
+
+def trail(m, bone, rows, material, n=10, smooth=2, ref=Z):
+    """Variable-section path with parallel transport through sharp bends."""
+    rings = [(p,r,r,col) for p,r,col in rows]
+    if smooth > 1:
+        rings = curved_sections(rings, smooth, rows[0][2])
+    start = len(m.xyz)
+    u = ref
+    for j,(p,r,_,col) in enumerate(rings):
+        d = unit(rings[min(j+1,len(rings)-1)][0]-rings[max(0,j-1)][0])
+        if abs(d@u)>.995:
+            u = X if abs(d[0])<.9 else Y
+        u = unit(u-d*(d@u))
+        w = np.cross(d,u)
+        for k in range(n):
+            t = k*tau/n
+            m.point(bone,p+r*(cos(t)*u+sin(t)*w),col,material)
+        if j:
+            m.join(start+n*(j-1),n)
+    end = len(m.xyz)-n
+    for i in range(1,n-1):
+        m.tris.extend([(start,start+i+1,start+i),(end,end+i,end+i+1)])
+
+
+def band(m, bone, p, axis, r, h, col, trim, mat=LEATHER, n=18):
+    """Rolled edges around leather and forged cuffs."""
+    axis = unit(axis)
+    ref = X if abs(axis[0]) < .8 else Z
+    m.loft(bone,col,[(p+t*h*axis,r*s,r*s,c) for t,s,c in (
+        (-.5,.935,TAR),(-.42,1.027,trim),(-.31,1.015,col),(.31,1,col),
+        (.43,1.03,trim),(.5,.947,TAR))],n,mat,axis,ref)
+
+
+def stud(m, bone, p, normal, r, col=BRONZE):
+    m.tube(bone,col,p-.21*r*normal,p+.58*r*normal,r,.73*r,10,METAL)
+
+
+def loop(m, bone, p, u, w, width, height, r, col, mat=METAL, sides=18):
+    """Oval link. The final cross-section closes against the first."""
+    normal = unit(np.cross(u,w))
+    a = len(m.xyz)
+    for i in range(sides):
+        t = i*tau/sides
+        q = p+u*width*cos(t)+w*height*sin(t)
+        outward = unit(u*height*cos(t)+w*width*sin(t))
+        for j in range(7):
+            angle = j*tau/7
+            m.point(bone,q+r*(cos(angle)*outward-sin(angle)*normal),col,mat)
+    for i in range(sides):
+        b,c = a+7*i,a+7*((i+1)%sides)
+        for j in range(7):
+            k = (j+1)%7
+            m.tris.extend([(b+j,b+k,c+j),(b+k,c+k,c+j)])
+
+
+def lump(m, bone, p, size, col, mat=FLESH, n=14):
+    x,y,z = size
+    m.loft(bone,col,[(p+Y*y*sin(a),x*cos(a),z*cos(a))
+                     for a in np.linspace(-1.48,1.48,8)],n,mat)
+
+
+def horn(m, joint, base, bend, tip, radius, colour=BONE, end=IVORY):
+    trail(m,joint,[(base,radius,colour),(.52*base+.48*bend-.057*(tip-bend),.88*radius,colour),
+                   (bend,.68*radius,colour),(.44*bend+.56*tip-.041*(bend-base),.38*radius,end),
+                   (tip,.036*radius,end)],CLOTH,16,4)
+
+
+def lock(m, bone, root, tip, r, facing, base, end, kink=0, n=7):
+    """A lock lifts away from the hide before falling into the next layer."""
+    d = tip-root
+    u = unit(facing)
+    w = np.cross(unit(d),u)
+    trail(m,bone,[(root,.59*r,base),(root+.28*d+r*(.79*u+kink*w),r,base),
+                  (root+.66*d+r*(.91*u-.29*kink*w),.64*r,end),(tip,.036*r,end)],
+          FUR,n,2)
+
+
+def locks(m, bone, p, count, length, spread, dark, high):
+    for i in range(-count*3,count*3+1):
+        t = i/(3*count)
+        start = p+v(.045-.056*abs(t),.075-.083*t*t+.011*sin(i*1.7),spread*t*.65)
+        tip = p+v(-.282+.085*abs(t)+.05*cos(3*i),-length*(.84+.26*cos(i*4)),spread*t)
+        lock(m,bone,start,tip,.015+.004*sin(i*4),-X+Y+2*t*Z,
+             high if i%2 else dark,dark if i%3 else BOOT,1.2*cos(i*2))
+
+
+def pelt(m, joint, p, rx, rz, length, count, colour, end, outward):
+    for i in range(count*3):
+        t = tau*i/(count*3)
+        normal = v(cos(t),0,sin(t))
+        a = p+v(rx*cos(t),.017*sin(7*t),rz*sin(t))
+        b = a+outward*normal+v(.032*sin(5*t),-length*(.91+.26*cos(i*4)),.021*cos(t))
+        lock(m,joint,a,b,1.39*max(rx,rz)/count,normal,
+             colour if i%3 else end,end,.83*sin(i*4))
+
+
+def eye(m, h, p, normal, width, skin, iris, tilt=.12, light=False):
+    """A recessed almond with lids, iris, limbus, pupil and catchlight."""
+    u = unit(np.cross(normal,Y))
+    up = unit(np.cross(u,normal))
+    normal = unit(normal)
+    w = width
+    for d,r,col in ((-.17,1.03,SHADOW),(-.075,.93,'cab996')):
+        m.loft(h,col,[(p+w*(d+t)*normal,w*r*a,w*r*b) for t,a,b in (
+            (-.26,.62,.34),(.03,.99,.51),(.27,.65,.36),(.36,.34,.29))],16,FLESH,normal,u)
+    for d,r,col in ((.283,.389,COAL),(.314,.321,iris),(.329,.185,COAL)):
+        m.tube(h,col,p+w*normal*(d-.11),p+w*d*normal,w*r*1.1,w*r,16,LIGHT if light else FLESH)
+    lump(m,h,p+w*(.332*normal+.112*up+.079*u),w*v(.069,.069,.069),PALE,CLOTH,8)
+    for s in SIDES:
+        path = []
+        for j in range(-4,5):
+            t = j/4
+            height = .43*s*(1-t*t)+tilt*t
+            path.append((p+w*(t*u+height*up+(.218-.27*t*t)*normal),
+                         w*(.151-.058*t*t),skin))
+        trail(m,h,path,FLESH,8,2,normal)
+
+
+def ear(m, h, c, scale, s, hide, span, rise, rear):
+    """Carve the helix, concha and inner fork from a tapered shell."""
+    cup = c+scale*v(-rear*.16,.008,s*(.092+.21*span))
+    outline = [c+scale*v(x*rear,y*rise,(.094+z*span)*s) for x,y,z in (
+        (.08,-.41,0),(.01,-.42,.16),(-.13,-.31,.32),(-.34,-.03,.53),
+        (-.62,.45,.77),(-1,1,1),(-.61,.94,.76),(-.28,.81,.56),
+        (-.12,.68,.39),(.09,.47,.14),(.16,.19,0))]
+    n = len(outline)
+    first = len(m.xyz)
+    for k,(t,d,col) in enumerate(((.32,-.033,hide),(.87,-.019,hide),
+            (1,0,hide),(.919,.013,hide),(.74,.017,'996544'),
+            (.6,.008,'6c422c'),(.31,-.004,'412520'))):
+        for p in outline:
+            m.point(h,cup+(p-cup)*t+scale*d*X,col,FLESH)
+        if k:
+            m.join(first+(k-1)*n,n)
+    for i in range(1,n-1):
+        a = first+6*n
+        m.tris.extend([(first,first+i+1,first+i),(a,a+i,a+1+i)])
+    if s<0:
+        count = 14*n-4
+        m.tris[-count:] = [t[::-1] for t in m.tris[-count:]]
+    trail(m,h,[(outline[0]+scale*.014*X,.012*scale,hide),
+               (cup+.02*scale*X,.009*scale,'ad8053'),
+               (.71*cup+.29*outline[5]+.02*scale*X,.004*scale,'ad8053')],FLESH)
+
+
+def snarl(m, h, jaw, centre, scale, hide, goblin, cyclops, roar):
+    troll = m.name=='troll'
+    orc = m.name.startswith('orc')
+    s = scale
+    low,high = tint(hide,.56),tint(hide,1.32)
+    def p(x,y,z=0):
+        return centre+v(x,y,z)*s*.001
+
+    # Temple, brow and recessed orbital plane. Bridge continues over the muzzle.
+    m.loft(h,hide,[(p(x,y),d*s*.001,w*s*.001,col) for y,x,d,w,col in (
+          (-101,28,92,82,low),(-78,33,119,107,hide),(-59,28,133,117,hide),
+          (-42,25,133,123,hide),(-24,17,129,137,high),(-9,4,137,147,hide),
+          (17,1,132,142,low),(34,-5,147,139,hide),(47,-6,154,141,high),
+          (66,-13,149,137,hide),(93,-24,133,122,hide),(122,-28,109,108,hide),
+          (145,-33,79,81,high),(159,-35,38,43,hide),(161,-33,12,17,low))],
+          36,FLESH,smooth=3)
+    gape = 49 if roar else 11 if troll or m.name.startswith('wolf') else 0
+    m.loft(jaw,hide,[(p(x,y-gape),d*s*.001,w*s*.001,col) for y,x,d,w,col in (
+          (-169,122,28,39,low),(-156,101,68,85,hide),(-133,93,97,113,high),
+          (-111,87,108,119,hide),(-94,88,103,114,hide),
+          (-84,97,83,104,low),(-82,111,59,86,'502420'))],28,FLESH,smooth=3)
+    lump(m,h,p(121,-76-.44*gape),s*v(.068,.025+.013*(gape>0)+.00046*gape,.108),'321516')
+    if roar:
+        lump(m,jaw,p(141,-130),s*v(.051,.021,.063),'a44c41')
+    lump(m,h,p(127,-39),s*v(.055,.037,.106),hide)
+    if cyclops:
+        eye(m,h,p(137,29),X,.066*s,hide,'9a6133',0)
+    else:
+        length = 258 if troll else 209 if goblin else 186
+        m.loft(h,hide,[(p(x,y),s*d*.001,s*w*.001,col) for x,y,d,w,col in (
+            (length-19,-53,8,15,low),(length-24,-45,24,28,hide),
+            (length-33,-35,35,43,high),(length-41,-19,36,39,hide),
+            (140,3,28,27,hide),(136,31,21,24,high),(129,59,18,22,hide))],
+            22,FLESH,smooth=3)
+    for side in SIDES:
+        def q(x,y,z):
+            return p(x,y,z*side)
+
+        def relief(path):
+            trail(m,h,[(q(x,y,z),r*s*.001,col) for x,y,z,r,col in path],FLESH,10,3,X)
+
+        if cyclops:
+            relief([(141,52,1,15,hide),(129,66,34,22,high),(111,75,72,28,hide),(52,56,123,13,low)])
+            relief([(140,2,8,6,low),(133,-1,48,9,hide),(83,2,117,13,high),(29,-22,136,3,hide)])
+            ear(m,h,centre,s,side,hide,.077,.037,.049)
+        else:
+            eye(m,h,q(128,18,72),X+.51*side*Z,.034*s,hide,'b49347',.19*side)
+            relief([(141,32,14,13,low),(142,36,37,21,hide),(128,44,71,22,high),
+                    (105,54,104,17,hide),(56,52,132,4,low)])
+            relief([(149,3,42,3,low),(129,0,75,7,hide),(102,4,102,5,low),(72,9,121,3,hide)])
+            relief([(127,-12,56,5,hide),(114,-18,86,17,high),(82,-11,119,22,hide),
+                    (40,-10,137,7,low)])
+            relief([(156,-32,41,4,low),(144,-44,67,9,high),
+                    (126,-73,94,6,hide),(103,-91,105,4,low)])
+            lump(m,h,q(length-51,-33,36),s*v(.029,.018,.021),hide)
+            lump(m,h,q(length-35,-42,41),s*v(.014,.007,.012),COAL)
+            ear(m,h,centre,s,side,hide,.213 if goblin else .116 if orc or troll else .067,
+                .096 if goblin else .073 if orc else .055,.128 if goblin else .082)
+        for k in range(3):
+            y = 55+14*k if not cyclops else 84+11*k
+            x = 136-9*k if not cyclops else 116-13*k
+            relief([(x,y,5,2,low),(x-4,y+4,32,3,hide),
+                    (x-17,y+3,68,3,high),(x-47,y-3,103,1,hide)])
+        # Transversely curved lip line. Animate the lower lip with its tusks.
+        for joint,d,col in ((h,1,'684031'),(jaw,-1,'8a5442')):
+            path = []
+            for t in np.linspace(0,1,9):
+                pos = q(185-63*t*t,-75+11*d-(gape if d<0 else 0)+4*t-8*t*t,104*t)
+                path.append((pos,s*(.009-.005*t),col))
+            trail(m,joint,path,FLESH,10,2,X)
+        for i in range(5):
+            t = (i+.49)*.156
+            a = q(177-62*t*t,-61-3*t,104*t)
+            horn(m,h,a,a+s*v(.003,-.009),a+v(.004,-.018-.005*(i%2))*s,.009*s)
+            if roar or troll:
+                base = q(184-51*t*t,-93-gape,104*t)
+                horn(m,jaw,base,base+s*v(.004,.008),base+s*v(.003,.017),.008*s)
+        horn(m,jaw,q(154,-104-gape,76),q(189,-81-gape,89),
+             q(194 if goblin else 204,-59 if goblin else -23-gape*.55,89),s*(.011 if goblin else .019))
+        if m.name in ('hobgoblin','wolf-raider','orc-berserker','ogre-mage','cyclops-king'):
+            for j in range(2):
+                m.vane(h,q(117-6*j,-3,98+8*j),q(77-15*j,-67,116+4*j),.009*s,
+                       X+side*Z,OCHRE,RUST,FLESH,.75)
+        if orc or troll:
+            loop(m,h,q(-6,-47,144),X,Y,.018*s,.026*s,.004*s,BRONZE)
+
+
+def helm(m, h, c, scale, crown=False):
+    base = c+scale*Y*.055
+    if not crown:
+        m.loft(h,IRON,[(base+y*scale*Y,r*scale,r*.99*scale,col) for y,r,col in (
+             (-.007,.145,TAR),(0,.169,STEEL),(.016,.175,IRON),(.029,.17,IRON),
+             (.061,.159,'806552'),(.097,.134,IRON),(.12,.092,'6e594b'),
+             (.137,.048,IRON),(.14,.011,STEEL))],32,METAL,smooth=3)
+        trail(m,h,[(base+scale*v(.169*cos(t),.13*sin(t)),.014*scale,IRON)
+                   for t in np.linspace(0,tau*.5,19)],METAL)
+        if m.name=='hobgoblin':
+            m.loft(h,'694b33',[(base+v(.015,.091),.091,.025),
+                       (base+v(-.007,.132),.083,.022,'8f694d'),
+                       (base+v(-.045,.17),.058,.014),(base+v(-.081,.19),.021,.009)],12,METAL,smooth=3)
+    band(m,h,base+.009*Y,Y,.176*scale,.047*scale,IRON,'916c4c',METAL,32)
+    for i in range(19):
+        t = i*tau/19
+        d = X*cos(t)+Z*sin(t)
+        stud(m,h,base+.176*scale*d+.009*Y,d,.009*scale,'ad8763')
+        if crown and i%2==0:
+            end = base+.204*scale*d+Y*(.146-.035*(i%4))
+            m.vane(h,base+.171*scale*d-.023*Y,end,.043,d,'7b5c42',STEEL,METAL,.34)
+    if not crown:
+        for s in SIDES:
+            trail(m,h,[(base+v(.017,0,.151*s)*scale,.018*scale,IRON),
+                       (base+v(.046,-.057,.154*s)*scale,.026*scale,'754735'),
+                       (base+v(.038,-.163,.126*s)*scale,.021*scale,BOOT)],LEATHER)
+            stud(m,h,base+v(.046,-.057,.171*s)*scale,s*Z,.011*scale)
+
+
+def skull(m, bone, c, size, horns=True):
+    """Sun-bleached trophy with flared zygoma, open orbits and nasal notch."""
+    m.loft(bone,BONE,[(c+size*v(x,y),size*d,size*w,col) for x,y,d,w,col in (
+        (.061,-.099,.028,.022,'896449'),(.058,-.079,.047,.034,LINEN),
+        (.032,-.041,.071,.061,BONE),(.009,-.023,.081,.083,LINEN),
+        (-.01,.021,.093,.092,BONE),(-.019,.063,.078,.073,IVORY),
+        (-.025,.082,.043,.039,BONE))],20,CLOTH,smooth=3)
+    for s in SIDES:
+        lump(m,bone,c+size*v(.069,.008,.052*s),size*v(.029,.031,.026),COAL,CLOTH)
+        lump(m,bone,c+size*v(.092,-.069,.013*s),size*v(.016,.018,.009),TAR,CLOTH)
+        trail(m,bone,[(c+size*v(x,y,s*z),r*size,col) for x,y,z,r,col in (
+            (.084,.027,.02,.009,LINEN),(.068,.042,.053,.015,IVORY),
+            (.029,.022,.089,.012,BONE),(.03,-.015,.083,.009,LINEN),
+            (.073,-.026,.061,.008,BONE))],CLOTH,8)
+        if horns:
+            trail(m,bone,[(c+size*v(x,y,s*z),r*size,col) for x,y,z,r,col in (
+                (-.026,.024,.062,.047,TAR),(-.059,.028,.131,.043,'654739'),
+                (-.076,.046,.169,.034,'976c43'),(-.087,.098,.189,.026,'a68361'),
+                (-.073,.143,.171,.016,BONE),(-.034,.173,.125,.002,IVORY))],CLOTH,16,4,X)
+
+
+def headdress(m, h, c):
+    if m.name=='hobgoblin':
+        helm(m,h,c,.91)
+        locks(m,h,c-.055*Y,5,.097,.117,TAR,'635042')
+    if m.name=='goblin':
+        for i in range(-23,24):
+            t = i/23
+            lock(m,h,c+v(.013,.113-.077*t*t,.089*t),
+                 c+v(-.183+.029*sin(i*7),.12-.104*t*t+.029*sin(i*4),.117*t),
+                 .011,Y+Z*t,'665538',TAR,sin(i))
+    if m.name.startswith('orc'):
+        lump(m,h,c+v(-.042,.069),(.088,.054,.083),TAR,FUR)
+        lump(m,h,c+v(-.141,.088),(.047,.046,.049),'56382c',FUR)
+        for i in range(-17,18):
+            t = i/17
+            lock(m,h,c+v(-.081,.074,.042*t),
+                 c+v(-.268+.035*sin(i*8),-.142+.076*cos(i*4),.083*t),
+                 .017,Y+t*Z,TAR,'5b4135',cos(i*3))
+        for s in SIDES:
+            for j in range(7):
+                a = c+v(.105-.012*j,-.087,.051*s)
+                lock(m,h,a,a+v(-.022,-.048-.033*cos(j),.014*s),.009,s*Z,TAR,BOOT)
+    if m.name=='ogre-mage':
+        skull(m,h,c+v(-.021,.121),1.19)
+        for s in SIDES:
+            for j in range(18):
+                p = c+v(.041-.011*j,.087,.113*s)
+                end = p+v(-.083+.083*cos(j*2.7),-.372+.041*cos(j*4),.095*s)
+                lock(m,h,p,end,.021,s*Z,TAR,OCHRE if j%4==0 else '673f2c',sin(j*3))
+                if j%4==0:
+                    band(m,h,p*.57+end*.43,end-p,.022,.032,BONE,BRONZE)
+    if m.name=='troll':
+        locks(m,h,c,16,.432,.172,'392d21','716249')
+        for i in range(-16,17):
+            t = i/16
+            a = c+v(.006,.111-.072*t*t,.093*t)
+            lock(m,h,a,a+v(-.311,-.238+.053*cos(i),.123*t),
+                 .024,Y+.68*t*Z,'655440','2c211c',sin(i*4))
+        for s in SIDES:
+            for i in range(18):
+                a = c+v(.023-.012*i,.084,.093*s)
+                end = a+v(-.045+.088*sin(i*3),-.437+.071*cos(i*4),.118*s)
+                lock(m,h,a,end,.016,s*Z,'655440','2c211c',1.8*cos(i*4))
+            for i in range(8):
+                a = c+v(.116,-.097,.009*i*s)
+                lock(m,h,a,a+v(-.035+.014*cos(i),-.173+.044*sin(i*3),.006*s),
+                     .013,X,'625840','a2936c')
+
+
+def leg(m, thigh, shin, foot, hip, knee, ankle, s, hide, w, boot, paws):
+    dark,high = tint(hide,.56),tint(hide,1.22)
+    d = hip-knee
+    m.loft(thigh,hide,[(knee+t*d+w*x*X,r*w,b*w,col) for t,x,r,b,col in (
+         (-.18,0,.33,.41,dark),(-.09,-.02,.593,.59,hide),(.06,.018,.73,.68,hide),
+         (.18,.04,.74,.72,high),(.32,.08,.91,.85,hide),(.48,.04,1.03,.96,hide),
+         (.72,0,1.1,1.01,hide),(.91,0,1.09,.98,dark),(1.19,0,.69,.65,dark))],
+         20,FLESH,smooth=3)
+    for side in SIDES:
+        trail(m,thigh,[(knee+t*d+w*v(x,0,z*side),w*r,col) for t,x,z,r,col in (
+            (.12,.54,.27,.11,dark),(.32,.56,.47,.29,hide),
+            (.53,.57,.53,.36,high),(.72,.49,.59,.35,hide),
+            (.96,.42,.49,.19,dark))],FLESH,12)
+    patella = blend(thigh,shin,.43)
+    lump(m,patella,knee+w*.517*X,w*v(.329,.467,.423),hide)
+    d = knee-ankle
+    m.loft(shin,hide,[(ankle+t*d-w*x*X,r*w,b*w,col) for t,x,r,b,col in (
+          (-.17,0,.41,.42,BOOT if boot else dark),(0,.05,.54,.53,hide),
+          (.16,.13,.51,.47,hide),(.32,.2,.56,.52,hide),(.51,.22,.71,.67,hide),
+          (.68,.21,.78,.71,high),(.81,.17,.71,.63,hide),(.93,.08,.62,.56,dark),
+          (1.07,0,.63,.61,hide))],22,FLESH,smooth=3)
+    if boot:
+        m.loft(shin,BOOT,[(ankle+t*d-w*x*X,r*w,b*w,col) for t,x,r,b,col in (
+            (-.13,0,.69,.64,BOOT),(.11,.03,.69,.57,'75513d'),(.21,.12,.65,.62,TAR),
+            (.34,.14,.76,.71,BOOT),(.51,.19,.81,.76,BELT),(.7,.19,.89,.83,BOOT),
+            (.81,.16,.84,.83,TAR),(.86,.12,.89,.85,BELT))],24,LEATHER,smooth=3)
+        for j in range(4):
+            t = .111+j*.22
+            band(m,shin,ankle+t*d-w*t*.21*X,d,w*(.77+.066*j),.027,'714833','a67c59')
+        m.loft(foot,BOOT,[(ankle+v(x,y),a,w*b,col) for x,y,a,b,col in (
+            (.047,-.069,.129,.754,TAR),(.047,-.065,.134,.817,'634231'),
+            (.047,-.055,.132,.817,'76563b'),(.049,-.051,.13,.798,'2d211b'),
+            (.052,-.038,.133,.803,'765340'),(.055,-.019,.122,.78,BOOT),
+            (.032,.001,.097,.737,'6f4a35'),(.003,.021,.069,.621,BOOT))],26,LEATHER,smooth=2)
+        for i in range(13):
+            t = (i-6)*.226
+            a = ankle+v(.048+.133*cos(t),-.052,.081*sin(t))
+            m.tube(foot,CORD,a,a+v(-.005,0,.008),.002,n=5,finish=LEATHER)
+        return
+    if m.name in ('ogre','ogre-mage','goblin','hobgoblin'):
+        for i in range(6):
+            t = .061+i*.106
+            axis = d+.053*sin(i*4)*Z+.044*cos(i*3)*X
+            band(m,shin,ankle+t*d-.238*t*w*X,axis,(.667+.053*i)*w,.027,
+                 '76523f' if i%3 else CORD,'9f805f')
+        pelt(m,shin,ankle+.673*d,.78*w,.74*w,.058,9,BOOT,'79513a',.017)
+    else:
+        trail(m,shin,[(ankle+t*d+w*v(x,0,.23*s),r*w,hide)
+              for t,x,r in ((.02,.37,.09),(.42,.39,.11),(.65,.46,.12),(.93,.45,.05))],FLESH)
+    m.loft(foot,hide,[(ankle+v(x,y),a,b*w,col) for x,y,a,b,col in (
+         (.041,-.069,.106,.66,dark),(.045,-.061,.115,.79,dark),
+         (.046,-.044,.118,.838,hide),(.043,-.021,.107,.743,high),
+         (.019,.002,.083,.609,hide),(-.002,.021,.048,.464,hide))],24,FLESH,smooth=3)
+    count = 4 if paws else 5
+    for i in range(count):
+        u = (i-(count-1)*.5)*s
+        a = ankle+v(.091,-.033 if paws else -.04,w*u*.298)
+        b = a+v(.064-.007*i,.008,.009*u)
+        c = b+v(.029,-.016,.005*u)
+        r = w*(.233 if paws else .19)*(1-.042*i)
+        trail(m,foot,[(a,.99*r,hide),(.45*a+.55*b,.934*r,hide),
+                      (b,r,high),(c,.91*r,hide),(c+.009*X,.57*r,dark)],FLESH,12)
+        if paws:
+            horn(m,foot,c+Y*.006,c+v(.037,.013),c+v(.066,-.018),r*.81,
+                 '74543a',COAL)
+        else:
+            lump(m,foot,c+v(.006,.012),v(.014,.007,.76*r),'a48a61',CLOTH,10)
+
+
+def kilt(m, radius):
+    cyclops = m.name.startswith('cyclops')
+    orc = m.name.startswith('orc')
+    rag = m.name in ('ogre','ogre-mage','troll')
+    n = 104
+    start = len(m.xyz)
+    for k,(t,d,col) in enumerate(((.22,-.019,TAR),(0,-.013,BOOT),(0,0,'865a3d'),
+            (.025,.001,'a1744f'),(.053,.002,'634331'),(.22,.003,'614531'),
+            (.49,.002,'66452e'),(.68,.002,'785537'),(.92,.001,'674631'),(1,0,TAR))):
+        for i in range(n):
+            a = i*tau/n
+            hem = .286+.066*abs(sin(a))+.027*sin(a*7)+.018*cos(a*14)+.015*(i%3)
+            if cyclops:
+                hem += .113*abs(sin(a))
+            wrinkle = .013*sin(a*12+t*.91)+.007*cos(a*19)
+            r = (.041+wrinkle)*(1-t)+d
+            p = v(-.023+(.162+r)*cos(a),hem*(1-t)+.55*t,-(radius+r)*sin(a))
+            m.point(0,p,tint(col,.62) if wrinkle<-.011 else col,LEATHER)
+        if k:
+            m.join(start+n*(k-1),n)
+    for i in range(20):
+        a = i*tau/20
+        normal = v(cos(a),0,sin(a))
+        if cyclops and abs(normal[2])>.44:
+            continue
+        p = v(-.018+.156*cos(a),.535,radius*sin(a))
+        q = p+v(.062*cos(a),-.236+.063*sin(i*4),.071*sin(a))
+        m.vane(0,p,q,.041,normal,'785437','926746' if i%3 else BOOT,LEATHER,.732)
+        for j in range(3):
+            b = .84*q+.16*p
+            m.vane(0,b,q+v(.014*sin(j*4),-.017*j,.012*cos(j)),.008,
+                   normal,'674431',CORD,LEATHER,.63)
+    if rag:
+        pelt(m,0,v(-.013,.55),.166,radius,.179,21,TAR,'846249',.061)
+    m.loft(0,BOOT,[(v(-.011,h),r,radius+x,col) for h,r,x,col in (
+        (.498,.166,.019,BOOT),(.505,.181,.028,'9c714e'),(.514,.181,.027,BOOT),
+        (.549,.181,.026,'745038'),(.557,.178,.028,'9b7955'),(.564,.164,.019,TAR))],
+        44,LEATHER,smooth=2)
+    if cyclops or rag:
+        for i in range(3):
+            loop(m,0,v(-.011,.51+i*.019),X,Z,.186,radius+.031,.012,
+                 '816044' if i%2 else 'b28b62',LEATHER,40)
+        for s in SIDES:
+            trail(m,0,[(v(.18,.536),.014,CORD),(v(.201,.489,.021*s),.011,'805931'),
+                  (v(.233,.332+s*.031,.035*s),.009,CORD)],LEATHER)
+    else:
+        loop(m,0,v(.177,.529),Y,Z,.043,.054,.009,'976b45')
+        m.tube(0,BRONZE,v(.18,.53,-.01),v(.18,.53,.049),.007,n=8,finish=METAL)
+        for i in range(14):
+            a = (i+1)*tau/15
+            p = v(-.011+.182*cos(a),.53,(radius+.024)*sin(a))
+            stud(m,0,p,v(cos(a),0,sin(a)),.009,IRON)
+    if orc or m.name=='ogre-mage':
+        m.vane(0,v(.159,.523),v(.256,.154,-.041),.099,X,
+               'be8b59','99704e',LEATHER,.353)
+        for i in range(2):
+            m.vane(0,v(.193,.434-.054*i,.078),v(.244,.312-.054*i,-.064),
+                   .017,X,OCHRE,'b53923',LEATHER,.63)
+        for i in range(4):
+            p = v(.167,.524,.071+.029*i)
+            horn(m,0,p,p+v(.031,-.052),p+v(.042,-.109+.043*sin(i*3)),.019)
+    for s in SIDES:
+        m.vane(0,v(-.012,.536,radius*s),v(-.097,.31,(radius+.069)*s),
+               .041,s*Z,BLUE,BLUE,TEAM,.45)
+
+
+def plate(m, joint, p, scale, s, layers=3, iron=False):
+    """Lapped rawhide or blackened metal, rolled edges, peened rivets."""
+    col,trim,mat = ('5a5350','987050',METAL) if iron else ('61422f','966747',LEATHER)
+    for i in range(layers):
+        a = p+scale*v(0,-.041*i,.018*s*i)
+        r = scale*(1-.056*i)
+        m.loft(joint,col,[(a+r*v(0,y),r*d,r*w,c) for y,d,w,c in (
+            (-.055,.128,.116,TAR),(-.048,.137,.125,trim),(-.041,.139,.124,trim),
+            (-.034,.137,.122,col),(-.016,.134,.119,col),(.025,.121,.113,col),
+            (.053,.09,.09,col),(.066,.051,.056,trim))],26,mat,smooth=2)
+        for t in np.linspace(-1.26,1.26,7):
+            normal = v(sin(t),0,s*cos(t))
+            stud(m,joint,a+r*v(.138*sin(t),-.029,.12*s*cos(t)),normal,.007*r)
+
+
+def chest(m, spine, hide, w, gob, gnoll, fat):
+    name = m.name
+    troll = name=='troll'
+    cyclops = name.startswith('cyclops')
+    mage = name=='ogre-mage'
+    raid = name=='orc-berserker'
+    clad = gob or gnoll
+    base = '755237' if clad else hide
+    low,high = tint(base,.64),tint(base,1.139)
+    # Continuous belly from pelvis to sternum. Weight the lower half across
+    # the spine joint, with the grafted pectorals following its upper half.
+    rows = [(.464,-.016,.147,.92,low),(.512,-.008,.161,.93,base),
+            (.569,.002,.186 if fat else .145,.849,base),
+            (.611,.009,.21 if fat else .135,.826,high),
+            (.658,.011,.221 if fat else .131,.879,base),
+            (.71,.008,.214 if fat else .133,.944,base),
+            (.774,-.006,.195 if fat else .73*w,1.03,base),
+            (.832,-.019,.854*w,1.128,base),(.902,-.035,.836*w,1.146,base),
+            (.944,-.026,.769*w,1.018,high),(.991,-.004,.613*w,.77,base),
+            (1.024,.033,.104,.53,low),(1.05,.075,.081,.423,low)]
+    start = len(m.xyz)
+    m.loft(spine,base,[(v(x,y),d,r*w,col) for y,x,d,r,col in rows],36,
+           LEATHER if clad else FLESH,folds=.041 if clad else 0,smooth=3)
+    for i in range(start,len(m.xyz)):
+        t = min(1.,max(0.,(m.xyz[i][1]-.51)/.178))
+        m.bones[i] = (0,spine,0,0)
+        m.weights[i] = (1-t,t,0,0)
+    if clad:
+        for i in range(5):
+            p = v(.128,.763+.044*i)
+            for s in SIDES:
+                trail(m,spine,[(p+v(-.014,.016,.051*s),.007,BOOT),
+                          (p+v(.004,0,.002*s),.008,CORD),
+                          (p+v(-.016,-.016,-.051*s),.006,'ad8257')],LEATHER,7)
+        for s in SIDES:
+            path = [(v(.125-.008*sin(i*3),.562+.045*i,s*(.021+.007*i)),.013,
+                     '9c7450' if i%2 else '745235') for i in range(10)]
+            trail(m,spine,path,LEATHER)
+        plate(m,spine,v(.002,.915,w),.81 if gob else .976,1,
+              3 if gnoll or name=='hobgoblin' else 1)
+        if gnoll:
+            for j in range(3):
+                for i in range(16):
+                    p = v(-.104-.052*j+.019*sin(i),.723+.019*i,.041*sin(i*4))
+                    lock(m,spine,p,p+v(-.161+.023*sin(i*4),.072,.081*sin(i)),
+                         .023,-X,hide,'412d20')
+        return
+    for s in SIDES:
+        # Rounded clavicle and trapezius, then rib cage, serratus, pectorals.
+        trail(m,spine,[(v(-.011,1.008,.04*s),.083,hide),
+                        (v(-.048,.942,.67*w*s),.448*w,high),
+                        (v(-.021,.886,1.06*w*s),.359*w,hide)],FLESH,16,3,X)
+        m.loft(spine,base,[(v(w*x,y,w*z*s),w*r,w*b,col) for y,x,z,r,b,col in (
+             (.751,.526,.42,.217,.227,low),(.766,.577,.423,.283,.448,base),
+             (.806,.556,.475,.387,.508,high),(.865,.498,.537,.398,.543,base),
+             (.909,.389,.576,.329,.531,base),(.943,.277,.623,.173,.404,low))],
+             24,FLESH,smooth=3)
+        trail(m,spine,[(v(.119,.929,.028*s),.008,low),
+             (v(w*.604,.935,.349*w*s),.018,high),
+             (v(w*.484,.938,.759*w*s),.024,base),(v(.031,.908,w*s),.013,low)],FLESH)
+        for j in range(3):
+            p = v(.153 if fat else .117,.736-j*.061,.228*w*s)
+            if not fat:
+                lump(m,spine,p,v(.201*w,.054,.238*w),base)
+            a = v(.546*w,.762-.046*j,.584*w*s)
+            trail(m,spine,[(a,.012,base),(a+v(-.017,-.036,.031*s),.029,high),
+                           (a+v(-.043,-.063,.059*s),.008,low)],FLESH)
+        if name=='cyclops-king' or raid:
+            for i in range(2):
+                start = v(.724*w,.936-i*.041,.868*w*s)
+                mid = v(.919*w,.853-i*.039,.471*w*s)
+                end = v(.834*w,.79-i*.034,.037*w*s)
+                trail(m,spine,[(start,.007,OCHRE),(mid,.013,'9d3927'),(end,.004,OCHRE)],FLESH)
+        if troll or mage or raid:
+            normal = X+.23*s*Z
+            for i in range(3):
+                a = v(.854*w,.9-i*.015,(.687*w+i*.016)*s)
+                m.vane(spine,a,a+v(.033,-.124,-.086*s),.013,normal,
+                       'b0946d' if troll else OCHRE,RUST,FLESH,.45)
+    if fat:
+        for s in SIDES:
+            trail(m,spine,[(v(.229,.618,.024*s),.004,low),
+                  (v(.212,.609,.085*s),.008,base),(v(.179,.62,.148*s),.004,low)],FLESH)
+        lump(m,spine,v(.231,.645),(.005,.011,.009),low)
+    if name in ('ogre','cyclops','orc','troll'):
+        for s in SIDES if name=='orc' else (1,):
+            path = [v(-.164,.791,.59*w*s),v(-.156,.932,.65*w*s),
+                    v(-.055,1.019,.77*w*s),v(.071,.995,.751*w*s),
+                    v(.178 if fat or cyclops else .151,.902,.689*w*s),
+                    v(.227 if fat or cyclops else .184,.824,.426*w*s),
+                    v(.218 if fat else .172,.757,.135*w*s),
+                    v(.231 if fat else .163,.657,-.214*w*s),
+                    v(.179 if fat else .131,.546,-.51*w*s)]
+            trail(m,spine,[(p,.031 if i<5 else .026,'6e442c' if i%2 else '5e3926')
+                           for i,p in enumerate(path)],LEATHER,14,3)
+            for p in path[3:-1]:
+                stud(m,spine,p+v(.027,0),X,.009,'956641')
+            for d in SIDES:
+                trail(m,spine,[(p+v(.021,0,.019*d),.005,'96704e') for p in path[2:]],
+                      LEATHER,7,2)
+    if name=='orc':
+        plate(m,spine,v(.001,.94,w),.89,1,2)
+        loop(m,spine,v(.199,.761),Y,Z,.044,.044,.009,'97795a')
+    if mage or raid:
+        for i in range(-5,6):
+            p = v(.98*w-.003*i*i,.832+.004*i*i,.037*i)
+            horn(m,spine,p,p+v(.016,-.028),p+v(.023,-.081+.008*abs(i)),.014)
+        if mage:
+            skull(m,0,v(.193,.514,.064),.83,False)
+            pelt(m,spine,v(-.037,.988),.111,.221,.208,19,'785032',TAR,.093)
+            for s in SIDES:
+                p = v(.234,.693)
+                for i in (-1,1):
+                    trail(m,spine,[(p+v(-.021,.071*i,.082*s),.005,OCHRE),
+                          (p+v(.001,0),.008,'ad3821'),
+                          (p+v(-.03,-.078*i,.104*s),.005,OCHRE)],FLESH)
+    if troll:
+        for j in range(3):
+            for i in range(-11,12):
+                p = v(-.103-.055*j,.989-.117*j,.019*i)
+                lock(m,spine,p,p+v(-.137,-.22+.031*sin(4*i+j),.016*i),
+                     .027,-X+.12*i*Z,'858346','4a442c',.66*sin(i))
+
+
+def grip(m, wrist, hand, axis, s, hide, w, radius, free=False):
+    """Orient the knuckles around the held haft, fingers closing on its far side."""
+    axis = unit(axis)
+    normal = s*unit(Z-(axis@Z)*axis)
+    outward = unit(np.cross(axis,normal))*s
+    high,low = tint(hide,1.34),tint(hide,.54)
+    radius = radius+w*.154
+    m.loft(wrist,hide,[(hand+w*y*axis+normal*radius*.71,r*w,d*w,col)
+                     for y,r,d,col in ((-.86,.26,.27,low),(-.69,.42,.483,hide),
+                        (-.36,.448,.62,hide),(.06,.497,.718,high),(.57,.376,.586,hide),
+                        (.781,.24,.373,low))],20,FLESH,axis,normal,smooth=3)
+    for i in range(4):
+        base = hand+(i-1.5)*.381*w*axis
+        path = []
+        for j,(t,r,col) in enumerate(((-.687,.201,hide),(.04,.236,high),(.42,.202,hide),
+                                    (.904,.219,high),(1.223,.188,low),(1.62,.182,hide),
+                                    (2.03,.185,high),(2.32,.161,low),(2.68,.145,hide),
+                                    (2.98,.088,hide))):
+            a = t+.069*sin(i*3)
+            p = base+radius*(normal*cos(a)+outward*sin(a))-.021*j*w*axis
+            if free:
+                p -= j*.051*w*Y
+                p += (.014*j*w)*(i-1.5)*X
+            path.append((p,w*r,col))
+        trail(m,wrist,path,FLESH,10,2,axis)
+        p = path[-2][0]+w*(.062*outward-.102*normal)
+        lump(m,wrist,p,w*v(.073,.104,.063),'a98362',FLESH,9)
+        trail(m,wrist,[(hand-.63*w*outward+.51*w*normal,.046*w,low),
+              (base+.81*radius*normal-.23*w*outward,.112*w,hide),
+              (path[1][0]+normal*.19*w,.072*w,high)],FLESH,8,2,axis)
+    trail(m,wrist,[(hand+.47*w*normal-.44*w*outward,.368*w,hide),
+                 (hand+.69*w*axis+.365*w*normal-.37*w*outward,.301*w,high),
+                 (hand+.81*w*axis-radius*outward,.262*w,hide),
+                 (hand+.53*w*axis-radius*(.81*outward+.72*normal),.223*w,high),
+                 (hand+.26*w*axis-radius*(.47*outward+normal),.195*w,hide),
+                 (hand+.12*w*axis-radius*normal,.129*w,low)],FLESH,12,3,normal)
+
+
+def arm(m, upper, lower, wrist, a, elbow, hand, s, hide, w, bracer):
+    name = m.name
+    high,low = tint(hide,1.23),tint(hide,.61)
+    d = elbow-a
+    joint = blend(upper,lower,.45)
+    m.loft(upper,hide,[(a+d*t+X*w*x,r*w,b*w,col) for t,x,r,b,col in (
+        (-.301,0,.41,.42,low),(-.246,0,.853,.85,hide),(-.096,0,1.19,1.226,high),
+        (.031,0,1.291,1.27,hide),(.217,.04,1.19,1.137,hide),(.36,.085,1.1,1.034,low),
+        (.537,.136,1.22,1.02,high),(.682,.077,1.078,.923,hide),
+        (.816,.012,.843,.831,low),(.95,0,.761,.73,hide),(1.069,0,.48,.456,low))],
+        24,FLESH,d,X,smooth=3)
+    # Deltoid, inner biceps and triceps curve into a narrow elbow.
+    for side in SIDES:
+        trail(m,upper,[(a+t*d+w*v(x*side,0,z*s),w*r,col) for t,x,z,r,col in (
+            (.136,.571,.311,.291,hide),(.285,.593,.393,.507,high),
+            (.449,.594,.431,.575,hide),(.584,.62,.407,.576,high),
+            (.737,.527,.311,.439,hide),(.924,.473,.204,.155,low))],FLESH,12,3)
+    lump(m,joint,elbow,w*v(.862,.8,.82),hide)
+    d = hand-elbow
+    axis = unit(d)
+    m.loft(lower,hide,[(elbow+d*t,r*w,b*w,col) for t,r,b,col in (
+        (-.111,.537,.6,low),(.003,.866,.856,hide),(.141,1.097,1.029,hide),
+        (.272,1.119,1.143,high),(.431,.983,1.063,hide),(.594,.805,.89,low),
+        (.755,.681,.736,hide),(.911,.614,.636,hide),(1.083,.494,.524,hide))],
+        24,FLESH,d,Z,smooth=3)
+    norm = s*unit(Z-(axis@Z)*axis)
+    across = unit(np.cross(axis,norm))
+    for j in (-1,0,1):
+        trail(m,lower,[(elbow+t*d+w*(z*norm+u*across*j),r*w,col)
+                for t,z,u,r,col in ((.079,.749,.306,.109,low),(.228,.897,.389,.217,high),
+                    (.382,.859,.378,.181,hide),(.59,.689,.271,.129,hide),
+                    (.77,.611,.216,.107,high),(.936,.531,.207,.063,hide))],FLESH,10)
+    if bracer or name in ('ogre','ogre-mage','orc-berserker','wolf-rider'):
+        count = 5 if name!='gnoll' else 4
+        for i in range(count):
+            t = .328+i*.123
+            r = (1.184-.096*i)*w
+            band(m,lower,elbow+t*d,axis,r,.139*np.linalg.norm(d),
+                 '64402b' if i%2 else '704d37','916a4b',LEATHER)
+            if i%2==0:
+                for j in range(7):
+                    q = j*tau/7
+                    normal = norm*cos(q)+across*sin(q)
+                    stud(m,lower,elbow+t*d+normal*r,normal,.086*w,IRON)
+    if name in ('hobgoblin','orc-berserker','ogre-mage','troll'):
+        for i in range(3):
+            p = a+(.11+.059*i)*(elbow-a)+w*(1.15*s*Z+.52*X)
+            q = p+v(.019,-.094,-.028*s)
+            m.vane(upper,p,q,.013,X+s*Z,
+                   OCHRE if name!='troll' else 'ba9b7e',RUST,FLESH,.45)
+    if name.endswith('behemoth'):
+        lump(m,wrist,hand,w*v(1.134,.869,1.127),hide)
+        return
+    raising = name.startswith('cyclops') and (name.endswith('king') or s<0)
+    opened = name=='gnoll' and s>0 or name.startswith('cyclops')
+    if opened:
+        up = 1 if raising else -1
+        lump(m,wrist,hand,w*v(.951,.818,.721),hide)
+        for i in range(4):
+            p = hand+w*v(.366*(i-1.5),up*.299,s*.43)
+            trail(m,wrist,[(p+w*v(.031*i,y*up,z*s),r*w,col) for y,z,r,col in (
+                 (0,0,.24,hide),(.36,.19,.246,high),(.69,.24,.199,hide),
+                 (1.02,.16,.188,high),(1.32,-.03,.166,hide),(1.48,-.41,.117,low))],FLESH,12)
+            if name=='gnoll':
+                horn(m,wrist,p+w*v(0,-1.19,-.02*s),p+w*v(0,-1.44,-.26*s),
+                     p+w*v(0,-1.59,-.76*s),w*.149,BOOT,COAL)
+        trail(m,wrist,[(hand+w*v(.54,0,-.31*s),w*.362,hide),
+             (hand+w*v(.853,.45*up,-.64*s),w*.306,high),
+             (hand+w*v(.761,.82*up,-.83*s),w*.204,hide)],FLESH)
+        return
+    axes = {'goblin':v(.08,1),'hobgoblin':v(.53,1),'orc':v(.96,-.31),
+            'orc-berserker':v(.82,.57),'ogre':v(-1,.24,-.24),'ogre-mage':v(.09,1),
+            'troll':v(.51,.84),'gnoll':v(.53,1),'wolf-rider':v(.99,.08),
+            'wolf-raider':v(.99,.08),'centaur':v(sin(.48),cos(.48)),
+            'centaur-warchief':v(1,-.063)}
+    armed = s==-1 if name!='centaur-warchief' else s==1
+    armed = armed or name=='orc-berserker'
+    grip(m,wrist,hand,axes[name] if armed else Y,s,hide,w,
+         min(.036,w*.476) if armed else w*.234,not armed)
+
+
+def blade(m, joint, p, axis, edge, rows, width, colour):
+    """Forged plate with a fuller and two distinct grind bevels."""
+    normal = unit(np.cross(axis,edge))
+    start = len(m.xyz)
+    for i,(t,b,a) in enumerate(rows):
+        for u,w,col in ((0,0,STEEL),(.07,-.6,IRON),(.23,-.81,colour),(.49,-1,IRON),
+                        (.8,-.81,colour),(.85,-.76,STEEL),(1,0,PALE),
+                        (.85,.76,STEEL),(.8,.81,colour),(.49,1,IRON),(.23,.81,colour),(.07,.6,IRON)):
+            m.point(joint,p+t*axis+edge*(b+(a-b)*u)+normal*width*w,col,METAL)
+        if i:
+            m.join(start+12*(i-1),12)
+    end = len(m.xyz)-12
+    for i in range(1,11):
+        m.tris.extend([(start,start+i+1,start+i),(end,end+i,end+i+1)])
+
+
+def weapon(m, joint, hand, axis, head, butt, kind, s):
+    edge = unit(np.cross(axis,Z))
+    side = unit(np.cross(edge,axis))
+    thick = kind=='tree'
+    r = .035 if thick else .024
+    m.tube(joint,'775136',butt,head,r,.106 if thick else r,16,6)
+    band(m,joint,butt,axis,r*1.14,.043,IRON,'9c7348',METAL)
+    for i in range(10):
+        p = hand+(.021*i-.117)*axis
+        band(m,joint,p,axis,r*(1.17 if not thick else 1.59),.022,BOOT,'875533',n=14)
+    if kind in ('spear','axe','staff','tree','club'):
+        for i in range(4):
+            p = head-axis*(.044+i*.027)
+            band(m,joint,p,axis,.037 if not thick else .113,.027,
+                 '74502e' if i%2 else 'b38958',CORD)
+    if kind=='spear':
+        blade(m,joint,head,axis,edge,[(-.051,-.017,.017),(.016,-.048,.048),
+             (.053,-.046,.046),(.146,-.022,.022),(.208,-.001,.001)],.014,'897765')
+        trail(m,joint,[(head+.019*side,.011,IRON),(head+.09*axis+.011*side,.009,STEEL),
+                       (head+.196*axis,.002,IRON)],METAL)
+    elif kind=='staff':
+        skull(m,joint,head,1.046)
+        for t in range(5):
+            p = head-axis*(.15+.221*t)
+            band(m,joint,p,axis,.039,.037,'7d5634',CORD)
+            for i in range(3):
+                q = p+v(-.073,-.123,.042*(i-1))
+                lock(m,joint,p,q,.018,Z,OCHRE if i%2 else BOOT,LINEN)
+                horn(m,joint,p,p+v(.025,-.051,.022),p+v(.018,-.121,.029*i),.012)
+    elif kind=='tree':
+        for i in range(20):
+            t = i*tau/20
+            d = edge*cos(t)+side*sin(t)
+            p = hand+.121*axis+d*.054
+            tip = head+(.003+.023*sin(3*i))*axis+.092*d
+            trail(m,joint,[(p,.009,'70432b'),(.67*p+.33*tip+.005*d,.021,'5e3926'),
+                        (.33*p+.67*tip+.011*d,.029,'70462e'),
+                        (tip,.009,'986437')],6,9,2)
+            if i%5==1:
+                a = head-.197*axis+d*.05
+                trail(m,joint,[(a,.054,'704327'),(a+d*.097+axis*.058,.049,'67402c'),
+                      (a+d*.148+axis*.096,.027,'a77853')],6)
+    elif kind in ('club','flail'):
+        if kind=='flail':
+            joint = m.bone('Censer',joint,head,s)
+            for i in range(8):
+                loop(m,joint,head+v(.007*i,-.047*i),Y,X if i%2 else Z,
+                     .035,.022,.008,IRON)
+            head = head+v(.056,-.391)
+            lump(m,joint,head,(.103,.106,.102),IRON,METAL,24)
+            band(m,joint,head,Y,.108,.028,DARK,STEEL,METAL)
+        else:
+            m.loft(joint,BOOT,[(head+axis*t,d,d,col) for t,d,col in (
+                 (-.161,.043,'473323'),(-.116,.061,BELT),(-.063,.079,BOOT),
+                 (.029,.093,IRON),(.087,.091,IRON),(.125,.076,'715036'),
+                 (.148,.039,TAR))],18,METAL,axis,Z,.067,3)
+            for t in (-.033,.068):
+                band(m,joint,head+t*axis,axis,.099,.037,IRON,'9c7951',METAL)
+        for i in range(17):
+            t = i*2.399963
+            y = (i-8)/9
+            normal = (edge*cos(t)+side*sin(t))*(1-y*y)**.5+y*axis
+            p = head+normal*(.097 if kind=='flail' else .084)
+            m.tube(joint,IRON,p-.018*normal,p+.012*normal,.031,.023,12,METAL)
+            m.spike(joint,'978776',p,p+.071*normal,.024,METAL,8)
+    elif kind=='axe':
+        band(m,joint,head,axis,.047,.155,IRON,'92674c',METAL)
+        blade(m,joint,head,axis,edge,[(-.187,.129,.135),(-.143,.087,.154),
+              (-.098,.041,.171),(-.043,0,.183),(.032,-.011,.189),
+              (.089,.028,.169),(.141,.056,.145),(.184,.117,.123)],.026,'827669')
+        blade(m,joint,head,axis,-edge,[(-.087,.076,.081),(-.054,.004,.098),
+              (0,-.013,.106),(.052,-.007,.102),(.11,.076,.081)],.023,'827669')
+        for d in SIDES:
+            stud(m,joint,head+.045*d*side,d*side,.021,'937050')
+            for i in range(-2,3):
+                stud(m,joint,head+i*.034*axis+.064*edge+.022*d*side,d*side,.008)
+    else:
+        cleaver = kind=='cleaver'
+        r = 1. if kind=='scimitar' else .9
+        band(m,joint,head,axis,.056,.046,IRON,'896446',METAL)
+        if cleaver:
+            blade(m,joint,head,axis,edge,[(0,-.041,.053),(.046,-.061,.108),
+                  (.287,-.061,.119),(.369,-.058,.113),(.374,-.049,.101)],.021,'847268')
+            for d in SIDES:
+                stud(m,joint,head+.324*axis-.029*edge+.017*d*Z,d*Z,.014,TAR)
+        else:
+            blade(m,joint,head,axis,edge,[(r*t,b,a) for t,b,a in (
+                (0,-.035,.035),(.064,-.048,.049),(.344,-.048,.048),
+                (.459,-.051,.041),(.523,-.073,.021),(.566,-.124,-.026),
+                (.61,-.112,-.084),(.689,-.147,-.144))],.016,'988878')
+            m.tube(joint,IRON,head-.099*edge,head+.091*edge,.023,n=14,finish=METAL)
+
+
+def canine(m, head, jaw, p, fur, gnoll):
+    pale = 'a3835a' if gnoll else 'cabda6'
+    dark = '553c2b' if gnoll else '604e40'
+    m.loft(head,fur,[(p+v(x,y),d,r,col) for x,y,d,r,col in (
+       (-.141,0,.058,.071,dark),(-.085,.005,.117,.124,fur),(-.034,.014,.141,.15,fur),
+       (.022,.017,.127,.144,fur),(.076,.003,.107,.116,fur),(.11,-.006,.079,.094,dark),
+       (.147,-.023,.067,.077,fur),(.18,-.033,.058,.079,pale),
+       (.212,-.043,.053,.08,pale),(.238,-.043,.046,.057,BOOT if gnoll else pale))],
+       30,FUR,X,Y,smooth=3)
+    lump(m,head,p+v(.244,-.035),(.037,.037,.059),COAL)
+    m.loft(jaw,dark,[(p+v(x,y),d,r,col) for x,y,d,r,col in (
+            (.011,-.067,.076,.113,dark),(.058,-.098,.064,.089,fur),
+            (.116,-.137,.052,.077,pale),(.175,-.159,.038,.06,pale),
+            (.221,-.152,.025,.048,dark),(.237,-.144,.017,.025,pale))],
+            22,FUR,X,Y,smooth=3)
+    lump(m,head,p+v(.096,-.097),(.093,.066,.081),'3f1e20')
+    trail(m,jaw,[(p+v(.071,-.102),.048,'6e3031'),(p+v(.157,-.121),.036,'a85d55'),
+                 (p+v(.196,-.125),.024,'a7655e')],FLESH)
+    for s in SIDES:
+        eye(m,head,p+v(.081,.031,.107*s),X+.97*s*Z,.024,fur,'bf8f4c',.16*s)
+        ear(m,head,p+v(-.024,.075,-.014*s),.943,s,fur,.087,.159,.079)
+        lump(m,head,p+v(.271,-.034,.029*s),(.011,.013,.017),'060604')
+        trail(m,head,[(p+v(.114,.042,.073*s),.013,dark),(p+v(.069,.063,.106*s),.024,fur),
+                      (p+v(.006,.078,.131*s),.028,fur),(p+v(-.068,.068,.14*s),.011,dark)],FUR)
+        for i in range(7):
+            a = p+v(.096+.021*i,-.073-.002*i,(.079-.004*i)*s)
+            b = p+v(.099+.019*i,-.124-.001*i,(.067-.003*i)*s)
+            horn(m,head,a,a+v(.002,-.018),a+v(-.013,-.064 if i==5 else -.031),.013)
+            horn(m,jaw,b,b+v(.001,.012),b+v(.006,.043 if i==6 else .023),.009)
+        for i in range(8):
+            a = p+v(.18+.023*cos(i*4),-.039+.018*sin(i*3),.074*s)
+            trail(m,head,[(a,.002,dark),(a+v(.017,-.004,.012*s),.0014,LINEN),
+                        (a+v(.02,-.021,.067*s),.00061,LINEN)],FUR,6)
+        for i in range(35):
+            t = i/34
+            a = p+v(.053-.067*sin(i*3),.097-.179*t,.117*s)
+            lock(m,head,a,a+v(-.162+.036*cos(i),-.067-.074*t,.071*s),
+                 .022,s*Z,fur,dark if gnoll or i%3==0 else pale,.7*cos(i))
+        if m.name=='wolf-raider':
+            a = p+v(.006,.081,.116*s)
+            m.vane(head,a+.062*Y,a+v(-.094,-.223,.071*s),.095,s*Z,'896048',IRON,METAL,.56)
+            q = p+v(.151,.049,.067*s)
+            trail(m,head,[(q,.011,BRONZE),(p+v(.074,.106,.106*s),.017,IRON),
+                          (a,.013,BRONZE),(a+v(-.114,-.142,.074*s),.011,RUST)],METAL)
+            for j in range(3):
+                stud(m,head,a+v(-.018*j,-.029*j,(.041+.01*j)*s),s*Z,.011)
+    if m.name=='wolf-raider':
+        m.vane(head,p+v(-.156,.146),p+v(.185,.022),.157,Y,IRON,'916447',METAL,.51)
+
+
+def human_face(m, h, p, woman=False):
+    """High cheekbones, brow and temples fitted over the inherited face."""
+    skin,low,high = ('c69473','945034','e3b18d') if woman else (SKIN,'8e492f','e6a478')
+    for s in SIDES:
+        eye(m,h,p+v(.096,.002,.031*s),X+.32*Z*s,.0161,skin,'5e795e',.16*s)
+        trail(m,h,[(p+v(x,y,z*s),r,c) for x,y,z,r,c in (
+              (.101,.009,.009,.003,low),(.096,.013,.028,.006,skin),
+              (.079,.016,.045,.005,high),(.054,.013,.054,.003,low))],FLESH,9,3,X)
+        for i in range(3):
+            m.vane(h,p+v(.102,.01+.002*i,.009*s),p+v(.061,.014+.003*i,.054*s),
+                   .003,X+s*Z,TAR,BOOT,FUR,1.03)
+        trail(m,h,[(p+v(x,y,z*s),r,c) for x,y,z,r,c in (
+              (.096,-.009,.016,.003,low),(.088,-.014,.033,.009,skin),
+              (.069,-.015,.046,.013,high),(.038,-.012,.052,.007,skin))],FLESH,10,3,X)
+        lump(m,h,p+v(.104,-.027,.011*s),(.009,.007,.008),skin)
+        lump(m,h,p+v(.109,-.031,.01*s),(.004,.003,.004),SHADOW)
+        for i,col in ((1,'8d4635'),(-1,'b36954')):
+            trail(m,h,[(p+v(.106,-.053+.004*i,0),.003,col),
+                       (p+v(.104,-.053+.005*i,.012*s),.004,col),
+                       (p+v(.088,-.051,.026*s),.002,low)],FLESH,9,3,X)
+        lump(m,h,p+v(.013,-.009,.059*s),(.012,.024,.016),skin)
+        loop(m,h,p+v(.011,-.034,.063*s),X,Y,.009,.014,.002,BRONZE)
+        for i in range(19):
+            a = p+v(.048-.007*i,.041-.005*i,.052*s)
+            q = a+v(-.197+.026*sin(i*3),-.236+.034*cos(i*4),.065*s)
+            lock(m,h,a,q,.011,s*Z,'3d261e','755239',2.4*sin(i*4))
+            if not woman:
+                b = p+v(.096-.002*i,-.058,.003*i*s)
+                lock(m,h,b,b+v(-.013,-.063+.026*cos(i*4),.007*s),
+                     .008,X+s*Z,'553427',TAR,.63*sin(i))
+    m.loft(h,skin,[(p+v(x,y),r,w,col) for x,y,r,w,col in (
+          (.103,-.033,.007,.007,low),(.112,-.027,.011,.011,high),
+          (.109,-.019,.009,.008,skin),(.101,.003,.007,.008,skin),
+          (.094,.011,.007,.009,high))],16,FLESH,smooth=3)
+    lump(m,h,p+v(.081,-.071),(.024,.017,.024),skin)
+
+
+def mount(m, rider, head, p, x, brush, wolf, chief, raider, coat):
+    joints = {name:(i,q) for i,(name,parent,q) in enumerate(m.joints)}
+    if wolf:
+        for i in range(46):
+            t = i*tau/46
+            radial = v(0,cos(t),sin(t))
+            a = v(-.446,.512)+.061*radial
+            end = v(-.824+.042*sin(i*7),.307+.025*cos(i*3))+.044*radial
+            lock(m,brush,a,end,.024,radial,coat,'baa88f',cos(i*4))
+    else:
+        human_face(m,head,p)
+        for i in range(-23,24):
+            z = .0033*i
+            trail(m,brush,[(v(-.392,.654,z),.012,TAR),
+                  (v(-.527+.02*sin(i*3),.528,.99*z),.015,'604637'),
+                  (v(-.573+.024*cos(i*4),.313,.99*z),.01,'815337'),
+                  (v(-.707+.066*sin(i),.068+.037*cos(i*3),1.27*z),.001,TAR)],FUR,7,3)
+        if chief:
+            skull(m,head,p+v(.017,.077),.765,False)
+            for s in SIDES:
+                trail(m,rider,[(v(x+.115,.949,.141*s),.013,BRONZE),
+                      (v(x+.168,.901,.064*s),.019,OCHRE),
+                      (v(x+.179,.889),.011,GOLD)],CLOTH)
+                loop(m,rider,v(x+.144,.929,.102*s),Y,Z,.033,.033,.006,GOLD)
+            for i in range(13):
+                t = (i-6)*.41
+                stud(m,rider,v(x+.145*cos(t),.714,.144*sin(t)),v(cos(t),0,sin(t)),.011)
+    for s in SIDES:
+        suffix = '_R' if s>0 else '_L'
+        for front in (False,True):
+            leg,hip = joints[('Foreleg' if front else 'Haunch')+suffix]
+            shank,knee = joints[('Hoof' if front else 'Hock')+suffix+('_front' if wolf and front else '')]
+            if wolf:
+                foot,ankle = (shank,knee) if front else joints['Hoof'+suffix]
+                pelt(m,leg,hip-.061*Y,.097,.083,.167,8,coat,'ac997e',.036)
+                for i in range(4):
+                    a = ankle+v(.052,-.029 if front else -.016,(i-1.5)*.032)
+                    b = a+v(.067 if front else .044,-.008,.009*(i-1.5))
+                    trail(m,foot,[(a,.029,coat),(.5*(a+b)+.008*Y,.03,'cfbfa9'),
+                          (b,.026,'a79b86'),(b+.02*X,.014,'877962')],FUR,10)
+                    horn(m,foot,b,b+v(.03,.002),b+v(.051,-.017),.012,TAR,COAL)
+            else:
+                ankle = knee+v(-.018*s if front else .042+.028*s,-.179)
+                m.loft(leg,coat,[(knee+t*(hip-knee)+b*X,w,d,col) for t,b,w,d,col in (
+                    (-.08,.003,.037,.037,coat),(.13,0,.053,.051,'966044'),
+                    (.31,-.027 if front else .065,.076,.068,coat),
+                    (.57,-.03 if front else .071,.099,.085,coat),(.8,0,.115,.11,coat),
+                    (1.1,0,.117,.103,'854d37'),(1.38,0,.068,.054,coat))],
+                    24,FUR,smooth=3)
+                for i in SIDES:
+                    trail(m,shank,[(knee+v(.012*i,0,.019*s),.017,coat),
+                         (.49*(ankle+knee)+v(.013*i,.003,.023*s),.012,'cd9b72'),
+                         (ankle+v(.014*i,0,.021*s),.014,'a07854')],FUR)
+                pelt(m,shank,ankle+.049*Y,.034,.031,.069,7,coat,'ba916e',.025)
+                m.loft(shank,TAR,[(ankle+v(.032,y),d,r,col) for y,d,r,col in (
+                    (-.075,.063,.048,SHADOW),(-.069,.064,.05,IRON),(-.061,.063,.049,TAR),
+                    (-.016,.052,.043,BOOT),(-.009,.043,.039,coat))],24,LEATHER,smooth=2)
+        if wolf:
+            neck = joints['Neck_C'][0]
+            knee = v(.042,.554,.217*s)
+            for j in range(5):
+                band(m,rider,knee+v(-.009*j,-.036*j),v(-.047,-.169),.078-.004*j,.029,
+                     '64432e','916346')
+            for i in range(20):
+                a = v(.457-.016*i,.751-.008*i,.1*s)
+                lock(m,neck,a,a+v(-.15+.03*sin(i),-.222+.038*cos(i*3),.122*s),
+                     .024,s*Z,coat,'604e3c' if raider else 'cebfa7')
+            trail(m,neck,[(v(.576,.654,.119*s),.011,TAR),(v(.399,.599,.218*s),.014,BOOT),
+                          (v(.199,.653,.197*s),.012,BELT),
+                          (v(.181,.752,.164*s),.009,CORD)],LEATHER)
+            if raider:
+                plate(m,rider,v(x,.933,.139*s),.817,s,3,True)
+                for i in range(3):
+                    a = v(-.171-.09*i,.639-.014*i,.103*s)
+                    q = a+v(-.163,-.219,.125*s)
+                    m.vane(0,a,q,.108,s*Z,'865534',IRON,METAL,.77)
+                    for j in range(4):
+                        stud(m,0,q+v(.029*j,.038+.01*j,.014*s),s*Z,.008)
+        else:
+            for i in range(11):
+                a = v(-.229+.031*i,.534,.183*s)
+                b = a+v(-.014,-.156+.026*cos(i*4),.034*s)
+                m.vane(0,a,b,.023,s*Z,'86512e',OCHRE if chief else '7b4d2f',LEATHER,.67)
+            loop(m,0,v(.184,.454,.206*s),X,Y,.042,.042,.009,BRONZE)
+
+
+def archery(m, bow, draw, nock, string, handle, up, d, elbow):
+    grip(m,nock,string,up,1,SKIN,.054,.014)
+    for j in range(6):
+        t = .25+.077*j
+        band(m,draw,elbow*(1-t)+string*t,string-elbow,.067-.0013*j,.023,'815334','b28252')
+    for s in SIDES:
+        for j in range(5):
+            p = handle+s*up*(.097+.014*j)-.02*d
+            band(m,bow,p,s*up-.27*d,.025,.014,
+                 'b58a54' if j%2 else '644128',BONE,n=12)
+        a = handle+.312*s*up-.156*d
+        horn(m,bow,a-.061*s*up,a,a+.075*s*up+.047*d,.02,'986137',BONE)
+    rim = v(-.316,.615,.22)
+    axis = unit(v(-.332,.199,-.02))
+    for j in range(3):
+        band(m,0,rim-axis*(.032+.138*j),axis,.079-.007*j,.036,BOOT,'b38250')
+
+
+def quill(m, bone, root, tip, width, normal, base, barb, dark, short=False):
+    """Camber, swept outer vane and split barbs; retain the atlas rachis UV."""
+    axis = tip-root
+    cross = unit(np.cross(normal,axis))
+    face = unit(np.cross(axis,cross))
+    steps = 13 if short else 22
+    span = 4
+    pitch = 2*span+1
+    striped = m.name=='harpy' and np.linalg.norm(axis)>.541
+    for j in range(steps+1):
+        t = j/steps
+        breadth = width*(.039+.961*sin(t*tau*.5)**.493)*(1-.17*t)
+        p = root+t*axis+width*(sin(t*tau*.5)*.51*face+.41*t*t*cross)
+        for i in range(-span,span+1):
+            u = i/span
+            rake = .086*abs(u)*sin(t*tau*.5)
+            split = .68 if j>steps*.5 and (j+2*int(u))%6==1 and abs(i)==span else 1
+            q = p+u*breadth*(1+.19*u)*cross*split+rake*axis
+            q += (.28-.27*u*u+.06*(i==0))*breadth*face
+            dye = base if t<.24 or i==0 else barb if i<0 or t>.81 else dark
+            if striped and t>.34:
+                dye = '9d8976' if cos(46*(t+rake))>.12 else '47362b'
+            k = m.point(bone,q,dye,FEATHER)
+            m.finish[k] = (FEATHER,.5+.5*u,t)
+            if j and i>-span:
+                m.tris.extend([(k-pitch-1,k-1,k),(k-pitch-1,k,k-pitch)])
+    if not short or striped:
+        trail(m,bone,[(root+axis*t+width*(.821*sin(t*tau*.5)*face+.41*t*t*cross),
+                       (.035-.027*t)*width,base) for t in np.linspace(0,.961,12)],FUR,6,1)
+
+
+def coverts(m, fore, fan, root, elbow, wrist, normal, folded, dark, middle, pale):
+    for side in SIDES:
+        facing = side*unit(normal)
+        for j in range(3):
+            for i in range(7):
+                t = (i+.23*j)/7
+                p = (1-t)*elbow+t*wrist+.064*facing
+                d = v(-.042,-.193,.014) if folded else v(-.129,-.087,.026)
+                p += d*(.421*j)
+                quill(m,fore,p,p+1.24*d+.041*facing,.051,facing,
+                      middle,pale if (i+j)%3==0 else middle,dark,True)
+        for i in range(5):
+            p = wrist+v(-.034*i,-.023*i,.016*i)+.053*facing
+            q = p+v(-.107,-.216 if folded else .125,.024*normal[2])
+            quill(m,fan,p,q,.049,facing,middle,pale,dark,True)
+    if folded:
+        for i in range(8):
+            t = i/7
+            p = wrist+.059*normal+(elbow-wrist)*.469*t
+            q = v(.029-.436*t,.142+.151*t,.383*normal[2])
+            quill(m,fan,p,p*.276+q*.724,.067,normal,middle,pale,dark)
+
+
+def harpy(m, neck, h, p, fury, dark, middle, pale):
+    human_face(m,h,p,True)
+    m.loft(neck,middle,[(v(x,y),d,r,col) for x,y,d,r,col in (
+         (-.012,.548,.123,.151,dark),(-.016,.613,.108,.13,middle),
+         (-.007,.694,.091,.108,middle),(.012,.769,.109,.131,middle),
+         (.018,.842,.128,.169,dark),(.011,.917,.108,.152,middle),
+         (.021,.959,.076,.098,pale),(.038,1.019,.051,.056,dark))],28,FUR,smooth=3)
+    for s in SIDES:
+        if fury:
+            for i in range(3):
+                a = p+v(.096,.037,.021*s)
+                trail(m,h,[(a,.003,OCHRE),(a+v(.004,-.027,.007*i*s),.004,'982917'),
+                      (a+v(-.019,-.084,.022*s),.002,RUST)],FLESH,7)
+        for i in range(6):
+            a = p+v(.059-.019*i,.055,.039*s)
+            q = a+v(-.269,.013-.047*i,.063*s)
+            lock(m,h,a,q,.017,Y+s*Z,TAR,'654330',cos(i))
+        for i in range(9):
+            a = v(.09,.974-i*.035,.039*s)
+            q = a+v(.045,-.092,.078*s)
+            quill(m,neck,a,q,.035,X+.71*s*Z,middle,pale,dark,True)
+    for i in range(16):
+        t = i*tau/16
+        d = X*cos(t)+Z*sin(t)
+        p = v(.016,.984)+.073*d
+        quill(m,neck,p,p+v(-.031,-.163)+.117*d,.041,d,
+              middle,pale if i%2 else dark,dark,True)
+        root = v(-.019,.601)+.121*d
+        quill(m,0,root,root-(.261+.047*cos(i*4))*Y+.119*d,
+              .054,d,middle,pale,dark,True)
+
+
+def raptor(m, neck, h, jaw, storm, dark, middle, pale):
+    m.loft(h,pale,[(v(x,y),d,r,col) for x,y,d,r,col in (
+        (.245,.811,.081,.074,middle),(.268,.848,.144,.123,pale),
+        (.294,.906,.184,.146,pale),(.292,.962,.186,.154,pale),
+        (.28,1.015,.169,.138,pale),(.258,1.051,.109,.09,pale),
+        (.256,1.071,.048,.044,middle))],32,FUR,smooth=3)
+    horn = 'b6a48c' if storm else 'bf9156'
+    m.loft(h,horn,[(v(x,y),z,d,col) for x,y,z,d,col in (
+        (.394,.92,.097,.073,'79522c'),(.46,.933,.084,.062,horn),
+        (.524,.933,.068,.054,horn),(.569,.922,.062,.047,'c5a270'),
+        (.603,.893,.047,.044,'8a684d'),(.621,.846,.031,.034,'6b5140'),
+        (.616,.814,.018,.019,'594739'),(.601,.789,.003,.003,COAL))],
+        22,LEATHER,X-.61*Y,Z,smooth=3)
+    m.loft(jaw,'71503c',[(v(.414,.849),.077,.042),(v(.481,.823),.064,.027),
+               (v(.537,.817),.041,.014),(v(.579,.818),.008,.009,TAR)],18,LEATHER,X,Z,smooth=3)
+    lump(m,jaw,v(.454,.843),(.081,.031,.048),'673430')
+    for s in SIDES:
+        eye(m,h,v(.423,.966,.121*s),.73*X+s*Z,.028,middle,PALE if storm else GOLD,.14*s,storm)
+        trail(m,h,[(v(.466,.991,.094*s),.016,pale),(v(.409,1.005,.136*s),.025,pale),
+                   (v(.36,1.019,.133*s),.026,middle),(v(.244,1.042,.114*s),.008,dark)],FUR)
+        trail(m,h,[(v(.421,.891,.097*s),.008,TAR),(v(.508,.894,.068*s),.009,'60452d'),
+                   (v(.589,.889,.039*s),.005,TAR)],LEATHER)
+        for i in range(16):
+            p = v(.409-.018*i,.992+.035*sin(i*.27),.074*s)
+            q = p+v(-.241+.054*cos(i*3),(.266 if storm else .113)-.013*i,.059*s)
+            quill(m,h,p,q,.034,Y+.8*s*Z,pale,PALE if storm else middle,dark,True)
+        for j in range(3):
+            for i in range(8):
+                p = v(.417-.033*i,.919-.082*j,.113*s)
+                q = p+v(-.214,-.141+.028*sin(3*i),.087*s)
+                quill(m,h if not j else neck,p,q,.046,s*Z,pale,middle,pale,True)
+    for j in range(3):
+        for i in range(14):
+            t = tau*(i+.33*j)/14
+            d = X*cos(t)+Z*sin(t)
+            p = v(.203-.051*j,.858-.091*j)+(.135+.034*j)*d
+            q = p+v(-.106,-.241+.041*cos(i*3))+.118*d
+            quill(m,neck,p,q,.067,d,pale if not j else middle,
+                  middle if i%3 else pale,dark,True)
+
+
+def talons(m, leg, toe, root, ankle, palm, s, middle, harpy, fury):
+    skin = '715136' if harpy else 'ae8346'
+    m.loft(leg,middle,[(ankle+t*(root-ankle)+x*X,r,w,col) for t,x,r,w,col in (
+        (-.05,0,.033,.039,BOOT),(.11,.013,.046,.048,middle),
+        (.31,.065,.067,.067,middle),(.46,.081,.083,.086,middle),
+        (.63,.056,.091,.084,middle),(.84,.018,.113,.096,middle),
+        (1.11,0,.11,.089,middle),(1.2,0,.064,.054,middle))],20,FUR,smooth=3)
+    pelt(m,leg,.47*root+.53*ankle+.049*X,.081,.074,.137,8,middle,TAR,.018)
+    trail(m,toe,[(ankle+.032*Y,.041,skin),(ankle,.042,skin),
+                 (.58*ankle+.42*palm,.029,skin),(palm,.042,skin)],LEATHER,16)
+    band(m,toe,ankle*.8+palm*.2,palm-ankle,.049,.043,
+         STEEL if fury else BLUE,IRON if fury else BLUE,METAL if fury else TEAM)
+    for i in range(8):
+        t = .36+.081*i
+        p = (1-t)*ankle+t*palm+.029*X
+        lump(m,toe,p,(.011,.013,.018),tint(skin,.77 if i%2 else 1.11),LEATHER,9)
+    for i in (-1,0,1,2):
+        direction = unit(v(1,0,.637*i)) if i<2 else unit(v(-1,0,-.17*s))
+        extent = .126 if i==0 else .103 if i<2 else .072
+        end = palm+extent*direction
+        trail(m,toe,[(palm+extent*t*direction+y*Y,r,col) for t,y,r,col in (
+            (0,0,.029,skin),(.239,.004,.028,skin),(.42,-.01,.023,BOOT),
+            (.59,-.009,.026,skin),(.79,-.014,.021,BOOT),(1,-.002,.022,skin))],LEATHER,12)
+        for j in range(5):
+            p = palm+direction*extent*(.19+j*.164)+(.017-.002*j)*Y
+            lump(m,toe,p,(.015,.013,.017),tint(skin,1.26),LEATHER,8)
+        trail(m,toe,[(end,.022,IRON if fury else TAR),
+               (end+.033*direction+.011*Y,.021,STEEL if fury else SHADOW),
+               (end+.061*direction-.004*Y,.015,'584e45'),
+               (end+.071*direction-.025*Y,.008,TAR),
+               (end+.061*direction-.052*Y,.002,COAL)],LEATHER,12,3)
+
+
+def beast(m, back, neck, h, jaw, ancient, hide, fur, tuft):
+    high,low = tint(hide,1.26),tint(hide,.56)
+    # The hide forms a high thoracic hump above a narrow, ribbed waist.
+    m.loft(back,hide,[(v(x,y),d,r,col) for x,y,d,r,col in (
+       (-.07,.407,.196,.231,low),(-.116,.513,.205,.251,hide),
+       (-.121,.693,.239,.278,hide),(-.125,.841,.307,.378,high),
+       (-.137,.955,.294,.376,hide),(-.121,1.049,.267,.324,fur),
+       (-.107,1.15,.193,.199,fur),(-.092,1.197,.081,.099,tuft))],
+       32,FLESH,smooth=3)
+    for s in SIDES:
+        lump(m,back,v(-.023,.829,.214*s),(.211,.19,.181),hide,FLESH,18)
+        for j in range(4):
+            p = v(.135-.019*j,.763-.069*j,.087*s)
+            lump(m,back,p,(.071,.063,.098),hide)
+            trail(m,back,[(p+v(.029,.011,.078*s),.026,low),
+                 (p+v(-.101,.054,.213*s),.059,hide),
+                 (p+v(-.21,.097,.227*s),.026,high)],FLESH,12)
+        for j in range(4):
+            for i in range(16):
+                t = i/15
+                root = v(.245-.127*j,1.119-.201*t+.025*sin(i*7),(.054+.211*t)*s)
+                tip = root+v(-.301+.057*sin(i*7+j),.102-.089*j-.211*t,
+                             (.089+.037*cos(i*4))*s)
+                lock(m,h if j==0 else neck if j==1 else back,root,tip,
+                     .042+.011*sin(i*3),Y+.78*s*Z,tuft if i%2 else fur,fur,.81*cos(i*3))
+        for i in range(21):
+            p = v(.354-.037*sin(i*4),1.019-.013*i,.173*s)
+            lock(m,h,p,p+v(-.163,-.136+.072*sin(i),.124*s),
+                 .037,s*Z,tuft if i%3 else fur,fur,sin(4*i))
+        for i in range(18):
+            p = v(.454-.048*(i/18),.601,.007*i*s)
+            lock(m,jaw,p,p+v(-.093+.027*sin(i),-.263+.041*sin(i*4),.034*s),
+                 .021,X+.48*s*Z,fur,tuft,.76*sin(i*3))
+        # Folded orbital ridge flowing back towards the ear.
+        eye(m,h,v(.437,.945,.104*s),X+.51*s*Z,.033,hide,'ad6b29',.19*s)
+        trail(m,h,[(v(.447,.965,.024*s),.019,low),
+             (v(.441,.971,.076*s),.033,hide),(v(.406,.997,.138*s),.043,high),
+             (v(.352,1.009,.181*s),.029,hide),(v(.308,.981,.198*s),.012,low)],FLESH,14,3)
+        trail(m,h,[(v(.453,.931,.076*s),.009,low),
+              (v(.424,.917,.123*s),.016,high),(v(.381,.93,.165*s),.017,hide),
+              (v(.32,.954,.194*s),.009,low)],FLESH,12)
+        for i in range(4):
+            y = .984+.014*i
+            trail(m,h,[(v(.444-.007*i,y,0),.006,hide),
+                  (v(.432-.008*i,y+.007,.041*s),.009,high),
+                  (v(.404-.009*i,y+.013,.084*s),.003,low)],FLESH,8,2,X)
+        # Heavy lip and raised gums frame the moving teeth.
+        trail(m,h,[(v(.481,.843,.014*s),.024,'783c34'),
+              (v(.463,.833,.094*s),.031,'864439'),(v(.419,.814,.142*s),.027,hide),
+              (v(.364,.774,.168*s),.019,low)],FLESH,14,3,X)
+        trail(m,jaw,[(v(.487,.613,.015*s),.023,'88534a'),
+              (v(.468,.611,.098*s),.022,'9a6155'),(v(.422,.633,.131*s),.029,hide),
+              (v(.369,.687,.151*s),.026,'783933')],FLESH,14,3,X)
+        horn(m,jaw,v(.466,.591,.093*s),v(.506,.649,.107*s),
+             v(.497,.723,.112*s),.024,BONE,IVORY)
+        for i in range(4):
+            a = v(.397-.013*i,.816,.137*s)
+            horn(m,h,a,a-.021*Y,a+v(.004,-.046),.014,'bd9771',BONE)
+        loop(m,h,v(.521,.898,.047*s),Y,Z,.021,.027,.008,'6a4536',FLESH)
+        for i in range(3):
+            p = v(.493-.015*i,.873,.054*s)
+            trail(m,h,[(p,.005,high),(p+v(-.014,.016,.047*s),.007,hide),
+                      (p+v(-.039,.014,.078*s),.003,low)],FLESH,8)
+    lump(m,jaw,v(.406,.636),(.119,.041,.093),'994335')
+    for s in SIDES:
+        trail(m,jaw,[(v(.348,.659,.037*s),.023,'753438'),
+             (v(.447,.668,.031*s),.021,'b86456'),(v(.49,.654,.024*s),.017,'aa493d')],FLESH)
+
+
+def claws(m, back, lower, wrist, shoulder, elbow, palm, s, ancient, hide, fur, tuft):
+    # A long ruff breaks over the shoulder and a shorter layer follows
+    # pronation. Preserve the patch of army colour on the outer deltoid.
+    for j in range(3):
+        for i in range(16):
+            p = shoulder+v(.109-.019*i,.174-.064*j,(.041+.043*j)*s)
+            end = p+v(-.115,-.178+.047*cos(i*3+j),(.124+.051*sin(i*3))*s)
+            lock(m,back,p,end,.04,s*Z,fur if i%2 else tuft,fur,.84*sin(i))
+    m.vane(back,shoulder+v(.04,.137,.129*s),shoulder+v(-.119,-.161,.271*s),
+           .048,s*Z,tuft,BLUE,TEAM,.59)
+    for i in range(-1,3):
+        u = i-.5
+        a = palm+v(.051,.034-.016*i,.069*u)
+        spread = .031*u
+        reach = (.426 if ancient else .372)-.051*abs(u)
+        trail(m,wrist,[(a+v(x,y,z*spread),r,col) for x,y,z,r,col in (
+            (-.157,.01,-.33,.034,hide),(-.097,.052,-.15,.047,tint(hide,1.18)),
+            (-.02,.054,.07,.049,hide),(.033,.031,.41,.057,tint(hide,.74)),
+            (.076,.031,.88,.059,hide),(.112,.021,1.31,.048,tint(hide,1.23)),
+            (.138,.016,1.55,.046,'694535'))],FLESH,14,3)
+        trail(m,wrist,[(a+v(x,y,z*spread),r,col) for x,y,z,r,col in (
+            (.119,.016,1.48,.039,'704931'),(.146,.016,1.57,.045,'96714f'),
+            (.162,.009,1.72,.048,'cba576'),(.19,.004,1.82,.044,BONE),
+            (.76*reach,-.028,1.94,.038,IVORY),(.883*reach,-.072,2,.032,BONE),
+            (.984*reach,-.136,2.1,.022,'926a44'),(reach,-.19,2.07,.014,'63402d'),
+            (.961*reach,-.249,2,.002,SHADOW))],CLOTH,20,4)
+        for j in range(3):
+            p = a+v(.064+.014*j,.083,.814*spread)
+            trail(m,wrist,[(p-.034*Z,.003,'795340'),(p+.008*Y,.004,hide),
+                  (p+.034*Z,.002,hide)],FLESH,7,2,X)
+    # Opposed thumb tucked back towards the heel of the hand.
+    p = palm-.127*s*Z
+    trail(m,wrist,[(p-.061*X,.057,hide),(p+v(.047,.006,-.077*s),.056,hide),
+               (p+v(.127,-.026,-.099*s),.043,'885a42')],FLESH,14)
+    horn(m,wrist,p+v(.105,-.017,-.103*s),p+v(.189,-.062,-.134*s),
+         p+v(.213,-.179,-.109*s),.039,BONE,SHADOW)
+
+
+def proboscis(m, h, trunk, tip, path, wool, mane, ash):
+    """Folded trunk. Weight each interpolated ring across the curling tip."""
+    start = len(m.xyz)
+    n,steps = 28,4
+    trail(m,trunk,path,LEATHER,n,steps)
+    for i in range(start,len(m.xyz)):
+        ring = ((i-start)//n)/steps
+        t = min(1.,max(0.,(ring-9)/5))
+        m.bones[i] = (trunk,tip,0,0)
+        m.weights[i] = (1-t,t,0,0)
+    for j in range(25):
+        t = j/25
+        p = v(.728+.102*t+.018*sin(3*t),.702-.353*t)
+        r = (.119-.039*t)*(.963+.028*cos(t*34))
+        joint = blend(trunk,tip,min(1.,max(0.,(11*t-8)/5)))
+        trail(m,joint,[(p+r*v(cos(a),.22*cos(a),sin(a)),.004,'856653')
+                       for a in np.linspace(-1.61,1.61,15)],LEATHER,7,1,Y)
+    loop(m,tip,v(1.071,.332),X,Z,.048,.045,.009,'896451',LEATHER,28)
+    for s in SIDES:
+        eye(m,h,v(.711,.871,.201*s),X+.741*s*Z,.036,mane,'9b6331',.09*s)
+        for i in range(4):
+            p = v(.711-.008*i,.902+.011*i,.163*s)
+            trail(m,h,[(p,.009,wool),(p+v(-.029,.017,.041*s),.017,ash),
+                      (p+v(-.112,.031,.089*s),.012,mane)],FLESH)
+        for i in range(31):
+            a = v(.626-.012*i,.972+.048*cos(i*.47),.209*s)
+            b = a+v(-.137,-.277+.079*sin(i*3),.119*s)
+            lock(m,h,a,b,.032,s*Z,ash if i%4==0 else mane,wool,sin(i*3))
+        for i in range(27):
+            t = i/26
+            p = v(.413-.089*t,1.004-.328*t,(.318+.017*t)*s)
+            lock(m,h,p,p+v(-.154+.024*cos(i),-.191+.032*sin(3*i),.071*s),
+                 .029,s*Z,mane,wool,.93*cos(i))
+        for j in range(3):
+            for i in range(30):
+                x = -.532+.031*i
+                p = v(x,.897+.197*x-.144*j,(.318-.312*x*x+.014*j)*s)
+                end = p+v(-.154+.042*cos(i*3+j),-.371+.092*sin(i*4+j),
+                          (.115-.028*j+.016*cos(i))*s)
+                lock(m,0,p,end,.034,s*Z,ash if i%5==1 else mane,wool,1.23*sin(i*3))
+    for j in range(3):
+        for i in range(-16,17):
+            t = i/16
+            p = v(.271-.236*j,1.129-.084*j-.216*t*t,.263*t)
+            q = p+v(-.336+.041*sin(i*7),-.241-.219*t*t+.06*cos(i),.149*t)
+            lock(m,0,p,q,.041,Y+t*Z,ash if i%3 else mane,wool,sin(i*3))
+    for i in range(-24,25):
+        t = i/24
+        p = v(.394,1.158-.133*t*t,.182*t)
+        q = p+v(.375-.116*t*t,-.234+.044*cos(i*4),.081*t)
+        lock(m,h,p,q,.035,X+Y,mane if i%3 else ash,mane,cos(i*4))
+
+
+def column(m, leg, foot, root, ankle, wool, mane):
+    m.loft(leg,wool,[(ankle+(root-ankle)*t,r,w,col) for t,r,w,col in (
+        (-.099,.103,.096,wool),(.02,.113,.108,mane),(.19,.121,.113,wool),
+        (.43,.136,.123,mane),(.63,.142,.137,wool),(.83,.156,.143,mane),
+        (1.01,.167,.153,wool),(1.24,.121,.114,wool))],24,FUR,smooth=3)
+    m.loft(foot,'614e42',[(ankle+y*Y,r,w,col) for y,r,w,col in (
+         (-.109,.141,.129,TAR),(-.104,.151,.133,'725949'),(-.089,.153,.127,'654f45'),
+         (-.056,.144,.123,'58483f'),(-.048,.137,.116,'423531'),(-.038,.139,.118,'6b5548'),
+         (-.029,.131,.112,'584842'),(.027,.109,.098,wool))],28,LEATHER,smooth=3)
+    for i in range(-2,3):
+        t = i*.51
+        a = ankle+v(.133*cos(t),-.073,.114*sin(t))
+        lump(m,foot,a,(.032,.036,.034),'998572',CLOTH,14)
+    pelt(m,leg,ankle+.309*Y,.135,.126,.226,12,mane,wool,.031)
+    pelt(m,leg,ankle+.153*Y,.128,.116,.173,14,wool,mane,.023)

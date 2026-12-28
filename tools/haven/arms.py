@@ -3,6 +3,7 @@ from math import cos, sin, tau
 
 import numpy as np
 
+import armoury
 from skin import (BELT, BLUE, BOOT, BRONZE, CLOTH, DARK, EDGE, GOLD, IVORY, LIGHT,
                   LINEN, MAIL, METAL, PALE, SIDES, SKIN, STEEL, TEAM, WOOD,
                   X, Y, Z, blend, unit, v)
@@ -53,6 +54,9 @@ def equip(m, chest, metal, cloth, plate, monk):
     def sleeve(side, upper, elbow, fore, hand, wrist, open_palm=False, follow=False, grip=Y):
         begin = len(m.xyz)
         root = socket(side)
+        if m.detail:
+            return armoury.sleeve(m, root, side, upper, elbow, fore, hand, wrist,
+                                  grip, metal, cloth, plate, monk, open_palm, follow)
         zeal = m.name == 'zealot'
         angel = m.name in ('radiant-spirit', 'seraph')
         flesh = zeal or (m.name == 'seraph')
@@ -238,6 +242,8 @@ def sword(m, grip, hand, axis, length, trim, great=False, flame=False):
 
 
 def haven_blade(m, grip, hand, axis, length, trim, great=False, flame=False):
+    if m.detail:
+        return armoury.blade(m, grip, hand, axis, length, trim, great, flame)
     edge = np.cross(Z, axis)
     guard = hand+(.154 if great else .082)*axis
     pommel = hand-(.212 if great else .102)*axis
@@ -273,6 +279,8 @@ def haven_blade(m, grip, hand, axis, length, trim, great=False, flame=False):
 
 
 def shield(m, wrist, hand, kite):
+    if m.detail:
+        return armoury.shield(m, wrist, hand, kite)
     normal = unit(v(1, .035, -.122))
     centre = hand+.077*normal
     right = np.cross(Y, normal)
@@ -389,6 +397,9 @@ def two_handed(m, chest, sleeve):
     base = pivot-axis*butt
     top = pivot+axis*reach
     trim = BRONZE if m.name in ('zealot', 'pikeman') else GOLD
+    if m.detail:
+        flag = m.bone('Pennon', haft, top-axis*.083) if spear and not angel else None
+        return armoury.polearm(m, haft, base, top, axis, edge, trim, flag)
     m.tube(haft, GOLD if angel else WOOD, base, top, .017, .015, 8, METAL if angel else TIMBER)
     m.tube(haft, trim, base, base+axis*.041, .023, .02, 7, METAL)
     m.tube(haft, trim, top-.068*axis, top+.047*axis, .023, .026, 7, METAL)
@@ -439,17 +450,22 @@ def devotion(m, chest, sleeve):
         link = hand+v(-.034, 0, -.024)
         censer = m.bone('Censer', palm, link)
         bowl = link-.197*Y
-        for s in SIDES:
-            m.tube(censer, GOLD, link, bowl+.042*s*X, .003, n=4, finish=METAL)
-        m.loft(censer, GOLD, [(bowl-.079*Y, .011, .011), (bowl-.063*Y, .037, .037, BRONZE),
-                              (bowl-.021*Y, .048, .048), (bowl, .046, .046),
-                              (bowl+.047*Y, .014, .014)], 8, METAL)
+        if m.detail:
+            armoury.thurible(m, censer, link, bowl)
+        else:
+            for s in SIDES:
+                m.tube(censer, GOLD, link, bowl+.042*s*X, .003, n=4, finish=METAL)
+            m.loft(censer, GOLD, [(bowl-.079*Y, .011, .011), (bowl-.063*Y, .037, .037, BRONZE),
+                                  (bowl-.021*Y, .048, .048), (bowl, .046, .046),
+                                  (bowl+.047*Y, .014, .014)], 8, METAL)
     elbow = v(-.039, .671, .267) if priest else v(.024, .67, .216)
     hand = v(.079, .796, .371) if priest else v(.135, .797, .045)
     relic = m.bone('Relic', chest, socket(1), 1)
     fore = m.bone('Forearm', relic, elbow, 1)
     wrist = m.bone('Grip', fore, hand, 1)
     sleeve(1, relic, elbow, fore, hand, wrist)
+    if m.detail:
+        return armoury.relic(m, wrist, hand, priest)
     if not priest:
         m.tube(wrist, BELT, hand, hand+.042*Y, .007, n=4, finish=LEATHER)
         m.sun(wrist, hand+.047*Y, X, .047)
@@ -499,6 +515,8 @@ def ranged(m, chest, sleeve):
     fore = m.bone('Forearm', draw, elbow, 1)
     wrist = m.bone('Grip', nock, rear, 1)
     sleeve(1, draw, elbow, fore, rear, wrist, grip=up)
+    if m.detail:
+        return armoury.bow(m, bow, nock, origin, centre, string, axis, up, rear, stock)
     if stock:
         # Keep the rail clear for the battle projectile, which spawns at the nose.
         m.loft(bow, WOOD, [(origin-.057*up, .073, .038), (origin+.16*axis-.052*up, .048, .032),

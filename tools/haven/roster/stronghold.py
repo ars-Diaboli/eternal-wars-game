@@ -4,6 +4,7 @@ from math import cos, sin, tau
 import numpy as np
 
 from beasts import barrel, horse_leg, lion_leg
+from roster import stronghold_detail as fine
 from roster.sylvan_heads import features, sweep
 from skin import (BELT, BLUE, BOOT, BRONZE, CLOTH, DARK, FUR, GOLD, IVORY,
                   LIGHT, LINEN, METAL, PALE, SHADOW, SIDES, SKIN, STEEL, TEAM,
@@ -19,6 +20,8 @@ TAR, CORD, AXE = '382823', 'b69261', '948878'
 
 def locks(m, bone, p, count, length, spread=.14, dark=TAR, high='6d4933'):
     """Tapered, uneven locks growing back from the temples."""
+    if m.detail:
+        return fine.locks(m, bone, p, count, length, spread, dark, high)
     for i in range(-count, count+1):
         t = i/count
         base = p+v(.033-.065*abs(t), .084-.07*t*t+.017*sin(i*1.7), spread*t*.64)
@@ -28,6 +31,8 @@ def locks(m, bone, p, count, length, spread=.14, dark=TAR, high='6d4933'):
 
 
 def pelt(m, joint, p, rx, rz, length, count, colour, end, outward=.04):
+    if m.detail:
+        return fine.pelt(m, joint, p, rx, rz, length, count, colour, end, outward)
     for i in range(count):
         a = tau*i/count
         d = v(cos(a), 0, sin(a))
@@ -37,11 +42,15 @@ def pelt(m, joint, p, rx, rz, length, count, colour, end, outward=.04):
 
 
 def horn(m, joint, base, bend, tip, radius, colour=BONE, end=IVORY):
+    if m.detail:
+        return fine.horn(m, joint, base, bend, tip, radius, colour, end)
     m.loft(joint, colour, [(base, radius, radius), (bend, radius*.64, radius*.64),
                            (tip, .004, .004, end)], 6, CLOTH, tip-base, Z)
 
 
 def crest(m, joint, point, scale, crown=False):
+    if m.detail:
+        return fine.helm(m, joint, point, scale, crown)
     rim = point + .086*scale*Y
     m.loft(joint, DARK, [(rim-.022*scale*Y, .156*scale, .153*scale, RUST),
                          (rim+.015*scale*Y, .159*scale, .155*scale, STEEL),
@@ -63,6 +72,9 @@ def snarl(m, parent, centre, scale, hide, goblin=False, cyclops=False, roar=Fals
 
     h = m.bone('Skull', parent, p(-.064, -.061))
     jaw = m.bone('Jaw', h, p(.02, -.062))
+    if m.detail:
+        fine.snarl(m, h, jaw, centre, scale, hide, goblin, cyclops, roar)
+        return h
     m.loft(h, hide, [(p(.034, -.119), .096*scale, .091*scale),
                      (p(.034, -.065), .114*scale, .119*scale),
                      (p(.01, -.017), .138*scale, .143*scale),
@@ -126,6 +138,9 @@ def bare_legs(m, colour, width, boot=False, paws=False):
         leg = m.bone('Thigh', 0, hip, s)
         shin = m.bone('Shin', leg, knee, s)
         foot = m.bone('Hoof', shin, ankle, s)
+        if m.detail:
+            fine.leg(m, leg, shin, foot, hip, knee, ankle, s, colour, width, boot, paws)
+            continue
         m.loft(leg, colour, [(knee-.037*Y, .51*width, .52*width),
                              (knee, .73*width, .62*width, colour, blend(shin, leg, .55)),
                              (.77*knee+.23*hip+.016*X, .86*width, .79*width),
@@ -155,6 +170,8 @@ def bare_legs(m, colour, width, boot=False, paws=False):
 
 
 def kilt(m, radius):
+    if m.detail:
+        return fine.kilt(m, radius)
     # A gathered hide drops from the belt in torn panels on either side of the legs.
     start = len(m.xyz)
     for k, (y, x, r, dye) in enumerate(((.317,.198,.049,BOOT),(.395,.181,.039,'936746'),
@@ -182,6 +199,9 @@ def arm(m, parent, s, shoulder, elbow, hand, colour, width, action='UpperArm', b
     upper = shared if shared is not None else m.bone(action, parent, shoulder, s)
     lower = m.bone('Elbow' if action == 'UpperArm' else 'Forearm', upper, elbow, s)
     wrist = m.bone('Grip', lower, hand, s)
+    if m.detail:
+        fine.arm(m, upper, lower, wrist, shoulder, elbow, hand, s, colour, width, bracer)
+        return wrist
     # Transition the cap into the biceps, elbow and pronator without ball joints.
     direction = unit(elbow-shoulder)
     n = 11 if width > .09 else 7
@@ -237,6 +257,11 @@ def weapon(m, wrist, s, hand, kind):
         butt = hand-.103*axis
     if kind == 'staff':
         butt = hand-axis*.678
+    if m.detail:
+        fine.weapon(m, joint, hand, axis, head, butt, kind, s)
+        if kind == 'axe' and s == -1:
+            m.bone('Grip', joint, head, label='muzzle')
+        return
     thick = kind == 'tree'
     m.tube(joint, BONE if kind == 'staff' else WOOD, butt, head, .042 if thick else .024,
            .102 if thick else .028, 8)
@@ -313,6 +338,8 @@ def weapon(m, wrist, s, hand, kind):
 def canine(m, parent, p, fur, gnoll):
     head = m.bone('Bite' if not gnoll else 'Skull', parent, p-.092*X)
     jaw = m.bone('Jaw', head, p-.048*Y, label='canine')
+    if m.detail:
+        return fine.canine(m, head, jaw, p, fur, gnoll)
     m.loft(head, fur, [(p-.126*X, .079,.07), (p-.061*X,.134,.139),
            (p+.029*X, .131,.127), (p+v(.089,-.014),.096,.116),
            (p+v(.131, -.018), .064, .074), (p+v(.194,-.042),.054,.078),
@@ -361,6 +388,30 @@ def brute(m):
     spine = m.bone('Spine', 0, v(0, .54))
     cloth = '725136' if gob or gnoll else hide
     fat = big and not cyclops
+    if m.detail:
+        fine.chest(m, spine, hide, w, gob, gnoll, fat)
+    else:
+        trunk(m, spine, w, cloth, fat, big, gob, gnoll)
+    p = v(.166 if troll or gnoll else .127 if gob else .085, 1.044 if gob or gnoll or troll else 1.081)
+    if gnoll:
+        canine(m, spine, p, hide, True)
+    else:
+        h = snarl(m, spine, p, .843 if gob else .758 if big else .661, hide, gob, cyclops, rage)
+        if king:
+            crest(m, h, p, .806, True)
+        if m.detail:
+            fine.headdress(m, h, p)
+        else:
+            headgear(m, h, p, name, troll, mage, gob, big)
+    if not m.detail:
+        dress(m, spine, name, hide, w, gob, gnoll, big, cyclops, mage, king, rage, troll,
+              None if gnoll else h, p)
+    gear = {'goblin':'spear', 'hobgoblin':'club', 'orc':'cleaver', 'orc-berserker':'axe',
+            'ogre':'tree', 'ogre-mage':'staff', 'gnoll':'flail', 'troll':'tree'}
+    arms(m, spine, name, hide, w, big, cyclops, king, rage, troll, gnoll, gear)
+
+
+def trunk(m, spine, w, cloth, fat, big, gob, gnoll):
     m.loft(spine, cloth, [(v(-.023, .502), .142, w, cloth, 0),
            (v(.006, .587), .202 if fat else .125, w*.83, cloth, blend(0,spine,.55)),
            (v(.012, .671), .216 if fat else .133, w*.88),
@@ -369,13 +420,10 @@ def brute(m):
            (v(-.031, .903), .82*w, 1.17*w),
            (v(-.024, .979), .71*w, .8*w),
            (v(.044, 1.038), .107, .104)], 16 if big else 9, LEATHER if gob or gnoll else FLESH)
-    p = v(.166 if troll or gnoll else .127 if gob else .085, 1.044 if gob or gnoll or troll else 1.081)
-    if gnoll:
-        canine(m, spine, p, hide, True)
-    else:
-        h = snarl(m, spine, p, .843 if gob else .758 if big else .661, hide, gob, cyclops, rage)
-        if king:
-            crest(m, h, p, .806, True)
+
+
+def headgear(m, h, p, name, troll, mage, gob, big):
+    if name == 'hobgoblin' or troll or mage or name.startswith('orc') or gob:
         if name == 'hobgoblin':
             m.loft(h, '614533', [(p+v(-.083,-.113),.124,.142), (p+v(-.054,.031),.151,.164),
                    (p+v(.029,.095),.166,.149,'896641'), (p+v(-.041,.156),.082,.071)],
@@ -399,6 +447,9 @@ def brute(m):
                 for j in range(5):
                     a=p+v(.094-.021*j,-.078,.062*s)
                     m.vane(h,a,a+v(.026,-.197+.049*cos(3*j),.052*s),.024,X+s*Z,TAR,'583925',FUR,.69)
+
+
+def dress(m, spine, name, hide, w, gob, gnoll, big, cyclops, mage, king, rage, troll, h, p):
     if not gob and not gnoll:
         for s in SIDES:
             if not big:
@@ -484,8 +535,9 @@ def brute(m):
         for i in range(10):
             a = v(-.13+.012*i, .749+.034*i, .044*(-1)**i)
             m.vane(spine, a, a+v(-.207, .093), .074, Z, hide, COAL if gnoll else '98a047', FUR)
-    gear = {'goblin':'spear', 'hobgoblin':'club', 'orc':'cleaver', 'orc-berserker':'axe',
-            'ogre':'tree', 'ogre-mage':'staff', 'gnoll':'flail', 'troll':'tree'}
+
+
+def arms(m, spine, name, hide, w, big, cyclops, king, rage, troll, gnoll, gear):
     lift = m.bone('Throw', spine, v(0, 1.073 if king else .886)) if cyclops else None
     if cyclops:
         rock = v(.242 if king else .135, 1.569 if king else 1.19, .0 if king else -.41)
@@ -535,7 +587,7 @@ def brute(m):
         wrist = arm(m, spine, s, shoulder, elbow, hand, hide, w*(.447 if big else .371),
                     'Throw' if raising or (rage and s == -1) else 'UpperArm',
                     king or name in ('hobgoblin', 'orc', 'gnoll'), lift if raising else None)
-        if cyclops:
+        if cyclops and not m.detail:
             for i in range(4):
                 a = hand+v(.034*i-.051,.041 if raising else -.024,.067*s)
                 extension = v(.017,.044 if raising else -.079,-.033*s)
@@ -543,7 +595,7 @@ def brute(m):
                       (a+1.53*extension-.035*s*Z,.017,'775745')],6,FLESH)
         if armed:
             weapon(m, wrist, s, hand, gear[name])
-        if gnoll:
+        if gnoll and not m.detail:
             for i in range(3):
                 m.oval(wrist, BOOT, hand+v(-.014*i, .049, .054*s), (.018, .021, .021), 5)
                 m.spike(wrist, SHADOW, hand+v(.057, .041*(i-1)), hand+v(.123, .037*(i-2)), .017)
@@ -554,9 +606,14 @@ def mounted(m):
     chief = m.name == 'centaur-warchief'
     raider = m.name == 'wolf-raider'
     coat = ('6f6157' if raider else '978877') if wolf else ('935d42' if chief else 'ae7959')
-    barrel(m, coat, [(-.451, .537, .076, .097), (-.376, .509, .191, .162),
+    sections = [(-.451, .537, .076, .097), (-.376, .509, .191, .162),
           (-.161, .488, .162, .162), (.021, .468, .188, .178),
-          (.198, .493, .195, .191), (.282, .499, .149, .151), (.349, .501, .108, .096)])
+          (.198, .493, .195, .191), (.282, .499, .149, .151), (.349, .501, .108, .096)]
+    if m.detail:
+        sections.insert(0,(-.461,.531,.031,.032))
+        m.loft(0,coat,[(v(x,y),ry,rz) for x,y,ry,rz in sections],32,FUR,X,Y,smooth=4)
+    else:
+        barrel(m, coat, sections)
     if wolf:
         brush = m.bone('Tail', 0, v(-.38, .534))
         sweep(m, brush, [(v(-.373,.526),.042,coat),(v(-.494,.53),.082,coat),
@@ -721,6 +778,8 @@ def mounted(m):
         for s in SIDES:
             horn(m, head, p+v(0, .067, .069*s), p+v(-.033, .142, .155*s),
                  p+v(-.134, .227, .121*s), .037)
+    if m.detail:
+        fine.mount(m, rider, head, p, x, brush, wolf, chief, raider, coat)
     if not wolf and not chief:
         steppe_bow(m, rider, x)
         return
@@ -762,7 +821,10 @@ def steppe_bow(m, rider, x):
     m.loft(draw, SKIN, [(elbow-.02*X,.044,.039),(.68*elbow+.32*string,.067,.058),
            (.44*elbow+.56*string,.054,.047),(string,.041,.039,SKIN,nock)],
            10,FLESH,string-elbow,Y)
-    m.oval(nock, SKIN, string, (.048, .069, .053))
+    if m.detail:
+        fine.archery(m, bow, draw, nock, string, grip, up, d, elbow)
+    else:
+        m.oval(nock, SKIN, string, (.048, .069, .053))
     for s in SIDES:
         bend = grip+.162*s*up-.023*d
         end = grip+.314*s*up-.156*d
@@ -786,6 +848,8 @@ def steppe_bow(m, rider, x):
 
 def quill(m, bone, root, tip, width, normal, base, barb, dark, short=False):
     """Cambered flight feather. UV2 spans the vane, with the rachis at u=.5."""
+    if m.detail:
+        return fine.quill(m, bone, root, tip, width, normal, base, barb, dark, short)
     axis = tip-root
     cross = unit(np.cross(normal,axis))
     face = unit(np.cross(axis,cross))
@@ -821,6 +885,8 @@ def pinions(m, parent, folded, dark, middle, pale):
         fore = m.bone('Forewing', wing, elbow, s)
         fan = m.bone('Fan', fore, wrist, s)
         feathers = [m.bone('Primary', fan, wrist, i, 'left' if s < 0 else 'right') for i in (-1, 0, 1)]
+        if m.detail:
+            fine.coverts(m, fore, fan, root, elbow, wrist, face, folded, dark, middle, pale)
         m.tube(wing, middle, root, elbow, .099, .084, 8, FUR, blend(wing, fore, .41))
         m.tube(fore, middle, elbow, wrist, .092, .066, 8, FUR, blend(fore, fan, .48))
         for i in range(9):
@@ -882,6 +948,8 @@ def bird(m):
             m.xyz[i] = p+v(1.14*d[0], 1.22*d[1], 1.17*d[2]/(1+2.7*abs(d[2])))
         m.oval(h, TAR, p+v(-.032, .01), (.085, .094, .084), 10, FUR)
         locks(m, h, p, 6, .307, .125, '302220', '594134')
+        if m.detail:
+            fine.harpy(m, neck, h, p, fury, dark, middle, pale)
         pelt(m, neck, v(-.016, .624), .119, .148, .298, 12, middle, dark, .084)
         pelt(m, neck, v(-.014, .68), .113, .13, .211, 7, dark, middle, .067)
         for s in SIDES:
@@ -906,6 +974,8 @@ def bird(m):
             m.vane(neck, v(.21, .878)+.116*d, v(.153, .557)+.263*d, .073, d, pale, middle, FUR, .47)
         h = m.bone('Skull', neck, v(.25, .898))
         jaw = m.bone('Jaw', h, v(.384, .885))
+        if m.detail:
+            fine.raptor(m, neck, h, jaw, storm, dark, middle, pale)
         m.loft(h, pale, [(v(.26, .819), .109, .112), (v(.288, .869), .17, .142),
                (v(.297, .939), .186, .151), (v(.288, 1.005), .168, .14),
                (v(.274, 1.052), .108, .089), (v(.257, 1.067), .041, .033)], 14, FEATHER)
@@ -947,6 +1017,9 @@ def bird(m):
         palm = ankle+v(.064, -.157)
         leg = m.bone('Talon', 0, root, s)
         toe = m.bone('Toe', leg, ankle, s)
+        if m.detail:
+            fine.talons(m, leg, toe, root, ankle, palm, s, middle, harpy, fury)
+            continue
         m.loft(leg, middle, [(ankle, .034, .042), (.61*ankle+.39*root+.084*X, .077, .081),
                (root, .112, .091), (root+.057*Y, .071, .062)], 8, FUR)
         m.tube(toe, '715136' if harpy else 'a77e41', ankle+.018*Y, palm, .034, .026)
@@ -983,6 +1056,8 @@ def behemoth(m):
     m.tube(neck, fur, v(-.091, .968), v(.211, .869), .224, .242, 11, FUR)
     h = m.bone('Skull', neck, v(.162, .868))
     jaw = m.bone('Jaw', h, v(.219, .768))
+    if m.detail:
+        fine.beast(m, back, neck, h, jaw, ancient, hide, fur, tuft)
     m.loft(h, hide, [(v(.235,.715),.116,.143),(v(.261,.813),.184,.216),
            (v(.254,.901),.197,.217),(v(.227,1.016),.186,.211),
            (v(.184,1.089),.123,.131,fur)],11,FUR)
@@ -1030,6 +1105,9 @@ def behemoth(m):
         palm = v(.329+.073*s, .397-.043*s, .464*s)
         wrist = arm(m, back, s, shoulder, elbow, palm, hide, .143)
         lower = m.joints[wrist][1]
+        if m.detail:
+            fine.claws(m, back, lower, wrist, shoulder, elbow, palm, s, ancient, hide, fur, tuft)
+            continue
         m.oval(back, hide, v(-.023, .829, .214*s), (.209, .181, .17), 10, FLESH)
         for i in range(4):
             a = elbow+.138*s*Z+v(.021, .071-.041*i)
@@ -1093,13 +1171,16 @@ def mammoth(m):
                  (v(1.067,.318),.053,'725340'),(v(1.071,.332),.044,'392821'),
                  (v(1.063,.306),.031,'211b16')])
     start = len(m.xyz)
-    sweep(m,trunk,path,11,LEATHER)
-    for i in range(start,len(m.xyz)):
-        ring = (i-start)//11
-        if ring >= 9:
-            t = min(1.,(ring-9)/5)
-            m.bones[i]=(trunk,tip,0,0)
-            m.weights[i]=(1.-t,t,0,0)
+    if m.detail:
+        fine.proboscis(m, h, trunk, tip, path, wool, mane, ash)
+    else:
+        sweep(m,trunk,path,11,LEATHER)
+        for i in range(start,len(m.xyz)):
+            ring = (i-start)//11
+            if ring >= 9:
+                t = min(1.,(ring-9)/5)
+                m.bones[i]=(trunk,tip,0,0)
+                m.weights[i]=(1.-t,t,0,0)
     for i in range(-6, 7):
         a = v(.418, 1.177-.004*i*i, .031*i)
         m.vane(h, a, v(.788-.003*i*i, .901+.022*(i % 3), .043*i),
@@ -1116,18 +1197,25 @@ def mammoth(m):
             m.vane(h, a, a+v(-.148, -.296+.093*sin(i*3), .139*s), .049, s*Z, ash if i%5==1 else mane,
                    wool, FUR, .91)
         tusk = m.bone('Tusk', h, v(.629, .689, .17*s), s)
-        sweep(m, tusk, [(v(.588, .724, .148*s), .083, LINEN), (v(.702, .622, .186*s), .076, BONE),
+        path = [(v(.588, .724, .148*s), .083, LINEN), (v(.702, .622, .186*s), .076, BONE),
                (v(.741, .499, .227*s), .066, BONE), (v(.812, .397, .288*s), .058, BONE),
                (v(.929, .334, .325*s), .05, BONE), (v(1.039, .332, .348*s), .044, IVORY),
                (v(1.132, .385, .339*s), .038, IVORY),
                (v(1.186, .476, .304*s), .031, IVORY),
                (v(1.217, .57, .246*s), .018, IVORY),
-               (v(1.195, .703, .182*s), .003, FANG)], 10, LEATHER)
+               (v(1.195, .703, .182*s), .003, FANG)]
+        if m.detail:
+            fine.trail(m,tusk,path,LEATHER,24,5)
+        else:
+            sweep(m,tusk,path,10,LEATHER)
         for front in (False, True):
             root = v(.209 if front else -.388, .544, .216*s)
             ankle = root+v(.047*s*(1 if front else -1), -.433, .026*s)
             leg = m.bone('Foreleg' if front else 'Haunch', 0, root, s)
             foot = m.bone('Hoof' if front else 'Hock', leg, ankle, s)
+            if m.detail:
+                fine.column(m, leg, foot, root, ankle, wool, mane)
+                continue
             m.loft(leg, wool, [(ankle-.043*Y, .102, .096), (.5*root+.5*ankle, .131, .117),
                    (root, .164, .15), (root+.113*Y, .116, .111)], 9, FUR)
             m.loft(foot, '514441', [(ankle-.11*Y, .143, .124),
@@ -1144,13 +1232,13 @@ def mammoth(m):
                        wool, FUR, .86+.23*cos(i*4))
 
 
-def model(name):
+def model(name, detail=False):
     scale = {'goblin': .95, 'hobgoblin': 1.11, 'gnoll': 1.37, 'orc': 1.53, 'orc-berserker': 1.68,
              'harpy': 1.29, 'fury': 1.48, 'centaur': 1.86, 'centaur-warchief': 2.03,
              'wolf-rider': 1.47, 'wolf-raider': 1.59, 'ogre': 2.38, 'ogre-mage': 2.51,
              'roc': 2.78, 'thunderbird': 3.04, 'cyclops': 3.31, 'cyclops-king': 3.59,
              'behemoth': 3.71, 'ancient-behemoth': 4.12, 'mammoth': 3.33, 'troll': 2.17}
-    m = Skin(name, scale[name])
+    m = Skin(name, scale[name], detail)
     if name in ('harpy', 'fury', 'roc', 'thunderbird'):
         bird(m)
     elif name.startswith(('wolf-', 'centaur')):
@@ -1161,4 +1249,6 @@ def model(name):
         mammoth(m)
     else:
         brute(m)
+    if detail:
+        m.round_lofts()
     return m

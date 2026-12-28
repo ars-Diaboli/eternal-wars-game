@@ -71,6 +71,35 @@ var approvals = JsonSerializer.Deserialize<GeometryApproval[]>(File.ReadAllText(
 var approved = new Dictionary<string, int>(StringComparer.Ordinal);
 var byKey = rows.ToDictionary(r => r.Key, StringComparer.Ordinal);
 var errors = 0;
+// ADR-824. The map uses skinned scenes. The older portrait reliefs in
+// models/creatures are separate assets and retain their static intake checks.
+var guardsChecked = 0;
+var combatChecked = 0;
+foreach (var creature in CreatureCatalog.Default.All)
+{
+    var id = creature.Id.Value;
+    var file = id.Replace('.', '/') + ".glb";
+    var scenes = Path.Combine(root, "../scenes/battle");
+    CheckSkin(Path.Combine(scenes, file), 10000);
+    guardsChecked++;
+    var combat = Path.Combine(scenes, "detail", file);
+    CheckSkin(combat, creature.Size switch
+    {
+        CreatureSize.Small => 200000, CreatureSize.Medium => 300000, CreatureSize.Large => 400000,
+        _ => throw new InvalidDataException(id)
+    });
+    combatChecked++;
+}
+Console.WriteLine($"Checked {guardsChecked} skinned guards and {combatChecked} dedicated combat meshes.");
+
+void CheckSkin(string path, int cap)
+{
+    var count = Geometry.Read(path, skinned: true).Single().Indices.Length / 3;
+    if (count > 0 && count <= cap) return;
+    Console.Error.WriteLine($"{path}: {count} triangles outside 1–{cap}.");
+    errors++;
+}
+
 foreach (var town in rows.Where(r => r.Pose.Town != null).GroupBy(r => r.Pose.Town!.Name))
 {
     var used = TownView.PlotTriangles(town);
@@ -470,7 +499,7 @@ record Geometry(string? Part, Vector3[] Points, int[] Indices, int Surfaces)
     public Vector3 Max { get; } = Points.Aggregate(Vector3.Max);
     public Vector3 Size => Max - Min;
 
-    public static IEnumerable<Geometry> Read(string path)
+    public static IEnumerable<Geometry> Read(string path, bool skinned = false)
     {
         var pack = Path.GetFileName(path) == "ground_cover.glb";
         using var file = new BinaryReader(File.OpenRead(path));
@@ -486,16 +515,20 @@ record Geometry(string? Part, Vector3[] Points, int[] Indices, int Surfaces)
         using var doc = JsonDocument.Parse(Chunk(0x4E4F534A));
         var binary = Chunk(0x004E4942);
         var root = doc.RootElement;
-        var nodes = root.GetProperty("nodes");
+        var nodes = root.GetProperty("nodes").EnumerateArray()
+            .Where(n => !skinned || n.TryGetProperty("mesh", out _)).ToArray();
         var meshes = root.GetProperty("meshes");
-        if ((!pack && nodes.GetArrayLength() != 1) || nodes.GetArrayLength() != meshes.GetArrayLength()
+        if ((!pack && nodes.Length != 1) || nodes.Length != meshes.GetArrayLength()
             || root.TryGetProperty("extensionsRequired", out _))
             throw new InvalidDataException($"Unsupported mesh layout: {path}");
         var seen = new HashSet<int>();
-        foreach (var node in nodes.EnumerateArray())
+        foreach (var node in nodes)
         {
             var id = node.GetProperty("mesh").GetInt32();
-            if (!seen.Add(id) || node.EnumerateObject().Any(p => p.Name is not ("mesh" or "name" or "extras")))
+            if (skinned && node.GetProperty("skin").GetInt32() != 0)
+                throw new InvalidDataException($"Expected one skin: {path}");
+            if (!seen.Add(id) || node.EnumerateObject().Any(p => p.Name is not ("mesh" or "name" or "extras")
+                && !(skinned && p.Name == "skin")))
                 throw new InvalidDataException($"Flatten transformed meshes before intake: {path}");
             var parts = meshes[id].GetProperty("primitives");
             var points = new List<Vector3>();

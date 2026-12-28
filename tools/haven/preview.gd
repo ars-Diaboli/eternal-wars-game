@@ -1,7 +1,8 @@
 # Run from Game after importing. Check the catalogue, then render five views and an attack.
 extends SceneTree
 
-const CAPS := {"Small": 3000, "Medium": 6000, "Large": 10000}
+const GUARD_CAP := 10000
+const COMBAT_CAPS := {"Small": 200000, "Medium": 300000, "Large": 400000}
 const CELL := Vector2i(380, 404)
 const HEIGHT := 2.12
 var palettes := {}
@@ -119,6 +120,13 @@ func fit(model: Node3D, camera: Camera3D, center: Vector2):
 
 func render():
     var args := OS.get_cmdline_user_args()
+    var tiers := ["", "detail/"]
+    for flag in ["--guards", "--combat"]:
+        if args.has(flag):
+            tiers = [""] if flag == "--guards" else ["detail/"]
+            args.remove_at(args.find(flag))
+    if args.has("--studio"):
+        args.remove_at(args.find("--studio"))
     var file := FileAccess.open(get_script().resource_path.get_base_dir().path_join("../../src/Core/data/creatures.csv"), FileAccess.READ)
     if not file:
         push_error("Could not read the creature catalogue")
@@ -135,39 +143,52 @@ func render():
             continue
         if not groups.has(faction):
             groups[faction] = {}
-        groups[faction][row[0]] = [row[1], CAPS[row[header.find("size")]], int(row[header.find("shots")]) > 0]
+        groups[faction][row[0]] = [row[1], row[header.find("size")], int(row[header.find("shots")]) > 0]
     var count := 0
     for faction in groups:
         var group: Dictionary = groups[faction]
-        var actors := []
-        for id in group:
-            var scene = load("res://shared/scenes/battle/" + id.replace(".", "/") + ".glb")
-            if not scene:
+        for tier in tiers:
+            var actors := []
+            for id in group:
+                var scene = load("res://shared/scenes/battle/" + tier + id.replace(".", "/") + ".glb")
+                if not scene:
+                    quit(1)
+                    return
+                var model: Node3D = scene.instantiate()
+                root.add_child(model)
+                if tier:
+                    var texture := load("res://shared/textures/combat/" + id + ".png") as Texture2D
+                    if not texture or texture.get_size() != Vector2(2048, 2048):
+                        push_error("Missing 2K combat texture for " + id)
+                        quit(1)
+                        return
+                    model.set_meta("combat_surface", texture)
+                var limit := int(COMBAT_CAPS[group[id][1]]) if tier else GUARD_CAP
+                if not check(model, id, limit, group[id][2]):
+                    push_error("Skin or clip check failed for " + tier + id)
+                    quit(1)
+                    return
+                actors.append(model)
+            var prefix := "guard-" if not tier else ""
+            if args.is_empty():
+                for actor in actors:
+                    actor.free()
+            elif not await gallery(actors, group.values(), args[0].path_join(prefix + faction + "-")):
                 quit(1)
                 return
-            var model: Node3D = scene.instantiate()
-            root.add_child(model)
-            if not check(model, id, group[id][1], group[id][2]):
-                push_error("Skin or clip check failed for " + id)
-                quit(1)
-                return
-            actors.append(model)
-            count += 1
-        if args.is_empty():
-            for actor in actors:
-                actor.free()
-        elif not await gallery(actors, group.values(), args[0].path_join(faction + "-")):
-            quit(1)
-            return
-    print("Validated ", count, " combat models")
+        count += group.size()
+    print("Validated ", count, " creatures across ", tiers.size(), " mesh tier(s)")
     quit(0 if count > 0 and (args.size() > 1 or count == 189) else 1)
 
 func gallery(actors: Array, info: Array, destination: String) -> bool:
+    var zoom := 3 if OS.get_cmdline_user_args().has("--studio") else 1
     var columns := 3 if actors.size() == 9 else 6
     var rows := ceili(float(actors.size()) / columns)
     var sheet := SubViewport.new()
-    sheet.size = CELL * Vector2i(columns, rows)
+    sheet.size = CELL * Vector2i(columns, rows) * zoom
     sheet.msaa_3d = Viewport.MSAA_4X
+    if zoom > 1:
+        sheet.mesh_lod_threshold = 0.
     sheet.render_target_update_mode = SubViewport.UPDATE_ALWAYS
     root.add_child(sheet)
     var world := WorldEnvironment.new()
@@ -200,16 +221,21 @@ func gallery(actors: Array, info: Array, destination: String) -> bool:
         var model: Node3D = actors[i]
         model.reparent(sheet)
         var part: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
-        part.material_override = mat
+        if model.has_meta("combat_surface"):
+            var painted := mat.duplicate() as ShaderMaterial
+            painted.set_shader_parameter("combat_surface", model.get_meta("combat_surface"))
+            part.material_override = painted
+        else:
+            part.material_override = mat
         part.set_instance_shader_parameter("heraldry", Vector3(.032, .21, .53))
         var label := Label.new()
         label.text = info[i][0]
         label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-        label.add_theme_font_size_override("font_size", 25)
+        label.add_theme_font_size_override("font_size", 25 * zoom)
         label.add_theme_color_override("font_color", Color("f5d490") if i%2 else Color("dde5ef"))
         sheet.add_child(label)
-        label.size = Vector2(CELL.x, 40)
-        label.position = Vector2(i%columns*CELL.x, (i/columns+1)*CELL.y-49)
+        label.size = Vector2(CELL.x, 40) * zoom
+        label.position = Vector2(i%columns*CELL.x, (i/columns+1)*CELL.y-49) * zoom
     var modes := ["standing", "front", "side", "rear", "reverse", "action"]
     var front := -rad_to_deg(atan2(camera.position.z, camera.position.x))
     for mode in modes:

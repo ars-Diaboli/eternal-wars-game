@@ -7,7 +7,15 @@ from skin import (BRONZE, CLOTH, EDGE, FUR, GOLD, IVORY, LIGHT, METAL, PALE,
                   SIDES, STEEL, TEAM, Skin, X, Y, Z, blend, unit, v)
 
 
-def model(name):
+def model(name, detail=False):
+    guard = guard_model(name)
+    if detail:
+        from roster.conflux_combat import sculpt
+        return sculpt(guard)
+    return guard
+
+
+def guard_model(name):
     if name in ('wisp', 'worldwatcher'):
         return orb(name)
     if name in ('psychic-elemental', 'magic-elemental', 'specter', 'banshee'):

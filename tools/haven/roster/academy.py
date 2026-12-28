@@ -13,7 +13,7 @@ ICE, FROST, SNOW = '6ec6ff', 'a4eaff', 'f4fcff'
 IRON, SILVER, BONE = '586473', 'c5d2e0', 'eeeae1'
 
 
-def model(name):
+def model(name, detail=False):
     family, metres = {
         'gremlin': (gremlin, .84), 'gremlin-master': (gremlin, .91),
         'dwarf': (dwarf, 1.17), 'dwarf-defender': (dwarf, 1.24),
@@ -27,7 +27,7 @@ def model(name):
         'colossus': (sentinel, 4.7), 'titan': (sentinel, 5.2),
         'thane': (thane, 2.38), 'thunder-thane': (thane, 2.56),
     }[name]
-    m = Skin(name, metres)
+    m = Skin(name, metres, detail)
     family(m, m.bone('Spine', 0, v(0, .54)))
     return m
 
@@ -70,6 +70,10 @@ def workshop_face(m, spine, c, goblin):
     """The angular brow, eye sockets, hooked nose and cheekbones share one skin."""
     skin, shadow, bright = ('93826a', '66513c', 'c1ae8d') if goblin else ('bd704b', '82442f', 'edaa72')
     head = m.bone('Skull', spine, c-v(.061, .104))
+    if m.detail:
+        from roster import workshop
+        workshop.face(m, head, spine, c, goblin)
+        return head
     m.tube(spine, shadow, v(0, .804), c-.064*Y, .098, .075, 7, 10, head)
     # Forehead overhang, recessed sockets, wedge at the tip of the nose.
     rows = [(-.081, .070, .061, .057, shadow), (-.044, .044, .091, .091, skin),
@@ -115,6 +119,9 @@ def workshop_face(m, spine, c, goblin):
 
 def scamp_teeth(m, head, c, master):
     jaw = m.bone('Jaw', head, c+v(.061, -.047))
+    if m.detail:
+        from roster import workshop
+        return workshop.grin(m, head, jaw, c, master)
     m.loft(jaw, 'a98d71', [(c+v(.096, -.121), .038, .033, '63503d'),
                            (c+v(.095, -.098), .055, .074), (c+v(.089, -.074), .049, .086)], 8, 10)
     for s in SIDES:
@@ -174,6 +181,12 @@ def scamp_legs(m, s, master):
     thigh = m.bone('Thigh', 0, hip, s)
     shin = m.bone('Shin', thigh, knee, s)
     foot = m.bone('Hoof', shin, ankle, s)
+    if m.detail:
+        from roster import workshop
+        workshop.scamp_leg(m, thigh, shin, foot, hip, knee, ankle, s)
+        if s > 0 and not master:
+            workshop.irons(m, ankle, shin)
+        return
     skin = '968069'
     patella = blend(thigh, shin, .4)
     m.loft(thigh, skin, [(hip, .068,.063), (hip*.51+knee*.49,.061,.057,'ae9876'),
@@ -192,18 +205,15 @@ def scamp_legs(m, s, master):
         shackle(m, ankle, shin)
 
 
-def gremlin(m, spine):
-    master = m.name == 'gremlin-master'
-    skin = '968069'
-    coat = '223375' if master else '81664f'
-    trim = 'c5914e' if master else 'af9070'
-    for s in SIDES:
-        scamp_legs(m, s, master)
+def scamp_coat(m, spine, master, coat, trim):
+    hem = m.bone('Mantle', 0, v(-.04,.516))
+    if m.detail:
+        from roster import workshop
+        return workshop.smock(m, spine, hem, master)
     m.loft(spine, coat, [(v(-.053,.397), .115, .134, coat, 0),
                          (v(-.035,.535), .106, .12), (v(.026,.701), .132, .142),
                          (v(.041,.791), .133, .157), (v(.062,.856), .092, .104)], 12, folds=.09)
     m.vane(spine, v(-.055,.827), v(-.141,.559), .054, -X, coat, ROYAL, TEAM, .48)
-    hem = m.bone('Mantle', 0, v(-.04,.516))
     first = len(m.xyz)
     m.loft(hem, coat, [(v(-.060,.288), .201, .211, trim), (v(-.055,.302), .195, .205),
                        (v(-.036,.397), .176,.184), (v(-.034,.519), .129, .142, coat, 0)], 18, folds=.131)
@@ -241,14 +251,13 @@ def gremlin(m, spine):
                    .013,Z,'cfac77','7a5839',7,1.08)
         for h in (.475,.493,.512):
             m.tube(0, 'aa885a', v(-.032,h), v(-.031,h+.013), .151, .15, 9)
-    c = v(.203,.925 if master else .913)
-    head = workshop_face(m, spine, c, True)
-    scamp_teeth(m, head, c, master)
-    if master:
-        axis = direction(-.31)
-        up = np.cross(Z, axis)
-        stock = m.bone('Stock', spine, v(0,.733))
-        chamber = v(.264,.565)
+
+
+def blunderbuss(m, spine, stock, chamber, axis, up):
+    if m.detail:
+        from roster import workshop
+        workshop.gun(m, spine, stock, chamber, axis, up)
+    else:
         m.tube(spine, BOOT, v(.110,.817,.139), v(.129,.536,-.114), .046, .044, 6, 7)
         for i in range(5):
             p = v(.161,.786-.042*i,.142-.041*i)
@@ -270,6 +279,25 @@ def gremlin(m, spine):
                [(-.056,.054,DARK),(.009,.065,BRONZE),(.057,.069,GOLD),(.078,.064,BRONZE),
                 (.233,.046,BRONZE),(.247,.061,GOLD),(.266,.052,BELT),(.378,.106,BRONZE),
                 (.393,.116,GOLD),(.4,.096,EDGE),(.36,.085,BOOT),(.33,.077,INK)]], 11, METAL, axis, up)
+
+
+def gremlin(m, spine):
+    master = m.name == 'gremlin-master'
+    skin = '968069'
+    coat = '223375' if master else '81664f'
+    trim = 'c5914e' if master else 'af9070'
+    for s in SIDES:
+        scamp_legs(m, s, master)
+    scamp_coat(m, spine, master, coat, trim)
+    c = v(.203,.925 if master else .913)
+    head = workshop_face(m, spine, c, True)
+    scamp_teeth(m, head, c, master)
+    if master:
+        axis = direction(-.31)
+        up = np.cross(Z, axis)
+        stock = m.bone('Stock', spine, v(0,.733))
+        chamber = v(.264,.565)
+        blunderbuss(m, spine, stock, chamber, axis, up)
         m.bone('Grip', stock, chamber+.4*axis, label='muzzle')
     for s in SIDES:
         if master:
@@ -282,6 +310,10 @@ def gremlin(m, spine):
         upper = m.bone('Support' if master else 'Fist', stock if master else spine, a, s)
         fore = m.bone('Forearm', upper, elbow, s)
         grip = m.bone('Grip', fore, h, s)
+        if m.detail:
+            from roster import workshop
+            workshop.scamp_arm(m, upper, fore, grip, a, elbow, h, s, master)
+            continue
         m.loft(upper, skin, [(a,.049,.053), (a*.48+elbow*.52,.046,.039),
                              (elbow,.033,.031,skin,blend(upper,fore,.45))], 6, 10, elbow-a, Z)
         start = len(m.xyz)
@@ -311,6 +343,9 @@ def ironbeard(m, spine, guard):
     c = v(.051,.984)
     head = workshop_face(m, spine, c, False)
     beard = m.bone('Plume', head, c+v(.077,-.064), label='braid')
+    if m.detail:
+        from roster import workshop
+        return workshop.ironbeard(m, head, beard, c, guard)
     # A forked beard merges into sideburns and the upper lip. Alternate the lay
     # of each knot in the side braids, cinching it on either side of the cuff.
     m.loft(beard, 'a74314', [(c+v(.172,-.343),.015,.018,'5d230e'),
@@ -355,6 +390,9 @@ def mine_boot(m, s, guard):
     thigh = m.bone('Thigh', 0, hip, s)
     shin = m.bone('Shin', thigh, knee, s)
     foot = m.bone('Hoof', shin, ankle, s)
+    if m.detail:
+        from roster import workshop
+        return workshop.boot(m, thigh, shin, foot, hip, knee, ankle, s, guard)
     steel = '9b9ba0'
     cloth = steel if guard else '634839'
     trim = GOLD if guard else 'ac9274'
@@ -382,6 +420,10 @@ def mine_boot(m, s, guard):
 
 
 def miner_coat(m, spine, guard):
+    cape = m.bone('Mantle', spine, v(-.1,.844))
+    if m.detail:
+        from roster import workshop
+        return workshop.doublet(m, spine, cape, guard)
     coat = '263c83' if guard else '60402f'
     trim = GOLD if guard else '895736'
     m.loft(spine, coat, [(v(0,.442),.172,.191,coat,0),
@@ -400,7 +442,6 @@ def miner_coat(m, spine, guard):
         m.loft(0, 'ad7142', [(v(.193,.486),.049,.039),(v(.206,.486),.048,.038),
                              (v(.209,.486),.033,.026,BOOT)], 4,METAL,X,Y+Z)
         m.vane(spine, v(.08,.855,.219), v(.174,.523,-.074), .054, X, '805440',BOOT,7,.99)
-    cape = m.bone('Mantle', spine, v(-.1,.844))
     fabric = coat if guard else '736758'
     start = len(m.xyz)
     m.loft(cape, fabric, [(v(-.282,.163),.083,.315,trim), (v(-.274,.189),.082,.319),
@@ -519,6 +560,11 @@ def dwarf(m, spine):
         upper = m.bone('Shield' if s<0 else 'UpperArm',spine,hub,s)
         fore = m.bone('Forearm' if s<0 else 'Elbow',upper,elbow,s)
         wrist = m.bone('Grip' if s<0 else 'Sword',fore,hand,s)
+        if m.detail:
+            from roster import workshop
+            workshop.arm(m, upper, fore, wrist, hub, elbow, hand, s, guard,
+                         direction(.924 if guard else .864))
+            continue
         metal = STEEL if guard else '755240'
         trim = GOLD if guard else BELT
         mat = 13 if guard else 7
@@ -556,15 +602,31 @@ def gargoyle(m, spine):
     black = m.name.startswith('obsidian')
     rock, edge, shade = ('32323f', '72778c', '12101b') if black else ('817b77', 'b0a9a2', '4b4442')
     stone = 14
+    c = v(.278, .982 if black else 1.011)
+    head = m.bone('Skull', spine, c-.109*X)
+    jaw = m.bone('Jaw', head, c-.069*Y)
+    limbs = {}
+    for s in SIDES:
+        upper = m.bone('Fist', spine, v(.048, .778, .226*s), s)
+        fore = m.bone('Forearm', upper, v(.107, .509, .256*s), s)
+        claw = m.bone('Grip', fore, v(.302, .092, .186*s), s)
+        thigh = m.bone('Thigh', 0, v(-.167, .276, .154*s), s)
+        shin = m.bone('Shin', thigh, v(.014, .427, .337*s), s)
+        foot = m.bone('Hoof', shin, v(-.188, .098, .384*s), s)
+        wing = m.bone('Wing', spine, v(-.111, .792, .128*s), s)
+        hub = v(-.061, 1.298, .453*s) if black else v(-.091, 1.211, .254*s)
+        fan = m.bone('Forewing', wing, hub, s)
+        limbs[s] = upper, fore, claw, thigh, shin, foot, wing, fan
+    tail = m.bone('Tail', 0, v(-.171, .327))
+    if m.detail:
+        from roster.academy_sculpt import stone_sentinel
+        return stone_sentinel(m, spine, c, head, jaw, limbs, tail, black)
     m.loft(spine, rock, [
         (v(-.14, .137), .109, .125, shade, 0), (v(-.153, .288), .188, .194, rock, 0),
         (v(-.119, .456), .152, .163, rock, blend(0, spine, .44)), (v(-.066, .598), .185, .197),
         (v(-.004, .729), .223, .239), (v(.034, .828), .214, .216),
         (v(.116, .906), .159, .143), (v(.18, .942), .111, .126)], 11, stone)
     m.vane(spine, v(-.079, .897), v(-.26, .449), .061, -X, ROYAL, COBALT, TEAM, .72)
-    c = v(.278, .982 if black else 1.011)
-    head = m.bone('Skull', spine, c-.109*X)
-    jaw = m.bone('Jaw', head, c-.069*Y)
     m.loft(head, rock, [(c-.082*Y, .112, .091, shade), (c-.044*Y, .134, .122),
                         (c+.024*Y, .128, .123), (c+.079*Y, .113, .102),
                         (c+v(-.022, .112), .063, .054)], 10, stone)
@@ -607,10 +669,8 @@ def gargoyle(m, spine):
                              (v(.073,.843,.154*s), .103, .08)], 7, stone)
         m.vane(spine, v(.193,.743,.035*s), c+v(-.11,-.013,.115*s),
                .035, X+side, rock, edge, stone, .6)
-        a, b, hand = v(.048, .778, .226*s), v(.107, .509, .256*s), v(.302, .092, .186*s)
-        upper = m.bone('Fist', spine, a, s)
-        fore = m.bone('Forearm', upper, b, s)
-        claw = m.bone('Grip', fore, hand, s)
+        upper, fore, claw, thigh, shin, foot, wing, fan = limbs[s]
+        a, b, hand, hip, knee, ankle = (m.joints[j][2] for j in limbs[s][:6])
         # A continuous deltoid and upper arm keeps the elbow connected under load.
         m.loft(upper, rock, [(b-.033*Y, .064, .068, shade, blend(upper, fore, .75)),
                              (b, .081, .071, rock, blend(upper, fore, .44)),
@@ -626,10 +686,6 @@ def gargoyle(m, spine):
                             blend(fore, upper, .71))], 8, stone)
         m.vane(fore, b+.083*side, hand+v(.017,0,.063*s), .054, side, edge, rock, stone, .56)
         m.vane(fore, b+.082*X, hand+v(.056,0,.024*s), .045, X, rock, edge, stone, .62)
-        hip, knee, ankle = v(-.167, .276, .154*s), v(.014, .427, .337*s), v(-.188, .098, .384*s)
-        thigh = m.bone('Thigh', 0, hip, s)
-        shin = m.bone('Shin', thigh, knee, s)
-        foot = m.bone('Hoof', shin, ankle, s)
         m.loft(thigh, rock, [(hip-.167*Y, .079, .087, shade), (hip+v(-.035,-.076,.091*s), .157, .139),
                              (hip+.132*side, .18, .154), (knee+v(-.078,-.052), .167, .156),
                              (knee+v(-.032,.034), .15, .132), (knee+.103*Y, .089, .083),
@@ -654,18 +710,14 @@ def gargoyle(m, spine):
             m.vane(fore, b+.111*side, hand+v(-.07, .157, .097*s), .006, side, ICE, ICE, LIGHT, .63)
             m.vane(upper, a+v(-.056,.087,.116*s), a+v(.043,-.092,.125*s),
                    .006, side, ICE, FROST, LIGHT, .84)
-        sentinel_wing(m, spine, s, black, rock, edge, shade)
-    tail = m.bone('Tail', 0, v(-.171, .327))
+        sentinel_wing(m, wing, fan, s, black, rock, edge, shade)
     m.loft(tail, rock, [(v(-.162, .312), .088, .088), (v(-.337, .133), .064, .057),
                          (v(-.565, .077), .036, .048), (v(-.723, .158), .009, .008)],
            6, stone, -X, Z)
 
 
-def sentinel_wing(m, spine, s, black, rock, edge, shade):
-    root = v(-.111, .792, .128*s)
-    hub = v(-.061, 1.298, .453*s) if black else v(-.091, 1.211, .254*s)
-    wing = m.bone('Wing', spine, root, s)
-    fan = m.bone('Forewing', wing, hub, s)
+def sentinel_wing(m, wing, fan, s, black, rock, edge, shade):
+    root, hub = m.joints[wing][2], m.joints[fan][2]
     m.loft(wing, rock, [(root, .086, .089), (.46*hub+.54*root-.07*X, .07, .073),
                         (hub, .048, .052, edge)], 7, 14, unit(hub-root), X)
     m.spike(fan, edge, hub, hub+v(.093, .032, -.024*s), .041, 14)
@@ -711,6 +763,39 @@ def construct(m, spine):
     gilded = m.name == 'golden-golem'
     if gilded:
         metal, plate, trim, dark, width = 13, 'bb8032', 'efc871', '432919', .266
+
+    head = m.bone('Skull', spine, v(.015, .964))
+    limbs = {}
+    for s in SIDES:
+        carry = royal and s == 1
+        hip = v(0, .476, .121*s)
+        knee = v(.069-.063*s, .287, .156*s) if gilded else v(.043-.026*s, .264, .151*s)
+        ankle = v(-.047-.117*s, .079, .188*s) if gilded else v(-.018-.084*s, .079, .19*s)
+        thigh = m.bone('Thigh', 0, hip, s)
+        shin = m.bone('Shin', thigh, knee, s)
+        foot = m.bone('Hoof', shin, ankle, s)
+        shoulder = v(0, .857, s*width)
+        elbow = v(-.039, .641, s*(width+.102)) if gilded else v(-.039, .66, s*(width+.143))
+        hand = v(.111, .407, s*(width+.114)) if gilded else (
+            v(.132, .494, s*(width+.174)) if carry else v(.082, .465, s*(width+.15)))
+        upper = m.bone('UpperArm' if carry else 'Fist', spine, shoulder, s)
+        fore = m.bone('Elbow' if carry else 'Forearm', upper, elbow, s)
+        grip = m.bone('Sword' if carry else 'Grip', fore, hand, s)
+        limbs[s] = thigh, shin, foot, upper, fore, grip
+    if m.detail and gilded:
+        from roster.highlands import golden_guardian
+        golden_guardian(m, spine, head, limbs)
+    elif m.detail:
+        from roster.academy_sculpt import forged_suit
+        forged_suit(m, spine, head, limbs, royal)
+    else:
+        guard_suit(m, spine, head, limbs, royal, gilded, metal, plate, trim, dark, width)
+
+    if not gilded:
+        fit_suit(m)
+
+
+def guard_suit(m, spine, head, limbs, royal, gilded, metal, plate, trim, dark, width):
 
     def studs(joint, positions):
         for p in positions:
@@ -825,7 +910,6 @@ def construct(m, spine):
         m.vane(spine, v(-.138, .904), v(-.165, .573), .082, -X, ROYAL, COBALT, TEAM, .73)
     shell(spine, v(0, .927), [(0, .16, .164, trim), (.021, .162, .162, plate),
                               (.065, .116, .117, trim)], -.031)
-    head = m.bone('Skull', spine, v(.015, .964))
     c = v(.031, 1.063)
     # Recessed slit under a projecting brow. The sword carrier also has a
     # vertical vent in its lower visor.
@@ -883,12 +967,8 @@ def construct(m, spine):
 
     for s in SIDES:
         side = s*Z
-        hip = v(0, .476, .121*s)
-        knee = v(.069-.063*s, .287, .156*s) if gilded else v(.043-.026*s, .264, .151*s)
-        ankle = v(-.047-.117*s, .079, .188*s) if gilded else v(-.018-.084*s, .079, .19*s)
-        thigh = m.bone('Thigh', 0, hip, s)
-        shin = m.bone('Shin', thigh, knee, s)
-        foot = m.bone('Hoof', shin, ankle, s)
+        thigh, shin, foot, upper, fore, grip = limbs[s]
+        hip, knee, ankle, shoulder, elbow, hand = (m.joints[j][2] for j in limbs[s])
         if gilded:
             m.loft(thigh, plate, [(knee-.023*Y, .091, .088, dark),
                                   (knee+.028*Y,.106,.099,trim), (.58*knee+.42*hip, .114, .108),
@@ -935,15 +1015,6 @@ def construct(m, spine):
             shell(foot, p, [(-.021, .085, .104, trim), (-.012, .084, .103, plate),
                             (.013, .067, .089, plate)], -.009, 8)
         carry = royal and s == 1
-        shoulder = v(0, .857, s*width)
-        elbow = v(-.039, .641, s*(width+.102))
-        hand = v(.155, .492, s*(width+.165)) if carry else v(.111, .407, s*(width+.114))
-        if not gilded:
-            elbow = v(-.039, .66, s*(width+.143))
-            hand = v(.132, .494, s*(width+.174)) if carry else v(.082, .465, s*(width+.15))
-        upper = m.bone('UpperArm' if carry else 'Fist', spine, shoulder, s)
-        fore = m.bone('Elbow' if carry else 'Forearm', upper, elbow, s)
-        grip = m.bone('Sword' if carry else 'Grip', fore, hand, s)
         m.tube(upper, dark, shoulder, elbow, .107, .087, 9, METAL)
         for i in range(2 if royal or gilded else 1):
             shell(upper, shoulder+v(0, -.113-i*.052, s*(.052+.023*i)), [
@@ -1055,19 +1126,20 @@ def construct(m, spine):
                 m.spike(grip, GOLD, end, end+.05*blade, .024)
             m.sun(grip, guard+.023*Z, Z, .047)
 
-    if not gilded:
-        # Shift the weight down onto longer legs. Apply the same mapping
-        # to every pivot, retaining the fixed battle root at 0.39.
-        def fit(p):
-            x, y, z = p
-            h = np.interp(y, [0,.08,.28,.46,.59,.85,.96,1.08,1.25],
-                          [0,.091,.337,.54,.677,.932,1.014,1.122,1.274])
-            taper = np.interp(y, [0,.3,.46,.626,.84,.95,1.03,1.25],
-                              [1.01,1.1,1.02,.92,1.,.92,.817,.817])
-            return v(x*taper-.202*max(0, h-.75), h, z*taper)
-        m.xyz = [fit(p) for p in m.xyz]
-        for i, (name, parent, pivot) in enumerate(m.joints[1:], 1):
-            m.joints[i] = name, parent, fit(pivot)
+
+def fit_suit(m):
+    # Shift the weight down onto longer legs. Apply the same mapping
+    # to every pivot, retaining the fixed battle root at 0.39.
+    def fit(p):
+        x, y, z = p
+        h = np.interp(y, [0,.08,.28,.46,.59,.85,.96,1.08,1.25],
+                      [0,.091,.337,.54,.677,.932,1.014,1.122,1.274])
+        taper = np.interp(y, [0,.3,.46,.626,.84,.95,1.03,1.25],
+                          [1.01,1.1,1.02,.92,1.,.92,.817,.817])
+        return v(x*taper-.202*max(0, h-.75), h, z*taper)
+    m.xyz = [fit(p) for p in m.xyz]
+    for i, (name, parent, pivot) in enumerate(m.joints[1:], 1):
+        m.joints[i] = name, parent, fit(pivot)
 
 
 def arcanist_head(m, spine, skin, hair, woman, size=1, bald=False):
@@ -1076,7 +1148,11 @@ def arcanist_head(m, spine, skin, hair, woman, size=1, bald=False):
     neck = c-v(.019, .089*size)
     head = m.bone('Skull', spine, neck)
     m.loft(spine, skin, [(v(0, .878), .066*size, .072*size), (neck, .035*size, .039*size),
-                         (c-.044*size*Y, .043*size, .043*size, skin, head)], 8, 10)
+                         (c-.044*size*Y, .043*size, .043*size, skin, head)], 16 if m.detail else 8, 10)
+    if m.detail:
+        from roster.academy_detail import face
+        face(m, head, c, skin, hair, woman, size, bald)
+        return head, c
     # Profile radii run down the bridge, under the iris, across the cheek and around the temple.
     dark = '33466c' if woman else '2b2731' if bald else '503534'
     rows = [(-67, 55, 48, 30, 21, -19), (-57, 63, 54, 35, 36, -28),
@@ -1167,6 +1243,10 @@ def circlet(m, bone, c, u, w, radius, thickness, n):
 
 
 def arcanist_hand(m, wrist, p, skin, forward, s, scale, hold=False):
+    if m.detail:
+        from roster.academy_detail import hand
+        hand(m, wrist, p, skin, forward, s, scale, hold)
+        return
     if hold:
         # Keep the finger joints around the shaft as the relic tilts.
         m.loft(wrist, skin, [(p+v(-.009, -.039), .023, .022), (p-.009*X, .031, .031),
@@ -1197,6 +1277,8 @@ def arcanist_hand(m, wrist, p, skin, forward, s, scale, hold=False):
 
 
 def caster(m, spine):
+    if m.detail:
+        from roster import academy_detail as carve
     snow = m.name in ('snow-maiden', 'enchantress')
     queen = m.name == 'enchantress'
     mage = m.name == 'mage'
@@ -1211,63 +1293,78 @@ def caster(m, spine):
         shin = m.bone('Shin', thigh, v(.04-s*.043, .286, s*.079), s)
         foot = m.bone('Hoof', shin, ankle, s)
         steps[s] = shin
+        if m.detail and not snow:
+            carve.quilted_boot(m, ankle, foot, shin)
+            continue
         m.loft(foot, skin if snow else BOOT, [(ankle+v(.045, -.058), .098, .04, trim),
                                                (ankle+v(.044, -.037), .097, .042),
                                                (ankle+v(.007, .004), .057, .039),
-                                               (ankle+.121*Y, .042, .043, coat, shin)], 6, 10 if snow else 7)
+                                               (ankle+.121*Y, .042, .043, coat, shin)], 12 if m.detail else 6, 10 if snow else 7)
     if snow:
         # Keep a continuous S-curve from the hip through the ribs and shoulder line.
         m.loft(spine, coat, [(v(.008,.467),.094,.126,coat,0), (v(.009,.557),.103,.121,coat,0),
                             (v(.015,.634),.08,.089), (v(.006,.686),.073,.083),
                             (v(-.007,.736),.086,.1), (v(.014,.798),.115,.118),
                             (v(-.003,.857),.095,.133), (v(-.004,.898),.073,.115),
-                            (v(.003,.916),.055,.052)], 12)
+                            (v(.003,.916),.055,.052)], 22 if m.detail else 12)
         m.vane(spine, v(-.046,.906), v(-.122,.563), .048, -X, ROYAL, COBALT, TEAM, .72)
     else:
         breast(m, spine, coat, .147, .105, waist=.74)
     # The outer folds sweep back into a train. The front fold follows the leading foot.
     hem = m.bone('Mantle', 0, .542*Y)
-    rings = 24 if snow else 26
-    start = len(m.xyz)
-    for j in range(rings):
-        theta = j*tau/rings
-        front = cos(theta)
-        trail = (1-front)**2*.25
-        low = (.009 if snow else .048)+(.013 if snow else .06)*max(0, front)**4
-        low += .012*(1+sin(theta*3+.4))+.012*(j%2)
-        for i, t in enumerate((0, .025, .049, .28, .53, .78, 1)):
-            a = theta+t*(1.025 if snow else .121) + .038*sin(6*t+theta*3)
-            r = (1-.21*(j % 2)*(1-.68*t))*(1+.043*sin(3*a))
-            w = .1+(.165 if snow else .168)*(1-t)**1.61
-            x = .006+r*cos(a)*w*.92-trail*(1-t)**2*(.32 if snow else .177)
-            if snow:
-                # The leading folds twist into the bodice with no horizontal seam.
-                x += .015*t*t
-                w += .016*sin(t*3.1)
-            p = v(x, low+(.612-low)*t+(.034*t**3*cos(a+.8) if snow else 0), r*w*sin(a))
-            dye = trim if i == 1 or (mage and j in (2, rings-2)) else 'f2f4ff' if snow and j % 2 == 0 else coat
-            # One continuous apron's worth of fabric between the boots. A hard
-            # change of left/right weight down its centre inverts the pleats.
-            side = 1 if p[2] > 0 else -1
-            weight = min(1., abs(p[2])/.139)*(1-t)**2*(1-trail)
-            skinning = blend(hem, steps[side], .59*weight)
-            if not snow:
-                p[0] += .029*(1-t)**2*max(front,0)
-                p[1] += .022*sin(4*theta+1.6*t)*(1-t)**2
-            k = m.point(0 if i == 6 else skinning, p, dye, CLOTH)
-            if j % 2 and dye == coat:
-                m.colours[k] *= .34
-            elif not snow and i > 1:
-                m.colours[k] *= 1.12+.27*sin(4.*theta+7.*t)
-    for j in range(rings):
-        a, b = start+7*j, start+7*((j+1) % rings)
-        for i in range(6):
-            m.tris.extend([(a+i, a+i+1, b+i), (a+i+1, b+i+1, b+i)])
+    if m.detail:
+        carve.skirt(m, hem, steps, coat, trim, snow, mage)
+    else:
+        rings = 24 if snow else 26
+        start = len(m.xyz)
+        for j in range(rings):
+            theta = j*tau/rings
+            front = cos(theta)
+            trail = (1-front)**2*.25
+            low = (.009 if snow else .048)+(.013 if snow else .06)*max(0, front)**4
+            low += .012*(1+sin(theta*3+.4))+.012*(j%2)
+            for i, t in enumerate((0, .025, .049, .28, .53, .78, 1)):
+                a = theta+t*(1.025 if snow else .121) + .038*sin(6*t+theta*3)
+                r = (1-.21*(j % 2)*(1-.68*t))*(1+.043*sin(3*a))
+                w = .1+(.165 if snow else .168)*(1-t)**1.61
+                x = .006+r*cos(a)*w*.92-trail*(1-t)**2*(.32 if snow else .177)
+                if snow:
+                    # The leading folds twist into the bodice with no horizontal seam.
+                    x += .015*t*t
+                    w += .016*sin(t*3.1)
+                p = v(x, low+(.612-low)*t+(.034*t**3*cos(a+.8) if snow else 0), r*w*sin(a))
+                dye = trim if i == 1 or (mage and j in (2, rings-2)) else 'f2f4ff' if snow and j % 2 == 0 else coat
+                # One continuous apron's worth of fabric between the boots. A hard
+                # change of left/right weight down its centre inverts the pleats.
+                side = 1 if p[2] > 0 else -1
+                weight = min(1., abs(p[2])/.139)*(1-t)**2*(1-trail)
+                skinning = blend(hem, steps[side], .59*weight)
+                if not snow:
+                    p[0] += .029*(1-t)**2*max(front,0)
+                    p[1] += .022*sin(4*theta+1.6*t)*(1-t)**2
+                k = m.point(0 if i == 6 else skinning, p, dye, CLOTH)
+                if j % 2 and dye == coat:
+                    m.colours[k] *= .34
+                elif not snow and i > 1:
+                    m.colours[k] *= 1.12+.27*sin(4.*theta+7.*t)
+        for j in range(rings):
+            a, b = start+7*j, start+7*((j+1) % rings)
+            for i in range(6):
+                m.tris.extend([(a+i, a+i+1, b+i), (a+i+1, b+i+1, b+i)])
     head, c = arcanist_head(m, spine, skin, hair, snow)
     plume = m.bone('Plume', head, c-.045*X)
+    if m.detail:
+        carve.hair_locks(m, head, plume, c, hair, snow, mage)
+        if snow:
+            carve.frost_mantle(m, spine, head, c, queen)
+            carve.snow_bodice(m, spine, queen)
+        else:
+            carve.fur(m, spine, mage)
+            carve.regalia(m, spine, hem, mage)
+            carve.drapery(m, spine, hem, coat, trim, mage)
     if snow:
         # Layer flyaway curls over the crown. Each lock returns in a slender hook.
-        for i in range(-4, 5):
+        for i in (() if m.detail else range(-4, 5)):
             p = c+v(-.019, .067-.0021*i*i, i*.013)
             high = (i+4)/8
             reach = -.269-.063*cos(4.2*i)
@@ -1287,7 +1384,7 @@ def caster(m, spine):
                 p = v(.096-.034*i, .83+.012*i, .073*s)
                 m.vane(spine, p, p+v(-.138, .093-.014*i, .136*s), .034, X,
                        '4972a7' if queen else PALE, FROST if queen else SNOW, 15, .37)
-            for i in range(7):
+            for i in (() if m.detail else range(7)):
                 t = i/6
                 q = v(.096+.045*t, .68-.39*t, s*(.012+.036*t))
                 m.vane(hem, q, v(-.184-.237*t, .496-.45*t, s*(.088+.08*t)), .024+.019*t,
@@ -1296,7 +1393,7 @@ def caster(m, spine):
                 p = v(.067-.008*i, .886-.011*i, .093*s)
                 m.vane(spine, p, v(.109, .664-.035*i, -.049*s), .042,
                        X, '6f94bb', SNOW, 15, .91)
-        if queen:
+        if queen and not m.detail:
             for i in range(-5, 6):
                 a = .468*i
                 p = c+v(.069*cos(a), .041, .063*sin(a))
@@ -1344,13 +1441,13 @@ def caster(m, spine):
             for s in SIDES:
                 m.oval(spine, GOLD, v(.138, .833, .089*s), (.016, .034, .032), 4, 13)
                 m.tube(0, GOLD, v(.122, .603, .017*s), v(.17, .392+.031*s, .026*s), .006, .004, 5, METAL)
-            for i in range(-3, 4):
+            for i in (() if m.detail else range(-3, 4)):
                 p = c+v(.063-.009*abs(i), -.041, i*.013)
                 m.vane(head, p, p+v(.019, -.077+.012*abs(i), .004*i), .024, X, SILVER, STEEL, FUR)
             m.oval(0, GOLD, v(.128,.581), (.024,.042,.04), 6, 13)
             m.loft(hem, coat, [(v(.302,.105),.008,.011,trim), (v(.281,.147),.012,.059),
                                (v(.191,.347),.014,.045), (v(.124,.563),.01,.037)], 6)
-            for i in range(4):
+            for i in (() if m.detail else range(4)):
                 p = v((.167,.198,.238,.278)[i], .477-.094*i)
                 for a in range(4):
                     d = Y*cos(a*tau/8)+Z*sin(a*tau/8)
@@ -1363,12 +1460,13 @@ def caster(m, spine):
             m.loft(0, BELT, [(v(.017, .412, .164), .084, .027, BRONZE),
                               (v(.013, .511, .172), .072, .029, '674126'),
                               (v(.01, .55, .142), .068, .024)], 5, 7)
-            m.sun(0, v(.018, .473, .195), Z, .043)
+            if not m.detail:
+                m.sun(0, v(.018, .473, .195), Z, .043)
             for s in SIDES:
                 m.tube(0, LINEN, v(.134, .603, s*.017), v(.184, .396+s*.023, s*.026), .008, .005, 5, 6)
                 m.tube(0, trim, v(.184, .396+s*.023, s*.026), v(.195, .319+s*.023, s*.026), .008, .013, 6, 6)
                 m.vane(spine, v(.079, .852, s*.118), v(.127, .61, -.071*s), .037, X, BELT, BRONZE, 7, .52)
-                for i in range(3):
+                for i in (() if m.detail else range(3)):
                     p = v(-.091, .841, s*(.091+.052*i))
                     m.vane(spine, p, p+v(-.173, -.61+.042*i, .044*s), .076, Z, coat, '1f202c', bend=.86)
             for i in range(11):
@@ -1390,36 +1488,44 @@ def caster(m, spine):
         upper = m.bone('Cast' if cast else 'Relic', spine, root, s)
         fore = m.bone('Forearm', upper, elbow, s)
         wrist = m.bone('Grip', fore, hand, s)
-        r = .042 if snow else .078
-        m.loft(upper, skin if snow else coat, [(root-.047*(elbow-root), r, r), (root*.71+elbow*.29, r*1.14, r),
-                     (elbow+.017*unit(elbow-root), r*.76, r*.76, skin if snow else coat, fore)], 7, 10 if snow else CLOTH, elbow-root, Z)
-        axis = unit(hand-elbow)
-        if snow:
-            m.loft(fore, skin, [(elbow-.021*axis, .034, .032), (elbow+.062*axis, .036, .034),
-                                (hand, .021, .019, skin, wrist)], 7, 15 if queen else 10, axis, Z)
+        if m.detail:
+            carve.caster_arm(m, upper, fore, root, elbow, hand, skin, coat, trim,
+                             snow, queen, mage, cast or rod)
         else:
-            end = hand-.065*axis
-            if cast or rod:
-                fall = unit(v(axis[0], 0, axis[2]))
-                width = np.cross(fall, Y)
-                cuff = end-.136*Y
-                m.loft(fore, coat, [(elbow-.075*Y-.068*fall, .074, .126),
-                                    (elbow-.116*Y, .066, .166),
-                                    (cuff-.052*fall, .08, .204),
-                                    (cuff-.015*fall, .082, .206, trim),
-                                    (cuff, .081, .208, trim),
-                                    (cuff+.004*fall, .074, .197, INK),
-                                    (cuff-.027*fall, .068, .17, INK)], 8, CLOTH, fall, width, .13)
+            r = .042 if snow else .078
+            m.loft(upper, skin if snow else coat, [(root-.047*(elbow-root), r, r), (root*.71+elbow*.29, r*1.14, r),
+                         (elbow+.017*unit(elbow-root), r*.76, r*.76, skin if snow else coat, fore)],
+                   7, 10 if snow else CLOTH, elbow-root, Z)
+            axis = unit(hand-elbow)
+            if snow:
+                m.loft(fore, skin, [(elbow-.021*axis, .034, .032), (elbow+.062*axis, .036, .034),
+                                    (hand, .021, .019, skin, wrist)], 7, 15 if queen else 10, axis, Z)
             else:
-                m.loft(fore, coat, [(elbow, .072, .077),
-                                    (end-.119*axis, .088, .079),
-                                    (end-.049*axis, .073, .082, trim),
-                                    (end, .046, .044)], 10, CLOTH, axis, Z, .16)
-            m.tube(fore, skin, elbow-.017*axis, hand, .043, .024, 6, 10, wrist)
+                end = hand-.065*axis
+                if cast or rod:
+                    fall = unit(v(axis[0], 0, axis[2]))
+                    width = np.cross(fall, Y)
+                    cuff = end-.136*Y
+                    m.loft(fore, coat, [(elbow-.075*Y-.068*fall, .074, .126),
+                                        (elbow-.116*Y, .066, .166),
+                                        (cuff-.052*fall, .08, .204),
+                                        (cuff-.015*fall, .082, .206, trim),
+                                        (cuff, .081, .208, trim),
+                                        (cuff+.004*fall, .074, .197, INK),
+                                        (cuff-.027*fall, .068, .17, INK)], 8, CLOTH, fall, width, .13)
+                else:
+                    m.loft(fore, coat, [(elbow, .072, .077),
+                                        (end-.119*axis, .088, .079),
+                                        (end-.049*axis, .073, .082, trim),
+                                        (end, .046, .044)], 10, CLOTH, axis, Z, .16)
+                m.tube(fore, skin, elbow-.017*axis, hand, .043, .024, 6, 10, wrist)
         arcanist_hand(m, wrist, hand, skin, X if cast else Z if rod else -Y+.21*X, s, 1, rod)
         if cast:
             orb = hand+v(.056, .108)
             m.bone('Grip', wrist, orb, label='muzzle')
+            if m.detail:
+                carve.spell(m, wrist, orb, snow, mage)
+                continue
             if mage:
                 m.oval(wrist, 'f38c19', orb, (.061, .082, .061), 7, LIGHT)
                 for i in range(-2, 3):
@@ -1443,6 +1549,9 @@ def caster(m, spine):
         elif rod:
             p = hand+v(-.093,.261) if queen else hand+.332*Y
             base = hand+v(.219,-.608) if queen else hand-.746*Y
+            if m.detail:
+                carve.staff(m, wrist, base, p, queen)
+                continue
             m.tube(wrist, ICE if queen else WOOD, base, p, .015, .012, 7, 15 if queen else 6)
             m.tube(wrist, trim, p-.092*Y, p+.038*Y, .023, .034, 7, METAL)
             if queen:
@@ -1476,6 +1585,10 @@ def vortex(m, skin, royal):
     def radius(u):
         return .004+.13*sin(u*2.16)**1.44+.032*u
 
+    if m.detail:
+        from roster.academy_detail import cloud
+        cloud(m, skin, royal, path, radius, follow)
+        return
     count = 13
     rings = 22
     start = len(m.xyz)
@@ -1512,42 +1625,47 @@ def vortex(m, skin, royal):
 
 
 def spirit(m, spine):
+    if m.detail:
+        from roster import academy_detail as carve
     royal = m.name == 'djinn-sultan'
     skin, shadow, trim = ('425ba3', '233264', GOLD) if royal else ('737783', '454e60', '836544')
     radius = .169 if royal else .212
     anatomical = 10
-    # The sternum and abdomen share a continuous skin. Ease each rib into the
-    # flank so light rolls down the torso instead of outlining separate pieces.
-    start = len(m.xyz)
-    m.loft(spine, skin, [(.415*Y, .112, .128, shadow, 0),
-                         (.504*Y, .122, .138, skin, 0),
-                         (.562*Y, .11 if royal else .136, radius*.69),
-                         (.595*Y, .111 if royal else .142, radius*.70),
-                         (.633*Y, .109 if royal else .144, radius*.72),
-                         (v(.011, .671), .107 if royal else .141, radius*.77),
-                         (v(.012, .707), .113 if royal else .15, radius*.84),
-                         (v(.016, .745), .121 if royal else .156, radius*.94),
-                         (v(.022, .791), .137 if royal else .171, radius),
-                         (v(.021, .835), .135 if royal else .165, radius*1.06),
-                         (.882*Y, .119 if royal else .144, radius*1.04),
-                         (.918*Y, .097, radius*.78), (.953*Y, .079, radius*.47),
-                         (.986*Y, .065, .069)], 24, anatomical)
-    for j in range(start, len(m.xyz)):
-        p = m.xyz[j]
-        if p[0] > .06:
-            z = abs(p[2])
-            row = (j-start)//24
-            if 2 <= row <= 6:
-                ridge = sin(29*z)**2
-                p[0] += (.005 if royal else .017)*ridge*(.2 if row%2==0 else 1)
-                m.colours[j] *= 1-.17*(1-ridge)
-            if row in (8,9) and not royal:
-                ridge = sin(14*z)**2
-                p[0] += .029*ridge
-                p[1] -= .022*ridge
-                m.colours[j] *= .84+.19*ridge
-            if row in (2,4,7):
-                m.colours[j] *= .8
+    if m.detail:
+        carve.torso(m, spine, skin, royal)
+    else:
+        # The sternum and abdomen share a continuous skin. Ease each rib into the
+        # flank so light rolls down the torso instead of outlining separate pieces.
+        start = len(m.xyz)
+        m.loft(spine, skin, [(.415*Y, .112, .128, shadow, 0),
+                             (.504*Y, .122, .138, skin, 0),
+                             (.562*Y, .11 if royal else .136, radius*.69),
+                             (.595*Y, .111 if royal else .142, radius*.70),
+                             (.633*Y, .109 if royal else .144, radius*.72),
+                             (v(.011, .671), .107 if royal else .141, radius*.77),
+                             (v(.012, .707), .113 if royal else .15, radius*.84),
+                             (v(.016, .745), .121 if royal else .156, radius*.94),
+                             (v(.022, .791), .137 if royal else .171, radius),
+                             (v(.021, .835), .135 if royal else .165, radius*1.06),
+                             (.882*Y, .119 if royal else .144, radius*1.04),
+                             (.918*Y, .097, radius*.78), (.953*Y, .079, radius*.47),
+                             (.986*Y, .065, .069)], 24, anatomical)
+        for j in range(start, len(m.xyz)):
+            p = m.xyz[j]
+            if p[0] > .06:
+                z = abs(p[2])
+                row = (j-start)//24
+                if 2 <= row <= 6:
+                    ridge = sin(29*z)**2
+                    p[0] += (.005 if royal else .017)*ridge*(.2 if row%2==0 else 1)
+                    m.colours[j] *= 1-.17*(1-ridge)
+                if row in (8,9) and not royal:
+                    ridge = sin(14*z)**2
+                    p[0] += .029*ridge
+                    p[1] -= .022*ridge
+                    m.colours[j] *= .84+.19*ridge
+                if row in (2,4,7):
+                    m.colours[j] *= .8
     vortex(m, skin, royal)
     if not royal:
         for s in SIDES:
@@ -1565,7 +1683,18 @@ def spirit(m, spine):
     for s in SIDES:
         # Chest, rib cage, deltoids and latissimus taper down towards the smoke.
         pad = v(.101, .8, s*radius*.455)
-        if royal:
+        if royal and m.detail:
+            m.loft(spine, 'b8813e',
+                   [(pad-.069*Y, .029, .028, BRONZE),
+                    (pad-.056*Y, .061, .055, BRONZE),
+                    (pad-.047*Y, .079, .067, GOLD),
+                    (pad-.028*Y, .093, .079),
+                    (pad-.006*Y, .098, .083),
+                    (pad+.016*Y, .089, .08),
+                    (pad+.034*Y, .079, .077, GOLD),
+                    (pad+.046*Y, .068, .069, EDGE),
+                    (pad+.053*Y, .042, .046, GOLD)], 34, 13, smooth=4)
+        elif royal:
             m.loft(spine, 'a56e2d',
                    [(pad-.068*Y, .048, .052, BRONZE),
                     (pad-.047*Y, .074, radius*.47, GOLD),
@@ -1575,7 +1704,8 @@ def spirit(m, spine):
         m.loft(spine, skin, [(v(-.049, .633, s*.081), .041, .03),
                              (v(-.055, .777, s*radius*.69), .072, .077),
                              (v(-.059, .877, s*radius*.65), .069, .078),
-                             (v(-.01, .954, s*.063), .055, .045)], 9, anatomical)
+                             (v(-.01, .954, s*.063), .055, .045)], 24 if m.detail else 9, anatomical,
+               smooth=4 if m.detail else 1)
         if royal:
             streamer(m, spine, [v(.111, .738), pad+v(.054, .009, .068*s), pad+v(.091, .011, .004*s),
                                 pad+v(.081, .085, .019*s)], [.013, .018, .013, .002],
@@ -1588,6 +1718,9 @@ def spirit(m, spine):
         m.oval(spine, GOLD, v(.144, .88), (.026, .046, .031), 7, METAL)
         m.oval(spine, ICE, v(.164, .88), (.011, .026, .018), 6, 15)
         hair = m.bone('Plume', head, c-.061*X)
+        if m.detail:
+            carve.sultan(m, spine, head, hair, c)
+    if royal and not m.detail:
         for i in range(-5, 6):
             p = c+v(-.025, .064-.007*abs(i), .012*i)
             ripple = sin(i*2.7)
@@ -1612,30 +1745,35 @@ def spirit(m, spine):
         upper = m.bone('UpperArm', spine, shoulder, s)
         fore = m.bone('Elbow', upper, elbow, s)
         wrist = m.bone('Grip', fore, hand, s)
-        d = unit(elbow-shoulder)
-        r = .058 if royal else .084
-        m.loft(upper, skin, [(shoulder-.94*r*d, r*.45, r*.56), (shoulder-.62*r*d,r,1.08*r),
-                             (shoulder, r*1.22, r*1.26), (shoulder+.79*r*d, r*.93, r*.87),
-                             (shoulder*.43+elbow*.57+.011*X, r*1.07, r*.91),
-                             (shoulder*.21+elbow*.79+.005*X, r*.93, r*.78),
-                             (elbow, r*.66, r*.69, skin, fore)], 10, anatomical, d, X)
-        axis = unit(hand-elbow)
-        band = hand-.068*axis
-        m.loft(fore, skin, [(elbow-.041*axis, r*.47, r*.48), (elbow, .75*r, .72*r),
-                            (elbow+.068*axis, r, .98*r), (band, .83*r, .77*r),
-                            (hand, .57*r, .52*r, skin, wrist)], 10, anatomical, axis, Z)
-        m.loft(fore, trim, [(band-.046*axis, r*1.09, r*1.07, BRONZE),
-                            (band-.033*axis, r*1.12, r*1.11, trim),
-                            (band-.021*axis, r*.99, r, EDGE if royal else IRON),
-                            (band+.027*axis, r*.84, r*.83),
-                            (band+.048*axis, r*.92, r*.92, EDGE if royal else BRONZE)],
-               11, 13 if royal else METAL, axis, Z)
+        if m.detail:
+            axis, band, r = carve.bound_arm(m, upper, fore, shoulder, elbow, hand, skin, royal)
+            carve.cuff(m, upper, fore, shoulder, elbow, s, royal, axis, band, r)
+        else:
+            d = unit(elbow-shoulder)
+            r = .058 if royal else .084
+            m.loft(upper, skin, [(shoulder-.94*r*d, r*.45, r*.56), (shoulder-.62*r*d,r,1.08*r),
+                                 (shoulder, r*1.22, r*1.26), (shoulder+.79*r*d, r*.93, r*.87),
+                                 (shoulder*.43+elbow*.57+.011*X, r*1.07, r*.91),
+                                 (shoulder*.21+elbow*.79+.005*X, r*.93, r*.78),
+                                 (elbow, r*.66, r*.69, skin, fore)], 10, anatomical, d, X)
+            axis = unit(hand-elbow)
+            band = hand-.068*axis
+            m.loft(fore, skin, [(elbow-.041*axis, r*.47, r*.48), (elbow, .75*r, .72*r),
+                                (elbow+.068*axis, r, .98*r), (band, .83*r, .77*r),
+                                (hand, .57*r, .52*r, skin, wrist)], 10, anatomical, axis, Z)
+            m.loft(fore, trim, [(band-.046*axis, r*1.09, r*1.07, BRONZE),
+                                (band-.033*axis, r*1.12, r*1.11, trim),
+                                (band-.021*axis, r*.99, r, EDGE if royal else IRON),
+                                (band+.027*axis, r*.84, r*.83),
+                                (band+.048*axis, r*.92, r*.92, EDGE if royal else BRONZE)],
+                   11, 13 if royal else METAL, axis, Z)
         arcanist_hand(m, wrist, hand, skin, v(.93, -.28, -.39*s), s, 1.46 if royal else 1.82)
         if royal:
-            m.tube(upper, GOLD, shoulder+.078*d, shoulder+.102*d, .071, .069, n=10, finish=13)
+            if not m.detail:
+                m.tube(upper, GOLD, shoulder+.078*d, shoulder+.102*d, .071, .069, n=10, finish=13)
             for i in SIDES:
                 arc(m, wrist, hand+.042*X, hand+v(.155, .096+.076*i, .073*s), .045*Z, .006)
-        else:
+        elif not m.detail:
             chain(m, fore, band-.079*Y, band+v(-.081, -.296), 5)
 
 
@@ -1643,6 +1781,10 @@ def monumental_face(m, spine, c, naga):
     # Shared chisel planes. The Naga has a tapered pearl jaw, the giant's
     # cheekbones, brow and squared chin are sculpted from the same metal.
     head = m.bone('Skull', spine, c-v(.018, .087))
+    if m.detail:
+        from roster.monuments import face
+        face(m, spine, head, c, naga)
+        return head
     skin, shadow, highlight = ('e0d6ce', '97888d', 'fff3eb') if naga else ('c5b7a8', '796d65', 'ebdece')
     finish = 10 if naga else METAL
     k = .95 if naga else 1.08
@@ -1705,6 +1847,9 @@ def royal_coil(m):
                  (v(-.432, .022, .496), .007), (v(-.401, .047, .549), .002)])
     tail = m.bone('Tail', 0, path[5][0])
     sweep = m.bone('Train', tail, path[27][0])
+    if m.detail:
+        from roster.monuments import coil
+        return coil(m, path, tail, sweep)
     u = Z
     n = 15
     first = len(m.xyz)
@@ -1751,6 +1896,23 @@ def serpent(m, spine):
     royal_coil(m)
     cobalt = '244897'
     skin = 'ded4cd'
+    if m.detail:
+        from roster.monuments import naga_cuirass
+        naga_cuirass(m, spine, queen)
+    else:
+        serpent_mail(m, spine, queen, cobalt)
+    c = v(.037, 1.043)
+    head = monumental_face(m, spine, c, True)
+    hair = m.bone('Plume', head, c+v(-.055, .052))
+    if m.detail:
+        from roster.monuments import naga_hair
+        naga_hair(m, head, hair, c, queen)
+    else:
+        serpent_hair(m, head, hair, c, queen, cobalt)
+    serpent_arms(m, spine, queen, skin)
+
+
+def serpent_mail(m, spine, queen, cobalt):
     # Shape the mail over the ribs in one surface so highlights run continuously
     # across the bust and sternum. Give the cuirass an arched lower rim.
     start = len(m.xyz)
@@ -1784,9 +1946,9 @@ def serpent(m, spine):
         m.vane(spine, p-.049*Y, p+.052*Y, .033, X, BRONZE, EDGE, 13, .32)
         m.vane(spine, p-.033*Y+.02*X, p+.033*Y+.02*X, .02, X,
                cobalt if queen else IRON, ICE if queen else SILVER, 15 if queen else METAL)
-    c = v(.037, 1.043)
-    head = monumental_face(m, spine, c, True)
-    hair = m.bone('Plume', head, c+v(-.055, .052))
+
+
+def serpent_hair(m, head, hair, c, queen, cobalt):
     m.loft(head, INK, [(c+v(-.051, -.028), .041, .063), (c+v(-.022, .035), .079, .072),
                        (c+v(-.014, .072), .07, .057), (c+v(-.016, .091), .028, .028)], 10, FUR)
     m.oval(hair, '281e22', c+v(-.124, .041), (.062, .082, .07), 10, FUR)
@@ -1814,6 +1976,8 @@ def serpent(m, spine):
             m.vane(head, p-.024*Y, p+.017*normal+(.094+.025*normal[0])*Y, .024, normal, BRONZE, EDGE, 13, .44)
         m.vane(head, c+v(.103, .024), c+v(.127, .12), .028, X, cobalt, ICE, 15)
 
+
+def serpent_arms(m, spine, queen, skin):
     # Both ranks have four arms. The lower hands open on the initiate,
     # while the queen bears a second, reversed pair of curved swords.
     for s in SIDES:
@@ -1825,6 +1989,10 @@ def serpent(m, spine):
             upper = m.bone('UpperArm', spine, shoulder, s, label)
             fore = m.bone('Elbow', upper, elbow, s, label)
             wrist = m.bone('Sword' if queen or not i else 'Grip', fore, hand, s, label)
+            if m.detail:
+                from roster.monuments import naga_arm
+                naga_arm(m, upper, fore, wrist, shoulder, elbow, hand, queen, s, i)
+                continue
             axis = unit(hand-elbow)
             m.loft(upper, skin, [(shoulder-.019*unit(elbow-shoulder), .049, .052), (.56*shoulder+.44*elbow, .043, .039),
                                (elbow+.016*unit(elbow-shoulder), .032, .034, skin, fore)], 7, 10, unit(elbow-shoulder), X)
@@ -1862,6 +2030,9 @@ def sentinel_leg(m, s, titan, bronze):
     thigh = m.bone('Thigh', 0, hip, s)
     shin = m.bone('Shin', thigh, knee, s)
     foot = m.bone('Hoof', shin, ankle, s)
+    if m.detail:
+        from roster.monuments import giant_leg
+        return giant_leg(m, thigh, shin, foot, hip, knee, ankle, s, titan)
     # From the ankle through the Achilles tendon, calf, kneecap and quadriceps.
     # A shared ring across the knee prevents a seam even at maximum flexion.
     joint = blend(thigh, shin, .55)
@@ -1915,6 +2086,24 @@ def sentinel(m, spine):
     bronze = 'c4bab2'
     for s in SIDES:
         sentinel_leg(m, s, titan, bronze)
+    if m.detail:
+        from roster.monuments import giant_torso
+        giant_torso(m, spine, titan)
+    else:
+        sentinel_torso(m, spine, titan, bronze)
+    c = v(.039, 1.079)
+    head = monumental_face(m, spine, c, False)
+    trim = GOLD if titan else '786d61'
+    if m.detail:
+        from roster.monuments import helmet
+        plume = m.bone('Plume', head, c+.104*Y) if titan else None
+        helmet(m, head, plume, c, titan)
+    else:
+        sentinel_helmet(m, head, c, titan, trim, bronze)
+    sentinel_arms(m, spine, titan, trim, bronze)
+
+
+def sentinel_torso(m, spine, titan, bronze):
     # Sculpt the sternum, pectorals, lats and rectus into a single anatomical shell.
     # Each row describes height, back depth, chest depth, width and muscle relief.
     rows = [(.499, .104, .109, .142, 0), (.591, .094, .102, .116, .003),
@@ -1988,9 +2177,9 @@ def sentinel(m, spine):
         for s in SIDES:
             m.tube(0, IRON, v(.145, .521, .048*s), v(.145, .581, .048*s), .007, n=5, finish=METAL)
             m.tube(0, IRON, v(.145, .552+.029*s, -.048), v(.145, .552+.029*s, .048), .007, n=5, finish=METAL)
-    c = v(.039, 1.079)
-    head = monumental_face(m, spine, c, False)
-    trim = GOLD if titan else '786d61'
+
+
+def sentinel_helmet(m, head, c, titan, trim, bronze):
     m.loft(head, bronze, [(c+.018*Y, .089, .078, trim), (c+.028*Y, .094, .082, trim),
                         (c+.069*Y, .077, .071), (c+.091*Y, .051, .043), (c+.104*Y, .022, .02)], 12, 13)
     for s in SIDES:
@@ -2010,6 +2199,9 @@ def sentinel(m, spine):
             m.vane(plume, p+.078*d, p+.235*d-.05*X-.039*Y, .064, Z, 'cac5bb', SNOW, FUR, .48)
             q = p+.109*d
             m.tube(plume, BRONZE, q, p+.109*direction(a+.181), .018, n=5, finish=METAL)
+
+
+def sentinel_arms(m, spine, titan, trim, bronze):
     for s in SIDES:
         throw = titan and s < 0
         shoulder = v(0, .875, s*.188)
@@ -2020,6 +2212,12 @@ def sentinel(m, spine):
         upper = m.bone('DrawArm' if throw else 'Fist', spine, shoulder, s)
         fore = m.bone('Bow' if throw else 'Forearm', upper, elbow, s)
         wrist = m.bone('Grip', fore, hand, s)
+        if m.detail:
+            from roster.monuments import giant_arm
+            giant_arm(m, upper, fore, wrist, shoulder, elbow, hand, titan, s, throw)
+            if throw:
+                m.bone('Grip', wrist, hand+v(.058,.071)+v(.247,.148), label='muzzle')
+            continue
         axis = unit(hand-elbow)
         shaft = unit(elbow-shoulder)
         m.loft(upper, bronze, [(shoulder-.083*shaft, .029, .028),
@@ -2122,6 +2320,11 @@ def thane_leg(m, s, storm):
 def thane_face(m, spine, skin, storm):
     c = v(.053, 1.155)
     head = m.bone('Skull', spine, v(.026,1.053))
+    if m.detail:
+        from roster.highlands import elder
+        beard = m.bone('Plume', head, c+v(.08,-.053), label='braid')
+        elder(m, head, beard, c, storm)
+        return
     m.loft(head, skin, [(c+v(.031,-.102), .048, .043),
                         (c+v(.017,-.071), .067, .062,'4b5066'),
                         (c+v(.012,-.037), .074, .063),
@@ -2277,6 +2480,10 @@ def thane_arm(m, spine, s, skin, storm, weapon, pivot, axis):
                              (hand-.049*along,.067,.067,trim,wrist)], 10,13,along,Z)
     m.tube(blend1,trim,inset-.011*along,inset+.004*along,.091,.096,9,13)
     m.tube(wrist,trim,hand-.067*along,hand-.049*along,.071,.071,9,13)
+    if m.detail:
+        from roster.highlands import fist
+        fist(m, wrist, hand, axis, s, upper, shoulder, elbow, skin, storm)
+        return
     m.oval(wrist, skin, hand-.014*X,(.051,.071,.061),7,10)
     for i in range(4):
         q = hand+(i-1.5)*.032*axis
@@ -2335,3 +2542,7 @@ def thane(m, spine):
             (.55*base+v(-.073,.407),.082,.255),
             (v(-.108,.983),.061,.208)],18,CLOTH if storm else FUR,folds=.26)
     m.vane(mantle,v(-.17,.958),base-.083*X+.034*Y,.071,-X,ROYAL,COBALT,TEAM,.37)
+    if m.detail:
+        from roster.highlands import regalia
+        m.round_lofts()
+        regalia(m, spine, sash, mantle, weapon, pivot, axis, storm)

@@ -21,7 +21,7 @@ class Buffer:
         width = data.shape[1] if data.ndim > 1 else 1
         entry = dict(bufferView=len(self.views)-1, count=len(data),
                      type={1: 'SCALAR', 2: 'VEC2', 3: 'VEC3', 4: 'VEC4', 16: 'MAT4'}[width],
-                     componentType={'<f4': 5126, '<u2': 5123, 'u1': 5121}[dtype])
+                     componentType={'<f4': 5126, '<u4': 5125, '<u2': 5123, 'u1': 5121}[dtype])
         if bounds:
             entry.update(min=np.atleast_1d(data.min(axis=0)).tolist(),
                          max=np.atleast_1d(data.max(axis=0)).tolist())
@@ -64,11 +64,11 @@ def animation(buf, m, nodes, clip):
 
 
 def export(m, actor):
-    limit = {'Small': 3000, 'Medium': 6000, 'Large': 10000}[actor['size']]
+    limit = {'Small': 200000, 'Medium': 300000, 'Large': 400000}[actor['size']] if m.detail else 10000
     if not 0 < len(m.tris) <= limit:
         raise ValueError(f'{m.name} has {len(m.tris)} triangles, limit {limit}')
     indices = np.asarray(m.tris).ravel()
-    if not (0 <= indices.min() <= indices.max() < len(m.xyz) <= 65535):
+    if not (0 <= indices.min() <= indices.max() < len(m.xyz)):
         raise ValueError(f'{m.name} has an invalid triangle index')
     bones, weights = np.array(m.bones), np.array(m.weights)
     if not (0 <= bones.min() <= bones.max() < len(m.joints) <= 256):
@@ -90,7 +90,7 @@ def export(m, actor):
                  COLOR_0=buf.store(m.colours), TEXCOORD_0=buf.store(m.finish),
                  TEXCOORD_1=buf.store(m.uv),
                  JOINTS_0=buf.store(bones, 'u1'), WEIGHTS_0=buf.store(weights))
-    primitive = dict(attributes=attrs, indices=buf.store(indices, '<u2'), material=0)
+    primitive = dict(attributes=attrs, indices=buf.store(indices, '<u4' if indices.max() >= 65535 else '<u2'), material=0)
     material = dict(name='Livery', doubleSided=True, alphaMode='OPAQUE',
                     pbrMetallicRoughness=dict(metallicFactor=.24, roughnessFactor=.6))
 

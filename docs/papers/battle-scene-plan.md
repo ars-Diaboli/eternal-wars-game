@@ -313,7 +313,7 @@ The High Inferno gate shot at 2560 × 1440 reached 404,924 triangles, 270 draws,
 
 #### Actor and effect checks
 
-The battle camera uses [jointed models](#articulated-creatures) for all 189 creatures. Check wing edges, overlap with the next rank and the gap between each flyer and its ground marker. The [adventure guards](../design/presentation/adventure-map.md#creature-guards) share those models.
+The battle camera uses [jointed models](#articulated-creatures) for all 189 creatures. Check wing edges, overlap with the next rank and the gap between each flyer and its ground marker. The [adventure guards](../design/presentation/adventure-map.md#creature-guards) use lighter meshes with the same rigs.
 
 The [six machines](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleMachine.cs) use procedural parts. At 1440p the authoring targets were about 3,200 triangles for a 95 px engine and 1,600 for a 63 px support piece. The static model audit covers the imported library. Use whole-frame counters to include moving parts, missiles and spell geometry.
 
@@ -505,7 +505,8 @@ weighted surfaces and shared geometry. They have no independent joints.
 [ADR-749](../../memory-bank/decisions/presentation-battle.md#adr-749-articulated-battle-creatures-2026-12-22)
 and [ADR-815](../../memory-bank/decisions/presentation-battle.md#adr-815-skinned-haven-combat-models-2026-12-28)
 provide the joint motion and skin format used for the entire catalogue. The
-[builders](../../tools/haven/roster/README.md) export 189 GLBs with 988 clips. Each has
+[builders](../../tools/haven/roster/README.md) export 189 rigs with 988 unique clips.
+All 189 creatures have dedicated combat meshes and 2K material sheets. Each mesh has
 one opaque surface. [CreatureMesh](../../src/Godot/EternalWars.Godot.Shared/Art/CreatureMesh.cs)
 reads the binds and projects the release socket at full aim.
 [BattleCreature](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleCreature.cs) shares the
@@ -515,13 +516,13 @@ body into its path. A melee swing aims during wind-up and holds that bearing unt
 Ranged creatures draw for the first third of the shot cue and recover during flight.
 The shader colours the surface in bind space so markings follow the bones.
 
-| Models | Roster page | Bones | Triangles per body | Camera check |
-|---|---|---:|---:|---|
-| Bone Dragon, Ghost Dragon | 06 | 30 | 4,708, 4,828 | Check the open ribs and separate wing fingers. Watch the Bone Dragon turn back over the wall in `game-siege-threshold` at 118, 128 and 158. |
-| Red, Green, Azure, Gold and Black Dragons | 12 | 30 | 4,878, 5,006, 4,926, 5,262, 4,926 | Compare the membrane with the bare wing. Keep the four-digit count below the downstroke. |
-| Lancer, Champion | 01 | 18 | 3,852, 4,486 | Follow the upright and couched lances into contact. Check the riders against mail and cloth barding. |
-| Dark Knight, Death Knight | 05 | 18, 17 | 3,002, 3,600 | Check the weapon clears the adjacent body at rest, lowers into contact and rises again. The bridle and the seat move separately. |
-| Hydra, Chaos Hydra | 11 | 19, 25 | 3,358, 4,690 | Follow the centre head, then the outer pair or pairs. Compare the three and five distinct necks at rest and during recovery. |
+| Models | Roster page | Bones | Camera check |
+|---|---|---:|---|
+| Bone Dragon, Ghost Dragon | 06 | 30 | Check the open ribs and separate wing fingers. Watch the Bone Dragon turn back over the wall in `game-siege-threshold` at 118, 128 and 158. |
+| Red, Green, Azure, Gold and Black Dragons | 12 | 30 | Compare the membrane with the bare wing. Keep the four-digit count below the downstroke. |
+| Lancer, Champion | 01 | 18 | Follow the upright and couched lances into contact. Check the riders against mail and cloth barding. |
+| Dark Knight, Death Knight | 05 | 18, 17 | Check the weapon clears the adjacent body at rest, lowers into contact and rises again. The bridle and the seat move separately. |
+| Hydra, Chaos Hydra | 11 | 19, 25 | Follow the centre head, then the outer pair or pairs. Compare the three and five distinct necks at rest and during recovery. |
 
 Use the [capture commands](#reproduction) on both tiers. Filter the counters to
 `bone-dragon`, `green-dragon`, `champion`, `death-knight`, `hydra` and `chaos-hydra`.
@@ -532,8 +533,8 @@ until the rider leans forward. The Hydra’s outer heads remain back as the cent
 reaches the Phoenix. The small heads sit closer together on the Chaos Hydra at deployment.
 
 At 2560 × 1440, budget a packed dragon around 94 × 78 px and a medium body around
-68 × 57 px. Keep the [geometry limits](../technical/geometry.md#authoring-limits) of
-10,000 and 6,000 triangles respectively. Check the actual runtime counts in the
+68 × 57 px. Use the [combat and guard limits](../../tools/haven/roster/README.md#fitted-size-and-limits).
+Check the actual runtime counts in the
 `Battle rig` log. The exporter checks each complete skin against its size cap.
 The table counts are in model order. The performance figures below record earlier checkpoints.
 

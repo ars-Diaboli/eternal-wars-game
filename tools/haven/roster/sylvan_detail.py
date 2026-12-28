@@ -1,0 +1,549 @@
+"""Closer views of the woodland courts. Dimensions are in the shared battle bind pose."""
+from math import cos, sin, tau
+
+import numpy as np
+
+from skin import (BOOT, BRONZE, CLOTH, EDGE, FUR, GOLD, IVORY, LIGHT, LINEN, METAL,
+                  PALE, SHADOW, SIDES, STEEL, WOOD, X, Y, Z, blend, colour, unit, v)
+from wings import sample
+
+
+TIMBER, LEATHER, SKIN = 6, 7, 10
+PINE, MOSS, EMERALD = '213824', '708039', '17987b'
+UMBER, MALT, SILVER = '493323', 'a37746', 'd4d7de'
+
+
+def cord(m, bone, paint, path, radius, finish, n=7, steps=2, highlight=None):
+    """Transport a taper along a bent centreline, keeping the highlight on its ridge."""
+    first = len(m.xyz)
+    span = steps*(len(path)-1)
+    nodes = [sample(path, i/span) for i in range(span+1)] if steps > 1 else path
+    axis = unit(nodes[1]-nodes[0])
+    right = X if abs(axis[0]) < .79 else Z
+    body = colour(paint)
+    light = colour(highlight) if highlight else body
+    for i, p in enumerate(nodes):
+        tangent = unit(nodes[min(i+1, span)]-nodes[max(0, i-1)])
+        right = unit(right-tangent*np.dot(right, tangent))
+        normal = np.cross(tangent, right)
+        r = radius if np.isscalar(radius) else max(.00024, sample(radius, i/span))
+        for j in range(n):
+            a = tau*j/n
+            m.point(bone, p+r*(right*cos(a)+normal*sin(a)), light if j in (0, n//2) else body, finish)
+        if i:
+            m.join(first+(i-1)*n, n)
+    last = first+span*n
+    for i in range(1, n-1):
+        m.tris.extend([(first, first+i+1, first+i), (last, last+i, last+i+1)])
+
+
+def band(m, bone, paint, centre, axis, radius, thickness, finish=METAL, count=20, width=None):
+    from .workshop import loop
+    axis = unit(axis)
+    a = unit(np.cross(axis, Z if abs(axis[2]) < .95 else X))
+    b = np.cross(axis, a)
+    ring = [centre+radius*a*cos(i*tau/count)+(width or radius)*b*sin(i*tau/count) for i in range(count)]
+    loop(m, bone, ring, thickness, paint, finish, axis, 6)
+
+
+def lens(m, bone, paint, point, normal, width, height, depth, finish, vertical=Y, sides=14):
+    m.loft(bone, paint, [(point+normal*depth*t, height*r, width*r)
+                          for t, r in ((-.95,.23),(-.67,.75),(0,1),(.67,.75),(.95,.23))],
+           sides, finish, normal, vertical, smooth=2)
+
+
+def jewel(m, bone, centre, normal, r, trim, stone=EMERALD):
+    n = unit(normal)
+    band(m, bone, trim, centre, n, r, r*.12)
+    m.loft(bone, stone, [(centre-.34*r*n, r, r, UMBER), (centre+.12*r*n, .84*r, .84*r),
+                         (centre+.56*r*n, .51*r, .51*r)], 8, METAL, n, Y)
+    for i in range(8):
+        d = unit(np.cross(n, Y))*cos(tau*i/8)+Y*sin(tau*i/8)
+        m.spike(bone, trim, centre+.94*r*d, centre+.68*r*d+.29*r*n, r*.17, METAL, 7)
+
+
+def leaf_panel(m, joint, root, point, normal, width, body, edging, mat, curve):
+    """Arch the lamella across its width, with a folded rim and a raised midrib."""
+    side = unit(np.cross(point-root, normal))
+    normal = unit(normal)
+    rails = (-1, -.92, -.81, -.48, -.09, 0, .09, .48, .81, .92, 1)
+    outline = [(.0,.48),(.09,.74),(.22,.97),(.35,1),(.51,.91),(.67,.78),
+               (.81,.57),(.89,.36),(.963,.145),(1,.026)]
+    base, rim = colour(body), colour(edging)
+    for i, (t, w) in enumerate(outline):
+        p = root+(point-root)*t + normal*curve*sin(t*tau*.5)
+        start = len(m.xyz)
+        for u in rails:
+            h = (.112-.401*u*u+.058*(abs(u) == .92)+.072*(u == 0))*width*w
+            pigment = rim if abs(u) >= .92 else base*(.63 if abs(u) == .81 else 1.15 if not u else 1)
+            m.point(joint, p+side*u*w*width+normal*h, pigment, mat)
+        if i:
+            for b in range(start, start+len(rails)-1):
+                a = b-len(rails)
+                m.tris.extend([(a,a+1,b), (b,a+1,b+1)])
+    if mat == METAL or width > .06:
+        for s in SIDES:
+            for i in range(2, 6):
+                k = start - (len(outline)-i)*len(rails)+5
+                p = m.xyz[k]
+                q = m.xyz[k+len(rails)+3*s]
+                m.vane(joint, p, q, width*.049, normal, edging, body, mat, .42)
+
+
+def membrane(m, joint, high, upper, root, axis, width, across, normal, edge):
+    """Dragonfly cells or a scalloped butterfly wing with a band of ocelli."""
+    def surface(t, u):
+        sin_t = sin(t*tau*.5)
+        spread = width*(.004+sin_t**(.72 if high else .84))*(1 if upper else 1-.64*t)
+        if high and u > 0:
+            spread *= 1-.19*u**4*sin(7*t*tau)**2
+        bend = (.069 if upper else -.105)*sin_t
+        return root+axis*t+across*(bend+u*spread)+normal*(.058-.025*u*u)*sin_t
+
+    pigment = [colour(code) for code in (('282244','6754a2','5176b5','b480bf') if high else
+                                         ('163321','48754e','195148','8d9445'))]
+    border = colour(edge)
+    gold = colour('e8b254')
+    columns = 21
+    for i in range(57):
+        t = i/56
+        start = len(m.xyz)
+        for j in range(columns):
+            u = j/10-1
+            mark = ((t-.545)*6)**2+((u-.62)*4.1)**2
+            tint = pigment[1]+(pigment[2]-pigment[1])*(.5+.47*sin(11*t+3*u))
+            if high and mark < 1:
+                tint = gold if mark > .64 else pigment[0] if mark > .08 else pigment[-1]
+            if abs(u) >= .9:
+                tint = border if abs(u) == 1 else pigment[-1]
+            elif abs(u) > .3 and abs(cos(7*t*tau+u)) > .992:
+                tint = gold
+            idx = m.point(joint, surface(t,u), tint*(.63+.46*t+.09*sin(u*6)), 9)
+            m.finish[idx] = (9, .5+.5*u, t)
+        if i:
+            for b in range(start, start+columns-1):
+                a = b-columns
+                m.tris.extend([(a, b, a+1), (b,b+1,a+1)])
+    for u in (-1, 0, 1):
+        line = [surface(i/56,u) for i in range(57)]
+        cord(m, joint, edge, line, [.005-.003*i/56 for i in range(57)], METAL, 5, 1, GOLD)
+    for s in SIDES:
+        for i in range(1, 7):
+            vein = [surface((i-1.08+1.05*q**.74)/7.08+.014,s*q)
+                    for q in (0, .19, .45, .68, .84, 1)]
+            cord(m, joint, edge, vein, [.004,.003,.003,.002,.0017,.0012], METAL, 5, 2, MALT)
+
+
+def mantle(m, bone, green, trim, high, druid):
+    """Let the embroidery follow the waves and the raised hem of the cape."""
+    def fold(u, t):
+        hem = .052+.122*u*u+.032*sin(11*u)
+        rib = .022*cos(16.75*u+1.4*t)+.009*sin(35*u-2.7*t)
+        return v(-.113-(.265-.44*u*u)*(1-t)**1.39+rib+.142*t*u*u,
+                 hem+t*(.938-hem), u*(.322-.171*t+rib))
+    base = colour(green)
+    braid = GOLD if high and druid else trim
+    for i in range(65):
+        u = i/32-1
+        start = len(m.xyz)
+        for j in range(25):
+            t = j/24
+            tint = braid if (i in (1,63) or j == 1) else base*(.89+.19*cos(16.75*u+1.4*t))
+            m.point(bone, fold(u,t), tint, CLOTH)
+        if i:
+            for b in range(start, start+24):
+                a = b-25
+                m.tris.extend([(a,b,b+1),(a,b+1,a+1)])
+    cord(m, bone, braid, [fold(i/32-1,0) for i in range(65)], .0035, CLOTH, 6, 1)
+    for s in SIDES:
+        cord(m, bone, braid, [fold(s,i/24) for i in range(25)], .0047, CLOTH)
+        for i in range(13):
+            p = fold(.947*s,.052+i*.056)
+            q = fold(.861*s,.096+i*.056)
+            m.vane(bone,p,q,.008,-X,braid,LINEN,CLOTH,.61)
+            if high:
+                m.vane(bone,p,p+v(.004,.031,-.018*s),.007,-X,braid,GOLD,CLOTH,-.39)
+
+
+def dress_torso(m, chest, waist, breadth, coat, trim, high, raw, fey, druid):
+    if not fey:
+        # Studs, rolled seams and a chased leaf buckle round the waist.
+        for y, a, b in ((.548,waist+.033,.141),(.587,waist+.021,.124)):
+            band(m,0,trim,v(0,y),Y,a,.0036,LEATHER,36,b)
+        p = v(waist+.049,.562)
+        jewel(m,0,p,X,.025,trim,EMERALD if high else MALT)
+        for i in range(-7,8):
+            if not i:
+                continue
+            a = i*.369
+            n = v(cos(a),0,sin(a))
+            lens(m,0,trim,v((waist+.028)*cos(a),.565,.131*sin(a)),
+                 n,.006,.007,.004,METAL,sides=12)
+    if raw:
+        for s in SIDES:
+            cord(m,chest,'ce9975',[v(.016,.916,.029*s),v(.071,.873,.054*s),
+                 v(.064,.875,.125*s),v(.009,.878,.178*s)],
+                 [.008,.013,.016,.005],SKIN,12,4)
+            for i in range(13):
+                p = v(.112+.017*sin(i),.801+.044*cos(i*.77),s*.004*i)
+                m.vane(chest,p,p+v(.002,-.033,.008*s),.0029,X,'73442f','986142',FUR,.43)
+        return
+    jewel(m,chest,v(waist+.056,.772),X,.025 if fey else .032,trim)
+    if fey:
+        for s in SIDES:
+            p = v(.001,.886,.085*s)
+            cord(m,chest,trim,[p-.038*X,p+.026*Y,p+.046*X,p+v(.089,-.052,-.023*s)],
+                 [.006,.009,.009,.004],METAL,10,3)
+            for i in range(4):
+                a = v(waist+.024,.688-.025*i,.053*s)
+                m.tube(chest,trim,a,a+v(.011,-.049,-.09*s),.003,n=12,finish=METAL)
+    if not druid:
+        for s in SIDES:
+            for i in range(3):
+                p = v(.022,.854-.049*i,breadth*.91*s)
+                end = v(waist+.038-.007*i,.768-.039*i,.018*s)
+                cord(m,chest,trim,[p,(p+end)*.5+v(.023,.007,.024*s),end],
+                     [.002,.0036,.001],METAL,7,5)
+        return
+    for s in SIDES:
+        path = [v(.113,.574,.039*s),v(.15,.417,.052*s),v(.183,.249,.086*s),v(.213,.087,.104*s)]
+        cord(m,0,trim,path,.006,CLOTH,8,7)
+        for i in range(11):
+            p = sample(path,i/12)
+            m.vane(0,p,p+v(.014,-.046,.029*s),.008,X,trim,LINEN,CLOTH,.63)
+        jewel(m,chest,v(.146,.87,.09*s),X,.026,trim)
+        if high:
+            # The elder's bear pelt has a heavy pile which parts at each clasp.
+            for i in range(38):
+                a = .35+i*.073
+                d = v(cos(a),0,s*sin(a))
+                p = v(.115*cos(a),.948-.027*cos(a),.12*s*sin(a))
+                q = v(.185*cos(a),.684+.117*cos(a)-.02*sin(i*7),.243*s*sin(a))
+                cord(m,chest,'55392a',[p,.53*p+.47*q+.049*d+.043*Y,q+.017*d],
+                     [.018,.03,.001],FUR,6,3,'956742' if i%3 else '38271c')
+            # The muzzle and folded ears hang on the shoulder.
+            c = v(.023,.889,.222*s)
+            lens(m,chest,'6a4530',c,Z*s,.091,.077,.064,FUR)
+            lens(m,chest,'957053',c+v(.051,-.041,.033*s),X,.039,.043,.071,FUR)
+            lens(m,chest,'211b18',c+v(.114,-.049,.037*s),X,.026,.016,.013,FUR)
+            lens(m,chest,'221919',c+v(.032,.013,.055*s),Z*s,.013,.01,.009,FUR)
+            lens(m,chest,'4b3324',c+v(-.049,.043,.038*s),Z*s,.031,.033,.024,FUR)
+
+
+def leg(m, thigh, shin, foot, hip, knee, ankle, s, goat, fey, druid):
+    r = .092 if goat else .052 if fey else .067
+    paint = '765742' if goat else 'ebb18a' if fey else '433a33'
+    material = FUR if goat else SKIN if fey else LEATHER
+    # Shape the kneecap, quadriceps, calf and the narrow Achilles tendon.
+    stations = [(knee-.029*Y,.39,.45), (knee,.62,.65), (knee+.052*Y,.79,.78),
+                (.48*knee+.52*hip+.009*X,.96,.93), (.77*hip+.23*knee,1.08,1.01),
+                (hip+.011*Y,.98,.89), (hip+.05*Y,.7,.52)]
+    m.loft(thigh,paint,[(p,r*a,r*b) for p,a,b in stations],22,material,hip-knee,Z,smooth=3)
+    heel = .57*knee+.43*ankle-(.108 if goat else .018)*X
+    w = .77 if fey else 1.24 if goat else 1
+    leather = '40352a' if 'dancer' in m.name else '6b4c37'
+    m.loft(shin,paint if fey or goat else leather,[
+        (ankle-.017*Y,.027*w,.025*w),(ankle+.003*Y,.033*w,.028*w),
+        (.72*ankle+.28*heel,.034*w,.029*w),(.34*ankle+.66*heel,.042*w,.033*w),
+        (heel,.05*w,.044*w),(.45*knee+.55*heel,.051*w,.047*w),
+        (.86*knee+.14*heel,.037*w,.039*w),(knee+.01*Y,.043*w,.041*w),
+        (knee+.027*Y,.024*w,.025*w)],22,material,smooth=3)
+    lens(m,shin,paint,knee+.027*w*X,X,.029*w,.034*w,.018*w,material)
+    if fey:
+        m.loft(foot,paint,[(ankle+v(.021,-.077),.009,.019),(ankle+v(.019,-.064),.015,.022),
+                           (ankle+v(.006,-.039),.019,.02),(ankle-.015*Y,.025,.023),
+                           (ankle+.009*Y,.022,.021)],18,SKIN,smooth=3)
+        for i in range(5):
+            p = ankle+v(.022,-.067,(i-2)*.008*s)
+            cord(m,foot,paint,[p,p+v(.004,-.009),p+v(.008,-.02+.002*i)],
+                 [.006,.0054,.003],SKIN,9)
+        return
+    if goat:
+        for i in SIDES:
+            m.loft(foot,UMBER,[(ankle+v(.039,-.078,.027*i),.071,.024,SHADOW),
+                               (ankle+v(.038,-.071,.027*i),.077,.026,'533e30'),
+                               (ankle+v(.031,-.041,.026*i),.072,.026,'68523f'),
+                               (ankle+v(.017,-.022,.022*i),.059,.024),
+                               (ankle+.016*i*Z,.043,.022)],20,LEATHER,smooth=3)
+        for j in range(27):
+            a = tau*j/27
+            d = v(cos(a),0,sin(a))
+            p = ankle+.015*Y+.031*d
+            cord(m,foot,'93734e',[p,p-.019*Y+.018*d,p+.033*d-(.047+.017*sin(j))*Y],
+                 [.009,.014,.0008],FUR,6,3,'c4a47b')
+            p = .58*hip+.42*knee+r*.84*d
+            end = knee+r*.94*d-.044*Y
+            cord(m,thigh,'73533c',[p,.59*p+.41*end+.008*d,end+.021*Y*cos(7*j)],
+                 [.008,.019,.0006],FUR,6,3,'917253')
+        return
+    m.loft(foot,leather,[(ankle+v(.042,-.059),.096,.04,BOOT),
+                          (ankle+v(.042,-.052),.099,.044,'211d18'),
+                          (ankle+v(.042,-.044),.098,.043,UMBER),
+                          (ankle+v(.041,-.028),.091,.042),
+                          (ankle+v(.012,-.004),.055,.038),
+                          (ankle+.018*Y,.038,.033)],24,LEATHER,smooth=3)
+    if druid:
+        return
+    def calf(t):
+        return ankle+t*(knee-ankle)-.018*sin(t*tau*.5)*X
+    for t,r in ((.15,.036),(.44,.046),(.74,.047),(.85,.042)):
+        p = calf(t)
+        band(m,shin,leather,p,Y,r,.006,LEATHER)
+        band(m,shin,MALT,p+.005*Y,Y,r+.001,.0026)
+    for i in range(3):
+        p = calf(1.02-.21*i)+.038*X
+        q = calf(.54-.21*i)+.041*X
+        leaf_panel(m,shin,p,q,X,.045-.004*i,UMBER,
+                   GOLD if m.name == 'war-dancer' else MALT,METAL,.013)
+    for i in range(5):
+        p = calf(.23+.131*i)+s*.042*Z
+        cord(m,shin,MALT,[p-.032*X,p+.017*Y,p+.025*X+.04*Y],.0034,LEATHER)
+
+
+def fingers(m, grip, hand, axis, outward, s, paint, size, radius, finish=SKIN):
+    """Four flexed fingers close around the actual weapon axis, thumb opposed."""
+    axis = unit(axis)
+    n = unit(outward-axis*np.dot(outward,axis))
+    side = s*np.cross(axis,n)
+    r = radius+size*.7
+    m.loft(grip,paint,[(hand+n*radius+t*axis*size,
+                        size*a,size*b) for t,a,b in ((-3.9,.61,1.1),(-2.8,1.63,2.4),
+                        (-1,2.1,2.94),(1,2,2.74),(2.6,1.84,2.49),(3.8,.78,1.19))],
+           18,finish,axis,n,smooth=3)
+    for i in range(4):
+        centre = hand+size*(i-1.5)*1.81*axis
+        path = [centre+r*(n*cos(a)+side*sin(a))-.002*i*axis for a in
+                (-.28,.17,.48,.88,1.23,1.51,1.94,2.34,2.68,2.81)]
+        cord(m,grip,paint,path,[size*k for k in (1,1.07,.91,.96,.82,.91,.79,.81,.67,.39)],finish,9)
+        if finish == SKIN:
+            lens(m,grip,'dfa87c',path[-2]-.56*size*n,-n,.0038,.004,.0021,SKIN,axis,12)
+    path = [hand+n*r-side*size,hand+n*r+axis*.023-side*.012,
+            hand+axis*.034-side*r,hand+axis*.034-side*r*.68-n*r*.76,
+            hand+axis*.016-side*r*.33-n*r,hand+axis*.011-n*r]
+    cord(m,grip,paint,path,[size*k for k in (1.66,1.56,1.3,1.15,.85,.51)],finish,11,3)
+
+
+def arm_and_hand(m, arm, fore, grip, a, b, hand, cloth, trim, opened, dance, high, width):
+    fey = m.name in ('pixie','sprite')
+    goat = m.name.startswith('satyr')
+    druid = m.name.startswith('druid')
+    archer = m.name in ('hunter','arcane-archer')
+    s = 1 if a[2] > 0 else -1
+    d, f = unit(b-a), unit(hand-b)
+    paint = 'ebb18a' if fey or archer else 'bb815e' if goat else 'cd9067'
+    if dance or goat:
+        lens(m,arm,paint,a,s*Z,.047,.061,width*1.03,SKIN)
+        m.loft(arm,paint,[(a+.013*X,.029,.035),(.69*a+.31*b+.014*X,width*.87,width*.74),
+                          (.41*a+.59*b+.013*X,width*.93,width*.8),
+                          (b-.033*d,.039,.033),(b,.025,.027)],18,SKIN,d,Z,smooth=3)
+        if dance:
+            for i in range(4):
+                p = a+.18*i*(b-a)+.056*s*Z
+                cord(m,arm,'b7e67f' if high else PINE,[p-.024*X,p+.013*Y,p+.031*X-.007*Y],
+                     [.001,.0035,.0006],LIGHT if high else CLOTH,6,4)
+    if not (fey or druid or m.name == 'satyr'):
+        # Two raised cuffs with rivets on the seam and a leaf-shaped vambrace.
+        for t in (.23,.72):
+            p = b+t*(hand-b)
+            r = width*(.83 if t < .4 else .638)
+            band(m,fore,trim,p,f,r,.0048)
+            band(m,fore,UMBER,p+.008*f,f,r,.004,LEATHER)
+        leaf_panel(m,fore,b+.047*s*Z,hand+.037*s*Z,Z*s,.042,STEEL if archer and high else UMBER,
+                   trim,METAL,.014)
+        for i in range(5):
+            p = b+(.18+i*.105)*(hand-b)+v(.013,.014,.051*s)
+            m.spike(fore,trim,p,p+.006*s*Z,.005,METAL,8)
+    if druid:
+        p = b+.8*(hand-b)-.09*Y
+        for i in range(10):
+            radial = unit(Z*cos(tau*i/10)+np.cross(f,Z)*sin(tau*i/10))
+            m.vane(fore,p+.092*radial,p-.117*f+.087*radial,.017,radial,trim,
+                   'd0a259' if high else '9e8159',CLOTH,.63)
+    if opened:
+        out = unit(f+.23*X)
+        across = unit(np.cross(out,Z))
+        normal = unit(np.cross(out,across))
+        m.loft(grip,paint,[(hand+t*out,r,w) for t,r,w in
+               ((-.026,.019,.015),(-.009,.022,.016),(.012,.029,.014),(.029,.026,.011),(.034,.014,.008))],
+               16,SKIN,out,across,smooth=3)
+        for i in range(4):
+            t = i-1.5
+            p = hand+.021*out+t*.012*across
+            ray = out*(.062-.009*abs(i-1))+.007*t*across
+            path = [p,p+.25*ray,p+.58*ray+.002*normal,p+.87*ray+.006*normal,p+ray+.01*normal]
+            cord(m,grip,paint,path,[.0077,.007,.0064,.0051,.0032],SKIN,10,3)
+            lens(m,grip,'edbc9e',path[-2]-.004*normal,-normal,.0037,.005,.0013,SKIN,out,12)
+        cord(m,grip,paint,[hand,hand+.026*across,hand+.032*across+.024*out,
+             hand+.043*across+.031*out],[.015,.011,.008,.004],SKIN,10,3)
+        return
+    if dance:
+        axis = blade_axis(s, high)
+    elif druid:
+        axis = unit(v(.127,1))
+    elif goat:
+        axis = unit(X-.49*Y) if s == 1 else Y
+    else:
+        axis = v(sin(.48),cos(.48))
+    fingers(m,grip,hand,axis,-f+.72*s*Z,s,paint,.009,
+            .009 if archer and s == 1 else .027 if archer else .021)
+
+
+def blade_axis(s, high):
+    return unit(v(1,-.57,-.17*s)) if not high else unit(v(.6,-.27,-.92*s) if s>0 else v(-.23,-.33,1))
+
+
+def blade(m, grip, hand, axis, length, trim):
+    up = unit(np.cross(Z, axis))
+    side = unit(np.cross(axis,up))
+    hilt = hand+.099*axis
+    gold = m.name == 'war-dancer'
+    m.tube(grip,UMBER,hand-.106*axis,hilt,.019,.018,16,LEATHER)
+    wind(m,grip,hand-.092*axis,axis,.168,.02,11,MALT)
+    for s in SIDES:
+        p = hilt+.088*up*s
+        cord(m,grip,trim,[hilt,hilt+.046*s*up-.007*axis,p,p+.025*axis],
+             [.022,.012,.009,.002],METAL,12,4,IVORY)
+        jewel(m,grip,hilt+.017*side*s,side*s,.018,trim)
+    m.loft(grip,trim,[(hand+t*axis,r,r) for t,r in
+           ((-.133,.009),(-.121,.029),(-.106,.031),(-.091,.02),(-.082,.021))],
+           18,METAL,axis,up,smooth=3)
+    # A fullered blade. Follow both steel bevels through the rising tip.
+    profile = [v(0,0,.024),v(.33,-.01,.022),v(.64,-.006,.023),v(.79,.002,.021),
+               v(.935,.027,.013),v(1,.058,.0008)]
+    for i in range(38):
+        x,y,w = sample(profile,i/37)
+        p = hilt+axis*x*length+up*y
+        k = len(m.xyz)
+        for s in SIDES:
+            for u,thick,paint in ((-1,0,IVORY),(-.68,.005,PALE),(-.25,.008,SILVER),
+                                  (.26,.008,trim if gold else STEEL),(.38,.006,BRONZE if gold else STEEL),
+                                  (.68,.009,trim),(.93,.004,PALE)):
+                m.point(grip,p+s*(w*u*up+thick*side*min(1,w/.019)),paint,METAL)
+        if i:
+            m.join(k-14,14)
+    if gold:
+        for s in SIDES:
+            for i in range(8):
+                p = hilt+axis*(.029+i*.032)-.011*up+.008*s*side
+                m.vane(grip,p,p+.031*axis+.011*up,.003,side*s,GOLD,IVORY,METAL)
+
+
+def wind(m,bone,p,axis,length,r,turns,paint):
+    a = unit(np.cross(axis,X if abs(axis[0]) < .9 else Y))
+    b = np.cross(axis,a)
+    path = [p+axis*length*(i/(turns*12))+r*(a*cos(i*tau/12)+b*sin(i*tau/12))
+            for i in range(turns*12+1)]
+    cord(m,bone,paint,path,.0023,LEATHER,5,1)
+
+
+def satyr_weapon(m,chest,grip,h,s,high):
+    if s == -1:
+        if not high:
+            return
+        normal = unit(X-.14*Z)
+        mid = h+.088*normal
+        side = np.cross(normal,Y)
+        m.tube(grip,UMBER,h+.042*normal,mid,.193,.196,48,TIMBER)
+        for i in range(9):
+            z = (i-4)*.04
+            span = (.19**2-z*z)**.5
+            p = mid+z*side+.014*normal
+            m.loft(grip,'705035' if i%2 else '64472c',[(p+t*span*Y,.0195,.022) for t in SIDES],
+                   4,TIMBER,Y,side+normal)
+        for r in (.19,.176,.082):
+            band(m,grip,BRONZE,mid+.019*normal,normal,r,.012 if r>.18 else .004,count=48)
+        for i in range(16):
+            d = Y*cos(tau*i/16)+side*sin(tau*i/16)
+            lens(m,grip,GOLD,mid+.029*normal+.18*d,normal,.007,.007,.008,METAL)
+            if not i%2:
+                m.vane(grip,mid+.029*normal+.068*d,mid+.027*normal+.15*d,
+                       .015,normal,BRONZE,MALT,METAL,.33)
+        lens(m,grip,BRONZE,mid+.024*normal,normal,.079,.079,.051,METAL,sides=32)
+        jewel(m,grip,mid+.073*normal,normal,.024,GOLD,MALT)
+        return
+    axis = unit(X-.49*Y)
+    end = h+axis*(.32 if high else .233)
+    m.tube(grip,UMBER,h-.107*axis,end,.021,.03,18,TIMBER)
+    wind(m,grip,h-.094*axis,axis,.201,.023,12,MALT)
+    if high:
+        for t in (-.105,.092,.259,.289):
+            band(m,grip,GOLD,h+t*axis,axis,.027,.006)
+        jewel(m,grip,end+.024*Z,Z,.025,GOLD)
+        for i in range(47):
+            a = i*.0616
+            radial = v(sin(a),cos(a))
+            p = end-.132*Y+.132*radial
+            w = .032*sin(1.48+a*.52)+.004
+            k = len(m.xyz)
+            for sign in SIDES:
+                for u,d,col in ((1,0,EDGE),(.79,.73,GOLD),(.64,.99,BRONZE),(.1,1,GOLD),(-.62,.75,BRONZE)):
+                    m.point(grip,p+w*sign*(radial*u+.414*Z*d),col,METAL)
+            if i:
+                m.join(k-10,10)
+    else:
+        m.loft(grip,'63432c',[(end-.109*axis,.024,.023),(end,.044,.041),
+                              (end+.125*axis,.058,.053),(end+.169*axis,.044,.043,'95754e')],
+               26,TIMBER,axis,Z,.095,smooth=4)
+        for i in range(13):
+            d = Z*cos(i*tau/13)+np.cross(axis,Z)*sin(i*tau/13)
+            p = end+axis*(.031+.087*(i%2))
+            cord(m,grip,UMBER,[end-.106*axis+.022*d,p+.044*d,p+.065*d+.017*axis],
+                 [.006,.02,.011],TIMBER,9,4,MALT)
+            band(m,grip,'9f7652',p+.066*d+.017*axis,d,.008,.0018,count=10)
+
+
+def bow_limb(m,bow,nock,string,centre,curve,bend,tip,axis,up,high):
+    trim = SILVER if high else IVORY
+    profile = [(centre,.015,.014),(centre+.083*up,.013,.014),
+               (curve-.099*up+.026*axis,.024,.016),(curve+.021*axis,.022,.016),
+               (.5*(curve+bend)+.031*axis,.015,.011),
+               (bend-.044*up,.013,.009),(bend-.018*axis,.012,.009),(tip,.007,.005)]
+    m.loft(bow,'835333',profile,16,TIMBER,up,axis,smooth=5)
+    for s in SIDES:
+        line = [p+.96*s*depth*axis for p,depth,w in profile]
+        cord(m,bow,trim if s == 1 else UMBER,line,[.006,.005,.009,.009,.007,.004,.004,.003],
+             METAL if high else TIMBER,8,6)
+        line = [p+.98*s*w*Z for p,depth,w in profile]
+        cord(m,bow,GOLD,line,.0025,METAL,7,5)
+        jewel(m,bow,line[3],s*Z,.009,trim)
+    for p,r in ((curve+.021*axis,.024),(tip,.008),(centre+.077*up,.016)):
+        band(m,bow,trim,p,up,r,.0035)
+    m.tube(bow,LINEN,tip,string,.0018,n=12,tip=nock)
+
+
+def quiver(m,bow,centre,up,base,lip,trim,high):
+    wind(m,bow,centre-.094*up,up,.133,.028,8,MALT)
+    axis = unit(lip-base)
+    m.loft(0,UMBER,[(base,.047,.046),(base+.023*axis,.052,.054),
+                    (lip-.042*axis,.062,.062),(lip,.063,.065),(lip-.006*axis,.056,.055,SHADOW)],
+           22,LEATHER,axis,Z)
+    for p,r in ((base+.026*axis,.054),(lip-.052*axis,.063),(lip,.067)):
+        band(m,0,trim,p,axis,r,.005)
+    for i in range(-2,3):
+        d = unit(v(-.66+i*.172,1,(i%2)*.24))
+        p = lip+v(i*.019,-.027,.023*(-1)**i)
+        tail = p+d*(.203-.012*i)
+        m.tube(0,WOOD,p,tail,.006,n=12,finish=TIMBER)
+        for s in SIDES:
+            edge = s*unit(np.cross(d,Z))
+            for j in range(7):
+                a = tail-(.107-j*.012)*d
+                m.vane(0,a,a+.02*d+(.023-.003*abs(j-4))*edge,.008,Z,MALT,PALE if high else LINEN,FUR)
+
+
+def totem(m,grip,hand,axis,crown,tip,high):
+    for j in range(5):
+        line = []
+        for i in range(38):
+            a = tau*j/5+i*.38
+            t = i/37
+            p = hand+axis*(t*(np.linalg.norm(crown-hand)+.778)-.778)
+            r = .013+.015*t
+            line.append(p+r*(Z*cos(a)+np.cross(axis,Z)*sin(a))+.013*X*sin(7*t))
+        cord(m,grip,IVORY if high else WOOD,line,.006,TIMBER,7,2,GOLD if high else MALT)
+        if high:
+            d = v(cos(j*tau/5),0,sin(j*tau/5))
+            cord(m,grip,PALE,[crown-.133*Y,crown+.069*d,tip+.116*d,tip+.157*Y+.073*d],
+                 [.014,.023,.013,.001],TIMBER,12,5,IVORY)
+    for i in range(3):
+        band(m,grip,GOLD if high else BRONZE,crown-i*.029*Y,axis,.054-.005*i,.005)

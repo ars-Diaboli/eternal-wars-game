@@ -1,0 +1,288 @@
+"""Orbital rims, jaws, human portraits and head coverings for the grave host."""
+from math import cos, sin, tau
+
+import numpy as np
+
+from haven_portraits import FRACTIONS, SECTIONS, refine
+from skin import (CLOTH, FUR, LIGHT, LINEN, METAL, SIDES, STEEL, X, Y, Z, v)
+from .necropolis import (ASH, BLACK, BLOOD, BONE, BRASS, CYAN, GHOUL, GUARD, IRON,
+                         LICH, RISEN, SHADE, VAMPIRE, VOID, WRAP)
+from .necro_sculpt import (BONE_SURFACE, SKIN_SURFACE, ball, collar, curl, curve,
+                           ring, rivets, tatter)
+
+
+def skull(m,head,jaw,c,bone,glow=True):
+    """Zygomatic arch, nasal cavity, bony orbital lip and a separate mandible."""
+    field = BONE_SURFACE
+    m.loft(head,bone,[(c+v(-.018,-.054),.036,.025,ASH),
+           (c+v(-.036,-.034),.044,.053),(c+v(-.04,-.003),.061,.071),
+           (c+v(-.039,.016),.067,.075),(c+v(-.024,.033),.087,.076),
+           (c+v(-.018,.061),.086,.072),(c+v(-.021,.083),.066,.058),
+           (c+v(-.026,.098),.039,.035),(c+v(-.026,.104),.016,.014)],24,field,smooth=3)
+    m.loft(head,bone,[(c+v(.045,-.048),.028,.04,ASH),(c+v(.043,-.043),.033,.044),
+           (c+v(.043,-.029),.033,.041),(c+v(.044,-.016),.025,.036,ASH),
+           (c+v(.036,.004),.027,.058),(c+v(.021,.024),.042,.059)],20,field,smooth=3)
+    m.loft(jaw,bone,[(c+v(.044,-.099),.012,.022,ASH),(c+v(.043,-.094),.024,.035),
+           (c+v(.043,-.084),.028,.04),(c+v(.041,-.076),.027,.043),
+           (c+v(.04,-.071),.021,.037,ASH)],20,field,smooth=3)
+    ball(m,jaw,c+v(.025,-.058),(.039,.017,.041),VOID)
+    for s in SIDES:
+        curve(m,jaw,[c+v(x,y,s*z) for x,y,z in
+              ((.049,-.088,.015),(.038,-.086,.036),(.011,-.078,.047),
+               (-.021,-.074,.052),(-.029,-.061,.057),(-.018,-.027,.059),(-.02,-.015,.057))],
+              (12,13,11,14,15,12,8),bone,field,Z,.95,13,3)
+        curve(m,head,[c+v(x,y,s*z) for x,y,z in ((.058,-.035,.035),(.059,-.02,.049),
+              (.045,-.01,.066),(.023,-.008,.076),(-.014,-.01,.075),(-.04,-.014,.066))],
+              (9,10,12,7,5,8),bone,field,Y,1.22,12,3)
+        for i in range(6):
+            pos = c+v(.0735-.00123*i*i,-.044,s*(.0047+.0078*i))
+            dx = .002*sin(i*7)
+            h = .018-.0008*i+.004*(i==2)
+            for direction,joint in ((-1,head),(1,jaw)):
+                p = pos if direction<0 else pos-v(.004,.033)
+                m.loft(joint,bone,[(p,.0052,.0049,ASH),
+                       (p+direction*Y*.005,.0055,.0044),
+                       (p+direction*Y*h*.72,.0048,.0041,'e1cda8'),
+                       (p+direction*Y*h+dx*X,.0033,.0033,LINEN)],
+                       8,field,direction*Y,X,smooth=2)
+        # Recessed eye basin. The back is dark even on the spectral creatures.
+        line = []
+        for i in range(25):
+            a = i*tau/24
+            line.append(c+v(.066-.013*cos(a)+.002*sin(2*a),
+                            .007+.026*sin(a)+.005*cos(a),s*(.037+.028*cos(a))))
+        ball(m,head,c+v(.052,.006,.036*s),(.017,.027,.028),VOID)
+        curve(m,head,line,[4.7+1.6*sin(i*tau/24) for i in range(25)],bone,field,X,1.21,9,2)
+        curve(m,head,[c+v(.079,.022,.004*s),c+v(.073,.032,.029*s),
+              c+v(.061,.039,.048*s),c+v(.033,.03,.063*s)],
+              (4,8,7,4),bone,field,Y,1.05,11,3)
+        if glow:
+            eye = c+v(.069,.007,.034*s)
+            ball(m,head,eye,(.007,.006,.01),CYAN,LIGHT)
+            ball(m,head,eye+.003*X,(.005,.004,.004),'d6ffff',LIGHT,9,5)
+        curve(m,head,[c+v(.078,-.027,.009*s),c+v(.079,-.018,.007*s),
+                       c+v(.076,-.008,.004*s),c+v(.076,.003,.002*s)],
+              (6,7,5,2),VOID,CLOTH,Z)
+        curve(m,head,[c+v(.061,-.036,.027*s),c+v(.078,-.03,.017*s),
+              c+v(.078,-.013,.014*s),c+v(.077,.015,.005*s)],
+              (4,3,3,5),bone,field,Y)
+    # A thin broken suture crosses the forehead between the parietal bones.
+    path = [c+v(.053-.0042*i-.00098*i*i,.077+.006*i,.009*sin(3*i)) for i in range(6)]
+    curve(m,head,path,(.3,1,.65,.82,.92,.4),ASH,field,Y,n=6,smooth=1)
+
+
+def beast_face(m,head,jaw,c,flesh):
+    savage = m.name=='alghoul'
+    field = SKIN_SURFACE
+    m.loft(head,flesh,[(c+v(-.105,.031),.055,.046),(c+v(-.071,.017),.078,.066),
+           (c+v(-.031,.016),.089,.088),(c+v(.029,.011),.084,.097),
+           (c+v(.069,.018),.071,.092),(c+v(.113,.012),.052,.08),
+           (c+v(.143,-.002),.033,.067),(c+v(.16,-.009),.021,.049,ASH)],
+           24,field,X,Y,smooth=4)
+    m.loft(jaw,flesh,[(c+v(-.087,-.043),.017,.042),(c+v(-.015,-.069),.04,.082),
+           (c+v(.043,-.097),.023,.077),(c+v(.103,-.126),.019,.051),
+           (c+v(.128,-.126),.013,.031,ASH)],22,field,X,Y,smooth=4)
+    curve(m,jaw,[c+v(-.051,-.052),c+v(.036,-.073),c+v(.081,-.099),c+v(.118,-.119)],
+          (47,31,16,6),'4c1c23',field,Z,.64,16,3)
+    for s in SIDES:
+        eye = c+v(.096,.028,.067*s)
+        ball(m,head,eye,(.025,.017,.016),VOID)
+        ball(m,head,eye+v(.013,.001,.012*s),(.011,.009,.009),'9f8259',field)
+        ball(m,head,eye+v(.019,.001,.017*s),(.006,.007,.006),VOID)
+        ball(m,head,c+v(.155,.002,.033*s),(.009,.013,.012),'341d1a')
+        for j in range(5):
+            path = [c+v(x,y-.009*j,s*(z+.004*j)) for x,y,z in (
+                  (.146,.028,.017),(.105,.051,.056),(.068,.057,.086),
+                  (.023,.043,.095),(-.015,.025,.089),(-.078,.016,.079))]
+            curve(m,head,path,(3,6,9,8,6,2),flesh if j%2==0 else ASH,field,Y,1.16,10,3)
+        for j in range(4):
+            path = [c+v(x-.012*j,y,s*z) for x,y,z in
+                    ((.033,-.018,.09),(.001,-.034,.095),(-.007,-.065,.082),(.023,-.101,.067))]
+            curve(m,jaw,path,(9,16,13,6),flesh,field,Z,n=12,smooth=3)
+        path = [c+v(.149-.102*t*t,-.029-.003*sin(t*9),(.009+.073*sin(t*1.52))*s)
+                for t in np.linspace(0,1,16)]
+        lower = [c+v(.12-.093*t*t,-.111+.036*t*t,(.008+.06*sin(t*1.53))*s)
+                 for t in np.linspace(0,1,16)]
+        for p,joint,sign in ((path,head,-1),(lower,jaw,1)):
+            curve(m,joint,p,9,'754333',field,Z)
+            for i,a in enumerate(p[::2]):
+                length = (.045 if i in (2,3,6) else .027)*(.79 if sign>0 else 1)
+                curl(m,joint,a,a+v(-.007,length*sign),v(.008,.002),9,ASH,'e9d8b8',n=8)
+        if savage:
+            for i in range(4):
+                p = c+v(.084-.043*i,.057,s*.056)
+                curl(m,head,p,p+v(-.109,.054+.014*i,.023*s),v(.016,.017),22,ASH,BONE)
+
+
+def living(m,head,jaw,c,flesh):
+    """The skin sections are shared with the Haven head, but split across the jaw hinge."""
+    name = m.name
+    vampire = name in VAMPIRE
+    brute = name=='flesh-golem'
+    dead = name in RISEN
+    scale = np.array([1.37,1.28,1.73 if brute else 1.28 if vampire else 1.51])
+    drop = .039 if name=='zombie' else .017 if brute or vampire else .001
+    def point(x,y,z=0):
+        return c+v(x,y,z)*scale*.001
+    for lower,rows in ((True,SECTIONS[:9]),(False,SECTIONS[8:])):
+        start = len(m.xyz)
+        for k,(y,w,back,row) in enumerate(rows):
+            taper = max(0.,min(1.,(-y-17)/35))
+            w *= 1+taper*(.12 if brute else -.16 if vampire else 0)
+            arc = [(x,w*f) for x,f in zip(row,FRACTIONS)]
+            for j in range(1,8):
+                a = tau*j/28
+                arc.append((row[-1]+(back-row[-1])*sin(a),w*cos(a)))
+            for j in range(-17,17):
+                x,z = arc[abs(j)]
+                h = y+max(0.,-y-32)*.49*(z/w)**3
+                if -35<y<-10 and 5<=abs(j)<9 and (vampire or dead):
+                    x -= 5*sin((y+35)*.126)
+                p = point(x,h,z if j<0 else -z)
+                if lower:
+                    p -= Y*drop*(1-.53*z/w)
+                tone = flesh
+                if -47<=y<=-38 and abs(j)<5:
+                    tone = '6b3d3e' if dead else '914846' if vampire else 'ab6656'
+                if abs(j) in range(3,8) and -10<=y<=5:
+                    tone = '5f453e' if dead else '79585c'
+                if dead and j<0:
+                    tone = '846553' if brute else '796e58'
+                m.point(jaw if lower else head,p,tone,SKIN_SURFACE)
+            if k:
+                m.join(start+34*(k-1),34)
+        refine(m,start,34,2,2)
+    if drop>.005:
+        ball(m,jaw,point(40,-42)-.47*drop*Y,(.044,.53*drop,.051),'311619')
+    for s in SIDES:
+        ball(m,head,point(71,-25,6*s),(.003,.002,.005),'4a342d')
+        hair = BLACK if vampire else '523627'
+        eye = point(55,0,s*21)
+        ball(m,head,eye,(.006,.007,.013),'b19c84' if dead else 'dfcbb1',SKIN_SURFACE)
+        ball(m,head,eye+v(.005,0,-.002*s),(.003,.005,.005),
+             'fa5145' if vampire else '2b2423',LIGHT if vampire else CLOTH)
+        ball(m,head,eye+v(.008,.002,-.004*s),(.001,.001,.001),LINEN,LIGHT)
+        for sign in SIDES:
+            path = [point(58-6*t-3*t*t,1.9*t+sign*3.4*(1-t*t),s*(21+11*t))
+                    for t in np.linspace(-1,1,11)]
+            curve(m,head,path,1.7,'5e3b37' if sign>0 else flesh,SKIN_SURFACE,Y,n=7)
+        brow = [point(x,y,s*z) for x,y,z in ((64,7,6),(64,8,13),(61,11,22),(55,15,32),(43,12,41))]
+        curve(m,head,brow,(1,5,5,4,1),hair if not dead else flesh,FUR if not dead else 10,Y,.82,8,3)
+        p = point(1,-6,47*s)
+        ball(m,head,p,(.012,.024,.012),flesh,SKIN_SURFACE)
+        ring(m,head,p+s*.01*Z,X,Y,.009,.018,2.4,flesh,SKIN_SURFACE)
+        if vampire:
+            curl(m,head,p,p+v(-.052,.071,.032*s),v(-.002,.008),14,flesh,'bda7a2',SKIN_SURFACE)
+        if dead or vampire:
+            for i in range(5):
+                p = point(64-i*i*.83,-40,s*(3+4*i))
+                fang = .027 if vampire and i==2 else .01
+                curl(m,head,p,p+v(-.001,-fang),v(.001,0),4,LINEN,'eee3c5',n=7)
+        if dead:
+            for j in range(4):
+                path = [point(x,y-2*j,s*z) for x,y,z in
+                        ((66,-24,11),(60,-26,15),(55,-34,19),(52,-42,22))]
+                curve(m,head,path,(.5,2,2,.4),'674137' if j%2==0 else flesh,SKIN_SURFACE,Y)
+    if name in VAMPIRE+('zombie','halfling','peasant'):
+        hair = {'vampire-lord':'c2b9b1','vampire':'251e23','halfling':'69402a'}.get(name,'544536')
+        for i in range(35):
+            a = .72+i*.143
+            out = v(cos(a),0,sin(a))
+            u = np.cross(Y,out)
+            h = (.181 if name in ('vampire-lord','zombie') else .094)+.036*sin(i*6.8)
+            path = [c+.077*Y+.023*out,c+.102*Y+.051*out,c+.078*Y+.089*out,
+                    c+.047*Y+.094*out-.015*X,c+.011*Y+.091*out-.035*X+.017*u,
+                    c-h*.43*Y+.102*out-.043*X,c-h*.81*Y+.127*out-.081*X-.022*u,
+                    c-h*Y+.133*out-.135*X]
+            if name=='halfling':
+                path = path[:5]+[path[3]+u*.019+.012*Y]
+            r = .55 if name=='zombie' else 1.
+            curve(m,head,path,[r*j for j in (6,21,23,17,17,14,11,1)],hair,FUR,u,.74,8)
+    if name in ('peasant','halfling'):
+        for i in range(19):
+            a = (i-9)/9
+            p = c+v(.077-.041*a*a,-.064,.049*a)
+            curve(m,jaw,[p,p+v(.012,-.015),p+v(.004,-.046),p+v(-.019,-.059+.013*abs(a))],
+                  (4,9,7,.6),'68422d' if i%2 else '4e3224',FUR,Z,n=7)
+
+
+def hood(m,head,c,cloth):
+    ghost = m.name in SHADE
+    start = len(m.xyz)
+    n = 64
+    rows = ((-.301,-.17,.012,.014,BLACK),(-.178,-.036,.094,.084,cloth),
+            (-.106,-.027,.149,.124,cloth),(-.067,-.014,.159,.131,cloth),
+            (-.014,-.006,.169,.134,cloth),(.02,.001,.158,.129,cloth),
+            (.061,.002,.166,.126,cloth),(.106,-.003,.154,.117,cloth),
+            (.121,-.007,.152,.117,cloth),(.13,-.011,.142,.111,BLACK if ghost else ASH),
+            (.132,-.016,.134,.103,cloth),(.124,-.018,.129,.099,VOID),
+            (.081,-.019,.136,.11,VOID),(-.028,-.028,.137,.121,VOID))
+    for k,(x,y,r,d,paint) in enumerate(rows):
+        for i in range(n):
+            angle = tau*i/n
+            up, side = cos(angle),sin(angle)
+            ripple = sin(6*angle+.54*k)+.38*cos(11*angle-.37*k)
+            gather = (.01 if k<9 else .005)*ripple*min(1.,k/3)
+            point = c+v(x+.05*up+.019*max(0.,up)**19-.038*min(1.,k/6),
+                        y+(r+gather)*up-.024*abs(side),side*(d-.017*up+gather))
+            m.point(head,point,paint,CLOTH)
+        if k:
+            m.join(start+n*(k-1),n)
+    refine(m,start,n,2,1)
+    for s in SIDES:
+        for i in range(3):
+            a = c+v(.072-.083*i,.034+.034*i,(.116-.01*i)*s)
+            tatter(m,head,a,a+v(-.057-.06*i,-.192-.025*i,.064*s),s*Z,.054,cloth,BLACK)
+    if m.name=='bandit':
+        for i in range(4):
+            path = [c+v(.122*cos(a),-.029-.022*i+.016*sin(3*a+i),.108*sin(a))
+                    for a in np.linspace(-1.9,1.9,19)]
+            curve(m,head,path,17,'4c3227' if i%2 else '644639',CLOTH,Y,.55,10)
+
+
+def headdress(m,head,c):
+    name = m.name
+    if name in SHADE+('peasant','bandit'):
+        hood(m,head,c,'27242b' if name in SHADE else '766554' if name=='peasant' else '68523e')
+    if name in ('arch-lich','vampire-lord'):
+        arch = name=='arch-lich'
+        trim = BRASS if arch else STEEL
+        centre = c+v(-.012,.059)
+        collar(m,head,centre,Y,.101,.034,trim,METAL,IRON,34)
+        for i in range(19):
+            a = tau*i/19
+            d = v(cos(a),0,sin(a))
+            p = centre+.097*d
+            reach = .133 if arch else .043
+            curl(m,head,p,p+.61*reach*d+(reach+.034*(i%2))*Y,-.014*d,13,trim,LINEN)
+            ball(m,head,p+.005*d,(.009,.011,.009),BLOOD if not arch else CYAN,
+                 METAL if not arch else LIGHT,8,5)
+    if name=='mummy':
+        for i,h in enumerate((-.084,-.057,-.033,.027,.049,.071,.089)):
+            rx = .082 if h<0 else .094 if h<.06 else .081 if h<.08 else .061
+            rz = .067 if h<0 else .079 if h<.06 else .066 if h<.08 else .053
+            path = [c+v(rx*cos(a)-.009,h+.008*sin(2*a+i)+.006*cos(a+.8*i),rz*sin(a))
+                    for a in np.linspace(0,tau,28)]
+            curve(m,head,path,19,WRAP if i%2 else '887556',CLOTH,Y,.27,12)
+            line = [p+.015*Y+.001*X for p in path]
+            curve(m,head,line,2,LINEN,CLOTH,Y,n=5,smooth=1)
+
+
+def visage(m, head, jaw, c, flesh):
+    if m.name in GHOUL:
+        beast_face(m,head,jaw,c,flesh)
+        return
+    if m.name in GUARD+LICH+SHADE+('mummy',):
+        # Set the wight forward under the cowl. The wraith retreats into its shadow.
+        center = c+v(.044 if m.name=='wight' else .023 if m.name=='wraith' else 0,-.008)
+        skull(m,head,jaw,center,flesh,m.name!='lich')
+    else:
+        start = len(m.xyz)
+        living(m,head,jaw,c,flesh)
+        if m.name in ('peasant','flesh-golem'):
+            for p in m.xyz[start:]:
+                if m.name=='peasant':
+                    p += .022*X
+                else:
+                    p[:] = c+(p-c)*1.21+v(.041,.016)
+    headdress(m,head,c)

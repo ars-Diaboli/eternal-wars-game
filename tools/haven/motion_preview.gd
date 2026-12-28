@@ -150,7 +150,7 @@ func record_group(ids: Array, page: int, destination: String, paint: ShaderMater
     var actors: Array[Actor] = []
     for i in ids.size():
         var id: String = ids[i]
-        var scene := load("res://shared/scenes/battle/" + id.replace(".", "/") + ".glb") as PackedScene
+        var scene := load("res://shared/scenes/battle/detail/" + id.replace(".", "/") + ".glb") as PackedScene
         if not scene:
             push_error("Could not load " + id)
             return false
@@ -161,7 +161,9 @@ func record_group(ids: Array, page: int, destination: String, paint: ShaderMater
         actor.player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
         actor.part = actor.model.find_children("*", "MeshInstance3D", true, false)[0]
         actor.rig = actor.part.get_node(actor.part.skeleton)
-        actor.part.material_override = paint
+        var painted := paint.duplicate() as ShaderMaterial
+        painted.set_shader_parameter("combat_surface", load("res://shared/textures/combat/" + id + ".png"))
+        actor.part.material_override = painted
         actor.part.set_instance_shader_parameter("heraldry", Vector3(.032, .21, .53))
         var key := id.get_slice(".", 1)
         actor.model.rotation_degrees.y = YAW.get(key, 9)

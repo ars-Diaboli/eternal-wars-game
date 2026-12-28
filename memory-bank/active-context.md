@@ -5,6 +5,8 @@
 
 ## Current work
 
+- [Combat detail](../tools/haven/roster/README.md#fitted-size-and-limits) (ADR-824). All 189 creatures use separate battle and travel meshes. Compare both sets with `preview.gd` using `--studio`, then check the affected roster pages in battle.
+
 - [One-cell guard towers](../docs/papers/gothic-guards/README.md#guard-towers-at-travel-zoom) (ADR-823). Check the shields and book at 15 m with indicators enabled. Permanent gates keep their visit rings.
 
 - [Shipped routes and finds](../docs/content/shipped-maps.md#optional-routes-and-finds) (ADR-818). When moving sites, run `ShippedMapFilesTests` and compose all 16 recipes. Check the optional fight south of Mootmark and the return paths from the Shattered Coast reefs.

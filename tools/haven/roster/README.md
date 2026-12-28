@@ -4,7 +4,7 @@ Cover all 171 creatures outside Haven, keyed by [catalogue ID](../../../src/Core
 Use the [portrait briefs](../../../docs/content/prompts/creature-icons/) and the existing battle
 silhouettes as references. Reuse the [Haven](../README.md) shape library, bone naming, clip sampler,
 shader and exporter. Model the entire body from all angles. Give upgrades distinct equipment,
-anatomy or stance, keep weapons attached and support team colour. The same models stand guard on the
+anatomy or stance, keep weapons attached and support team colour. The same rigs stand guard on the
 [adventure map](../../../docs/design/presentation/adventure-map.md#creature-guards).
 
 Budget the complete skinned actor with weapons and wings at 2560 × 1440 High, 15 m travel reference,
@@ -36,11 +36,14 @@ scratch directory and compare the affected IDs before installing a partial expor
 
 ## Fitted size and limits
 
-| Catalogue size | Estimated fitted pixels | Target triangles | Cap |
-|---|---:|---:|---:|
-| Small | 36 × 48 | 2,100 | 3,000 |
-| Medium | 68 × 64 | 4,000 | 6,000 |
-| Large | 100 × 88 | 6,500 | 10,000 |
+| Catalogue size | Estimated travel pixels | Travel target | Guard cap | Combat cap |
+|---|---:|---:|---:|---:|
+| Small | 36 × 48 | 2,100 | 10,000 | 200,000 |
+| Medium | 68 × 64 | 4,000 | 10,000 | 300,000 |
+| Large | 100 × 88 | 6,500 | 10,000 | 400,000 |
+
+These are whole-body triangle limits. Build a travel mesh and a dedicated battle mesh with its own [2K material sheet](../README.md#portrait-materials).
+Keep the same hierarchy, bind transforms and sampled clips on both versions.
 
 Use local +X forward, +Y up, +Z near camera. Keep feet around y=0, head at 1.1–1.35,
 the Body_C pivot at 0.39 battle units. Scale to metres for export. The game fits the

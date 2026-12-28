@@ -1,0 +1,431 @@
+"""Marsh animal portraits. The game skeletons are laid out in swamp.py."""
+from math import cos, sin, tau
+
+import numpy as np
+
+from skin import (BOOT, BRONZE, CLOTH, DARK, EDGE, FUR, IVORY, LIGHT, LINEN, METAL, SHADOW,
+                  SIDES, TEAM, X, Y, Z, blend, unit, v)
+from .swamp_anatomy import (BLOOD, INK, MOSS, SCALE, VEIN, coil, eye, fang, horn, moss,
+                             plume, scute, strip, stud)
+
+
+def mantid(m, h, jaw, spine, s, paint, trim):
+    z=s*Z
+    origin = v(.213,1.022)+.094*z
+    # The many bicoloured facets give the eye a cyan reflection without a pupil.
+    d = unit(.67*X+.12*Y+z)
+    x = unit(np.cross(Y,d))
+    w = np.cross(d,x)
+    m.loft(h,'25413a',[(origin-.032*d,.039,.037),(origin,.05,.058),
+                        (origin+.023*d,.042,.049),(origin+.039*d,.031,.034),
+                        (origin+.043*d,.019,.021)],18,METAL,d,x,smooth=2)
+    for i in range(-4,5):
+        for j in range(-4,5):
+            a = (i+.49*(j%2))*.21
+            b = j*.203
+            if a*a+b*b>.81:
+                continue
+            normal = unit(a*x+b*w+(1-a*a-b*b)**.5*d)
+            q = origin+.05*a*x+.058*b*w+.044*(1-a*a-b*b)**.5*d
+            shine = a*a+(b-.14)**2<.064
+            m.tube(h,'c0f6cd' if shine else '48785b' if (i+j)%3 else '438a76',
+                   q-.009*normal,q+.002*normal,.006,.0054,6,LIGHT if shine else METAL)
+    horn(m,h,[(origin+.06*X,.008),(origin+.041*X+.041*Y+.026*z,.017),
+              (origin-.074*X+.075*Y+.033*z,.024),(origin-.156*X+.103*Y+.043*z,.02),
+              (origin-.224*X+.126*Y+.05*z,.001)],paint,trim,METAL,13)
+    for j in range(3):
+        q = v(.222-.036*j,1.02+.032*j)+.058*z
+        tip = q+v(-.129,.097-.019*j)+.132*z
+        m.loft(h,paint,[(q,.023,.014),(q+.22*(tip-q),.036,.025,trim),
+                        (q+.67*(tip-q)+.013*Y,.021,.011),(tip,.001,.001,trim)],
+               10,METAL,tip-q,Y,smooth=3)
+    for i in range(6):
+        p = v(.063-.037*i,.858-.059*i)+(.049+.009*i)*z
+        m.loft(spine,paint,[(p+.054*Y,.025,.016,trim),(p,.071,.033),
+                            (p+v(-.038,-.046)+.023*z,.043,.027),
+                            (p+v(-.09,-.093)+.044*z,.004,.006,trim)],
+               12,METAL,-X-Y,z,smooth=2)
+        fang(m,spine,p-.056*X,p-.11*X+.047*Y,.017,trim,-.019*X,METAL)
+    moss(m,spine,v(-.068,.616)+.094*z,.214,s)
+    for j in range(3):
+        q = v(.233+.019*j,.946-.014*j)+(.043-.009*j)*z
+        horn(m,jaw,[(q,.014),(q+v(.025,-.018)+.011*z,.009),
+                    (q+v(.026,-.058)-.024*z,.001)],'956538','8c4c28',METAL)
+    # A recessed midline and raised longitudinal ridge along each cheek.
+    m.loft(h,trim,[(v(.291,.926)+.013*z,.011,.008),(v(.264,.971)+.026*z,.024,.016),
+                    (v(.239,1.038)+.041*z,.027,.02),(v(.193,1.091)+.061*z,.007,.01)],
+           12,METAL,Y,X,smooth=3)
+
+
+def sickle(m, limb, blade, bend, hinge, arc, tip, s, paint, trim):
+    z=s*Z
+    upper=hinge-bend
+    for i in range(9):
+        t = .127+.091*i
+        p = bend+t*upper+.041*z
+        scute(m,limb,p,z,upper,.044,.032,paint,trim)
+        a = p+v(.035,-.035)-.026*z
+        fang(m,limb,a,a+v(.054,-.058),.016,trim,v(.017,.002),METAL)
+    # A sinuous hooked blade, orange along the cutting edge and dark at the tip.
+    rings=arc+[(tip+v(-.019,-.064),.011,.005,'683326'),
+               (tip+v(-.051,-.13),.001,.001,'442419')]
+    m.loft(blade,trim,rings,17,METAL,-Y,X,smooth=4)
+    for side in SIDES:
+        path=[(p+side*d*z,.53*d) for p,r,d,_ in rings]
+        horn(m,blade,path,'865027','c5954a',METAL)
+    for i in range(14):
+        j=1+i//3
+        t=(i%3)/3
+        p=(1-t)*rings[j][0]+t*rings[j+1][0]
+        r=1-i/19
+        a=p-.6*rings[j][1]*X
+        fang(m,blade,a,a+v(-.094*r,-.056*r),.015*r,'995225',
+             -.016*r*X+.012*r*Y,METAL)
+        scute(m,blade,p+.92*rings[j][2]*z,z,-Y,.031*r,.023*r,
+              '734522' if i%2 else 'b87439','d0a04c')
+    for i in range(5):
+        q = hinge+v(.022*i,.026-.025*i)+.013*z
+        scute(m,blade,q+.018*z,z,Y,.034,.021,paint,trim)
+
+
+def forewing(m, wing, a, b, t, z, paint, trim):
+    """Gold-veined fly wings with a concave lower edge, a reinforced costa
+    and oblique secondaries branching from the dark radius."""
+    tangent = b-a
+    n = unit(np.cross(tangent,t))
+    def point(u,w):
+        width = .009+.116*(sin(3.14159265*u)**.54)*(.46+.96*u)
+        bend = (.054-.033*w*w)*sin(3.14*u)
+        return a+u*tangent+t*width*w+n*bend
+    for i in range(33):
+        u=i/32
+        for j in range(15):
+            w=j/7-1
+            q=point(u,w)
+            c='dbb678' if abs(w)<.7 else '8a6341'
+            m.point(wing,q,c,VEIN)
+            m.finish[-1]=(VEIN,j/14,u)
+        if i:
+            strip(m,15,True)
+    for w in (-1,-.38,0,1):
+        path=[]
+        for i in range(14):
+            u=i/13
+            path.append((point(u,w),.003+(.006 if abs(w)==1 else .004)*(1-u)))
+        horn(m,wing,path,'805225',trim,CLOTH,8)
+    for side in SIDES:
+        for i in range(7):
+            u=.09+.109*i
+            path=[(point(u+.134*f,side*f),.0036-.002*f) for f in (0,.4,.7,1)]
+            horn(m,wing,path,'9f6836','bd8449',CLOTH,6)
+
+
+def insect_legs(m, leg, lower, a, b, c, z, paint, trim, s):
+    m.loft(lower,paint,[(b,.034,.029),(.86*b+.14*c,.046,.032,trim),
+                        (.36*b+.64*c,.027,.02),(c,.015,.013,'623926')],
+           15,SCALE,c-b,X,smooth=3)
+    for j in range(5):
+        q = a+(.14+.176*j)*(b-a)
+        r=.043+.01*sin(4*j)
+        scute(m,leg,q+r*z,z,b-a,.046,.026,paint,trim)
+    for i in range(7):
+        q = b+(.053+.129*i)*(c-b)
+        r = .042-.0034*i
+        m.loft(lower,paint,[(q,r,r*.79),(q+.041*(c-b),r*1.14,r*.93,trim),
+                            (q+.107*(c-b),r*.69,r*.69)],11,SCALE,c-b,X)
+        fang(m,lower,q+.011*z,q+v(-.05,.043)+.033*z,.014,trim,v(-.011,0),METAL)
+    moss(m,leg,.8*b+.2*a,.15,s,3)
+    m.oval(lower,'64391d',c,(.032,.024,.027),10)
+    for i in (-1,0,1):
+        d = unit(X+.46*i*z)
+        toe = c+.071*d-.014*Y
+        m.loft(lower,paint,[(c,.018,.016),(c+.043*d,.016,.014),
+                            (toe,.012,.014,trim)],12,SCALE,d,Y,smooth=2)
+        fang(m,lower,toe,toe+.053*d-.014*Y,.012,'91613c',.015*Y,METAL)
+
+
+def shell(m, spine, base, k, elder, paint, shell):
+    # Vaulted shell covered with a central series of worn vertebral plates and
+    # two concentric rows of marginal scutes. Wet moss hangs from the outer rim.
+    scute(m,spine,base-.309*k*X,-X,Y,.206*k,.146*k,shell,'81764e',SCALE,21)
+    for i in range(18):
+        t=tau*i/18
+        d=cos(t)*Y+sin(t)*Z
+        q=base+k*v(-.031,.407*cos(t),.338*sin(t))
+        n=unit(d-.31*X)
+        scute(m,spine,q,n,X,.121*k,.091*k,shell,'756342',SCALE,17)
+        if elder and d[1]>-.87:
+            side=1 if d[2]>0 else -1
+            moss(m,spine,q+.057*k*n,.26+.068*sin(i*1.62),side,6)
+    for i in range(11):
+        t=tau*i/11
+        d=cos(t)*Y+sin(t)*Z
+        q=base+k*v(-.216,.284*cos(t),.238*sin(t))
+        n=unit(-X+.74*d)
+        scute(m,spine,q,n,d,.181*k,.119*k,shell,'837456',SCALE,20)
+        for j in range(3):
+            a=q+k*(.049*n+(.063-.055*j)*np.cross(X,d))
+            scute(m,spine,a,n,d,.104*k,.021*k,'514633','716243')
+        if elder:
+            moss(m,spine,q+.054*n,.197+.093*cos(i),1 if d[2]>0 else -1)
+    for s in SIDES:
+        for i in range(5):
+            q=v(.178,.341+.051*i)+.161*s*Z
+            scute(m,spine,q,X+.64*s*Z,Y,.054,.074,paint,'928061')
+
+
+def frog(m, h, jaw, paint, elder):
+    shell='665c42' if elder else '7a5433'
+    # Wide frog mouth or keratinous snapping-turtle beak, both with fleshy lips.
+    if elder:
+        m.loft(h,'87734e',[(v(.35,.914),.178,.097),(v(.456,.914),.117,.076),
+                            (v(.504,.891),.077,.059),(v(.539,.853),.049,.042),
+                            (v(.557,.814),.022,.023),(v(.55,.785),.005,.006,BOOT)],
+               18,CLOTH,X-.76*Y,Z,smooth=3)
+        m.loft(jaw,'806d56',[(v(.219,.765),.178,.066),(v(.341,.716),.172,.057),
+                              (v(.45,.684),.11,.041),(v(.512,.697),.045,.019),
+                              (v(.523,.719),.023,.008,LINEN)],20,SCALE,X,Z,smooth=3)
+        m.loft(jaw,'55322d',[(v(.23,.817),.158,.048),(v(.339,.773),.151,.042),
+                              (v(.437,.734),.101,.022),(v(.496,.726),.044,.009)],
+               15,CLOTH,X,Z,smooth=3)
+    else:
+        m.loft(jaw,'a28b64',[(v(.153,.73),.127,.074),(v(.235,.747),.19,.114),
+                              (v(.36,.757),.212,.091),(v(.459,.769),.153,.069),
+                              (v(.523,.793),.069,.037)],21,SCALE,X,Z,smooth=3)
+        m.loft(h,paint,[(v(.259,.858),.207,.065),(v(.353,.872),.211,.069),
+                        (v(.456,.879),.161,.052),(v(.527,.862),.069,.035)],20,SCALE,X,Z,smooth=3)
+    for s in SIDES:
+        z=s*Z
+        for j in range(3):
+            path=[]
+            for i in range(9):
+                t=i/8
+                a=t*1.56
+                y=.812+(j-1)*.014+.018*t-.112*t*(elder and j==0)
+                p=v(.248+.279*sin(a),y)+.217*cos(a)*z
+                path.append((p,.014 if j!=1 else .007))
+            horn(m,jaw if j==0 else h,path,
+                 ('957e51',INK,paint)[j],('b89a6b',INK,'a39467')[j],SCALE)
+        brow = v(.351,1.011)+.174*z
+        d=unit(.88*X+z)
+        m.loft(h,paint,[(brow-.093*Y,.078,.073),(brow-.044*Y,.099,.085),
+                        (brow,.086,.073),(brow+.056*Y,.064,.057),
+                        (brow+.078*Y,.033,.036)],16,SCALE,smooth=3)
+        eye(m,h,brow+.053*d,d,.057 if not elder else .043,'f5b52b',True,shell)
+        horn(m,h,[(brow+v(.059,-.012)+.047*z,.013),(brow+v(.021,.061)+.056*z,.021),
+                  (brow+v(-.051,.071)+.042*z,.018),(brow+v(-.114,.013)+.053*z,.006)],
+             shell,'917753',SCALE,12)
+        q=v(.475,.932)+.078*z
+        scute(m,h,q,X+Y,Z,.023,.02,paint,'967a49')
+        m.oval(h,INK,q+v(.009,.009),(.012,.009,.012),9)
+        for i in range(5):
+            q = v(.356-.044*i,.894+.018*sin(i*2))+.237*z
+            scute(m,h,q,z,X,.039,.032,paint,shell)
+            if elder:
+                m.oval(h,'539579',q+.013*z,(.012,.013,.008),8,LIGHT)
+        if elder:
+            for i in range(5):
+                p=v(.36+.032*i,.831)+(.158-.019*i)*z
+                fang(m,h,p,p-.028*Y,.009,LINEN,.005*X)
+
+
+def forearm(m, hand, elbow, foot, s, elder, paint):
+    z=s*Z
+    axis=unit(foot-elbow)
+    normal=unit(np.cross(z,axis))*s
+    for i in range(6):
+        t=.16+.126*i
+        for j in range(6):
+            a=.57*(j+.5*(i%2))-.64
+            d=cos(a)*z+sin(a)*normal
+            q=elbow+t*(foot-elbow)+(.113+.013*cos((t-.35)*6))*d
+            if elder:
+                scute(m,hand,q,d,axis,.058,.043,paint,'716a4d')
+            else:
+                r=.018+.009*cos(3*i+6*j)
+                m.oval(hand,'7c613e' if j%2 else '5d432e',q-.019*d,(r,r,r),8,SCALE)
+    if elder:
+        path=[]
+        for i in range(20):
+            a=.54*i
+            d=.008+.0024*i
+            q=elbow+.45*(foot-elbow)+.145*z+d*(cos(a)*normal+sin(a)*axis)
+            path.append((q,.004))
+        horn(m,hand,path,'6fc6a2','b9dfb1',LIGHT,7)
+
+
+def owl(m, h, jaw, neck, coat, disc, edge, elder):
+    # The upper bill grows from the cere between the two facial disks.
+    m.loft(h,'554639',[(v(.496,.824),.063,.052),(v(.541,.818),.076,.071,'817460'),
+                        (v(.588,.809),.058,.061,'645948'),(v(.619,.791),.046,.044),
+                        (v(.636,.759),.032,.039,'382d26'),(v(.636,.724),.023,.024),
+                        (v(.619,.681),.003,.004,INK)],19,METAL,X-Y,Z,smooth=3)
+    m.loft(jaw,'573a32',[(v(.47,.763),.079,.045),(v(.512,.712),.063,.04),
+                          (v(.554,.625),.044,.034),(v(.584,.594),.025,.022),
+                          (v(.596,.579),.005,.006,INK)],15,CLOTH,X-Y,Z,smooth=3)
+    m.loft(jaw,BLOOD,[(v(.527,.761),.059,.028),(v(.549,.698),.049,.022),
+                       (v(.572,.648),.034,.014,'ad6256'),(v(.588,.616),.014,.009)],
+           15,CLOTH,X-Y,Z,smooth=3)
+    for s in SIDES:
+        z=s*Z
+        center=v(.542,.86)+.108*z
+        look=unit(X+.28*z)
+        eye(m,h,center+.029*X,look,.044,'ffba46' if elder else 'd6751f',False,INK)
+        m.oval(h,INK,v(.588,.836)+.046*z,(.016,.009,.013),10)
+        for i in range(23):
+            a=i*tau/23
+            d=sin(a)*z+cos(a)*Y
+            for row in range(2):
+                start=center+(.041+.044*row)*d+(.019-.012*row)*X
+                tip=center+(.144+.059*row)*d-(.021+.068*row)*X-.039*Y
+                tip+=.014*sin(i*7+row)*d
+                plume(m,h,start,tip,.036+.009*row,look,coat if row==1 else edge,
+                      edge if row==1 else disc,.56)
+        # White brows sweep over the eyes and into long black ear tufts.
+        for i in range(8):
+            p=center+v(.072,-.025+.011*i)-.095*z
+            q=p+v(-.121,.122+.011*i)+.245*z
+            plume(m,h,p,q,.018,X+z,'c5b598' if i<2 else disc,coat,.67)
+            p=v(.444-.022*i,.95)+.174*z
+            q=p+v(-.107,.249-.011*i)+(.081+.012*i)*z
+            plume(m,h,p,q,.043,z,coat,edge if i%3==1 else '2b221f',.68)
+        for row in range(4):
+            for i in range(9):
+                p=v(.459-.016*i-.027*row,.699-.058*row)+(.024+.031*i)*z
+                q=p+v(.059-.009*i,-.156+.01*i+.014*sin(i*2.35+row))+.033*z
+                shade='d7c3a9' if elder and i<6 else '68432f' if elder else '956143'
+                plume(m,neck,p,q,.038,X+z,coat,shade,.67)
+        for i in range(10):
+            for j in range(8):
+                wave=sin(4.17*i+2.03*j)
+                p=v(.247-i*.062+.02*wave,.977-.041*j-.0022*i*i)+(.021+.038*j)*z
+                q=p+v(-.19+.037*wave,-.025-.023*j-.012*i+.029*wave)+.101*z
+                shade='754629' if (i+j)%3==0 else '412622' if elder else '855234'
+                plume(m,0,p,q,.067+.009*wave,Y+z,coat,shade,.68)
+
+
+def bear_paw(m,leg,bend,foot,s,front,elder,fur,coat):
+    z=s*Z
+    axis=unit(foot-bend)
+    m.loft(leg,fur,[(bend-.13*(foot-bend),.106,.11,coat),
+                    (.77*bend+.23*foot,.152,.135),(.47*bend+.53*foot,.149,.129),
+                    (.23*bend+.77*foot,.129,.114),(foot,.096,.117)],
+           23,FUR,axis,Z,smooth=3)
+    m.loft(leg,fur,[(foot-.08*X,.041,.086),(foot-.046*X,.063,.117),
+                    (foot+.041*X,.074,.128),(foot+.096*X,.06,.113),
+                    (foot+.147*X,.041,.088)],19,FUR,X,Y,smooth=3)
+    for j in range(4):
+        t=j-1.5
+        a=foot+.074*X+.061*t*Z
+        b=a+v((.094 if elder else .07)-abs(t)*.021,.001,.012*t)
+        m.loft(leg,fur,[(a-.026*X,.061,.037),(a,.064,.039),
+                        (.53*a+.47*b,.062,.041),(b,.049,.034),
+                        (b+.022*X,.032,.029,coat)],13,FUR,X,Y,smooth=3)
+        tip=b+v(.078 if elder else .063,-.052)
+        horn(m,leg,[(b-.009*X,.033),(b+.022*X+.012*Y,.034),
+                    (b+.052*X+.004*Y,.024),(tip+.029*Y,.014),(tip,.001)],
+             '5c4737','2d2220',METAL,12)
+    tangent=unit(np.cross(axis,z))
+    for row in range(3):
+        for i in range(14):
+            angle=tau*(i+.48*row)/14
+            d=cos(angle)*z+sin(angle)*tangent
+            p=bend+(.232*row-.13)*(foot-bend)+(.115+.008*row)*d
+            q=p+(.48+.13*sin(i*2.7))*(foot-bend)+.056*d
+            shade=fur if i%4 or not elder else '795741'
+            plume(m,leg,p,q,.04,d,coat if row==0 or elder else fur,shade,.51)
+    if front:
+        m.tube(leg,'8c4122',bend,bend+.125*(foot-bend),.132,.131,17,TEAM)
+
+
+def shield_plate(m,bone,p,d,tangent,reach,width,paint,edge):
+    """Pointed armour on the Mighty Gorgon with an inset ridge and swept tip."""
+    d=unit(d)
+    u=unit(tangent-d*np.dot(tangent,d))
+    w=unit(np.cross(d,u))
+    controls=((-1,.21,-.13),(-.74,.72,.03),(-.42,1,.29),(-.07,.91,.39),
+              (.26,.73,.34),(.57,.46,.29),(.85,.21,.23),(1,.013,.21))
+    rings=[]
+    for t,b,h in controls:
+        q=p+reach*t*u+h*width*d+.104*width*t*t*w
+        rings.append((q,width*b,width*(.19*b+.002),edge if t>.79 else paint))
+    m.loft(bone,paint,rings,12,METAL,u,w)
+    path=[(q+(r*.93)*d,.27*r) for q,_,r,_ in rings]
+    m.loft(bone,edge,[(q,r,r) for q,r in path],7,METAL,u,w,smooth=2)
+
+
+def bull_face(m,h,jaw,neck,s,coat,plate,mighty):
+    z=s*Z
+    edge='758579' if mighty else '8e7950'
+    d=unit(.48*X+z)
+    center=v(.616,.787)+.174*z
+    eye(m,h,center+.013*d,d,.023,'85ceae',True,coat)
+    horn(m,h,[(center+.083*X-.054*z,.011),(center+.029*X+.018*Y,.027),
+               (center-.041*X+.042*Y+.021*z,.038),(center-.148*X+.094*Y+.024*z,.014)],
+         coat,plate,METAL,15)
+    for i in range(4):
+        q=v(.564-.022*i,.776-.062*i)+.156*z
+        if mighty:
+            shield_plate(m,h,q,z,-.75*X-Y,.138,.073,plate,edge)
+        else:
+            scute(m,h,q,z,X,.092,.065,plate,coat,METAL,15)
+    # Flaring muzzle with a curled upper lip and wet nostril.
+    p=v(.82,.614)+.084*z
+    n=unit(X+.5*z+.09*Y)
+    m.loft(h,'675147',[(p-.038*n,.041,.046),(p,.039,.043),
+                        (p+.014*n,.035,.038,'987a61'),(p+.017*n,.024,.027,'39271f'),
+                        (p+.015*n,.018,.021,INK)],17,CLOTH,n,Y,smooth=2)
+    horn(m,jaw,[(v(.661,.529)+.116*z,.011),(v(.758,.52)+.117*z,.014),
+                (v(.818,.53)+.074*z,.012),(v(.836,.547),.009)],INK,'725547')
+    horn(m,h,[(v(.441,.822)+.14*z,.021),(v(.396,.806)+.218*z,.051),
+               (v(.354,.792)+.285*z,.038),(v(.327,.781)+.348*z,.003)],plate,coat,SCALE,14)
+    base=v(.492,.896)+.13*z
+    horn(m,h,[(base,.089),(base+v(-.016,.006)+.104*z,.084),
+              (base+v(-.021,.021)+.192*z,.069),(base+v(-.017,.056)+.247*z,.058),
+              (base+v(.008,.113)+.282*z,.042),(base+v(.038,.169)+.293*z,.029),
+              (base+v(.094,.229)+.281*z,.014),(base+v(.142,.259)+.246*z,.002)],
+         '55442e','ac8e68',METAL,24)
+    for i in range(11):
+        t=i/10
+        q=base+v(-.018*t,.015*t)+(.033+.149*t)*z
+        r=.095-.021*t
+        m.loft(h,coat,[(q,r,r),(q+.006*z,r+.004,r+.004,edge),(q+.011*z,r,r)],
+               21,TEAM if i in (0,1) else METAL,z,Y)
+    for i in range(6):
+        for j in range(3):
+            p = v(.396-.06*i,.86-.094*j+.018*sin(i))+(.159+.019*i)*z
+            if mighty:
+                shield_plate(m,neck,p,z,-.57*X-Y,.162,.076,plate,edge)
+            else:
+                scute(m,neck,p,z,X-Y,.091,.069,plate,coat,METAL,14)
+    moss(m,h,v(.513,.67)+.178*z,.207,s)
+    moss(m,neck,v(.271,.57)+.274*z,.197,s)
+
+
+def bull_leg(m,leg,shin,root,knee,ankle,s,plate,coat,mighty):
+    z=s*Z
+    m.loft(leg,plate,[(knee-.039*Y,.068,.064),(knee,.085,.081),
+                      (.6*knee+.4*root,.112,.104),(.34*knee+.66*root,.146,.138),
+                      (root,.161,.148),(root+.116*Y,.134,.117),(root+.181*Y,.077,.081)],
+           19,SCALE,smooth=3)
+    m.loft(shin,plate,[(knee+.053*Y,.079,.077),(knee,.096,.083),
+                        (.58*knee+.42*ankle,.072,.066),(ankle,.063,.068)],17,METAL,-Y,smooth=3)
+    for i in range(7):
+        t=.21*i-.235
+        bone=leg if t<.898 else shin
+        a=(1-t)*root+t*knee if bone==leg else knee+(t-.84)*(ankle-knee)*2.6
+        r=.15-.077*max(0,t)
+        if mighty:
+            for j in range(5):
+                d=cos(.98*(j-2))*z+sin(.98*(j-2))*X
+                shield_plate(m,bone,a+.91*r*d,d,-Y,.84*r,.69*r,plate,'617365')
+        else:
+            m.loft(bone,plate,[(a-.061*Y,r*.88,r*.89,coat),(a-.051*Y,r*.99,r*.98),
+                               (a-.028*Y,r*1.14,r*1.15),(a+.009*Y,r*1.12,r*1.1),
+                               (a+.044*Y,r*.83,r*.82,coat)],21,METAL,smooth=2)
+    for j in SIDES:
+        p=ankle+.039*j*Z
+        m.loft(shin,'332b24',[(p+v(.049,-.097),.109,.046),(p+v(.05,-.09),.112,.046,'59483b'),
+                               (p+v(.047,-.082),.111,.044),(p+v(.024,-.031),.09,.042),
+                               (p,.068,.034,'6d5b44'),(p+.013*Y,.057,.032,coat)],
+               18,CLOTH,smooth=2)

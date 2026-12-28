@@ -12,24 +12,28 @@ PINE, FERN, JADE, MINT = '143d34', '42834b', '19966e', '9cffe2'
 SILVER, ASH, HIDE, FAIR = 'badbe7', 'deb777', '60412d', 'eab490'
 
 
-def model(name):
+def model(name, detail=False):
     if name in ('moon-doe', 'unicorn', 'pegasus', 'silver-pegasus'):
-        return courser(name)
-    if name in ('fire-bird', 'phoenix'):
-        return phoenix(name)
-    if name in ('treant', 'ancient-treant'):
-        return treant(name)
-    return woodland(name)
+        m = courser(name, detail)
+    elif name in ('fire-bird', 'phoenix'):
+        m = phoenix(name, detail)
+    elif name in ('treant', 'ancient-treant'):
+        m = treant(name, detail)
+    else:
+        m = woodland(name, detail)
+    if detail:
+        m.round_lofts()
+    return m
 
 
-def woodland(name):
+def woodland(name, detail):
     fey = name in ('pixie', 'sprite')
     goat = name in ('satyr', 'satyr-warrior')
     dance = name in ('blade-dancer', 'war-dancer')
     archer = name in ('hunter', 'arcane-archer')
     druid = name in ('druid', 'druid-elder')
     high = name in ('sprite', 'satyr-warrior', 'war-dancer', 'arcane-archer', 'druid-elder')
-    m = Skin(name, .55 if fey else 1.36 if goat else 1.55)
+    m = Skin(name, .55 if fey else 1.36 if goat else 1.55, detail)
     chest = m.bone('Spine', 0, v(0, .55))
     seat = v(.018, -.025) if dance or goat else v(.009, -.017)
     head = m.bone('Skull', chest, v(.02, .954)+seat)
@@ -48,7 +52,7 @@ def woodland(name):
                          (v(.012, .784), waist+.022, breadth*.91),
                          (v(.016, .830), waist+.025, breadth),
                          (v(.008, .877), waist+.011, breadth*.97),
-                         (v(.004, .925), waist*.74, .087)], 12, 10 if raw else 7 if archer or dance else CLOTH)
+                         (v(.004, .925), waist*.74, .087)], 28 if detail else 12, 10 if raw else 7 if archer or dance else CLOTH)
     m.loft(chest, skin, [(v(.006,.89),.061, .087), (v(.022,.939),.04,.037),
                          (v(.03,1.008)+seat,.038,.036)], 8,10)
     if not fey:
@@ -58,6 +62,9 @@ def woodland(name):
     # Restrict heraldry to a narrow strip at the back below the shoulder blades.
     m.vane(0, v(-.079, .573), v(-.145, .407), .05, -X, JADE, JADE, TEAM, .41)
     def leaf(joint, root, point, normal, width, body, edging, mat=CLOTH, curve=.009):
+        if detail:
+            from .sylvan_detail import leaf_panel
+            return leaf_panel(m, joint, root, point, normal, width, body, edging, mat, curve)
         # Thin open panels keep their painted selvedge. The central crease tapers
         # toward the tip and never pushes through a neighbouring panel.
         side = unit(np.cross(point-root, normal))*width
@@ -170,7 +177,10 @@ def woodland(name):
                 leaf(cloak,v(-.04,.927,s*.079),v(-.129,.565,s*.232),s*Z,.105,green,trim,curve=.028)
                 leaf(cloak,v(-.049,.896,s*.133),v(-.213,.297,s*.318),s*Z,.09,green,trim,curve=.02)
         # Fold the open mantle in cross sections that widen and trail at the hem.
-        for i in range(17):
+        if detail:
+            from .sylvan_detail import mantle
+            mantle(m, cloak, green, trim, high, druid)
+        for i in range(0 if detail else 17):
             u = i/8-1
             hem = .048+.122*u*u+.035*sin(11*u)
             start = len(m.xyz)
@@ -184,6 +194,9 @@ def woodland(name):
             if i:
                 for j in range(start,start+5):
                     m.tris.extend([(j-6,j,j+1),(j-6,j+1,j-5)])
+    if detail:
+        from .sylvan_detail import dress_torso
+        dress_torso(m, chest, waist, breadth, coat, trim, high, raw, fey, druid)
     first, joints = len(m.xyz), len(m.joints)
     face(m, head, high, goat, fey, dance, druid)
     for i in range(first,len(m.xyz)):
@@ -245,6 +258,9 @@ def hind(m, s, goat):
     thigh = m.bone('Thigh', 0, hip, s)
     shin = m.bone('Shin', thigh, knee, s)
     foot = m.bone('Hoof', shin, ankle, s)
+    if m.detail:
+        from .sylvan_detail import leg
+        return leg(m, thigh, shin, foot, hip, knee, ankle, s, goat, fey, druid)
     if druid:
         m.tube(thigh, HIDE, hip, ankle, .052, .034, 6, 7, tip=shin)
     else:
@@ -330,6 +346,9 @@ def sleeve(m, arm, fore, grip, a, b, hand, cloth, trim, open_palm, dance, high):
             m.vane(arm,root,a+v(-.026-.018*i, .004-.033*i, .088*s),
                    .102, Y+Z*s, '786d5c', trim, METAL, .37)
     paint = FAIR if fey or archer else SKIN
+    if m.detail:
+        from .sylvan_detail import arm_and_hand
+        return arm_and_hand(m, arm, fore, grip, a, b, hand, cloth, trim, open_palm, dance, high, width)
     if open_palm:
         out = unit(f+.23*X)
         side = unit(np.cross(out,Z))
@@ -348,6 +367,9 @@ def sleeve(m, arm, fore, grip, a, b, hand, cloth, trim, open_palm, dance, high):
 
 
 def sabre(m, grip, hand, axis, length, trim):
+    if m.detail:
+        from .sylvan_detail import blade
+        return blade(m, grip, hand, axis, length, trim)
     # Tapered cross-section. The inlaid spine follows the blade's recurved cutting edge.
     up = unit(np.cross(Z, axis))
     hilt = hand+.099*axis
@@ -371,6 +393,9 @@ def sabre(m, grip, hand, axis, length, trim):
 
 
 def satyr_gear(m, chest, grip, h, s, high):
+    if m.detail:
+        from .sylvan_detail import satyr_weapon
+        return satyr_weapon(m, chest, grip, h, s, high)
     if s == -1:
         if high:
             normal = unit(X-.14*Z)
@@ -435,6 +460,10 @@ def bow(m, chest, high):
         bend = curve+.225*s*up-.146*axis
         tip = bend+.082*s*up+.019*axis
         trim = SILVER if high else IVORY
+        if m.detail:
+            from .sylvan_detail import bow_limb
+            bow_limb(m, bow, nock, string, centre, curve, bend, tip, axis, up*s, high)
+            continue
         m.loft(bow, WOOD, [(centre, .015, .014), (centre+.083*s*up, .013, .014),
                            (curve-.099*s*up+.026*axis, .024, .016), (curve+.021*axis, .022, .016),
                            (.5*(curve+bend)+.031*axis, .015, .011, ASH),
@@ -448,6 +477,9 @@ def bow(m, chest, high):
     if high:
         m.vane(bow, muzzle-.059*axis, muzzle+.046*axis, .031, Z, JADE, MINT, LIGHT)
     base, lip = v(-.079, .385, .181), v(-.274, .712, .193)
+    if m.detail:
+        from .sylvan_detail import quiver
+        return quiver(m, bow, centre, up, base, lip, trim, high)
     m.tube(0, HIDE, base, lip, .052, .063, 8)
     m.tube(0, trim, lip-.017*Y, lip+.011*Y, .076, .075, 7, METAL)
     for i in range(-1, 2):
@@ -471,6 +503,9 @@ def staff(m, grip, hand, high):
                                             (tip, width, width), (tip+1.6*width*axis, .005, .006)],
            6, LIGHT, axis, Z)
     m.bone('Grip', grip, tip, label='muzzle')
+    if m.detail:
+        from .sylvan_detail import totem
+        totem(m, grip, hand, axis, crown, tip, high)
     if not high:
         for i in range(4):
             d = X*cos(tau*i/4)+Z*sin(tau*i/4)
@@ -501,6 +536,10 @@ def gossamer(m, chest, high):
             width = (.218 if upper else .183) if high else .102
             across = unit(np.cross(v(.65,0,.79*s),axis))*s
             normal = unit(np.cross(axis,across))
+            if m.detail:
+                from .sylvan_detail import membrane
+                membrane(m, joint, high, upper, root, axis, width, across, normal, edge)
+                continue
             # The second pair sweeps back below a narrow waist at the thorax.
             count = 14
             root_id = len(m.xyz)
@@ -537,12 +576,12 @@ def antler(m, head, base, s, colour, moon):
         p = q
 
 
-def courser(name):
+def courser(name, detail):
     deer = name == 'moon-doe'
     mounted = name in ('pegasus', 'silver-pegasus')
     silver = name == 'silver-pegasus'
     coat = 'b7c7d9' if deer else 'dedce2' if silver else 'd9d2c9' if mounted else 'f2ede8'
-    m = Skin(name, 1.63 if deer else 1.94)
+    m = Skin(name, 1.63 if deer else 1.94, detail)
     # A high croup, tucked flank, long rib cage and muscle over each shoulder.
     stations = [(-.43, .551, .067, .071), (-.366, .557, .119, .108),
                 (-.29, .551, .124, .117), (-.167, .552, .098, .103),
@@ -553,7 +592,8 @@ def courser(name):
                 (-.131, .495, .156, .158), (.015, .474, .175, .177),
                 (.14, .488, .194, .181), (.233, .516, .184, .17),
                 (.343, .532, .137, .142), (.397, .553, .074, .089)]
-    m.loft(0, coat, [(v(x, y), ry, rz) for x, y, ry, rz in stations], 12 if mounted else 20, FUR, X, Y)
+    m.loft(0, coat, [(v(x, y), ry, rz) for x, y, ry, rz in stations],
+           36 if detail else 12 if mounted else 20, FUR, X, Y, smooth=4 if detail else 1)
     for s in SIDES:
         for front in (False, True):
             courser_leg(m, coat, front, s, deer, mounted, silver)
@@ -566,7 +606,7 @@ def courser(name):
                         (v(.252, .764), .158*w, .11*w),
                         (v(.276, .865), .129*w, .092*w),
                         (v(.321, .962), .105*w, .081*w),
-                        (v(.394, 1.021), .064*w, .063*w)], 12 if mounted else 18, FUR)
+                        (v(.394, 1.021), .064*w, .063*w)], 32 if detail else 12 if mounted else 18, FUR)
     head = m.bone('Rein', neck, v(.393, .959))
     nose = v(.626, .926) if deer else v(.632, .778) if mounted else v(.654, .81)
     eye = v(.49, .972)
@@ -581,8 +621,11 @@ def courser(name):
                         (nose-.036*muzzle, .057*w, .054*w, 'a8afc2' if deer else 'bcb4ae'),
                         (nose, .059*w, .051*w, nose_colour),
                         (nose+.032*w*muzzle, .042*w, .033*w, nose_colour)],
-           10 if mounted else 16, FUR, muzzle, Z)
+           32 if detail else 10 if mounted else 16, FUR, muzzle, Z, smooth=4 if detail else 1)
     jaw = m.bone('Jaw', head, v(.434, .889))
+    if detail:
+        from .sylvan_beasts import features
+        features(m, neck, head, jaw, eye, nose, coat, w, mounted, deer, silver)
     m.loft(jaw, coat, [(v(.393, .894), .058*w, .05*w),
                        (.69*eye+.31*nose+v(-.057, -.071)*w, .069*w, .049*w),
                        (nose+v(-.031, -.039)*w, .043*w, .024*w, '685d60'),
@@ -590,6 +633,11 @@ def courser(name):
     for s in SIDES:
         ear = v(.393, 1.003, .047*s)
         apex = ear+v(-.08, .125, .146*s) if deer else ear+v(.014, .113, .041*s)
+        if detail:
+            if not mounted:
+                m.vane(neck, v(.341, .961, .058*s), v(.136, .696, .102*s),
+                       .016, s*Z, SILVER, PALE, TEAM)
+            continue
         m.vane(head, ear, apex, .056 if deer else .033, X, coat, PALE, FUR, .58)
         m.vane(head, ear+.019*X, apex+.057*(ear-apex), .033 if deer else .018,
                X, '534850', 'b79e96', FUR, .51)
@@ -629,7 +677,7 @@ def courser(name):
             r = .001+.003*sin(tau*i/24)
             arc.append((centre+.023*(Z*cos(angle)+unit(Y-X)*sin(angle)), r, r))
         m.loft(head, PALE, arc, 6, LIGHT, Z, X)
-    if name == 'unicorn':
+    if name == 'unicorn' and not detail:
         base = v(.488, 1.004)
         axis = unit(v(.76, 1))
         m.spike(head, EDGE, base, base+.422*axis, .028, METAL, 12)
@@ -660,6 +708,9 @@ def courser_leg(m, coat, front, s, deer, mounted, silver):
         ankle = v(-.37+.117*s, .067, .13*s)
     leg = m.bone('Foreleg' if front else 'Haunch', 0, hip, s)
     hock = m.bone('Hoof' if front else 'Hock', leg, knee, s)
+    if m.detail:
+        from .sylvan_beasts import courser_leg_detail
+        return courser_leg_detail(m, leg, hock, hip, knee, ankle, coat, s, front, deer, raised, silver)
     n = 8 if mounted else 12
     w = .59 if deer else 1
     muscle = (.53*hip+.47*knee)+X*(-.023 if front else .078)
@@ -718,6 +769,9 @@ def crescent(m, bone, p, s):
 def mane_and_tail(m, coat, neck, tail, deer, mounted):
     # Curved ribbons with a folded ridge catch light on either side of the animal.
     def strand(bone, nodes, radius, normal, moon=False):
+        if m.detail:
+            from .sylvan_beasts import mane
+            return mane(m, bone, nodes, radius, normal, moon, mounted)
         from wings import sample
         steps = 4 if mounted else 9
         start = len(m.xyz)
@@ -782,6 +836,9 @@ def rider(m, bridle, nose, silver):
                            (hinge-.088*Y, .085, .109, plate), (hinge-.043*Y, .076, .114, plate),
                            (hinge, .056, .064, trim)], 9, METAL)
     head = m.bone('Skull', knight, hinge)
+    if m.detail:
+        from .sylvan_beasts import knight_detail
+        return knight_detail(m, knight, head, bridle, nose, hinge, seat, plate, trim, cloth, silver)
     m.loft(head, FAIR, [(hinge+v(.032, -.006), .032, .027, '905c43'),
                         (hinge+v(.025, .02), .047, .041), (hinge+v(.02, .052), .054, .047),
                         (hinge+v(.016, .082), .052, .043), (hinge+v(.01, .111), .038, .037)], 8, 10)
@@ -875,6 +932,8 @@ def rider(m, bridle, nose, silver):
 
 def pegasus_wings(m, silver):
     from wings import feather
+    if m.detail:
+        from .sylvan_beasts import flight_feather as feather
     palette = ('6e6c6d', '929294', 'bcbfc7', 'dee3ec', 'f4f3ea') if silver else (
         '68584b', '988979', 'bbc0bc', 'e0d9ce', 'f3e7d2')
     for s in SIDES:
@@ -908,13 +967,16 @@ def pegasus_wings(m, silver):
                    -normal, palette[2], palette[4], FUR, .36)
 
 
-def phoenix(name):
+def phoenix(name, detail):
     high = name == 'phoenix'
-    m = Skin(name, 2.12 if high else 1.92)
+    m = Skin(name, 2.12 if high else 1.92, detail)
     core, down, quill = ('ae3009', 'ef7921', 'ffeedc') if high else ('691211', 'c4230a', 'ee4d12')
     pale, ember = ('fff8c6', 'ffad1b') if high else ('ffb530', 'ff6805')
 
     def pinion(bone, a, end, normal, width, colours, curve, flame=False):
+        if detail:
+            from .sylvan_beasts import fire_feather
+            return fire_feather(m, bone, a, end, normal, width, colours, curve, flame)
         # Centre spine and swept webs. Arch the vane off its plane and let
         # the narrow end reverse direction on a long tongue of fire.
         along = unit(end-a)
@@ -972,6 +1034,9 @@ def phoenix(name):
                             (v(.414, 1.029), .025, .025, 'e2b074'), (v(.437, 1.002), .014, .014, BELT),
                             (v(.441, .961), .004, .004, SHADOW)], 8, CLOTH, X-.4*Y, Z)
     jaw = m.bone('Jaw', head, v(.304, 1.018))
+    if detail:
+        from .sylvan_beasts import raptor
+        raptor(m, head, jaw, core, down, quill, pale)
     m.tube(jaw, '6f371f', v(.301, 1.006), v(.417, .997), .029, .007, 7)
     plume = m.bone('Plume', head, v(.159, 1.091))
     for i in range(-5, 6):
@@ -984,10 +1049,11 @@ def phoenix(name):
                    (quill, ember, pale), v(.011, .062, .007*i), True)
     for s in SIDES:
         eye = v(.276, 1.057, s*.078)
-        m.oval(head, SHADOW, eye, (.03, .019, .011), 6)
-        m.oval(head, pale, eye+.009*s*Z, (.015, .012, .008), 5, LIGHT)
-        m.oval(head, SHADOW, eye+.015*s*Z+.003*X, (.006, .009, .004), 4)
-        m.oval(head, BELT, v(.363, 1.05, .039*s), (.009, .005, .005), 4)
+        if not detail:
+            m.oval(head, SHADOW, eye, (.03, .019, .011), 6)
+            m.oval(head, pale, eye+.009*s*Z, (.015, .012, .008), 5, LIGHT)
+            m.oval(head, SHADOW, eye+.015*s*Z+.003*X, (.006, .009, .004), 4)
+            m.oval(head, BELT, v(.363, 1.05, .039*s), (.009, .005, .005), 4)
         m.tube(head, core, eye+v(.045, .007, -.02*s), eye+v(-.059, .026, .004*s), .01, .022, 6, FUR)
         for i in range(6):
             a = eye+v(-.02, .033-.02*i)
@@ -1008,6 +1074,9 @@ def phoenix(name):
         foot = v(.034-.109*s, .061, .147*s)
         leg = m.bone('Talon', 0, hip, s)
         toe = m.bone('Toe', leg, knee, s)
+        if detail:
+            from .sylvan_beasts import talons
+            talons(m, toe, knee, foot, s)
         m.tube(leg, core, hip, knee, .094, .048, 8, FUR)
         for i in range(8):
             d = v(cos(tau*i/8), 0, sin(tau*i/8))
@@ -1015,7 +1084,7 @@ def phoenix(name):
         m.loft(toe, '935929', [(knee, .037,.032), (.6*knee+.4*foot, .026,.024, 'bb7d44'),
                                (foot+.029*Y,.021,.022), (foot,.035,.038,'ad7035')], 7, CLOTH, foot-knee, Z)
         m.tube(toe, '618589', knee-.022*Y, knee-.038*Y+.011*X, .031, .031, 7, TEAM)
-        for i in (-1, 0, 1):
+        for i in (() if detail else (-1, 0, 1)):
             joint = foot+v(.113-.032*abs(i), -.015, .062*i)
             m.tube(toe, 'ab713b', foot, joint, .024, .016, 5)
             m.spike(toe, SHADOW, joint, joint+v(.039, -.044, .017*i), .018, CLOTH)
@@ -1068,9 +1137,9 @@ def phoenix(name):
     return m
 
 
-def treant(name):
+def treant(name, detail):
     ancient = name == 'ancient-treant'
-    m = Skin(name, 3.64 if ancient else 3.12)
+    m = Skin(name, 3.64 if ancient else 3.12, detail)
     bark, outer, root = ('392b1b', '928465', '796541') if ancient else ('483727', 'b5a288', '756046')
     moss = '62621e' if ancient else '757034'
     trunk = m.bone('Spine', 0, v(-.08, .516))
@@ -1078,6 +1147,9 @@ def treant(name):
     canopy = m.bone('Plume', crown, v(.051, 1.029))
 
     def bough(bone, path, radii, n=5, paint=None, joints=None):
+        if detail:
+            from .sylvan_beasts import branch
+            return branch(m, bone, path, radii, n, paint, joints, bark, outer, root, moss)
         # Sweep a twisted, fluted branch along successive tangent frames.
         # Let the ridges carry light down into the roots.
         first = len(m.xyz)
@@ -1100,6 +1172,9 @@ def treant(name):
             m.tris.extend([(first, first+j+1, first+j), (last, last+j, last+j+1)])
 
     def oak_leaves(p, count, radius, seed):
+        if detail:
+            from .sylvan_beasts import foliage
+            return foliage(m, canopy, p, count, radius, seed, ancient)
         # Low, broken layers of foliage around an exposed twig. The short
         # leaves at its centre form a crown above the longer hanging sprays.
         for j in range(count):
@@ -1136,6 +1211,9 @@ def treant(name):
               moss if i%4 == 2 else outer if i%3 else root, joints)
     for s in SIDES:
         eye = v(.083+.093*girth, .922+.018*s, .046*girth*s)
+        if detail:
+            from .sylvan_beasts import knot
+            knot(m, crown, eye, s, bark, root)
         m.oval(crown, '241e14', eye, (.016, .031, .024), 5, 6)
         bough(crown, [eye-.068*s*Z+.026*Y, eye+.031*Y+.018*X, eye+.058*s*Z+.064*Y],
               [.023, .017, .015], paint=root)

@@ -17,18 +17,22 @@ RISEN = ('zombie', 'flesh-golem')
 GHOUL = ('ghoul', 'alghoul')
 
 
-def model(name):
+def model(name, detail=False):
     if name in ('death-weaver', 'fate-weaver'):
-        return spider(name)
+        return spider(name, detail)
     if name in ('dark-knight', 'death-knight'):
-        return cavalry(name)
+        return cavalry(name, detail)
     if name in GHOUL:
-        return crawler(name)
-    return walker(name)
+        return crawler(name, detail)
+    return walker(name, detail)
 
 
 def blade(m, joint, hand, axis, length, steel, trim):
     axis = unit(axis)
+    if m.detail:
+        from .necro_body import sword
+        sword(m, joint, hand, axis, length, steel, trim)
+        return
     edge = axis[1]*X-axis[0]*Y
     wide = length > .6
     guard = hand+(.15 if wide else .085)*axis
@@ -64,6 +68,10 @@ def face(m, neck, c, flesh):
     dead = name in RISEN or beast
     head = m.bone('Skull', neck, c-v(.046, .069))
     jaw = m.bone('Jaw', head, c-v(.022, .023))
+    if m.detail:
+        from .necro_faces import visage
+        visage(m, head, jaw, c, flesh)
+        return head
     shade = '594d46' if skull else '654840' if dead else '695354'
     drop = .045 if beast or name == 'zombie' else .015 if skull or name in VAMPIRE else .006
     # Cheek hollow, brow ridge, receding temple and domed crown.
@@ -178,6 +186,10 @@ def legs(m, s, flesh, cloth):
     thigh = m.bone('Thigh', 0, hip, s)
     shin = m.bone('Shin', thigh, knee, s)
     foot = m.bone('Hoof', shin, ankle, s)
+    if m.detail:
+        from .necro_body import stride
+        stride(m, s, thigh, shin, foot, hip, knee, ankle, flesh, cloth, size)
+        return
     bare = name in RISEN or name in ('mummy', 'halfling') or bony
     hide = '352a2a' if name in VAMPIRE else BOOT
     if bony:
@@ -216,6 +228,10 @@ def legs(m, s, flesh, cloth):
 
 
 def ribs(m, chest, arch):
+    if m.detail:
+        from .necro_body import ribcage
+        ribcage(m, chest, arch)
+        return
     m.oval(0, ASH, v(0, .51), (.081, .055, .123), 7)
     m.tube(chest, ASH, v(-.042, .51), v(-.071, .921), .035, .043)
     m.tube(chest, BONE, v(.087, .718), v(.095, .868), .018, .025)
@@ -243,6 +259,10 @@ def ribs(m, chest, arch):
 def robe(m, chest, cloth, trim):
     ghost = m.name in SHADE
     hem = m.bone('Mantle', 0, v(0, .56))
+    if m.detail:
+        from .necro_body import vestment
+        vestment(m, chest, hem, cloth, trim)
+        return
     # Each pleat is drawn downwind, with a different torn edge at its end.
     n = 32 if ghost else 28
     start = len(m.xyz)
@@ -289,6 +309,10 @@ def robe(m, chest, cloth, trim):
 
 def cape(m, joint, root, colour, rider=False):
     tail = m.bone('Mantle', joint, root)
+    if m.detail:
+        from .necro_body import cloak
+        cloak(m, joint, tail, root, colour, rider)
+        return
     # One continuous drape with folds that radiate from the neck fastening.
     n = 34 if rider else 26
     start = len(m.xyz)
@@ -312,6 +336,11 @@ def cape(m, joint, root, colour, rider=False):
 
 def staff(m, joint, hand, arch):
     p = hand+v(.123, .62)
+    if m.detail:
+        from .necro_body import reliquary
+        reliquary(m, joint, p, hand, arch)
+        m.bone('Grip', joint, p+.072*Y+.068*X, label='muzzle')
+        return
     m.tube(joint, BLACK if arch else BOOT, hand-v(.139, .699), p, .021, .034, 7)
     m.tube(joint, BRASS if arch else STEEL, p-.092*Y, p, .036, .052, 6, METAL)
     top = p+.072*Y
@@ -335,6 +364,10 @@ def weapon(m, s, arm, hand):
     name = m.name
     if name == 'skeleton-warrior' and s < 0:
         p = hand+v(.091, .013)
+        if m.detail:
+            from .necro_body import kite
+            kite(m, arm, p)
+            return
         m.loft(arm, RUST, [(p-.315*Y, .021, .036), (p-.133*Y, .033, .148),
                (p+.224*Y, .034, .163), (p+.281*Y, .029, .104, DARK)], 6, METAL)
         m.loft(arm, '582f29', [(p+v(.031, -.271), .008, .034), (p+v(.031, -.095), .015, .116),
@@ -348,6 +381,10 @@ def weapon(m, s, arm, hand):
         grip = m.bone('Sword', arm, hand, s)
         if name == 'skeleton':
             top = hand+v(.362, -.143)
+            if m.detail:
+                from .necro_body import axe
+                axe(m, grip, hand, top)
+                return
             m.tube(grip, WOOD, hand-v(.126, -.056), top+.039*X, .022, .019)
             m.loft(grip, RUST, [(top-.058*X, .055, .029), (top+.045*X, .045, .041),
                    (top+.136*X, .13, .023), (top+.173*X, .117, .008, ASH)], 6, METAL, X, Y)
@@ -376,15 +413,23 @@ def paired(m, chest, flesh, cloth, lord):
         fork = centre+.492*axis
         edge = v(-axis[1], axis[0])
         m.tube(grip, WOOD, centre-.771*axis, fork, .023, .021)
-        m.tube(grip, IRON, fork-.098*edge, fork+.098*edge, .019)
-        for i in range(-1, 2):
-            p = fork+.092*edge*i
-            m.spike(grip, STEEL, p, p+.265*axis, .019)
+        if m.detail:
+            from .necro_body import pitchfork
+            pitchfork(m, grip, fork, axis, edge)
+        else:
+            m.tube(grip, IRON, fork-.098*edge, fork+.098*edge, .019)
+            for i in range(-1, 2):
+                p = fork+.092*edge*i
+                m.spike(grip, STEEL, p, p+.265*axis, .019)
     for s in SIDES:
         hand = centre-axis*s*(.071 if lord else .147)
         hinge = v(0, .863, s*.176)
         elbow = v(.061-.059*s, .689, .216*s)
         bent = blend(chest, grip, .38)
+        if m.detail:
+            from .necro_body import double_grip
+            double_grip(m, s, chest, bent, grip, hinge, elbow, hand, axis, cloth, flesh, lord)
+            continue
         m.loft(chest, cloth, [(hinge, .078, .076), (.49*hinge+.51*elbow, .081, .069),
                (elbow-.02*Y, .056, .064, cloth, bent)], 8, CLOTH, elbow-hinge, Z)
         m.loft(bent, cloth, [(elbow, .061, .057), (.63*elbow+.37*hand, .07, .065),
@@ -437,6 +482,13 @@ def arms(m, chest, s, flesh, cloth):
               else 'Cast' if ghost or name == 'zombie' else 'Fist' if heavy or upright else 'Shield')
     arm = m.bone(motion, chest, shoulder, s)
     fore = m.bone('Elbow', arm, elbow, s) if cut else arm
+    if m.detail:
+        from .necro_body import reach
+        reach(m, s, arm, fore, shoulder, elbow, hand, flesh, cloth,
+              heavy or casting or sling or cut or name == 'skeleton-warrior')
+        if heavy or casting or sling or cut or name == 'skeleton-warrior':
+            weapon(m, s, fore, hand)
+        return
     muscle = .112 if heavy else .024 if name in GUARD else .059
     sleeve = flesh if heavy or name in GUARD else cloth
     m.oval(arm, sleeve, shoulder, (muscle*1.25, muscle*1.26, muscle*1.26), 7)
@@ -549,8 +601,9 @@ def shroud(m, chest, shade):
                    .035, Z, BLACK, '443f47', bend=1.27)
 
 
-def walker(name):
-    m = Skin(name, .86 if name == 'halfling' else 1.69 if name in LICH or name == 'flesh-golem' else 1.5)
+def walker(name, detail):
+    m = Skin(name, .86 if name == 'halfling' else 1.69 if name in LICH or name == 'flesh-golem' else 1.5,
+             detail)
     chest = m.bone('Spine', 0, v(0, .557))
     heavy = name == 'flesh-golem'
     ghost = name in SHADE
@@ -588,7 +641,10 @@ def walker(name):
            (v(0, .584), .13, .157)], 12, 7)
     m.vane(0, v(-.091, .584, .114), v(-.186, .376, .198), .032, Z, BLUE, BLUE, TEAM)
     m.oval(0, trim, v(.135, .557), (.023, .034, .032), 5, METAL)
-    if name not in LICH:
+    if m.detail:
+        from .necro_body import costume
+        costume(m, chest, cloth, flesh)
+    elif name not in LICH:
         shroud(m, chest, cloth)
     head = face(m, chest, c, flesh)
     for s in SIDES:
@@ -624,7 +680,7 @@ def walker(name):
             m.tube(chest, BLACK, p-.037*Z, p+.034*Z+.012*Y, .006, n=4)
             p = c+v(.065-.0013*(i-4)**2, -.059+i*.018, .013)
             m.tube(head, VOID, p-.015*Z, p+.015*Z+.01*Y, .004, n=4)
-    if name == 'mummy':
+    if name == 'mummy' and not detail:
         for i in range(6):
             p = v(.007, .584+.054*i)
             m.loft(chest, 'b69e73' if i % 2 else WRAP,
@@ -667,12 +723,14 @@ def walker(name):
             return p+X*lean[name]*shift
         m.xyz = [bent(p, m.joints[bones[0]][0]) for p, bones in zip(m.xyz, m.bones)]
         m.joints = [(joint, parent, bent(p, joint)) for joint, parent, p in m.joints]
+    if detail:
+        m.round_lofts()
     return m
 
 
-def crawler(name):
+def crawler(name, detail):
     savage = name == 'alghoul'
-    m = Skin(name, 1.57 if savage else 1.42)
+    m = Skin(name, 1.57 if savage else 1.42, detail)
     flesh = '785846' if savage else '84766c'
     chest = m.bone('Spine', 0, v(-.211, .388))
     m.loft(chest, flesh, [(v(-.396, .526), .067, .096, flesh, 0),
@@ -685,6 +743,11 @@ def crawler(name):
     m.loft(neck, flesh, [(v(.167, .785), .141, .122), (v(.296, .801), .105, .121),
            (v(.403, .764), .081, .092), (c, .072, .065)], 9, 10, X, Y)
     head = face(m, neck, c, flesh)
+    if detail:
+        from .necro_fauna import haunches
+        haunches(m, chest, neck, head, c, flesh, savage)
+        m.round_lofts()
+        return m
     for i in range(5):
         p = c+v(-.105+.04*i, .066)
         m.spike(head, ASH, p, p+v(-.106, .075-.009*i), .023, 10)
@@ -741,9 +804,9 @@ def crawler(name):
     return m
 
 
-def spider(name):
+def spider(name, detail):
     pale = name == 'fate-weaver'
-    m = Skin(name, 2.26 if pale else 2.09)
+    m = Skin(name, 2.26 if pale else 2.09, detail)
     plate, rim = ('ceb795', '957145') if pale else ('3c3637', '66534d')
     thorax = m.bone('Spine', 0, v(-.101, .464))
     belly = m.bone('Tail', 0, v(-.101, .51))
@@ -754,6 +817,11 @@ def spider(name):
     m.oval(thorax, BLACK, v(.152, .509), (.356, .258, .253), 11)
     m.oval(thorax, plate, v(.174, .589), (.313, .229, .241), 10, METAL)
     head = m.bone('Bite', thorax, v(.322, .521))
+    if detail:
+        from .necro_fauna import carapace
+        carapace(m, thorax, belly, head, plate, rim, pale)
+        m.round_lofts()
+        return m
     m.loft(head, plate, [(v(.298, .508), .088, .141), (v(.409, .497), .16, .202),
            (v(.51, .467), .14, .197), (v(.589, .464), .096, .128)], 12, 14, X, Y)
     for s in SIDES:
@@ -841,9 +909,9 @@ def spider(name):
     return m
 
 
-def cavalry(name):
+def cavalry(name, detail):
     death = name == 'death-knight'
-    m = Skin(name, 1.81)
+    m = Skin(name, 1.81, detail)
     coat = '27232b'
     trim = '681525' if death else '433c45'
     barrel(m, coat, [(-.448, .537, .083, .097), (-.361, .521, .192, .172),
@@ -881,6 +949,11 @@ def cavalry(name):
     rider = m.bone('Rider', 0, seat)
     throat = seat+v(.047, .354)
     helm = m.bone('Skull', rider, throat)
+    if detail:
+        from .necro_fauna import knight
+        knight(m, rider, helm, neck, tail, head, throat, muzzle, seat, trim, coat, death)
+        m.round_lofts()
+        return m
     m.loft(rider, BLACK, [(seat, .118, .133), (seat+.097*Y, .106, .12, trim),
            (seat+v(.033, .21), .132, .153), (seat+v(.035, .292), .127, .159),
            (throat, .087, .108, IRON)], 10, METAL)

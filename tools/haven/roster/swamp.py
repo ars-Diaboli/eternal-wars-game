@@ -5,6 +5,9 @@ import numpy as np
 
 from skin import (BELT, BOOT, BRONZE, CLOTH, DARK, EDGE, FUR, GOLD, IVORY, LIGHT, LINEN, METAL,
                   SHADOW, SIDES, TEAM, WOOD, X, Y, Z, Skin, blend, unit, v)
+from . import swamp_anatomy as sculpt
+from . import swamp_fauna as fauna
+from . import swamp_tribe as tribe
 
 MOSS, JADE, SEA, REED = '696137', '455952', '5eaf97', 'ab965d'
 BLOOD, INK, RUST = '672632', '19171a', '9c5129'
@@ -13,6 +16,8 @@ SCALE, VEIN, FEATHER = 16, 9, 11
 
 def quill(m, bone, a, b, width, normal, base, tip, bend=.32):
     """Orient the feather's rachis along its shaft, independent of joint rotation."""
+    if m.detail:
+        return sculpt.plume(m, bone, a, b, width, normal, base, tip, bend)
     start = len(m.xyz)
     m.vane(bone, a, b, width, normal, base, tip, FEATHER, bend)
     m.finish[start:] = [(FEATHER, .5, 0)] + [
@@ -21,6 +26,8 @@ def quill(m, bone, a, b, width, normal, base, tip, bend=.32):
 
 def carapace(m, bone, p, normal, along, length, width, paint, edge, finish=METAL):
     """Rounded, overlapping scute. The arched upper rim casts a line across the next plate."""
+    if m.detail:
+        return sculpt.scute(m, bone, p, normal, along, length, width, paint, edge, finish, 16)
     n = unit(normal)
     a = unit(along-n*np.dot(along, n))
     m.loft(bone, paint, [(p-.028*n, length*.92, width*.91),
@@ -30,6 +37,8 @@ def carapace(m, bone, p, normal, along, length, width, paint, edge, finish=METAL
 
 def winding(m, joint, path, paint, belly, n=10, finish=SCALE):
     """Round coils. Transport the lateral axis so tight bends keep their belly stripe."""
+    if m.detail:
+        return sculpt.coil(m, joint, path, paint, belly, finish)
     lateral = Z
     for i, (p, radius, *bind) in enumerate(path):
         tangent = unit(path[min(i+1, len(path)-1)][0] - path[max(i-1, 0)][0])
@@ -49,6 +58,8 @@ def winding(m, joint, path, paint, belly, n=10, finish=SCALE):
 
 
 def clawed(m, joint, p, paint, span=1, web=False):
+    if m.detail:
+        return sculpt.paw(m, joint, p, paint, span, web)
     m.oval(joint, paint, p+.036*X, (.097*span, .059, .082*span), 7, SCALE)
     if web:
         # The three long fingers share a scalloped web against the ground.
@@ -77,6 +88,9 @@ def legs(m, paint, ranks, height=.42, width=.145, bulk=.111):
             foot = knee+v(.058*s-.033 if front else .044-.043*s, -.156, .04*s)
             leg = m.bone('Foreleg' if front else 'Haunch', 0, hip, s, str(i))
             shin = m.bone('Hock', leg, knee, s if front else -s, str(i))
+            if m.detail:
+                sculpt.leg(m, leg, shin, hip, knee, foot, s, bulk, paint)
+                continue
             # A single taper bridges the knee and the hock.
             m.loft(leg, paint, [(foot-.018*Y, .056, .046, paint, shin),
                         (foot+.047*Y-.017*X, .046, .044, paint, shin),
@@ -94,7 +108,8 @@ def torso(m, paint, size, y=.48, finish=CLOTH):
     m.loft(0, paint, [(v(x*length, y+rise), ry*height, rz*width)
                       for x, rise, ry, rz in ((-1, .02, .44, .44), (-.77, .01, .84, .89),
                               (-.38, 0, .92, .99), (.05, 0, .94, .94), (.47, .031, 1.12, 1.04),
-                              (.77, .043, 1, .92), (1, .039, .58, .69))], 14, finish, X, Y)
+                              (.77, .043, 1, .92), (1, .039, .58, .69))], 26 if m.detail else 14,
+           finish, X, Y, smooth=4 if m.detail else 1)
 
 
 def tail(m, paint, belly, base, whip=False):
@@ -134,6 +149,10 @@ def reptile(m, parent, p, k, paint, throat, iris, crest, s=0, label=''):
     h = m.bone('Skull', parent, p, s, label)
     jaw = m.bone('Jaw', h, at(.023, -.034), s, label)
     head_start = len(m.xyz)
+    if m.detail:
+        sculpt.reptile(m, h, jaw, at, k, paint, throat, iris, hunter, hydra, dragon)
+        tilt_head(m, head_start, p, hunter, hydra, dragon)
+        return h
     m.loft(h, paint, [(at(x, y), ry*k, rz*k) for x, y, ry, rz in (
         (-.093, .014, .071, .089), (-.015, .026, .097, .142), (.062, .036, .088, .146),
         (.13, .028, .068, .115), (.203, .016, .045, .086), (.265, .009, .042, .075),
@@ -180,16 +199,22 @@ def reptile(m, parent, p, k, paint, throat, iris, crest, s=0, label=''):
             m.spike(jaw, RUST, t, at(.396, -.24, .041*side), .008*k)
     # Keep both articulated pivots and draw the jaws forward to a narrow point.
     # The long-necked fliers carry their heads dipped towards the ground.
+    tilt_head(m, head_start, p, hunter, hydra, dragon)
+    return h
+
+
+def tilt_head(m, head_start, p, hunter, hydra, dragon):
     for i in range(head_start, len(m.xyz)):
         x, y, z = m.xyz[i]-p
         slope = .37 if dragon else .102 if not hunter else .02
         m.xyz[i] = p+v(x*(1.07 if dragon else .97), y*(.78 if dragon else .91)-slope*x,
                        z*(.72 if dragon else .84 if hydra else .93))
-    return h
 
 
 def hood(m, neck, p, k, paint, lining):
     spread = {s: m.bone('Plume', neck, p+k*v(-.102, -.365, .07*s), s) for s in SIDES}
+    if m.detail:
+        return sculpt.hood(m, neck, spread, p, k, paint, lining, False)
     # Arch the hood backwards and roll both lips toward the throat.
     rings = [(-.54, .12), (-.39, .222), (-.22, .344), (-.07, .407), (.042, .383), (.119, .29), (.141, .117)]
     for s in SIDES:
@@ -234,6 +259,9 @@ def hood(m, neck, p, k, paint, lining):
 def cobra_hood(m, neck, p, paint, bronze, royal):
     # The folded edge rolls forward at the crest and falls behind the jaw.
     k = 1.11 if royal else 1
+    if m.detail:
+        spread = {s: m.bone('Plume', neck, p+k*v(-.102, -.365, .07*s), s) for s in SIDES}
+        return sculpt.hood(m, neck, spread, p, k, paint, bronze, royal)
     ribs = ((-.53, .131, -.166), (-.43, .22, -.237), (-.32, .306, -.304),
             (-.217, .377, -.362), (-.114, .412, -.379), (-.015, .411, -.341),
             (.065, .367, -.226), (.116, .294, -.091), (.132, .144, .016))
@@ -291,22 +319,27 @@ def cobra_head(m, neck, p, paint, bronze, royal):
     m.loft(h, paint, [(p+v(x, y), ry, rz) for x, y, ry, rz in (
         (-.137, .018, .096, .128), (-.037, .033, .117, .171), (.066, .04, .109, .167),
         (.136, .034, .084, .143), (.2, .024, .061, .113), (.266, .011, .061, .102),
-        (.307, -.006, .045, .088), (.328, -.014, .022, .064))], 12, SCALE, X, Y)
+        (.307, -.006, .045, .088), (.328, -.014, .022, .064))], 24 if m.detail else 12, SCALE, X, Y,
+           smooth=3 if m.detail else 1)
     m.loft(jaw, bronze, [(p+v(x, y), ry, rz) for x, y, ry, rz in (
         (-.063, -.039, .071, .12), (.028, -.055, .066, .149),
         (.107, -.112, .042, .124), (.155, -.188, .034, .105),
-        (.227, -.25, .026, .085), (.28, -.245, .013, .051))], 9, SCALE, X, Y)
+        (.227, -.25, .026, .085), (.28, -.245, .013, .051))], 16 if m.detail else 9, SCALE, X, Y,
+           smooth=3 if m.detail else 1)
     m.loft(jaw, '722632', [(p+v(x, y), ry, rz) for x, y, ry, rz in (
         (.014, -.023, .06, .126), (.084, -.04, .063, .121),
         (.132, -.108, .05, .103), (.176, -.178, .027, .093),
-        (.262, -.227, .012, .059))], 8, CLOTH, X, Y)
+        (.262, -.227, .012, .059))], 16 if m.detail else 8, CLOTH, X, Y, smooth=3 if m.detail else 1)
+    if m.detail:
+        sculpt.cobra(m, h, jaw, p, paint, bronze, royal)
     for s in SIDES:
         def at(x, y, z):
             return p+v(x, y, s*z)
-        eye = at(.129, .051, .145)
-        m.oval(h, INK, eye, (.046, .032, .018), 7)
-        m.oval(h, 'ffae25', eye+v(.007, 0, .011*s), (.024, .018, .012), 7, LIGHT)
-        m.oval(h, INK, eye+v(.01, 0, .022*s), (.005, .017, .005), 4)
+        if not m.detail:
+            eye = at(.129, .051, .145)
+            m.oval(h, INK, eye, (.046, .032, .018), 7)
+            m.oval(h, 'ffae25', eye+v(.007, 0, .011*s), (.024, .018, .012), 7, LIGHT)
+            m.oval(h, INK, eye+v(.01, 0, .022*s), (.005, .017, .005), 4)
         m.loft(h, bronze, [(at(-.135, .12, .15), .012, .018),
                            (at(.018, .12, .139), .041, .041, paint),
                            (at(.103, .092, .153), .027, .024),
@@ -341,8 +374,8 @@ def cobra_head(m, neck, p, paint, bronze, royal):
                 'a64641', 'd87a68', 5, CLOTH)
 
 
-def haspid(name):
-    m = Skin(name, 2.45)
+def haspid(name, detail=False):
+    m = Skin(name, 2.45, detail)
     royal = name == 'royal-haspid'
     paint, lining = ('776554', 'edb869') if royal else ('355b6a', 'd4a674')
     bronze = 'dc953d' if royal else 'b37e51'
@@ -373,6 +406,15 @@ def haspid(name):
     path.extend([(v(.611, .036, .459), .031, tip), (v(.757, .024, .471), .003, tip)])
     # The outer loop falls toward the viewer, with the belly down and a bronze
     # seam on each flank. Wrap the scales in arc length around the entire coil.
+    if detail:
+        sculpt.coil(m, 0, path, paint, lining, sections=48, ground=True)
+    else:
+        ground_coils(m, path, paint, lining, bronze)
+
+    return raised_cobra(m, path, paint, lining, bronze, royal)
+
+
+def ground_coils(m, path, paint, lining, bronze):
     distance = 0
     start = len(m.xyz)
     n = 16
@@ -393,6 +435,8 @@ def haspid(name):
     for i in range(1, n-1):
         m.tris.extend([(start, start+i+1, start+i), (last, last+i, last+i+1)])
 
+
+def raised_cobra(m, path, paint, lining, bronze, royal):
     hinge, p = v(.218, .33), v(.225, 1.065)
     spine = m.bone('Spine', 0, hinge)
     neck = m.bone('Neck', spine, v(.032, .655))
@@ -414,14 +458,15 @@ def haspid(name):
             (center-.015*n-.078*Z, .079, .018),
             (center+.001*n-.013*t, .071, .015),
             (center-.015*n+.078*Z, .079, .018),
-            (center-.093*n+.142*Z+.038*t, .039, .01, bronze)], 6, SCALE, Z, t)
+            (center-.093*n+.142*Z+.038*t, .039, .01, bronze)], 14 if m.detail else 6,
+               SCALE, Z, t, smooth=3 if m.detail else 1)
     cobra_hood(m, neck, p, 'c18b49' if royal else paint, bronze, royal)
     cobra_head(m, neck, p, 'c69250' if royal else paint, bronze, royal)
     return m
 
 
-def basilisk(name):
-    m = Skin(name, 2.12)
+def basilisk(name, detail=False):
+    m = Skin(name, 2.12, detail)
     greater = name == 'greater-basilisk'
     paint, belly = ('32504c', '8a9e71') if greater else ('454939', '81825c')
     torso(m, paint, (.468, .226, .211), .356, SCALE)
@@ -471,11 +516,13 @@ def basilisk(name):
                     m.tube(bone, REED, knee-k*t, knee+(.013-k)*t, .099-k*.04, .099-k*.04, 8, METAL)
     if greater:
         carapace(m, 0, v(.452, .364), X, Y, .081, .081, BRONZE, REED)
+    if detail:
+        sculpt.dorsal(m, paint, belly)
     return m
 
 
-def hydra(name):
-    m = Skin(name, 3.25)
+def hydra(name, detail=False):
+    m = Skin(name, 3.25, detail)
     chaos = name == 'chaos-hydra'
     paint, belly = ('322f29', '702631') if chaos else ('284236', '609078')
     torso(m, paint, (.398, .198, .261), .357, SCALE)
@@ -505,6 +552,9 @@ def hydra(name):
                 t = (j+.5)/6
                 q = (1-t)*path[2][0]+t*bend+.064*X
                 m.vane(neck, q+.074*Y, q-.033*Y, .076, X, paint, belly, SCALE, .54)
+    if detail:
+        sculpt.dorsal(m, paint, belly, True)
+        return m
     for i in range(6):
         for s in SIDES:
             p = v(.028-.075*i, .528-.007*i, s*.116)
@@ -512,8 +562,8 @@ def hydra(name):
     return m
 
 
-def wyvern(name):
-    m = Skin(name, 2.64)
+def wyvern(name, detail=False):
+    m = Skin(name, 2.64, detail)
     king = name == 'wyvern-monarch'
     paint, lining = ('264846', '574434') if king else ('565935', '906e3e')
     torso(m, paint, (.351, .144, .122), .479, SCALE)
@@ -527,7 +577,9 @@ def wyvern(name):
             (v(.368, 1.036), .063), (v(.441, .987), .069), (p, .074)]
     winding(m, neck, path, paint, lining, 15)
     h = reptile(m, neck, p, .863, paint, lining, 'f8bf37', lining)
-    if king:
+    if detail:
+        sculpt.mane(m, neck, path, paint, lining)
+    if king and not detail:
         for i in range(-2, 3):
             a = p+v(.025, .078, i*.052)
             m.vane(h, a, a+v(-.195, .216-.026*abs(i), .047*i), .032, Z, paint, REED, METAL, .34)
@@ -560,8 +612,12 @@ def wyvern(name):
         m.oval(fan, paint, knuckle, (.059, .063, .065), 9, SCALE)
         m.loft(fan, paint, [(wrist, .044, .049), (.71*wrist+.29*knuckle, .058, .047),
                             (.37*wrist+.63*knuckle, .039, .035),
-                            (knuckle, .036, .031)], 11, SCALE, knuckle-wrist, Z)
+                            (knuckle, .036, .031)], 21 if detail else 11, SCALE, knuckle-wrist, Z,
+               smooth=3 if detail else 1)
         m.spike(fan, REED, knuckle, knuckle+v(.05, .084), .024)
+        if detail:
+            sculpt.bat(m, fan, wrist, elbow, knuckle, tips, paint, lining, s, king)
+            continue
         for i, tip in enumerate(tips):
             # A common wrist carries the fan. The trailing edge returns to the planted talon.
             if i==0:
@@ -607,15 +663,16 @@ def wyvern(name):
     return m
 
 
-def insect(name):
-    m = Skin(name, 1.33)
+def insect(name, detail=False):
+    m = Skin(name, 1.33, detail)
     fly = name == 'serpent-fly'
     paint, trim = ('61351f', 'bf894a') if fly else ('555323', 'a7914b')
     spine = m.bone('Spine', 0, v(0, .56))
     m.loft(spine, paint, [(v(-.118, .424), .098, .093), (v(-.079, .54), .095, .081),
                           (v(-.031, .609), .081, .112, trim), (v(.013, .691), .055, .074),
                           (v(.064, .817), .048, .052), (v(.082, .883), .073, .082, trim),
-                          (v(.116, .958), .054, .061)], 10, SCALE)
+                          (v(.116, .958), .054, .061)], 18 if detail else 10, SCALE,
+           smooth=3 if detail else 1)
     if fly:
         coil = m.bone('Tail', 0, v(-.114, .487))
         path = [(v(-.076, .535), .106, 0), (v(-.199, .485), .115),
@@ -636,7 +693,8 @@ def insect(name):
         abdomen = m.bone('Tail', 0, v(-.115, .495))
         m.loft(abdomen, paint, [(v(-.678, .212), .012, .012), (v(-.566, .319), .07, .081),
                     (v(-.447, .416), .114, .115), (v(-.261, .473), .112, .128),
-                    (v(-.072, .496), .078, .074, trim)], 12, SCALE, X, Y)
+                    (v(-.072, .496), .078, .074, trim)], 22 if detail else 12, SCALE, X, Y,
+               smooth=3 if detail else 1)
         for i in range(5):
             a = v(-.133-.076*i, .491-.005*i*i)
             m.tube(abdomen, '796a28', a, a-v(.027, .011), .102, .116, 9, SCALE)
@@ -644,20 +702,31 @@ def insect(name):
             for i in range(5):
                 a = v(-.11, .562+.013*i, .023*s*i)
                 b = v(-.681+.032*i, .307-.019*i, .032*s*i)
+                if detail:
+                    m.loft(abdomen,paint,[(a,.021,.017),(.75*a+.25*b+.021*Y,.071,.036,trim),
+                                          (.43*a+.57*b+.044*Y,.078,.026),
+                                          (.21*a+.79*b+.037*Y,.043,.014),(b,.002,.003,trim)],
+                           15,METAL,b-a,s*Z-Y,smooth=3)
+                    sculpt.moss(m,abdomen,.37*a+.63*b,.139,s,3)
+                    continue
                 m.vane(abdomen, a, b, .053, Y+s*Z, paint, trim, METAL, .6)
     h = m.bone('Skull', spine, v(.12, .954))
     m.loft(h, trim, [(v(.274, .911), .021, .023), (v(.236, .955), .056, .064),
                      (v(.205, .991), .066, .097), (v(.17, 1.041), .087, .122, paint),
-                     (v(.098, 1.083), .051, .071, paint)], 10, METAL)
+                     (v(.098, 1.083), .051, .071, paint)], 19 if detail else 10, METAL,
+           smooth=3 if detail else 1)
     jaw = m.bone('Jaw', h, v(.207, .96))
     for s in SIDES:
         z = s*Z
         eye = v(.213, 1.022)+.094*z
-        m.oval(h, '273a26', eye, (.054, .064, .042), 9, METAL)
-        m.oval(h, '4f8456', eye+.016*X+.014*z, (.043, .048, .032), 7, METAL)
-        m.vane(h, eye-.022*X+.044*z+.022*Y, eye+.038*X+.044*z-.012*Y, .013, z,
-               '54b580', 'b9fff0', LIGHT)
-        m.vane(h, eye+.062*X-.014*Y, eye-.213*X+.134*Y+.079*z, .039, z, paint, trim, METAL, .4)
+        if detail:
+            fauna.mantid(m, h, jaw, spine, s, paint, trim)
+        else:
+            m.oval(h, '273a26', eye, (.054, .064, .042), 9, METAL)
+            m.oval(h, '4f8456', eye+.016*X+.014*z, (.043, .048, .032), 7, METAL)
+            m.vane(h, eye-.022*X+.044*z+.022*Y, eye+.038*X+.044*z-.012*Y, .013, z,
+                   '54b580', 'b9fff0', LIGHT)
+            m.vane(h, eye+.062*X-.014*Y, eye-.213*X+.134*Y+.079*z, .039, z, paint, trim, METAL, .4)
         for j in range(3):
             a = v(-.042+.044*j, .614+.079*j)+(.092-.016*j)*z
             m.vane(spine, a+.056*X, a+v(-.129, .105), .078, z, trim, paint, METAL, .27)
@@ -674,14 +743,17 @@ def insect(name):
         limb = m.bone('UpperArm', spine, root, s)
         blade = m.bone('Sword', limb, hinge, s)
         m.loft(limb, paint, [(root, .052, .036), (.52*root+.48*bend, .039, .035),
-                             (bend, .047, .042, trim)], 7, SCALE, bend-root, Z)
+                             (bend, .047, .042, trim)], 15 if detail else 7, SCALE, bend-root, Z,
+               smooth=3 if detail else 1)
         m.loft(limb, paint, [(bend-.026*Y, .024, .027),
                              (.8*bend+.2*hinge, .056, .042, trim),
                              (.47*bend+.53*hinge, .072, .046),
                              (.18*bend+.82*hinge, .061, .041),
-                             (hinge, .035, .031, trim)], 6, METAL, hinge-bend, X)
-        m.vane(limb, bend-.025*Y, hinge+.031*Y, .087, z, paint, trim, METAL, .63)
-        for i in range(6):
+                             (hinge, .035, .031, trim)], 18 if detail else 6, METAL, hinge-bend, X,
+               smooth=3 if detail else 1)
+        if not detail:
+            m.vane(limb, bend-.025*Y, hinge+.031*Y, .087, z, paint, trim, METAL, .63)
+        for i in range(0 if detail else 6):
             q = bend+(.17+i*.117)*(hinge-bend)
             m.spike(limb, trim, q, q+v(.085, -.052), .019)
         m.oval(limb, trim, hinge, (.044, .059, .042), 7, METAL)
@@ -691,8 +763,11 @@ def insect(name):
                (.0, .044, .012, .014, trim), (.058, -.033, .041, .023, trim),
                (.114, -.121, .051, .021, 'a66b2b'), (.151, -.209, .044, .017, '99612d'),
                (.16, -.308, .031, .012, '734224'), (.146, -.392, .019, .008, '68291a'))]
-        m.loft(blade, trim, arc+[(tip+v(-.047, -.103), .002, .002, 'b4723a')], 6, METAL, -Y, X)
-        for i in range(8):
+        if detail:
+            fauna.sickle(m, limb, blade, bend, hinge, arc, tip, s, paint, trim)
+        else:
+            m.loft(blade, trim, arc+[(tip+v(-.047, -.103), .002, .002, 'b4723a')], 6, METAL, -Y, X)
+        for i in range(0 if detail else 8):
             a = arc[1+i//2][0]
             if i%2:
                 a = .5*(a+arc[2+i//2][0])
@@ -704,6 +779,9 @@ def insect(name):
                 wing = m.bone('Wing', spine, a, s, str(i))
                 normal = X*.62+.06*Y+z
                 t = unit(np.cross(normal, b-a))
+                if detail:
+                    fauna.forewing(m, wing, a, b, t, z, paint, trim)
+                    continue
                 start = len(m.xyz)
                 m.loft(wing, 'a68149', [(a+u*(b-a), w, .009, c)
                        for u, w, c in ((0, .019, '88572c'), (.33, .085, '926e37'),
@@ -726,6 +804,9 @@ def insect(name):
                                     (b, .032, .034)], 8, SCALE, b-a, Y)
                 m.oval(leg, trim, b, (.044, .055, .041))
                 c = c+v(.074-.138*i, 0, .079*s)
+                if detail:
+                    fauna.insect_legs(m, leg, lower, a, b, c, z, paint, trim, s)
+                    continue
                 m.loft(lower, paint, [(b, .03, .028), (.87*b+.13*c, .048, .033, trim),
                                       (.37*b+.63*c, .026, .019), (c, .014, .012, '563522')],
                        6, SCALE, c-b, X)
@@ -741,20 +822,27 @@ def insect(name):
     return m
 
 
-def owlbear(name):
-    m = Skin(name, 2.15)
+def owlbear(name, detail=False):
+    m = Skin(name, 2.15, detail)
     elder = name == 'elder-owlbear'
     coat, disc, edge = ('362322', '905530', 'ac5929') if elder else ('543529', 'c0a986', '603925')
     torso(m, coat, (.446, .332, .311), .566, FUR)
     neck = m.bone('Bite', 0, v(.188, .594))
     m.loft(neck, coat, [(v(.219,.323), .146, .135), (v(.24,.493), .253, .259),
                         (v(.207,.708), .281, .298), (v(.178,.872), .248, .296),
-                        (v(.12,.976), .157, .241), (v(.089,1.016), .086, .125)], 12, FUR)
+                        (v(.12,.976), .157, .241), (v(.089,1.016), .086, .125)], 24 if detail else 12, FUR,
+           smooth=3 if detail else 1)
     h = m.bone('Skull', neck, v(.328, .801))
     jaw = m.bone('Jaw', h, v(.498, .766))
     m.loft(h, coat, [(v(.393, .614), .109, .104), (v(.369, .727), .187, .218),
                    (v(.368, .842), .203, .258), (v(.339, .979), .183, .219),
-                   (v(.286, 1.062), .107, .145), (v(.229, 1.098), .051, .072)], 14, FUR)
+                   (v(.286, 1.062), .107, .145), (v(.229, 1.098), .051, .072)], 24 if detail else 14,
+           FUR, smooth=3 if detail else 1)
+    if detail:
+        fauna.owl(m, h, jaw, neck, coat, disc, edge, elder)
+        for s in SIDES:
+            bear_limbs(m, s, coat, elder)
+        return m
     m.loft(h, '574635', [(v(.505, .82), .071, .078), (v(.574, .812), .069, .066, '8e8267'),
                          (v(.625, .785), .052, .044), (v(.653, .739), .029, .034, BOOT),
                          (v(.644, .673), .003, .005, INK)], 9, METAL, X-Y, Z)
@@ -792,37 +880,45 @@ def owlbear(name):
                 b = a+v(-.17+.037*wave, -.012-.038*j-.016*i+.029*wave)+.093*z
                 quill(m, 0, a, b, .084+.011*wave, Y+z, coat,
                       '5d3626' if (i+j)%3==0 else '9b552a' if elder else '875234', .56)
-        for front in (False, True):
-            root = v(.197 if front else -.245, .526)+.183*z
-            lifted = front and s > 0
-            bend = root+v(.142 if lifted else -.079, -.219)+.066*z
-            foot = v(.545, .339, .346) if lifted else bend+v(.096, -.241)
-            limb = m.bone('Foreleg' if front else 'Haunch', 0, root, s)
-            leg = m.bone('Hock', limb, bend, s if front else -s, 'fore' if front else 'rear')
-            fur = 'c0aa8f' if elder and front else coat
-            m.loft(limb, coat, [(root+.181*Y, .146, .126), (root, .207, .171),
-                                (.52*root+.48*bend, .171, .132), (bend, .127, .116, coat, leg)],
-                   11, FUR, -Y, X)
-            m.loft(leg, fur, [(bend-.13*(foot-bend), .106, .11, coat),
-                              (.77*bend+.23*foot, .153, .133), (.23*bend+.77*foot, .129, .115),
-                              (foot, .091, .114)], 11, FUR, foot-bend, z)
-            m.oval(leg, fur, foot+.022*X, (.151, .087, .134), 9, FUR)
-            for j in range(8):
-                a = bend+.123*z+.034*(j-3)*X
-                quill(m, leg, a+.075*Y, a+.75*(foot-bend)+.031*z-.036*sin(j*4)*Y,
-                      .043, z, coat, fur)
-            if front:
-                m.tube(leg, RUST, bend, bend+.178*(foot-bend), .136, .134, 9, TEAM)
-            for j in range(4):
-                a = foot+.084*X+.063*(j-1.5)*Z
-                b = a+v((.106 if elder else .077)-abs(j-1.5)*.021, .009, .011*(j-1.5))
-                winding(m, leg, [(a, .037), (b, .031), (b+v(.034,-.026), .023),
-                                 (b+v(.044, -.074), .002)], '564136', INK, 5, METAL)
+        bear_limbs(m, s, coat, elder)
     return m
 
 
-def gorgon(name):
-    m = Skin(name, 2.43)
+def bear_limbs(m, s, coat, elder):
+    z = s*Z
+    for front in (False, True):
+        root = v(.197 if front else -.245, .526)+.183*z
+        lifted = front and s > 0
+        bend = root+v(.142 if lifted else -.079, -.219)+.066*z
+        foot = v(.545, .339, .346) if lifted else bend+v(.096, -.241)
+        limb = m.bone('Foreleg' if front else 'Haunch', 0, root, s)
+        leg = m.bone('Hock', limb, bend, s if front else -s, 'fore' if front else 'rear')
+        fur = 'c0aa8f' if elder and front else coat
+        m.loft(limb, coat, [(root+.181*Y, .146, .126), (root, .207, .171),
+                            (.52*root+.48*bend, .171, .132), (bend, .127, .116, coat, leg)],
+               21 if m.detail else 11, FUR, -Y, X)
+        if m.detail:
+            fauna.bear_paw(m, leg, bend, foot, s, front, elder, fur, coat)
+            continue
+        m.loft(leg, fur, [(bend-.13*(foot-bend), .106, .11, coat),
+                          (.77*bend+.23*foot, .153, .133), (.23*bend+.77*foot, .129, .115),
+                          (foot, .091, .114)], 11, FUR, foot-bend, z)
+        m.oval(leg, fur, foot+.022*X, (.151, .087, .134), 9, FUR)
+        for j in range(8):
+            a = bend+.123*z+.034*(j-3)*X
+            quill(m, leg, a+.075*Y, a+.75*(foot-bend)+.031*z-.036*sin(j*4)*Y,
+                  .043, z, coat, fur)
+        if front:
+            m.tube(leg, RUST, bend, bend+.178*(foot-bend), .136, .134, 9, TEAM)
+        for j in range(4):
+            a = foot+.084*X+.063*(j-1.5)*Z
+            b = a+v((.106 if elder else .077)-abs(j-1.5)*.021, .009, .011*(j-1.5))
+            winding(m, leg, [(a, .037), (b, .031), (b+v(.034,-.026), .023),
+                             (b+v(.044, -.074), .002)], '564136', INK, 5, METAL)
+
+
+def gorgon(name, detail=False):
+    m = Skin(name, 2.43, detail)
     mighty = name == 'mighty-gorgon'
     coat, plate, rump = ('162424', '364442', '57242e') if mighty else ('383121', '615935', '615237')
     torso(m, coat, (.483, .316, .286), .535, SCALE)
@@ -834,7 +930,10 @@ def gorgon(name):
             a = .427*(j+.45*(i%2))
             d = cos(a)*Y + sin(a)*Z
             q = v(x, .561+.069*cos(i*.68+1.93)) + (.307-.049*(i in (0, 6)))*d
-            if mighty:
+            if mighty and detail:
+                fauna.shield_plate(m, 0, q, d, -X-.54*Y, .174, .108, shade,
+                                   '758577' if i>3 else '834047')
+            elif mighty:
                 tip = q-.173*X+.087*d-(.043+.109*abs(sin(a)))*Y
                 ridge = '758577' if i>3 else '834047'
                 m.vane(0, q+.102*X, tip, .116, d, shade, ridge, METAL, .57)
@@ -849,21 +948,26 @@ def gorgon(name):
         m.vane(tailbone, tuft+.043*Y, tuft+v(-.089+i*.028, -.173, .022*i), .043, Z, rump, INK, FUR)
     neck = m.bone('Ram', 0, v(.24, .634))
     m.loft(neck, plate, [(v(.131, .611), .247, .186), (v(.298, .714), .271, .23),
-                         (v(.447, .768), .216, .188)], 12, METAL, X, Y)
+                         (v(.447, .768), .216, .188)], 26 if detail else 12, METAL, X, Y,
+           smooth=4 if detail else 1)
     h = m.bone('Skull', neck, v(.466, .741))
     m.loft(h, plate, [(v(.398, .831), .134, .149), (v(.519, .817), .191, .201),
                       (v(.642, .717), .162, .162), (v(.735, .601), .126, .136)],
-           11, METAL, X-Y, Z)
+           25 if detail else 11, METAL, X-Y, Z, smooth=4 if detail else 1)
     m.loft(h, '362c29', [(v(.683,.625), .127,.112), (v(.749,.594), .152,.109),
                          (v(.803,.586), .139,.095), (v(.838,.597), .097,.063, '574439')],
-           11, CLOTH, X, Z)
+           21 if detail else 11, CLOTH, X, Z, smooth=3 if detail else 1)
     m.loft(h, plate, [(v(.497,.986), .094, .046), (v(.621,.893), .086,.053),
                       (v(.723,.773), .066,.039), (v(.794,.68), .033,.021, '988363')],
-           8, METAL, X-Y, Z)
+           19 if detail else 8, METAL, X-Y, Z, smooth=3 if detail else 1)
     jaw = m.bone('Jaw', h, v(.564, .574))
     m.oval(jaw, coat, v(.672, .529), (.13, .065, .127), 8)
     for s in SIDES:
         z = s*Z
+        if detail:
+            fauna.bull_face(m, h, jaw, neck, s, coat, plate, mighty)
+            bull_limbs(m, s, plate, rump, coat, mighty)
+            continue
         m.oval(h, INK, v(.832, .612)+.079*z, (.024, .031, .026), 7)
         m.oval(h, INK, v(.616, .787)+.174*z, (.044, .029, .031), 8)
         m.oval(h, '81af95', v(.636, .797)+.189*z, (.019, .014, .014), 7, LIGHT)
@@ -880,30 +984,8 @@ def gorgon(name):
             m.vane(h, p+.076*Y, p+v(-.087,-.112)+.032*z, .079, z,
                    coat, plate, METAL, .49)
         m.tube(h, BRONZE, horn+.077*z, horn+.117*z, .099, .095, 9, TEAM)
-        for front in (False, True):
-            root = v(.275 if front else -.282, .559)+.168*z
-            knee = root+v(.029 if front else -.086, -.306)+.023*z
-            ankle = knee+v((.028 if front else .072)+.057*s, -.156)
-            leg = m.bone('Foreleg' if front else 'Haunch', 0, root, s)
-            shin = m.bone('Hock', leg, knee, s if front else -s, 'fore' if front else 'rear')
-            colour = plate if front else rump
-            m.loft(leg, colour, [(knee, .071, .074), (.6*knee+.4*root, .106, .107),
-                                (root, .161, .148), (root+.116*Y, .108, .107)], 10, SCALE)
-            m.loft(shin, colour, [(knee+.053*Y,.079,.077), (knee,.096,.083),
-                   (.58*knee+.42*ankle, .072,.066), (ankle,.063,.068)], 9, METAL, -Y)
-            m.tube(shin, coat, .58*knee+.42*ankle, .44*knee+.56*ankle, .083,.077,8,METAL)
-            for i in range(3):
-                a = root-(.027+.083*i)*Y
-                m.tube(leg, coat, a, a-.026*Y, .149-.016*i, .147-.016*i, 9, METAL)
-                if mighty:
-                    for d in (z, X, X+z):
-                        b = a+(.116-.016*i)*unit(d)
-                        m.vane(leg, b+.085*Y, b-.139*Y, .104, d, colour, plate, METAL, .57)
-            for j in SIDES:
-                p = ankle+.036*j*Z
-                m.loft(shin, '241e19', [(p+v(.051, -.097), .112, .046), (p+v(.04, -.043), .098, .043),
-                                   (p, .068, .034, '544737')], 8)
-    for s in SIDES:
+        bull_limbs(m, s, plate, rump, coat, mighty)
+    for s in (() if detail else SIDES):
         for i in range(7):
             a = v(.39-.043*i, .799+.028*sin(i), s*(.116+.018*i))
             m.vane(neck, a+.03*Y, a+v(-.073, -.207, .11*s), .079, s*Z, plate, coat,
@@ -916,23 +998,56 @@ def gorgon(name):
     return m
 
 
-def kappa(name):
-    m = Skin(name, 1.15)
+def bull_limbs(m, s, plate, rump, coat, mighty):
+    z = s*Z
+    for front in (False, True):
+        root = v(.275 if front else -.282, .559)+.168*z
+        knee = root+v(.029 if front else -.086, -.306)+.023*z
+        ankle = knee+v((.028 if front else .072)+.057*s, -.156)
+        leg = m.bone('Foreleg' if front else 'Haunch', 0, root, s)
+        shin = m.bone('Hock', leg, knee, s if front else -s, 'fore' if front else 'rear')
+        colour = plate if front else rump
+        if m.detail:
+            fauna.bull_leg(m, leg, shin, root, knee, ankle, s, colour, coat, mighty)
+            continue
+        m.loft(leg, colour, [(knee, .071, .074), (.6*knee+.4*root, .106, .107),
+                            (root, .161, .148), (root+.116*Y, .108, .107)], 10, SCALE)
+        m.loft(shin, colour, [(knee+.053*Y,.079,.077), (knee,.096,.083),
+               (.58*knee+.42*ankle, .072,.066), (ankle,.063,.068)], 9, METAL, -Y)
+        m.tube(shin, coat, .58*knee+.42*ankle, .44*knee+.56*ankle, .083,.077,8,METAL)
+        for i in range(3):
+            a = root-(.027+.083*i)*Y
+            m.tube(leg, coat, a, a-.026*Y, .149-.016*i, .147-.016*i, 9, METAL)
+            if mighty:
+                for d in (z, X, X+z):
+                    b = a+(.116-.016*i)*unit(d)
+                    m.vane(leg, b+.085*Y, b-.139*Y, .104, d, colour, plate, METAL, .57)
+        for j in SIDES:
+            p = ankle+.036*j*Z
+            m.loft(shin, '241e19', [(p+v(.051, -.097), .112, .046), (p+v(.04, -.043), .098, .043),
+                               (p, .068, .034, '544737')], 8)
+
+
+def kappa(name, detail=False):
+    m = Skin(name, 1.15, detail)
     elder = name == 'kappa-shaman'
     paint, shell = ('464938', '2b3021') if elder else ('695039', '443b31')
     spine = m.bone('Spine', 0, v(0, .385))
     m.loft(spine, paint, [(v(.041,.183),.171,.177), (v(.007,.34),.263,.267),
                           (v(.011,.511),.279,.289), (v(.047,.732),.216,.256),
-                          (v(.074,.813),.167,.193)], 12, SCALE)
+                          (v(.074,.813),.167,.193)], 25 if detail else 12, SCALE, smooth=4 if detail else 1)
     m.loft(spine, 'a6926c', [(v(.099,.205), .119,.133), (v(.144,.404),.183,.214),
-                        (v(.177,.605),.182,.23), (v(.218,.76),.151,.179)], 10, SCALE)
+                        (v(.177,.605),.182,.23), (v(.218,.76),.151,.179)], 19 if detail else 10, SCALE,
+           smooth=4 if detail else 1)
     base = v(-.167, .674)
     k = 1.13 if elder else .93
     m.loft(spine, shell, [(base+k*v(x, y), ry*k, rz*k, col)
             for x, y, ry, rz, col in ((-.313, 0, .109, .11, MOSS), (-.215, .021, .329, .26, shell),
                     (-.048, 0, .419, .339, shell), (0, 0, .422, .356, '716343'), (.07, 0, .354, .306, shell))],
-           12, SCALE, X, Y)
-    for i in range(10):
+           25 if detail else 12, SCALE, X, Y, smooth=4 if detail else 1)
+    if detail:
+        fauna.shell(m, spine, base, k, elder, paint, shell)
+    for i in range(0 if detail else 10):
         a = i*tau/10
         d = cos(a)*Y+sin(a)*Z
         q = base+k*v(-.218, .272*cos(a), .239*sin(a))
@@ -940,34 +1055,41 @@ def kappa(name):
         if elder:
             m.vane(spine, q+.046*d, q+.143*d-(.251+.058*cos(i*4)-.16*max(0, -d[1]))*Y,
                    .05, -X+Z, MOSS, '555024', FUR)
-    carapace(m, spine, base-.29*k*X, -X, Y, .205, .168, shell, '867c54', SCALE)
+    if not detail:
+        carapace(m, spine, base-.29*k*X, -X, Y, .205, .168, shell, '867c54', SCALE)
     neck = m.bone('Gaze' if elder else 'Neck', spine, v(.139, .699))
     h = m.bone('Skull', neck, v(.225, .835))
     m.tube(neck, '847555', v(.126, .572), v(.229, .882), .189, .154, 9, SCALE)
     m.loft(h, paint, [(v(.064,.882),.099,.159), (v(.171,.896),.157,.25),
                       (v(.313,.902),.168,.257), (v(.438,.898),.105,.171),
-                      (v(.51,.89),.055,.083)], 10, SCALE, X, Y)
+                      (v(.51,.89),.055,.083)], 25 if detail else 10, SCALE, X, Y, smooth=3 if detail else 1)
     jaw = m.bone('Jaw', h, v(.246, .838))
-    m.oval(jaw, '9d865a', v(.326, .771), (.199, .086, .213), 9, SCALE)
-    m.oval(h, SHADOW, v(.357, .823), (.165, .042 if elder else .016, .197), 9)
-    if elder:
+    if detail:
+        fauna.frog(m, h, jaw, paint, elder)
+        if elder:
+            m.bone('Grip', h, v(.552, .787), label='muzzle')
+    else:
+        m.oval(jaw, '9d865a', v(.326, .771), (.199, .086, .213), 9, SCALE)
+        m.oval(h, SHADOW, v(.357, .823), (.165, .042 if elder else .016, .197), 9)
+    if elder and not detail:
         m.loft(h, REED, [(v(.384, .898), .091, .164), (v(.516, .874), .064, .093),
                          (v(.56, .813), .013, .026, BOOT)], 8, CLOTH, X-Y, Z)
         m.bone('Grip', h, v(.552, .787), label='muzzle')
         m.oval(jaw, SEA, v(.45, .806), (.076, .023, .079), 7, LIGHT)
-    else:
+    elif not detail:
         m.oval(h, paint, v(.361, .867), (.156, .064, .221), 9, SCALE)
     for s in SIDES:
         z = s*Z
-        eye = v(.354, 1.016)+.171*z
-        m.oval(h, paint, eye-.032*X, (.088, .103, .077), 8, SCALE)
-        m.oval(h, 'be8b36', eye+.032*X+.008*z, (.051, .062, .046), 9, METAL)
-        m.oval(h, INK, eye+.071*X+.026*z, (.015, .034, .012 if not elder else .027), 6)
-        m.vane(h, eye+.076*X+.013*Y, eye-.141*X+.067*Y+.053*z, .034, z, REED, paint, SCALE, .48)
-        m.oval(h, INK, v(.476, .922)+.087*z, (.016, .013, .012), 5)
-        for j in range(4):
-            q = eye+v(-.065*j, -.109+.023*sin(j))+.046*z
-            m.oval(h, SEA if elder else shell, q, (.034, .027, .036), 5, LIGHT if elder else CLOTH)
+        if not detail:
+            eye = v(.354, 1.016)+.171*z
+            m.oval(h, paint, eye-.032*X, (.088, .103, .077), 8, SCALE)
+            m.oval(h, 'be8b36', eye+.032*X+.008*z, (.051, .062, .046), 9, METAL)
+            m.oval(h, INK, eye+.071*X+.026*z, (.015, .034, .012 if not elder else .027), 6)
+            m.vane(h, eye+.076*X+.013*Y, eye-.141*X+.067*Y+.053*z, .034, z, REED, paint, SCALE, .48)
+            m.oval(h, INK, v(.476, .922)+.087*z, (.016, .013, .012), 5)
+            for j in range(4):
+                q = eye+v(-.065*j, -.109+.023*sin(j))+.046*z
+                m.oval(h, SEA if elder else shell, q, (.034, .027, .036), 5, LIGHT if elder else CLOTH)
         hip = v(-.067, .383)+.137*z
         knee = v(.142, .342)+.263*z
         heel = v(-.196, .103)+.276*z
@@ -975,10 +1097,21 @@ def kappa(name):
         shin = m.bone('Shin', leg, knee, s)
         m.loft(leg, paint, [(hip-.059*X,.101,.126), (hip,.143,.128),
                            (.48*hip+.52*knee+.031*Y,.177,.169), (knee,.148,.123),
-                           (knee+.087*X,.083,.073)], 9, SCALE, X, Y)
+                           (knee+.087*X,.083,.073)], 18 if detail else 9, SCALE, X, Y, smooth=3 if detail else 1)
         m.loft(shin, paint, [(knee,.109,.098), (.63*knee+.37*heel-.031*Y,.132,.125),
-                            (heel,.071,.066)], 8, SCALE, heel-knee, Z)
+                            (heel,.071,.066)], 18 if detail else 8, SCALE, heel-knee, Z, smooth=4 if detail else 1)
         m.tube(shin, paint, heel, heel+v(.131, -.051), .069, .058)
+        if detail and not elder:
+            # The raised, irregular warts follow the compression of the folded hind limbs.
+            for i in range(7):
+                t = .09+.125*i
+                p = (1-t)*hip+t*knee+.028*Y
+                for j in range(7):
+                    a = .44*(j-3)+.135*(i%2)
+                    d = cos(a)*z+sin(a)*Y
+                    r = .012+.011*abs(sin(i*3.4+j*4.1))
+                    q = p+(.132+.03*sin(3.14*t))*d
+                    sculpt.scute(m, leg, q, d, X, 1.24*r, r, paint, '90754e', n=8)
         clawed(m, shin, heel+v(.131, -.051), paint, 1.29, not elder)
         root = v(.076, .619)+.211*z
         elbow = v(.027, .385)+.376*z
@@ -986,14 +1119,17 @@ def kappa(name):
         limb = m.bone('Foreleg', spine, root, s)
         hand = m.bone('Hock', limb, elbow, s)
         m.loft(limb, paint, [(root,.11,.105), (.4*root+.6*elbow,.139,.116),
-                             (elbow,.105,.094), (elbow-.054*Y,.068,.071)], 8, SCALE, elbow-root, Z)
+                             (elbow,.105,.094), (elbow-.054*Y,.068,.071)], 18 if detail else 8,
+               SCALE, elbow-root, Z, smooth=3 if detail else 1)
         m.loft(hand, paint, [(elbow,.094,.084), (.64*elbow+.36*foot,.136 if elder else .103,.123),
-                             (foot,.075,.061)], 8, SCALE, foot-elbow, Z)
-        if not elder:
+                             (foot,.075,.061)], 18 if detail else 8, SCALE, foot-elbow, Z, smooth=4 if detail else 1)
+        if detail:
+            fauna.forearm(m, hand, elbow, foot, s, elder, paint)
+        elif not elder:
             for j in range(3):
                 q = elbow+(.26+j*.175)*(foot-elbow)+.091*z
                 m.oval(hand, shell, q, (.037,.042,.042), 5, SCALE)
-        for i in range(5):
+        for i in range(0 if detail else 5):
             q = elbow+(.21+i*.126)*(foot-elbow)+.063*z
             m.vane(hand, q-.049*X+.067*Y, q+v(.069, -.066, .034*s), .052, z, paint, shell, SCALE, .45)
         m.vane(hand, elbow+.061*z, elbow+.47*(foot-elbow)+.101*z, .036, z, SEA, paint, TEAM)
@@ -1010,6 +1146,8 @@ def kappa(name):
 
 
 def javelin(m, joint, base, end, barbed):
+    if m.detail:
+        return tribe.spear(m, joint, base, end, barbed)
     axis = unit(end-base)
     m.tube(joint, '664228', base, end, .013, .011, 5)
     m.tube(joint, BELT, end-.092*axis, end, .02, .017, 5)
@@ -1023,6 +1161,8 @@ def javelin(m, joint, base, end, barbed):
 def shell_shield(m, arm, fist):
     p = fist+v(.072, .023, .068)
     axis = unit(X+Z)
+    if m.detail:
+        return tribe.shell(m, arm, p, axis, .226, True)
     m.loft(arm, '998e68', [(p-.076*axis, .136, .111), (p, .254, .221, '857444'),
                          (p+.029*axis, .259, .229, 'dad2ae'), (p+.106*axis, .167, .128),
                          (p+.126*axis, .064, .048, REED)], 16, CLOTH, axis, Y, .14)
@@ -1040,6 +1180,10 @@ def staff(m, arm, hand, doctor):
     joint = m.bone('Relic', arm, hand)
     fork = hand+v(.115, .439 if doctor else .321)
     head = fork+v(.044, .111)
+    if m.detail:
+        tribe.relic(m, joint, hand, fork, head, doctor)
+        m.bone('Grip', joint, head+.097*X, label='muzzle')
+        return
     m.loft(joint, '714325', [(v(.166, .044, hand[2]), .014, .016), (hand-.21*Y, .027, .022),
                        (hand, .019, .023), (fork-.066*Y, .027, .026), (fork, .036, .037)], 7)
     for side in SIDES:
@@ -1062,6 +1206,8 @@ def staff(m, arm, hand, doctor):
 
 def cowl(m, spine, doctor):
     h = m.bone('Skull', spine, v(.083, .916))
+    if m.detail:
+        return tribe.hood(m, h, spine, doctor)
     m.loft(h, '48472b', [(v(.016, .817), .183, .218), (v(.101, .977), .181, .175),
                           (v(.077, 1.106), .164, .153), (v(-.028, 1.193), .054, .061)], 12, folds=.15)
     if doctor:
@@ -1099,16 +1245,16 @@ def cowl(m, spine, doctor):
             m.spike(spine, LINEN, q, q+v(.01, -.113), .027, CLOTH)
 
 
-def lizardfolk(name):
+def lizardfolk(name, detail=False):
     caster = name in ('shaman', 'witch-doctor')
     doctor = name == 'witch-doctor'
     warrior = name == 'lizard-warrior'
-    m = Skin(name, 1.69 if warrior or doctor else 1.51)
+    m = Skin(name, 1.69 if warrior or doctor else 1.51, detail)
     paint = '665136' if caster else ('414935' if warrior else '455337')
     spine = m.bone('Spine', 0, v(0, .447))
     m.loft(spine, paint, [(v(-.071, .342), .106, .129, paint, 0), (v(-.033, .529), .113, .114),
                           (v(.009, .708), .146, .187), (v(.038, .816), .152, .214 if warrior else .19),
-                          (v(.061, .918), .107, .117)], 10, SCALE)
+                          (v(.061, .918), .107, .117)], 25 if detail else 10, SCALE)
     tail(m, paint, REED, v(-.088, .427))
     m.loft(spine, '5a492f', [(v(-.058, .324), .165, .19), (v(-.038, .48), .146, .151),
                          (v(-.034, .521), .127, .141 )], 10, folds=.13)
@@ -1119,7 +1265,8 @@ def lizardfolk(name):
         mantle = m.bone('Mantle', spine, v(0, .829))
         m.loft(mantle, '542b27' if doctor else '5a492e', [(v(-.148, .174), .168, .254, MOSS),
                   (v(-.126, .342), .17, .237), (v(-.081, .559), .157, .182),
-                  (v(-.022, .812), .192, .243), (v(.041, .908), .132, .156)], 14, folds=.21)
+                  (v(-.022, .812), .192, .243), (v(.041, .908), .132, .156)], 30 if detail else 14,
+               folds=.21, smooth=3 if detail else 1)
     else:
         reptile(m, spine, v(.086, 1.003), .697, paint, '857453', LINEN, '817347')
         m.tube(spine, paint, v(.033, .817), v(.093, .992), .105, .068, 8, SCALE)
@@ -1132,12 +1279,14 @@ def lizardfolk(name):
         for j in range(2):
             a = v(-.149-.041*j, .166, -.319+.026*j)
             javelin(m, spine, a, v(-.173-.063*j, 1.169, .291+.087*j), warrior)
-        if warrior:
+        if warrior and not detail:
             for i in range(3):
                 for j in range(-2, 3):
                     a = v(.173-.016*abs(j)-.016*i, .819-.074*i, .064*j)
                     m.vane(spine, a+.051*Y, a-.103*Y, .049, X, JADE, '798371', METAL, .34)
     # The unshielded spearman's hands share one shaft. Blend his elbows back into the shoulders.
+    if detail:
+        tribe.attire(m, spine, mantle if caster else None, doctor, warrior)
     throw = None if caster else m.bone('Throw', spine, v(.051, .734, -.134), -1)
     for s in SIDES:
         z = s*Z
@@ -1150,8 +1299,23 @@ def lizardfolk(name):
                 (.68*foot+.32*knee-.049*X,.048,.045,paint,shin),
                 (.34*foot+.66*knee-.029*X,.072,.062,paint,shin),
                 (knee,.071,.074,paint,blend(thigh,shin,.43)),
-                (.6*knee+.4*hip+.031*X,.104,.092), (hip,.109,.094)], 7, SCALE)
+                (.6*knee+.4*hip+.031*X,.104,.092), (hip,.109,.094)], 18 if detail else 7, SCALE)
         clawed(m, shin, foot, paint, .79)
+        if detail and not (warrior or caster):
+            # The hunter wears no leg armour. Follow his long outer tendons with
+            # small granular scales, fading to lighter keratin at the ankles.
+            for bone, a, b, radius in ((thigh, hip, knee, .084), (shin, knee, foot, .052)):
+                for i in range(7):
+                    t = .08+.129*i
+                    p = (1-t)*a+t*b
+                    p += (.028 if bone == thigh else -.042)*sin(3.14*t)*X
+                    w = unit(np.cross(b-a, z))
+                    for j in range(6):
+                        angle = .48*(j-2.5+.45*(i%2))
+                        d = cos(angle)*z+sin(angle)*w
+                        q = p+radius*(.89+.19*sin(3.14*t))*d
+                        sculpt.scute(m, bone, q, d, b-a, .023, .017, paint,
+                                     '786a45' if j==0 else '526340', n=8)
         shoulder = v(.025, .796)+.161*z
         elbow = shoulder+v(-.029, -.215)+.118*z
         if not (warrior or doctor):
@@ -1173,22 +1337,28 @@ def lizardfolk(name):
             fist = v(.158, .611, -.232) if s < 0 else v(.381, .806, -.112)
         m.loft(spine, paint, [(shoulder+.047*Y,.068,.071), (shoulder,.093,.091),
                       (.44*shoulder+.56*elbow,.079,.077,paint,blend(spine,arm,.54)),
-                      (elbow,.057,.055,paint,arm)], 7, SCALE, elbow-shoulder, X)
+                      (elbow,.057,.055,paint,arm)], 17 if detail else 7, SCALE, elbow-shoulder, X)
         m.loft(arm, paint, [(elbow-.02*X,.059,.054), (.66*elbow+.34*fist,.074,.061),
-                             (fist,.036,.039)], 6, SCALE, fist-elbow, Y)
+                             (fist,.036,.039)], 16 if detail else 6, SCALE, fist-elbow, Y,
+               smooth=3 if detail else 1)
         if not (warrior or doctor):
             for i in range(4):
                 q = hip+v(.054-.051*i,.079,.057*s)
                 m.vane(thigh, q, q+v(.032-.043*i,-.192+.023*cos(i),.046*s),
                        .043, z, BELT, REED, CLOTH, .55)
-        m.tube(arm, BELT, .41*elbow+.59*fist, .143*elbow+.857*fist, .064, .054)
-        m.oval(arm, paint, fist, (.055, .061, .051), 6, SCALE)
-        for j in range(3):
-            a = fist+v(.025, .027*j-.026, .025*s)
-            m.tube(arm, paint, a, a+v(.031, -.007, -.039*s), .016, .01, 4, SCALE)
+        if detail:
+            tribe.wrist(m, arm, fist, elbow, paint, s, caster, warrior, doctor)
+        else:
+            m.tube(arm, BELT, .41*elbow+.59*fist, .143*elbow+.857*fist, .064, .054)
+            m.oval(arm, paint, fist, (.055, .061, .051), 6, SCALE)
+            for j in range(3):
+                a = fist+v(.025, .027*j-.026, .025*s)
+                m.tube(arm, paint, a, a+v(.031, -.007, -.039*s), .016, .01, 4, SCALE)
         if caster:
             if s < 0:
                 staff(m, arm, fist, doctor)
+            elif detail:
+                continue
             elif doctor:
                 m.tube(arm, IVORY, fist+.024*Y, fist+.113*Y, .06, .128, 9)
                 m.tube(arm, BLOOD, fist+.111*Y, fist+.119*Y, .108, .111, 9)
@@ -1205,12 +1375,12 @@ def lizardfolk(name):
     return m
 
 
-def model(name):
+def model(name, detail=False):
     for build, pair in ((lizardfolk, ('lizardman', 'lizard-warrior', 'shaman', 'witch-doctor')),
                         (kappa, ('kappa', 'kappa-shaman')), (insect, ('mantis', 'serpent-fly')),
                         (gorgon, ('gorgon', 'mighty-gorgon')), (haspid, ('haspid', 'royal-haspid')),
                         (basilisk, ('basilisk', 'greater-basilisk')), (owlbear, ('owlbear', 'elder-owlbear')),
                         (wyvern, ('wyvern', 'wyvern-monarch')), (hydra, ('hydra', 'chaos-hydra'))):
         if name in pair:
-            return build(name)
+            return build(name, detail)
     raise ValueError(name)

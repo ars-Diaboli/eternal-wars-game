@@ -97,8 +97,12 @@ def face(m, head, angel, plate, trim):
     bald = m.name in ('inquisitor', 'zealot')
     start = len(m.xyz)
     joints = len(m.joints)
-    portrait(m, head, c, angel, bald)
-    headdress(m, head, c, angel, plate, bald)
+    if m.detail:
+        from haven_portraits import combat_face
+        combat_face(m, head, c, angel, plate, bald)
+    else:
+        portrait(m, head, c, angel, bald)
+        headdress(m, head, c, angel, plate, bald)
     # Lift the gaze just enough to read from the high camera. Keep the hair
     # and its pivot together when fitting the whole head.
     tilt = {'zealot': .087, 'inquisitor': .19, 'guardian': .181, 'archer': .045,
@@ -234,6 +238,10 @@ def swept_plume(m, head, root, crest):
 
 def great_helm(m, head, steel, trim, plume):
     c = v(.025, 1.06)
+    if m.detail:
+        from haven_portraits import combat_helm
+        combat_helm(m, head, c, steel, trim, plume)
+        return
     # A ridged face plate, turned lower lip and separate visor flanges.
     # The crown narrows toward the back and the jaw protects the gorget.
     start = len(m.xyz)
@@ -279,6 +287,10 @@ def great_helm(m, head, steel, trim, plume):
 
 
 def hood(m, head, chest, cloth, trim):
+    if m.detail:
+        from haven_portraits import combat_hood
+        combat_hood(m, head, chest, cloth)
+        return
     # The open rim folds back on itself to form a deep, unlit cavity.
     priest = m.name == 'priest'
     edge = GOLD if priest else 'ae7447'

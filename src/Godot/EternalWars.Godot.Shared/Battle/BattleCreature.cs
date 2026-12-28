@@ -4,14 +4,15 @@ using Godot;
 
 namespace EternalWars.Godot.Shared.Battle;
 
-/// <summary>One skeleton per stack. Bind data, mesh and paint are immutable and shared across battles.</summary>
+/// <summary>One skeleton per stack. Live stacks of the same creature share their mesh, binds and paint.</summary>
 internal sealed class BattleCreature
 {
-    private static readonly Dictionary<string, CreatureMesh.Model> Models = [];
-    private static ShaderMaterial? _paint;
+    private sealed record Resources(CreatureMesh.Model Model, ShaderMaterial Paint);
+    // Let dense meshes and their 2K textures go after the last stack leaves play.
+    private static readonly Dictionary<string, WeakReference<Resources>> Models = [];
+    private readonly Resources _resources;
     private readonly Skeleton3D _skeleton = new() { Name = "Skeleton" };
     private readonly MeshInstance3D _skin = new() { Name = "Skin", ExtraCullMargin = 2 };
-    private readonly CreatureMesh.Joint[] _bones;
     private readonly float _metresPerUnit;
     private readonly float _scale;
     private readonly Vector3 _muzzle;
@@ -24,8 +25,15 @@ internal sealed class BattleCreature
 
     public BattleCreature(Node3D body, string id, CreatureRig rig, float extent, RankSpacing spacing, Color side, bool flying, int unit)
     {
-        if (!Models.TryGetValue(id, out var model))
-            Models[id] = model = CreatureMesh.Read(GD.Load<PackedScene>(CreatureMesh.PathFor(id)));
+        if (!Models.TryGetValue(id, out var cached) || !cached.TryGetTarget(out var resources))
+        {
+            var paint = CreatureMesh.Paint("battle_creature");
+            paint.SetShaderParameter("combat_surface", GD.Load<Texture2D>($"res://shared/textures/combat/{id}.png"));
+            resources = new(CreatureMesh.Read(GD.Load<PackedScene>(CreatureMesh.BattlePathFor(id))), paint);
+            Models[id] = new(resources);
+        }
+        _resources = resources;
+        var model = resources.Model;
         // The original Haven weapons have a fixed full-draw height.
         var reach = rig switch { CreatureRig.Crossbow => 0.61f, CreatureRig.Cleric => 0.48f, _ => 0.54f };
         _muzzle = model.Muzzle ?? new Vector3(reach, 0.88f, 0);
@@ -35,16 +43,15 @@ internal sealed class BattleCreature
         _clock = (Math.Abs(unit * .61803398875) % 1) * Style.Period;
         _idle = new(Style, (float)_clock / Style.Period, flying);
         _metresPerUnit = model.MetresPerUnit;
-        _bones = model.Bones;
-        for (var i = 0; i < _bones.Length; i++)
+        for (var i = 0; i < model.Bones.Length; i++)
         {
-            var j = _bones[i];
+            var j = model.Bones[i];
             _skeleton.AddBone(j.Name);
             var position = j.Pivot;
             if (j.Parent >= 0)
             {
                 _skeleton.SetBoneParent(i, j.Parent);
-                position -= _bones[j.Parent].Pivot;
+                position -= model.Bones[j.Parent].Pivot;
             }
             _skeleton.SetBoneRest(i, new Transform3D(Basis.Identity, position));
         }
@@ -67,14 +74,14 @@ internal sealed class BattleCreature
         };
         Height = 0.049f + hover + _scale * height;
         _skin.Mesh = model.Mesh;
-        _skin.MaterialOverride = _paint ??= CreatureMesh.Paint("battle_creature");
+        _skin.MaterialOverride = resources.Paint;
         _skin.Skin = model.Skin;
         _skin.Skeleton = new NodePath("..");
         SetSide(side);
         _skeleton.AddChild(_skin);
         body.AddChild(_skeleton);
         if (OS.IsDebugBuild() && LaunchArguments.AutoInput is not null)
-            GD.Print($"Battle rig: {id} {_bones.Length} bones {model.Triangles} triangles");
+            GD.Print($"Battle rig: {id} {model.Bones.Length} bones {model.Triangles} triangles");
     }
 
     public float Height { get; }
@@ -125,9 +132,10 @@ internal sealed class BattleCreature
     {
         var lift = _acting ? rest * _idle.Lift : _idle.Lift;
         _skeleton.SetBonePosePosition(0, _skeleton.GetBoneRest(0).Origin + Vector3.Up * (lift * _metresPerUnit));
-        for (var i = 0; i < _bones.Length; i++)
+        var bones = _resources.Model.Bones;
+        for (var i = 0; i < bones.Length; i++)
         {
-            var (joint, side, offset) = _bones[i].Channel;
+            var (joint, side, offset) = bones[i].Channel;
             if (joint == CreatureJoint.Nock)
             {
                 var pivot = _skeleton.GetBoneRest(i).Origin;

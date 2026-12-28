@@ -9,7 +9,7 @@ in [generate.py](generate.py) maps each ID to its builder.
 
 Author nine pairs from the [approved portraits](../../docs/content/prompts/creature-icons/haven.md).
 Each actor needs a closed, three-dimensional body, its own equipment, a skeletal skin, one opaque surface,
-paint on both faces and the existing per-stack heraldry and hit flash. Share these bodies with the
+paint on both faces and the existing per-stack heraldry and hit flash. Share these skeletons with the
 [adventure guards](../../docs/technical/asset-pipeline.md#skinned-adventure-guards).
 Use real metres in the GLB and fit the actors to the existing battle footprints. Local +X faces the enemy,
 +Y points up, +Z is the near side. Root the skeleton over the centre of the base.
@@ -20,17 +20,29 @@ actors in open and packed formations. Reserve the higher detail of an interactab
 (1.5–2× comparable scenery) for exposed surfaces and silhouettes. Keep the 2 px² review threshold.
 Apply the [geometry limits](../../docs/technical/geometry.md#authoring-limits) to the entire skin including equipment.
 
-| Bodies | Approx. fitted size in px | Target triangles | Maximum |
+| Bodies | Approx. fitted size in px | Travel target | Combat maximum |
 |---|---|---:|---:|
-| Footman, Crusader, Pikeman, Guardian | 36 × 50 | 2,100 | 3,000 |
-| Archer, Marksman, Zealot, Inquisitor | 36 × 48 | 2,100 | 3,000 |
-| Monk, Priest | 34 × 48 | 1,850 | 3,000 |
-| Paladin, Sacred Warrior | 58 × 69 | 3,000 | 6,000 |
-| Griffin, Royal Griffin | 72 × 55 | 3,600 | 6,000 |
-| Lancer, Champion | 76 × 61 | 4,200 | 6,000 |
-| Radiant Spirit, Seraph | 76 × 65 | 4,000 | 6,000 |
+| Footman, Crusader, Pikeman, Guardian | 36 × 50 | 2,100 | 200,000 |
+| Archer, Marksman, Zealot, Inquisitor | 36 × 48 | 2,100 | 200,000 |
+| Monk, Priest | 34 × 48 | 1,850 | 200,000 |
+| Paladin, Sacred Warrior | 58 × 69 | 3,000 | 300,000 |
+| Griffin, Royal Griffin | 72 × 55 | 3,600 | 300,000 |
+| Lancer, Champion | 76 × 61 | 4,200 | 300,000 |
+| Radiant Spirit, Seraph | 76 × 65 | 4,000 | 300,000 |
+
+The [guard cap](roster/README.md#fitted-size-and-limits) applies to every travel version.
+The exporter writes all 189 combat meshes under `scenes/battle/detail`
+and keeps the base files for guards. Both use the same bone order, rest positions,
+scale, release sockets and clips.
 
 ## Portrait materials
+
+For every catalogue group, run `python -B tools/haven/combat_textures.py` with NumPy and
+Pillow after changing the portraits or panel coordinates. Each 2048 × 2048 combat sheet
+combines portrait colour with surface detail for the creature's materials, including
+metal, skin, feather grain, scales, bone, bark and elemental patterns.
+The RGB channels modulate colour, relief and roughness in bind space. Import as linear
+data with VRAM compression and mipmaps. The map uses the shared atlases alone.
 
 Follow the [approved portraits](../../docs/content/art/creature-portrait-review-2026-12-28-haven.csv)
 for adult proportions, stances, equipment and the difference between ranks. Footman, Pikeman
@@ -85,7 +97,8 @@ for the entire catalogue, checks joints, skin weights and size budgets, then wri
 [combat scenes](../../src/Godot/EternalWars.Godot.Assets/scenes/battle). Edit the Python
 geometry and pose source before regenerating. Rebuilding replaces edits made directly to the GLBs.
 Use `--faction academy --faction neutral` to limit the export to specific ID prefixes.
-Use `--out .shots/rebuilt` to compare files before installing them.
+Use `--jobs 4` to build four pairs in parallel. The exporter holds completed pairs on disk
+until the selected set passes validation. Use `--out .shots/rebuilt` to compare files before installing them.
 
 ```powershell
 python -B tools/haven/generate.py
@@ -100,13 +113,17 @@ $out = New-Item -ItemType Directory -Force artifacts/creature-combat
 ./tools/smoke-godot.ps1 -NoBuild -Only 'game-roster-high-*,game-roster-low-*,game-actor-pursuit-seraph,game-actor-counter-sacred-warrior,game-actor-return-fire,game-actor-crossbow'
 ```
 
-The travel audit covers static assets. The exporter and Godot preview enforce the caps on
+The geometry audit covers static assets and both skinned versions. The exporter and Godot preview enforce the caps on
 the whole combat skin. Omit the output directory and use `--headless` for the preview's
 checks alone. A rendered run writes front, standing (three-quarter), side, reverse
 (rear three-quarter), rear and action sheets for each group (e.g. `neutral-standing.png`).
 Append faction IDs such as `dragon-utopia neutral` after the directory to limit the run. The sheets fit
 each figure and its equipment in the cell. Judge relative size and overlap from the game
 camera on High and Low.
+
+Append `haven academy --studio` after the output directory to inspect full geometry
+at three times the usual resolution. The matching `guard-` sheets show the travel versions.
+Use `--combat` or `--guards` to export one tier at a time.
 
 Check the game and editor from the adventure camera after changing meshes or joints. The editor
 fixture loads the full catalogue. The two game fixtures include a repeated archer and both camera turns.

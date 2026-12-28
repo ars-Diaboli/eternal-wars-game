@@ -5,6 +5,7 @@ from skin import (BELT, BLUE, BOOT, BRONZE, CLOTH, DARK, EDGE, FUR, GOLD, IVORY,
                   LINEN, MAIL, METAL, PALE, SHADOW, SIDES, STEEL, TEAM, WOOD,
                   X, Y, Z, Skin, blend, v)
 from wings import feather, wings
+import menagerie as fine
 
 TIMBER, LEATHER = 6, 7
 
@@ -19,6 +20,8 @@ def tail(m, brush, horse):
     tail = m.bone('Tail', 0, root)
     flowing = m.name in ('champion', 'royal-griffin')
     tuft = v(-.704 if flowing else -.572, .365 if flowing else .247)
+    if m.detail and m.name in ('lancer', 'champion'):
+        return fine.hair(m, tail, root, tuft, brush, flowing)
     if horse and m.name not in ('lancer', 'champion'):
         for i in range(-4, 5):
             bow = tuft + v(.011*i, .022*i, .022*i)
@@ -47,8 +50,8 @@ def tail(m, brush, horse):
                    .046, Z, brush, WOOD, FUR, .5)
 
 
-def griffin(name):
-    m = Skin(name, 1.75)
+def griffin(name, detail=False):
+    m = Skin(name, 1.75, detail)
     royal = name == 'royal-griffin'
     tawny = 'd9a565' if royal else 'c38349'
     down, quill = ('b39c82', 'f9eacf') if royal else ('785740', 'ae9980')
@@ -66,7 +69,10 @@ def griffin(name):
     # the curved throat, with a warmer outer web and a dark recessed base.
     hackle = ('746450', 'bfa27e', 'ded0bc', 'fff3d7', 'fffdf2') if royal else (
         '3a2a27', '5c4839', '8a7465', 'ba9e7d', 'ebc493')
-    for row, count in enumerate((21, 22) if royal else (21, 22, 23)):
+    rows = (21, 22) if royal else (21, 22, 23)
+    if detail:
+        rows = (31, 33) if royal else (29, 31, 33)
+    for row, count in enumerate(rows):
         for i in range(count):
             a = tau*(i+.48*row)/count
             d = v(cos(a), 0, sin(a))
@@ -74,7 +80,10 @@ def griffin(name):
             start = v(.26-.025*row, .867-.114*row)+r*d
             end = (v(.192-.021*row, .674-.128*row+.025*sin(4*a)+.026*cos(a))
                    + (.201+.024*row)*d + .049*sin(a)*v(-sin(a), 0, cos(a)))
-            feather(m, neck if row < 2 else 0, start, end, .048+.008*row, d, d*.024, hackle, True)
+            if detail:
+                end += .013*sin(i*1.71)*d + .023*cos(i*2.7)*Y
+            width = (.027+.006*row) if detail else (.048+.008*row)
+            feather(m, neck if row < 2 else 0, start, end, width, d, d*.024, hackle, True)
     if not royal:
         for row in range(2):
             for i in range(-6, 7):
@@ -84,7 +93,9 @@ def griffin(name):
                 q = v(.214, .416-.125*row+.056*abs(a)+.016*sin(i*2.7))+.21*d
                 q += .076*sin(a)*v(-sin(a), 0, cos(a))
                 feather(m, 0, p, q, .039, d, .039*d, hackle, True)
-    if royal:
+    if royal and detail:
+        fine.gorget(m)
+    elif royal:
         # Swept breastplate over a draped tabard. The V at the keel repeats the portrait.
         for i in range(17):
             a = (i-8)*.262
@@ -123,6 +134,8 @@ def plume_tail(m, royal, tawny):
     base = v(-.401, .47)
     joint = m.bone('Tail', 0, base)
     tuft = v(-.778 if royal else -.667, .268, .041)
+    if m.detail:
+        return fine.brush(m, joint, base, tuft, tawny, royal)
     m.loft(joint, tawny, [(base, .042, .042), (v(-.477, .395), .027, .027),
                           (v(-.537, .304), .022, .021), (tuft+.064*X, .023, .023),
                           (tuft, .041, .039)], 7, FUR, -X-Y, Z)
@@ -135,6 +148,8 @@ def plume_tail(m, royal, tawny):
 
 def eagle(m, neck, royal, down, quill):
     head = m.bone('Skull', neck, v(.282, .87))
+    if m.detail:
+        return fine.eagle(m, head, m.bone('Jaw', head, v(.39, .843)), royal, down, quill)
     m.loft(head, quill, [(v(.147, .868), .076, .092), (v(.242, .88), .132, .131),
                          (v(.365, .895), .11, .115), (v(.431, .885), .078, .077),
                          (v(.456, .865), .045, .044)], 10, FUR, X, Y)
@@ -190,6 +205,8 @@ def griffin_leg(m, s, coat):
     thigh = m.bone('Haunch', 0, hip, s)
     shank = m.bone('Hock', thigh, hock, s)
     foot = m.bone('Hoof', shank, ankle, s)
+    if m.detail:
+        return fine.haunch(m, thigh, shank, foot, hip, hock, ankle, coat)
     m.loft(thigh, coat, [(hock-.019*Y, .039, .035, '95613e', blend(thigh, shank, .55)),
                          (hock+.032*Y, .057, .044),
                          (.53*hock+.47*hip+.028*X, .085, .064),
@@ -210,6 +227,8 @@ def talon(m, s, lifted, down, quill):
     palm = wrist + (v(.159, .086) if lifted else v(.072, -.152))
     arm = m.bone('Talon', 0, root, s)
     hand = m.bone('Toe', arm, wrist, s)
+    if m.detail:
+        return fine.talon(m, arm, hand, root, wrist, palm, lifted, down, quill)
     m.loft(arm, down, [(wrist, .049, .043), (.68*wrist+.32*root, .091, .088),
                        (root-.046*Y, .118, .097), (root+.083*Y, .062, .069)], 9, FUR)
     for i in range(12):
@@ -233,8 +252,8 @@ def talon(m, s, lifted, down, quill):
     m.spike(hand, SHADOW, palm, palm+v(-.071, -.042), .021, CLOTH)
 
 
-def rider(name):
-    m = Skin(name, 1.65)
+def rider(name, detail=False):
+    m = Skin(name, 1.65, detail)
     charge = name == 'champion'
     coat = 'e7deca' if charge else '8e7d6d'
     mane = 'd8c6a9' if charge else 'b2a898'
@@ -303,6 +322,8 @@ def destrier_leg(m, coat, s, front, charge):
     leg = m.bone('Foreleg' if front else 'Haunch', 0, hip, s)
     shank = m.bone('Hoof' if front else 'Hock', leg, knee, s)
     bend = -.036 if front else .07
+    if m.detail:
+        return fine.leg(m, leg, shank, hip, knee, ankle, front, charge, s, coat, bend)
     # Two loops at the carpus/hock and a blended stretch of tendon prevent
     # hard ball joints when the forelegs gather beneath the chest.
     m.loft(leg, coat, [(hip+.074*Y, .102, .093), (hip, .11 if front else .128, .108),
@@ -328,6 +349,8 @@ def barding(m, charge):
     lining = '2e658b' if charge else '685844'
     cloth = 'ece0c9' if charge else '948a7c'
     train = m.bone('Mantle', 0, v(-.32, .613))
+    if m.detail:
+        return fine.barding(m, charge, train)
     for s in SIDES:
         # Fluted edges drop lower over the haunches. Only the free end streams back.
         start = len(m.xyz)
@@ -397,6 +420,8 @@ def barding(m, charge):
 
 def horse_head(m, charge, coat, mane, trim):
     neck = m.bone('Neck', 0, v(.232, .564))
+    if m.detail:
+        return fine.horse(m, neck, charge, coat, mane, trim)
     m.loft(neck, coat if charge else '786b5d',
            [(v(.212, .513), .126, .141, coat, 0), (v(.238, .644), .174, .148),
             (v(.292, .796), .164, .129), (v(.366, .922), .131, .106),
@@ -454,6 +479,8 @@ def knight(m, charge, plate, trim, bridle, bit):
     shoulder = seat+v(lean, .271 if charge else .334)
     throat = shoulder+v(.018, .06)
     helm = m.bone('Skull', rider, throat)
+    if m.detail:
+        return fine.knight(m, rider, helm, seat, shoulder, throat, charge, plate, trim, bridle, bit)
     m.loft(rider, plate, [(seat-.024*Y, .113, .132, DARK), (seat+.041*Y, .117, .132, trim),
                           (seat+v(.28*lean, .107), .083, .102),
                           (seat+v(.44*lean, .14), .098, .117, trim),

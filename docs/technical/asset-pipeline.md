@@ -709,7 +709,8 @@ See the [package and residency checks](../papers/asset-reuse-production.md#natur
 
 ### Skinned adventure guards
 
-The game and map editor use the same [189 full bodies](../../tools/haven/README.md) as combat.
+The game and map editor use [189 travel meshes](../../tools/haven/README.md) with the same
+rigs as combat. Every creature has a dedicated battle mesh and 2K material sheet.
 The map prefetches the GLB for each remembered creature. Both graphics presets use its skinned
 mesh, vertex paint and imported detail levels. A missing model keeps the procedural fallback.
 

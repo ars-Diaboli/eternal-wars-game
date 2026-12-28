@@ -1,0 +1,636 @@
+"""Close-combat hide, plumage and anatomy for the marsh creatures."""
+from math import cos, sin, tau
+
+import numpy as np
+
+from skin import (BELT, BOOT, BRONZE, CLOTH, DARK, EDGE, FUR, GOLD, IVORY, LIGHT, LINEN, METAL,
+                  SHADOW, SIDES, TEAM, X, Y, Z, blend, unit, v)
+
+SCALE, VEIN, FEATHER = 16, 9, 11
+INK, BLOOD, MOSS = '181416', '69262d', '5c662f'
+
+
+def strip(m, count, reverse=False):
+    """Connect the last two rows of an open surface."""
+    for k in range(len(m.xyz)-2*count, len(m.xyz)-count-1):
+        a, b = k+count, k+count+1
+        if reverse:
+            m.tris.extend([(k, b, k+1), (k, a, b)])
+        else:
+            m.tris.extend([(k, k+1, b), (k, b, a)])
+
+
+def plume(m, bone, a, b, width, normal, base, tip, bend=.32):
+    """Lapped, asymmetric vanes with the quill standing proud of both webs."""
+    edge = unit(np.cross(b-a, normal))
+    face = unit(np.cross(edge, b-a))
+    def put(p, colour, u, t):
+        k = m.point(bone, p, colour, FEATHER)
+        m.finish[k] = (FEATHER, u, t)
+        return k
+    for s in SIDES:
+        root = put(a, base, .5, 0)
+        for i, (t, r) in enumerate(((.13,.53),(.27,.85),(.44,1),(.62,.92),(.77,.74),(.92,.38))):
+            q = a+t*(b-a)+width*4*t*(1-t)*bend*face
+            first = len(m.xyz)
+            for u in (-1, -.12, 0, .13, 1):
+                h = r*(.19*(1-u*u)+s*(.035*(1-abs(u))+.066*(u==0)))
+                w = u*r*(.88 if s*u < 0 else 1.03)
+                p = q+width*(s*w*edge+h*face)
+                put(p, tip if t>.5 or (u==0 and i>0) else base, .5+.5*s*u, t)
+            if i:
+                strip(m, 5)
+            else:
+                for j in range(first, first+4):
+                    m.tris.append((root, j+1, j))
+        last = put(b, tip, .5, 1)
+        for j in range(first, first+4):
+            m.tris.append((j, j+1, last))
+
+
+def scute(m, bone, p, normal, along, length, width, paint, edge, finish=SCALE, n=10):
+    """Raised scale. Large plates have a rolled rim and a shallow vaulted centre."""
+    d = unit(normal)
+    axis = unit(along-d*np.dot(along, d))
+    r = min(length, width)
+    if n < 12:
+        rings = [(p-.14*r*d, .95*length,.96*width), (p, length,width,edge),
+                 (p+r*(.29*d+.078*axis), .71*length,.68*width),
+                 (p+r*(.39*d+.13*axis), .31*length,.29*width)]
+    else:
+        rings = [(p-.19*r*d, .88*length,.9*width,INK), (p-.065*r*d,length,width),
+                 (p, length,width,edge), (p+.105*r*d,.94*length,.93*width,edge),
+                 (p+.139*r*d,.91*length,.89*width), (p+.29*r*d,.7*length,.68*width),
+                 (p+r*(.4*d+.093*axis),.42*length,.38*width),
+                 (p+r*(.43*d+.121*axis),.18*length,.16*width)]
+    m.loft(bone, paint, rings, n, finish, d, axis)
+
+
+def stud(m, bone, p, normal, r, metal=GOLD, centre=BRONZE):
+    d = unit(normal)
+    axis = X if abs(d[0])<.9 else Y
+    m.loft(bone, metal, [(p-.24*r*d,r,r,BOOT), (p,r,r), (p+.1*r*d,.96*r,.96*r,EDGE),
+                         (p+.12*r*d,.77*r,.77*r), (p+.11*r*d,.64*r,.64*r,SHADOW),
+                         (p+.26*r*d,.61*r,.61*r,centre), (p+.44*r*d,.34*r,.34*r,centre)],
+           14, METAL, d, axis)
+
+
+def eye(m, bone, p, d, radius, iris, slit=True, lid=None):
+    """A shaded socket, ring iris, black pupil and a separate corneal catchlight."""
+    d = unit(d)
+    w = unit(np.cross(Y, d))
+    r = radius
+    m.loft(bone, INK, [(p-.76*r*d, .69*r,.86*r), (p-.14*r*d,1.14*r,1.38*r),
+                       (p+.26*r*d,.99*r,1.15*r), (p+.45*r*d,.84*r,.91*r)], 16, CLOTH, d, Y)
+    m.loft(bone, iris, [(p+.31*r*d,.88*r,.88*r,'775126'), (p+.48*r*d,.8*r,.8*r),
+                        (p+.59*r*d,.65*r,.65*r,EDGE), (p+.62*r*d,.39*r,.39*r)],
+           16, LIGHT, d, Y)
+    u = .17*r if slit else .49*r
+    m.loft(bone, INK, [(p+.46*r*d,.72*r,u), (p+.63*r*d,.62*r,u),
+                       (p+.7*r*d,.32*r,.72*u)], 13, CLOTH, d, Y)
+    m.oval(bone, 'fffdd6', p+r*(.71*d+.25*Y-.11*w), (.104*r,)*3, 6, LIGHT)
+    if lid:
+        for s in SIDES:
+            rings = []
+            for j in range(9):
+                a = tau*j/16
+                q = p+r*((1.21*cos(a))*w+s*.93*sin(a)*Y+.31*d)
+                b = r*(.09+.18*sin(a))
+                rings.append((q,b,b))
+            m.loft(bone, lid, rings, 9, SCALE, -w, Y)
+
+
+def sample(path, steps):
+    """Cubic centreline with a monotonic taper and interpolated neighbouring weights."""
+    for i, (p, r, bone) in enumerate(path[:-1]):
+        q, w, end = path[i+1]
+        left = .5*(q-path[max(i-1, 0)][0])
+        right = .5*(path[min(i+2, len(path)-1)][0]-p)
+        for j in range(steps):
+            t = j/steps
+            u = 1-t
+            center = p+t*t*(3-2*t)*(q-p)+t*u*(u*left-t*right)
+            joint = bone if j==0 else interpolate(bone, end, t)
+            yield center, u*r+t*w, joint
+    yield path[-1]
+
+
+def interpolate(a, b, t):
+    if a==b:
+        return a
+    if isinstance(a, tuple):
+        if isinstance(b, tuple):
+            if a[:2] == b[:2]:
+                return blend(*a[:2], a[2]*(1-t)+b[2]*t)
+            return interpolate(a, a[1], 2*t) if t<.5 else interpolate(b[0], b, 2*t-1)
+        if b in a[:2]:
+            return blend(*a[:2], a[2]*(1-t)+int(a[1]==b)*t)
+        return a if t<.5 else b
+    if isinstance(b, tuple):
+        return interpolate(b,a,1-t)
+    return blend(a,b,t)
+
+
+def coil(m, bone, path, paint, belly, finish=SCALE, sections=None, adorn=True, ground=False):
+    """Parallel transport the frame around a bent spine, horn or tail.
+
+    The underside stays beneath the grounded coils. The sides of upright necks
+    travel with the original joint weights, including their overlapping scales.
+    """
+    control = [(p, r, bind[0] if bind else bone) for p,r,*bind in path]
+    radius = max(r for _, r, _ in control)
+    broad = radius>.074
+    count = sections or (28 if broad else 16 if radius>.033 else 10)
+    path = list(sample(control, 3 if len(control)>9 else 4))
+    tangent = unit(path[1][0]-path[0][0])
+    lateral = Z if abs(tangent[2])<.88 else Y
+    stations = []
+    first = len(m.xyz)
+    length = 0
+    for i, (p, r, joint) in enumerate(path):
+        tangent = unit(path[min(i+1, len(path)-1)][0]-path[max(i-1, 0)][0])
+        if i:
+            length += np.linalg.norm(p-path[i-1][0])
+        lateral = unit(np.cross(Y, tangent)) if ground else unit(lateral-tangent*np.dot(tangent,lateral))
+        under = np.cross(tangent, lateral)
+        if ground:
+            under, lateral = (unit(np.cross(tangent,-lateral)), -lateral)
+        start = len(m.xyz)
+        for j in range(count):
+            angle = tau*j/count
+            d = cos(angle)*lateral+sin(angle)*under
+            q = p+r*d
+            shade = belly if sin(angle)>.58 else paint
+            k = m.point(joint, q, shade, finish)
+            if finish == SCALE:
+                m.finish[k] = (SCALE, .62*j/count, length/5.6)
+        if i:
+            m.join(start-count, count)
+        if broad and adorn and finish==SCALE and r>.018:
+            stations.append((p, r, joint, lateral, under, tangent, length))
+    for j in range(1, count-1):
+        m.tris.extend(((first, first+j+1, first+j), (start, start+j, start+j+1)))
+    if not stations:
+        return
+    haspid = 'haspid' in m.name
+    neck = 'Neck' in m.joints[bone][0] if isinstance(bone,int) else False
+    row, last = 0, -.2
+    for p,r,joint,side,down,tangent,distance in stations:
+        if distance-last < max(.025, .32*r):
+            continue
+        last = distance
+        row += 1
+        if haspid and not ground:
+            continue
+        n = 14 if ground else 10 if neck else 9
+        for j in range(n):
+            angle = tau*(j+.5*(row%2))/n
+            d = cos(angle)*side+sin(angle)*down
+            if sin(angle)>.52:
+                continue
+            edge = ('d29554' if haspid else paint if row%3 else belly)
+            q = p+.972*r*d
+            # One overlapping diamond between neighbouring scale rows.
+            w = unit(np.cross(tangent,d))
+            root = len(m.xyz)
+            for x,y,z in ((.33,0,0),(.03,.297,.013),(-.39,0,.057),(.03,-.297,.013),(0,0,.13)):
+                m.point(joint, q+r*(x*tangent+y*w+z*d), edge if x<0 or abs(y)>.2 else paint, SCALE)
+            for k in range(4):
+                m.tris.append((root+k,root+4,root+(k+1)%4))
+        if neck and not haspid:
+            q = p+.976*r*down
+            m.loft(joint, belly, [(q-.34*r*down-.74*r*side+.19*r*tangent,.18*r,.056*r,paint),
+                                   (q-.047*r*down-.39*r*side,.29*r,.083*r),
+                                   (q+.037*r*down-.071*r*tangent,.32*r,.094*r),
+                                   (q-.047*r*down+.39*r*side,.29*r,.083*r),
+                                   (q-.34*r*down+.74*r*side+.19*r*tangent,.18*r,.056*r,paint)],
+                   8, SCALE, side, tangent)
+
+
+def horn(m, bone, path, paint, edge, finish=CLOTH, n=10):
+    coil(m, bone, path, paint, edge, finish, n, False)
+
+
+def fang(m, bone, p, q, r, shade=IVORY, bend=None, finish=CLOTH):
+    axis = unit(q-p)
+    across = Z if abs(axis[2])<.9 else X
+    if bend is None:
+        bend = r*X
+    m.loft(bone, shade, [(p,r,r,'84623e'), (p+.18*(q-p)+.59*bend,1.05*r,.96*r),
+                         (p+.54*(q-p)+bend,.73*r,.61*r),
+                         (p+.82*(q-p)+.63*bend,.38*r,.31*r),
+                         (q,.054*r,.046*r)], 9, finish, axis, across, smooth=2)
+
+
+def paw(m, bone, p, paint, span, web):
+    narrow = m.name in ('lizardman','lizard-warrior','shaman','witch-doctor')
+    drake = 'wyvern' in m.name
+    span *= .94 if narrow else 1
+    m.loft(bone, paint, [(p-.056*X,.026,.037*span), (p-.017*X,.049,.061*span),
+                         (p+.047*X,.044,.086*span), (p+.083*X,.035,.092*span),
+                         (p+.107*X,.019,.066*span)], 16, SCALE, X, Y, smooth=3)
+    tips = []
+    for i in (-1.5,-.5,.5,1.5):
+        d = unit(X+i*(.51 if web else .39)*Z)
+        start = p+.034*X+.035*span*i*Z
+        toe = p+span*v(.16-.021*abs(i), -.013, (.112 if web else .069)*i)
+        arch = (.02 if web else .024)*Y
+        r = span*(.022 if narrow or web else .03)
+        m.loft(bone, paint, [(start,r,r), (.67*start+.33*toe+arch*.54,r*1.14,r*1.17),
+                             (.44*start+.56*toe+arch*.76,r*.94,r*.96),
+                             (.19*start+.81*toe+arch*.56,r*1.08,r*1.04),
+                             (toe,.76*r,.81*r)], 11, SCALE, d, Y, smooth=3)
+        tips.append(toe)
+        for j in range(4):
+            t = .25+.16*j
+            q = start*(1-t)+toe*t+arch*(.63*sin(t*3.14))+r*.98*Y
+            scute(m, bone, q, Y, d, .016*span, r*.76, paint, '90754c' if web else paint, n=7)
+        if web:
+            end = toe+.045*d-.021*Y
+            m.loft(bone,'ad8550', [(toe,r*.76,r*.83),(end-.014*d,r*.43,r*.63),
+                                    (end,.003,.006)], 9, SCALE, d, Y, smooth=2)
+            tips[-1]=end
+        else:
+            tip = toe+(.067 if drake else .055)*d-.029*Y
+            fang(m, bone, toe-.011*d, tip, r*.8, '4a382c' if narrow else '675644',
+                 .019*Y+.011*d, METAL)
+    if web:
+        for a,b in zip(tips,tips[1:]):
+            for i in range(13):
+                t = i/12
+                edge = a+t*(b-a)-(.064*X+.003*Y)*sin(3.14*t)
+                for j in range(9):
+                    u = j/8
+                    q = p+u*(edge-p)-.018*sin(3.14*u)*Y+.004*sin(3.14*t)*Y
+                    m.point(bone,q,'b98e54' if j==8 else '907442',SCALE)
+                if i:
+                    strip(m,9,True)
+
+
+def leg(m, leg, shin, hip, knee, foot, s, bulk, paint):
+    z = s*Z
+    knee_bone = blend(leg,shin,.45)
+    m.loft(leg, paint, [(foot-.018*Y,.059,.046,paint,shin),
+                         (foot+.026*Y-.009*X,.057,.048,paint,shin),
+                         (foot+.065*Y-.011*X,.053,.054,paint,shin),
+                         (knee-.051*Y,.073,.065,paint,shin),
+                         (knee-.021*Y,.074,.071,paint,blend(leg,shin,.83)),
+                         (knee,.071,.068,paint,knee_bone),
+                         (knee+.034*Y,.076,.079), (.52*knee+.48*hip+.028*z,bulk*.97,bulk*.89),
+                         (.31*knee+.69*hip+.041*z,bulk*1.13,bulk),
+                         (hip+.013*Y,bulk*1.29,bulk*.96),
+                         (hip+.084*Y,bulk*1.08,bulk*.89),
+                         (hip+.112*Y,bulk*.71,bulk*.66)], 21, SCALE)
+    for side in (-1,1):
+        path = [(hip+.077*Y+.067*z+.044*side*X,.031),
+                (hip+.069*z+.054*side*X,.063),
+                (.6*hip+.4*knee+.092*z+.034*side*X,.05),
+                (knee+.032*Y+.044*z+.029*side*X,.026),
+                (knee+.028*z,.012,knee_bone)]
+        coil(m,leg,path,paint,paint,sections=13,adorn=False)
+    for i in range(5):
+        q = knee+(.085+i*.163)*(foot-knee)
+        for j in range(5):
+            a = -.37+.67*(j+.5*(i%2))
+            d = cos(a)*X+sin(a)*z
+            scute(m, shin, q+(.068-.005*i)*d,d,Y,.027,.023,paint,
+                  '596448' if i%2 else paint, n=7)
+    paw(m,shin,foot,paint,.94,False)
+
+
+def reptile(m, h, jaw, at, k, paint, throat, iris, hunter, hydra, dragon):
+    """Sculpt the upper jaw, palate and hinged mandible around the old bite pivot."""
+    chaos = m.name=='chaos-hydra'
+    greater = m.name=='greater-basilisk'
+    king = m.name=='wyvern-monarch'
+    drop = .145 if hydra else .019 if hunter else .059 if dragon else .098
+    depth = .79 if dragon else .86 if hunter else 1
+    mass = .74 if dragon else .91 if hydra else 1
+    crest = 'a23446' if chaos else '249289' if hydra else '7e824d' if hunter else throat
+    bars = 17 if hydra else 23
+    m.loft(h, paint, [(at(x,y), ry*k*depth, rz*k*mass) for x,y,ry,rz in (
+        (-.131,.009,.054,.072),(-.082,.021,.081,.114),(-.011,.029,.097,.142),
+        (.057,.035,.092,.146),(.119,.038,.071,.122),(.173,.025,.052,.098),
+        (.214,.019,.044,.087),(.256,.012,.046,.078),(.285,0,.034,.067),(.304,-.009,.019,.04))],
+           bars, SCALE, X,Y,smooth=2)
+    m.loft(h,'643331',[(at(x,y),ry*k,rz*k*mass) for x,y,ry,rz in (
+        (.023,-.017,.028,.115),(.112,-.022,.021,.106),(.208,-.024,.012,.078),
+        (.269,-.027,.007,.063),(.289,-.024,.005,.041))],12,CLOTH,X,Y,smooth=2)
+    m.loft(jaw, throat if not hydra else paint, [(at(x,y-drop*f),ry*k,rz*k*mass)
+           for x,y,f,ry,rz in ((-.058,-.039,0,.045,.089),(.02,-.058,0,.051,.13),
+                    (.076,-.059,.18,.043,.124),(.152,-.056,.56,.029,.107),
+                    (.219,-.054,.92,.022,.079),(.251,-.051,1,.019,.064),(.282,-.035,1,.01,.03))],
+           bars,SCALE,X-.31*Y,Y,smooth=2)
+    if not hunter:
+        m.loft(jaw,BLOOD,[(at(x,y-drop*f),ry*k,rz*k*mass) for x,y,f,ry,rz in (
+            (.004,-.028,0,.041,.092),(.063,-.025,.11,.039,.096),(.124,-.031,.41,.026,.088),
+            (.178,-.031,.72,.016,.075),(.239,-.031,.98,.009,.053),(.26,-.033,1,.005,.04))],
+               13,CLOTH,X-.36*Y,Y,smooth=2)
+    for s in SIDES:
+        z = s*Z
+        socket = at(.102,.054,.127*mass*s)
+        eye(m,h,socket,.35*X+z,.022*k,iris,True,paint)
+        # Recessed eye overhung by a swept brow shield and a scalloped lip.
+        m.loft(h,paint,[(at(x,y,b*mass*s),k*ry,k*rz) for x,y,b,ry,rz in (
+            (-.163,.126,.159,.003,.004),(-.081,.113,.148,.019,.027),(.003,.101,.139,.032,.034),
+            (.061,.09,.139,.025,.026),(.109,.079,.13,.017,.023),(.146,.058,.116,.016,.018),
+            (.195,.025,.092,.006,.008))],12,SCALE,X-.36*Y,Y,smooth=2)
+        lip = [(at(x,y,b*s*mass),k*r) for x,y,b,r in (
+            (-.04,-.013,.126,.024),(.038,-.007,.14,.02),(.125,-.014,.112,.014),
+            (.197,-.018,.085,.011),(.267,-.024,.069,.009),(.301,-.021,.029,.006))]
+        horn(m,h,lip,paint,throat,SCALE)
+        nostril = at(.261,.031,.057*s*mass)
+        scute(m,h,nostril,z+.86*Y,X,.021*k,.013*k,paint,throat)
+        m.oval(h,INK,nostril+k*(.006*z+.004*Y),(.014*k,.007*k,.008*k),8)
+        for i in range(5):
+            q = at(.099-.037*i,.011+.006*cos(i*2),(.119+.016*sin(i*.8))*s*mass)
+            scute(m,h,q,z,X,.042*k,.022*k,paint,throat if hunter else paint,n=9)
+        if not hunter:
+            for i in range(7):
+                a = at(.25-i*.025,-.022,(.065+.009*i)*mass*s)
+                size = .109 if i==0 and not dragon else .05 if i==0 else .035-.002*i
+                fang(m,h,a,a+k*v(-.023,-size),(.015 if i==0 else .007)*k,
+                     'e7d4a3',(.013 if i==0 else .003)*k*X)
+                if i < 5:
+                    q = at(.231-.023*i,-.039-drop*(.963-.116*i),(.068+i*.007)*s*mass)
+                    fang(m,jaw,q,q+k*v(-.012,.025),.006*k,'d8bb86',.003*k*X)
+        if hydra:
+            # Thin turquoise or carmine membrane indented between the rays.
+            def fin(u,t):
+                x = .108-.407*t+.085*u*u*t+.021*sin(3.14*t)
+                y = .095-.131*u+t*(.112-.235*u)+.056*sin(3.14*t)
+                return at(x,y,s*(.092+.098*t+.022*u+.039*sin(3.14*u)))
+            for rib in range(6):
+                u = rib/5
+                horn(m,h,[(fin(u,t),r*k) for t,r in ((0,.019),(.27,.025),(.52,.018),(.81,.011),(1,.001))],
+                     paint,crest,SCALE,8)
+            for i in range(41):
+                u = i/40
+                for j in range(10):
+                    t = .019+.108*j*(1-.18*abs(sin(tau*2.5*u)))
+                    q = fin(u,t)+k*.014*sin(t*3.14)*z
+                    m.point(h,q,paint if j<2 else crest,VEIN)
+                    m.finish[-1]=(VEIN,u,t)
+                if i:
+                    strip(m,10,s<0)
+            m.vane(h,fin(.1,.04),fin(.1,.68),.018*k,z,paint,crest,TEAM,.23)
+            if chaos or s==1:
+                q = at(.25,-.052-drop,.063*s)
+                horn(m,jaw,[(q,.006*k),(q-.047*k*Y,.003*k),
+                            (q-.095*k*Y+.004*k*X,.001*k)],'8ca338','c0d354',LIGHT,7)
+                m.oval(jaw,'acc44b',q-.093*k*Y+.004*k*X,(.006*k,.013*k,.006*k),6,LIGHT)
+        elif hunter or dragon:
+            for i in range(4):
+                root = at(.09-.038*i,.102-.035*i,.095*s*mass)
+                t = root+k*v(-.25+.031*i,.077-.024*i,.061*s)
+                if dragon:
+                    t += k*v(-.053,.099-.025*i,.03*s)
+                horn(m,h,[(root,.022*k),(.67*root+.33*t+.015*k*Y,.031*k),
+                          (.24*root+.76*t+.018*k*Y,.017*k),(t,.001*k)],
+                     paint,crest,SCALE if i!=2 else TEAM)
+        elif not greater:
+            a = at(.031,.085,.084*s)
+            m.vane(h,a,at(-.172,.108,.107*s),.024*k,z,paint,throat,TEAM,.34)
+    for i in range(6):
+        x = .19-.048*i
+        q = at(x,.051+.068*sin((i+.53)*.487)*depth)
+        scute(m,h,q,Y+.21*X,X,.043*k,.038*k,paint,paint)
+    if not (hunter or hydra):
+        base = at(.136,-.028-.48*drop)
+        split = at(.353,-.082-drop)
+        horn(m,jaw,[(base,.019*k),(at(.209,-.024-.69*drop),.015*k),
+                    (at(.289,-.044-.82*drop),.011*k),(split,.008*k)],
+             '8f5047','b16e60')
+        for s in SIDES:
+            horn(m,jaw,[(split,.007*k),(at(.386,-.128-drop,.013*s),.006*k),
+                        (at(.403,-.167-drop,.029*s),.004*k),(at(.438,-.201-drop,.047*s),.001*k)],
+                 '8f5047','bb7b62')
+    if king:
+        for i in range(-2,3):
+            q = at(.088,.063,.043*i)
+            horn(m,h,[(q,.018*k),(q+k*v(-.119,.064,.017*i),.024*k),
+                      (q+k*v(-.197,.168,.026*i),.018*k),(q+k*v(-.244,.236-.023*abs(i),.031*i),.01*k),
+                      (q+k*v(-.222,.309-.035*abs(i),.026*i),.001*k)],'674f31','dfb577',METAL)
+
+
+def hood(m, neck, flaps, p, k, paint, rim, royal):
+    """Arch a cobra hood back from the temples, rolling the lip over the ribs."""
+    stations = ((-.547,.131,-.166),(-.434,.22,-.237),(-.32,.306,-.304),(-.217,.377,-.362),
+                (-.114,.412,-.379),(-.015,.411,-.341),(.065,.367,-.226),(.116,.294,-.091),
+                (.132,.144,.016))
+    controls = [(v(x,y,z),1,0) for y,z,x in stations]
+    rows = [q for q,_,_ in sample(controls,5)]
+    for s in SIDES:
+        flap = flaps[s]
+        def surface(i, t, face):
+            x,y,z = rows[i]
+            depth = (.049-.037*t*t)*face
+            return p+k*v(x-.151*(1-t*t)+depth+.012*cos(7*t),
+                         y-.056*t*t+.029*sin(3*t),z*t*s)
+        start = len(m.xyz)
+        border = []
+        for i in range(len(rows)):
+            for face in (-s,s):
+                for j in (range(25) if face==-s else reversed(range(25))):
+                    t = j/24
+                    q = surface(i,t,face)
+                    colour = rim if j>=23 or i>38 else paint
+                    joint = blend(neck,flap,t)
+                    m.point(joint,q,colour,SCALE)
+                    if j==24 and face==1:
+                        border.append((q,.016*k,joint))
+            if i:
+                m.join(len(m.xyz)-100,50)
+        end = len(m.xyz)-50
+        for j in range(1,49):
+            m.tris.extend(((start,start+j+1,start+j),(end,end+j,end+j+1)))
+        coil(m,flap,border,rim,'f4c278' if royal else '9b8361',METAL,10,False)
+        for side in SIDES:
+            d = unit(side*X+.37*s*Z)
+            for i in range(4,39,4):
+                path = []
+                for j in range(15):
+                    t = .13+.86*j/14
+                    q = surface(i,t,side)
+                    q += .019*k*d+.021*k*sin(3.14*t)*Y
+                    r = k*(.033+.024*sin(t*3.14))
+                    path.append((q,r,.015*k,paint if j<13 else rim,blend(neck,flap,t)))
+                m.loft(flap,paint,path,12,SCALE,s*Z+.5*X,Y)
+                for j in range(1,14,2):
+                    q,_,_,_,joint = path[j]
+                    scute(m,joint,q+.016*k*d,d,Y,.029*k,.026*k,paint,rim if royal else paint,n=8)
+        a = p+k*v(-.283,-.105,.202*s)
+        m.vane(flap,a,a+k*v(.103,-.242,.091*s),.03,-X+s*Z,paint,rim,TEAM)
+        if royal:
+            horn(m,flap,[(p+v(x,y,z*s),r) for x,y,z,r in (
+                (.067,.092,.119,.042),(-.126,.153,.204,.054),(-.28,.141,.266,.045),
+                (-.39,.102,.292,.036),(-.471,.036,.313,.021),(-.503,-.082,.318,.002))],
+                'b57a38',EDGE,METAL,18)
+
+
+def cobra(m, h, jaw, p, paint, bronze, royal):
+    """Engraved scales over the brow, nasal pits, gums and the bones of the jaw."""
+    for s in SIDES:
+        z = s*Z
+        eye(m,h,p+v(.129,.051,.145*s),.45*X+z,.026,'f5a131',True,bronze)
+        for j in range(6):
+            a = p+v(.282-.043*j,.024+.009*j,(.065+.017*j)*s)
+            scute(m,h,a,z+.45*Y,X,.041,.024,paint,bronze)
+        for j in range(6):
+            q = p+v(.236-.036*j,-.256+.029*j+.002*j*j,(.073+.011*j)*s)
+            scute(m,jaw,q,z,X-Y,.031,.018,paint,bronze)
+        pit = p+v(.287,.031,.067*s)
+        scute(m,h,pit,Y+z,X,.026,.018,bronze,EDGE)
+        m.oval(h,INK,pit+.007*(Y+z),(.015,.009,.011),11)
+        horn(m,jaw,[(p+v(x,y,r*s),size) for x,y,r,size in (
+            (.036,-.049,.132,.019),(.112,-.116,.114,.014),(.159,-.173,.094,.012),
+            (.233,-.23,.077,.009),(.268,-.233,.039,.006))],'a05546','df9572')
+        if royal:
+            for j in range(7):
+                q = p+v(.13-.058*j,.085+.039*j,(.045+.018*j)*s)
+                if j<3:
+                    scute(m,h,q,Y+.6*z,X,.051,.031,'c99240',EDGE)
+    for i in range(7):
+        x = .245-.054*i
+        q = p+v(x,.076+.074*sin(.427*i))
+        scute(m,h,q,Y+.3*X,X,.045,.055,paint,bronze,n=12)
+
+
+def moss(m, bone, p, length, s, count=4):
+    for i in range(count):
+        r = .006+.005*abs(cos(4.1*i))
+        q = p+v(.015*(i-count*.5),0,s*.01*sin(4*i))
+        end = q+v(.024*cos(5.4*i),-length*(.77+.23*sin(i*1.7)),s*.021*sin(i))
+        m.loft(bone,MOSS,[(q,r,r),(.63*q+.37*end+.016*s*Z,r*1.3,r,'7c772c'),
+                          (.38*q+.62*end+.019*X,r*.76,r*.81),
+                          (end,r*.12,r*.17,'a29b45')], 6,FUR,end-q,X,smooth=2)
+
+
+def dorsal(m, paint, lining, hydra=False):
+    greater = m.name=='greater-basilisk'
+    chaos = m.name=='chaos-hydra'
+    for i in range(13):
+        t = i/12
+        q = v(.094-.421*t,.53-.055*t) if hydra else v(.387-.76*t,.569-.044*t)
+        if not hydra:
+            h = (.123-.065*t)*(.52 if greater else 1)
+            horn(m,0,[(q-.049*Y,.034),(q,.029),(q+v(-.026,.64*h),.021),
+                      (q+v(-.073,h),.011),(q+v(-.129,h+.008),.001)],paint,'a29364',SCALE,14)
+        for s in SIDES:
+            z = s*Z
+            d = unit(Y+.88*z)
+            width = .183 if hydra else .134
+            a = q+width*z-.025*Y
+            if hydra:
+                colour = 'b1a380' if chaos else '566449'
+                m.loft(0,paint,[(a+.067*X,.024,.038),
+                                 (a+.029*d,.075,.026,colour),
+                                 (a-.061*X+.048*d,.065,.016),
+                                 (a-.132*X+.035*d,.041,.013,colour),
+                                 (a-.183*X+.017*d,.002,.003)],
+                       12,METAL if chaos else SCALE,-X,Y-z,smooth=2)
+            else:
+                scute(m,0,a,d,X,.069,.056,paint,lining)
+            if greater and i in (0,3,6,9,12):
+                stud(m,0,a+.037*d,d,.044,'ac7848','507466')
+            if i%3==2:
+                moss(m,0,a+.044*d,.094+.047*t,s)
+    if greater:
+        stud(m,0,v(.487,.363),X,.067,'b17e4b','446f5b')
+        for s in SIDES:
+            z=s*Z
+            for i in range(6):
+                t = i/6
+                q = v(.454-.2*t,.356+.19*t)+(.043+.163*t)*z
+                d = unit(X+.47*Y+z)
+                stud(m,0,q,d,.023,'cc9e60','4b8a73')
+                fang(m,0,q-.014*Y,q+v(.022,-.107+.047*t)+.019*z,.016,LINEN,.012*X)
+            for i in range(3):
+                bone = next(j for j,(n,_,_) in enumerate(m.joints) if
+                            n.endswith(('_R_' if s>0 else '_L_')+str(i)) and not n.startswith('Hock'))
+                hip, knee = m.joints[bone][2],m.joints[bone+1][2]
+                d = unit(knee-hip)
+                x = unit(np.cross(d,z))
+                lateral = np.cross(x,d)
+                m.loft(bone,'457463',[(knee-.071*d,.098,.098,BRONZE),
+                                       (knee-.061*d,.1,.1,'ca9a62'),(knee-.052*d,.096,.096),
+                                       (knee-.012*d,.091,.091),(knee-.006*d,.099,.099,'ca9a62'),
+                                       (knee+.003*d,.097,.097,BRONZE)],
+                       25,METAL,d,X)
+                for j in range(8):
+                    a = .44*(j-3.5)
+                    n = sin(a)*x+cos(a)*lateral
+                    stud(m,bone,knee-.032*d+.095*n,n,.016,'c4955e','805332')
+
+
+def bat(m, fan, wrist, elbow, knuckle, tips, paint, lining, s, monarch):
+    """Cambered membrane passes continuously through the knuckles and ribs."""
+    z = s*Z
+    bone = '86734f' if not monarch else '695646'
+    light = 'b2884f' if not monarch else '867256'
+    for i,tip in enumerate(tips):
+        delta = tip-knuckle
+        lateral = unit(np.cross(z, delta))
+        bend = (.117-.012*i)*lateral+.039*z
+        def rib(t):
+            return knuckle+t*delta+bend*t*(1-t)*4
+        coil(m,fan,[(rib(t),r) for t,r in ((0,.034),(.08,.03),(.29,.023),(.53,.018),
+                                                    (.69,.016),(.83,.013),(1,.007))],
+             bone,light,SCALE,14,False)
+        for t in (.11,.54,.79):
+            p = rib(t)
+            r = .029-.016*t
+            scute(m,fan,p+.52*r*z,z,delta,r*1.6,r,paint,light)
+        fang(m,fan,tip-.034*unit(delta),tip-.057*X+.016*Y,.015,'987450',.012*Y)
+        if i:
+            # Consecutive ribs bound each cell. The membrane recedes from the
+            # free edge and wrinkles across the load lines nearer the root.
+            for j in range(20):
+                u = j/19
+                bow = sin(.5*tau*u)
+                for a in range(28):
+                    r = (.024+.976*a/27)*(1-.154*bow)
+                    edge = (1-u)*(knuckle+r*prev+4*r*(1-r)*arch)+u*rib(r)
+                    gather = .098+.013*sin(9*tau*u+4*r)*r+.006*cos(7*tau*r+3*u)
+                    q = edge-z*(gather*bow*sin(r*3.14)+.008*bow*r)
+                    shade = lining if 1<j<18 else bone
+                    m.point(fan,q,shade if a<26 else light,VEIN)
+                    m.finish[-1]=(VEIN,u,r)
+                if j:
+                    strip(m,28,s<0)
+        prev,arch = delta,bend
+    for j in range(27):
+        t = j/26
+        for i in range(23):
+            r = .019+.981*i/22
+            border = (1-t)*rib(r)+t*((1-r)*wrist+r*elbow)
+            q = border-v(.013,.031*t,.071*s*t)*sin(tau*r/2)
+            m.point(fan,q,lining if i<19 else paint,VEIN)
+            m.finish[-1]=(VEIN,t,r)
+        if j:
+            strip(m,23,s<0)
+    for i in range(13):
+        q = wrist+(.059+.067*i)*(knuckle-wrist)
+        scute(m,fan,q+.038*z,z,knuckle-wrist,.049,.039,paint,bone)
+    for d in (-1,1):
+        a,b = wrist+.024*d*X,knuckle+.021*d*X
+        horn(m,fan,[(a,.012),(.67*a+.33*b+.035*z,.022),
+                     (.33*a+.67*b+.023*z,.016),(b,.008)],paint,bone,SCALE,13)
+    for i in range(4):
+        q = knuckle+.026*(i-1.5)*Y
+        scute(m,fan,q+.051*z,z,X,.042,.026,paint,light)
+
+
+def mane(m, neck, path, paint, lining):
+    for j in range(4,17):
+        i = j//2
+        q = .5*(path[i][0]+path[i+1][0]) if j%2 else path[i][0]
+        tangent = unit(path[i+1][0]-path[i-1][0])
+        normal = np.cross(Z,tangent)
+        for s in SIDES:
+            d = unit(normal+.48*s*Z)
+            root = q+.049*d
+            reach = .127*(1-.38*cos(6.28*j/17))
+            tip = root+reach*(.52*d-tangent)
+            horn(m,neck,[(root,.013),(.78*root+.22*tip+.012*d,.017),
+                         (.4*root+.6*tip+.022*d,.009),(tip,.001)],paint,lining,SCALE,9)

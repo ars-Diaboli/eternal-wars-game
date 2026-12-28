@@ -25,6 +25,9 @@ MEDIUM = ('faerie', 'dragonyte')
 
 def sweep(m, bone, paint, path, finish, n=6, guide=Z):
     """Circular sections perpendicular to a curved spine. Carry the local frame along the arc."""
+    if m.detail:
+        from roster.drake import spline
+        return spline(m, bone, paint, path, finish, n=12, steps=4, guide=guide)
     start = len(m.xyz)
     for i, (p, r, *tint) in enumerate(path):
         axis = unit(path[min(i+1, len(path)-1)][0] - path[max(i-1, 0)][0])
@@ -41,13 +44,16 @@ def sweep(m, bone, paint, path, finish, n=6, guide=Z):
         m.tris.extend([(start, start+i+1, start+i), (last, last+i, last+i+1)])
 
 
-def model(name):
+def model(name, detail=False):
     kind = name.split('-')[0]
-    m = Skin(name, 2.15 if kind == 'dragonyte' else 1.55 if kind == 'faerie' else 3.2)
+    m = Skin(name, 2.15 if kind == 'dragonyte' else 1.55 if kind == 'faerie' else 3.2, detail)
     hide, belly, horn, web, eye, edge = PAINT[kind]
     if kind in DEAD:
         ribcage(m, kind)
-    else:
+    if detail:
+        from roster.drake import trunk
+        trunk(m, kind)
+    elif kind not in DEAD:
         m.loft(0, hide, [(v(-.49, .49), .115, .12), (v(-.35, .50), .191, .201),
                          (v(-.166, .535), .173, .161), (v(.026, .56), .226, .204),
                          (v(.165, .598), .294, .248), (v(.279, .598), .255, .215),
@@ -59,7 +65,7 @@ def model(name):
                     a = v(.26-.08*i-.025*(j%2), .523+.069*j-.012*i, (w-.016*j-.033)*s)
                     m.vane(0, a, a+v(-.139, .023*j-.049, .029*s), .056, s*Z,
                            hide, edge if j == 2 else hide, SCALES, bend=.29)
-    for i in range(9):
+    for i in range(0 if detail else 9):
         x = -.49+i*.078
         a = v(x, .736+x*.29 - (.014 if kind in DEAD else .006)+.035*cos(i*.84))
         h = .16 if kind == 'dragonyte' else .089
@@ -137,6 +143,8 @@ def ribcage(m, kind):
         p = v(.369, .518)
         m.loft(0, eye, [(p-Y*.115, .002, .002,belly), (p, .049, .064),
                         (p+Y*.058, .042, .049,'afffff'), (p+Y*.101,.004,.004,web)], 6, LIGHT)
+        if m.detail:
+            return  # The combat reliquary has a fitted mantle and chain.
         for s in SIDES:
             for i in range(7):
                 a = v(.245-.082*i, .75-.025*i, .151*s)
@@ -161,6 +169,9 @@ def tail(m, kind):
     tip = m.bone('Train', base, path[4], 1, 'tip')
     wide = .059 if dead else .103 if kind == 'faerie' else .166
     rings = [(p, wide*(1-i*.104)) for i, p in enumerate(path)]
+    if m.detail:
+        from roster.drake import tail_skin
+        return tail_skin(m, kind, base, tip, rings)
     if dead:
         for b, segment in [(base, rings[:5]), (tip, rings[4:])]:
             sweep(m, b, belly, segment, BONE, 6, Y)
@@ -220,6 +231,10 @@ def legs(m, kind, s):
         leg = m.bone('Foreleg' if front else 'Haunch', 0, hip, s)
         shin = m.bone('Toe' if front else 'Hock', leg, knee, s)
         paw = m.bone('Hoof', shin, ankle, s, 'fore' if front else 'rear')
+        if m.detail:
+            from roster.drake import limb
+            limb(m, kind, s, front, hip, knee, ankle, leg, shin, paw, bulk)
+            continue
         if dead:
             for a, end, joint in [(hip, knee, leg), (knee, ankle, shin)]:
                 sweep(m, joint, hide, [(a, .063, edge), (.74*a+.26*end, .035),
@@ -301,6 +316,11 @@ def neck(m, kind, side):
         bend = .092 if dead else .066 if kind == 'dragonyte' else .074
         return (1-t)*shoulder+t*p+v(bend*sin(t*2*pi), 0, .057*side*sin(t*pi))
 
+    if m.detail:
+        from roster.drake import throat
+        throat(m, kind, n, skull, centre, side)
+        return p, skull
+
     if dead:
         for i in range(10):
             a = centre(i*.1)
@@ -376,6 +396,9 @@ def head(m, kind, side):
     hide, belly, horn, web, eye, edge = PAINT[kind]
     p, skull = neck(m, kind, side)
     jaw = m.bone('Jaw', skull, p+v(.022, -.035), side)
+    if m.detail:
+        from roster.drake import mask
+        return mask(m, kind, skull, jaw, p)
     dead = kind in DEAD
     coat = BONE if dead else SCALES
     # Deep cheek sockets narrow to a long, hooked beak. The open lower jaw carries
@@ -536,6 +559,11 @@ def butterfly(m, s):
             return (root+d*t+edge*(width*h*bulge)+face*(.128*t*(1-h*h))
                     + Y*.109*sin(t*pi)*(1 if not i else -1))
 
+        if m.detail:
+            from roster.drake import moth
+            moth(m, b, pos, face, i)
+            continue
+
         for j in range(4):
             hue = '763479' if j in (1, 3) else '552561'
             for k in range(3):
@@ -569,6 +597,10 @@ def wing(m, kind, s):
     a = m.bone('Shoulder', 0, root, s)
     b = m.bone('Wrist', a, elbow, s)
     fan = m.bone('Fan', b, wrist, s)
+    if m.detail:
+        from roster.drake import pinion
+        joints = [m.bone('Primary', fan, wrist, k, 'right' if s > 0 else 'left') for k in (-1, 0, 1)]
+        return pinion(m, kind, s, a, b, fan, joints, root, elbow, wrist, lift)
     sweep(m, a, hide, [(root, .086), (.77*root+.23*elbow, .103 if not dead else .074, edge),
                        (.31*root+.69*elbow, .053), (elbow, .072)], coat, 9)
     sweep(m, b, hide, [(elbow, .066), (.58*elbow+.42*wrist, .035 if dead else .058),
