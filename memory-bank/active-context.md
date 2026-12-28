@@ -58,7 +58,7 @@
   [Natural scenery details](../docs/papers/wild-scenery/README.md) covers 39 new pieces, eight previously unused obstacles and the same map sample under generator version 42 (ADR-796).
   [Seasonal farms and terrain contact](../docs/papers/landcare/README.md) shows ten farm plots across eight scenarios and the ground treatment around scenery (ADR-797).
   Check [site foundations and worn approaches](../docs/design/presentation/adventure-map.md#adventure-map-readability) at travel zoom with both blocked and walk-on entrances. Creature dwellings retain their existing treatment (ADR-810).
-  The [material review](../docs/papers/interactables-2026-12-28/README.md) compares ten trials. Keep them separate from the implemented ground treatment until approved.
+  Use the [material review](../docs/papers/interactables-2026-12-28/README.md) to compare the Magi eyes, fallen adventurer, clover field and forest glen on High and Low. The other seven trials remain out of scope.
   Follow the [interactable exception review](../docs/technical/geometry.md#reviewed-interactable-exceptions) for future candidates. Check the [pickup comparisons and chest detail flag](../docs/papers/interactables-2026-12-26.md) before adding more geometry (ADR-763).
   Review the [integrated resolution and LOD comparison](../docs/papers/integrated-map-detail-2026-12-22.md) before extending the static model pass.
   Investigate [handover spikes](../docs/papers/native-map-detail-2026-12-22.md#large-map).

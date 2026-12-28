@@ -20,6 +20,11 @@ Leave metalwork, moving parts and the entrance lane clear. Loose pickups and art
 only the ground immediately beneath them. Remove the mark when the viewer loses the object.
 Creature dwellings retain their existing treatment.
 
+Keep small identifying details legible against similar ground. The Magi eyes carry their
+colour across the glass petals. Pale armour picks out the fallen adventurer at dusk.
+Cooler leaves and exposed stone separate the clover field and forest glen from grass.
+Apply snow, regional weathering and ground contact over these finishes.
+
 Follow the [entrance path rules](art-direction.md) for oriented sites. Check the approach
 at travel zoom with a guard present and again after the guard leaves.
 

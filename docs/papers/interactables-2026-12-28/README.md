@@ -37,16 +37,17 @@ Of 919 slots, 428 have shared import bindings. The sepulchre texture sheet serve
 the wagon sheet serves 53. Fifty-seven models share the same five slots. Vertex colours and rooflines
 usually separate them. The 117 named artifacts each have their own inventory paint.
 
-## Proposals awaiting review
+## Material comparisons
 
-These ten trials affect 26 distinct meshes. The comparison images are crops at travel zoom.
-The game retains the current materials and effects. The three strongest trials cover seven models.
+These ten trials cover 26 distinct meshes. The images show the original audit and trial
+at travel zoom. The three approved finishes cover seven models and fourteen material slots.
+The CSV preserves the observations and recommendations from the original audit.
 
-| Trial | Current | Preview | Assessment |
+| Trial | Baseline | Preview | Decision |
 | --- | --- | --- | --- |
-| Magi eye inlays | [Day 7](eye-before.webp) | [Trial](eye-after.webp) | Recommend |
-| Fallen adventurer | [Day 7](lost-before.webp) | [Trial](lost-after.webp) | Recommend |
-| Clover and forest glen | [Day 4](grove-before.webp) | [Trial](grove-after.webp) | Recommend |
+| Magi eye inlays | [Day 7](eye-before.webp) | [Trial](eye-after.webp) | Implemented |
+| Fallen adventurer | [Day 7](lost-before.webp) | [Trial](lost-after.webp) | Implemented |
+| Clover and forest glen | [Day 4](grove-before.webp) | [Trial](grove-after.webp) | Implemented |
 | Ore and cinnabar | [Day 7](mineral-before.webp) | [Trial](mineral-after.webp) | Consider |
 | Tavern smoke | [Day 7](air-before.webp) | [Trial](air-after.webp) | Consider |
 | Timber and masonry | [Day 4](finish-before.webp) | [Trial](finish-after.webp) | Hold |

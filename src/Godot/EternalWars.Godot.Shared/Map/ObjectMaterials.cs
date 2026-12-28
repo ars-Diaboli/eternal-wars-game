@@ -88,9 +88,36 @@ internal static class ObjectMaterials
             else if (mesh is ArrayMesh array && (array.SurfaceGetFormat(i) & Mesh.ArrayFormat.FormatColor) != 0)
             {
                 material.VertexColorUseAsAlbedo = true;
+                var accent = AccentFor(file, material.ResourceName);
+                if (accent != Accent.None)
+                {
+                    // Set this on a model-local material before regional copies and batch caching.
+                    var bounds = mesh.GetAabb();
+                    if (Foliage.Surface(material, bounds.Position.Y, bounds.Size.Y, 0f, staticScenery: true) is not ShaderMaterial finish)
+                        throw new InvalidDataException($"Cannot prepare {file} surface {material.ResourceName}.");
+                    finish.ResourceName = material.ResourceName;
+                    finish.SetShaderParameter("object_accent", (int)accent);
+                    mesh.SurfaceSetMaterial(i, finish);
+                }
             }
         }
     }
+
+    // Matches object_accent in scenery_detail.gdshader. Several other objects use the same atlas slots.
+    private enum Accent { None, BlackEye, BlueEye, GreenEye, RedEye, Leaves, Stone, Cloth, Armour }
+
+    private static Accent AccentFor(string file, string slot) => (file, slot) switch
+    {
+        ("object_magi_eye_black.glb", "Weathered" or "Earth") => Accent.BlackEye,
+        ("object_magi_eye_blue.glb", "Weathered" or "Earth") => Accent.BlueEye,
+        ("object_magi_eye_green.glb", "Weathered" or "Earth") => Accent.GreenEye,
+        ("object_magi_eye_red.glb", "Weathered" or "Earth") => Accent.RedEye,
+        ("object_buff_clover-field.glb" or "object_bank_forest-glen.glb", "Earth") => Accent.Leaves,
+        ("object_buff_clover-field.glb" or "object_bank_forest-glen.glb", "Weathered") => Accent.Stone,
+        ("object_loot_corpse.glb", "Pickup_matte") => Accent.Cloth,
+        ("object_loot_corpse.glb", "Pickup_metal") => Accent.Armour,
+        _ => Accent.None,
+    };
 
     // Opt in only meshes unwrapped for these atlases by site_uv and deposit_uv.
     public static string? Atlas(string file) => file switch

@@ -90,6 +90,7 @@ void fragment() {
 	}
 #endif
 	float metallic_weight = 1.0;
+	float snow_retention = 1.0;
 	vec4 colour = albedo * sample_foliage_albedo(UV);
 	if (use_vertex_colour) {
 		colour *= COLOR;
@@ -97,6 +98,13 @@ void fragment() {
 	if (alpha_scissor > 0.0 && colour.a < alpha_scissor) {
 		discard;
 	}
+	ROUGHNESS = use_roughness_texture ? roughness * dot(texture(roughness_texture, UV), roughness_channel) : roughness;
+#ifdef OBJECT_ACCENTS
+	vec3 accent_light = vec3(0.0);
+	if (object_accent != 0) {
+		snow_retention = apply_object_accent(COLOR.rgb, colour.rgb, accent_light, ROUGHNESS);
+	}
+#endif
 	if (snow_covered || winter_batch) {
 		vec3 p = snow_position * 37.0;
 		float drift = sin(p.x + sin(p.z)) * cos(p.z + p.y) + 0.45 * sin(2.7 * p.y + p.x);
@@ -108,7 +116,7 @@ void fragment() {
 			// Static structures catch a continuous cap on roofs, thinning toward the foundation.
 			float settle = smoothstep(0.32, 0.92, up + 0.29 * drift);
 			float depth = smoothstep(0.04, 0.78, exposure);
-			cover = settle * depth * (0.76 + 0.18 * drift);
+			cover = settle * depth * (0.76 + 0.18 * drift) * snow_retention;
 			metallic_weight = 1.0 - cover;
 		}
 		colour.rgb = mix(colour.rgb, vec3(0.69, 0.79, 0.91), cover * 0.86);
@@ -121,7 +129,9 @@ void fragment() {
 		EMISSION = multiply_emission ? detail_emission * paint : detail_emission + emission_energy * paint;
 	}
 #endif
-	ROUGHNESS = use_roughness_texture ? roughness * dot(texture(roughness_texture, UV), roughness_channel) : roughness;
+#ifdef OBJECT_ACCENTS
+	EMISSION += accent_light * metallic_weight;
+#endif
 	METALLIC = metallic * metallic_weight;
 	if (region_finish != 0 && alpha_scissor == 0.0 && metallic < 0.75) {
 		float matte = ROUGHNESS;
@@ -142,6 +152,7 @@ void fragment() {
 			gap = abs(point.y - max(soil.a, scenery_contact.y));
 			if (site_batch && gap < 0.61 && metallic < 0.55) {
 				vec4 amounts = textureLod(map_contact, uv + vec2(0.5, 0.0), 0.0);
+				amounts.w *= snow_retention;
 				float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
 				site_deposit(ALBEDO, ROUGHNESS, soil.rgb, amounts, site_pattern(point.xz, gap), up, gap, metallic);
 			} else if (!site_batch && scenery_contact.x >= 0.0 && gap < 0.35 && metallic < 0.75) {
