@@ -2,7 +2,7 @@
 
 The gate meets the stairs at Z=7. Keep to the hall's 24–26 × 17–18 m
 rock ledge, 10–17 m high. At 2560×1440 the surrounds span ~600×300–460 px,
-targeting 6–10k triangles before upgrades, hard cap 20k per level.
+targeting 16–19.8k triangles, hard cap 20k per level.
 """
 from math import cos, sin, tau
 
@@ -16,6 +16,7 @@ from town_academy import bronze, flag, lantern as observatory_tower, snow
 from town_dungeon import _needle, _spire
 from town_haven import lookout, pennant
 from town_necropolis import _tower as grave_tower
+from town_fort_detail import ward
 
 
 def _watch(x, z, deck):
@@ -378,7 +379,7 @@ def _gate(style, x):
             m.box(x+s*.74, y, 7.18, 1.33, .17, .082, m.iron)
 
 
-def build(town):
+def build(town, level=1):
     style = STYLES[town]
     half = 10 if style == haven else 10.3
     gate = .37 if style == sylvan else 2
@@ -394,3 +395,6 @@ def build(town):
         _curtain(style, 7.54, half, -7)
     else:
         _curtain(style, -half, half, -7)
+    state = m.rng.getstate()
+    ward(style, gate, half, level)
+    m.rng.setstate(state)

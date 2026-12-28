@@ -27,6 +27,11 @@ tree. Dungeon wraps around the Mana Spring. Switch between towns with the arrow
 keys to compare the same trades. Look at the roofline, width, entrance and the way
 each building turns towards its own stretch of road.
 
+Zoom in on Sylvan’s spiral stairs and leaf-shaped balcony rails, Academy’s ribbed
+domes and brass fittings, or the carved tracery around Necropolis’s rose windows.
+Around a forge or a lit window, the colour of the light carries onto nearby stone
+and timber.
+
 The keep shows the fort level. The same stretches of landscape remain visible from a
 village to a Capitol. Compare Haven’s wooded headland with Academy’s icefall, Sylvan’s
 footbridge with Bestiary’s flooded ruins, the burial grounds of Necropolis with Dungeon’s
@@ -65,14 +70,14 @@ sightlines and picking again when a new building takes a site.
 
 | In game | All buildings | Plots | Models | Triangles | Site A | Site B |
 |---|---|---:|---:|---:|---|---|
-| [Haven](haven-game.webp) | [Catalogue](haven-catalogue.webp) | 22 | 41 | 155,239 | −8, 14 | 17, 13 |
-| [Sylvan](sylvan-game.webp) | [Catalogue](sylvan-catalogue.webp) | 22 | 41 | 162,116 | −14, 12 | 15, 12 |
-| [Academy](academy-game.webp) | [Catalogue](academy-catalogue.webp) | 23 | 42 | 170,032 | −11, 11 | 22, 9 |
-| [Necropolis](necropolis-game.webp) | [Catalogue](necropolis-catalogue.webp) | 23 | 42 | 156,947 | −12, 10 | 13, 12 |
-| [Inferno](inferno-game.webp) | [Catalogue](inferno-catalogue.webp) | 22 | 41 | 150,136 | −11, 13 | 13, 12 |
-| [Dungeon](dungeon-game.webp) | [Catalogue](dungeon-catalogue.webp) | 22 | 41 | 146,494 | −18, 10 | 5, 13 |
-| [Stronghold](stronghold-game.webp) | [Catalogue](stronghold-catalogue.webp) | 20 | 38 | 131,589 | −12, 10 | 10, 14 |
-| [Bestiary](swamp-bestiary-game.webp) | [Catalogue](swamp-bestiary-catalogue.webp) | 20 | 38 | 157,415 | −15, 12 | 14, 10 |
+| [Haven](haven-game.webp) | [Catalogue](haven-catalogue.webp) | 22 | 41 | 373,400 | −8, 14 | 17, 13 |
+| [Sylvan](sylvan-game.webp) | [Catalogue](sylvan-catalogue.webp) | 22 | 41 | 355,820 | −14, 12 | 15, 12 |
+| [Academy](academy-game.webp) | [Catalogue](academy-catalogue.webp) | 23 | 42 | 379,576 | −11, 11 | 22, 9 |
+| [Necropolis](necropolis-game.webp) | [Catalogue](necropolis-catalogue.webp) | 23 | 42 | 399,037 | −12, 10 | 13, 12 |
+| [Inferno](inferno-game.webp) | [Catalogue](inferno-catalogue.webp) | 22 | 41 | 368,028 | −11, 13 | 13, 12 |
+| [Dungeon](dungeon-game.webp) | [Catalogue](dungeon-catalogue.webp) | 22 | 41 | 375,820 | −18, 10 | 5, 13 |
+| [Stronghold](stronghold-game.webp) | [Catalogue](stronghold-catalogue.webp) | 20 | 38 | 338,481 | −12, 10 | 10, 14 |
+| [Bestiary](swamp-bestiary-game.webp) | [Catalogue](swamp-bestiary-catalogue.webp) | 20 | 38 | 350,339 | −15, 12 | 14, 10 |
 
 [Conflux](conflux-left.webp) and [Dragon Utopia](dragon-utopia-left.webp) show enlarged adventure
 exteriors. Their town screens remain proposals. At Conflux, vary the height of the elemental
@@ -82,11 +87,12 @@ diagonal fault above the rib gate and allow for ledges by the watchtower and spr
 ## Checking the models
 
 The 174 plots have 150 additional levels, including an upgrade for each of the 72
-dwelling lines. Each model has 1,868–19,523 triangles. The average share below 2 px²
-at the three 2560 × 1440 camera angles ranges from 6.87% to 64.52% per model. Keep
+dwelling lines. Each model has 8,066–19,759 triangles. The average share below 2 px²
+at the three 2560 × 1440 camera angles ranges from 18.28% to 66.59% per model. Keep
 fine details that help the close view. Check whether a change to the roof, silhouette
 or entrance would read better at normal zoom before spending more of the two million
-source triangles available per town.
+source triangles available per town. The size limits on individual buildings allow
+388,000–442,000 triangles across the existing plots, depending on the town.
 
 Follow [town authoring](../../technical/content-authoring.md#town-layouts) to regenerate the meshes
 and [geometry](../../technical/geometry.md#town-screen-models) for source and frame limits.
@@ -100,12 +106,15 @@ To reproduce the studio renders and game checks after importing, run from the pr
 
 The game previews use frames 23, 33, 43, 53, 63, 73, 83 and 94 of the three matching
 town runs. The Haven settlement comparison takes the first four from `game-town-states`.
+For the full-size upgraded views, set `Resolution = '2560x1440'` on the
+`game-town-upgrades` scenario in a local copy of the script. The other views use 1600 × 900.
 The frame probe counts the whole scene including the ground, houses, trees, outcrops,
 depth and shadow passes. It has a separate limit of 1.5 million submitted triangles.
 
 On a Radeon RX 7900 XT at High with Direct3D 12, both 1440p runs passed the count
 and memory checks. Across the 56 samples, including transitions, the separate peaks
-were 1,078,223 submitted triangles, 883 draws, 2,004 MB and 860.2 ms to open.
-GPU time reached 5.5 ms. During recording, 34 of the 56 CPU frames exceeded
+were 1,445,267 submitted triangles, 656 draws and 2,097 MB. One switch to
+Necropolis took 1,026.6 ms, exceeding the one-second target.
+GPU time reached 5.6 ms. During recording, 40 of the 56 CPU frames exceeded
 16.7 ms. Measure frame pacing outside movie capture before drawing conclusions
 about 60 fps.

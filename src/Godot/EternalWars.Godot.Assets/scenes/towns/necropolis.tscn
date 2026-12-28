@@ -17,6 +17,10 @@ ambient_light_source = 3
 ambient_light_color = Color(0.58, 0.59, 0.67, 1)
 ambient_light_sky_contribution = 0.55
 reflected_light_source = 2
+ambient_light_energy = 1.06
+adjustment_enabled = true
+adjustment_contrast = 1.08
+adjustment_saturation = 0.82
 tonemap_mode = 2
 tonemap_exposure = 1.15
 tonemap_white = 6.0
@@ -28,10 +32,10 @@ glow_intensity = 0.6
 glow_bloom = 0.05
 fog_enabled = true
 fog_mode = 0
-fog_light_color = Color(0.34, 0.33, 0.37, 1)
+fog_light_color = Color(0.35, 0.36, 0.41, 1)
 fog_light_energy = 1.0
 fog_sun_scatter = 0.1
-fog_density = 0.00248
+fog_density = 0.00221
 fog_aerial_perspective = 0.35
 fog_sky_affect = 0.15
 adjustment_enabled = true
@@ -841,8 +845,8 @@ environment = SubResource("environment")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.76604, 0.32139, -0.55667, 0, 0.86603, 0.5, 0.64279, -0.38302, 0.66341, 0, 40, 0)
-light_color = Color(0.72, 0.74, 0.82, 1)
-light_energy = 1.0795
+light_color = Color(0.78, 0.805, 0.88, 1)
+light_energy = 1.34
 shadow_enabled = true
 directional_shadow_max_distance = 144.0
 shadow_blur = 1.35
@@ -1002,7 +1006,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.26, 0)
 
 [node name="plot_dwelling-necropolis_lich" type="Marker3D" parent="Town"]
 transform = Transform3D(0.857127, 0, 0.475113, 0, 0.98, 0, -0.475113, 0, 0.857127, -26, 1, -12)
-metadata/size = Vector3(6.5, 6.5, 7)
+metadata/size = Vector3(6.6, 6.5, 7.1)
 
 [node name="Model" type="Node3D" parent="Town/plot_dwelling-necropolis_lich"]
 
@@ -1081,7 +1085,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-necropolis_wight" type="Marker3D" parent="Town"]
 transform = Transform3D(0.870513, 0, 0.655978, 0, 1.09, 0, -0.655978, 0, 0.870513, -30, 0, -5)
-metadata/size = Vector3(4.9, 7.8, 4.9)
+metadata/size = Vector3(4.9, 7.8, 5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-necropolis_wight"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -1109,7 +1113,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_tavern" type="Marker3D" parent="Town"]
 transform = Transform3D(0.805646, 0, -0.503423, 0, 0.95, 0, 0.503423, 0, 0.805646, 20, 0, 0)
-metadata/size = Vector3(7.4, 9.8, 5.8)
+metadata/size = Vector3(7.4, 9.8, 5.9)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_tavern"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -1144,14 +1148,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_school-dungeon" type="Marker3D" parent="Town"]
 transform = Transform3D(0.961588, 0, -0.369119, 0, 1.03, 0, 0.369119, 0, 0.961588, 32, 3.5, -14)
-metadata/size = Vector3(4.5, 8.4, 4.4)
+metadata/size = Vector3(4.6, 8.4, 4.4)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_school-dungeon"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_school-inferno" type="Marker3D" parent="Town"]
 transform = Transform3D(0.888787, 0, -0.306034, 0, 0.94, 0, 0.306034, 0, 0.888787, -21, 0, -1)
-metadata/size = Vector3(4.5, 7, 4.4)
+metadata/size = Vector3(4.6, 7, 4.4)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_school-inferno"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -1165,7 +1169,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_growth-2" type="Marker3D" parent="Town"]
 transform = Transform3D(0.920505, 0, -0.390731, 0, 1, 0, 0.390731, 0, 0.920505, 11, 1, -18)
-metadata/size = Vector3(5.5, 5.2, 5.3)
+metadata/size = Vector3(5.5, 5.2, 5.5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_growth-2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)

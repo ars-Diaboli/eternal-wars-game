@@ -4,8 +4,8 @@
 near yards 5.5 × 4.3 × 5.2 m (~180 × 155 px), rear halls 5.8 × 6.2 × 5.8 m
 (~135 × 160 px). The layout gives the maze 7.15 × 3.43 × 6.6 m and the three
 Inferno vats 6 × .75 × 5.2 m. The Bestiary pools sit in a 5.2 × .46 × 5.2 m
-hover volume. Aim for 8k triangles per plot, ceiling 14k.
-Low pools and graves use the 72–110 px band conservatively, ceiling 10k.
+hover volume. Target 11–13k triangles on 110–160 px plots (14k cap), and
+16–19k above 160 px (20k cap), measured at each faction's three camera angles.
 """
 from math import cos, sin, tau
 
@@ -18,6 +18,7 @@ from town_academy import dome, flag
 from town_haven import pennant
 from town_inferno import flame
 from town_school_halls import SCHOOLS, column, gable, ring, spire, steps
+import town_school_detail
 
 
 def _target(x, y, z, r, face):
@@ -436,6 +437,10 @@ def _maze():
             for k in range(4):
                 m.box(x, .25+k*h*.25, z, .969, h*.236, .921, pick((dungeon.wall, dungeon.foot)))
             m.box(x, .25+h, z, .974, .09, .925, dungeon.trim)
+            for s in (-1, 1):
+                u, v = x+.388*s, z+.374
+                column(dungeon, u, v, .261, h, .112)
+                drum(u, v, .317+h, .113, .137, dungeon.foot, 6)
     for s in (-1, 1):
         spire(dungeon, 3.2*s, -2.76, 2.58, .207)
         column(dungeon, 1.146*s, 2.75, .21, 2.24, .266)
@@ -608,5 +613,8 @@ def draw(town, plot, level):
         raise ValueError(f"{town}/{plot} has no level {level}")
     if plot.startswith("school-"):
         SCHOOLS[town, plot]()
+        town_school_detail.schools(town, plot)
     else:
         _GROWTH[town][("growth-1", "growth-2").index(plot)]()
+        town_school_detail.growth(town, plot)
+    town_school_detail.dress_edges(town, plot)

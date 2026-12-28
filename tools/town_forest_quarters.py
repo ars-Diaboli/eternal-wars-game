@@ -5,7 +5,7 @@ hall, 7.4 × 2.8 × 7.4 stone circle, 6.7 × 3.4 × 6.7 dance floor,
 6.5 × 4.4 × 4.22 landing, 8.3 × 10.3 × 8.3 tree court, 8 × 3.4 × 8
 exposed hydra dome, 6.8 × 14.1 × 6.8 wyvern tower and the two marsh
 piers within their authored 7.48 × 5.8 × 8.47 envelopes. Other dens fit
-roughly 5–6 m across. Aim for 6–10k triangles at 130–250 px across.
+roughly 5–6 m across. Aim for 12–19k triangles at 126–323 px across.
 Cap the smaller plots at 14k, or 10k below 110 px equivalent. Cap the
 160+ px plots and civic buildings at 20k. The halls keep their base fit.
 """
@@ -20,6 +20,7 @@ from site_groves import limb, roots, spray, tuft
 from site_town_bestiary import bestiary_reeds
 import town_bestiary as marsh
 import town_sylvan as wood
+import town_forest_detail as detail
 
 
 @contextmanager
@@ -780,5 +781,8 @@ _DWELLINGS = {
 def draw(town, plot, level):
     if plot == "town-hall":
         (_court if town == "sylvan" else _acropolis)(level)
+        detail.civic(town == "sylvan", level)
     else:
-        _DWELLINGS[plot.removeprefix("dwelling-" + town + ".")](level == 2)
+        name = plot.removeprefix("dwelling-" + town + ".")
+        _DWELLINGS[name](level == 2)
+        detail.dress(name, level == 2)

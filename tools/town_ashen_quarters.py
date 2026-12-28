@@ -1,7 +1,8 @@
 """Necropolis and Dungeon halls and creature quarters. +Z approach, Y up.
 
 At 1440p the rear plots span ~115–170 px, the front plots ~175–280 px.
-Target 6–10k triangles per dwelling, cap 10/14/20k by projected size.
+Target 11–13k triangles for the Weaver and Mistress, cap 14k at 128–155 px.
+Target 16–19k for the other dwellings, cap 20k at 160–365 px.
 The low relief plots keep the existing picking limits, including the
 1.4 m cemetery, 2.4 m dragon and 3 m beast's mouth. The upgraded halls
 span about 340 × 498 and 240 × 573 px, target 16–19k, cap 20k.
@@ -12,6 +13,7 @@ from site_architecture import drum, dungeon, lancet, necropolis, shadow, taper
 from site_art import finish, m, pick, rand
 import town_dungeon as cave
 import town_necropolis as grave
+import town_ashen_detail as detail
 
 
 IVORY = "bfaf91"
@@ -709,6 +711,7 @@ def _verge(town, creature, up):
 def draw(town, plot, level):
     if plot == "town-hall":
         _hall(town, level)
+        detail.hall(town, level)
         return
     creature = plot.removeprefix("dwelling-"+town+".")
     up = level == 2
@@ -739,3 +742,4 @@ def draw(town, plot, level):
     else:
         raise ValueError(f"Unknown plot {town}/{plot}")
     _verge(town, creature, up)
+    detail.quarter(town, creature, up)

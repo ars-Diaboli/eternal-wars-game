@@ -1,15 +1,15 @@
 """Dawn Covenant homes and the three extensions of each original hall.
 
-All dimensions are town metres, +Z towards the approach. At 1440p aim at
-6–9k triangles for the 3.4–4.9 m dwellings (~90–145 px wide) and 7–12k
-for the 5–7 m courts (~150–230 px). Check narrower plots against their
-projected size band. Keep the two Capitols within 20k and their original
+All dimensions are town metres, +Z towards the approach. At 1440p the
+115–159 px dwellings have a 14k ceiling. The 160–326 px courts and
+halls allow 20k. Keep the two Capitols within their original
 10 × 18 × 7.4 and 9.3 × 18.8 × 9.3 hover volumes.
 """
 from math import cos, sin, tau
 
 import town_academy as north
 import town_haven as parish
+import town_dawn_detail as detail
 from site_architecture import academy, drum, haven, lancet, orbit, shadow, sunburst, taper
 from site_art import finish, m, pick, rand
 
@@ -850,6 +850,7 @@ def _verge(style, radius):
 def draw(town, plot, level):
     if plot == "town-hall":
         _council(town, level)
+        detail.council(town, level)
     else:
         key = plot.removeprefix(f"dwelling-{town}.")
         if key in ("footman", "pikeman", "zealot", "paladin", "lancer", "gremlin", "dwarf", "gargoyle",
@@ -857,3 +858,7 @@ def draw(town, plot, level):
             _verge(academy if town == "academy" else haven,
                    1.784 if key in ("footman", "pikeman") else 2.19)
         _homes[key](level == 2)
+        if town == "academy":
+            detail.academy_details(key, level == 2)
+        else:
+            detail.haven_details(key, level == 2)

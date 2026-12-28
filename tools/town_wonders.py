@@ -1,8 +1,8 @@
 """Town-screen guilds, lodges and unique services. Y up, +Z approach.
 
 At 2560×1440 the guilds and lodges fit 3.3–7.8 m wide and 3.2–6.1 m deep.
-Allow 14k triangles for Dungeon I and 20k for the other levels at their original
-town camera sizes. Aim for 4–12k at completion. The Transformer uses a 5 m square.
+Allow 14k triangles for Dungeon I–II (127–155 px) and 20k for the other levels
+(169–355 px) at the opening camera. The Transformer uses a 5 m square.
 """
 from math import cos, sin, tau
 
@@ -20,6 +20,7 @@ import town_haven as parish
 import town_inferno as furnace
 import town_necropolis as graves
 import town_sylvan as grove
+import town_wonder_detail as detail
 
 
 def _bays(count, radius, offset=0):
@@ -763,6 +764,7 @@ def draw(town, plot, level):
     if plot == "mage-guild":
         start = len(m.faces)
         _GUILDS[town](level)
+        detail.guild(town, level)
         # Keep the chapel steps and the foundry's fire baskets inside their offset plots.
         if town in ("dungeon", "inferno"):
             scale, dz = (.926, -.24) if town == "dungeon" else (.897, -.213)
@@ -772,6 +774,8 @@ def draw(town, plot, level):
                 m.faces[i] = p, tint, pigment
     elif plot == "war-lodge":
         {"stronghold": _drum_lodge, "swamp-bestiary": _spirit_circle}[town](level)
+        detail.lodge(town, level)
     else:
         {"stables": _stables, "hall-of-records": _records,
          "shell-wall": _shell_wall, "undead-transformer": _transformer}[plot]()
+        detail.service(plot)

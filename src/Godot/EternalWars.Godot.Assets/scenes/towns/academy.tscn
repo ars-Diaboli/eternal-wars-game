@@ -16,6 +16,10 @@ sky = SubResource("sky")
 ambient_light_source = 3
 ambient_light_sky_contribution = 0.6
 reflected_light_source = 2
+ambient_light_energy = 0.8
+adjustment_enabled = true
+adjustment_contrast = 1.11
+adjustment_saturation = 0.88
 tonemap_mode = 2
 tonemap_exposure = 1
 tonemap_white = 6.0
@@ -27,10 +31,10 @@ glow_intensity = 0.4
 glow_bloom = 0.05
 fog_enabled = true
 fog_mode = 0
-fog_light_color = Color(0.82, 0.88, 0.95, 1)
+fog_light_color = Color(0.65, 0.735, 0.87, 1)
 fog_light_energy = 1.0
 fog_sun_scatter = 0.1
-fog_density = 0.001386
+fog_density = 0.00172
 fog_aerial_perspective = 0.35
 fog_sky_affect = 0.15
 adjustment_enabled = true
@@ -1554,8 +1558,8 @@ environment = SubResource("environment")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.84805, 0.32625, -0.41758, 0, 0.78801, 0.61566, 0.52992, -0.52211, 0.66827, 0, 40, 0)
-light_color = Color(1, 0.98, 0.95, 1)
-light_energy = 1.836
+light_color = Color(1, 0.867, 0.69, 1)
+light_energy = 1.42
 shadow_enabled = true
 directional_shadow_max_distance = 144.0
 shadow_blur = 1.35
@@ -1776,7 +1780,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-academy_gremlin" type="Marker3D" parent="Town"]
 transform = Transform3D(0.722746, 0, 0.585268, 0, 0.93, 0, -0.585268, 0, 0.722746, 4, 0, 4)
-metadata/size = Vector3(5.2, 8, 5.1)
+metadata/size = Vector3(5.2, 8, 5.2)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-academy_gremlin"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -1797,7 +1801,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-academy_sorcerer" type="Marker3D" parent="Town"]
 transform = Transform3D(0.932035, 0, 0.302837, 0, 0.98, 0, -0.302837, 0, 0.932035, -7, 3, -10)
-metadata/size = Vector3(5.3, 9, 5)
+metadata/size = Vector3(5.4, 9, 5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-academy_sorcerer"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -1811,7 +1815,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_tavern" type="Marker3D" parent="Town"]
 transform = Transform3D(0.795876, 0, -0.536825, 0, 0.96, 0, 0.536825, 0, 0.795876, 14, 0, 9)
-metadata/size = Vector3(7.4, 8.3, 5.9)
+metadata/size = Vector3(7.4, 8.3, 6)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_tavern"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -1825,7 +1829,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_blacksmith" type="Marker3D" parent="Town"]
 transform = Transform3D(0.729321, 0, 0.455731, 0, 0.86, 0, -0.455731, 0, 0.729321, -14, 0, 5)
-metadata/size = Vector3(6, 7.7, 5.2)
+metadata/size = Vector3(6.2, 7.8, 5.2)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_blacksmith"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -1839,28 +1843,28 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_grail" type="Marker3D" parent="Town"]
 transform = Transform3D(0.908597, 0, 0.54594, 0, 1.06, 0, -0.54594, 0, 0.908597, 19, 5, -17)
-metadata/size = Vector3(5.3, 9.9, 5.2)
+metadata/size = Vector3(5.4, 9.9, 5.2)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_grail"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_school-haven" type="Marker3D" parent="Town"]
 transform = Transform3D(0.812457, 0, -0.548009, 0, 0.98, 0, 0.548009, 0, 0.812457, 34, 2, -10)
-metadata/size = Vector3(4.6, 8.4, 4.2)
+metadata/size = Vector3(4.7, 8.4, 4.2)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_school-haven"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_school-dungeon" type="Marker3D" parent="Town"]
 transform = Transform3D(0.913545, 0, 0.406737, 0, 1, 0, -0.406737, 0, 0.913545, 6, 1.7, -14)
-metadata/size = Vector3(4.8, 6.4, 4.6)
+metadata/size = Vector3(4.9, 6.4, 4.6)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_school-dungeon"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_growth-1" type="Marker3D" parent="Town"]
 transform = Transform3D(0.880604, 0, -0.571871, 0, 1.05, 0, 0.571871, 0, 0.880604, 7, 0, 13)
-metadata/size = Vector3(4.9, 4.3, 4.5)
+metadata/size = Vector3(5, 4.2, 4.6)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_growth-1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)

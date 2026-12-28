@@ -1,7 +1,8 @@
 """Architecture of the guest schools in host-town materials.
 
 Ground pivot, +Z entrance. Allow 4.9 × 8.6 × 4.9 m per plot, about 140 × 230 px
-at the 2560 × 1440 town camera. Target 4–7k triangles, hard ceiling 14k.
+at the 2560 × 1440 town camera. With the carved details, allow 14k triangles
+for projected sides below 160 px and 20k for the larger plots.
 """
 from math import cos, sin, tau
 

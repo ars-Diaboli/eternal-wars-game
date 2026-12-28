@@ -159,6 +159,13 @@ For dwellings, use the base creature's ID with its dot in the filename, for exam
 Fit the hall with and without the fort. Put local lights directly under the plot's `Model`
 so the built mesh inherits them during construction. Preview ghosts stay unlit.
 
+Use the painting for the light, materials and degree of wear. Preserve the layout's
+street plan. Model the details that break a silhouette or cast a shadow, such as a
+roof lip, a gallery rail or a projecting window. For fine grain use the shared
+finishes. The town workshop bakes reflected colour from nearby glass and fire onto
+wood and masonry. Mark luminous faces with `Glow` and keep the frames separate.
+When details change the footprint, measure all levels before updating the marker.
+
 Keep the `Town/ReserveA` and `Town/ReserveB` markers clear for future unique buildings.
 Each marks the ground centre of a 5 × 5 m footprint with 6 m of height. Without the `plot_`
 prefix these guides have no pick box, construction option or effect on the camera pivot.

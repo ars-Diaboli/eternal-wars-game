@@ -17,6 +17,10 @@ ambient_light_source = 3
 ambient_light_color = Color(0.55, 0.59, 0.58, 1)
 ambient_light_sky_contribution = 0.7
 reflected_light_source = 2
+ambient_light_energy = 0.89
+adjustment_enabled = true
+adjustment_contrast = 1.11
+adjustment_saturation = 0.78
 tonemap_mode = 2
 tonemap_exposure = 1
 tonemap_white = 6.0
@@ -28,10 +32,10 @@ glow_intensity = 0.4
 glow_bloom = 0.05
 fog_enabled = true
 fog_mode = 0
-fog_light_color = Color(0.46, 0.6, 0.6, 1)
+fog_light_color = Color(0.31, 0.42, 0.46, 1)
 fog_light_energy = 1.0
 fog_sun_scatter = 0.1
-fog_density = 0.00341
+fog_density = 0.00343
 fog_aerial_perspective = 0.5
 fog_sky_affect = 0.3
 adjustment_enabled = true
@@ -1605,8 +1609,8 @@ environment = SubResource("environment")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.88295, 0.36995, -0.28904, 0, 0.61566, 0.78801, 0.46947, -0.69577, 0.5436, 0, 40, 0)
-light_color = Color(1, 0.9, 0.74, 1)
-light_energy = 1.6
+light_color = Color(0.91, 0.954, 1, 1)
+light_energy = 1.38
 shadow_enabled = true
 directional_shadow_max_distance = 144.0
 shadow_blur = 1.35
@@ -1910,21 +1914,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 5.665, -0.25)
 
 [node name="plot_dwelling-sylvan_pixie" type="Marker3D" parent="Town"]
 transform = Transform3D(0.926417, 0, 0.698105, 0, 1.16, 0, -0.698105, 0, 0.926417, -28, 0, 5)
-metadata/size = Vector3(4.3, 5.6, 4)
+metadata/size = Vector3(4.3, 5.6, 4.1)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-sylvan_pixie"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-sylvan_satyr" type="Marker3D" parent="Town"]
 transform = Transform3D(0.91677, 0, -0.447139, 0, 1.02, 0, 0.447139, 0, 0.91677, 16, 1.1, -6)
-metadata/size = Vector3(5.3, 5.5, 4.7)
+metadata/size = Vector3(5.3, 5.5, 4.9)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-sylvan_satyr"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-sylvan_moon-doe" type="Marker3D" parent="Town"]
 transform = Transform3D(0.785823, 0, 0.41783, 0, 0.89, 0, -0.41783, 0, 0.785823, -6, 0, 13)
-metadata/size = Vector3(5.4, 4.8, 5.2)
+metadata/size = Vector3(5.4, 4.8, 5.5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-sylvan_moon-doe"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -1938,7 +1942,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_tavern" type="Marker3D" parent="Town"]
 transform = Transform3D(0.848048, 0, -0.529919, 0, 1, 0, 0.529919, 0, 0.848048, 23, 0, -4)
-metadata/size = Vector3(7.6, 8.7, 6)
+metadata/size = Vector3(7.6, 8.7, 6.1)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_tavern"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -1952,7 +1956,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_blacksmith" type="Marker3D" parent="Town"]
 transform = Transform3D(0.896272, 0, 0.752062, 0, 1.17, 0, -0.752062, 0, 0.896272, -27, 6, -29)
-metadata/size = Vector3(6.5, 6, 5.5)
+metadata/size = Vector3(6.5, 6.1, 5.4)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_blacksmith"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)

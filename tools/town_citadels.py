@@ -2,8 +2,8 @@
 
 Fort upgrades use the layout's existing wall and tower pick volumes. At
 2560×1440 the wards cover ~680×290–460 px, with a 20k cap per level.
-Grail plots allow a 5.5×11.6×5.4 m shrine (~130×260 px), aiming at 3–7k
-triangles and staying below 14k. Y up, doors and steps to +Z.
+Grail plots allow a 5.5×11.6×5.4 m shrine (154–206 px equivalent side),
+capped at 14k for Haven and 20k elsewhere. Y up, doors and steps to +Z.
 """
 from math import cos, sin, tau
 
@@ -15,6 +15,7 @@ from site_groves import limb, spray, tuft, yew
 from site_town_stronghold import stronghold_hide, stronghold_skin
 from town_dungeon import _needle
 from town_forts import build as fort
+from town_fort_detail import monument
 from town_haven import pennant
 from town_inferno import flame
 
@@ -579,11 +580,12 @@ _GRAILS = {haven: _dawnspire, academy: _orrery, necropolis: _throne, inferno: _p
 def draw(town, plot, level):
     style = STYLES[town]
     if plot == "fort" and level in (2, 3):
-        fort(town)
+        fort(town, level)
         _citadel(style)
         if level == 3:
             _castle(style)
     elif plot == "grail" and level == 1:
         _GRAILS[style]()
+        monument(style)
     else:
         raise ValueError(f"Unknown citadel or monument: {town}/{plot}_{level}")

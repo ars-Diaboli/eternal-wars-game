@@ -16,6 +16,10 @@ sky = SubResource("sky")
 ambient_light_source = 3
 ambient_light_sky_contribution = 0.6
 reflected_light_source = 2
+ambient_light_energy = 0.87
+adjustment_enabled = true
+adjustment_contrast = 1.08
+adjustment_saturation = 1.02
 tonemap_mode = 2
 tonemap_exposure = 1.05
 tonemap_white = 6.0
@@ -27,10 +31,10 @@ glow_intensity = 0.4
 glow_bloom = 0.05
 fog_enabled = true
 fog_mode = 0
-fog_light_color = Color(0.68, 0.77, 0.88, 1)
+fog_light_color = Color(0.62, 0.74, 0.88, 1)
 fog_light_energy = 1.0
 fog_sun_scatter = 0.1
-fog_density = 0.001232
+fog_density = 0.00091
 fog_aerial_perspective = 0.35
 fog_sky_affect = 0.15
 adjustment_enabled = true
@@ -193,8 +197,8 @@ environment = SubResource("environment")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.74807, 0.36694, -0.55294, -0, 0.83322, 0.55294, 0.66361, -0.41364, 0.62331, 0, 40, 0)
-light_color = Color(1, 0.97, 0.92, 1)
-light_energy = 1.728
+light_color = Color(1, 0.946, 0.825, 1)
+light_energy = 1.67
 shadow_enabled = true
 directional_shadow_max_distance = 144.0
 shadow_blur = 1.35
@@ -324,7 +328,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_blacksmith" type="Marker3D" parent="Town"]
 transform = Transform3D(0.962082, 0, -0.533291, 0, 1.1, 0, 0.533291, 0, 0.962082, 8, 0, 5)
-metadata/size = Vector3(6, 7.3, 5.2)
+metadata/size = Vector3(6.2, 7.4, 5.2)
 
 [node name="Model" type="Node3D" parent="Town/plot_blacksmith"]
 
@@ -342,7 +346,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
 
 [node name="plot_stables" type="Marker3D" parent="Town"]
 transform = Transform3D(0.898926, 0, -0.274829, 0, 0.94, 0, 0.274829, 0, 0.898926, 23, 0, 0)
-metadata/size = Vector3(14.5, 6.1, 9.3)
+metadata/size = Vector3(14.8, 6.2, 9.3)
 
 [node name="Model" type="Node3D" parent="Town/plot_stables"]
 
@@ -476,14 +480,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="plot_dwelling-haven_footman" type="Marker3D" parent="Town"]
 transform = Transform3D(0.877566, 0, -0.336866, 0, 0.94, 0, 0.336866, 0, 0.877566, -10, 1.5, -4)
-metadata/size = Vector3(4.3, 8, 4.7)
+metadata/size = Vector3(4.3, 8, 5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-haven_footman"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="plot_dwelling-haven_pikeman" type="Marker3D" parent="Town"]
 transform = Transform3D(0.895361, 0, 0.603928, 0, 1.08, 0, -0.603928, 0, 0.895361, -24.5, 1.7, -11.8)
-metadata/size = Vector3(4.3, 7.2, 4.2)
+metadata/size = Vector3(4.3, 7.2, 4.6)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-haven_pikeman"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)

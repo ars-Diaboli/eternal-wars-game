@@ -6,7 +6,7 @@
     Blacksmith   6 × 7 × 5         197 × 252   taller flues at Inferno
     Caravan      6.3 × 4.8 × 5.5   243 × 236   leave room for growth-1
 Haven's market includes the existing ~17 × 11 × 13 harbour envelope.
-Aim for 5–9k triangles each, hard cap 20k in the 160 px and up band.
+Fitted equivalent sides 176–526 px. Aim for 16–19k triangles each, hard cap 20k.
 """
 from math import cos, sin, tau
 
@@ -20,6 +20,7 @@ from town_dungeon import _needle
 from town_haven import pennant, portal
 from town_trade_inns import FACADES
 from town_trade_roofs import cover
+import town_trade_detail as detail
 
 
 _cloth = {haven: "a44b32", academy: "344a85", dungeon: "523c70", inferno: "812c24",
@@ -206,6 +207,7 @@ def _tavern(style, brotherhood):
         for s in (-1, 1):
             for i in range(4):
                 m.box(3.43*s+x, .31+i*.572, z, .242, .443, 1.52, style.trim)
+    detail.inn(style, x, front, w, d, h, brotherhood)
 
 
 def _silo(style, x, z, r, h):
@@ -334,6 +336,7 @@ def _stall(style, x, z, dye, side):
     m.box(x, h-.13, z+.98, 2.653, .148, .212, beam)
     for s in (-1, 1):
         m.beam((x+1.197*s, h-.797, z+.91), (x+1.197*s, h+.3, z-.14), .125, beam)
+    detail.stall(style, x, z, h, side)
     if style in (academy, dungeon, necropolis):
         edge = z+.997
         if style == academy:
@@ -451,6 +454,7 @@ def _market(style, upgraded):
     else:
         for i in range(3):
             m.barrel(x-3.39, z-.99+i*.94, .444, .293)
+    detail.cornice(style, x, z-.47, width, 2.31, h)
 
 
 def _smith(style):
@@ -583,6 +587,7 @@ def _smith(style):
         m.box(-2.67, h, z, .516, .074, .089, m.iron)
         drum(-2.67, z, h, .34, .051, m.bark, 5)
         drum(-2.67, z, h+.34, .093, .079, m.brass, 6)
+    detail.forge(style, stacks[style])
 
 
 def _depot(style):
@@ -687,6 +692,7 @@ def _caravan(style):
         m.beam((1.22, 1.034, 1.26+side*.51), (2.93, .41, 1.26+side*.54), .127, m.timber)
 
     _cargo(style)
+    detail.wagon(style)
 
 
 def _tilt():

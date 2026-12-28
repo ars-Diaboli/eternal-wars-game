@@ -6,6 +6,7 @@ from site_architecture import (academy, bone, canopy, drum, dungeon, haven, hip_
 from site_art import m, pick, rand
 from site_groves import limb, spray, yew
 from town_dungeon import _needle
+import town_trade_detail as detail
 
 
 def _gable(style, x, z, w, d, y, rise, tile, front=False):
@@ -32,6 +33,10 @@ def _gable(style, x, z, w, d, y, rise, tile, front=False):
                 colour = "deeafa" if style == academy and j < 4 else tile
                 m.face([pitch(u, a), p, q, pitch(v, a)][::s], colour, rand(.78, 1.18))
                 m.face([p, pitch(u, b, -.044), pitch(v, b, -.044), q][::s], colour, .63)
+                # The leading edge rolls down. On reed roofs gather the straw
+                # into rounded bundles, on tile roofs roll the lapped joint.
+                r = min(.078 if straw else .042, (v-u)*.3)
+                m.rod(pitch(u+r, a, .006), pitch(u+r, b, lift), r, colour, 4)
                 u = v
         m.beam(pitch(-length/2, 1), pitch(length/2, 1), .158, trim)
         u = s*length/2
@@ -74,6 +79,11 @@ def _crook(x, z, w, d, y, h, service):
                     m.beam(warp(i, a), warp(i, b), .064, m.timber)
             if i % 3:
                 spray(warp(i, 1), s*tau/4, rand(.21, .41), -rand(.46, 1.12), yew)
+            for j in range(5):
+                p, q = warp(i+.5, j/5), warp(i+.5, (j+1)/5)
+                taper(p, q, .07, .027, sylvan.roof, 6)
+                for k in (i, i+1):
+                    m.beam(warp(i+.5, (j+.35)/5), warp(k, (j+.86)/5), .044, sylvan.roof)
         end = 12 if s > 0 else 0
         for i in range(5):
             p, q = warp(end, i/5), warp(end, (i+1)/5)
@@ -94,6 +104,13 @@ def _hide(x, z, w, d, y, h, service):
         for lo, hi in ((0, .45), (.45, 1)):
             m.face([hem(a, lo), hem(a, hi), hem(b, hi), hem(b, lo)], colour)
             m.rod(hem(a, lo), hem(a, hi), .043, m.timber, 4)
+            # Lash the two pieces of hide across the long seam.
+            def stitch(t, da):
+                p, q = hem(a+da, lo), hem(a+da, hi)
+                return tuple(u+(v-u)*t for u,v in zip(p,q))
+            for k in range(5):
+                for sign in (-1,1):
+                    m.rod(stitch(k/5, -.046*sign), stitch((k+.64)/5, .046*sign), .028, bone, 4)
         u, v, t = hem((a+b)/2, 0)
         m.face([hem(a, 0), (u, v-rand(.14, .28), t), hem(b, 0)], m.wood)
         if i%2 == 0 and i not in (4, 12):
@@ -119,6 +136,12 @@ def _thatch(x, z, w, d, y, h, service):
             m.strip((u, y+a*top, z), (u, y+b*top, z), pick(("a78651", "8e7045", "97784b")),
                     [(0, r*(1-a)**1.26), (.12, r*(1-a)**1.26), (1, max(.08, r*.91*(1-b)**1.26))],
                     12, rough=.046, aspect=.52*d/r)
+            for i in range(24):
+                q = tau*i/24
+                def cane(t):
+                    k = (1-t)**1.26
+                    return u+r*k*cos(q), y+top*t, z+.52*d*k*sin(q)
+                taper(cane(a), cane(b), .068*(1-a), .022, "ae905e" if i%3 else m.post, 5)
         for i in range(12):
             q = tau*i/12
             at = (u+.99*r*cos(q), y+.05, z+.51*d*sin(q))
@@ -132,6 +155,7 @@ def _thatch(x, z, w, d, y, h, service):
 
 def cover(style, service, x, z, w, d, y, rise):
     """Each workshop uses the construction of its own district."""
+    detail.roof(style, service, x, z, w, d, y, rise)
     if style == haven:
         _gable(haven, x, z, w, d, y, rise, "b48a51" if service=="inn" else
                "9b5744" if service=="market" else haven.roof)

@@ -41,8 +41,13 @@ void fragment() {
     float traffic = plot.r + smoothstep(.0, .24, plot.r) * (.39 * (grain - .22) + .29 * (wear - .22));
     float lane = smoothstep(.14, .57, traffic);
     vec3 ground = texture(earth, (p + .18 * bends) / 24.0).rgb;
-    vec3 surface = mix(soil, ground, frozen ? .66 : .31);
-    surface *= clamp(.55 + .72 * grain + 1.27 * wear, .47, 1.46);
+    // Break up the flat soil between buildings with broad patches of exposed stone,
+    // then lay the fine aggregate across their edges and into the road.
+    vec3 chips = texture(gravel, p * .18 + bends * .036, 1.35).rgb;
+    float broken = smoothstep(.19, .45, wear * .72 + grain * .46 + .25 * chips.r);
+    vec3 surface = mix(soil, ground, frozen ? .72 : .49);
+    surface *= clamp(.42 + .92 * grain + 1.6 * wear, .39, 1.53);
+    surface = mix(surface, (soil + .12) * chips * 2.1, broken * (frozen ? .1 : .35));
     vec3 path = track * clamp(.46 + 1.75 * grain + .79 * wear, .43, 1.6);
     if (dot(paving, paving) > .5) {
         path *= mix(1.0, setts(p, grain), smoothstep(.25, .65, traffic));
@@ -52,7 +57,8 @@ void fragment() {
         path *= .87 + .26 * rut;
     }
     float verge = 1.0 - smoothstep(.02, .23, abs(traffic - .2));
-    surface = mix(surface, path, lane) * (1.0 - .17 * verge);
+    surface = mix(surface, path, lane) * (1.0 - .26 * verge);
+    surface *= clamp(.88 + chips.g * .62, .83, 1.18);
     surface *= 1.0 - plot.g * (.32 - .1 * lane);
     float dry = clamp(.97 - .18 * lane - .21 * wear, .59, .98);
     float wet = 0.0;
@@ -61,10 +67,14 @@ void fragment() {
         float point = 13.0 * (1.0 - smoothstep(-11.0, 6.0, p.y)) + 15.0 * (1.0 - smoothstep(-45.0, -28.0, p.y));
         float bank = q.x + 19.0 + point + 1.7 * sin(p.y * .32) + 1.25 * sin(p.y * .11) + 2.0 * wear;
         float ripple = texture(gravel, p * vec2(.048, .32)).r;
-        vec3 shallows = frozen ? vec3(.32, .53, .68) : vec3(.037, .16, .225);
+        vec3 shallows = frozen ? vec3(.32, .53, .68) : vec3(.038, .122, .138);
         vec3 lake = shallows * (.44 + .65 * smoothstep(-9.0, .0, bank) + 1.4 * ripple);
         float crest = sin(p.y * 6.0 + 1.9 * sin(p.x * 1.62) + 17.0 * ripple);
-        lake += .16 * smoothstep(.82, 1.0, crest) * smoothstep(.18, .39, wear + ripple);
+        lake += .13 * smoothstep(.82, 1.0, crest) * smoothstep(.18, .39, wear + ripple);
+        if (!frozen) {
+            float shoal = smoothstep(-3.8, .0, bank + (wear-.2)*2.0);
+            lake = mix(lake, chips * vec3(.36,.51,.37), .58*shoal);
+        }
         surface = mix(lake, surface, smoothstep(-.4, .45, bank));
         surface += .16 * (1.0 - smoothstep(.0, .46, abs(bank)));
         wet = 1.0 - smoothstep(-1.0, .0, bank);
@@ -85,9 +95,11 @@ void fragment() {
         }
     }
     // Let the sky itself show through at the rim. Keep the centre opaque in the depth prepass.
-    NORMAL_MAP = texture(relief, p / 11.0).rgb;
-    NORMAL_MAP_DEPTH = mix(.84 - .26 * lane, .13, wet);
-    ROUGHNESS = mix(dry, frozen ? .37 : .27, wet);
+    vec3 rocks = texture(relief, p / 11.0).rgb;
+    rocks.xy += .22 * (texture(relief, p * .18, 1.35).xy - .5);
+    NORMAL_MAP = mix(rocks, texture(relief, p * vec2(.035,.18), 1.25).rgb, wet);
+    NORMAL_MAP_DEPTH = mix(.76 - .18 * lane, frozen ? .055 : .13, wet);
+    ROUGHNESS = mix(dry, frozen ? .42 : .29, wet);
     SPECULAR = .2 + .2 * wet;
     ALBEDO = surface;
     ALPHA = 1.0 - smoothstep(44.0, 102.0, length(p) + wear * 8.0);

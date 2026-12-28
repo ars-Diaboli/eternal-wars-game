@@ -17,6 +17,10 @@ ambient_light_source = 3
 ambient_light_color = Color(0.45, 0.54, 0.48, 1)
 ambient_light_sky_contribution = 0.5
 reflected_light_source = 2
+ambient_light_energy = 0.98
+adjustment_enabled = true
+adjustment_contrast = 1.09
+adjustment_saturation = 0.92
 tonemap_mode = 2
 tonemap_exposure = 1.05
 tonemap_white = 6.0
@@ -28,10 +32,10 @@ glow_intensity = 0.7
 glow_bloom = 0.05
 fog_enabled = true
 fog_mode = 0
-fog_light_color = Color(0.24, 0.32, 0.27, 1)
+fog_light_color = Color(0.25, 0.33, 0.32, 1)
 fog_light_energy = 1.0
 fog_sun_scatter = 0.1
-fog_density = 0.003596
+fog_density = 0.00275
 fog_aerial_perspective = 0.5
 fog_sky_affect = 0.3
 adjustment_enabled = true
@@ -1915,8 +1919,8 @@ environment = SubResource("environment")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.66913, -0.47768, 0.56928, 0, 0.76604, 0.64279, -0.74314, -0.43011, 0.51258, 0, 40, 0)
-light_color = Color(1, 0.82, 0.5, 1)
-light_energy = 1.458
+light_color = Color(1, 0.842, 0.57, 1)
+light_energy = 1.78
 shadow_enabled = true
 directional_shadow_max_distance = 144.0
 shadow_blur = 1.35
@@ -1941,7 +1945,7 @@ metadata/size = Vector3(5, 6, 5)
 
 [node name="plot_war-lodge" type="Marker3D" parent="Town"]
 transform = Transform3D(0.922279, 0, -0.670075, 0, 1.14, 0, 0.670075, 0, 0.922279, 10, 3, -10)
-metadata/size = Vector3(5.5, 15.3, 5.5)
+metadata/size = Vector3(5.5, 15.3, 5.6)
 
 [node name="Model" type="Node3D" parent="Town/plot_war-lodge"]
 
@@ -2058,7 +2062,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27272, 2.56167, 0)
 
 [node name="plot_dwelling-swamp-bestiary_hydra" type="Marker3D" parent="Town"]
 transform = Transform3D(0.900858, 0, 0.499354, 0, 1.03, 0, -0.499354, 0, 0.900858, -15, 0, 1)
-metadata/size = Vector3(8, 3.4, 7.2)
+metadata/size = Vector3(8, 3.4, 7.6)
 
 [node name="Model" type="Node3D" parent="Town/plot_dwelling-swamp-bestiary_hydra"]
 
@@ -2094,7 +2098,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.755, 0)
 
 [node name="plot_dwelling-swamp-bestiary_lizardman" type="Marker3D" parent="Town"]
 transform = Transform3D(1.030965, 0, -0.437619, 0, 1.12, 0, 0.437619, 0, 1.030965, 21, 0, -11)
-metadata/size = Vector3(7.4, 5.5, 7.3)
+metadata/size = Vector3(7.4, 5.5, 7.4)
 
 [node name="Model" type="Node3D" parent="Town/plot_dwelling-swamp-bestiary_lizardman"]
 
@@ -2112,7 +2116,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.19, 0.49259)
 
 [node name="plot_dwelling-swamp-bestiary_kappa" type="Marker3D" parent="Town"]
 transform = Transform3D(0.786386, 0, 0.550633, 0, 0.96, 0, -0.550633, 0, 0.786386, 1, 0, 7)
-metadata/size = Vector3(6.8, 5.7, 7.4)
+metadata/size = Vector3(6.8, 5.7, 7.6)
 
 [node name="Model" type="Node3D" parent="Town/plot_dwelling-swamp-bestiary_kappa"]
 
@@ -2130,7 +2134,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.19, 0.49259)
 
 [node name="plot_growth-1" type="Marker3D" parent="Town"]
 transform = Transform3D(1.134622, 0, -0.390682, 0, 1.2, 0, 0.390682, 0, 1.134622, 24, 0, 9)
-metadata/size = Vector3(4.4, 0.5, 5)
+metadata/size = Vector3(4.5, 0.8, 5)
 
 [node name="Model" type="Node3D" parent="Town/plot_growth-1"]
 
@@ -2169,7 +2173,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-swamp-bestiary_owlbear" type="Marker3D" parent="Town"]
 transform = Transform3D(0.865874, 0, -0.479962, 0, 0.99, 0, 0.479962, 0, 0.865874, 29, 0, 2)
-metadata/size = Vector3(5.8, 4.7, 4.9)
+metadata/size = Vector3(5.8, 4.7, 5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-swamp-bestiary_owlbear"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -2183,7 +2187,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_tavern" type="Marker3D" parent="Town"]
 transform = Transform3D(0.978609, 0, 0.565, 0, 1.13, 0, -0.565, 0, 0.978609, -26, 4, -21)
-metadata/size = Vector3(7.7, 9, 5.8)
+metadata/size = Vector3(7.7, 9, 5.9)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_tavern"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -2197,14 +2201,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_blacksmith" type="Marker3D" parent="Town"]
 transform = Transform3D(0.87878, 0, 0.592744, 0, 1.06, 0, -0.592744, 0, 0.87878, -23, 0, 6)
-metadata/size = Vector3(6.8, 6.4, 5.2)
+metadata/size = Vector3(6.8, 6.5, 5.2)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_blacksmith"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_caravan" type="Marker3D" parent="Town"]
 transform = Transform3D(0.944754, 0, -0.502335, 0, 1.07, 0, 0.502335, 0, 0.944754, 20, 0, 3)
-metadata/size = Vector3(6.5, 6, 5.3)
+metadata/size = Vector3(6.4, 6, 5.3)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_caravan"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)

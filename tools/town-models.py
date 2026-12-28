@@ -18,6 +18,33 @@ QUARTERS = {"haven": "dawn", "academy": "dawn", "necropolis": "ashen", "dungeon"
             "stronghold": "fire", "inferno": "fire", "sylvan": "forest", "swamp-bestiary": "forest"}
 
 
+def reflected_light(p, ns, colors, slots, solid):
+    """Bake the falloff of firelight and stained glass onto adjacent non-emissive surfaces."""
+    lit = slots == "Glow"
+    if not lit.any() or not solid.any():
+        return
+    # Pool the panes of each window. Weight by emitting area so tessellation adds no light.
+    panes = p[lit]
+    centres = panes.mean(axis=1)
+    area = np.linalg.norm(np.cross(panes[:, 1]-panes[:, 0], panes[:, 2]-panes[:, 0]), axis=1)*.5
+    rgb = colors[lit].mean(axis=1)
+    cells, cell = np.unique(np.floor(centres / 1.5), axis=0, return_inverse=True)
+    energy = np.zeros((len(cells), 7))
+    np.add.at(energy, cell.ravel(), np.column_stack((centres, rgb, np.ones(len(area))))*area[:, None])
+    points = p[solid].reshape(-1, 3)
+    normals = ns[solid].repeat(3, axis=0)
+    bounce = np.zeros_like(points)
+    for source in energy[np.argsort(-energy[:, 6])[:16]]:
+        intensity = source[6]
+        centre, light = np.split(source[:6]/intensity, 2)
+        delta = centre-points
+        d2 = np.einsum("ij,ij->i", delta, delta)
+        cosine = np.einsum("ij,ij->i", normals, delta)/np.sqrt(.1+d2)
+        strength = min(1., intensity*2)*np.maximum(0, .45+cosine)/(1+1.65*d2)
+        bounce += strength[:, None]*light
+    colors[solid] += np.minimum(.19, .23*bounce.reshape(-1, 3, 3))*(.12+colors[solid])
+
+
 def finish(town, p, ns, colors, slots, uv):
     """Weather the same materials differently on a wet pier, a glacier and an ash field."""
     x, y, z = np.moveaxis(p, 2, 0)
@@ -29,6 +56,10 @@ def finish(town, p, ns, colors, slots, uv):
     up = np.clip(ns[:, 1, None], 0, 1)
     tone = 1.03 + .10*up - .34*tide + .12*(rain-.5)*(1-up)
     colors[solid] *= tone[solid, :, None]
+    # Exposed stone dries pale. Timber stays dark at the sill, particularly in wet forests.
+    damp = np.clip(.62 - .24*y + .21*rain, 0, 1)
+    colors[wood] *= (1-.32*damp[wood, :, None])
+    reflected_light(p, ns, colors, slots, solid)
     if town == "academy":
         # Leave vertical faces, glazing and the steep pitches free of snow.
         frost = np.clip((up-.68)*2.5, 0, .72) * (.55 + .45*rain)
@@ -137,8 +168,10 @@ def draw(town, plot, level):
     elif plot.startswith("dwelling-") or (plot == "town-hall" and level > 1):
         importlib.import_module(f"town_{QUARTERS[town]}_quarters").draw(town, plot, level)
     else:
+        import town_masonry
         module = importlib.import_module("town_" + town.removeprefix("swamp-"))
         module.BUILDINGS[plot]()
+        town_masonry.courses(town, plot == "town-hall")
 
 
 def build(root, town, selected=None):

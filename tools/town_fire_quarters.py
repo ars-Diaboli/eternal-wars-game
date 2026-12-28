@@ -1,7 +1,7 @@
 """Stronghold and Inferno plot upgrades, in town metres. +Z is the entrance.
 
 2560×1440 town shot. Dwellings span ~112–290 px by ~84–420 px, target
-6–13k triangles under the 10k/14k/20k projected caps. Default lot 6×9×6 m.
+8–19k triangles under the 10k/14k/20k projected caps. Default lot 6×9×6 m.
 Keep the goblin and orc camps inside 5.97×3.6×7.435 m at (-.885,-.4475),
 roc 7.2×15.4×7.2, behemoth 9.8×3.2×9.8, kennel 6.1×3×5.3, pit 6.8×2.8×6.8.
 Capitols retain the original hall envelopes and target 16–19k, cap 20k.
@@ -14,6 +14,7 @@ from site_town_stronghold import stronghold_hide, stronghold_skin, stronghold_yu
 import town_inferno
 from town_inferno import BASALT, BRONZE, EDGE, IRON, brazier, flame
 import town_stronghold
+import town_fire_detail
 from town_stronghold import LOGS
 
 
@@ -680,6 +681,7 @@ QUARTERS = {
 def draw(town, plot, level):
     if plot == "town-hall":
         (lodge if town == "stronghold" else citadel)(level)
+        town_fire_detail.hall(town, level)
         return
     line = plot.removeprefix("dwelling-" + town + ".")
     QUARTERS[line](line, level == 2)
@@ -697,6 +699,7 @@ def draw(town, plot, level):
         stockade(2.79, 1.19, True)
     elif line in ("hell-charger", "juggernaut", "devil"):
         scree(2.51, BASALT)
+    town_fire_detail.dress(line, level == 2)
     if line in ("orc", "goblin", "behemoth"):
         import numpy as np
         for i, (poly, tint, pigment) in enumerate(m.faces):
