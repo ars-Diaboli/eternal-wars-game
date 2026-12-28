@@ -76,28 +76,40 @@ def stud(m, bone, p, normal, r, metal=GOLD, centre=BRONZE):
 
 
 def eye(m, bone, p, d, radius, iris, slit=True, lid=None):
-    """A shaded socket, ring iris, black pupil and a separate corneal catchlight."""
+    """Recessed cornea between slanting lids, with the upper iris in shadow."""
     d = unit(d)
     w = unit(np.cross(Y, d))
+    up = np.cross(d, w)
     r = radius
-    m.loft(bone, INK, [(p-.76*r*d, .69*r,.86*r), (p-.14*r*d,1.14*r,1.38*r),
-                       (p+.26*r*d,.99*r,1.15*r), (p+.45*r*d,.84*r,.91*r)], 16, CLOTH, d, Y)
-    m.loft(bone, iris, [(p+.31*r*d,.88*r,.88*r,'775126'), (p+.48*r*d,.8*r,.8*r),
-                        (p+.59*r*d,.65*r,.65*r,EDGE), (p+.62*r*d,.39*r,.39*r)],
-           16, LIGHT, d, Y)
-    u = .17*r if slit else .49*r
-    m.loft(bone, INK, [(p+.46*r*d,.72*r,u), (p+.63*r*d,.62*r,u),
-                       (p+.7*r*d,.32*r,.72*u)], 13, CLOTH, d, Y)
-    m.oval(bone, 'fffdd6', p+r*(.71*d+.25*Y-.11*w), (.104*r,)*3, 6, LIGHT)
+    owl = 'owlbear' in m.name
+    amphibian = 'kappa' in m.name
+    slope = (.55 if owl else .07 if amphibian else .24)*np.sign(d[2])
+    m.loft(bone, INK, [(p-.65*r*d, .68*r,.86*r), (p-.11*r*d,.93*r,1.29*r),
+                       (p+.25*r*d,.88*r,1.17*r), (p+.44*r*d,.71*r,.88*r)], 20, CLOTH, d, Y)
+    # Do not let the iris turn into an emissive ring at game-camera distance.
+    for i, (depth, width) in enumerate(((.31,.84),(.48,.79),(.62,.67),(.68,.42),(.69,.17))):
+        for j in range(24):
+            a = tau*j/24
+            q = p+r*(depth*d+width*(cos(a)*up-sin(a)*w))
+            colour = '442718' if i in (0,1) or cos(a)>.55 else iris if j%3 else 'cc8c35'
+            m.point(bone,q,colour,CLOTH)
+        if i:
+            m.join(len(m.xyz)-48,24)
+    u = .205*r if slit else .48*r
+    m.loft(bone, INK, [(p+.51*r*d,.71*r,u), (p+.69*r*d,.59*r,u),
+                       (p+.74*r*d,.31*r,.72*u)], 16, CLOTH, d, Y)
+    m.oval(bone,'fffdd6',p+r*(.756*d+.15*up-.14*w),(.108*r,)*3,7,LIGHT)
     if lid:
         for s in SIDES:
             rings = []
-            for j in range(9):
-                a = tau*j/16
-                q = p+r*((1.21*cos(a))*w+s*.93*sin(a)*Y+.31*d)
-                b = r*(.09+.18*sin(a))
-                rings.append((q,b,b))
-            m.loft(bone, lid, rings, 9, SCALE, -w, Y)
+            for j in range(15):
+                a = tau*j/28
+                f = .89 if amphibian else .49 if s==1 and owl else .73 if s==1 else .79
+                height = s*f*sin(a)-slope*cos(a)
+                q = p+r*(1.3*cos(a)*w+height*up+(.11+.59*sin(a))*d)
+                b = r*(.12+(.26 if s==1 else .143)*sin(a))
+                rings.append((q,b,.92*b,lid if j%3 else '483423'))
+            m.loft(bone,lid,rings,10,FUR if owl else SCALE,-w,Y)
 
 
 def sample(path, steps):
@@ -303,10 +315,10 @@ def reptile(m, h, jaw, at, k, paint, throat, iris, hunter, hydra, dragon):
     chaos = m.name=='chaos-hydra'
     greater = m.name=='greater-basilisk'
     king = m.name=='wyvern-monarch'
-    drop = .145 if hydra else .019 if hunter else .059 if dragon else .098
+    drop = .111 if hydra else .012 if hunter else .036 if dragon else .115
     depth = .79 if dragon else .86 if hunter else 1
     mass = .74 if dragon else .91 if hydra else 1
-    crest = 'a23446' if chaos else '249289' if hydra else '7e824d' if hunter else throat
+    crest = '802237' if chaos else '1c8175' if hydra else '7e824d' if hunter else throat
     bars = 17 if hydra else 23
     m.loft(h, paint, [(at(x,y), ry*k*depth, rz*k*mass) for x,y,ry,rz in (
         (-.131,.009,.054,.072),(-.082,.021,.081,.114),(-.011,.029,.097,.142),
@@ -329,7 +341,19 @@ def reptile(m, h, jaw, at, k, paint, throat, iris, hunter, hydra, dragon):
     for s in SIDES:
         z = s*Z
         socket = at(.102,.054,.127*mass*s)
-        eye(m,h,socket,.35*X+z,.022*k,iris,True,paint)
+        eye(m,h,socket,.35*X+z,(.019 if hunter else .017)*k,iris,True,paint)
+        # A long cheek bridge grows from the adductor at the back of the jaw
+        # and tapers into the front of the orbit rather than ending at the lip.
+        m.loft(h,paint,[(at(x,y,b*mass*s),k*ry,k*rz) for x,y,b,ry,rz in (
+            (-.106,.02,.081,.037,.025),(-.057,.027,.113,.054,.043),
+            (.005,.032,.132,.052,.034),(.064,.015,.136,.025,.02),
+            (.105,.012,.124,.016,.013),(.168,.011,.097,.008,.006))],
+               13,SCALE,X,Y,smooth=2)
+        m.loft(jaw,paint,[(at(x,y-drop*f,b*mass*s),k*ry,k*rz)
+                          for x,y,f,b,ry,rz in ((-.058,-.029,0,.089,.033,.024),
+                                (.012,-.048,0,.108,.042,.034),(.079,-.055,.25,.111,.038,.024),
+                                (.14,-.058,.56,.091,.022,.021),(.23,-.048,.91,.063,.01,.009))],
+               13,SCALE,X-.33*Y,Y,smooth=2)
         # Recessed eye overhung by a swept brow shield and a scalloped lip.
         m.loft(h,paint,[(at(x,y,b*mass*s),k*ry,k*rz) for x,y,b,ry,rz in (
             (-.163,.126,.159,.003,.004),(-.081,.113,.148,.019,.027),(.003,.101,.139,.032,.034),
@@ -357,9 +381,9 @@ def reptile(m, h, jaw, at, k, paint, throat, iris, hunter, hydra, dragon):
         if hydra:
             # Thin turquoise or carmine membrane indented between the rays.
             def fin(u,t):
-                x = .108-.407*t+.085*u*u*t+.021*sin(3.14*t)
-                y = .095-.131*u+t*(.112-.235*u)+.056*sin(3.14*t)
-                return at(x,y,s*(.092+.098*t+.022*u+.039*sin(3.14*u)))
+                x = .068-.417*t+.185*u*u*t+.019*sin(3.14*t)
+                y = .106-.119*u+t*(.052-.236*u)+.086*sin(3.14*t)
+                return at(x,y,s*(.087+.058*t+.022*u+.018*sin(3.14*u)))
             for rib in range(6):
                 u = rib/5
                 horn(m,h,[(fin(u,t),r*k) for t,r in ((0,.019),(.27,.025),(.52,.018),(.81,.011),(1,.001))],
@@ -367,9 +391,9 @@ def reptile(m, h, jaw, at, k, paint, throat, iris, hunter, hydra, dragon):
             for i in range(41):
                 u = i/40
                 for j in range(10):
-                    t = .019+.108*j*(1-.18*abs(sin(tau*2.5*u)))
+                    t = .019+.107*j*(1-.29*abs(sin(tau*2.5*u)))
                     q = fin(u,t)+k*.014*sin(t*3.14)*z
-                    m.point(h,q,paint if j<2 else crest,VEIN)
+                    m.point(h,q,paint if j<4 or i%8==0 else crest,VEIN)
                     m.finish[-1]=(VEIN,u,t)
                 if i:
                     strip(m,10,s<0)
@@ -382,7 +406,7 @@ def reptile(m, h, jaw, at, k, paint, throat, iris, hunter, hydra, dragon):
         elif hunter or dragon:
             for i in range(4):
                 root = at(.09-.038*i,.102-.035*i,.095*s*mass)
-                t = root+k*v(-.25+.031*i,.077-.024*i,.061*s)
+                t = root+k*v(-.224+.022*i,.039-.021*i,.049*s)
                 if dragon:
                     t += k*v(-.053,.099-.025*i,.03*s)
                 horn(m,h,[(root,.022*k),(.67*root+.33*t+.015*k*Y,.031*k),
@@ -395,6 +419,9 @@ def reptile(m, h, jaw, at, k, paint, throat, iris, hunter, hydra, dragon):
         x = .19-.048*i
         q = at(x,.051+.068*sin((i+.53)*.487)*depth)
         scute(m,h,q,Y+.21*X,X,.043*k,.038*k,paint,paint)
+        for s in SIDES:
+            p=at(x,.048+.061*sin((i+.53)*.487)*depth,.056*s*mass)
+            scute(m,h,p,Y+.81*s*Z,X,.041*k,.025*k,paint,paint,n=7)
     if not (hunter or hydra):
         base = at(.136,-.028-.48*drop)
         split = at(.353,-.082-drop)
@@ -420,6 +447,14 @@ def hood(m, neck, flaps, p, k, paint, rim, royal):
                 (.132,.144,.016))
     controls = [(v(x,y,z),1,0) for y,z,x in stations]
     rows = [q for q,_,_ in sample(controls,5)]
+    # Fill the occipital sweep with a close-fitting mantle that bridges
+    # the vertebrae and the mobile edges of the hood.
+    stations=((- .395,-.099,.088,.096),(-.335,-.181,.119,.149),
+              (-.244,-.243,.146,.172),(-.139,-.255,.148,.204),
+              (-.031,-.209,.151,.208),(.063,-.143,.136,.175),
+              (.121,-.086,.092,.146),(.142,-.042,.057,.091))
+    m.loft(neck,paint,[(p+k*v(x,y),k*rx,k*rz) for y,x,rx,rz in stations],
+           25,SCALE,smooth=3)
     for s in SIDES:
         flap = flaps[s]
         def surface(i, t, face):
@@ -434,7 +469,7 @@ def hood(m, neck, flaps, p, k, paint, rim, royal):
                 for j in (range(25) if face==-s else reversed(range(25))):
                     t = j/24
                     q = surface(i,t,face)
-                    colour = rim if j>=23 or i>38 else paint
+                    colour = rim if j>=24 or i>39 else paint
                     joint = blend(neck,flap,t)
                     m.point(joint,q,colour,SCALE)
                     if j==24 and face==1:
@@ -452,13 +487,13 @@ def hood(m, neck, flaps, p, k, paint, rim, royal):
                 for j in range(15):
                     t = .13+.86*j/14
                     q = surface(i,t,side)
-                    q += .019*k*d+.021*k*sin(3.14*t)*Y
-                    r = k*(.033+.024*sin(t*3.14))
-                    path.append((q,r,.015*k,paint if j<13 else rim,blend(neck,flap,t)))
+                    q += .009*k*d+.018*k*sin(3.14*t)*Y
+                    r = k*(.018+.016*sin(t*3.14))
+                    path.append((q,r,.009*k,paint if j<14 else rim,blend(neck,flap,t)))
                 m.loft(flap,paint,path,12,SCALE,s*Z+.5*X,Y)
                 for j in range(1,14,2):
                     q,_,_,_,joint = path[j]
-                    scute(m,joint,q+.016*k*d,d,Y,.029*k,.026*k,paint,rim if royal else paint,n=8)
+                    scute(m,joint,q+.006*k*d,d,Y,.021*k,.024*k,paint,rim if royal else paint,n=8)
         a = p+k*v(-.283,-.105,.202*s)
         m.vane(flap,a,a+k*v(.103,-.242,.091*s),.03,-X+s*Z,paint,rim,TEAM)
         if royal:
@@ -472,7 +507,18 @@ def cobra(m, h, jaw, p, paint, bronze, royal):
     """Engraved scales over the brow, nasal pits, gums and the bones of the jaw."""
     for s in SIDES:
         z = s*Z
-        eye(m,h,p+v(.129,.051,.145*s),.45*X+z,.026,'f5a131',True,bronze)
+        eye(m,h,p+v(.129,.051,.145*s),.45*X+z,.021,'e89523',True,paint)
+        # A heavy plated brow curves across the socket into the nasal horn.
+        for j in range(3):
+            path=[(p+v(x,y+.017*j,(r-.013*j)*s),size) for x,y,r,size in (
+                  (-.161,.077,.152,.014),(-.062,.116,.144,.024),
+                  (.022,.114,.146,.022),(.116,.083,.15,.015),
+                  (.162,.064,.136,.012),(.226,.038,.103,.007))]
+            horn(m,h,path,paint,bronze,SCALE,12)
+        m.loft(h,paint,[(p+v(x,y,s*r),a,b) for x,y,r,a,b in (
+            (-.102,.037,.105,.041,.046),(-.015,.034,.141,.064,.041),
+            (.056,.013,.149,.032,.031),(.14,.009,.139,.017,.021),
+            (.213,.003,.101,.015,.016))],15,SCALE,X,Y,smooth=3)
         for j in range(6):
             a = p+v(.282-.043*j,.024+.009*j,(.065+.017*j)*s)
             scute(m,h,a,z+.45*Y,X,.041,.024,paint,bronze)
@@ -566,12 +612,13 @@ def dorsal(m, paint, lining, hydra=False):
 def bat(m, fan, wrist, elbow, knuckle, tips, paint, lining, s, monarch):
     """Cambered membrane passes continuously through the knuckles and ribs."""
     z = s*Z
-    bone = '86734f' if not monarch else '695646'
-    light = 'b2884f' if not monarch else '867256'
+    bone = '62472f' if not monarch else '463934'
+    light = '886c42' if not monarch else '685543'
+    lining = '6b502e' if not monarch else '433938'
     for i,tip in enumerate(tips):
         delta = tip-knuckle
         lateral = unit(np.cross(z, delta))
-        bend = (.117-.012*i)*lateral+.039*z
+        bend = (.061-.005*i)*lateral+.023*z
         def rib(t):
             return knuckle+t*delta+bend*t*(1-t)*4
         coil(m,fan,[(rib(t),r) for t,r in ((0,.034),(.08,.03),(.29,.023),(.53,.018),
@@ -589,9 +636,9 @@ def bat(m, fan, wrist, elbow, knuckle, tips, paint, lining, s, monarch):
                 u = j/19
                 bow = sin(.5*tau*u)
                 for a in range(28):
-                    r = (.024+.976*a/27)*(1-.154*bow)
+                    r = (.024+.976*a/27)*(1-.194*bow)
                     edge = (1-u)*(knuckle+r*prev+4*r*(1-r)*arch)+u*rib(r)
-                    gather = .098+.013*sin(9*tau*u+4*r)*r+.006*cos(7*tau*r+3*u)
+                    gather = .041+.004*sin(9*tau*u+4*r)*r+.003*cos(7*tau*r+3*u)
                     q = edge-z*(gather*bow*sin(r*3.14)+.008*bow*r)
                     shade = lining if 1<j<18 else bone
                     m.point(fan,q,shade if a<26 else light,VEIN)
@@ -619,6 +666,99 @@ def bat(m, fan, wrist, elbow, knuckle, tips, paint, lining, s, monarch):
     for i in range(4):
         q = knuckle+.026*(i-1.5)*Y
         scute(m,fan,q+.051*z,z,X,.042,.026,paint,light)
+
+
+def reptile_build(m):
+    """Fit the creature silhouette in bind space without moving animated sockets."""
+    hydra='hydra' in m.name
+    drake='wyvern' in m.name
+    serpent='haspid' in m.name
+    if hydra:
+        chaos=m.name=='chaos-hydra'
+        colour='343329' if chaos else '334835'
+        for i,(name,_,origin) in enumerate(m.joints):
+            if not name.startswith('Neck_'):
+                continue
+            sign=np.sign(origin[2])
+            breadth=abs(origin[2])
+            # Sweep the neck up from the sternum; the lowest shield is bound
+            # to the breast and the top follows the original neck joint.
+            m.loft(i,colour,[(origin+v(.092,-.167),.072,.081,colour,0),
+                            (origin+v(.093,-.064),.143,.139,colour,blend(0,i,.09)),
+                            (origin+v(.086,.053,.29*sign*breadth),.151,.14,colour,blend(0,i,.32)),
+                            (origin+v(.057,.148,.64*sign*breadth),.134,.115,colour,blend(0,i,.71)),
+                            (origin+v(.06,.232,sign*breadth),.101,.098),
+                            (origin+v(.076,.29,1.12*sign*breadth),.072,.08)],19,SCALE)
+        for s in SIDES:
+            for j in range(7):
+                q=v(-.042-.06*j,.519-.014*j)+(.2-.005*j)*s*Z
+                scute(m,0,q,Y+s*Z,X,.084,.081,colour,'646344' if chaos else '415945')
+                if j%2==0:
+                    moss(m,0,q+.043*s*Z,.136+.08*cos(j),s)
+    pts=np.asarray(m.xyz)
+    x,y,z=pts.T
+    joints=np.asarray(m.bones)[:,0]
+    names=np.array([n.split('_')[0] for n,_,_ in m.joints])
+    bone=names[joints]
+    head=np.isin(bone,('Skull','Jaw','Pennon'))
+    if serpent:
+        scale=v(.94,.89,.86)
+    elif hydra:
+        scale=v(.91,.83,.8)
+    elif drake:
+        scale=v(.81,.8,.82)
+    else:
+        scale=v(.88,.9,.85)
+    for i,(name,_,p) in enumerate(m.joints):
+        if not name.startswith('Skull_'):
+            continue
+        jaw=i+1
+        mask=(joints==i)|(joints==jaw)
+        if serpent:
+            mask |= bone=='Pennon'
+        pts[mask]=p+(pts[mask]-p)*scale
+    if serpent:
+        hood=(bone=='Plume')
+        z[hood]*=1.114
+        x[head]+=.022
+        y[head]-=.094*(x[head]-.178)
+        tail=bone=='Train'
+        z[tail]*=.93
+        return list(pts)
+    tail=bone=='Tail'
+    if drake:
+        # The whipping tail lies across the ground, clear of the wing elbow.
+        y[tail]=.257+.38*(y[tail]-.32)+.096*np.clip((x[tail]+.39)/.14,0,1)
+        x[tail]-=.35*np.clip((-.247-x[tail])/.69,0,1)
+        wing=bone=='Wrist'
+        h=np.clip((y[wing]-.38)/1.16,0,1)
+        x[wing]-=.134*h
+        y[wing]+=.118*h
+        x[head]+=.021
+        y[head]-=.198*(x[head]-.48)
+        y+=.043*np.clip(y/.5,0,1)
+    elif hydra:
+        root=bone=='Body'
+        x[root]-=.142*np.clip((x[root]-.073)/.32,0,1)
+        y[root]-=.058*np.clip((x[root]-.043)/.36,0,1)
+        x[tail]-=.084
+        y[tail]+=.093
+        crest=np.isin(bone,('Skull','Jaw','Neck'))
+        # Vary the reach of individual heads rather than stacking the jaws.
+        x[crest]+=(.043+.078*z[crest])*np.clip((y[crest]-.43)/.56,0,1)
+        z[crest]*=1+.206*np.clip((y[crest]-.402)/.54,0,1)
+        y[crest]+=.133*np.clip((y[crest]-.411)/.81,0,1)
+    else:
+        greater=m.name=='greater-basilisk'
+        if greater:
+            y[tail]=.34+.76*(y[tail]-.34)
+            x[tail]-=.22*np.clip((-.38-x[tail])/.66,0,1)
+        y+=.12*np.clip(y/.34,0,1)
+        neck=np.isin(bone,('Skull','Jaw','Plume','Neck'))
+        weight=np.clip((y[neck]-.52)/.36,0,1)
+        x[neck]+=.048*weight
+        y[neck]+=(.067 if greater else .046)*weight
+    return list(pts)
 
 
 def mane(m, neck, path, paint, lining):

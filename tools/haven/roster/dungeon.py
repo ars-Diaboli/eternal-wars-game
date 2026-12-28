@@ -179,7 +179,8 @@ def court(m, witch, medusa, elite, flesh):
         m.vane(0, v(.126, .538), v(-.054, .608, .158*s), .026, X+s*Z, EDGE, PLATE, METAL, .99)
     m.oval(0, VIOLET, v(.152, .558), (.019, .025, .02), 6, LIGHT)
     m.tube(0, EDGE, v(.126, .558), v(.158, .558), .043, .029, 4, METAL)
-    m.tube(chest, flesh, v(0, .907), v(.014, 1.028), .054, .045, finish=10)
+    if not m.detail:
+        m.tube(chest, flesh, v(0, .907), v(.014, 1.028), .054, .045, finish=10)
     for s in SIDES:
         for i in range(2 if witch or medusa else 3):
             m.vane(chest, v(.09+i*.017, .609+i*.075), v(.011, .691+i*.089, (.11+i*.023)*s),
@@ -417,16 +418,22 @@ def medusa(m, elite):
                   side*(.024+.183*sin(strand*.49)))
         snake = m.bone('Plume', head, a, label=str(i+3))
         if m.detail:
+            # Let the vipers reach outward in a loose crown with daylight
+            # between the lower coils. Keep the original root of each lock.
+            end += v(.007, .027+.016*sin(i), .049*side*strand/4)
             fine.viper(m, snake, end, side, elite, i)
         curve(m, snake, '957282' if elite else '79763c',
               [a, a+v(-.063, .028-.023*strand, i*.004), a+v(-.116, -.053+.043*sin(i), i*.011),
                end+v(-.163, -.042, -.053*side), end+v(-.136, .017, -.021*side),
                end+v(-.089, -.021), end+v(-.068, .019, -.011*side), end+v(-.029, .026),
-               end, end+v(.019, -.014)], [.033, .035, .031, .027, .025, .021, .019, .018, .024, .012],
+               end, end+v(.019, -.014)],
+              [.023, .024, .018, .014, .014, .012, .012, .013, .016, .009] if m.detail else
+              [.033, .035, .031, .027, .025, .021, .019, .018, .024, .012],
               4, 8, flesh)
-        m.spike(snake, BLOOD, end+.012*X, end+v(.033, -.048), .006, 10, 4)
-        m.spike(snake, IRIS if elite else 'ed9b41', end+.015*side*Z,
-                end+v(.006, .003, .026*side), .007, LIGHT, 4)
+        if not m.detail:
+            m.spike(snake, BLOOD, end+.012*X, end+v(.033, -.048), .006, 10, 4)
+            m.spike(snake, IRIS if elite else 'ed9b41', end+.015*side*Z,
+                    end+v(.006, .003, .026*side), .007, LIGHT, 4)
     for s in SIDES:
         curve(m, head, 'ad8999' if elite else '8b8943',
               [p+v(-.054, .007, .069*s), p+v(.012, .074, .103*s),
@@ -674,11 +681,12 @@ def raider(m, elite):
                         (v(.497, .838), .126, .113, SLATE)], 11, 8)
     head = saurianskull(m, neck, v(.497, .835), hide, EDGE, False, elite)
     for s in SIDES:
-        # A brow overhang and lower lid narrow the deep-set watchful eye.
-        m.vane(head, v(.519, .908, .139*s), v(.652, .868, .116*s),
-               .019, Z*s, SLATE, EDGE, 8, .89)
-        m.vane(head, v(.527, .849, .126*s), v(.627, .863, .128*s),
-               .011, Z*s, hide, SLATE, 8, 1.81)
+        if not m.detail:
+            # A brow overhang and lower lid narrow the deep-set watchful eye.
+            m.vane(head, v(.519, .908, .139*s), v(.652, .868, .116*s),
+                   .019, Z*s, SLATE, EDGE, 8, .89)
+            m.vane(head, v(.527, .849, .126*s), v(.627, .863, .128*s),
+                   .011, Z*s, hide, SLATE, 8, 1.81)
         if not elite:
             for i in range(4):
                 a = v(.497-.045*i, .934-.022*i, .093*s)
@@ -894,11 +902,12 @@ def minotaur(m, elite):
                 m.tube(head, BRONZE, horn[loc]-.012*axis, horn[loc]+.012*axis,
                        .069 if loc == 2 else .051, n=8, finish=METAL)
         m.vane(head, v(.119, 1.106, .12*s), v(.049, 1.031, .346*s), .076, X, rust, hair, FUR)
-        m.oval(head, INK, v(.472, 1.011, s*.059), (.014, .014, .026), 7)
-        pupil = v(.303, 1.145, .118*s)
-        m.oval(head, INK, pupil, (.041, .042, .027), 7)
-        m.oval(head, 'efb97b', pupil+v(.016, 0, .017*s), (.019, .012, .012), 6)
-        m.tube(head, hair, pupil+v(.03, .009, -.029*s), pupil+v(-.083, .057, .055*s), .027, .046, 7, FUR)
+        if not m.detail:
+            m.oval(head, INK, v(.472, 1.011, s*.059), (.014, .014, .026), 7)
+            pupil = v(.303, 1.145, .118*s)
+            m.oval(head, INK, pupil, (.041, .042, .027), 7)
+            m.oval(head, 'efb97b', pupil+v(.016, 0, .017*s), (.019, .012, .012), 6)
+            m.tube(head, hair, pupil+v(.03, .009, -.029*s), pupil+v(-.083, .057, .055*s), .027, .046, 7, FUR)
         root = v(-.031, .923, .267*s)
         elbow = v(.071, .661, .338*s)
         hand = pivot-.164*s*d
@@ -1153,7 +1162,8 @@ def cat(m, elite):
         wild.cat_face(m, head, jaw, neck, p, fur, mane, bib, jungle, elite)
     m.tube(jaw, MOUTH, p+v(.011, -.08), p+v(.194, -.149), .093, .046, 8)
     m.oval(jaw, bib, p+v(.137, -.164), (.098, .051, .093), 8, FUR)
-    m.oval(head, INK, p+v(.221, -.029), (.047, .039, .069), 7)
+    if not m.detail:
+        m.oval(head, INK, p+v(.221, -.029), (.047, .039, .069), 7)
     for s in SIDES:
         ear = p+v(-.063, .086 if jungle else .121, s*.116)
         m.loft(head, mane, [(ear-.051*Y, .051, .067), (ear+.028*Y, .055, .058, fur),
@@ -1167,12 +1177,13 @@ def cat(m, elite):
                 m.vane(head,a,sweep,.018,Z*s,mane,mane,FUR,1.14)
             m.vane(head,p+v(.202,-.056,.027*s),p+v(.024,.121,.081*s),
                    .013,Z*s,mane,mane,FUR,.78)
-        m.oval(head, INK, eye, (.041, .023, .029), 7)
-        m.oval(head, 'ffcb47' if jungle else 'd89b55', eye+v(.019, .001, s*.016),
-               (.022, .017, .017) if jungle else (.018, .011, .015), 7,
-               LIGHT if jungle and elite else CLOTH)
-        m.oval(head, INK, eye+v(.031, .001, .023*s), (.006, .015, .006), 5)
-        m.tube(head, mane, eye+v(.031, .008, -.047*s), eye+v(-.08, .069, .044*s), .015, .033, 7, FUR)
+        if not m.detail:
+            m.oval(head, INK, eye, (.041, .023, .029), 7)
+            m.oval(head, 'ffcb47' if jungle else 'd89b55', eye+v(.019, .001, s*.016),
+                   (.022, .017, .017) if jungle else (.018, .011, .015), 7,
+                   LIGHT if jungle and elite else CLOTH)
+            m.oval(head, INK, eye+v(.031, .001, .023*s), (.006, .015, .006), 5)
+            m.tube(head, mane, eye+v(.031, .008, -.047*s), eye+v(-.08, .069, .044*s), .015, .033, 7, FUR)
         m.oval(head, bib, p+v(.156, -.066, .067*s), (.089, .071, .067), 7, FUR)
         for i in range(5):
             a = p+v(.19-.009*i, -.062-.009*i, .116*s)
@@ -1311,17 +1322,18 @@ def eye(m, elite):
             m.vane(head, a+.013*d-.184*Y, b+.022*d-.267*Y-.116*across, .142, d, PLATE, SLATE, METAL, .53)
         if elite:
             m.vane(head, a+.032*d, b+.025*d, .013, d, VIOLET, IRIS, LIGHT, .58)
-    # The pupil is tall and vertical. Each exposed layer is sunk into its socket.
-    for offset, colour, radii, finish in [(.269, INK, (.094, .171, .211), 10),
-                                         (.327, '63277c', (.059, .136, .164), 10),
-                                         (.358, 'b142dd', (.044, .116, .101), LIGHT),
-                                         (.396, INK, (.015, .101, .021), CLOTH)]:
-        m.oval(head, colour, p+v(offset, .045), radii, 12, finish)
-    for i in range(14):
-        d = v(0, .104*cos(tau*i/14), .093*sin(tau*i/14))
-        a = p+v(.403, .045)
-        m.vane(head, a+.27*d, a-.025*X+d, .009, X, PALE, VIOLET, LIGHT, .3)
-    m.oval(head, PALE, p+v(.404, .097, .035), (.018, .029, .021), 6, LIGHT)
+    if not m.detail:
+        # The pupil is tall and vertical. Each exposed layer is sunk into its socket.
+        for offset, colour, radii, finish in [(.269, INK, (.094, .171, .211), 10),
+                                             (.327, '63277c', (.059, .136, .164), 10),
+                                             (.358, 'b142dd', (.044, .116, .101), LIGHT),
+                                             (.396, INK, (.015, .101, .021), CLOTH)]:
+            m.oval(head, colour, p+v(offset, .045), radii, 12, finish)
+        for i in range(14):
+            d = v(0, .104*cos(tau*i/14), .093*sin(tau*i/14))
+            a = p+v(.403, .045)
+            m.vane(head, a+.27*d, a-.025*X+d, .009, X, PALE, VIOLET, LIGHT, .3)
+        m.oval(head, PALE, p+v(.404, .097, .035), (.018, .029, .021), 6, LIGHT)
     muzzle(m, head, p+v(.413, .045))
     jaw = m.bone('Jaw', head, p+v(.1, -.188))
     if m.detail:
@@ -1357,10 +1369,11 @@ def eye(m, elite):
         curve(m, stalk, '442e43', [a, .77*a+.23*b-.035*d, .5*(a+b)+.059*Y-.063*d,
               b-.106*d-.008*Y, b-.052*d+.019*Y, b],
               [.047, .033, .026, .021, .021, .023], 6, 8, '69475b')
-        m.oval(stalk, plate, b, (.058, .042, .054), 7, 13)
-        m.vane(stalk, b-.063*X+.01*Y, b+.076*X+.031*Y, .067, Y, SLATE, PLATE, METAL, .43)
-        m.oval(stalk, IRIS, b+.044*X, (.024, .023, .029), 6, LIGHT)
-        m.oval(stalk, INK, b+.066*X, (.006, .021, .007), 5)
+        if not m.detail:
+            m.oval(stalk, plate, b, (.058, .042, .054), 7, 13)
+            m.vane(stalk, b-.063*X+.01*Y, b+.076*X+.031*Y, .067, Y, SLATE, PLATE, METAL, .43)
+            m.oval(stalk, IRIS, b+.044*X, (.024, .023, .029), 6, LIGHT)
+            m.oval(stalk, INK, b+.066*X, (.006, .021, .007), 5)
     count = 16 if elite else 11
     for i in range(count):
         d = v(cos(tau*i/count), 0, sin(tau*i/count))
@@ -1389,14 +1402,15 @@ def horror(m, elite):
     head = m.bone('Skull', chest, p-.086*X)
     if m.detail:
         abyss.torso(m, chest, head, p, elite)
-    # A seamless reflective mask with a swept crown and tapered chin.
-    m.loft(head, '63718b', [(p+v(.093, -.127), .007, .01, PLATE),
-              (p+v(.056, -.096), .051, .059, SLATE),
-              (p+v(.029, -.05), .083, .071, '424157'), (p, .112, .085),
-              (p+v(-.009, .043), .106, .083, '8b94ae'),
-              (p+v(-.026, .075), .084, .073, 'a5afc7'),
-              (p+v(-.039, .097), .053, .051, SLATE),
-              (p+v(-.048, .105), .023, .022, PLATE)], 16, METAL)
+    if not m.detail:
+        # A seamless reflective mask with a swept crown and tapered chin.
+        m.loft(head, '63718b', [(p+v(.093, -.127), .007, .01, PLATE),
+                  (p+v(.056, -.096), .051, .059, SLATE),
+                  (p+v(.029, -.05), .083, .071, '424157'), (p, .112, .085),
+                  (p+v(-.009, .043), .106, .083, '8b94ae'),
+                  (p+v(-.026, .075), .084, .073, 'a5afc7'),
+                  (p+v(-.039, .097), .053, .051, SLATE),
+                  (p+v(-.048, .105), .023, .022, PLATE)], 16, METAL)
     for i in range(-4, 5):
         a = v(-.211+.006*abs(i), 1.016, .043*i)
         b = a+v(.081, -.491+.063*abs(i), -.021*i)
@@ -1533,6 +1547,8 @@ def model(name, detail=False):
                 m.xyz = [rise(p) for p in m.xyz]
                 m.joints = [m.joints[0]] + [(kind, parent, rise(p)) for kind, parent, p in m.joints[1:]]
             if detail:
+                from roster.dungeon_anatomy import proportions
                 m.round_lofts()
+                proportions(m, build.__name__)
             return m
     raise KeyError(name)

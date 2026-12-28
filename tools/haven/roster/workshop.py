@@ -1,12 +1,12 @@
 """Academy workshop crews, combat sculpts on the travel skeletons."""
-from math import cos, sin, tau
+from math import cos, exp, sin, sqrt, tau
 
 import numpy as np
 
 from roster.sylvan_heads import sweep
 from skin import (BELT, BOOT, BRONZE, CLOTH, DARK, EDGE, FUR, GOLD, IVORY,
                   LINEN, MAIL, METAL, PALE, SHADOW, SIDES, SKIN, STEEL, TEAM,
-                  WOOD, X, Y, Z, blend, unit, v)
+                  WOOD, X, Y, Z, blend, colour, unit, v)
 
 FLESH, LEATHER, PLATE = 10, 7, 13
 OLIVE, OCHRE, SHADE = '91826b', 'beb291', '5c4737'
@@ -35,60 +35,201 @@ def loop(m, joint, path, r, colour, finish, ref=Y, n=5):
             m.tris.extend([(a+k, a+j, b+k), (a+j, b+j, b+k)])
 
 
+def fit_crew(m, goblin):
+    """Fit the loaded pose to the portrait without rescaling the skeleton."""
+    xyz = np.asarray(m.xyz)
+    bones = np.asarray(m.bones)[:, 0]
+    for j,(label,_,pivot) in enumerate(m.joints):
+        region = bones == j
+        if not region.any():
+            continue
+        p = xyz[region]
+        channel = label.split('_')[0]
+        if channel in ('Skull','Jaw','Plume'):
+            # Maintain the low, forward set of the chin and reveal the nape.
+            center = v(.203,.925 if m.name == 'gremlin-master' else .913) if goblin else v(.051,.984)
+            p = center+(p-center)*([.90,.92,.89] if goblin else [.87,.95,.84])
+            p += v(-.014,.011) if goblin else v(.007,.023)
+        elif channel in ('Body','Spine','Mantle'):
+            if goblin:
+                # The loose belt and hem should follow the rib cage while
+                # exposing the knees and the bent, sinewy hind legs.
+                factor = np.interp(p[:,1],[.22,.49,.59,.78,.9],[.97,.91,.85,.98,1])
+                p[:,2] *= factor
+                p[:,0] += (p[:,0]+.022)*(factor-1)*np.clip((p[:,0]+.26)*7,0,1)
+                p[:,1] += .035*np.clip((.68-p[:,1])*3,0,1)*np.clip((p[:,1]-.18)*8,0,1)
+            else:
+                p[:,2] *= np.interp(p[:,1],[.25,.48,.60,.77,.88,.97],[.87,.89,.92,.95,.89,.78])
+                p[:,0] *= np.interp(p[:,1],[.3,.46,.59,.76,.9],[.93,.89,.88,.96,.96])
+                p[:,1] += np.interp(p[:,1],[.16,.27,.48,.74,.85,.97],[0,.045,.043,0,-.013,-.024])
+        elif channel in ('Thigh','Shin','Hoof'):
+            scale = (.87 if goblin else .84) if channel == 'Hoof' else (.92 if goblin else .86)
+            p[:,2] = pivot[2]*.94+(p[:,2]-pivot[2])*scale
+            p[:,0] = pivot[0]+(p[:,0]-pivot[0])*scale
+        elif channel in ('Fist','Support','UpperArm','Shield','Forearm','Elbow'):
+            # Taper the bulk of rolled sleeves and vambraces around each
+            # arm's rest axis. Keep the fist or gun at the existing socket.
+            child = next((q for _,parent,q in m.joints if parent == j),None)
+            if child is not None:
+                axis = unit(child-pivot)
+                radial = p-pivot-np.outer((p-pivot) @ axis,axis)
+                p -= radial*(.075 if goblin else .135)
+        xyz[region] = p
+    m.xyz = list(xyz)
+
+
 def face(m, head, spine, c, goblin):
-    mid, low, high = (OLIVE, SHADE, OCHRE) if goblin else ('bd704b','84402b','f5ad7f')
-    m.tube(spine, low, v(0,.808), c-.054*Y, .098,.073,14,FLESH,head)
-    # Pinch the temples between the cheekbone and brow. The lower muzzle
-    # rolls up at the sides, leaving space for the teeth on the animated jaw.
-    first = len(m.xyz)
-    rows = [(-68, 64, 80, 68, low), (-57, 57, 99, 81, mid),
-            (-47, 43, 105, 92, mid), (-35, 29, 103, 99, low),
-            (-22, 14, 108, 108, high), (-11, 6, 105, 110, mid),
-            (0, 3, 98, 109, low), (10, 1, 107, 111, mid),
-            (25, -3, 120, 115, high), (43, -9, 119, 111, mid),
-            (69, -17, 107, 103, mid), (90, -23, 88, 88, mid),
-            (111, -24, 48, 57, low)]
-    m.loft(head, mid, [(c+.001*v(x,y), d*.001, w*.001, col)
-                       for y,x,d,w,col in rows], 48, FLESH, smooth=3)
-    for j in range(48*12):
-        t = tau*j/48
-        m.xyz[first+j][1] += .029*sin(t)**2*(1-j//48/12)
-    nose = (.166 if goblin else .133)
-    m.loft(head, mid, [
-        (c+v(nose,-.049),.007,.010,low), (c+v(nose,-.044),.017,.020),
-        (c+v(nose-.004,-.034),.027,.028,high), (c+v(nose-.012,-.025),.029,.029),
-        (c+v(.121,-.011),.029,.022), (c+v(.109,.006),.022,.018,high),
-        (c+v(.102,.027),.015,.019)], 20,FLESH,smooth=3)
+    """Sculpt brow, orbit, nose, cheeks and nasolabial fold on one surface."""
+    mid, low, high = (OLIVE, SHADE, OCHRE) if goblin else ('bd7655','7d3e2e','e6ac89')
+    m.tube(spine, low, v(0,.808), c-.054*Y, .082,.068,20,FLESH,head)
+    # Heights, fore-aft centre, depth and breadth in thousandths of a model unit.
+    rows = np.array([(-68,64,80,68),(-57,57,99,81),(-47,43,105,92),
+                     (-35,29,103,99),(-22,14,108,108),(-11,6,105,110),
+                     (0,3,102,109),(10,1,107,111),(25,-3,120,115),
+                     (43,-9,119,111),(69,-17,107,103),(90,-23,88,88),(111,-24,48,57)])
+    if not goblin:
+        rows[:6,1] -= [36,35,28,19,12,4]
+        rows[:6,3] = [74,84,93,99,104,108]
+    else:
+        rows[8:,0] -= [1,5,12,16,24]
+        rows[9:,1] -= [1,8,11,15]
+
+    def relief(y,z):
+        # Left and right cheeks share the same landmarks. A slight asymmetry in
+        # the inset eyelid paint and crow's feet breaks up the reflected face.
+        orbit = exp(-((y-1)/11)**2-((z-46)/24)**2)
+        arch = exp(-((y-9-.13*z)/7)**2-((z-42)/35)**2)
+        bag = exp(-((y+11-.05*z)/4.3)**2-((z-49)/22)**2)
+        cheek = exp(-((y+28-.13*z)/11)**2-((z-70)/26)**2)
+        nose = exp(-((y+36)/13)**2-(z/17)**2)
+        bridge = exp(-((y+11)/23)**2-(z/13)**2)
+        ala = exp(-((y+35)/7.6)**2-((z-19)/8.6)**2)
+        nostril = exp(-((y+40)/3.1)**2-((z-15)/5.7)**2)
+        fold = exp(-((z-27+(y+35)*.72)/3.5)**2-((y+46)/16)**2)
+        snarl = exp(-((y+36-.18*z)/4)**2-((z-66)/18)**2)
+        wrinkle = exp(-((z-8)/2.4)**2-((y-18)/13)**2)
+        offset = (-11*orbit+13*arch+5*bag+14*cheek+30*bridge+(43 if goblin else 39)*nose+
+                  27*ala-10*nostril-4*fold-3*snarl-2*wrinkle)
+        tone = (.35*cheek+.18*arch+.21*nose-.68*orbit-.75*nostril-.39*fold-.21*wrinkle
+                -.32*snarl-.23*bag)
+        if not goblin:
+            # Give the miner a broad, softly broken bridge. Blend the tip
+            # and alae into the cheeks instead of sitting on their surface.
+            apple = exp(-((y+23-.055*z)/21)**2-((z-61)/34)**2)
+            ridge = exp(-((y+10)/30)**2-(z/18)**2)
+            bulb = exp(-((y+34)/15)**2-(z/21)**2)
+            wing = exp(-((y+37)/10)**2-((z-21)/12)**2)
+            offset = (-7*orbit+7*arch+2*bag+9*apple+21*ridge+32*bulb+
+                      15*wing-5*nostril-1.6*fold-.75*snarl-1.3*wrinkle)
+            tone = (.18*apple+.11*arch+.09*bulb-.45*orbit-.83*nostril-
+                    .23*fold-.16*wrinkle-.09*snarl-.14*bag)
+        # Small furrows converge on the top of the nose and under the eye.
+        for r in (0,1,2):
+            furrow = exp(-((y-28-6*r+.088*z-1.6*cos(z*.14+r)) / 1.7)**2-(z/66)**2)
+            offset -= 1.85*furrow
+            tone -= .27*furrow
+        return offset,tone
+
+    def profile(y):
+        j = max(0,min(len(rows)-2,rows[:,0].searchsorted(y)-1))
+        a,b = rows[j:j+2].astype(float)
+        t = (y-a[0])/(b[0]-a[0])
+        left = rows[max(0,j-1)]
+        right = rows[min(j+2,len(rows)-1)]
+        u = (b-left)/(b[0]-left[0])
+        w = (right-a)/(right[0]-a[0])
+        full = a+t*t*(3-2*t)*(b-a)+t*(1-t)*(b[0]-a[0])*((1-t)*u-t*w)
+        return full[1:]
+
+    pigment = colour(mid)
+    start = len(m.xyz)
+    n = 160
+    heights = np.r_[np.linspace(-68,27,73),np.linspace(30,rows[-1,0],20)]
+    for j,y in enumerate(heights):
+        x,d,w = profile(y)
+        for i in range(n):
+            t = i*tau/n
+            z = -w*sin(t)
+            dx,tone = relief(y,abs(z)) if cos(t)>0 else (0,-.09)
+            # Pull the muzzle up near the ends of the smile.
+            lift = (35 if goblin else 15)*sin(t)**2*max(0,(-y-32)/36)
+            variation = .073*sin(11*t+y*.37)+.04*sin(73*t+.67*y)+.034*sin(44*t+.19*y)
+            dx += (variation*4.1 if goblin else variation*.78)
+            if not goblin and cos(t)<0:
+                # A continuous occipital slope from helmet to nape.
+                dx += cos(t)**2*(115+min(y+20,0)*.91-d+x)
+            m.point(head,c+.001*v(x+d*cos(t)+dx,y+lift,z),pigment*max(.13,1+tone+variation),FLESH)
+        if j:
+            m.join(start+n*(j-1),n)
+    end = len(m.xyz)-n
+    for i in range(1,n-1):
+        m.tris.extend([(start,start+i+1,start+i),(end,end+i,end+i+1)])
+
     for s in SIDES:
         def point(x,y,z):
             return c+.001*v(x,y,s*z)
 
-        p = point(143 if goblin else 121,-34,24)
-        m.oval(head,mid,p,(.017,.012,.014),8,FLESH)
-        m.oval(head,SHADOW,p+v(.009,-.007,.006*s),(.009,.004,.006),6,FLESH)
-        eye = point(94,0,49)
+        def at(y,z,bias=0):
+            x,d,w = profile(y)
+            return point(x+d*sqrt(max(0,1-(z/w)**2))+relief(y,z)[0]+bias,y,z)
+
         normal = unit(X+.46*s*Z)
-        m.oval(head,SHADOW,eye,(.016,.015,.029),10,FLESH)
-        m.oval(head,'d5b986',eye+.006*normal,(.014,.011,.021),10,FLESH)
-        p = eye+.019*normal-.004*Z*s
-        m.tube(head,'da7a1f' if goblin else '3f636b',p-.007*normal,p+.003*normal,
-               .010,.008,10,FLESH)
-        m.tube(head,'221919',p+.003*normal,p+.004*normal,.005,n=7,finish=FLESH)
-        m.oval(head,IVORY,p+.005*normal+.003*Y,(.0018,.0018,.0018),5)
-        for d in SIDES:
-            sweep(m,head,[(point(117,-4,22),.003,low),(point(114,7*d-2,39),.004,mid),
-                          (point(107,8*d+2,58),.004,mid),(point(85,7,78),.002,low)],6,FLESH,X)
-        sweep(m,head,[(point(109,16,6),.007,low),(point(109,15,24),.014,mid),
-                      (point(100,20,50),.016,high),(point(72,28,84),.011,mid),
-                      (point(29,23,111),.003,low)],9,FLESH,X)
-        sweep(m,head,[(point(111,-12,28),.003,low),(point(103,-18,53),.011,mid),
-                      (point(82,-15,78),.015,high),(point(37,-5,103),.006,low)],8,FLESH,X)
-        for i in range(4):
-            m.vane(head,point(121,13+i*3,10+i*8),point(54-i*7,24+i*4,102),
-                   .005,normal,low if goblin else '76311c',high if goblin else 'b75d29',FUR,1.9)
+        # A tapered corneal exposure and inset iris behind two lid margins.
+        # The corners terminate inside the orbital recess.
+        upper,lower = [],[]
+        first = len(m.xyz)
+        for i in range(37):
+            t = i/36
+            z = 29+34*t
+            midline = -3+5*t+s*.6
+            width = (.2+sin(t*tau/2)**.78)*(3.1 if goblin else 3.8)
+            for k in range(13):
+                y = midline+width*(k/6-1)
+                p = at(y,z,1.3+2.9*sin(t*tau/2)*sin(k*tau/24))
+                distance = (z-44)**2+(y-.2)**2
+                eye_paint = ('261b12' if distance<10 else ('b97826' if goblin else '435854')
+                             if distance<39 else '281a17' if distance<51 else 'cfbda3')
+                m.point(head,p,eye_paint,FLESH)
+                if i and k:
+                    a = first+(i-1)*13+k-1
+                    tris = [(a,a+1,a+13),(a+1,a+14,a+13)]
+                    m.tris.extend(tris if s>0 else [t[::-1] for t in tris])
+            upper.append((at(midline+width,z,2.1),.0014,SHADOW))
+            lower.append((at(midline-width,z,1.8),.0013,low))
+        sweep(m,head,upper,6,FLESH,X)
+        sweep(m,head,lower,6,FLESH,X)
+        m.oval(head,IVORY,at(1,42,4.7),(.0009,.0009,.0009),6)
+        for level in (-1,1):
+            sweep(m,head,[(at(midline+level*(2+5*sin(t*tau/2)),29+t*34,.7),
+                    .0004+.0019*sin(t*tau/2),mid if level<0 else low)
+                    for t in np.linspace(0,1,15) for midline in [-3+5*t+s*.6]],7,FLESH,X)
+        # Weathered skin, lateral orbital creases and individual rough brows.
+        for j in range(4):
+            path = [(at(1+(j-2.2)*i*.39,62+1.35*i,.10),.00055-.000029*i,low)
+                    for i in range(15)]
+            sweep(m,head,path,5,FLESH,X)
+        for j in range(48):
+            t = j/48
+            z = 11+66*t
+            y = 8+.12*z+2.6*cos(j*4)
+            end_z = z+11+4*sin(j)
+            points = [at(y,z),at(y+2,(z+end_z)*.5,2.8),at(y+4,end_z,1.2)]
+            hair = ('695445','958679','534736') if goblin else ('6f381f','9a4921','562b22')
+            sweep(m,head,[(p,r,hair[j%3]) for p,r in zip(points,(.0007,.00145,.00022))],5,FUR,X)
+        # A turned nasal wing and open nostril seen in profile.
         if goblin:
-            sweep(m,head,[(point(149,-38,30),.004,low),(point(130,-40,55),.006,high),
-                          (point(103,-29,84),.007,mid),(point(67,-19,101),.001,low)],6,FLESH,X)
+            ala = point(157,-35,19)
+            m.oval(head,mid,ala,(.014,.009,.012),14,FLESH)
+            m.oval(head,'552b1c',ala+v(.003,-.006,.005*s),(.009,.004,.006),12,FLESH)
+            # Exposed cheek whiskers follow the backward rake of the ear.
+            for j in range(31):
+                y = -24+j*.9
+                z = 78+13*sin(1.34*j)
+                p = at(y,z,-2)
+                q = p+v(-.057,.011*sin(j),.018*s)
+                sweep(m,head,[(p,.0018,SHADE),
+                      (p*.47+q*.53+v(0,.005,s*.009),.0014,OLIVE),
+                      (q,.0004,'756753')],6,FUR,Y)
             # Concave bat ear with rolled helix and forked cartilage.
             rim = [point(*q) for q in (
                 (4,-35,96),(-16,-37,128),(-48,-29,153),(-85,-17,175),
@@ -117,23 +258,34 @@ def face(m, head, spine, c, goblin):
 
 
 def grin(m, head, jaw, c, master):
-    m.loft(jaw,OLIVE,[(c+v(.107,-.120),.021,.028,SHADE),(c+v(.111,-.114),.037,.044),
-                        (c+v(.102,-.099),.052,.065,OCHRE),(c+v(.093,-.082),.058,.083),
+    m.loft(jaw,OLIVE,[(c+v(.104,-.116),.015,.022,SHADE),(c+v(.109,-.111),.031,.037),
+                        (c+v(.102,-.098),.051,.055,OCHRE),(c+v(.093,-.082),.058,.083),
                         (c+v(.076,-.059),.056,.087,SHADE),(c+v(.054,-.032),.041,.084)],24,FLESH,smooth=3)
     for s in SIDES:
         def mouth(t):
-            return c+v(.151-.075*t*t,-.073+.045*t**1.4,.091*s*t)
+            return c+v(.153-.086*t*t,-.073+.042*t**1.72,.091*s*t)
 
-        for joint,h,r,col in ((jaw,0,.014,'271713'),(head,.013,.004,'94523a'),(jaw,-.012,.006,'a86950')):
+        # Wrinkles from the tip of the nose fan out to the cheekbones.
+        for j in range(3):
+            sweep(m,head,[(mouth(t)+v(.003-.0095*j,.011+j*.006+.004*sin(t*4),s*.004*j),
+                    .0005+.0024*sin(t*3.1),('934a37','9c886f','74533b')[j])
+                    for t in np.linspace(.27,1,16)],7,FLESH,X)
+
+        for joint,h,r,col in ((jaw,0,.012,'271713'),(head,.012,.004,'94523a'),(jaw,-.011,.005,'a86950')):
             sweep(m,joint,[(mouth(i/8)+v(.003,h*(1-i*.064)),r*(1-i*.075),col)
                            for i in range(9)],7,FLESH,X)
-        for i in range(7):
-            t = (i+.51)/7
-            p = mouth(t)+(.016-.009*t)*X
+        for i in range(10):
             for d in SIDES:
-                q = p+Z*s*(.004*d)+d*Y*(.011-.006*t)
-                m.spike(head if d>0 else jaw,'d5b07a' if i%2 else IVORY,
-                        q,q-Y*d*(.011+.002*cos(i*4)-.004*t),.006, CLOTH,6)
+                t = (i+.53+d*.14)/10
+                p = mouth(t)+(.012-.007*t)*X
+                q = p+Y*d*(.012-.007*t)
+                r = q-Y*d*(.012+.0017*cos(i*4)-.004*t)
+                axis = unit(X+s*t*1.8*Z)
+                sweep(m,head if d>0 else jaw,
+                      [(q-.002*axis,.0056,'79442b'),(q*.78+r*.22,.005,'b37a48'),
+                       (q*.32+r*.68+.002*axis,.0038,'dabb7c'),
+                       (r+.001*axis,.0016,'f1dfb6')],9,CLOTH,X)
+
     if master:
         m.loft(head,BELT,[(c+.033*Y,.14,.132,BOOT),(c+.039*Y,.142,.134),
                          (c+.064*Y,.145,.139),(c+v(-.025,.073),.166,.149,BOOT),
@@ -148,11 +300,32 @@ def grin(m, head, jaw, c, master):
             m.tube(head,GOLD,p+.013*Z*s,p+.018*Z*s,.010,n=8,finish=METAL)
         m.sun(head,c+v(.145,.124),X+.16*Y,.059,rays=5)
     else:
-        for i in range(-13,14):
-            z = i*.007
-            m.vane(head,c+v(.061,.060-3*z*z,z),
-                   c+v(-.212+5*z*z+.023*cos(i),.123-7*z*z+.019*sin(i*3),z*1.35),
-                   .015,Y,'514439','9d9487',FUR,.91+.49*cos(i))
+        # Swept grey forelock and sparse bristles at the receding temples.
+        for j in range(6):
+            for i in range(-24,25):
+                f = i/24
+                v1 = i*1.795+j*1.47
+                path = []
+                z = f*.096
+                for k,(x,y) in enumerate(((.093,.036),(.074,.05),(.031,.076),
+                                           (-.031,.092),(-.084,.097),(-.157,.101),(-.209,.09))):
+                    off = k/6
+                    p = c+v(x-.086*f*f*(1-off)-.013*j+.047*off*cos(v1),
+                            y-.065*f*f+.004*j+.022*sin(v1+k*.7)*off,
+                            z*(1+.37*off)+.007*cos(k*.89+v1))
+                    path.append((p,.0002+(.0015+.0014*(j<4))*(1-off**5),
+                                 ('50443c','928574','ab9d86','7f7268','57473b')[i%5]))
+                # Interleave samples to soften the bent crest against sky.
+                locks = []
+                for k,entry in enumerate(path):
+                    locks.append(entry)
+                    if k+1 < len(path):
+                        p,r,paint = entry
+                        q,w,_ = path[k+1]
+                        prev = path[max(0,k-1)][0]
+                        following = path[min(k+2,len(path)-1)][0]
+                        locks.append(((9*(p+q)-prev-following)/16,.5*(r+w),paint))
+                sweep(m,head,locks,6,FUR,Z)
 
 
 def scamp_leg(m, thigh, shin, foot, hip, knee, ankle, s):
@@ -382,12 +555,20 @@ def scamp_arm(m, upper, fore, grip, a, elbow, h, s, master):
                             (.52,.049,.046,OCHRE),(.68,.044,.043,OLIVE),
                             (.86,.036,.034,SHADE),(1,.036,.037,OLIVE),(1.1,.022,.023,OLIVE))],
            16,FLESH,d,Z)
+    # Tendon into the elbow, lateral triceps head and the flexor bulge.
+    axis = unit(d)
+    radius = unit(np.cross(axis,np.cross(X,axis)))
+    for i,(theta,paint) in enumerate(((.3,OLIVE),(1.6,OCHRE),(2.6,OLIVE))):
+        normal = radius*cos(theta)+s*np.cross(axis,radius)*sin(theta)
+        sweep(m,upper,[(a+d*t+normal*r,w,paint) for t,r,w in (
+              (.13,.032,.006),(.28,.044,.014),(.42,.042,.013),(.56,.041,.013),
+              (.67,.039,.009),(.79,.034,.006),(.93,.031,.003))],9,FLESH,normal)
     coat = BLUE if master else '806047'
     trim = 'bf8b46' if master else 'bea180'
     start = len(m.xyz)
     m.loft(upper,coat,[(a+d*t,r,r+.005,col) for t,r,col in (
-        (-.31,.035,coat),(-.21,.067,coat),(-.09,.077,coat),(.09,.078,coat),
-        (.13,.078,trim),(.17,.08,trim),(.183,.066,'473022'))],32,CLOTH,d,Z,folds=.045)
+        (-.31,.028,coat),(-.23,.058,coat),(-.09,.069,coat),(.09,.068,coat),
+        (.13,.069,trim),(.17,.069,trim),(.183,.057,'473022'))],32,CLOTH,d,Z,folds=.045)
     for j in range(32*3,32*7):
         m.xyz[start+j] += d*(.029*sin(j*tau/8) if master else .079*cos(j*tau/8)-.051)
     if master:
@@ -445,7 +626,7 @@ def scamp_arm(m, upper, fore, grip, a, elbow, h, s, master):
 
 
 def ironbeard(m, head, beard, c, guard):
-    m.loft(beard,'a74314',[(c+v(x,y),d,r,col) for x,y,d,r,col in (
+    m.loft(beard,'854322',[(c+v(x,y),d,r,col) for x,y,d,r,col in (
         (.177,-.349,.011,.021,'552412'),(.176,-.32,.031,.035,'984017'),
         (.15,-.269,.051,.056,'8f3911'),(.151,-.218,.059,.077,'aa4515'),
         (.137,-.152,.073,.092,'a34116'),(.109,-.112,.069,.104,'c35c1f'),
@@ -453,6 +634,23 @@ def ironbeard(m, head, beard, c, guard):
         40,FUR,folds=.12)
     # Twisted locks tumble forward over the chest. Each braid has three
     # crossing strands pinched at a chased metal clasp.
+    # Fine, uneven filaments fall over the structural locks. The channels
+    # beneath them stay darker at the centre where the beard parts.
+    pigments = ('78381e','9a4926','542b19','ae5e31','b56434','823c1b')
+    for i in range(-85,86):
+        f = i/85
+        strand = []
+        phase = i*1.46
+        for j,(x,y,r) in enumerate(((.121,-.073,.099),(.163,-.093,.109),
+                        (.186,-.126,.097),(.208,-.143,.082),(.214,-.169,.087),
+                        (.223,-.189,.081),(.217,-.216,.079),(.208,-.242,.062),
+                        (.209,-.26,.051),(.214,-.283,.042),(.201,-.32,.031),(.192,-.36,.02))):
+            a = j/11
+            p = c+v(x-.043*f*f+.005*sin(phase+j*1.45)+.007*cos(6*f+j*.8),
+                    y+.028*f*f+.017*a*sin(phase*3.85),
+                    f*r+.006*cos(phase*.37+j*1.5))
+            strand.append((p,.0002+.0029*(1-a**6),pigments[i%6]))
+        sweep(m,beard,strand,5,FUR,Z)
     for i in range(-19,20):
         f = i/19
         t = i*2.4
@@ -465,15 +663,56 @@ def ironbeard(m, head, beard, c, guard):
                           (.196,-.319,.031,.006,'b5571d'),
                           (.189,-.36+.023*sin(3*t),.021,.001,'572310')))],8,FUR)
     for s in SIDES:
+        # Moustache grows out of the lip and curls around the cheek to
+        # join the sideburn, with copper and ash-grey strands interleaved.
+        for i in range(72):
+            t = i/71
+            phase = i*2.7
+            path = []
+            for j,(x,y,z) in enumerate(((.126,-.068,.001),(.15,-.073,.017),
+                         (.165,-.074,.039),(.175,-.083,.062),(.175,-.096,.081),
+                         (.168,-.112,.105),(.155,-.139,.119),(.138,-.145,.122))):
+                p = c+v(x+.004*sin(j+phase),y+.025*t+.007*cos(phase+j*.5),
+                        s*(z+.004*cos(j*1.6+phase)))
+                path.append((p,.0003+.003*(1-(j/7)**4),pigments[i%6]))
+            sweep(m,beard,path,6,FUR,Y)
+        for i in range(58):
+            t = i/57
+            path = []
+            for j,(x,y,z) in enumerate(((-.025,.012,.104),(-.003,-.014,.111),
+                         (.013,-.039,.109),(.04,-.065,.117),(.073,-.089,.125),
+                         (.122,-.123,.115),(.156,-.167,.098))):
+                p = c+v(x+.073*t+.009*cos(j+i*2.53),y-.048*t+.012*sin(i*1.5+j*.87),
+                        s*(z+.005*cos(j*1.56+i)-.012*t*t))
+                path.append((p,.0001+.0041*(1-(j/6)**4),pigments[i%6]))
+            sweep(m,beard,path,6,FUR,Z)
         for i in range(12):
             t = i/11
             sweep(m,beard,[(c+v(x,y+.022*t,z*s),w,col) for x,y,z,w,col in (
                 (.138,-.069,.003,.006,'8d3213'),(.165,-.077,.026,.009,'d56d23'),
                 (.164,-.089,.055,.009,'c4601d'),(.165,-.106,.084,.007,'994317'),
                 (.161+.017*t,-.121-.018*t,.115,.002,'663219'))],8,FUR,X)
-            m.vane(beard,c+v(-.042+.007*i,.015,.098*s),
-                   c+v(.121+.032*t,-.16-.052*t,.121*s),.017,
-                   s*Z,'743314','c65a1b',FUR,.99)
+        # Rounded ear on the same joint as its helmet.
+        ear = c+v(-.015,-.014,.107*s)
+        m.oval(head,'b26b4c',ear,(.016,.031,.013),14,FLESH)
+        m.oval(head,'6a382a',ear+v(0,0,.009*s),(.009,.017,.005),10,FLESH)
+        loop(m,head,[ear+v((.012+.004*sin(t))*cos(t)-.005*sin(t),
+                        .025*sin(t),.008*s) for t in np.arange(24)*tau/24],
+                        .0037,'ce8460',FLESH,Z,7)
+        sweep(m,head,[(ear+v(x,y,s*.012),r,'b86c4d') for x,y,r in (
+              (.002,-.018,.002),(-.003,-.009,.004),(-.005,.005,.0035),
+              (-.011,.012,.002),(-.012,.016,.001))],7,FLESH,Z)
+        m.oval(head,'ca7753',ear+v(.009,-.004,.012*s),(.005,.007,.004),8,FLESH)
+        for i in range(34):
+            t = i/33
+            path = []
+            for j,(x,y,z) in enumerate(((.042,-.018,.104),(.068,-.041,.103),
+                                        (.081,-.059,.109),(.102,-.078,.114),
+                                        (.122,-.106,.108),(.132,-.13,.098))):
+                p = c+v(x+.028*t+.005*sin(1.6*i+j),y-.028*t+.004*sin(i*1.67+j),
+                        s*(z+.004*cos(j*2.7+i)-.036*t))
+                path.append((p,.0002+.0039*(1-(j/5)**3),pigments[i%6]))
+            sweep(m,beard,path,6,FUR,Y)
         for i in range(3):
             path = []
             for j in range(25):
@@ -493,6 +732,7 @@ def ironbeard(m, head, beard, c, guard):
                    .012,X,'a84316','702a10',FUR,1.1)
     trim = GOLD if guard else '897769'
     steel = 'a4acb5' if guard else '657282'
+    c = c+.006*Y
     section(m,head,c,[(.018,.121,DARK),(.022,.137,trim),(.026,.139,trim),
                       (.03,.134,BRONZE if guard else IRON),(.046,.134,trim),
                       (.05,.137,trim),(.055,.132,DARK),(.061,.128,steel),
@@ -511,9 +751,16 @@ def ironbeard(m, head, beard, c, guard):
         sweep(m,head,[(c+v(.13*cos(t),.042+.112*sin(t),i*.011),.008,trim if i else steel)
                       for t in np.linspace(0,tau/2,24)],8,METAL)
     if guard:
-        m.loft(head,trim,[(c+v(.139,-.022),.005,.013,BRONZE),
-                          (c+v(.142,-.013),.009,.019),(c+v(.133,.022),.009,.013),
-                          (c+v(.131,.048),.011,.023,EDGE),(c+v(.126,.066),.007,.014)],8,METAL)
+        # Dished nasal. Sink the rear edge into the leather lining and
+        # follow the bridge all the way to the lower rolled lip.
+        m.loft(head,trim,[(c+v(x,y),d,r,col) for x,y,d,r,col in (
+            (.143,-.028,.005,.009,BRONZE),(.141,-.026,.010,.014,GOLD),
+            (.136,-.021,.013,.013,GOLD),(.130,-.013,.013,.012,GOLD),
+            (.124,-.004,.012,.011,GOLD),(.123,.007,.012,.011,GOLD),
+            (.125,.018,.012,.013,GOLD),(.130,.029,.012,.017,BRONZE),
+            (.131,.048,.011,.023,EDGE),(.126,.066,.007,.014,GOLD))],
+            16,METAL,smooth=3)
+        m.tube(head,BRONZE,c+v(.138,.030),c+v(.147,.030),.006,.005,14,METAL)
 
 
 def boot(m, thigh, shin, foot, hip, knee, ankle, s, guard):
@@ -664,6 +911,20 @@ def doublet(m, spine, cape, guard):
                       (p*.28+q*.72+v(.004,.038,.019*s),.016,'917f6d'),
                       (q,.008,'a89380'),(q+v(-.024,-.016-.024*sin(i+j),.016*s),.001,'534438')],
                       6,FUR,X)
+        # Vary the length and lay of the outer tufts of the yoke.
+        for i in range(115):
+            f = i/114
+            t = .5+.5*cos(i*2.86)
+            x = .156-.333*f+.016*sin(i*7)
+            p = v(x,.908-.029*t+.052*sin(f*3.1),.124*s)
+            q = v(x-.054,.809-.072*t-.056*f,
+                  (.267+.082*t+.062*sin(f*3.1)-.132*f*f)*s)
+            path = []
+            for k in range(7):
+                a = k/6
+                pt = p*(1-a)+q*a+v(.01*sin(i+a*5),.059*sin(3*a),s*.034*sin(3*a))
+                path.append((pt,.0003+.006*(1-a**3),('736453','928373','bba690','685a50')[i%4]))
+            sweep(m,spine,path,5,FUR,X)
         p = v(.15,.834,.196*s)
         normal = unit(X+.58*s*Z)
         section(m,spine,p,[(0,.044,IRON),(.009,.051,trim),(.016,.049,trim),

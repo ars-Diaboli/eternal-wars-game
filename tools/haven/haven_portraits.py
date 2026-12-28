@@ -165,7 +165,8 @@ def features(m, head, c, angel, bald):
             u = .96-.84*f
             t = (.2 if bald else .145)-h/(93 if bald else 86)
             if j > 9 or t < .01:
-                u,t = .16+.22*f,.041
+                # Stay above the painted brow on the scalp and behind the ears.
+                u,t = .24+.032*f,.038+.009*cos(.12*h)
             m.finish[idx] = (field,u,min(.98,t))
             if pigment == skin and -70 <= y < -22 and j < 11:
                 coverage = min(1., max(0., (-y-27)/20 + (f-.63)*1.57))
@@ -173,15 +174,16 @@ def features(m, head, c, angel, bald):
                 m.colours[idx] = (1-amount)*m.colours[idx]+amount*jaw
         if k:
             m.join(start+2*half*(k-1),2*half)
-    refine(m,start,2*half,3,2)
+    refine(m,start,2*half,3,3)
+    likeness(m,start,c,angel,spirit,bald)
     # Sample the finished skin so scars and laughter lines follow the cheek,
     # including the regions where the width changes towards the jaw.
-    surface = np.array(m.xyz[start:]).reshape((-1,68,3))[:,14:55]
+    surface = np.array(m.xyz[start:]).reshape((-1,102,3))[:,21:82]
     def skin_point(y,z):
         y += c[1]*1000
         z += c[2]*1000
-        row = np.searchsorted(surface[:,20,1],y*.001)
-        p = surface[row-3:row+4]
+        row = np.searchsorted(surface[:,30,1],y*.001)
+        p = surface[max(0,row-5):row+6]
         xz = np.array([np.interp(-z*.001,-r[:,2],r[:,0]) for r in p])
         ys = np.array([np.interp(-z*.001,-r[:,2],r[:,1]) for r in p])
         return v(np.interp(y*.001,ys,xz)+.0001,y*.001,z*.001)
@@ -195,19 +197,22 @@ def features(m, head, c, angel, bald):
             if j < 11 and 15 <= k <= 32 or k > 28 and j < 5:
                 continue
             s = 1 if i%2 else -1
-            idx = start+68*k+34-s*j
+            idx = start+102*k+51-s*round(j*1.5)
             p = m.xyz[idx]
-            a,b = m.xyz[idx+1]-p,m.xyz[idx+68]-p
+            a,b = m.xyz[idx+1]-p,m.xyz[idx+102]-p
             normal = unit(np.cross(a,b))
             u,w = rng.random(2)
             root = p+a*u+b*w+.0001*normal
             end = root+.00094*normal-.0015*Y-.0005*X+.00055*(u-.5)*Z
             m.spike(head,'603e30' if i%4 else 'a36a4c',root,end,.00039,FUR,3)
     for s in SIDES:
-        eye(m, head, c, s, spirit, skin, shadow, hair, dark)
+        eye(m, head, c, s, spirit, skin, shadow, hair, dark, skin_point)
         ear(m, head, c, s, skin, shadow, lit)
-        a = c+mm(68 if spirit else 70,-25.5,5.9*s)
-        m.oval(head, '512e23', a, (.0026,.0019,.003),6,FLESH)
+        a = skin_point(-26.7 if spirit else -27.6,6.6*s)
+        m.oval(head,'40201b',a,(.00165,.00128,.00265),9,FLESH)
+        # Tighten the crease under the nose, where the cheek meets the muzzle.
+        rim = [skin_point(y,z*s) for y,z in ((-28,8),(-27,11),(-24,12),(-20,10))]
+        cord(m,head,rim,(.16,.33,.32,.13),shadow,FLESH,X,6)
         # Oblique fold from the wing of the nose past the mouth.
         if not angel:
             line = [skin_point(-25-24*t,s*(11+12*t-3*t*t)) for t in np.linspace(0,1,16)]
@@ -221,43 +226,145 @@ def features(m, head, c, angel, bald):
     if bald:
         for i in range(3):
             y = 22+6*i
-            line = [skin_point(y+1.1*cos(6*t+i),33*t) for t in np.linspace(-1,1,32)]
-            cord(m,head,line,[.11+.42*sin(tau*j/62) for j in range(32)],'ac6648',FLESH,Y,5)
+            line = [skin_point(y+.7*cos(9*t+i)+2.5*t*t, (23+i*2)*t) for t in np.linspace(-1,1,32)]
+            cord(m,head,line,[.10+.17*sin(tau*j/62) for j in range(32)],'b77959',FLESH,Y,5)
         # Diagonal scar cuts across one temple and reappears below the eye.
-        for y,z in ((40,34),(-6,27)):
+        for y,z in ((41,34),(-7,30)):
             line = [skin_point(y-23*t,z-6*t+.5*sin(17*t)) for t in np.linspace(0,1,15)]
-            cord(m,head,line,[.1+1.05*sin(tau*i/28) for i in range(15)],'dfa078',FLESH,X,6)
+            cord(m,head,line,[.22+1.68*sin(tau*i/28) for i in range(15)],'a55a48',FLESH,X,7)
+            cord(m,head,[p+.001*X+.00065*Z for p in line],
+                 [.12+.91*sin(tau*i/28) for i in range(15)],'e4a181',FLESH,X,6)
 
 
-def eye(m, head, c, s, spirit, skin, shadow, hair, dark):
-    # The upper and lower folds bracket a shallow almond, falling away
-    # towards the temple. The upper lid cuts across the top of the iris.
+def likeness(m, start, c, angel, spirit, bald):
+    '''Shape the orbital rim, malar plane, jaw hinge and soft tissue together.
+
+    Lengths are thousandths of the bind unit. The soldier portraits share a
+    kit, but have different noses, cheek hollows and lower facial heights.
+    '''
+    nose, hollows, bone, chin, length = {
+        'footman':    (2.1, 3.8, 3.7, 3.4, 1.05),
+        'pikeman':    (6.2, 6.7, 5.2, 6.2, 1.09),
+        'guardian':   (5.0, 5.4, 5.1, 5.9, 1.07),
+        'archer':     (1.8, 4.1, 3.0, 3.1, 1.04),
+        'marksman':   (3.3, 5.3, 4.5, 4.6, 1.08),
+        'crusader':   (2.5, 4.4, 4.2, 4.3, 1.06),
+        'zealot':     (3.5, 7.1, 6.5, 6.7, 1.08),
+        'inquisitor': (3.7, 6.8, 6.5, 6.8, 1.07),
+        'seraph':     (2.4, 4.3, 4.7, 5.1, 1.05),
+        'radiant-spirit': (1.8, 2.4, 3.0, 2.2, 1.03),
+    }[m.name]
+    data = (np.array(m.xyz[start:])-c)*1000
+    x,y,z = data.T
+    w = np.abs(z)
+    a = np.clip((x+3)/32,0.,1.)
+    def pad(h,r,d,b):
+        return a*np.exp(-((y-h)/r)**2-((w-d)/b)**2)
+
+    # Concave temples, sloping brows and cheek bones catching the key light.
+    arch = pad(9+.17*w,5.6,18,17)
+    cheek = pad(-16+.18*w,8,32,12)
+    hollow = pad(-34+.1*w,15,34,11)
+    crease = pad(-34,13,12-.47*(y+26),2.6)
+    bags = pad(-6+.1*(w-20),3,20,10)
+    socket = pad(1,6,21,14)
+    x += arch*(2.3 if spirit else 4.8) + .82*bone*cheek - .87*hollows*hollow
+    x -= 1.7*socket + 1.4*bags + (1. if angel else 2.4)*crease
+    x += (nose-2.6)*pad(-19,13,0,6) + 2.9*pad(-24,4,8,3.8)
+    x -= 2.2*pad(-27,2.4,6,3) + 1.1*pad(-32,4,0,1.9)
+    x += .72*chin*pad(-61,9,0,16) - (1 if spirit else 1.8)*pad(-60,6,0,3)
+    x += 2.3*pad(-18,10,17,7)-1.9*pad(-44,5,17,3.5)
+    x += .8*np.sin(.137*z+.04*y)*pad(-20,46,21,22)
+    y += .7*np.sin(z*.09)*pad(-40,10,10,16)
+    y += (length-1.026)*np.minimum(y,0)
+    # A flatter skull vault and narrower mandible remove the round doll silhouette.
+    y -= np.maximum(y-26,0)*(.11 if bald else .055)
+    z *= 1-.06*pad(-39,12,39,14) + .038*cheek
+    z *= 1-.054*np.exp(-((y-28)/15)**2)
+    m.xyz[start:] = list(c+.001*data)
+
+    # Broken, warm colour at the cheeks and nose, cooler around the beard.
+    rgb = np.array(m.colours[start:])
+    sun = .68*cheek + .48*pad(-23,9,4,10) + .25*pad(-12,10,40,9)
+    rgb *= 1 + sun[:,None]*np.array([.18,-.18,-.15])
+    rgb *= (1+.16*arch-.24*hollow-.29*bags-.31*socket-.27*crease)[:,None]
+    if not angel:
+        pores = np.sin(z*1.72+y)*np.cos(z*.54-1.6*y)
+        stain = np.sin(z*.31+y*.14)*np.cos(.19*y-z*.07)
+        rgb *= (1.+.085*pores+.075*stain)[:,None]
+        # Beard shadow runs below the lip, around the mouth and along the jaw.
+        density = .58 if m.name in ('archer','footman','marksman') else .24 if bald else .34
+        area = np.clip(pad(-36,4,9,9)+pad(-61,15,18,25)+pad(-46,16,36,13),0,1)
+        rgb *= 1.-(density*area)[:,None]*np.array([.93,.84,.64])
+    m.colours[start:] = list(np.clip(rgb,0.,1.))
+
+
+def eye(m, head, c, s, spirit, skin, shadow, hair, dark, skin_point):
+    '''An almond cut by two lid margins, with the iris under the top lid.'''
     start = len(m.xyz)
-    for i in range(25):
-        t = i/12-1
-        height = (1-t*t)*(.82 if not spirit else 1.06)
-        p = c+mm(55.8-6.2*t-4.1*t*t,.15+.9*t,(21+10.2*t)*s)
-        for dx,dy,col in ((-5,-15,skin),(.1,-8,skin),(1.91,-4.2,skin),(1.6,-2.6,'8c5646'),
-                          (1.92,-1.9,'c09e87'),(2.25,1.2,'ead4b5'),(2.5,2.7,'3b211e'),
-                          (2.85,4,hair if spirit else shadow),(3.3,6.6,skin),(4,13,shadow)):
-            m.point(head,p+mm(dx*height,dy*(.18+height)),col,FLESH)
+    ice = m.name in ('guardian','pikeman','seraph','inquisitor','radiant-spirit')
+    iris = colour('527071' if ice else '755131')
+    white, rim = colour('b39c87'), colour('713c31')
+    warm, low = colour(skin), colour(shadow)
+    ink = colour('211919')
+    cols = 49
+    rows = 24
+    for i in range(cols):
+        t = i/(cols-1)*2-1
+        z = s*(20.1+9.3*t)
+        r = (1-t*t)**.72
+        center = .28+1.26*t+.23*s
+        low_lid = center-(1.96 if spirit else 1.46)*r
+        high_lid = center+(2.72 if spirit else 1.86)*r*(1-.16*t)
+        # Lay the moist cornea over the socket. Blend the far edges of the
+        # lower lid and upper fold into the head so no eyeball protrudes.
+        base = skin_point(center,z)[0]
+        depth = .34+2.55*r
+        def put(y,d,pigment):
+            m.point(head,v(base+.001*d,c[1]+.001*y,c[2]+.001*z),pigment,FLESH)
+        for h,delta,paint in ((-7,-.85,warm),(-4.4,.15,low),(-3.3,1.3,warm),
+                              (-1.6,1.1,low),(-.78,.52,warm),(-.25,.22,rim)):
+            y = low_lid+h
+            surface = 1000*(skin_point(y,z)[0]-base)
+            f = min(1.,-h/6.)
+            put(y, (1-f)*(depth+delta)+f*(surface+delta),paint)
+        for j in range(12):
+            u = j/11
+            y = (1-u)*low_lid+u*high_lid+.055*(u-.5)
+            d = ((abs(z)-19.7)**2+(y-.72)**2)**.5
+            shadowing = .5+.5*sin(u*2.7+.23)
+            paint = white*shadowing*(.18+.63*r)
+            if d < 4.05:
+                paint = iris*(.75+.17*cos(27*t+3*u)) if d < 3.58 else ink
+                if d < 1.94:
+                    paint = ink*.51
+                paint = paint*shadowing
+            if (z-s*19.7+.94)**2+(y-.91)**2 < .21:
+                paint = colour('f6e1bf')
+            put(y,depth+.46*r*sin(3.14*u),paint)
+        for h,delta,paint in ((.21,.39,ink),(.8,1.24,colour(dark)),(1.7,1.97,warm),
+                              (3.3,2.26,low),(4.1,.42,rim),(8.3,-1.2,warm)):
+            y = high_lid+h
+            surface = 1000*(skin_point(y,z)[0]-base)
+            f = min(1.,h/6.)
+            put(y,(1-f)*(depth+delta)+f*(surface+delta),paint)
         if i:
-            for j in range(9):
-                a = start+(i-1)*10+j
-                m.tris.extend([(a,a+1,a+10),(a+1,a+11,a+10)] if s>0 else
-                              [(a,a+10,a+1),(a+1,a+10,a+11)])
-    iris = c+mm(57.7,.36,19.5*s)
-    m.oval(head,'34504d' if spirit else dark,iris,(.0016,.0036,.0039),12,FLESH)
-    m.oval(head,'201413',iris+.001*X,(.0012,.0027,.0022),10,FLESH)
-    m.oval(head,'fff6dd',iris+mm(2.1,1.1,-.7),(.00048,.00086,.00073),7,FLESH)
-    brow = [c+mm(x,y,z*s) for x,y,z in ((65,8,7),(64,9,13),(61,11,22),(55,14,32),(42,11,41))]
-    cord(m,head,brow,(.8,2,2.1,1.6,.24) if spirit else (.9,3.7,3.5,2.8,.46),
-         hair, FUR, Y, 9, .69, 3)
-    for i in range(46):
-        j = i//12
-        p = brow[j]+(brow[j+1]-brow[j])*(i%12)/12
-        q = p+mm(1.4,1.2*sin(i*3.6),.5*s)
-        m.spike(head,dark if i%3 else hair,q,q+mm(-.46*j,3-j*.9,4*s),.00057,FUR,4)
+            for j in range(rows-1):
+                a = start+(i-1)*rows+j
+                b = a+rows
+                m.tris.extend([(a,a+1,b),(a+1,b+1,b)] if s>0 else
+                              [(a,b,a+1),(a+1,b,b+1)])
+    brow = []
+    for t in np.linspace(0,1,16):
+        h = (7.5 if spirit else 4.9)+6.2*sin(t*2.39)+.65*s*t
+        brow.append(skin_point(h,(7+33*t)*s)+.00085*X)
+    radius = [.32+(1.86 if spirit else 2.55)*sin(.45+i*.176)**.78 for i in range(16)]
+    cord(m,head,brow,radius,hair,FUR,Y,7,.6,2)
+    for i in range(54):
+        j = i//4
+        p = brow[j]+(brow[j+1]-brow[j])*(i%4)/4
+        q = p+mm(.9,.84*sin(i*3.6),.5*s)
+        m.spike(head,dark if i%3 else hair,q,q+mm(-.14*j,2.3-j*.29,3.4*s),.00042,FUR,4)
 
 
 def ear(m, head, c, s, skin, shade, high):
@@ -359,17 +466,22 @@ def field_helm(m, head, c, angel, plate):
             a = 1.26+3.78*i/13 if not closed else 2.35+.31*i
             out = v(cos(a),0,sin(a))
             u = np.cross(Y,out)
-            length = (.083 if long else .064)+.019*sin(5*i)
-            root = c+.052*out+.01*Y
+            length = (.073 if long else .047)+.013*sin(5*i)
+            root = c+.051*out+.014*Y
             shade = '5e3821' if i%2 else '4a281d'
             points = [root, root+out*.003-.018*Y,
                       root+out*.012-.66*length*Y-.008*X-.006*u,
                       root+out*.011-.96*length*Y-.021*X+.008*u,
                       root+out*.002-1.11*length*Y-.031*X]
-            cord(m,head,points,(4,12,13,9,.5),(shade,'865435',shade,'7d4e2c',shade),FUR,u,9,.7,4)
+            cord(m,head,points,(5,11,11,7,.35),(shade,'70492f',shade,'5c3a24',shade),FUR,u,9,.7,4)
             for s in SIDES:
                 wisp = [p+mm(0,4*sin(k*3+i),0)+.0065*(s*u+out) for k,p in enumerate(points)]
-                cord(m,head,wisp,(2,4,5,4,.28),'87512c' if s>0 else '392316',FUR,u,6,.86,2)
+                cord(m,head,wisp,(2,4,5,4,.28),'71492e' if s>0 else '36271c',FUR,u,6,.86,2)
+            for k in range(3):
+                curl = [p+mm(0,4*cos(i+k+2*j),0)+.011*out+u*(.006*(k-1)+.004*sin(j*3+i))
+                        for j,p in enumerate(points)]
+                cord(m,head,curl,(.7,1.9,1.7,1.1,.19),
+                     ('8b5938','4a2d21','704a32')[k],FUR,u,5,.65,3)
 
 
 def angel_hair(m, head, c):
@@ -390,6 +502,11 @@ def angel_hair(m, head, c):
                 cord(m,head,points,(4,9,10,11,12,10,8,1),
                      ('a76b3a','ebbf6a','ffe6ac','e5ac5c','b57238','edbd72','ffd784','a9652e'),
                      FUR,Y,7,.8,3)
+                for k in range(2):
+                    edge = [p+mm(8*cos(.51*j)+2*sin(i+j),7*sin(.51*j)+4*cos(2*i+3*j+k),
+                                 s*(k*5+2+4*sin(1.7*j+i))) for j,p in enumerate(points)]
+                    cord(m,head,edge,(1.,2.,2.7,3.,2.2,2.,1.4,.15),
+                         ('ffe9a7','ba8547','fff3c6','dca362')[(i+2*k)%4],FUR,Y,6,.71,3)
         for i in range(13):
             phase = i*1.35+s*.53
             length = (.351 if spirit else .31)+.063*sin(phase*4)
@@ -420,6 +537,30 @@ def angel_hair(m, head, c):
             mid = root+mm(4-93*a,reach*(1-a)*.86+41*a,6*cos(i))
             cord(m,head,[root,.5*(root+mid)+.009*X,mid,.5*(mid+end)+.009*Y,end],
                  (9,18,21,16,1.2),(BRONZE,GOLD,EDGE,GOLD,BRONZE),METAL,Z,8,.73)
+
+
+def throat(m, head, angel):
+    """Blend the tendons below the ears into the neck at the collar."""
+    chest = m.joints[head][1]
+    pigment = 'da9f74' if angel else 'b97854'
+    base = .923 if m.name == 'zealot' else .944
+    start = len(m.xyz)
+    n = 48
+    for k in range(21):
+        t = k/20
+        y = base+(1.038-base)*t
+        for j in range(n):
+            a = tau*j/n
+            # Sternomastoid is narrow under the jaw and broad at the clavicle.
+            tendon = np.exp(-((cos(a)-.86+.92*t)/.19)**2)
+            throat = max(0.,cos(a))**10*sin(t*tau*.5)**4
+            radius = (.034 if angel else .037)+.024*(1-t)**3+.006*tendon+.005*throat
+            p = v(-.002+.027*t+radius*cos(a),y,-radius*sin(a))
+            tone = colour(pigment)*(.62+.29*tendon+.18*throat+.10*sin(4*a+5*t))
+            m.point((chest,head,t),p,tone,FLESH)
+        if k:
+            m.join(start+n*(k-1),n)
+    seal(m,start,n)
 
 
 def combat_face(m, head, c, angel, plate, bald):

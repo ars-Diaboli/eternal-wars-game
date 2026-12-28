@@ -44,7 +44,7 @@ def shell(m, bone, p, d, r, shield=False):
             path=[(surface(t,a+.46*t),.003+.008*t) for t in (.23,.49,.73,.96)]
             horn(m,bone,path,'8b8454','c8af7b')
             q=surface(.94,a)
-            fang(m,bone,q,q+.32*(q-p)+.013*d,.02,'dfd6b7',.01*d)
+            fang(m,bone,q,q+.143*(q-p)+.011*d,.014,'bdb08e',.006*d)
             if i%4==0:
                 moss(m,bone,q,.089,1,3)
 
@@ -128,8 +128,9 @@ def relic(m,joint,hand,fork,head,doctor):
 def hood(m,h,spine,doctor):
     m.loft(h,'492925' if doctor else '5d5430',
            [(v(.017,.788),.191,.216),(v(.056,.933),.189,.206),
-            (v(.079,1.066),.166,.164),(v(.03,1.173),.124,.113),
-            (v(-.039,1.199),.032,.043)],28,CLOTH,folds=.078,smooth=3)
+            (v(.068,1.066),.182,.171),(v(.036,1.139),.144,.135),
+            (v(.018,1.171),.101,.102),(v(-.012,1.188),.044,.056)],
+           28,CLOTH,folds=.057,smooth=3)
     if doctor:
         mask=[(.273,.791,.017,.016),(.269,.855,.038,.057),(.257,.944,.057,.105),
               (.262,1.046,.064,.141),(.251,1.154,.061,.14),(.226,1.222,.052,.11)]
@@ -144,6 +145,18 @@ def hood(m,h,spine,doctor):
                        (v(.261,.984),.147,.139,MOSS),(v(.307,.971),.138,.129,'99774b'),
                        (v(.319,.969),.133,.118,'70522d'),(v(.32,.969),.112,.106,'231a12'),
                        (v(.26,.967),.096,.092)],28,CLOTH,X,Y,.07)
+        # Twisted willow bands wrap the hood and meet at the back seam.
+        for i in range(11):
+            t=i/10
+            q=v(-.073+.355*t,1.052-.069*t)
+            for side in SIDES:
+                path=[]
+                for j in range(16):
+                    a=j*.173
+                    p=q+v(.025*sin(2*a+i),(.132+.03*sin(t*3.14))*cos(a),
+                          side*(.143+.037*sin(t*3.14))*sin(a))
+                    path.append((p,.005+.004*abs(cos(i*1.1+a))))
+                m.loft(h,'7b6139',[(p,r,r) for p,r in path],7,LEATHER,-Y,X)
         for j in range(22):
             a=j*tau/22
             d=cos(a)*Y+sin(a)*Z
@@ -157,6 +170,17 @@ def hood(m,h,spine,doctor):
             q=v(.319,1.04)+.069*z
             m.oval(h,INK,q,(.013,.028,.044),12)
             m.vane(h,q+.014*X-.023*z-.01*Y,q+.014*X+.024*z+.01*Y,.006,X,'56ac94',IVORY,LIGHT)
+            # A carved scroll flows from the eye socket into the brow.
+            spiral=[]
+            for j in range(25):
+                a=j*.43
+                r=.004+.0016*j
+                p=v(.322-.014*sin(a)*r,1.117+r*cos(a))+(.064+r*sin(a))*z
+                spiral.append((p,.005+.002*j/24))
+            horn(m,h,spiral,'cb9b68','f3cf96',CLOTH,7)
+            horn(m,h,[(v(.334,1.007)+.013*z,.005),(v(.343,1.059)+.049*z,.011),
+                      (v(.326,1.087)+.092*z,.009),(v(.298,1.09)+.145*z,.004)],
+                 'ae8258','e9c28d')
             for i in range(2):
                 edge=.063+i*.041
                 horn(m,h,[(v(.28,.824)+.028*z,.006),(v(.308,.93)+.71*edge*z,.009),
@@ -167,8 +191,8 @@ def hood(m,h,spine,doctor):
                 stud(m,h,q,X+.38*z,.013,'c7a677','552c28')
             for i in range(14):
                 a=v(.21,1.197-.021*i)+.105*z
-                plume(m,h,a,a+v(-.376-.05*sin(i),.195-i*.035)+.227*z,
-                      .04,X+.71*z,BLOOD if i%3==0 else '292327',INK,1.48)
+                end=a+v(-.457+.014*i-.043*sin(i*2.7),.184-i*.034)+(.095+.008*i)*z
+                plume(m,h,a,end,.034,Y+.61*z,BLOOD if i%3==0 else '292327',INK,2.4)
         else:
             for i in range(9):
                 q=v(.244-.034*i,1.103-.022*i)+.119*z
@@ -245,13 +269,86 @@ def attire(m,spine,mantle,doctor,warrior):
     stud(m,spine,v(.139,.482),X,.038,'ad895e','735431')
 
 
+def hunter(m, spine, paint, warrior):
+    # Continue the neck into the angled jaw, with the throat skin pleated
+    # transversely and the upper ribs under the crossed leather shoulder straps.
+    h=next(i for i,(name,_,_) in enumerate(m.joints) if name.startswith('Skull'))
+    m.loft(spine,paint,[(v(.022,.784),.13,.148),(v(.027,.836),.127,.129),
+                        (v(.034,.888),.119,.12),(v(.052,.937),.105,.096,paint,blend(spine,h,.36)),
+                        (v(.078,.989),.093,.084,paint,blend(spine,h,.75)),
+                        (v(.093,1.018),.076,.071,paint,h)],20,SCALE)
+    for i in range(6):
+        p=v(.137+.006*i,.858+.018*i)
+        m.loft(spine,'83704b',[(p-.043*X-.089*Z,.011,.014),
+                               (p-.045*Z,.017,.016),(p+.011*X,.016,.018),
+                               (p+.045*Z,.017,.016),(p-.043*X+.089*Z,.011,.014)],
+               10,SCALE,Z,Y,smooth=2)
+    for s in SIDES:
+        z=s*Z
+        m.loft(spine,paint,[(v(.104,.576)+.034*z,.028,.039),
+                            (v(.118,.653)+.052*z,.039,.049),
+                            (v(.122,.725)+.087*z,.058,.099),
+                            (v(.118,.784)+.083*z,.064,.109),
+                            (v(.11,.821)+.079*z,.051,.087),
+                            (v(.071,.859)+.067*z,.028,.037)],18,SCALE,smooth=3)
+        for i in range(4):
+            q=v(.089+.014*i,.546+.039*i)+.044*z
+            scute(m,spine,q,X,Y,.035,.049,paint,'917956' if not warrior else '52665e')
+        # A diagonal chest baldric follows the rib cage up to the shoulder.
+        path=[]
+        for i in range(17):
+            t=i/16
+            q=v(.064+.14*sin(t*2.61),.476+.366*t)+(.294*t-.128)*z
+            path.append((q,.019,.009))
+            if i%3==0:
+                stud(m,spine,q+.008*X,X,.009,'926e43','614f2f')
+        m.loft(spine,'533b22',path,10,LEATHER,Y+.8*z,z)
+
+
+def build(m, caster, doctor, warrior):
+    pts=np.asarray(m.xyz)
+    x,y,z=pts.T
+    bone=np.array([n.split('_')[0] for n,_,_ in m.joints])[np.asarray(m.bones)[:,0]]
+    head=np.isin(bone,('Skull','Jaw'))
+    hip=np.isin(bone,('Shin','Thigh'))
+    if caster:
+        # Keep the staff hand and the release point together. Lower the bowl
+        # hand across the chest so that it does not hide the eye sockets.
+        cast=bone=='Cast'
+        t=np.clip((x[cast]-.029)/.282,0,1)
+        y[cast]-=(.106 if doctor else .072)*t
+        x[cast]+=.083*t
+        x[head]=.098+.94*(x[head]-.098)
+        y[head]=.941+.89*(y[head]-.941)
+        z[head]*=.89
+        torso=bone=='Spine'
+        z[torso]*=.89
+        cloth=bone=='Mantle'
+        y[cloth]-=.068*np.clip((.545-y[cloth])/.43,0,1)
+        z[cloth]*=.95
+    else:
+        x[head]=.082+.84*(x[head]-.082)
+        z[head]*=.84
+        y[head]=1+.78*(y[head]-1)
+        if warrior:
+            mask=bone=='Shield'
+            x[mask]-=.039
+        tail=bone=='Tail'
+        y[tail]-=.079*np.clip((-.123-x[tail])/.31,0,1)
+        x[tail]-=.084*np.clip((-.2-x[tail])/.386,0,1)
+        # Extend the lower leg while keeping the rear javelins together.
+        y+=.091*np.clip(y/.419,0,1)
+    z[hip]*=.91
+    m.xyz=list(pts)
+
+
 def wrist(m,arm,fist,elbow,paint,s,caster,warrior,doctor):
     z=s*Z
     axis=unit(fist-elbow)
     for i in range(4):
         t=.549+i*.078
         p=elbow+t*(fist-elbow)
-        r=.064-.003*i
+        r=.049-.002*i
         m.loft(arm,'705135',[(p,r,r,BOOT),(p+.006*axis,r+.002,r+.002),
                               (p+.016*axis,r,r),(p+.021*axis,r,r,'9d744e')],
                14,LEATHER,axis,Y)
@@ -260,7 +357,7 @@ def wrist(m,arm,fist,elbow,paint,s,caster,warrior,doctor):
     for i in range(3):
         q=elbow+(.19+.114*i)*(fist-elbow)+.059*z
         scute(m,arm,q,z,axis,.037,.023,paint,'756340')
-    m.oval(arm,paint,fist,(.047,.048,.042),13,SCALE)
+    m.oval(arm,paint,fist,(.042,.044,.036),13,SCALE)
     if caster and s>0:
         for i in (-1.5,-.5,.5,1.5):
             p=fist+.023*i*Z

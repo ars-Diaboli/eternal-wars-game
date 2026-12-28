@@ -701,11 +701,12 @@ def mounted(m):
                     m.oval(0,BRONZE,a,(.012,.015,.013),5,METAL)
     else:
         head = m.bone('Skull', rider, p-.071*Y)
-        first = len(m.xyz)
-        features(m, head, p+.031*X, False, False, False, False, True)
-        for i in range(first, len(m.xyz)):
-            d = m.xyz[i]-p
-            m.xyz[i] = p+v(1.13*d[0], 1.21*d[1], 1.22*d[2]/(1+2.75*abs(d[2])))
+        if not m.detail:
+            first = len(m.xyz)
+            features(m, head, p+.031*X, False, False, False, False, True)
+            for i in range(first, len(m.xyz)):
+                d = m.xyz[i]-p
+                m.xyz[i] = p+v(1.13*d[0], 1.21*d[1], 1.22*d[2]/(1+2.75*abs(d[2])))
         m.oval(head, TAR, p+v(-.026, .018), (.083, .09, .078), 10, FUR)
         locks(m, head, p, 10, .236, .127)
         for s in SIDES:
@@ -941,11 +942,12 @@ def bird(m):
         m.tube(neck, BLUE, v(-.019, .592), v(-.011, .619), .139, .123, 8, TEAM)
         h = m.bone('Skull', neck, v(.036, 1.01))
         p = v(.049, 1.095)
-        first = len(m.xyz)
-        features(m, h, p+.028*X, True, False, False, False, False)
-        for i in range(first, len(m.xyz)):
-            d = m.xyz[i]-p
-            m.xyz[i] = p+v(1.14*d[0], 1.22*d[1], 1.17*d[2]/(1+2.7*abs(d[2])))
+        if not m.detail:
+            first = len(m.xyz)
+            features(m, h, p+.028*X, True, False, False, False, False)
+            for i in range(first, len(m.xyz)):
+                d = m.xyz[i]-p
+                m.xyz[i] = p+v(1.14*d[0], 1.22*d[1], 1.17*d[2]/(1+2.7*abs(d[2])))
         m.oval(h, TAR, p+v(-.032, .01), (.085, .094, .084), 10, FUR)
         locks(m, h, p, 6, .307, .125, '302220', '594134')
         if m.detail:
@@ -957,7 +959,7 @@ def bird(m):
                 a = p+v(.058-.022*i, .043, .048*s)
                 m.vane(h, a, a+v(-.19-.024*i, -.229+.031*i, .059*s), .033,
                        s*Z, TAR, '744931', FUR, .69)
-            if fury:
+            if fury and not m.detail:
                 m.vane(h, p+v(.086, .004, .014*s), p+v(.062, -.037, .048*s), .008, X,
                        OCHRE, RUST, FLESH, .71)
             for i in range(5):
@@ -986,16 +988,19 @@ def bird(m):
                 start = v(.192, .759-.104*row)+.172*d
                 m.vane(neck, start, start+v(-.148, -.197-.029*sin(4*a), 0)+.105*d,
                        .071, d, middle, pale if i%3==0 else dark, FEATHER, .49)
-        m.loft(h, 'ac8156', [(v(.401, .922), .068, .089), (v(.506, .928), .057, .066),
-               (v(.568,.922), .045,.058), (v(.602,.887), .041,.041,'866338'),
-               (v(.616,.84), .027,.029,'594838'), (v(.602,.795), .005,.003,BOOT)],
-               10, LEATHER, X-.65*Y, Z)
-        m.loft(jaw,'895936',[(v(.412,.849),.071,.041),(v(.493,.824),.053,.019),
-               (v(.577,.819),.009,.006,'6c4a31')],8,LEATHER,X,Z)
+        if not m.detail:
+            m.loft(h, 'ac8156', [(v(.401, .922), .068, .089), (v(.506, .928), .057, .066),
+                   (v(.568,.922), .045,.058), (v(.602,.887), .041,.041,'866338'),
+                   (v(.616,.84), .027,.029,'594838'), (v(.602,.795), .005,.003,BOOT)],
+                   10, LEATHER, X-.65*Y, Z)
+            m.loft(jaw,'895936',[(v(.412,.849),.071,.041),(v(.493,.824),.053,.019),
+                   (v(.577,.819),.009,.006,'6c4a31')],8,LEATHER,X,Z)
         for s in SIDES:
-            m.oval(h, COAL, v(.412, .974, .112*s), (.043, .032, .032), 8)
+            if not m.detail:
+                m.oval(h, COAL, v(.412, .974, .112*s), (.043, .032, .032), 8)
             m.oval(h, '584636', v(.537,.952,.039*s),(.023,.011,.014),5)
-            m.oval(h, PALE if storm else GOLD, v(.437, .969, .138*s), (.017, .014, .012), 7, LIGHT)
+            if not m.detail:
+                m.oval(h, PALE if storm else GOLD, v(.437, .969, .138*s), (.017, .014, .012), 7, LIGHT)
             m.tube(h, middle, v(.466, .991, .097*s), v(.296, 1.019, .137*s), .017, .032, 6, FUR)
             for i in range(8):
                 m.vane(h, v(.368, 1.035-i*.016, .078*s), v(-.08, (1.29 if storm else 1.103)-.054*i,
@@ -1093,8 +1098,9 @@ def behemoth(m):
     for s in SIDES:
         horn(m, h, v(.447, .837, .118*s), v(.506, .781, .135*s),
              v(.475, .657 if ancient else .694, .132*s), .042, BONE, IVORY)
-        m.oval(h, TAR, v(.411, .953, .102*s), (.039, .035, .045), 8)
-        m.oval(h, 'e8a24b', v(.449, .946, .11*s), (.013, .012, .017), 6, FLESH)
+        if not m.detail:
+            m.oval(h, TAR, v(.411, .953, .102*s), (.039, .035, .045), 8)
+            m.oval(h, 'e8a24b', v(.449, .946, .11*s), (.013, .012, .017), 6, FLESH)
         m.tube(h, hide, v(.458, .965, .038*s), v(.341, 1.017, .161*s), .034, .047, 8, FLESH)
         m.oval(h, COAL, v(.518, .9, .044*s), (.016, .018, .021), 6)
         for i in range(6):
@@ -1186,8 +1192,9 @@ def mammoth(m):
         m.vane(h, a, v(.788-.003*i*i, .901+.022*(i % 3), .043*i),
                .079, X+Y, ash if i % 2 else mane, wool, FUR, .78)
     for s in SIDES:
-        m.oval(h, COAL, v(.689, .873, .197*s), (.049, .041, .043), 7)
-        m.oval(h, GOLD, v(.72, .869, .217*s), (.017, .017, .019), 7)
+        if not m.detail:
+            m.oval(h, COAL, v(.689, .873, .197*s), (.049, .041, .043), 7)
+            m.oval(h, GOLD, v(.72, .869, .217*s), (.017, .017, .019), 7)
         m.loft(h,wool,[(v(.36,.619,.319*s),.052,.041),(v(.347,.738,.337*s),.124,.043,mane),
                (v(.358,.899,.329*s),.151,.062),(v(.409,1.01,.271*s),.118,.064),
                (v(.444,1.083,.23*s),.059,.028,mane)],9,FUR)
@@ -1251,4 +1258,5 @@ def model(name, detail=False):
         brute(m)
     if detail:
         m.round_lofts()
+        fine.proportions(m)
     return m

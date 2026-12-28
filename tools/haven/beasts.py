@@ -12,7 +12,7 @@ TIMBER, LEATHER = 6, 7
 
 def barrel(m, coat, sections):
     m.loft(0, coat, [(v(x, y), ry, rz) for x, y, ry, rz in sections],
-           12, FUR, axis=X, across=Y)
+           28 if m.detail else 12, FUR, axis=X, across=Y, smooth=4 if m.detail else 1)
 
 
 def tail(m, brush, horse):
@@ -69,9 +69,9 @@ def griffin(name, detail=False):
     # the curved throat, with a warmer outer web and a dark recessed base.
     hackle = ('746450', 'bfa27e', 'ded0bc', 'fff3d7', 'fffdf2') if royal else (
         '3a2a27', '5c4839', '8a7465', 'ba9e7d', 'ebc493')
-    rows = (21, 22) if royal else (21, 22, 23)
     if detail:
-        rows = (31, 33) if royal else (29, 31, 33)
+        fine.hackles(m, neck, royal)
+    rows = () if detail else (21, 22) if royal else (21, 22, 23)
     for row, count in enumerate(rows):
         for i in range(count):
             a = tau*(i+.48*row)/count
@@ -80,11 +80,8 @@ def griffin(name, detail=False):
             start = v(.26-.025*row, .867-.114*row)+r*d
             end = (v(.192-.021*row, .674-.128*row+.025*sin(4*a)+.026*cos(a))
                    + (.201+.024*row)*d + .049*sin(a)*v(-sin(a), 0, cos(a)))
-            if detail:
-                end += .013*sin(i*1.71)*d + .023*cos(i*2.7)*Y
-            width = (.027+.006*row) if detail else (.048+.008*row)
-            feather(m, neck if row < 2 else 0, start, end, width, d, d*.024, hackle, True)
-    if not royal:
+            feather(m, neck if row < 2 else 0, start, end, .048+.008*row, d, d*.024, hackle, True)
+    if not royal and not detail:
         for row in range(2):
             for i in range(-6, 7):
                 a = .235*i + .12*row
@@ -123,6 +120,8 @@ def griffin(name, detail=False):
                 p = v(.231, .568-.051*(1-i/6)**2) + .251*v(cos(a), 0, s*sin(a))
                 m.spike(0, GOLD, p, p+.012*v(cos(a), 0, s*sin(a)), .009, METAL, 6)
     eagle(m, neck, royal, down, quill)
+    if detail:
+        fine.raptor_profile(m, neck)
     for s in SIDES:
         griffin_leg(m, s, tawny)
         talon(m, s, royal and s == 1, down, quill)

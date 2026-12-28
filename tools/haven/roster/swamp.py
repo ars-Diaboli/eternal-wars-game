@@ -819,6 +819,8 @@ def insect(name, detail=False):
                 for j in range(4):
                     q = b+(.18+j*.175)*(c-b)
                     m.spike(lower, trim, q, q+v(-.058, .042), .015)
+    if detail:
+        fauna.insect_build(m, fly)
     return m
 
 
@@ -842,6 +844,7 @@ def owlbear(name, detail=False):
         fauna.owl(m, h, jaw, neck, coat, disc, edge, elder)
         for s in SIDES:
             bear_limbs(m, s, coat, elder)
+        fauna.bear_build(m)
         return m
     m.loft(h, '574635', [(v(.505, .82), .071, .078), (v(.574, .812), .069, .066, '8e8267'),
                          (v(.625, .785), .052, .044), (v(.653, .739), .029, .034, BOOT),
@@ -994,6 +997,8 @@ def gorgon(name, detail=False):
     def raise_neck(q):
         return q+Y*.151*np.clip((q[0]-.02)*2.65, 0, 1)*np.clip((q[1]-.46)*4, 0, 1)
     m.xyz = [raise_neck(q) for q in m.xyz]
+    if detail:
+        fauna.bull_build(m)
     m.joints = [(n, b, raise_neck(q)) for n, b, q in m.joints]
     return m
 
@@ -1139,8 +1144,12 @@ def kappa(name, detail=False):
         x, y, z = q
         return v(x*1.12-.14*y+.39*y*x, y*(.784 if elder else .697)+.142*x*y, z*1.11)
     # Lift the blunt nose above the belly and compress the shell's rear.
-    m.xyz = [squat(q)+Y*.29*np.clip(q[0]+.12,0,.61)*np.clip((q[1]-.29)*2.,0,1)
-             for q in m.xyz]
+    if detail:
+        fauna.terrapin(m, spine, neck, h, jaw, paint, elder)
+        fauna.turtle_fit(m, elder)
+    else:
+        m.xyz = [squat(q)+Y*.29*np.clip(q[0]+.12,0,.61)*np.clip((q[1]-.29)*2.,0,1)
+                 for q in m.xyz]
     m.joints = [(n, b, squat(q) if b is not None else q) for n, b, q in m.joints]
     return m
 
@@ -1287,6 +1296,8 @@ def lizardfolk(name, detail=False):
     # The unshielded spearman's hands share one shaft. Blend his elbows back into the shoulders.
     if detail:
         tribe.attire(m, spine, mantle if caster else None, doctor, warrior)
+        if not caster:
+            tribe.hunter(m, spine, paint, warrior)
     throw = None if caster else m.bone('Throw', spine, v(.051, .734, -.134), -1)
     for s in SIDES:
         z = s*Z
@@ -1372,6 +1383,8 @@ def lizardfolk(name, detail=False):
             m.bone('Grip', arm, end, label='muzzle')
         elif warrior:
             shell_shield(m, arm, fist)
+    if detail:
+        tribe.build(m, caster, doctor, warrior)
     return m
 
 
@@ -1382,5 +1395,8 @@ def model(name, detail=False):
                         (basilisk, ('basilisk', 'greater-basilisk')), (owlbear, ('owlbear', 'elder-owlbear')),
                         (wyvern, ('wyvern', 'wyvern-monarch')), (hydra, ('hydra', 'chaos-hydra'))):
         if name in pair:
-            return build(name, detail)
+            actor = build(name, detail)
+            if detail and build in (hydra, wyvern, basilisk, haspid):
+                actor.xyz = sculpt.reptile_build(actor)
+            return actor
     raise ValueError(name)

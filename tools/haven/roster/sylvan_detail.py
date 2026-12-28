@@ -165,7 +165,65 @@ def mantle(m, bone, green, trim, high, druid):
                 m.vane(bone,p,p+v(.004,.031,-.018*s),.007,-X,braid,GOLD,CLOTH,-.39)
 
 
+def abdomen(m, chest, torso):
+    """Interpolate the rib cage and lay the paired abdominal muscles into its surface."""
+    side = 64
+    start = len(m.xyz)
+    rings = np.array([[c+a*cos(i*tau/side)*X-b*sin(i*tau/side)*Z
+                       for i in range(side)] for c,a,b,*_ in torso])
+    segments = len(rings)-1
+    for i in range(segments*6+1):
+        section = sample(rings,i/(segments*6))
+        for x,y,z in section:
+            p = abs(z)
+            bulge = 0
+            if x > 0:
+                # The two fans of the chest converge at the sternum.
+                u = (y-.818-.078*p)/.053
+                bulge = .035*np.exp(-u**4-((p-.067)/.074)**4)
+                for t in (.628,.68,.732):
+                    bulge += .014*np.exp(-((y-t+.08*p)/.024)**2-((p-.031)/.031)**2)
+                bulge *= min(1,x/.075)*(1-.59*np.exp(-(p/.007)**2))
+            m.point(blend(0,chest,i/6) if i < 6 else chest,
+                    v(x+bulge,y,z),'bb8662',SKIN)
+        if i:
+            m.join(len(m.xyz)-2*side,side)
+    last = len(m.xyz)-side
+    for k in range(1,side-1):
+        m.tris.extend([(start,start+k+1,start+k),(last,last+k,last+k+1)])
+
+
+def proportions(m, goat, fey, druid, dance):
+    """Tailor the torso, lengthen the visible legs and keep wrist and release pins fixed."""
+    p = np.array(m.xyz)
+    x,y,z = p.T
+    group = np.array([name.split('_')[0] for name,_,_ in m.joints])[np.array(m.bones)[:,0]]
+    body = np.isin(group,('Body','Spine','Mantle','Thigh','Shin','Hoof','Pennon'))
+    width = .91 if goat else .84 if druid else .875 if fey else .89
+    z[body] *= np.interp(y[body], [0,.38,.555,.68,.86,.97], [1,.95,width,width-.04,width+.05,.98])
+    x[body] *= np.interp(y[body],[0,.32,.6,.81,.97],[.96,.95,width,width+.015,1])
+    # A higher, tighter belt makes room for the pelvis and thigh above the knee.
+    y[body] += np.interp(y[body],[0,.18,.32,.49,.59,.79,.93],[0,.004,.014,.026,.024,.004,0])
+    head = np.isin(group,('Skull','Plume'))
+    z[head] *= .94 if goat else .91 if fey else .96
+    x[head] = .036+(x[head]-.036)*(.92 if dance else .965)
+    y[head] += .013 if druid else .008 if goat else .005
+    if druid:
+        # Thin the fur yoke and roll it away from the elder's jaw.
+        collar = (group=='Spine') & (abs(z)>.095)
+        y[collar] -= .026*np.clip((y[collar]-.72)/.18,0,1)
+    m.xyz = list(p)
+
+
 def dress_torso(m, chest, waist, breadth, coat, trim, high, raw, fey, druid):
+    # A sloping deltoid joins the arm to the trapezius.
+    if not druid and not fey:
+        for s in SIDES:
+            paint = 'bb8662' if raw else coat
+            m.loft(chest,paint,[(v(.008,y,z*s),w,d) for z,y,w,d in (
+                (.028,.892,.053,.038),(.066,.882,.061,.041),
+                (breadth*.83,.867,.054,.041),(breadth,.86,.042,.032),
+                (breadth+.017,.857,.024,.018))],20,SKIN if raw else CLOTH,s*Z,X,smooth=3)
     if not fey:
         # Studs, rolled seams and a chased leaf buckle round the waist.
         for y, a, b in ((.548,waist+.033,.141),(.587,waist+.021,.124)):
@@ -191,9 +249,10 @@ def dress_torso(m, chest, waist, breadth, coat, trim, high, raw, fey, druid):
     jewel(m,chest,v(waist+.056,.772),X,.025 if fey else .032,trim)
     if fey:
         for s in SIDES:
-            p = v(.001,.886,.085*s)
-            cord(m,chest,trim,[p-.038*X,p+.026*Y,p+.046*X,p+v(.089,-.052,-.023*s)],
-                 [.006,.009,.009,.004],METAL,10,3)
+            path = [v(-.046,.85,.079*s),v(-.032,.887,.082*s),v(.004,.903,.086*s),
+                    v(.047,.883,.079*s),v(.069,.857,.065*s),v(.092,.817,.032*s)]
+            cord(m,chest,coat,path,[.008,.011,.011,.01,.009,.004],CLOTH,12,4)
+            cord(m,chest,trim,[p+.009*s*Z for p in path],.003,METAL,8,4)
             for i in range(4):
                 a = v(waist+.024,.688-.025*i,.053*s)
                 m.tube(chest,trim,a,a+v(.011,-.049,-.09*s),.003,n=12,finish=METAL)

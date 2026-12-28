@@ -13,13 +13,23 @@ from .necro_sculpt import (BONE_SURFACE, SKIN_SURFACE, ball, collar, curl, curve
                            finger_grip, ribbon, ring, rivets, tatter)
 
 
+def taper(m,start,a,b,profile):
+    """Re-contour a complete limb, including its attached tendons or armour."""
+    data = np.asarray(m.xyz[start:])
+    axis = b-a
+    t = ((data-a)@axis)/np.dot(axis,axis)
+    centers = a+t[:,None]*axis
+    scale = np.interp(t,*zip(*profile))
+    m.xyz[start:] = list(centers+(data-centers)*scale[:,None])
+
+
 def talons(m,bone,p,s,flesh,reach):
     """Splayed plantar pads, extended joints and a deeply curved keratin tip."""
     field = SKIN_SURFACE
     ball(m,bone,p,(.067,.037,.071),flesh,field,14)
     for i in range(-2,3):
-        spread = .037*s*i
-        length = reach*(1-.067*i*i)
+        spread = .033*s*i
+        length = reach*(1.17-.082*i*i)
         a = p+v(.029,.013,spread*.68)
         b = p+v(.049+length*.16,.022-.007*abs(i),spread*1.14)
         d = p+v(.034+length*.46,.002-.008*abs(i),spread*1.57)
@@ -42,7 +52,7 @@ def haunches(m,chest,neck,head,c,flesh,savage):
         p = v(.287-.596*t,.909-.208*t+.063*sin(t*4.3))
         ball(m,chest,p,(.047,.048,.057),flesh,field,15)
         if savage:
-            curl(m,chest,p,p+v(-.193,.165+.061*cos(i*.8)),v(.035,.068),38,ASH,BONE)
+            curl(m,chest,p,p+v(-.167,.126+.059*cos(i*.8)),v(.035,.068),26,ASH,BONE)
         else:
             curl(m,chest,p,p+v(-.046,.054),v(.008,.002),21,ASH,BONE)
     for i in range(5):
@@ -71,6 +81,7 @@ def haunches(m,chest,neck,head,c,flesh,savage):
         ankle = v(-.369-.071*s,.127,.217*s)
         leg = m.bone('Haunch',0,hip,s)
         shank = m.bone('Hock',leg,knee,s)
+        start = len(m.xyz)
         m.loft(leg,flesh,[(hip+v(-.095,.062),.068,.069),(hip,.126,.135),
                (.69*hip+.31*knee+.017*X,.123,.131),(.34*hip+.66*knee,.081,.097),
                (knee-.036*Y,.056,.059)],22,field,knee-hip,Z,smooth=4)
@@ -86,6 +97,7 @@ def haunches(m,chest,neck,head,c,flesh,savage):
             curve(m,shank,[knee+.53*off,.64*knee+.36*ankle+off,
                   .37*knee+.63*ankle+.83*off,ankle+.51*off],
                   (7,24,13,5),ASH if i==0 else flesh,field,Y,n=10,smooth=3)
+        taper(m,start,hip,knee,((0,.93),(.31,.87),(.58,.8),(.93,.97),(1,1)))
         ball(m,shank,ankle,(.059,.052,.054),flesh,field)
         curve(m,shank,[ankle,ankle+v(.043,-.043),ankle+v(.079,-.04),ankle+v(.108,-.022)],
               (52,41,37,48),flesh,field,Z,.76,13)
@@ -96,6 +108,7 @@ def haunches(m,chest,neck,head,c,flesh,savage):
         hand = v(.371-.132*s,.066+.46*reach,.32*s)
         arm = m.bone('Foreleg',chest,hinge,s)
         wrist = m.bone('Talon',arm,elbow,s)
+        start = len(m.xyz)
         m.loft(arm,flesh,[(hinge+.146*Y,.049,.06),(hinge+.071*Y,.117,.132),
                (hinge-.011*Y,.124,.143),(.64*hinge+.36*elbow,.103,.097),
                (.19*hinge+.81*elbow,.057,.078),(elbow,.059,.062)],
@@ -109,7 +122,7 @@ def haunches(m,chest,neck,head,c,flesh,savage):
             path = [hinge+.073*Y+.064*side,hinge+.103*side,
                     .7*hinge+.3*elbow+.111*side,.33*hinge+.67*elbow+.078*side,
                     elbow+.041*side]
-            curve(m,arm,path,(17,34,41,23,9),flesh,field,Y,n=12,smooth=3)
+            curve(m,arm,path,(11,22,25,15,7),flesh,field,Y,n=12,smooth=3)
             path = [elbow+.051*side,.86*elbow+.14*hand+.067*side,
                     .63*elbow+.37*hand+.058*side,.3*elbow+.7*hand+.037*side,hand+.025*side]
             curve(m,wrist,path,(13,21,17,9,4),flesh if i%2 else ASH,field,Z,n=10,smooth=3)
@@ -118,6 +131,7 @@ def haunches(m,chest,neck,head,c,flesh,savage):
                 curl(m,arm,p,p+v(-.116,.162-.017*i,.122*s),v(.024,.039),34,ASH,BONE)
                 p = elbow+.029*side
                 curl(m,wrist,p,p+v(-.142,.092,.062*s),v(.031,.024),24,ASH,BONE)
+        taper(m,start,hinge,elbow,((0,.95),(.45,.87 if savage else .77),(.91,.97),(1,1)))
         talons(m,wrist,hand,s,flesh,reach)
         m.vane(arm,hinge+.11*s*Z,elbow+.06*s*Z,.017,s*Z,BLUE,BLUE,TEAM,.48)
 
@@ -166,11 +180,14 @@ def carapace(m,thorax,belly,head,plate,rim,pale):
         m.vane(belly,v(-.59,.78,s*.251),v(-.733,.472,s*.329),.08,s*Z,BLUE,BLUE,TEAM,.42)
         for i in range(4):
             p = v(.606-.023*i,.518+.022*(i%2),s*(.047+.039*i))
-            r = .024 if i==0 else .017
+            r = .019 if i==0 else .014
             ball(m,head,p,(r*1.29,r*1.31,r*1.41),VOID,14)
             ball(m,head,p+v(.77*r,.37*r,.36*r*s),(r*.6,r*.67,r*.6),CYAN,LIGHT)
             q = p+.03*Y
             curl(m,head,q,q+v(-.042,.059,.014*s),.024*X,15,plate,border)
+            curve(m,head,[p+v(.025,.002,-.018*s),p+v(.018,.021,.005*s),
+                  p+v(.004,.023,.024*s),p+v(-.027,.007,.035*s)],
+                  (2,7,9,3),border,14,Y,1.15,10,3)
             p = v(.591-.014*i,.458-.006*i,s*(.028+.017*i))
             curl(m,head,p,p+v(.059,-.097-.015*i,.027*s),v(.043,-.004),15,rim,BONE)
         root = v(.548,.421,s*.083)
@@ -178,8 +195,8 @@ def carapace(m,thorax,belly,head,plate,rim,pale):
         joint = root+v(.092,-.041,.051*s)
         curve(m,jaw,[root,root+v(.046,-.024,.016*s),joint,
                       joint+v(.041,-.044,.009*s)],(47,73,61,34),plate,14,Y,1.19,16,3)
-        tip = root+v(.142,-.232,-.049*s)
-        curl(m,jaw,joint,tip,v(.087,-.02,.054*s),51,rim,BONE)
+        tip = root+v(.123,-.254,-.062*s)
+        curl(m,jaw,joint,tip,v(.098,-.042,.041*s),42,rim,BONE)
         for j in range(4):
             p = joint+v(.052,-.026*j,.013*s)
             curl(m,jaw,p,p+v(.063,-.059,-.028*s),v(.014,.011),16,rim,border,n=8)
@@ -199,6 +216,7 @@ def carapace(m,thorax,belly,head,plate,rim,pale):
                    (.27,.085,.081,plate),(.35,.076,.064,plate),(.64,.058,.066,plate),
                    (.83,.054,.053,plate),(.95,.051,.056,rim),(1,.042,.049,VOID))],
                    16,14,knee-hip,X,smooth=3)
+            start = len(m.xyz)
             ball(m,shank,knee,(.073,.078,.075),rim,14,14)
             m.loft(shank,plate,[(knee+t*(end-knee)+s*dz*Z,r,q,col) for t,dz,r,q,col in (
                    (0,0,.052,.061,rim),(.09,0,.076,.083,plate),(.12,0,.084,.093,rim),
@@ -218,6 +236,7 @@ def carapace(m,thorax,belly,head,plate,rim,pale):
             path = [knee+t*(end-knee)+s*z0*Z for t,z0 in ((0,.051),(.09,.089),
                     (.36,.061),(.48,.111),(.71,.079),(.96,.034))]
             curve(m,shank,path,(8,13,9,17,8,2),rim,METAL,X)
+            taper(m,start,knee,end,((0,.96),(.15,.83),(.31,.73),(.49,.84),(.79,.65),(1,.83)))
             p = knee*.81+hip*.19
             if pale:
                 tatter(m,leg,p,p+v(-.107,-.463,.031*s),s*Z,.055,BLOOD,VOID,.036,.048)
@@ -241,7 +260,7 @@ def knight(m,rider,helm,neck,tail,head,throat,muzzle,seat,trim,coat,death):
         m.loft(rider,IRON,[(p,rx,rz,trim),(p+.006*Y,rx+.005,rz+.005,IRON),
                (p+.014*Y,rx+.003,rz+.003,BLACK),(p+.041*Y,rx-.007,rz-.014,BLACK),
                (p+.068*Y,rx-.016,rz-.019,IRON)],20,METAL,smooth=2)
-    collar(m,rider,throat-.026*Y,Y,.136,.066,IRON,METAL,trim,26)
+    collar(m,rider,throat-.026*Y,Y,.107,.078,IRON,METAL,trim,26)
     # A pinched brow hangs above a deep dark visor slit.
     m.loft(helm,BLACK,[(throat+v(dx,h),r,d,paint) for dx,h,r,d,paint in (
            (.019,-.007,.086,.084,trim),(.024,.012,.097,.092,IRON),
@@ -267,9 +286,12 @@ def knight(m,rider,helm,neck,tail,head,throat,muzzle,seat,trim,coat,death):
                        .28*p+.72*q+.034*X,q],
               (19,26,21,17,1),coat if i%2 else VOID,FUR,Z,1.23,9,3)
     for s in SIDES:
-        eye = throat+v(.142,.091,.014*s)
-        curve(m,helm,[eye,eye+v(-.009,.004,.041*s),eye+v(-.046,.009,.074*s)],
-              (1,5,1),CYAN,LIGHT,Y,.93,9,3)
+        eye = throat+v(.142,.088,.014*s)
+        curve(m,helm,[eye,eye+v(-.009,.006,.041*s),eye+v(-.046,.014,.074*s)],
+              (1,4,1),CYAN,LIGHT,Y,.93,9,3)
+        curve(m,helm,[eye-.008*Y,eye+v(-.006,-.007,.039*s),
+              eye+v(-.038,.002,.07*s),eye+v(-.09,-.01,.087*s)],
+              (2,6,9,2),IRON,METAL,Y,n=10,smooth=3)
         for i in range(5):
             p = throat+v(.137-.0032*i*i,.043,s*(.021+.015*i))
             curve(m,helm,[p+.027*Y,p+.003*X,p-.027*Y],
@@ -293,7 +315,13 @@ def knight(m,rider,helm,neck,tail,head,throat,muzzle,seat,trim,coat,death):
                       ear+v(.037,.147,.044*s)],(25,33,19,1),coat,FUR,X,.76,12,3)
         eye = v(.501,.91,.109*s)
         ball(m,head,eye,(.036,.025,.023),VOID,14)
-        ball(m,head,eye+v(.008,.004,.009*s),(.026,.013,.017),CYAN,LIGHT)
+        ball(m,head,eye+v(.008,.004,.009*s),(.019,.009,.017),CYAN,LIGHT)
+        curve(m,head,[eye+v(.034,-.012,-.014*s),eye+v(.011,-.017,.014*s),
+              eye+v(-.026,-.008,.021*s),eye+v(-.051,.014,.007*s)],
+              (2,5,7,2),IRON,METAL,Y,n=11,smooth=3)
+        curve(m,head,[eye+v(-.083,.017,-.014*s),eye+v(-.072,-.061,.012*s),
+              eye+v(-.041,-.115,.008*s),muzzle+v(-.058,.01,.063*s)],
+              (14,33,24,7),coat,FUR,Z,1.42,14,3)
         curve(m,head,[eye+v(.053,.002,-.021*s),eye+v(.016,.021,.016*s),
                      eye+v(-.039,.042,.016*s),eye+v(-.083,.037,-.004*s)],
               (6,17,21,3),IRON,METAL,Y,n=14,smooth=3)
@@ -334,7 +362,7 @@ def knight(m,rider,helm,neck,tail,head,throat,muzzle,seat,trim,coat,death):
         arm = m.bone('Arm',rider,hinge,s) if s>0 else rider
         elbow = hinge+v(-.032,-.167,.063*s)
         hand = elbow+v(.151,.029,.054*s)
-        pauldron(m,arm,hinge,s,IRON,trim,.96,death)
+        pauldron(m,arm,hinge,s,IRON,trim,.79,death)
         m.tube(arm,BLACK,hinge,elbow,.079,.052,18,METAL)
         m.tube(arm,IRON,elbow,hand,.067,.038,18,METAL)
         for j in range(4):
@@ -366,3 +394,11 @@ def knight(m,rider,helm,neck,tail,head,throat,muzzle,seat,trim,coat,death):
             collar(m,lance,hand+.097*axis,axis,.073,.085,IRON,METAL,BLACK)
             flag = m.bone('Pennon',lance,tip)
             tatter(m,flag,tip,tip-v(.342,.171),Z,.059,BLACK,IRON,.042)
+    # Match the rider's helm to his seated height, taper the horse's muzzle.
+    points = np.asarray(m.xyz)
+    bones = np.asarray(m.bones)[:,0]
+    points[bones==helm] = throat+(points[bones==helm]-throat)*v(.74,.82,.71)
+    face = points[bones==head]
+    face[:,2] *= np.interp(face[:,0],[.4,.51,.574,.65],[1,.93,.8,.93])
+    points[bones==head] = face
+    m.xyz = list(points)

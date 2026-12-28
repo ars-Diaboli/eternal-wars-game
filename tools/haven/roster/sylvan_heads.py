@@ -10,29 +10,97 @@ FLESH = 10
 SHADE = '231711'
 
 
-def portrait(m, head, c, rows, mid, half, highline, feminine, goat, mask, high, bearded):
-    """Interpolate the guard landmarks, resolving the bridge, chin and outer canthus."""
-    from .sylvan_detail import band, cord, lens
+def visage(m, head, c, mid, half, highline, feminine, goat, bearded):
+    """Continuous orbital rim, malar, philtrum, lip and jaw contours in millimetres."""
     from wings import sample
-    paint = METAL if mask else FLESH
-    skin = 'c79774' if mask else mid
+    # Height, breadth, nape and forward ordinates from the midline to the ear.
+    planes = [
+        (-67,15,-14, 38,38,38,37,36,35,31,24),
+        (-66,22,-17, 47,47,46,46,44,41,36,24),
+        (-64,27,-20, 54,54,53,52,49,44,38,22),
+        (-60,34,-26, 58,58,57,56,52,46,38,19),
+        (-55,39,-30, 59,59,58,57,53,45,33,13),
+        (-51,41,-33, 59,59,58,57,54,44,32,12),
+        (-47,42,-36, 64,64,63,61,55,45,34,11),
+        (-44,43,-39, 63,63,62,60,55,46,36,10),
+        (-43,43,-40, 62,62,61,60,56,46,36,10),
+        (-41,44,-41, 65,65,64,61,56,47,37,10),
+        (-38,44,-43, 62,63,61,59,55,47,38,10),
+        (-34,45,-46, 60,61,59,57,55,47,39,10),
+        (-29,46,-50, 62,61,61,58,54,49,41,9),
+        (-26,47,-53, 70,68,65,59,55,51,43,9),
+        (-22,48,-56, 76,74,66,60,56,53,45,9),
+        (-18,50,-59, 75,72,63,59,57,55,47,8),
+        (-12,52,-62, 70,67,61,58,57,56,49,8),
+        ( -6,52,-64, 66,64,58,55,54,53,47,8),
+        (  0,51,-65, 64,62,57,53,51,49,44,7),
+        (  6,51,-66, 64,63,60,57,55,53,47,6),
+        ( 11,52,-66, 64,63,62,61,59,58,51,5),
+        ( 19,52,-65, 61,61,60,59,58,56,48,4),
+        ( 33,51,-63, 58,58,57,55,54,51,43,2),
+        ( 47,45,-57, 49,49,48,47,46,43,35,0),
+        ( 60,34,-44, 37,37,36,35,34,30,22,-3)]
+    lip = 'b76b60' if feminine else '9e614e'
+    sections = []
+    for h, width, nape, *xs in planes:
+        if feminine:
+            width *= 1-.2*max(0,(-h-16)/56)
+        if goat:
+            width *= 1+.08*max(0,-h/72)
+        ring = []
+        for i in range(-10,10):
+            j = abs(i)
+            t = (0,.085,.185,.29,.45,.61,.8,.98,1,.75,0)[j]
+            x = (*xs,-7,nape*.77,nape)[j]
+            y = h+max(0,-h-28)*.22*t*t*t
+            tint = mid if j < 7 else half
+            if -47 <= h <= -41 and j < 5:
+                tint = '452a24' if bearded else '68382c' if h == -43 else lip
+                y += .8*(j==1)-1.4*(j==4)
+            if bearded and -55 <= h <= -34 and j < 6:
+                tint = '553829' if h != -43 else '291d17'
+            if -26 <= h <= -12 and j < 3:
+                x += (-3 if feminine else 2 if bearded else 0)*(1-j*.5)
+                tint = highline if j == 0 else mid
+            if (j in (3,4,5) and h == 0) or (h == -29 and j < 3):
+                tint = half
+            if h == -12 and j == 5:
+                tint = highline
+            ring.append([x,y,width*t*(1 if i < 0 else -1),*colour(tint)])
+        sections.append(np.array(ring))
+    start = len(m.xyz)
+    count = 80
+    for k in range(3*(len(planes)-1)+1):
+        rim = sample(sections,k/(3*(len(planes)-1)))
+        loop = np.vstack([rim[-1:],rim,rim[:2]])
+        for j in range(count):
+            p = sample(loop,(1+j/4)/(len(loop)-1))
+            m.point(head,c+.001*p[:3],np.clip(p[3:],0,1),FLESH)
+        if k:
+            m.join(start+(k-1)*count,count)
+    last = len(m.xyz)-count
+    chin = m.point(head,c+v(.014,-.062),mid,FLESH)
+    for i in range(count):
+        m.tris.append((chin,start+(i+1)%count,start+i))
+    for i in range(1,count-1):
+        m.tris.append((last,last+i,last+i+1))
+
+
+def faceplate(m, head, c, rows, mid, half, paint):
+    from wings import sample
     sections = []
     for h, xs, radius, rear, centre in rows:
-        if feminine and h < -10:
-            radius *= 1+.003*(h+10)
+        if h == -70:
+            xs, radius = (52,49,41,20),26
+        if h == -21:
+            xs = (71,60,48,9)
         across = [(xs[0],0),(.62*xs[1]+.38*xs[0], .16), (xs[1], .33),
                   (xs[2],.74),(xs[3],1), (.73*rear,.82), (rear,0)]
         ring = []
         for i in range(-6,6):
             x, z = across[abs(i)]
             y = h+max(0,-h-26)*.46*z*z
-            if not mask and abs(i) in (2,3) and h == -1:
-                x -= 3
-            if not mask and h == -11 and abs(i) == 3:
-                x += 2
             tone = centre if i == 0 else mid if abs(i) <= 3 else half
-            if h == -43 and not mask and abs(i) < 2:
-                tone = 'b26658' if feminine else '845344'
             ring.append([x,y,z*radius*(1 if i < 0 else -1), *colour(tone)])
         sections.append(np.asarray(ring))
     count = 48
@@ -48,35 +116,46 @@ def portrait(m, head, c, rows, mid, half, highline, feminine, goat, mask, high, 
     last = len(m.xyz)-count
     for i in range(1,count-1):
         m.tris.extend([(base,base+i+1,base+i),(last,last+i,last+i+1)])
-    if not mask:
-        lip = 'bc6b60' if feminine else '945647'
-        for y, shade, r in ((-.041,lip,.0022),(-.043,SHADE,.00097),(-.046,lip,.0026)):
-            path = [c+v(.065-.007*(i/4)**2,y-.002*(i/4)**2,.005*i) for i in range(-4,5)]
-            cord(m,head,shade,path,[max(.00043,r*(1-(i/4)**2)) for i in range(-4,5)],FLESH,7)
+
+
+def portrait(m, head, c, rows, mid, half, highline, feminine, goat, mask, high, bearded):
+    from .sylvan_detail import band, cord, lens
+    from wings import sample
+    paint = METAL if mask else FLESH
+    skin = 'c79774' if mask else mid
+    if mask:
+        faceplate(m, head, c, rows, mid, half, paint)
+    else:
+        visage(m, head, c, mid, half, highline, feminine, goat, bearded)
     for s in SIDES:
         # Set the eye behind the brow ridge. A dark liner keeps the gaze visible from afar.
-        n = unit(X+.34*s*Z)
-        eye = c+v(.056,.0002,.024*s)
-        eye_axis = unit(v(-.34,.16 if mask else .105,s))
+        n = unit(X+.25*s*Z)
+        eye = c+v(.056 if mask else .053,.0002,.024*s)
+        eye_axis = unit(v(-.25,.16 if mask else .092,s))
         upper = unit(np.cross(eye_axis,n))*s
-        lens(m,head,'18110d',eye,n,.019 if mask else .015,.0068,.0048,CLOTH,upper)
+        lens(m,head,'18110d' if mask else half,eye,n,.019 if mask else .013,.0054,.0046,paint,upper)
         if not mask:
-            lens(m,head,'e4cdb0',eye+.002*n,n,.013,.0051,.0044,FLESH,upper)
-            lens(m,head,'497d5a' if not goat else 'bf8245',eye+.006*n,n,.0049,.005,.0015,CLOTH)
-            lens(m,head,'160f0c',eye+.0074*n,n,.0027,.0037,.001,CLOTH,sides=10)
-            lens(m,head,IVORY,eye+.0084*n+.002*upper,n,.0012,.0012,.0007,LIGHT,sides=8)
-            nose = c+v(.066,-.023,.008*s)
-            lens(m,head,mid,nose,X,.0057,.0049,.0049,FLESH)
-            lens(m,head,half,nose+v(.004,-.002),X,.0028,.0016,.0011,FLESH,sides=8)
+            lens(m,head,'cebdab',eye+.002*n,n,.011,.0038,.0031,FLESH,upper)
+            lens(m,head,'385948' if not goat else '805031',eye+.0046*n,n,.0045,.0039,.0014,CLOTH)
+            lens(m,head,'160f0c',eye+.0059*n,n,.0023,.0029,.0006,CLOTH)
+            lens(m,head,IVORY,eye+.0065*n+.0015*upper,n,.00077,.00077,.0004,LIGHT,sides=8)
+            nose = c+v(.061 if feminine else .063,-.024,.008*s)
+            lens(m,head,mid,nose,X,.005,.0046,.0039,FLESH)
+            lens(m,head,'67392b',nose+v(.0036,-.002),unit(X-Y),.0025,.0013,.0009,FLESH)
         for side in SIDES:
-            lid = [eye+.0041*n+eye_axis*(.018 if mask else .014)*i/4+
-                   upper*side*(.0049-.0043*(i/4)**2) for i in range(-4,5)]
-            cord(m,head,('b68b49' if high else '464a3a') if mask else SHADE if side > 0 else half,
-                 lid, .00165 if side > 0 else .0012,paint,6)
-        brow = [c+v(x,y,s*z) for x,y,z in ((.066,.007,.008),(.061,.012,.022),
-                (.053,.017,.034),(.041,.016,.045))]
-        cord(m,head,GOLD if mask and high else SHADE,brow,
-             [.002,.0028 if feminine else .004,.0026,.0004],paint,8,3,highline if mask else half)
+            lid = [eye+n*(.0049-.002*(i/4)**2)+eye_axis*(.018 if mask else .012)*i/4+
+                   upper*side*(.0048 if mask else .0036)*(1-.91*(i/4)**2) for i in range(-4,5)]
+            cord(m,head,('b68b49' if high else '464a3a') if mask else SHADE if side > 0 else mid,
+                 lid, .0011 if side > 0 else .0015,paint,8)
+            if not mask:
+                cord(m,head,mid,[p-.0035*n+.002*side*upper for p in lid],
+                     [.0005,.0015,.0018,.0022,.0025,.0025,.0022,.0016,.0004],FLESH,9)
+        rise = .002 if feminine else -.001 if bearded else 0
+        brow = [c+v(x,y+rise,s*z) for x,y,z in ((.062,.009,.01),(.060,.011,.021),
+                (.056,.013,.033),(.049,.011,.042),(.042,.008,.046))]
+        brown = '826345' if feminine else '9f937e' if bearded and high and not goat else '513326'
+        cord(m,head,(GOLD if high else '564739') if mask else brown,brow,
+             [.001,.0019 if feminine else .0031,.0019,.0012,.0004],paint,8,4,highline if mask else half)
         if mask:
             rim = GOLD if high else '8d805e'
             for path in (((.061,-.012,.013),(.055,-.008,.031),(.043,.002,.048),(.033,.035,.048)),
@@ -93,12 +172,12 @@ def portrait(m, head, c, rows, mid, half, highline, feminine, goat, mask, high, 
                 cord(m,head,half,[a,a+v(-.004,-.001,.005*s),a+v(-.011,-.003,.009*s)],
                      [.0005,.001,.0004],FLESH,5)
         # Fold the outer rim of the ear around a warm concha.
-        tip = .136 if goat else .088 if m.name in ('hunter','arcane-archer','druid') else .112
-        shape = [(.012,.008,.046),(-.009,.014,.067),(-.055,.046,tip),(-.038,.014,.095),
-                 (-.021,-.013,.079),(-.003,-.031,.06),(.011,-.024,.049),(.012,.008,.046)]
+        tip = .118 if goat else .076 if m.name in ('hunter','arcane-archer','druid') else .091
+        shape = [(.012,.008,.046),(-.009,.014,.062),(-.055,.036,tip),(-.038,.012,.86*tip),
+                 (-.021,-.013,.069),(-.003,-.031,.056),(.011,-.024,.049),(.012,.008,.046)]
         path = [c+v(x,y,z*s) for x,y,z in shape]
-        cord(m,head,skin,path,[.007,.006,.0007,.005,.007,.009,.007,.007],FLESH,8,4,highline)
-        hub = c+v(-.009,-.005,.065*s)
+        cord(m,head,skin,path,[.004,.003,.0007,.003,.004,.005,.004,.004],FLESH,8,4,highline)
+        hub = c+v(-.009,-.005,.061*s)
         first = m.point(head,hub,'834937',FLESH)
         for i in range(29):
             m.point(head,sample(path,i/28),skin,FLESH)
@@ -106,7 +185,7 @@ def portrait(m, head, c, rows, mid, half, highline, feminine, goat, mask, high, 
                 a = first+i
                 m.tris.append((first,a,a+1) if s < 0 else (first,a+1,a))
         if high or feminine:
-            band(m,head,GOLD,c+v(.002,-.033,.061*s),X,.009,.0015,count=12)
+            band(m,head,GOLD,c+v(.002,-.033,.057*s),X,.007,.0012,count=12)
 
 
 def tresses(m, head, lock, c, hair, glint, fey, goat, druid, dance, high, hooded):
@@ -114,28 +193,34 @@ def tresses(m, head, lock, c, hair, glint, fey, goat, druid, dance, high, hooded
     from .sylvan_detail import band, cord
     for s in SIDES:
         for i in range(9):
-            a = c+v(.041-.008*i,.059+.014*sin(i*.49),.011*s)
-            b = c+v(.028-.009*i,.051,.056*s)
+            a = c+v(.041-.008*i,.046+.016*sin(i*.37),-.002*s)
+            rise = c+v(.044-.008*i,.058+.015*sin(i*.39),.015*s)
+            b = c+v(.032-.009*i,.046,.048*s)
             end = c+v(-.091+.007*i,-.049-.053*abs(sin(i)),(.051+.008*sin(i*3))*s)
-            cord(m,head,hair,[a,b,b+v(-.056,-.037,.012*s),end],
-                 [.008,.011,.009,.001],FUR,7,4,glint)
+            cord(m,head,hair,[a,rise,b,b+v(-.043,-.034,.017*s),end],
+                 [.001,.006,.009,.008,.00045],FUR,10,5,glint)
+            if fey:
+                end = c+v(-.146+.006*i,-.136+.033*cos(i),(.048+.011*sin(i))*s)
+                cord(m,head,hair,[a,rise+.005*Y,b+.004*s*Z,b+v(-.042,-.031,.02*s),end],
+                     [.0005,.002,.003,.003,.0004],FUR,6,6,glint)
     if goat or druid:
-        length = .137 if goat else .219 if high else .064
+        length = .104 if goat else .19 if high else .035
         for i in range(-13,14):
             u = i/13
-            p = c+v(.043-.035*u*u,-.042+.025*u*u,u*.046)
-            q = c+v(.104 if high else .091,-.063-length+.047*u*u,.033*u)
+            p = c+v(.052-.041*u*u,-.042+.025*u*u,u*.046)
+            q = c+v(.092 if high else .078,-.063-length+.047*u*u,.033*u)
             q += v(.009*sin(i),.012*cos(i*4),.011*sin(2*i))
             line = [p,p+v(.026,-.019,.008*u),.6*p+.4*q+v(.024,-.006,.012*u),
                     .28*p+.72*q+v(.017,.007,.006*u),q]
             cord(m,head,hair,line,[.009,.014,.012,.008,.00064],FUR,7,4,glint)
         for s in SIDES:
-            cord(m,head,hair,[c+v(.065,-.031),c+v(.069,-.034,.016*s),
-                 c+v(.07,-.046,.032*s),c+v(.079,-.069,.048*s)],
-                 [.004,.008,.009,.001],FUR,8,4,glint)
+            for k in range(6):
+                cord(m,head,hair,[c+v(.064,-.037+.001*k,.001*s),c+v(.067,-.043+.0017*k,.013*s),
+                     c+v(.061,-.05+.001*k,.025*s),c+v(.061+.002*k,-.079+.003*k,.034*s)],
+                     [.003,.004,.004,.0003],FUR,8,4,glint if k%3==0 else hair)
             if high and goat:
                 for i in range(2):
-                    band(m,head,GOLD,c+v(.102,-.135-.017*i,.026*s),Y,.018,.0041)
+                    band(m,head,GOLD,c+v(.098,-.113-.017*i,.026*s),Y,.018,.0041)
         return
     if m.name == 'hunter':
         for i in range(3):
@@ -390,9 +475,15 @@ def sculpt(m, head, high, goat, fey, dance, druid):
     joint = len(m.joints)
     features(m, head, c, feminine, goat, dance, high, goat or druid)
     # A swept hairline and temple locks, banded where a braid folds over.
-    m.loft(head, hair, [(c+v(-.05,-.076),.043,.056), (c+v(-.03,.026),.078,.069),
-                        (c+v(-.014,.055),.079,.062,glint), (c+v(-.022,.08),.049,.042)],
-           24 if m.detail else 10 if fey and high else 9, FUR, smooth=3 if m.detail else 1)
+    if m.detail:
+        m.loft(head,hair,[(c+v(-.055,-.052),.026,.041),(c+v(-.033,.003),.049,.058),
+                          (c+v(-.023,.028),.064,.060),(c+v(-.012,.045),.068,.057),
+                          (c+v(-.016,.063),.056,.048),(c+v(-.019,.077),.033,.029),
+                          (c+v(-.021,.082),.009,.008)],28,FUR,smooth=3)
+    else:
+        m.loft(head, hair, [(c+v(-.05,-.076),.043,.056), (c+v(-.03,.026),.078,.069),
+                            (c+v(-.014,.055),.079,.062,glint), (c+v(-.022,.08),.049,.042)],
+               10 if fey and high else 9, FUR)
     for s in SIDES:
         m.vane(head,c+v(.04,.044,.035*s), c+v(-.056,-.056,.067*s), .021,
                s*Z, glint, hair, FUR, .40)

@@ -8,18 +8,32 @@ from roster.dungeon_fine import (BONE, EDGE, INK, IRIS, MOUTH, PLATE, POLISH, SC
 from skin import CLOTH, FUR, LIGHT, METAL, PALE, SIDES, X, Y, Z, unit, v
 
 
+def cornea(m, joint, c, size, elite):
+    """Convex cornea and vertical pupil under the overhanging brow."""
+    n = 96 if size == 1 else 28
+    tip = m.point(joint,c,INK,LIGHT)
+    start = len(m.xyz)
+    for k,(ry,rz,depth,paint) in enumerate((
+            (.066,.012,.008,INK),(.078,.016,.011,'160d19'),
+            (.082,.019,.012,'df90f9'),(.088,.044,.015,'ae52c9'),
+            (.095,.076,.022,'8622a1' if elite else '9b50c6'),
+            (.101,.087,.026,'351137'),(.104,.126,.041,'4a2345'),
+            (.131,.212,.114,'201327'))):
+        for i in range(n):
+            a = -tau*i/n
+            pos = v(-depth,ry*cos(a),rz*sin(a))
+            j = m.point(joint,c+size*pos,paint,LIGHT)
+            if 2<=k<=4:
+                m.colours[j] *= .79+.17*sin(a*22)+.19*cos(a*37)
+            if k == 0:
+                m.tris.append((tip,start+(i+1)%n,start+i))
+        if k:
+            m.join(start+n*(k-1),n)
+    m.oval(joint, PALE,c+size*v(-.01,.047,.03),size*v(.007,.012,.009),10,LIGHT)
+
+
 def carapace(m, head, p, plate, elite):
-    # Fine radial pigment streaks disappear under the upper and lower lids.
-    # Preserve the projectile socket at the foremost part of the cornea.
-    c=p+v(.402,.045)
-    for i in range(58):
-        a=tau*i/58
-        d=cos(a)*Y+sin(a)*Z
-        r=.099+.009*cos(3.017*i)
-        a=c+.023*d-.002*X
-        b=c+r*d-.026*X
-        cord(m,head,[a,.55*a+.45*b+.009*X,b],[.001,.003,.001],
-             ('dc7aed','912cab','602788')[i%3],LIGHT,6,steps=2)
+    cornea(m,head,p+v(.413,.045),1,elite)
     for s in SIDES:
         side=s*Z
         for sign in SIDES:
@@ -89,7 +103,8 @@ def stalk(m, joint, a, b, d, plate, elite):
              eye+v(-.046,.026,.056*s),eye+v(-.076,.007,.051*s)],
              [.009,.014,.012,.006],plate,POLISH,9,SLATE)
         leaf(m,joint,b+v(-.067,.01),b+v(.059,.026,.042*s),.052,Y,plate,EDGE,POLISH,.51,True)
-    m.oval(joint, PALE,b+v(.067,.009,.008),(.004,.006,.004),8,LIGHT)
+    m.oval(joint,plate,b,(.056,.042,.054),12,POLISH)
+    cornea(m,joint,b+.072*X,.228,elite)
 
 
 def tendril(m, joint, path, out, elite, i):

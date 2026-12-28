@@ -6,6 +6,7 @@ const COMBAT_CAPS := {"Small": 200000, "Medium": 300000, "Large": 400000}
 const CELL := Vector2i(380, 404)
 const HEIGHT := 2.12
 var palettes := {}
+var busts := false
 
 func _initialize():
     var source := FileAccess.open(get_script().resource_path.get_base_dir().path_join("panels.csv"), FileAccess.READ)
@@ -98,21 +99,42 @@ func fit(model: Node3D, camera: Camera3D, center: Vector2):
     var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
     var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
     var transforms: Array[Transform3D] = []
+    var skull := -1
+    if busts:
+        # Use the central head of a hydra and the near head of a twin dragon.
+        for joint in ["Skull_C", "Skull_C_elf", "Skull_C_0", "Skull_R", "Ram_C", "Bite_C", "Gaze_C"]:
+            skull = rig.find_bone(joint)
+            if skull >= 0:
+                break
+    var head_bind := -1
     for i in part.skin.get_bind_count():
         var bind := part.skin.get_bind_bone(i)
         if bind == -1:
             bind = rig.find_bone(part.skin.get_bind_name(i))
+        if bind == skull:
+            head_bind = i
         transforms.append(rig.get_bone_global_pose(bind) * part.skin.get_bind_pose(i))
     var view := camera.basis.inverse() * model.basis.orthonormalized()
     var bounds := Rect2()
+    var head := Rect2()
+    var found := false
     for i in points.size():
         var p := Vector3.ZERO
+        var on_head := false
         for j in range(4*i, 4*i+4):
             if weights[j] > 0:
                 p += (transforms[bones[j]] * points[i]) * weights[j]
+                if bones[j] == head_bind and weights[j] >= .5:
+                    on_head = true
         p = view * p
         var q := Vector2(p.x, p.y)
         bounds = Rect2(q, Vector2.ZERO) if i == 0 else bounds.expand(q)
+        if on_head:
+            head = head.expand(q) if found else Rect2(q, Vector2.ZERO)
+            found = true
+    if found and head.has_area():
+        var span := maxf(head.size.x,head.size.y)
+        bounds = Rect2(head.get_center()-Vector2(.84,.98)*span,Vector2(1.68,1.66)*span)
     var scale_factor := minf(1.75 / bounds.size.x, 1.65 / bounds.size.y)
     model.scale = Vector3.ONE * scale_factor
     var offset := center - bounds.get_center() * scale_factor
@@ -120,6 +142,9 @@ func fit(model: Node3D, camera: Camera3D, center: Vector2):
 
 func render():
     var args := OS.get_cmdline_user_args()
+    busts = args.has("--busts")
+    if busts:
+        args.remove_at(args.find("--busts"))
     var tiers := ["", "detail/"]
     for flag in ["--guards", "--combat"]:
         if args.has(flag):
@@ -185,7 +210,8 @@ func gallery(actors: Array, info: Array, destination: String) -> bool:
     var columns := 3 if actors.size() == 9 else 6
     var rows := ceili(float(actors.size()) / columns)
     var sheet := SubViewport.new()
-    sheet.size = CELL * Vector2i(columns, rows) * zoom
+    var grid := Vector2i(columns, rows)
+    sheet.size = CELL * zoom if busts else CELL * grid * zoom
     sheet.msaa_3d = Viewport.MSAA_4X
     if zoom > 1:
         sheet.mesh_lod_threshold = 0.
@@ -203,7 +229,7 @@ func gallery(actors: Array, info: Array, destination: String) -> bool:
     sheet.add_child(world)
     var camera := Camera3D.new()
     camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-    camera.size = rows * HEIGHT
+    camera.size = HEIGHT if busts else rows * HEIGHT
     sheet.add_child(camera)
     camera.position = Vector3(10, 1.8, 8)
     camera.look_at(Vector3.ZERO)
@@ -217,6 +243,7 @@ func gallery(actors: Array, info: Array, destination: String) -> bool:
     mat.shader = load("res://shared/shaders/battle_creature.gdshader")
     mat.set_shader_parameter("creature_livery", load("res://shared/textures/creature_livery.png"))
     mat.set_shader_parameter("creature_panels", load("res://shared/textures/creature_panels.png"))
+    var labels: Array[Label] = []
     for i in actors.size():
         var model: Node3D = actors[i]
         model.reparent(sheet)
@@ -234,11 +261,21 @@ func gallery(actors: Array, info: Array, destination: String) -> bool:
         label.add_theme_font_size_override("font_size", 25 * zoom)
         label.add_theme_color_override("font_color", Color("f5d490") if i%2 else Color("dde5ef"))
         sheet.add_child(label)
+        if busts:
+            labels.append(label)
+            label.visible = false
+            model.visible = false
+            label.add_theme_color_override("font_outline_color", Color("10161f"))
+            label.add_theme_constant_override("outline_size", 5 * zoom)
         label.size = Vector2(CELL.x, 40) * zoom
-        label.position = Vector2(i%columns*CELL.x, (i/columns+1)*CELL.y-49) * zoom
+        var cell_index := 0 if busts else i
+        label.position = Vector2(cell_index%columns*CELL.x, (cell_index/columns+1)*CELL.y-49) * zoom
     var modes := ["standing", "front", "side", "rear", "reverse", "action"]
     var front := -rad_to_deg(atan2(camera.position.z, camera.position.x))
     for mode in modes:
+        # A weapon or wing beside a close-up can cover several other faces.
+        # Render each head alone, then assemble the contact sheet.
+        var frame: Image
         for i in actors.size():
             var model: Node3D = actors[i]
             var player: AnimationPlayer = model.find_children("*", "AnimationPlayer", true, false)[0]
@@ -278,11 +315,23 @@ func gallery(actors: Array, info: Array, destination: String) -> bool:
                     player.pause()
                     model.rotation_degrees.y = front + 221
             var center := Vector2((i%columns-(columns-1)*.5)*CELL.x/CELL.y, (rows-1)*.5-i/columns)
-            fit(model, camera, center * HEIGHT)
-        for tick in 3:
-            await process_frame
-        await RenderingServer.frame_post_draw
-        var frame := sheet.get_texture().get_image()
+            fit(model, camera, Vector2.ZERO if busts else center * HEIGHT)
+            if busts:
+                model.visible = true
+                labels[i].visible = true
+                await process_frame
+                await RenderingServer.frame_post_draw
+                var cell := sheet.get_texture().get_image()
+                if not frame:
+                    frame = Image.create_empty(sheet.size.x*columns, sheet.size.y*rows, false, cell.get_format())
+                frame.blit_rect(cell, Rect2i(Vector2i.ZERO, sheet.size), Vector2i(i%columns,i/columns)*sheet.size)
+                labels[i].visible = false
+                model.visible = false
+        if not busts:
+            for tick in 3:
+                await process_frame
+            await RenderingServer.frame_post_draw
+            frame = sheet.get_texture().get_image()
         if frame.save_png(destination + mode + ".png") != OK:
             return false
     sheet.free()

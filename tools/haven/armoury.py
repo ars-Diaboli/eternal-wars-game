@@ -353,25 +353,69 @@ def harness(m, upper, hinge, fore, join, root, elbow, palm, side, metal, deep):
 
 def sleeve(m, root, side, upper, elbow, fore, palm, wrist, grip, metal, cloth, plate, monk,
            open_palm, follow):
+    """Seat the shoulder and elbow inside the silhouette; preserve both grip sockets."""
+    angel = m.name in ('radiant-spirit', 'seraph')
+    spirit = m.name == 'radiant-spirit'
+    lean = spirit or m.name == 'archer'
+    # Move the visual mass toward the chest. The rest bones stay fixed and the
+    # forearm ends exactly on the weapon. Each fitting includes all of its trim.
+    root = root-(.027 if spirit else .016 if lean else .011)*side*Z
+    elbow = elbow-(.018 if spirit else .009 if plate or lean else .006)*side*Z
+    first = len(m.xyz)
+    if monk:
+        hinge = blend(fore, wrist, .27) if follow else fore
+        join = blend(fore, wrist, .76)
+        vestment(m, upper, fore, wrist, hinge, join, root, elbow, palm, side, cloth)
+        # Reduce the horizontal fullness without shortening the hanging cuffs.
+        p = np.asarray(m.xyz[first:])
+        axis = unit(palm-elbow)
+        across = unit(np.cross(Y,axis))
+        p -= (.16*((p-palm)@across))[:,None]*across
+        m.xyz[first:] = list(p)
+    else:
+        fitted_arm(m, root, side, upper, elbow, fore, palm, wrist, metal, cloth, plate, follow)
+        # Fit mail, every link, lames and the vambrace to the same arm. Shoulders
+        # have a long cap, the forearm tapers more rapidly along the inside edge.
+        p = np.asarray(m.xyz[first:])
+        above = np.array([b[0] == upper for b in m.bones[first:]])
+        for mask, a, b in ((above,root,elbow),(~above,elbow,palm)):
+            u = b-a
+            q = p[mask]-a
+            t = q@u/np.dot(u,u)
+            radial_offset = q-t[:,None]*u
+            if a is root:
+                shoulder = .65 if spirit else .78 if plate or lean else .85
+                k = np.interp(t, [0,.38,.63,.94], [shoulder,shoulder+.02,
+                               .73 if spirit else .88, .75 if spirit else .84])
+            else:
+                wrist_fit = .80 if spirit else .91 if plate else .94
+                k = np.interp(t, [0,.25,.65,.82,1.], [.66 if spirit else .79,
+                               .73 if spirit else .87,.75 if spirit else .83,wrist_fit,1.])
+            p[mask] -= (1-k)[:,None]*radial_offset
+        m.xyz[first:] = list(p)
+    start = len(m.xyz)
+    hand(m, wrist, palm, side, grip, plate and not angel, open_palm)
+    # The palm stays closed around the shaft; scale about the point of contact.
+    k = .82 if spirit else .9 if angel or monk or lean else .95
+    m.xyz[start:] = list(palm+k*(np.asarray(m.xyz[start:])-palm))
+
+
+def fitted_arm(m, root, side, upper, elbow, fore, palm, wrist, metal, cloth, plate, follow):
     hinge = blend(fore, wrist, .27) if follow else fore
     join = blend(fore, wrist, .76)
     angel = m.name in ('radiant-spirit', 'seraph')
     deep = angel or m.name in ('paladin', 'sacred-warrior')
-    if monk:
-        vestment(m, upper, fore, wrist, hinge, join, root, elbow, palm, side, cloth)
-        hand(m, wrist, palm, side, grip, False, open_palm)
-        return
     zeal = m.name == 'zealot'
     bare = zeal or m.name == 'seraph'
     limb, d = unit(elbow-root), unit(palm-elbow)
     tint = SKIN if bare else '45434a'
     start = len(m.xyz)
     n = 28
-    scale = 1.12 if bare else 1
+    scale = 1.02 if bare else 1
     # Deltoid, triceps and inner elbow occupy different planes of the arm.
     m.loft(upper, tint, [(root+t*(elbow-root)+.005*sin(4*t)*X, w*scale, r*scale,
                           tint, hinge if t >= 1 else upper)
-                         for t, w, r in [(-.21, .033, .032), (-.05, .058, .059),
+                         for t, w, r in [(-.17, .029, .028), (-.05, .058, .059),
                                          (.13, .061, .067), (.31, .057, .059),
                                          (.46, .049, .055), (.64, .051, .059),
                                          (.77, .049, .053), (.93, .042, .043),
@@ -381,10 +425,15 @@ def sleeve(m, root, side, upper, elbow, fore, palm, wrist, grip, metal, cloth, p
         row, k = divmod(i, n)
         a = tau*k/n
         if bare:
-            p += X*(.012*max(0, sin(a))**2*sin(row*.57))
-            m.colours[start+i] *= .91+.16*cos(a*3+row*.53)
+            # Biceps faces the bend. Triceps runs lower along the back of the arm.
+            inner = radial(limb,d)
+            angle = np.dot(p-root,inner)/.06
+            biceps = max(0,angle)**2*max(0,1-((row-4.9)/2.2)**2)
+            triceps = max(0,-angle)**2*max(0,1-((row-5.3)/2.6)**2)
+            p += inner*(.011*biceps-.006*triceps)
+            m.colours[start+i] *= .95+.065*cos(a*3+row*.53)+.09*biceps
         else:
-            p += limb*(.009*sin(a*3+row))
+            p += limb*(.004*sin(a*3+row))
             m.finish[start+i] = (MAIL, np.dot(p-root, radial(limb, X)), np.dot(p-root, limb))
     if not bare and not deep:
         first = 4.38 if plate else 3.92 if m.name == 'marksman' else 1.27
@@ -401,10 +450,10 @@ def sleeve(m, root, side, upper, elbow, fore, palm, wrist, grip, metal, cloth, p
                     m.tube(upper,'ac6951',previous,p,.0016,.0016,7,FLESH)
                 previous = p
     if m.name == 'marksman':
-        m.loft(upper, cloth, [(root-.048*limb, .038, .034), (root-.02*limb, .067, .071),
+        m.loft(upper, cloth, [(root-.049*limb, .038, .034), (root-.02*limb, .071, .075),
                               (root+.012*limb, .076, .078), (root+.056*limb, .081, .082),
                               (root+.067*limb, .079, .081, BLUE),
-                              (root+.08*limb, .081, .083, BLUE)], 14, CLOTH, limb, Z, .059)
+                              (root+.08*limb, .081, .083, BLUE)], 32, CLOTH, limb, Z, .037, smooth=4)
     start = len(m.xyz)
     radius = .89 if plate else 1
     m.loft(fore, tint, [(elbow+t*(palm-elbow), radius*w, radius*r, tint, bone)
@@ -444,7 +493,6 @@ def sleeve(m, root, side, upper, elbow, fore, palm, wrist, grip, metal, cloth, p
                             for t, r, tint, bone in [(.33, .055, BOOT, fore), (.37, .055, BELT, fore),
                                                      (.65, .042, RUSSET, fore), (.83, .036, BOOT, join)]],
            18, LEATHER, d, Z)
-    hand(m, wrist, palm, side, grip, plate and not angel, open_palm)
 
 
 def ring(m, bone, p, normal, width, radius, metal=GOLD, across=Y, n=20, sides=6, stretch=1):

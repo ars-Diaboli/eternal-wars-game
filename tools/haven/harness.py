@@ -9,6 +9,85 @@ from skin import (BOOT, BRONZE, CLOTH, DARK, EDGE, GOLD,
 LEATHER = 7
 
 
+def fit_torso(m, first, angel, great, monk, zeal):
+    """Tailor the harness, belt and drape together, keeping the collar seated."""
+    p = np.asarray(m.xyz[first:])
+    y = p[:, 1]
+    spirit = m.name == 'radiant-spirit'
+    # A short ribcage taper above the natural waist, then flare at the pelvis.
+    # Long robes need enough room for both legs as the feet cross in motion.
+    chest = .82 if spirit else .89 if angel or zeal else .94 if great else .91
+    waist = .73 if spirit else .82 if angel or zeal else .87 if great else .89
+    hip = .81 if spirit else .87 if angel else .93 if great or zeal else .96
+    stations = [.0, .34, .49, .61, .685, .81, .88, .94, 1.]
+    width = np.interp(y, stations, [1., .96, hip, waist, waist, chest, chest, .91, .94])
+    depth = np.interp(y, stations, [1., .98, .93, waist+.03, waist+.02, chest+.024,
+                                   .94, .94, .98])
+    p[:, 0] *= depth
+    p[:, 2] *= width
+    # Lifting the belt lengthens the visible leg without changing the height
+    # of the hips, feet, weapon grips or any of the animation pivots.
+    y += np.interp(y, [.0,.28,.59,.63,.77,1.],
+                   [0, .011, .031 if angel else .026, .024, 0, 0])
+    if monk:
+        p[:, 2] *= np.interp(y, [.0,.25,.5,.75], [1.01,.92,.95,1.])
+    m.xyz[first:] = list(p)
+
+
+def breast(m, chest, shell, mode, zeal):
+    """Continuous sternum, clavicle and waist sections with local folds."""
+    from math import exp
+    # y, posture, sagittal radius, transverse radius
+    sections = [
+        (.585, .000, .092, .107), (.625, .001, .099, .119),
+        (.643, .000, .107, .128), (.667, .001, .108, .131),
+        (.695, .001, .101, .125), (.746, .006, .106, .134),
+        (.787, .008, .117, .147), (.815, .007, .118, .153),
+        (.856, .003, .115, .159), (.887,-.001, .100, .157),
+        (.904,-.005, .081, .134), (.916,-.005, .067, .105),
+        (.929, .001, .060, .078)]
+    start = len(m.xyz)
+    n = 72
+    m.loft(chest, shell, [(v(x,y),d,w) for y,x,d,w in sections], n, mode, smooth=4)
+    for i, p in enumerate(m.xyz[start:]):
+        index = start+i
+        a = tau*(i % n)/n
+        u, y, z = cos(a), p[1], abs(p[2])
+        front = max(0, u)
+        if i < n:
+            m.bones[index] = (0,0,0,0)
+        if zeal:
+            # Pectoral origin, shallow costal shelf and the channels over the ribs.
+            pec = exp(-((y-.848+.09*z)/.045)**2-((z-.066)/.065)**4)
+            sternum = exp(-(z/.011)**2-((y-.828)/.085)**2)
+            shelf = exp(-((y-.801+.10*z)/.008)**2-((z-.066)/.072)**4)
+            clavicle = exp(-((y-.888-.14*z)/.008)**2-((z-.059)/.066)**4)
+            ribs = exp(-((y-.761)/.063)**2-((z-.095)/.045)**2)
+            relief = .009*pec-.008*sternum-.005*shelf+.009*clavicle
+            relief += .004*ribs*cos(184*y-72*z)
+            p[0] += front*relief
+            m.colours[index] *= 1+front*(9*relief-.16*shelf-.14*sternum)
+        elif mode == METAL:
+            # A breastplate is a smooth convex shell over a rib cage. The
+            # central keel fades out at both neck and belt.
+            dome = exp(-((y-.807)/.103)**2)
+            p[0] += front*dome*(.010+.015*front**24)
+            p[1] += .017*front**2*dome-.014*front**2*exp(-((y-.674)/.034)**2)
+            m.colours[index] *= .96+.04*cos(a*8)*dome
+        elif mode == CLOTH:
+            # Compression gathers start under the belt, with tension creases
+            # running diagonally from the waist up to the open sleeve.
+            gather = exp(-((y-.663)/.054)**2)
+            stretch = exp(-((y-.765)/.086)**2)
+            ripple = sin(11*a+17*y)+.44*sin(17*a-28*y)
+            tension = sin(72*y-4*cos(a)+.77*sin(3*a))
+            fold = gather*(.008*ripple+.004*sin(191*y+cos(6*a)*2))
+            fold += .006*stretch*tension*(1-.83*front**4)
+            p += v(u*fold,.005*ripple*gather,-sin(a)*fold)
+            m.colours[index] *= .94+13*fold
+            m.finish[index] = (17,.5-.48*sin(a), min(1.,max(0.,(.906-p[1])/.27)))
+
+
 def sunburst(m, chest, center, size, shell):
     """Individual stamped rays follow the curvature of the sternum."""
     first = len(m.xyz)
@@ -126,6 +205,11 @@ def shoe(m, foot, ankle, s, steel, plated):
             p = ankle + v(.043+.101*cos(a),-.043,.046*sin(a))
             u = v(-.101*sin(a),0,.046*cos(a))
             m.tube(foot,'c09c71',p-.052*u,p+.052*u,.0013,n=6)
+    if plated:
+        # Roll the lower edge of articulated sabatons under the welt. Compress
+        # the hidden portion instead of flattening its cap into zero-area faces.
+        for p in m.xyz[start:]:
+            p[1] += .87*max(ankle[1]-.041-p[1],0)
     for p in m.xyz[first:]:
         t = p[0]-ankle[0]
         p[2] += (.36 if s > 0 else -.13)*t
@@ -151,7 +235,42 @@ def lame(m, bone, p, axis, depth, width, length, steel, flare=.008):
 
 def leggings(m, thigh, shin, foot, s, steel, plate, angel, great, monk):
     hip, knee, ankle = [m.joints[b][2] for b in (thigh, shin, foot)]
+    start = len(m.xyz)
     shoe(m, foot, ankle, s, steel, plate and m.name != 'crusader')
+    lean = angel or m.name == 'archer'
+    # Keep the heel grounded while narrowing the leather last under the arch.
+    p = np.asarray(m.xyz[start:])
+    delta = p-ankle
+    along = delta[:,0]
+    splay = (.36 if s > 0 else -.13)*along
+    arch = np.exp(-((along-.045)/.037)**2)
+    p[:,2] -= (delta[:,2]-splay)*((.17 if lean else .09)+.09*arch)
+    p[:,0] -= along*(.115 if lean else .065)
+    p[:,1] += .003*np.maximum(0,arch-.1)
+    m.xyz[start:] = list(p)
+    start = len(m.xyz)
+    leg(m, thigh, shin, s, steel, plate, angel, great, monk, hip, knee, ankle)
+    # The calf peaks high behind the knee and tapers into the ankle. Preserve
+    # the knee poleyn and the leg axis through even the longest lunging stance.
+    p = np.asarray(m.xyz[start:])
+    top = np.array([b[0] == thigh for b in m.bones[start:]])
+    for mask, a, b in ((top,knee,hip),(~top,ankle,knee)):
+        u = b-a
+        q = p[mask]-a
+        t = q@u/np.dot(u,u)
+        if a is knee:
+            widths = np.interp(t,[0,.26,.54,1.],[.89,.92,.99,1.])
+            line = np.zeros_like(t)
+        else:
+            widths = np.interp(t,[0,.16,.28,.59,.78,1.],[.91,.83,.80,.97,.94,.87])
+            line = -.006*np.exp(-((t-.62)/.21)**2)
+        if lean:
+            widths *= .90
+        p[mask] += (widths-1)[:,None]*(q-t[:,None]*u)+line[:,None]*X
+    m.xyz[start:] = list(p)
+
+
+def leg(m, thigh, shin, s, steel, plate, angel, great, monk, hip, knee, ankle):
     calf = knee-ankle
     axis = unit(calf)
     upper = unit(hip-knee)

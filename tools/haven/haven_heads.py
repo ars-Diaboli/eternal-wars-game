@@ -98,8 +98,13 @@ def face(m, head, angel, plate, trim):
     start = len(m.xyz)
     joints = len(m.joints)
     if m.detail:
-        from haven_portraits import combat_face
+        from haven_portraits import combat_face, throat
+        throat(m, head, angel)
+        start = len(m.xyz)
         combat_face(m, head, c, angel, plate, bald)
+        # Fit the skull and its headwear together without moving a hair pivot.
+        for p in m.xyz[start:]:
+            p[:] = c+(p-c)*v(.94, .968, .915 if bald else .94)
     else:
         portrait(m, head, c, angel, bald)
         headdress(m, head, c, angel, plate, bald)
@@ -240,7 +245,10 @@ def great_helm(m, head, steel, trim, plume):
     c = v(.025, 1.06)
     if m.detail:
         from haven_portraits import combat_helm
+        start = len(m.xyz)
         combat_helm(m, head, c, steel, trim, plume)
+        for p in m.xyz[start:]:
+            p[:] = c+(p-c)*v(.935,.96,.874)
         return
     # A ridged face plate, turned lower lip and separate visor flanges.
     # The crown narrows toward the back and the jaw protects the gorget.
@@ -289,7 +297,13 @@ def great_helm(m, head, steel, trim, plume):
 def hood(m, head, chest, cloth, trim):
     if m.detail:
         from haven_portraits import combat_hood
+        start = len(m.xyz)
         combat_hood(m, head, chest, cloth)
+        for i in range(start,len(m.xyz)):
+            if m.bones[i][0] == head:
+                p = m.xyz[i]
+                p[0] += .017*(p[1]-1.02)/.099
+                p[2] *= .89
         return
     # The open rim folds back on itself to form a deep, unlit cavity.
     priest = m.name == 'priest'

@@ -10,6 +10,83 @@ from .sylvan_detail import (EMERALD, LEATHER, MALT, PINE, SILVER, SKIN, TIMBER, 
                             band, cord, fingers, jewel, leaf_panel, lens, wind)
 
 
+def conformation(m, deer, mounted):
+    """High withers, tucked flank, arching crest and tapered pasterns."""
+    p = np.array(m.xyz)
+    x,y,z = p.T
+    group = np.array([name.split('_')[0] for name,_,_ in m.joints])[np.array(m.bones)[:,0]]
+    head = np.isin(group,('Rein','Jaw'))
+    # Shorten the stag's face relative to the other coursers. Keep the bit attached.
+    ratio = .82 if deer else .92 if mounted else .89
+    x[head] = .392+(x[head]-.392)*ratio
+    y[head] = .969+(y[head]-.969)*(.94 if deer else .965)
+    z[head] *= .91
+    if mounted:
+        # Preserve the bridle end of the blended reins.
+        reins = (group=='Arm') & (x>.30)
+        t = np.clip((x[reins]-.30)/.275,0,1)
+        x[reins] -= (1-ratio)*(x[reins]-.392)*t
+        z[reins] *= 1-.09*t
+        rider = np.isin(group,('Rider','Arm','Joust','Skull')) & (x<.21)
+        y[rider] += np.clip((y[rider]-.71)/.32,0,1)*.036
+        face = group=='Skull'
+        z[face] *= .92
+        x[face] = -.057+(x[face]+.057)*.91
+    else:
+        # The unicorn carries the poll above its crest. The doe has a finer throatlatch.
+        neck = group=='Ram'
+        z[neck] *= .89
+        x[neck] -= (.025 if deer else .032)*np.exp(-((y[neck]-.765)/.121)**2)
+    z *= np.interp(y,[0,.15,.4,.6,.8,1.05],[.91,.96,.93,.95,.98,1])
+    belly = (group=='Body') & (y<.56)
+    y[belly] += .034*np.exp(-((x[belly]+.14)/.15)**2)*np.clip((.56-y[belly])/.15,0,1)
+    y += np.interp(y,[0,.09,.26,.43,.65,.82,1.04,1.58],
+                   [0,0,.026,.046,.054,.072,.088,.088])*(1.3 if deer else 1)
+    m.xyz = list(p)
+
+
+def raptor_profile(m, high):
+    """A longer neck and a leaner face give the two birds their painted S-curve."""
+    p = np.array(m.xyz)
+    x,y,z = p.T
+    group = np.array([name.split('_')[0] for name,_,_ in m.joints])[np.array(m.bones)[:,0]]
+    face = np.isin(group,('Skull','Jaw','Plume'))
+    neck = np.isin(group,('Body','Neck'))
+    x[face] = .194+(x[face]-.194)*.91
+    z[face] *= .86
+    y[face] = 1.038+(y[face]-1.038)*.84
+    x[neck] = .129+(x[neck]-.129)*np.interp(y[neck],[.51,.82,1],[.96,.79,.93])
+    x[neck] -= .044*np.exp(-((y[neck]-.872)/.103)**2)
+    z[neck] *= np.interp(y[neck],[.34,.62,.86,1],[.98,.92,.79,.84])
+    y[neck|face] += np.interp(y[neck|face],[.55,.76,.98,1.19],[0,.016,.105,.105])
+    train = group=='Train'
+    x[train] = -.15+(x[train]+.15)*(1.12 if high else 1.065)
+    m.xyz = list(p)
+
+
+def heartwood(m, crown, girth, ancient):
+    """Split the brow and sink the old knot sockets into a crooked bole."""
+    for s in SIDES:
+        eye = v(.083+.093*girth,.922+.018*s,.046*girth*s)
+        for i in range(4):
+            root = eye+v(.012-.004*i,-.023-.008*i,.021*s)
+            path = [root,root+v(.015,-.029,.018*s),root+v(-.002,-.081,.011*s),
+                    root+v(-.046,-.131,-.029*s),root+v(-.092,-.243-.017*i,-.012*s)]
+            cord(m,crown,'705337' if ancient else '856544',path,
+                 [.006,.009,.011,.008,.001],TIMBER,9,5,'b69b6b')
+        for i in range(3):
+            p = eye+v(.019,.028+.014*i,-.041*s)
+            path = [p,p+v(.009,.011,.038*s),p+v(-.025,.024,.098*s),
+                    p+v(-.112,.045,.147*s),p+v(-.199,.099,.156*s)]
+            cord(m,crown,'584328',path,[.005,.014,.017,.008,.002],TIMBER,10,5,'a0845c')
+    p = np.array(m.xyz)
+    x,y,z = p.T
+    z *= np.interp(y,[0,.19,.44,.68,1,1.2],[1,.98,.89,.98,.97,1.07 if ancient else .95])
+    x += np.interp(y,[.09,.39,.61,.92,1.23],[0,-.038,-.014,.037,-.025])
+    y += np.interp(y,[0,.25,.49,.79,1,1.37],[0,0,.016,.077,.081,.132])
+    m.xyz = list(p)
+
+
 def features(m, neck, head, jaw, eye, nose, coat, w, mounted, deer, silver):
     shade = '8897b5' if deer else 'aea59c'
     mouth = '403f4c' if deer else '706665'
@@ -38,10 +115,12 @@ def features(m, neck, head, jaw, eye, nose, coat, w, mounted, deer, silver):
         lens(m,head,'201d25',p+.009*n,n,.022,.015,.009,CLOTH)
         lens(m,head,'3a4552' if deer else '4e3226',p+.017*n,n,.013,.012,.003,CLOTH)
         lens(m,head,'120d11',p+.02*n,n,.011,.006,.003,CLOTH)
-        lens(m,head,IVORY,p+.023*n+v(.005,.006),n,.003,.003,.0015,LIGHT)
+        lens(m,head,IVORY,p+.023*n+v(.005,.006),n,.0019,.0019,.001,LIGHT)
         for side in SIDES:
             path = [p+.015*n+.026*i*X/5+(side*.014*(1-(i/5)**2)+.004*i/5)*Y for i in range(-5,6)]
-            cord(m,head,SHADOW,path,.0024,FUR,7)
+            cord(m,head,SHADOW,path,.0018,FUR,7)
+            cord(m,head,shade,[q+.004*side*Y-.004*n for q in path],
+                 [.001,.003,.004,.005,.006,.006,.005,.005,.004,.003,.001],FUR,9,3,coat)
         cord(m,head,coat,[p+v(-.062,.003),p+v(-.031,.021,.005*s),
              p+v(.007,.023,.003*s),p+v(.042,.012,-.018*s)],
              [.006,.009,.009,.002],FUR,12,4,PALE)
@@ -347,9 +426,9 @@ def raptor(m,head,jaw,core,down,quill,pale):
         p = v(.276,1.057,s*.078)
         lens(m,head,'421a10',p,n,.033,.021,.012,FUR)
         lens(m,head,SHADOW,p+.006*n,n,.024,.016,.009,CLOTH)
-        lens(m,head,pale,p+.013*n,n,.014,.013,.006,LIGHT)
-        lens(m,head,'231412',p+.019*n+.003*X,n,.006,.009,.002,CLOTH)
-        lens(m,head,IVORY,p+.021*n+v(.005,.004),n,.0026,.0026,.0012,LIGHT)
+        lens(m,head,'cf7423',p+.013*n,n,.012,.011,.006,CLOTH)
+        lens(m,head,'231412',p+.019*n+.003*X,n,.007,.007,.002,CLOTH)
+        lens(m,head,IVORY,p+.021*n+v(.005,.004),n,.0018,.0018,.001,LIGHT)
         cord(m,head,core,[p+v(.042,.006,-.013*s),p+v(.016,.01,.009*s),
              p+v(-.017,.021,.012*s),p+v(-.049,.03),p+v(-.101,.086)],
              [.004,.01,.013,.017,.0008],FUR,11,4,quill)

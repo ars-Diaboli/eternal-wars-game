@@ -127,14 +127,55 @@ def court_face(m, head, p, flesh, elf, mask, hood, helm):
     # high cheek, long swept ear and cold pigments particular to the dark court.
     feminine = not (mask or 'raider' in m.name)
     tone = ('bcb2bf' if mask else 'cdbecd') if elf else flesh
+    start = len(m.xyz)
     face(m, head, p-.005*Y, tone, '463044' if mask else PALE if elf else flesh, feminine, 1.24, False)
+    # Keep the inset iris and sculpted brow on the face surface. Stretch the
+    # outer canthus up into a narrow temple and hollow beneath the cheekbone.
+    pts = np.array(m.xyz[start:])
+    dye = np.array(m.colours[start:])
+    x,y,z = ((pts-p+.005*Y)/.00124).T.copy()
+    side = abs(z)
+    front = np.clip((x-10)/29,0,1)
+    cheek = front*np.exp(-((y+6)/9)**2-((side-32)/13)**2)
+    hollow = front*np.exp(-((y+22)/10)**2-((side-32)/12)**2)
+    arch = front*np.exp(-((y-10)/13)**2-((side-34)/13)**2)
+    pts[:,0] += .0019*cheek-(.0016 if feminine else .003)*hollow
+    pts[:,1] += .0033*arch
+    pts[:,2] *= 1+.038*cheek-.041*hollow
+    dye *= (1-.105*hollow-.29*arch)[:,None]
+    # Replace the spirit's lip pigment with a tapered contour. The upper
+    # vermilion peaks on either side of the philtrum, the lower one rolls
+    # into the crease above the chin.
+    seam = -32-.004*side**2+.32*np.sin(z*.18)
+    h = y-seam
+    width = np.clip(1-(side/15.8)**2,0,1)
+    peak = np.exp(-((side-4.1)/3.7)**2)
+    upper = np.exp(-((h-1.6-.61*peak)/1.9)**2)
+    lower = np.exp(-((h+2.35)/2.31)**2)
+    split = np.exp(-(h/1.03)**2)
+    influence = front*width
+    pts[:,0] += .00124*influence*(.86*upper+1.12*lower-1.06*split)
+    clear = np.clip((x-42)/10,0,1)*np.clip((25-side)/6,0,1)*np.clip((11-abs(y+32))/3,0,1)
+    tint = colour('995d70' if elf else '995562' if flesh=='dfabc1' else '825437')
+    local = colour(tone)*(1-.14*np.exp(-((h+5.9)/2.3)**2)*width)[:,None]
+    cover = width**.53*np.clip(upper+.91*lower+.75*split,0,1)
+    local += (tint*(.81+.38*lower)[:,None]-local)*cover[:,None]
+    local *= (1-.74*split*width**.35)[:,None]
+    dye += clear[:,None]*(local-dye)
+    # The neck skin is weighted to both the spine and the skull. Flare
+    # the base over the cuirass at the clavicles and narrow the throat.
+    if feminine:
+        neck = np.array([b[1]==head for b in m.bones[start:]])
+        t = np.clip((pts[neck,1]-.91)/.106,0,1)
+        flare = np.exp(-((t-.05)/.31)**2)
+        pts[neck,2] *= .79+1.09*flare+.21*t*t
+        pts[neck,0] = .009+(pts[neck,0]-.009)*(.84+.53*flare+.15*t)
+    iris = (x>56)&(((side-20.6)/3.3)**2+((y-6.1)/2.3)**2<1)&(dye[:,2]>.049)&(dye[:,0]<.4)
+    dye[iris] *= [2.4,.72,1.52] if elf else [5.4,1.3,.21]
+    m.xyz[start:] = list(pts)
+    m.colours[start:] = list(np.clip(dye,0,1))
     for s in SIDES:
         side = s*Z
-        eye = p+v(.078,.002,.028*s)
-        muscle(m, head, eye-.005*Y, eye+.005*Y, .0052, .0028, IRIS if elf else 'e35e47', LIGHT, Z, 10)
-        cord(m, head, [p+v(.076,.007,.01*s), p+v(.07,.014,.029*s),
-             p+v(.055,.016,.045*s), p+v(.039,.016,.058*s)], [.0015,.0029,.0026,.0003],
-             INK, FUR, 7)
         if elf:
             # Cup of the ear lies behind its raised helix and forward tragus.
             tip = p+v(-.073,.056,.153*s)
@@ -459,6 +500,17 @@ def diadem(m, head, pony, p, tie, elite):
               [.004,.01,.012,.011,.008,.004,.0003],
               ('b7a99f','d6ceca','e3ddd4')[j%3],FUR,7,PALE)
     if elite:
+        # A continuous silver fillet seats the blades of the crown against
+        # the swept hairline, including the deep recesses at the temples.
+        for s in SIDES:
+            path = [p+v(.072,.037), p+v(.066,.043,.031*s), p+v(.052,.044,.055*s),
+                    p+v(.021,.036,.071*s), p+v(-.019,.031,.072*s),
+                    p+v(-.063,.041,.061*s)]
+            cord(m,head,path,[(.009,.006),(.008,.006),(.011,.009),
+                 (.013,.009),(.011,.007),(.005,.004)],PLATE,POLISH,14,SLATE,Y)
+            for h in (-.007,.007):
+                cord(m,head,[q+h*Y+.004*X+.005*i*s*Z/3 for i,q in enumerate(path)],
+                     [.002,.002,.002,.002,.002,.001],EDGE,METAL,8)
         for s in SIDES:
             for i in range(5):
                 a = p+v(.068-.019*i,.023,.016*s*i)

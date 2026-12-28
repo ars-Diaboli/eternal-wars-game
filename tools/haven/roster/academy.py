@@ -29,6 +29,12 @@ def model(name, detail=False):
     }[name]
     m = Skin(name, metres, detail)
     family(m, m.bone('Spine', 0, v(0, .54)))
+    if detail and family in (gremlin, dwarf):
+        from roster import workshop
+        workshop.fit_crew(m, family == gremlin)
+    if detail and family in (caster, spirit):
+        from roster.academy_detail import anatomy
+        anatomy(m)
     return m
 
 
@@ -1147,12 +1153,12 @@ def arcanist_head(m, spine, skin, hair, woman, size=1, bald=False):
     c = v(.035, 1.043+.045*(size-1))
     neck = c-v(.019, .089*size)
     head = m.bone('Skull', spine, neck)
-    m.loft(spine, skin, [(v(0, .878), .066*size, .072*size), (neck, .035*size, .039*size),
-                         (c-.044*size*Y, .043*size, .043*size, skin, head)], 16 if m.detail else 8, 10)
     if m.detail:
         from roster.academy_detail import face
         face(m, head, c, skin, hair, woman, size, bald)
         return head, c
+    m.loft(spine, skin, [(v(0, .878), .066*size, .072*size), (neck, .035*size, .039*size),
+                         (c-.044*size*Y, .043*size, .043*size, skin, head)], 8, 10)
     # Profile radii run down the bridge, under the iris, across the cheek and around the temple.
     dark = '33466c' if woman else '2b2731' if bald else '503534'
     rows = [(-67, 55, 48, 30, 21, -19), (-57, 63, 54, 35, 36, -28),

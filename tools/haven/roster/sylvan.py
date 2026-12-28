@@ -23,6 +23,7 @@ def model(name, detail=False):
         m = woodland(name, detail)
     if detail:
         m.round_lofts()
+        m.angle_normals = True
     return m
 
 
@@ -45,16 +46,38 @@ def woodland(name, detail):
     breadth = .114 if fey else .128 if name == 'hunter' else .175 if goat else .148
     raw = goat and not high
     waist = .059 if fey else .083 if raw or dance else .089
-    m.loft(chest, coat, [(v(-.015, .475), waist+.029, .116 if fey else .133, coat, 0),
-                         (v(0, .562), waist+.014, .119),
-                         (v(0, .635), waist, .083 if fey else .099),
-                         (v(.003, .714), waist+.007, breadth*.79),
-                         (v(.012, .784), waist+.022, breadth*.91),
-                         (v(.016, .830), waist+.025, breadth),
-                         (v(.008, .877), waist+.011, breadth*.97),
-                         (v(.004, .925), waist*.74, .087)], 28 if detail else 12, 10 if raw else 7 if archer or dance else CLOTH)
-    m.loft(chest, skin, [(v(.006,.89),.061, .087), (v(.022,.939),.04,.037),
-                         (v(.03,1.008)+seat,.038,.036)], 8,10)
+    torso = [(v(-.015, .475), waist+.029, .116 if fey else .133, coat, 0),
+             (v(0, .562), waist+.014, .119),
+             (v(0, .635), waist, .083 if fey else .099),
+             (v(.003, .714), waist+.007, breadth*.79),
+             (v(.012, .784), waist+.022, breadth*.91),
+             (v(.016, .830), waist+.025, breadth),
+             (v(.008, .877), waist+.011, breadth*.97),
+             (v(.004, .925), waist*.74, .087)]
+    if detail and raw:
+        # Model the linea alba and obliques within one continuous abdominal wall.
+        from .sylvan_detail import abdomen
+        abdomen(m, chest, torso)
+    elif detail and fey:
+        # A low bodice leaves a continuous curved sweep from shoulder to throat.
+        m.loft(chest,coat,torso[:-2]+[(v(.013,.855),.083,.112),
+                                     (v(.011,.862),.08,.109,trim)],32,CLOTH)
+    else:
+        m.loft(chest, coat, torso, 28 if detail else 12, 10 if raw else 7 if archer or dance else CLOTH)
+    if detail and fey:
+        m.loft(chest,skin,[(v(.011,.842),.076,.103),(v(.008,.864),.071,.111),
+                           (v(.004,.884),.059,.119),(v(.004,.896),.051,.109),
+                           (v(.006,.908),.044,.072),(v(.01,.921),.037,.044),
+                           (v(.017,.944),.031,.029),(v(.026,.967),.029,.026),
+                           (v(.034,.988),.032,.029),(v(.037,1.009),.033,.034)],36,10,smooth=4)
+    elif detail:
+        r = .031 if name=='hunter' else .044 if goat else .038
+        m.loft(chest,skin,[(v(.004,.89),.061,.083),(v(.009,.919),r*1.25,r*1.37),
+                           (v(.015,.944),r,r),(v(.022,.965),r*.96,r*.92),
+                           (v(.026,1.026)+seat,r*1.12,r)],24,10,smooth=3)
+    else:
+        m.loft(chest, skin, [(v(.006,.89),.061, .087), (v(.022,.939),.04,.037),
+                             (v(.03,1.008)+seat,.038,.036)], 8,10)
     if not fey:
         m.loft(0, '523722', [(v(0, .542), waist+.031, .14, trim),
                              (v(0, .551), waist+.033, .141), (v(0, .591), waist+.019, .123)], 10, 7)
@@ -81,7 +104,7 @@ def woodland(name, detail):
 
     for s in SIDES:
         hind(m, s, goat)
-        if raw:
+        if raw and not detail:
             # Sculpt each pectoral into the ribs with a short tapered undercut.
             m.loft(chest, skin, [(v(.082,.768,.054*s),.024,.042,'8b563e'),
                                  (v(.081,.787,.066*s),.049,.073),
@@ -93,7 +116,7 @@ def woodland(name, detail):
                 m.oval(chest, 'c08c69', p,(.021,.034,.033), 7, 10)
                 m.vane(chest, p+v(.004,-.043,.009*s),
                        p+v(-.034,.024,.077*s),.016,X,'8d5d45','b4815d',10,.48)
-        elif not druid:
+        elif not druid and not raw:
             leaf(chest, v(.018, .911, s*breadth*.72), v(waist+.037, .705, -.022*s),
                  X, .032,coat,trim,7,.039)
             for k in range(4 if fey or goat else 3):
@@ -238,6 +261,9 @@ def woodland(name, detail):
                 sabre(m, grip, h, direction, .595 if high else .49, trim)
             if goat:
                 satyr_gear(m, chest, grip, h, s, high)
+    if detail:
+        from .sylvan_detail import proportions
+        proportions(m, goat, fey, druid, dance)
     return m
 
 
@@ -692,6 +718,9 @@ def courser(name, detail):
         m.tube(head, HIDE, nose-.066*muzzle, nose-.046*muzzle, .061, .061, 9, 7)
         rider(m, head, nose, silver)
         pegasus_wings(m, silver)
+    if detail:
+        from .sylvan_beasts import conformation
+        conformation(m, deer, mounted)
     return m
 
 
@@ -1134,6 +1163,9 @@ def phoenix(name, detail):
                        (core, quill if high else down, pale if high else quill), side*arch)
                 pinion(skin, a+.046*Y+.039*side*normal, .56*a+.44*end+.073*normal*side,
                        normal*side, .065, (down, quill, pale if high else quill), side*arch*.51)
+    if detail:
+        from .sylvan_beasts import raptor_profile
+        raptor_profile(m, high)
     return m
 
 
@@ -1310,6 +1342,9 @@ def treant(name, detail):
                 branch = bud+.043*d+.045*Y
                 bough(canopy, [high-.021*Y,bud,branch], [.008,.006,.001], 4)
                 m.spike(canopy, outer, bud, bud+.069*j*side+.027*Y, .006, 6)
+    if detail:
+        from .sylvan_beasts import heartwood
+        heartwood(m, crown, girth, ancient)
     for p in m.xyz:
         p[1] = max(p[1], 0)
     return m

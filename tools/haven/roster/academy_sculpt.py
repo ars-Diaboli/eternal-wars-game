@@ -55,64 +55,115 @@ def fissure(m, joint, path):
           for i in range(len(path))], 4, LIGHT, 'a0efff')
 
 
+def vein(m, joint, axis, path):
+    """Seat the luminous fault in the outer face of the carved muscle.
+    Find the outermost triangle along the view axis at each short interval."""
+    faces = np.asarray(m.tris)
+    anchors = np.asarray(m.bones)[:,0]
+    rock = np.asarray([f[0] == STONE for f in m.finish])
+    faces = faces[(anchors[faces[:,0]] == joint) & rock[faces[:,0]]]
+    a,b,c = np.asarray(m.xyz)[faces].transpose(1,0,2)
+    edge = b-a
+    cross = np.cross(axis,c-a)
+    det = np.einsum('ij,ij->i',edge,cross)
+    live = np.abs(det)>1e-10
+    a,edge,cross,det,c = (x[live] for x in (a,edge,cross,det,c))
+    normal = np.cross(edge,c-a)
+    q = np.cross(edge,axis)
+    samples = []
+    for p,r in zip(path,path[1:]):
+        for t in np.arange(0,1,.125):
+            pos = p+(r-p)*t
+            u,w,d = (np.einsum('ij,ij->i',pos-a,col)/det for col in (cross,q,normal))
+            hits = d[(u>=0)&(w>=0)&(u+w<=1)]
+            if len(hits):
+                samples.append(pos+axis*(hits.max()+.001))
+    if len(samples) > 2:
+        fissure(m,joint,samples)
+
+
 def grotesque(m, head, jaw, c, black, stone, rim, dark):
-    # A receding forehead, hollow eye line and flaring zygomatic arch.
-    rows = [(-.092, .021, .097, .082, dark), (-.066, .01, .119, .108, stone),
-            (-.033, .009, .121, .122, stone), (-.016, .001, .115, .123, dark),
-            (.009, -.009, .117, .119, dark), (.034, -.003, .13, .121, stone),
-            (.064, -.004, .127, .117, stone), (.087, -.013, .108, .096, stone),
-            (.11, -.027, .082, .074, stone), (.122, -.038, .047, .049, rim)]
-    m.loft(head, stone, [(c+v(x, h), d, w, col) for h, x, d, w, col in rows], 30, STONE, smooth=3)
-    # Mouth cavity is anchored to the jaw so the dark palate opens with it.
-    m.loft(jaw, CAVITY, [(c+v(.096, -.106), .078, .074), (c+v(.088, -.074), .089, .086),
-                          (c+v(.074, -.043), .091, .083)], 12, STONE)
-    m.loft(jaw, stone, [(c+v(.133, -.164), .019, .025, dark),
-                       (c+v(.113, -.143), .045, .046), (c+v(.105, -.126), .064, .066, rim),
-                       (c+v(.081, -.112), .096, .081), (c+v(.084, -.093), .092, .085, dark)],
-           22, STONE, smooth=3)
-    m.loft(head, stone, [(c+v(.126, -.076), .042, .054, dark), (c+v(.121, -.065), .064, .077),
-                         (c+v(.127, -.043), .064, .061), (c+v(.134, -.031), .062, .045, rim),
-                         (c+v(.128, -.018), .044, .031), (c+v(.111, .018), .023, .016, rim)],
-           24, STONE, smooth=3)
+    # Recess the sockets in the stone, meeting the nasal bridge at a glabella.
+    # This continuous mask replaces the round separate planes of the cheek.
+    rows = [(-.123,.042,.063,.056,dark),(-.097,.03,.096,.089,stone),
+            (-.079,.024,.12,.099,stone),(-.058,.019,.132,.107,stone),
+            (-.039,.014,.134,.122,stone),(-.025,.01,.131,.126,rim),
+            (-.009,.008,.125,.12,stone),(.009,.007,.128,.116,dark),
+            (.023,.006,.136,.121,stone),(.043,.002,.137,.126,stone),
+            (.069,-.01,.126,.118,stone),(.09,-.017,.11,.102,stone),
+            (.107,-.024,.09,.078,stone),(.12,-.032,.053,.041,stone),
+            (.124,-.031,.016,.018,stone)]
+    start = len(m.xyz)
+    m.loft(head,stone,[(c+v(x,h),d,w,col) for h,x,d,w,col in rows],68,STONE,smooth=4)
+    skull = np.array(m.xyz[start:])-c
+    x,h,z = skull.T
+    z = np.abs(z)
+    def plane(y, width, mid, depth):
+        return np.exp(-((h-y)/width)**2-((z-mid)/depth)**2)
+    socket = plane(.002+.24*(z-.064),.021,.067,.039)
+    fold = plane(.04+.27*(z-.064),.017,.061,.048)
+    cheek = plane(-.025+.26*(z-.074),.021,.081,.063)
+    bridge = plane(.004,.061,0,.033)
+    x += np.clip(x/.07,0,1)*(.033*bridge+.026*fold+.03*cheek-.034*socket)
+    m.xyz[start:] = list(skull+c)
+
+    # Recessed mouth cut between the snarl and a pointed lower jaw.
+    m.loft(jaw, CAVITY, [(c+v(.105,-.121),.063,.052), (c+v(.1,-.101),.082,.071),
+                          (c+v(.098,-.084),.085,.08), (c+v(.082,-.064),.082,.069)], 26, STONE)
+    m.loft(jaw, stone, [(c+v(.141,-.161),.012,.013,dark),(c+v(.134,-.15),.026,.028),
+                        (c+v(.119,-.135),.051,.045),(c+v(.103,-.113),.075,.068,rim),
+                        (c+v(.117,-.102),.065,.069),(c+v(.126,-.094),.056,.061,dark)],
+           32,STONE,smooth=3)
+    m.loft(head,stone,[(c+v(.127,-.081),.049,.056,dark),(c+v(.129,-.073),.058,.071),
+                       (c+v(.121,-.061),.064,.074),(c+v(.112,-.043),.069,.059),
+                       (c+v(.118,-.031),.055,.046)],30,STONE,smooth=3)
+    m.loft(head,stone,[(c+v(.177,-.061),.016,.016,dark),(c+v(.17,-.05),.038,.029),
+                       (c+v(.166,-.035),.044,.034,rim),(c+v(.15,-.013),.04,.024),
+                       (c+v(.136,.008),.028,.019),(c+v(.122,.032),.019,.02)],
+           24,STONE,smooth=3)
     for s in SIDES:
-        eye = c+v(.107, .002, .071*s)
-        spindle(m, head, CAVITY, eye+v(.03, -.009, -.044*s), eye+v(-.038, .018, .046*s),
-                .022, .028, 8, across=Y)
-        spindle(m, head, '94dfff' if black else '69615b', eye+v(.034, -.007, -.033*s),
-                eye+v(-.006, .012, .038*s), .01, .015, 8, LIGHT if black else STONE, Y)
+        eye = c+v(.112,.001,.064*s)
+        spindle(m,head,CAVITY,eye+v(.025,-.009,-.038*s),eye+v(-.046,.012,.048*s),
+                .015,.022,10,across=Y)
+        spindle(m,head,'95defc' if black else '635d5a',eye+v(.024,-.007,-.021*s),
+                eye+v(-.012,.008,.027*s),.007,.011,9,LIGHT if black else STONE,Y)
         if not black:
-            m.oval(head, CAVITY, eye+v(.028, .003, .002*s), (.006, .009, .008), 6, STONE)
-        # Project the two planes of the scowl past the eye sockets.
-        sweep(m, head, stone, [c+v(.134, .011, .005*s), c+v(.131, .023, .044*s),
-              c+v(.101, .053, .088*s), c+v(.054, .061, .128*s), c+v(-.011, .047, .155*s)],
-              [.021, (.029, .026), (.037, .033), .027, .005], 9, edge=rim, across=Y)
-        sweep(m, head, stone, [c+v(.153, -.042, .047*s), c+v(.113, -.027, .081*s),
-              c+v(.083, -.018, .117*s), c+v(.021, -.009, .132*s)],
-              [.012, .019, .024, .012], 8, edge=rim, across=Y)
-        spindle(m, jaw, stone, c+v(.005, -.016, .096*s), c+v(.098, -.129, .054*s),
-                .038, .042, 9, edge=dark)
-        # Nostrils and individually seated, irregular upper and lower teeth.
-        spindle(m, head, stone, c+v(.177, -.061, .031*s), c+v(.166, -.025, .029*s),
-                .02, .022, 8, edge=rim)
-        m.oval(head, CAVITY, c+v(.19, -.049, .032*s), (.008, .01, .009), 10, STONE)
-        sweep(m, head, stone, [c+v(.113,-.018,.066*s), c+v(.141,-.031,.066*s),
-              c+v(.153,-.044,.059*s), c+v(.143,-.059,.071*s), c+v(.109,-.067,.095*s)],
-              [.008,.013,.012,.008,.003], 7, edge=rim)
-        sweep(m, jaw, stone, [c+v(.17,-.092,0), c+v(.166,-.089,.036*s),
-              c+v(.142,-.087,.068*s), c+v(.103,-.081,.089*s), c+v(.072,-.067,.101*s)],
-              [.009,.01,.012,.016,.009], 7, edge=rim)
+            m.oval(head,CAVITY,eye+v(.013,.001,0),(.005,.006,.006),8,STONE)
+        # An overhang projects past each slit and continues into the folded ear.
+        sweep(m,head,stone,[c+v(.141,.012,.01*s),c+v(.14,.02,.031*s),
+              c+v(.123,.032,.066*s),c+v(.085,.044,.107*s),c+v(.018,.04,.133*s),
+              c+v(-.025,.046,.16*s)],[.01,.019,(.019,.03),(.022,.028),.02,.004],
+              10,edge=rim,across=Y)
+        sweep(m,head,stone,[c+v(.144,-.016,.031*s),c+v(.128,-.017,.059*s),
+              c+v(.101,-.008,.092*s),c+v(.066,.001,.118*s),c+v(.035,.005,.12*s)],
+              [.005,.009,.012,.014,.006],8,edge=rim,across=Y)
+        sweep(m,head,stone,[c+v(.159,-.056,.05*s),c+v(.129,-.046,.085*s),
+              c+v(.093,-.035,.112*s),c+v(.014,-.015,.124*s)],
+              [.012,.017,.024,.013],8,edge=rim,across=Y)
+        sweep(m,jaw,stone,[c+v(.015,-.036,.1*s),c+v(.017,-.079,.091*s),
+              c+v(.052,-.106,.084*s),c+v(.126,-.137,.034*s)],
+              [.023,(.041,.034),(.036,.024),.014],10,edge=dark)
+        # Hooked nostrils with a recessed opening under the curled outer rim.
+        sweep(m,head,stone,[c+v(.177,-.057,.017*s),c+v(.186,-.039,.032*s),
+              c+v(.172,-.033,.046*s),c+v(.16,-.05,.049*s),c+v(.151,-.061,.057*s)],
+              [.009,.014,.014,.012,.005],8,edge=rim)
+        m.oval(head,CAVITY,c+v(.187,-.049,.032*s),(.009,.008,.011),10,STONE)
         for i in range(3):
-            root = c+v(.109-.019*i, .047+.018*i, .026*s)
-            sweep(m, head, stone, [root-.024*s*Z, root+.009*X, root+v(-.007,.014,.028*s)],
-                  [.005,.008,.003], 5, edge=rim)
+            p = c+v(.143-.014*i,.041+.016*i,.018*s)
+            sweep(m,head,stone,[p-.016*s*Z,p+.003*X,p+v(-.018,.015,.038*s)],
+                  [.003,.005,.001],6,edge=rim)
+        # Both corners fall away from the muzzle, with longer lateral canines.
+        for bone,y,k in ((head,-.073,.183),(jaw,-.097,.18)):
+            lip = [c+v(k-.061*t*t,y-.013*t*t,.079*t*s) for t in (0,.29,.55,.72,.86,1)]
+            sweep(m,bone,stone,lip,[.006,.007,.008,.01,.011,.008],7,edge=rim)
         for j in range(5):
             f = (j+.5)/5
-            p = c+v(.179-.049*f*f, -.068+.013*f*f, .078*s*f)
-            length = .035 if j == 2 else .019+.005*(j % 2)
-            sweep(m, head, rim, [p, p+v(.004, -.011), p+v(-.003, -length)],
-                  [.009, .008, .001], 6)
-            q = p+v(-.009, -.033, .006*s)
-            m.spike(jaw, rim, q, q+.019*Y, .0075, STONE, 6)
+            p = c+v(.18-.061*f*f,-.074-.013*f*f,.079*s*f)
+            length = .027 if j == 3 else .014+.004*(j % 2)
+            sweep(m,head,rim,[p,p+v(.003,-.008),p+v(-.002,-length)],
+                  [.008,.006,.001],6)
+            q = p+v(-.006,-.025,.005*s)
+            m.spike(jaw,rim,q,q+.012*Y,.006,STONE,7)
         # Recessed cup bounded by a folded rim. The top continues into a pointed ear.
         rim_path = [c+v(x, y, z*s) for x, y, z in
                     [(.042, .035, .097), (-.018, .061, .15), (-.137, .111, .226),
@@ -235,47 +286,87 @@ def stone_wings(m, wing, fan, s, black, stone, rim, dark):
 
 def stone_sentinel(m, spine, c, head, jaw, limbs, tail, black):
     stone, rim, dark = ('393a49', '7c8294', '181623') if black else ('928981', 'beb6ab', '564e4a')
-    m.loft(spine, stone, [(v(-.14, .137), .109, .125, dark, 0), (v(-.153, .288), .188, .194, stone, 0),
-           (v(-.119, .456), .152, .163, stone, blend(0, spine, .44)), (v(-.066, .598), .185, .197),
-           (v(-.004, .729), .223, .239), (v(.034, .828), .214, .216),
-           (v(.116, .906), .159, .143), (v(.18, .942), .111, .126)], 32, STONE)
+    # Sculpt the sternum, obliques and pectorals into the ribcage. Keep the
+    # shoulder insertions behind the deltoid through the downstroke.
+    trunk = [(-.18,.155,.084,.093),(-.181,.288,.157,.148),(-.143,.416,.146,.131),
+             (-.093,.509,.16,.154),(-.07,.59,.185,.182),(-.037,.648,.205,.211),
+             (-.015,.681,.221,.224),(-.002,.747,.222,.235),(.027,.817,.204,.211),
+             (.059,.858,.179,.182),(.113,.898,.149,.143),(.15,.927,.117,.127),
+             (.188,.961,.115,.118),(.196,.985,.08,.102)]
+    start = len(m.xyz)
+    m.loft(spine,stone,[(v(x,y),rx,rz) for x,y,rx,rz in trunk],64,STONE,smooth=5)
+    body = np.array(m.xyz[start:])
+    x,y,z = body.T
+    z = abs(z)
+    front = np.clip((x+.036)/.099,0,1)
+    pec = np.exp(-((y-.722-.3*z)/.093)**2-((z-.108)/.088)**2)
+    sternum = np.exp(-((y-.714)/.135)**2-(z/.018)**2)
+    flank = np.exp(-((y-.6+.38*z)/.096)**2-((z-.062)/.053)**2)
+    x += front*(.075*pec-.022*sternum+.027*flank)
+    x -= .016*np.exp(-((y-.345)/.139)**2-(z/.027)**2)
+    m.xyz[start:] = list(body)
+    for i, t in enumerate(np.clip((y-.296)/.313,0,1),start):
+        if t < 1:
+            m.bones[i] = (0,spine,0,0)
+            m.weights[i] = (1-t,t,0,0)
     m.vane(spine, v(-.079, .897), v(-.26, .449), .061, -X, '2847aa', '385dca', TEAM, .72)
+    start = len(m.xyz)
     grotesque(m, head, jaw, c, black, stone, rim, dark)
+    face = np.asarray(m.xyz[start:])-c
+    # The long hooks sweep back over the neck, while the brows slope down
+    # toward the nose. Both ranks have a compact wedge-shaped head.
+    face *= v(.86,.855,.823) if black else v(.83,.848,.804)
+    face[:,1] -= .055*face[:,0]
+    m.xyz[start:] = list(face+c+v(.004,.006))
     for s in SIDES:
         upper, fore, claw, thigh, shin, foot, wing, fan = limbs[s]
         a, b, hand, hip, knee, ankle = (m.joints[j][2] for j in limbs[s][:6])
         side = s*Z
-        # Paired pectorals, collar tendons, trapezius, scapula and flank.
-        spindle(m, spine, stone, v(.156, .598, .046*s), v(.152, .842, .172*s),
-                .122, .102, 12, edge=rim)
-        spindle(m, spine, stone, v(.19, .729, .046*s), c+v(-.111, -.001, .106*s),
-                .038, .044, 8, edge=rim)
-        spindle(m, spine, stone, v(-.242, .626, .101*s), v(.175, .985, .086*s),
-                .087, .087, 9, edge=rim)
+        sweep(m,spine,stone,[v(.176,.684,.045*s),v(.23,.777,.076*s),
+              v(.225,.871,.096*s),c+v(-.102,-.019,.091*s)],
+              [.026,.036,.035,.02],9,edge=rim)
+        spindle(m,spine,stone,v(-.204,.655,.102*s),v(.177,.987,.082*s),
+                .079,.07,10,edge=rim)
         for i in range(3):
-            spindle(m, spine, stone, v(.033, .462+.058*i, .049*s),
-                    v(-.084, .531+.068*i, .17*s), .051, .043, 7)
-        # Taper the surfaces into shared joints to avoid seams as the fist strikes.
-        m.loft(upper, stone, [(b-.033*Y, .064, .068, dark, blend(upper, fore, .75)),
-               (b, .081, .071, stone, blend(upper, fore, .44)), (b+v(.016,.09), .098, .092),
-               (a+v(.023,-.113), .116, .094, dark), (a+v(.014,-.065,.024*s), .14, .114),
-               (a+.027*Y, .153, .137), (a+v(-.024,.106), .122, .103),
-               (a+v(-.043,.149,-.039*s), .063, .064)], 26, STONE)
-        spindle(m, upper, stone, b+.061*side, a+v(.073, -.024, .071*s), .057, .088, 10)
-        spindle(m, upper, stone, b+.042*X, a+.082*X, .076, .071, 10, edge=rim)
-        spindle(m, upper, stone, a+v(.064,-.09,.069*s), a+v(-.031,.137,.033*s), .085, .137, 11)
-        m.loft(fore, stone, [(hand, .067, .075), (hand+v(-.041, .095), .063, .064),
-               (.52*b+.48*hand, .09, .074), (.77*b+.23*hand, .114, .098),
-               (.94*b+.06*hand, .094, .086), (b+Y*.039, .071, .063, dark,
-               blend(fore, upper, .71))], 28, STONE)
-        spindle(m, fore, stone, b+v(.017,.041,.045*s), hand+v(-.052,.101,.027*s),
-                .068, .092, 10, edge=rim)
+            spindle(m,spine,stone,v(.011,.452+.058*i,.058*s),
+                    v(-.081,.541+.057*i,.14*s),.038,.029,8)
+        # One tapered upper arm with a deltoid insertion and diverging
+        # triceps heads. Cut the grooves into the mass, avoiding round cuffs.
+        start = len(m.xyz)
+        arm = [(b-.032*Y,.054,.06),(b,.073,.069),(b+v(.001,.043),.077,.072),
+               (b+v(.005,.086),.097,.083),(b+v(.002,.126),.109,.091),
+               (a+v(.035,-.106,.02*s),.112,.095),(a+v(.022,-.075,.022*s),.117,.102),
+               (a+v(.01,-.035,.023*s),.132,.116),(a+v(-.004,.012,.018*s),.142,.125),
+               (a+v(-.016,.057,.006*s),.135,.121),(a+v(-.024,.093,-.012*s),.107,.097),
+               (a+v(-.031,.126,-.03*s),.067,.064),(a+v(-.038,.14,-.046*s),.025,.024)]
+        m.loft(upper,stone,arm,48,STONE,smooth=4)
+        section = np.array(m.xyz[start:])
+        x,y,z = section.T
+        lat = np.clip((s*z-.229)/.086,0,1)
+        groove = np.exp(-((y-.676-.57*abs(x-.092))/.022)**2)
+        ridge = np.exp(-((y-.639)/.084)**2-((x-.162)/.057)**2)
+        z += s*lat*(.013*ridge-.015*groove)
+        z -= s*.018*np.exp(-((y-.72)/.18)**2)
+        x += .019*np.exp(-((y-.63)/.081)**2)*np.clip((x-.15)/.04,0,1)
+        m.xyz[start:] = list(section)
+        for i, t in enumerate(np.clip((.561-y)/.102,0,1),start):
+            if t > 0:
+                m.bones[i] = (upper,fore,0,0)
+                m.weights[i] = (1-t,t,0,0)
+        # The forearm has a high extensor belly and narrows into the wrist.
+        m.loft(fore,stone,[(hand-.011*Y,.065,.067),(hand+v(-.016,.051),.054,.058),
+               (hand+v(-.046,.108),.057,.059),(.47*b+.53*hand,.083,.073),
+               (.67*b+.33*hand,.101,.092),(.78*b+.22*hand,.106,.094),
+               (.9*b+.1*hand,.097,.083),(b,.076,.068),(b+.037*Y,.057,.05)],
+               36,STONE,smooth=4)
+        spindle(m,fore,stone,b+v(.021,.038,.051*s),hand+v(-.055,.128,.016*s),
+                .046,.067,11)
         for i in range(3):
-            middle = .581*b+.419*hand+v(.079-.063*i, 0, (.039+.025*i)*s)
-            sweep(m, fore, stone, [b+v(.073-.032*i, .019, (.016+.023*i)*s),
-                  .79*b+.21*hand+v(.099-.055*i, .02, (.034+.026*i)*s), middle,
-                  hand+v(.039-.037*i, .085, .058*s), hand+.06*side],
-                  [.014, .037, .045, .023, .011], 8, edge=rim)
+            sweep(m,fore,stone,[b+v(.047-.034*i,.02,(.013+.018*i)*s),
+                  .79*b+.21*hand+v(.082-.057*i,.026,(.032+.022*i)*s),
+                  .57*b+.43*hand+v(.076-.06*i,0,(.038+.013*i)*s),
+                  hand+v(.03-.026*i,.082,.046*s),hand+.049*side],
+                  [.014,.031,.034,.016,.009],8,edge=rim)
         m.loft(thigh, stone, [(hip-.167*Y, .079, .087, dark), (hip+v(-.035,-.076,.091*s), .157, .139),
                (hip+.132*side, .18, .154), (knee+v(-.078,-.052), .167, .156),
                (knee+v(-.032,.034), .15, .132), (knee+.103*Y, .089, .083),
@@ -290,13 +381,17 @@ def stone_sentinel(m, spine, c, head, jaw, limbs, tail, black):
         talons(m, claw, hand, s, stone, rim, dark, True)
         talons(m, foot, ankle, s, stone, rim, dark, False)
         if black:
-            fissure(m, spine, [v(.255, .769, .127*s), v(.247, .732, .087*s), v(.258, .722, .066*s),
-                               v(.245, .689, .042*s), v(.221, .681), v(.178, .617)])
-            fissure(m, upper, [a+v(-.096, .077, .103*s), a+v(-.047, .043, .146*s),
-                               a+v(.019, -.008, .153*s), a+v(.029, -.079, .133*s)])
-            fissure(m, fore, [b+.111*side, b+v(.061, -.076, .129*s),
-                               b+v(.061, -.129, .115*s), b+v(.12, -.213, .079*s),
+            vein(m, spine, X, [v(.25, .769, .127*s), v(.266, .732, .087*s), v(.263, .722, .066*s),
+                               v(.227, .689, .042*s), v(.19, .681), v(.164, .617)])
+            vein(m, upper, side, [a+v(-.087, .069, .096*s), a+v(-.047, .043, .126*s),
+                               a+v(.019, -.008, .145*s), a+v(.029, -.079, .126*s)])
+            vein(m, fore, side, [b+.071*side, b+v(.052, -.076, .118*s),
+                               b+v(.061, -.129, .103*s), b+v(.12, -.213, .059*s),
                                hand+v(.004, .098, .067*s)])
+            vein(m,thigh,side,[hip+v(-.085,.087),hip+v(-.062,.051),hip+v(.021,.077),
+                               hip+v(.053,.151),hip+v(.148,.189)])
+            vein(m,shin,side,[knee+v(-.021,-.08),knee+v(-.062,-.142),
+                              knee+v(-.11,-.159),ankle+v(.046,.089)])
         stone_wings(m, wing, fan, s, black, stone, rim, dark)
     sweep(m, tail, stone, [v(-.162, .312), v(-.273, .191), v(-.337, .133),
           v(-.47, .08), v(-.565, .077), v(-.662, .101), v(-.723, .158)],
@@ -693,8 +788,83 @@ def forged_suit(m, spine, head, limbs, royal):
     f = Forge(m, royal)
     breastplate(f, spine)
     helm(f, head)
+    if not royal:
+        # A continuous forged brow and a separate gorget. The low helm on
+        # the iron sentinel has no flared brim above the visor.
+        f.shell(head, v(.031, 1.063), [(-.095,.118,.123,f.dark),(-.084,.123,.123,f.trim),
+                (-.078,.124,.122,f.plate),(-.015,.124,.119,f.plate),
+                (.002,.126,.119,f.plate),(.006,.127,.121,f.dark),(.008,.113,.108,CAVITY)], n=56)
+        f.shell(spine, v(0,.919), [(-.027,.158,.183,f.dark),(-.019,.175,.184,f.trim),
+                (-.014,.18,.184,f.plate),(.004,.178,.182,f.plate),
+                (.007,.169,.176,f.dark)], -.027, n=48)
     for s in SIDES:
         thigh, shin, foot, upper, fore, grip = limbs[s]
         sabaton(f, s, thigh, shin, foot)
         pauldron(f, s, upper, fore, grip)
         gauntlet(f, s, fore, grip, royal and s == 1)
+        # The overlapping plates of the greave run from the knee down to a
+        # narrow fluted ankle. Keep the hinge at the existing shin pivot.
+        ankle, knee = m.joints[foot][2], m.joints[shin][2]
+        f.shell(shin, .58*ankle+.42*knee, [(-.049,.069,.069,f.dark),
+                (-.047,.082,.084,f.trim),(-.038,.085,.084,f.plate),
+                (-.019,.085,.087,f.plate),(.003,.088,.091,f.plate),
+                (.032,.094,.1,f.plate),(.053,.102,.107,f.plate),
+                (.066,.103,.106,f.trim),(.07,.089,.092,f.dark)],
+                peak=-.018, keel=.008, axis=unit(knee-ankle))
+        f.boss(shin, .46*ankle+.54*knee+.103*s*Z, Z*s, .012)
+        if royal:
+            f.foliage(shin, .53*ankle+.47*knee+v(.087,0,.053*s), X+.45*s*Z, .08)
+        else:
+            shoulder = m.joints[upper][2]
+            f.studs(upper, shoulder+v(0,-.124,.053*s), .127,.112,11,.021)
+    plate_fit(m, head, limbs, royal)
+
+
+def plate_fit(m, head, limbs, royal):
+    """Tailor the plates around the existing steel skeleton before the shared
+    stance correction. Keep the sword and fingers together as one rigid grip."""
+    original = np.asarray(m.xyz)
+    points = original.copy()
+    bind = np.asarray(m.bones)[:,0]
+    h = points[:,1].copy()
+    # Lengthen the visible thigh by raising the pointed fauld and taper the
+    # belt under a broad breast. Roll the shoulders back into the axilla.
+    stations = [0,.08,.23,.33,.41,.53,.6,.72,.84,.93,1.,1.16]
+    stretch = [0,.075,.233,.335,.436,.547,.608,.72,.845,.94,1.,1.16]
+    points[:,1] = np.interp(h, stations, stretch)
+    points[:,0] *= np.interp(h, stations,
+        [.84,.87,.88,.92,.9,.87,.83,.88,.91,.92,.91,.91])
+    points[:,2] *= np.interp(h, stations,
+        [.88,.89,.87,.9,.87,.86,.84,.91,.91,.9,.89,.89])
+    skull = bind == head
+    pts = points[skull]
+    # Steel crown seated in the gorget. Counteract the rearward lean of
+    # the tall suit, keeping the narrow ocular aligned with the face.
+    pts[:,0] = .039+(pts[:,0]-.028)*(.92 if royal else .93)+.19*(pts[:,1]-1)
+    pts[:,1] = 1.+(h[skull]-1)*.86
+    pts[:,2] *= .92
+    if not royal:
+        taper = np.interp(h[skull], [1.046,1.083,1.107,1.153,1.197], [1.04,1.,.945,.994,1.])
+        pts[:,0] = .048+(pts[:,0]-.048)*taper
+        pts[:,2] *= taper
+    points[skull] = pts
+    badge = np.asarray([f[0] == TEAM for f in m.finish])
+    points[badge,0] = -.172 + .36*(points[badge,0]+.17)
+    for s in SIDES:
+        thigh, shin, foot, upper, fore, grip = limbs[s]
+        # A human elbow tapers inward toward the waist. The iron hands
+        # hang below the belt without the padded roundness of the knuckles.
+        for joint, scale, dy in ((grip,.81,-.026), (fore,.85,-.016), (upper,.88,0)):
+            p = m.joints[joint][2]
+            mask = bind == joint
+            coords = original[mask]-p
+            q = coords*v(scale, .84 if joint == grip else 1, scale)
+            q += v(p[0],p[1]+dy,p[2]*(.84 if joint != upper else .9))
+            if joint == upper:
+                q[:,2] -= .042*s*np.clip((p[1]-q[:,1])/.2,0,1)
+                q[:,0] -= .03*np.clip((q[:,1]-.65)/.24,0,1)
+            points[mask] = q
+        # Widen the top of the stance slightly, away from the poleyn lips.
+        points[(bind == thigh) | (bind == shin),2] += .008*s
+        points[bind == foot,2] += .005*s
+    m.xyz = list(points)

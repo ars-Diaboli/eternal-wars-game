@@ -1306,4 +1306,5 @@ def model(name, detail=False):
         m = humanoid(name, detail)
     if detail:
         m.round_lofts()
+        high.fit_anatomy(m)
     return m

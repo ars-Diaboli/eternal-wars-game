@@ -79,52 +79,133 @@ def strip(m, width, s, gap=0):
             m.tris.extend([(a, d, b), (a, c, d)])
 
 
+def hackles(m, neck, royal):
+    """Interleave short contour feathers along the curved crop and throat."""
+    stations = [(.26,.862,.124), (.255,.815,.139), (.248,.759,.149),
+                (.236,.707,.169), (.226,.652,.193), (.218,.599,.212),
+                (.218,.545,.212), (.217,.487,.202), (.212,.427,.183),
+                (.205,.367,.151), (.199,.307,.107)]
+    palette = (('735f4a','9c866f','c4b397','d4c6b0','fff4dd'),
+               ('807261','b7a688','dfd1bd','ecdfc8','fffaf1')) if royal else (
+               ('433425','544638','806b58','927861','b79d80'),
+               ('524234','765f51','927e6d','b19b83','d9ba94'))
+    for row in range(5 if royal else 9):
+        x,y,r = stations[row]
+        x2,y2,r2 = stations[row+2]
+        count = round(220*r)
+        bone = neck if row < 3 else blend(0, neck, .58) if row < 5 else 0
+        for i in range(count):
+            a = tau*(i+.47*row)/count
+            d = cos(a)*X+sin(a)*Z
+            tangent = -sin(a)*X+cos(a)*Z
+            t = 2.8*i+row
+            p = v(x,y)+r*d
+            q = v(x2, y2+.011*cos(2*t))+(r2+.012+.005*sin(t))*d
+            q += (.047*sin(a)+.008*cos(t))*tangent
+            if royal and row >= 3 and cos(a) > -.4:
+                q += (.048-.04*max(0,cos(a))**5)*Y
+            feather(m,bone,p,q,.022+.003*sin(t),d,.015*d,palette[int(cos(a)+.37*sin(t) > .3)],True)
+
+
+def raptor_profile(m, neck):
+    # The keel projects in front of the neck. The occiput tucks back and
+    # rises above the shoulders. Keep both mandibles on the same fit.
+    for i, (bone, *_) in enumerate(m.bones):
+        if bone < neck:
+            continue
+        x,y,z = m.xyz[i]
+        t = min(1., max(0., (y-.60)/.224)) if bone == neck else 1.
+        tip = max(0.,x-.415)
+        m.xyz[i] = v(x+t*(-.042-.076*(x-.3)-.19*tip),
+                     y+t*(.073-.157*(y-.88)-.13*tip), z*(1-.18*t))
+
+
+def eye_socket(m, bone, p, s, plumage, bird):
+    """Recessed orbit with a convex cornea and a tilted, partially hooded opening."""
+    start = len(m.xyz)
+    out = unit(s*Z+(.48 if bird else .22)*X)
+    forward = s*np.cross(Y, out)
+    up = unit(Y-(.33 if bird else .12)*forward)
+    along = s*np.cross(up, out)
+    iris = 'ca8728' if bird else '664229'
+    m.loft(bone, '392621', [(p-.011*out,.032,.024), (p,.027,.019,'241610'),
+                             (p+.004*out,.022,.015,'120d0b'), (p+.007*out,.015,.013),
+                             (p+.008*out,.013,.012,iris), (p+.009*out,.011,.011,iris),
+                             (p+.010*out,.008,.007 if bird else .004,'140f0f'),
+                             (p+.011*out,.003,.003,'100c0c')], 26, CLOTH, out, along)
+    m.oval(bone, 'fff7d6', p+.011*out+.003*along+.004*up, (.002,.002,.0016), 8)
+    for sign in SIDES:
+        rim = []
+        socket = []
+        top = sign > 0
+        h = (.006 if bird else .011) if top else -.012
+        for i in range(17):
+            t = i/16
+            a = sin(t*tau/2)
+            q = p+(.059*t-.031)*along+a*h*up+(.021*a-.012)*out
+            r = .001+.003*a
+            rim.append((q,r,r,'271b16'))
+            depth = (.014 if top else .008)*a+.003
+            socket.append((q+sign*up*depth-.002*out,depth,depth*1.12,
+                           plumage if top else '776454'))
+        m.loft(bone, SHADOW, rim, 8, CLOTH, along, up)
+        m.loft(bone, plumage, socket, 14, FUR, along, up)
+    if not bird:
+        for i in range(start,len(m.xyz)):
+            m.xyz[i] = p+(m.xyz[i]-p)*v(.88,.77,.96)
+
+
 def eagle(m, head, jaw, royal, down, quill):
     m.loft(head, quill, [(v(.14, .884), .055, .074, down), (v(.219, .884), .116, .117),
                          (v(.304, .891), .117, .132), (v(.377, .898), .093, .109),
                          (v(.414, .892), .081, .085), (v(.451, .881), .045, .048)],
-           20, FUR, X, Y)
+           28, FUR, X, Y, smooth=4)
     # The tomial edge runs level up to the hook. A separate jaw carries the tongue.
     horn = 'dfa248' if royal else 'bf8133'
     m.loft(head, horn, [(v(.398, .876), .067, .055, BRONZE),
-                         (v(.428, .891), .065, .043), (v(.456, .893), .055, .046, GOLD),
-                         (v(.486, .89), .045, .039, horn), (v(.51, .884), .036, .037, '936337'),
+                         (v(.428, .891), .058, .042), (v(.456, .89), .05, .039, GOLD),
+                         (v(.486, .885), .042, .033, horn), (v(.51, .88), .033, .031, '936337'),
                          (v(.531, .865), .026, .029, '5d4230'), (v(.541, .843), .019, .021, '453329'),
                          (v(.541, .824), .012, .012, '312622'), (v(.531, .8), .002, .002, SHADOW)],
-           14, CLOTH, X-.43*Y, Z)
+           24, CLOTH, X-.43*Y, Z, smooth=4)
     m.loft(jaw, BRONZE, [(v(.36, .827), .051, .067, down), (v(.415, .811), .031, .056),
                           (v(.455, .786), .022, .041, horn), (v(.487, .775), .013, .023),
-                          (v(.502, .782), .005, .006, SHADOW)], 12, CLOTH, X-.42*Y, Y)
+                          (v(.502, .782), .005, .006, SHADOW)], 20, CLOTH, X-.42*Y, Y, smooth=3)
     m.loft(jaw, '602323', [(v(.392, .847), .031, .055), (v(.437, .814), .022, .043),
                             (v(.465, .803), .015, .024, 'bb6251'),
                             (v(.479, .807), .005, .012, 'd67862')], 10, CLOTH, X-.43*Y, Y)
+    # Taper the crest into the nape, filling the gap between the cheek fans.
+    colours = ('554130', down, quill, 'f6ddb4' if royal else 'b09678', quill)
+    for row in range(3):
+        for i in range(-5, 6):
+            t = (i+.23*row)/5
+            p = v(.427-.046*row,.922+.034*row-.044*t*t,.074*t)
+            q = v(.25-.054*row+.025*cos(4*i),1.01+.024*row-.053*t*t+.01*sin(4*i),.121*t)
+            feather(m,head,p,q,.019,Y+t*Z,v(0,.026,.008*t),colours,True)
     for s in SIDES:
         z = s*Z
-        eye = v(.387, .908, s*.104)
-        for offset, r, paint in ((0, .032, '55341d'), (.006, .024, SHADOW),
-                                 (.012, .017, 'c98e31'), (.015, .012, EDGE), (.018, .008, SHADOW)):
-            m.oval(head, paint, eye+offset*z, (1.11*r, r, .008), 10)
-        m.oval(head, PALE, eye+v(.004, .004, .026*s), (.003, .003, .002), 5)
-        m.oval(head, '805327', v(.46, .901, .054*s), (.016, .011, .005), 7)
-        m.oval(head, SHADOW, v(.46, .901, .058*s), (.011, .006, .003), 7)
+        eye_socket(m,head,v(.387,.908,s*.109),s,quill,True)
+        m.oval(head, '94632d', v(.46, .901, .046*s), (.013, .008, .005), 10)
+        m.oval(head, SHADOW, v(.46, .901, .05*s), (.009, .004, .003), 10)
         m.loft(head, horn, [(v(.398, .859, .062*s), .004, .005),
-                             (v(.43, .868, .069*s), .007, .006, GOLD),
-                             (v(.47, .863, .052*s), .005, .005),
-                             (v(.514, .848, .037*s), .003, .002, '825a33')], 6, CLOTH, X, Y)
+                             (v(.43, .868, .058*s), .007, .006, GOLD),
+                             (v(.47, .863, .044*s), .005, .005),
+                             (v(.514, .848, .029*s), .003, .002, '825a33')], 10, CLOTH, X, Y, smooth=3)
         # Directional crown, cheek fans and a heavy brow swept toward the nape.
-        colours = ('4c392d', down, quill, 'f6ddb4' if royal else '967859', quill)
         for row in range(3):
-            for i in range(10):
-                p = v(.383-.039*row, .966-.014*i, s*(.067+.007*i-.002*i*i*.24))
-                q = v(.221-.077*row+.031*cos(i*2.7), 1.035-.031*i+.014*sin(3*i),
-                      s*(.064+.012*i+.011*row))
-                feather(m, head, p, q, .023, z+.53*Y, v(0, .012, .029*s), colours, True)
+            for i in range(14):
+                p = v(.37-.052*row, .976-.013*i, s*(.076+.008*i-.00052*i*i))
+                q = v(.232-.057*row+.028*cos(i*2.7+row), 1.036-.022*i+.02*sin(2.5*i+row),
+                      s*(.074+.014*i-.00073*i*i+.009*row))
+                feather(m, head, p, q, .017, z+.39*Y, v(0, -.006, .024*s), colours, True)
         for i in range(4):
-            feather(m, head, v(.451-.007*i, .903+.008*i, .072*s),
-                    v(.253-.026*i, .979+.019*i, (.14-.01*i)*s), .018, z,
-                    v(0, .009, .021*s), colours, True)
-        feather(m, head, v(.438, .88, .068*s), v(.252, .896, .157*s), .014, z,
-                v(0, -.01, .034*s), colours, True)
+            feather(m, head, v(.444-.008*i, .902+.01*i, .074*s),
+                    v(.259-.031*i, .987+.012*i, (.121-.009*i)*s), .014, z,
+                    v(0, -.004, .039*s), colours, True)
+        for i in range(6):
+            feather(m, head, v(.434, .878-.005*i, .066*s),
+                    v(.277-.014*i, .914-.023*i, .143*s), .015, z,
+                    v(0, -.019, .025*s), colours, True)
 
 
 def haunch(m, thigh, shank, foot, hip, hock, ankle, coat):
@@ -132,36 +213,44 @@ def haunch(m, thigh, shank, foot, hip, hock, ankle, coat):
                          (hock+.019*Y, .051, .043), (.66*hock+.34*hip+.022*X, .059, .048),
                          (.52*hock+.48*hip+.048*X, .077, .061), (hip+v(.05, -.13), .112, .084),
                          (hip+v(.027, -.065), .131, .103), (hip, .139, .114),
-                         (hip+.071*Y, .113, .102), (hip+.109*Y, .07, .069)], 14, FUR)
-    m.loft(shank, coat, [(ankle-.018*Y, .045, .044, LINEN), (ankle+.023*Y, .039, .035),
-                         (.47*hock+.53*ankle, .034, .032), (hock+.017*Y, .045, .036)], 12, FUR)
-    m.oval(foot, coat, ankle+v(.024, -.015), (.069, .053, .059), 11, FUR)
+                         (hip+.071*Y, .113, .102), (hip+.109*Y, .07, .069)], 24, FUR)
+    m.loft(shank, coat, [(ankle-.018*Y, .045, .044, coat), (ankle+.023*Y, .039, .035),
+                         (.47*hock+.53*ankle, .034, .032), (hock+.017*Y, .045, .036)],
+           18, FUR, smooth=4)
+    m.loft(foot, coat, [(ankle-.057*Y+.029*X,.041,.046,'875132'),
+                        (ankle-.046*Y+.031*X,.059,.055),
+                        (ankle-.018*Y+.024*X,.067,.058),
+                        (ankle+.009*Y+.018*X,.051,.041),
+                        (ankle+.031*Y,.034,.029)], 18, FUR, smooth=3)
     for i in (-1.5, -.5, .5, 1.5):
         p = ankle+v(.082-.014*abs(i), -.028, .031*i)
-        m.loft(foot, LINEN, [(p-.048*X, .033, .018, coat), (p-.009*X, .04, .021),
-                             (p+.018*X, .039, .019), (p+.034*X, .027, .015, IVORY),
-                             (p+.04*X, .011, .007)], 8, FUR, X, Y)
-        m.spike(foot, BOOT, p+.03*X, p+v(.052, -.03), .011, CLOTH, 7)
+        m.loft(foot, coat, [(p-.048*X, .024, .012, '905931'), (p-.009*X, .033, .020),
+                            (p+.018*X, .032, .019), (p+.034*X, .024, .015, LINEN),
+                            (p+.04*X, .011, .007)], 14, FUR, X, Y, smooth=4)
+        m.loft(foot, BOOT, [(p+.033*X,.009,.009), (p+v(.047,-.006),.008,.007,'614631'),
+                            (p+v(.052,-.026),.001,.001,SHADOW)], 10, CLOTH, X-Y, Z, smooth=4)
 
 
 def talon(m, arm, hand, root, wrist, palm, lifted, down, quill):
     m.loft(arm, down, [(wrist, .049, .043), (.68*wrist+.32*root, .086, .078),
                        (root-.046*Y, .118, .097), (root+.083*Y, .062, .069)], 13, FUR)
-    for row in range(2):
-        for i in range(16):
-            a = tau*(i+.48*row)/16
+    for row in range(4):
+        for i in range(21):
+            a = tau*(i+.48*row)/21
             d = cos(a)*X+sin(a)*Z
-            p = root+.087*d+.38*row*(wrist-root)
-            q = wrist+(.087-.02*row)*d+(.26-.37*row)*(root-wrist)-.025*sin(i)*Y
-            feather(m, arm, p, q, .028, d, .03*d, ('50372b', down, quill, quill, down), True)
+            p = root+(.105-.012*row)*d+.195*row*(wrist-root)
+            q = wrist+(.094-.014*row)*d+(.51-.18*row)*(root-wrist)-.012*sin(i*2.7)*Y
+            feather(m, arm, p, q, .021-.002*row, d, .011*d, ('50372b', down, down, quill, quill), True)
     delta = palm-wrist
-    m.tube(hand, '986333', wrist+.014*Y, palm, .039, .038, 12)
+    m.tube(hand, '986333', wrist+.014*Y, palm, .033, .034, 16)
     if m.name == 'griffin':
         m.tube(hand, BLUE, wrist, wrist+.199*delta, .045, .043, 10, TEAM)
-    for t in (.23, .34, .45, .56, .67, .78):
+    for j in range(11):
+        t = .19+j*.063
         p = wrist+t*delta
-        m.loft(hand, 'cf9247', [(p, .039, .04, '916033'), (p+.037*delta, .044, .044),
-                                 (p+.095*delta, .041, .041, 'edb263')], 8, CLOTH, delta, Z)
+        r = .034+.005*cos(t*tau)
+        m.loft(hand, 'cf9247', [(p, r, r, '916033'), (p+.02*delta, r+.004, r+.005),
+                                 (p+.061*delta, r+.003, r+.002, 'c99a4b')], 14, CLOTH, delta, Z)
     m.oval(hand, 'b17b3d', palm, (.059, .054, .061), 10)
     for i in (-1, 0, 1, 2):
         if i == 2:
@@ -201,7 +290,7 @@ def hair(m, tail, root, tuft, mane, flowing):
         r = (i/36)**.5
         ridge = v(.053*cos(a), .048*sin(a), .071*cos(a))*r
         bow = tuft + v(-.021, .016) + 1.48*ridge
-        tip = bow + (v(-.197, -.144) if flowing else v(.019, -.141)) + .61*ridge
+        tip = bow + (v(-.197, -.144) if flowing else v(.042, -.078)) + .61*ridge
         tip += v(.031*cos(i*2.14), .046*sin(i))
         p = root+.74*ridge
         mid = .53*p+.47*bow+v(-.083, .013, .021*sin(3*a))
@@ -228,6 +317,8 @@ def brush(m, joint, base, tuft, coat, royal):
 def leg(m, leg, shank, hip, knee, ankle, front, charge, s, coat, bend):
     # Shape the extensor, flexor tendon, fetlock and sloping pastern separately.
     raised = charge and front and s < 0
+    if not charge:
+        ankle = v(ankle[0],.073,ankle[2])
     base = ankle+(v(-.046, -.052) if raised else v(.037, -.073))
     upper = knee-hip
     lower = ankle-knee
@@ -243,10 +334,10 @@ def leg(m, leg, shank, hip, knee, ankle, front, charge, s, coat, bend):
                        (.74*stifle+.26*knee+.044*s*Z, .031, .052),
                        (knee+.021*s*Z, .021, .032, coat, blend(leg, shank, .51)),
                        (knee+.18*lower+.017*s*Z, .016, .025, coat, shank)], 12, FUR, upper, Z)
-    m.loft(shank, coat, [(knee-.11*lower, .027, .03), (knee, .041, .052),
-                         (knee+.16*lower, .036, .042), (knee+.44*lower, .029, .034),
-                         (knee+.71*lower, .027, .031), (ankle-.13*lower, .035, .043),
-                         (ankle, .04, .044), (ankle+.47*(base-ankle), .038, .034)],
+    m.loft(shank, coat, [(knee-.11*lower, .027, .03), (knee, .039, .048),
+                         (knee+.16*lower, .031, .036), (knee+.44*lower, .025, .029),
+                         (knee+.71*lower, .024, .027), (ankle-.13*lower, .032, .036),
+                         (ankle, .038, .041), (ankle+.47*(base-ankle), .035, .033)],
            17, FUR, lower, Z, smooth=3)
     m.loft(shank, coat, [(knee-.036*X, .016, .022), (knee+.28*lower-.032*X, .015, .014),
                          (ankle-.14*lower-.032*X, .019, .016),
@@ -263,7 +354,7 @@ def leg(m, leg, shank, hip, knee, ankle, front, charge, s, coat, bend):
         a = 1.32+i*.31
         d = cos(a)*X+sin(a)*Z
         p = ankle+.024*d
-        q = .41*ankle+.59*base+.056*d+.008*cos(i*2.1)*Y
+        q = .41*ankle+.59*base+.048*d+.008*cos(i*2.1)*Y
         m.loft(shank, coat, [(p+.048*Y, .008, .01), (p, .016, .013),
                              (.44*p+.56*q+.008*d, .012, .009), (q, .001, .002)],
                6, FUR, q-p-.04*Y, Z, smooth=2)
@@ -278,15 +369,15 @@ def barding(m, charge, train):
 
         def panel(t, h):
             wave = sin(4*tau*t+1.23*h) + .43*cos(7*tau*t+1.8*h)
-            hem = .285-.082*t-.043*cos(1.33*tau*t)+.012*wave
+            hem = .322-.114*t-.051*cos(1.33*tau*t)+.011*wave
             if charge:
                 hem += .115*t**5+.05*wave*t+.039*cos(3.24*tau*t)
             else:
                 hem += .007*sin(23*tau*t)
             x = .32-.79*t-(.33 if charge else .032)*t**2*(1-h)
-            width = (.219+.019*cos(1.43*tau*t)+.029*(1-h)
+            width = (.205+.036*cos(1.49*tau*t)+.026*(1-h)
                      +(.038 if charge else .016)*wave*(1-h)**1.37)*(1-h**13)
-            p = v(x, hem*(1-h)+(.688-.026*sin(t*3))*h, s*width)
+            p = v(x, hem*(1-h)+(.671-.031*sin(t*4.8))*h, s*width)
             return p, blend(0, train, max(0, (t-.67)*3)*(1-h))
 
         border = ((0, trim), (.007, EDGE), (.015, GOLD), (.021, '284b65'), (.057, '346b8f'),
@@ -366,22 +457,36 @@ def barding(m, charge, train):
 
 def horse(m, neck, charge, coat, mane, trim):
     hide = 'f1ebd8' if charge else '9b9085'
+    crest = len(m.xyz)
     m.loft(neck, hide if charge else '938a7f',
-           [(v(.212, .513), .128, .145), (v(.238, .644), .174, .148),
-            (v(.262, .738), .166, .138), (v(.31, .831), .152, .119),
-            (v(.366, .922), .131, .106), (v(.436, .979), .088, .089)],
+           [(v(.212, .513), .128, .145), (v(.237, .644), .184, .155),
+            (v(.253, .738), .169, .139), (v(.281, .831), .148, .119),
+            (v(.338, .922), .134, .106), (v(.396,.972),.116,.098),
+            (v(.436, .998), .067, .046)],
            26, FUR if charge else MAIL, smooth=4)
     if charge:
-        for i in range(37):
-            t = i/37
+        for i in range(73):
+            t = i/73
             a = i*2.4
             p = v(.393-.24*t, .99-.263*t, .05*sin(a))
-            q = p+v(-.231+.039*sin(3*a), -.027-.061*cos(a)-.064*t, .133*sin(a))
+            q = p+v(-.201+.052*sin(3*a), -.047-.073*cos(a)-.091*t, .114*sin(a))
             flick = v(0, .024*sin(a), .017*cos(a))
             locks(m, neck, [p, .75*p+.25*q+.045*Y, .46*(q-p)+p+.042*Y+flick,
-                            .33*p+.67*q+.016*Y, .11*p+.89*q-flick, q], .022,
+                            .33*p+.67*q+.016*Y, .11*p+.89*q-flick, q], .014,
                   mane, 'fff7e2', q-p, Z)
+        for s in SIDES:
+            m.loft(neck, coat, [(v(.208,.594,s*.11), .081,.045),
+                                (v(.278,.685,s*.119), .069,.039),
+                                (v(.345,.79,s*.086), .053,.035),
+                                (v(.401,.861,s*.068), .032,.019)],
+                   21,FUR,X+Y,X,smooth=4)
+    # Raise the poll and arch the crest without changing the reins' pivots.
+    lift = v(-.018,.046) if charge else v(-.042,.086)
+    for i in range(crest,len(m.xyz)):
+        p = m.xyz[i]
+        m.xyz[i] = p+lift*min(1,max(0,(p[1]-.59)/.35))
     head = m.bone('Rein', neck, v(.398, .912))
+    start = len(m.xyz)
     muzzle = v(.648, .716) if charge else v(.607, .724)
     bit = muzzle+v(-.036, .034)
     eye = v(.506, .914)
@@ -412,16 +517,11 @@ def horse(m, neck, charge, coat, mane, trim):
                 m.tube(head, '614432', a, b, .012, n=10, finish=LEATHER)
         boss(m, head, cheek+.015*z, z, .021, trim)
         boss(m, head, bit+.092*z, z, .027, trim)
-        m.oval(head, SHADOW, eye+.1*z, (.021, .017, .011), 11)
-        m.oval(head, '945e30', eye+.108*z, (.013, .014, .006), 10)
-        m.oval(head, '141012', eye+.112*z, (.011, .008, .004), 9)
-        m.oval(head, IVORY, eye+v(.005,.004,.116*s), (.003, .003, .002), 5)
-        for h in SIDES:
-            m.loft(head, hide, [(eye+v(-.049,.011*h,.1*s), .006,.005),
-                                (eye+v(-.021,.016*h,.109*s), .009,.009),
-                                (eye+v(.007,.018*h,.104*s), .008,.008),
-                                (eye+v(.037,-.004,.088*s), .002,.005)],
-                   10, FUR, X, Y, smooth=3)
+        eye_socket(m,head,eye+.098*z,s,hide,False)
+        m.loft(head, coat, [(v(.416,.865,s*.09),.035,.035),
+                            (v(.45,.856,s*.092),.051,.032),
+                            (v(.482,.847,s*.086),.041,.03),
+                            (v(.512,.826,s*.071),.015,.014)], 19,FUR,X-Y,Y,smooth=4)
         nostril = muzzle+v(.044, .014, s*.053)
         m.oval(head, '605451', nostril, (.025, .036, .018), 13, FUR)
         m.oval(head, SHADOW, nostril+v(.01, 0, .009*s), (.014, .026, .012), 12)
@@ -450,7 +550,14 @@ def horse(m, neck, charge, coat, mane, trim):
             for i in range(5):
                 p = v(.55+.024*i, .97-.042*i, s*(.06-.009*sin(i)))
                 m.oval(head, trim, p, (.008,.009,.009), 8, METAL)
-    return head, bit
+    def profile(p):
+        x,y,z = p
+        # A long narrow bridge above the mobile lips, with the ears upright.
+        t = min(1,max(0,(.91-y)/.23))
+        return v(x-.026*t,y-.029*t+.029*max(0,(y-1.024)/.064),z*(.942-.085*t))+lift
+    for i in range(start,len(m.xyz)):
+        m.xyz[i] = profile(m.xyz[i])
+    return head, profile(bit)
 
 
 
@@ -661,7 +768,11 @@ def knight(m, rider, helm, seat, shoulder, throat, charge, plate, trim, bridle, 
     if charge:
         mantle = m.bone('Mantle', rider, throat, label='cape')
         cape(m, mantle, throat, trim)
+    start = len(m.xyz)
     helmet(m, helm, throat, plate, trim, charge)
+    for i in range(start,len(m.xyz)):
+        x,y,z = m.xyz[i]-throat
+        m.xyz[i] = throat+v(.856*x+.071*y,.902*y,.915*z)
     for s in SIDES:
         greaves(m, seat, s, plate, trim)
         hinge = shoulder+.134*s*Z

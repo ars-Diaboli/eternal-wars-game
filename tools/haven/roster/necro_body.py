@@ -12,6 +12,37 @@ from .necro_sculpt import (BONE_SURFACE, SKIN_SURFACE, ball, bony_joint, collar,
                            curve, finger_grip, open_hand, ribbon, ring, rivets, tatter)
 
 
+def throat(m,chest,c,flesh):
+    """Flared trapezius, sternomastoid and the narrower inset under the jaw."""
+    weight = 1.83 if m.name=='flesh-golem' else .81 if m.name=='zombie' else 1.
+    base = v(0,.881)
+    m.loft(chest,flesh,[(base+t*(c-base),weight*r,weight*w)
+           for t,r,w in ((0,.097,.14),(.21,.081,.102),(.38,.063,.071),
+           (.59,.05,.052),(.81,.048,.045),(.91,.042,.034))],22,
+           SKIN_SURFACE,c-base,Z,smooth=3)
+    for s in SIDES:
+        path = [base+v(.072,.014,.026*s),base+.29*(c-base)+v(.047,.01,.043*s),
+                c+v(-.012,-.068,.048*s),c+v(-.025,-.027,.049*s)]
+        curve(m,chest,path,[weight*i for i in (3,11,8,2)],flesh,SKIN_SURFACE,X,n=10,smooth=3)
+
+
+def tailor(m):
+    """Bring in the belt and chest. Leave the hands, props and thigh sockets fixed."""
+    name = m.name
+    bulk = (.14 if name in LICH+GUARD else .19 if name in VAMPIRE else
+            .26 if name=='zombie' else .06 if name=='flesh-golem' else
+            .12 if name in SHADE else .15)
+    points = np.asarray(m.xyz)
+    attached = np.isin(np.asarray(m.bones)[:,0],[0,1])
+    x,y,z = points.T
+    bound = np.clip((.33-np.abs(z))/.119,0,1)*np.clip((.28-np.abs(x))/.09,0,1)
+    waist = np.interp(y,[.29,.49,.59,.78,.9,.98],[0,.91,1,.69,.24,0])
+    scale = 1-bulk*bound*waist*attached
+    z *= scale
+    x *= scale
+    m.xyz = list(points)
+
+
 def ribcage(m,chest,arch):
     # The upper costal arches attach to the sternum. Shorter lower ribs float.
     for i in range(15):
@@ -37,11 +68,11 @@ def ribcage(m,chest,arch):
         for i in range(10):
             t = i/9
             y = .622+.026*i
-            w = .094+.064*sin(t*2.7)
+            w = .116+.047*sin(t*3.67)
             f = min(.1,.031+.164*t)
             line = [v(-.082,y+.028,.013*s),v(-.119,y+.029,w*.48*s),
-                    v(-.116,y+.01,w*.82*s),v(-.064,y-.009,w*s),
-                    v(.001,y-.018,w*.98*s),v(f*.64,y-.014,w*.75*s),
+                    v(-.116,y+.01,w*.82*s),v(-.064,y-.017,w*s),
+                    v(.001,y-.031,w*.98*s),v(f*.64,y-.021,w*.75*s),
                     v(f,y+.002,w*.35*s),v(f+.006,y+.009,0)]
             k = 6 if i==0 else 7 if i<3 else 8
             curve(m,chest,line[:k],(10,9,9,9,8,7,7,6)[:k],
@@ -129,7 +160,7 @@ def stride(m,s,thigh,shin,foot,hip,knee,ankle,flesh,cloth,size):
             collar(m,shin,ankle+t*(knee-ankle),knee-ankle,.058+.019*t,.021,IRON,METAL,BRASS)
     if bony or naked:
         heel = ankle+v(.01,-.039)
-        ball(m,foot,heel,np.array([.063,.041,.046])*[size,.87,size],flesh,field)
+        ball(m,foot,heel,np.array([.051,.041,.041])*[size,.87,size],flesh,field)
         if naked:
             m.loft(foot,flesh,[(ankle+v(.043,-.071),.097*size,.051*size),
                    (ankle+v(.043,-.058),.101*size,.062*size),
@@ -137,7 +168,7 @@ def stride(m,s,thigh,shin,foot,hip,knee,ankle,flesh,cloth,size):
                    (ankle+v(.011,-.022),.059*size,.047*size),
                    (ankle,.037*size,.039*size)],18,field,smooth=3)
         for i in range(5):
-            p = heel+v(.091*size,-.009,s*(.024*i-.049)*size)
+            p = heel+v(.078*size,-.009,s*(.023*i-.048)*size)
             q = p+v((.06-.007*i)*size,-.012,0)
             r = (.014-.001*i)*size
             curve(m,foot,[heel,p-.031*X+.012*Y,p,q-.018*X+.006*Y,q],
@@ -196,7 +227,8 @@ def reach(m,s,arm,fore,shoulder,elbow,hand,flesh,cloth,gripped):
                 p = shoulder+.039*d+.036*Y
                 tatter(m,arm,p,p+v(-.083,-.14-.051*j,.073*s),d,.032,'6b594b',BOOT)
     else:
-        r = .113 if heavy else .069
+        r = .104 if heavy else .043 if name=='zombie' else .056 if name in (
+            'halfling','mummy','bandit') else .061
         skin = SKIN_SURFACE if heavy else CLOTH
         cloth0 = flesh if heavy else cloth
         ball(m,arm,shoulder,(r*1.12,r*1.24,r*1.21),cloth0,skin,18,10)
@@ -217,10 +249,11 @@ def reach(m,s,arm,fore,shoulder,elbow,hand,flesh,cloth,gripped):
                 a = tau*j/12
                 direction = v(.31*cos(a),cos(a),sin(a))
                 p = elbow+.058*direction
-                q = hand+.095*direction+v(-.018,-.22*(1-cos(a)),.021*s)
+                drape = .156 if name in LICH and s<0 else .22
+                q = hand+.095*direction+v(-.018,-drape*(1-cos(a)),.021*s)
                 tatter(m,fore,p,q,direction,.052,cloth,VOID,twist=.041)
         elif name in ('mummy','bandit'):
-            winding(m,fore,elbow,hand,.079,.048,WRAP if name=='mummy' else BELT,5)
+            winding(m,fore,elbow,hand,.061,.038,WRAP if name=='mummy' else BELT,5)
         elif exposed:
             for i in range(4):
                 line = [elbow+(hand-elbow)*t+v((i-1.5)*.021,0,z*s*r) for t,z in
@@ -239,11 +272,12 @@ def reach(m,s,arm,fore,shoulder,elbow,hand,flesh,cloth,gripped):
                 p = hand+.043*v(cos(a),0,sin(a))
                 tatter(m,fore,p+.074*Y,p-.019*Y,v(cos(a),0,sin(a)),.021,LINEN,ASH,fray=.009)
         if name in LICH+('mummy',):
-            pauldron(m,arm,shoulder,s,cloth,BRASS if name!='lich' else IRON,.86,name=='arch-lich')
+            pauldron(m,arm,shoulder,s,cloth,BRASS if name!='lich' else IRON,
+                     .68 if name=='mummy' else .83,name=='arch-lich')
     if gripped:
         axis = (v(.123,.62) if name in LICH else v(.91,-.44) if name in GUARD+('bandit',)
                 else Y)
-        finger_grip(m,fore,hand,axis,s,flesh,1.67 if heavy else 1.,14 if guard or wide else 10)
+        finger_grip(m,fore,hand,axis,s,flesh,1.37 if heavy else .93,14 if guard or wide else 10)
     else:
         open_hand(m,fore,hand,s,flesh,.138 if ghost else .086,VOID if ghost else ASH,
                   ghost or name in LICH+GUARD)
@@ -493,6 +527,21 @@ def costume(m,chest,cloth,flesh):
     name = m.name
     if name in SHADE:
         return
+    if name in VAMPIRE+LICH+('bandit','mummy','peasant'):
+        # A continuous cutaway coat under the ragged outer panels. The
+        # sides drape over the hips and the front falls clear of the legs.
+        long = name in LICH+VAMPIRE+('mummy',)
+        for s in SIDES:
+            for i in range(7):
+                a = .66+.38*i
+                d = v(cos(a),0,s*sin(a))
+                p = v(0,.564)+.147*d
+                q = v(-.122 if long else -.065,.058 if long else .312)+.306*d
+                q += Y*(.083*cos(i*8)**2+.043*cos(a))
+                ribbon(m,0,[p,p+.071*d-.149*Y,q+.18*Y-.044*d,q],
+                       [.052,.089,.092,.073],d,cloth,BLACK,steps=23,
+                       fray=.031 if name in VAMPIRE else .058,
+                       piping=BRASS if name=='vampire-lord' and not i else None)
     if name in RISEN+GUARD+('mummy','bandit','peasant'):
         for i in range(17):
             a = tau*i/17

@@ -16,6 +16,67 @@ AZURE, CHARCOAL, INDIGO = '79b6ff', '1d171a', '251d45'
 SILVER = 'c5d2e0'
 
 
+def anatomy(m):
+    """Fit the costume, skull and neckline together without moving any pivots."""
+    m.round_lofts()
+    xyz = np.asarray(m.xyz)
+    paint = np.asarray(m.colours)
+    x, y, z = xyz.T
+    names = np.array([j[0].split('_')[0] for j in m.joints])
+    bone = names[np.asarray(m.bones)[:, 0]]
+    finish = np.array([f[0] for f in m.finish])
+    head = (bone == 'Skull') | (bone == 'Plume')
+    mortal = m.name in ('sorcerer', 'mage')
+    snow = m.name in ('enchantress', 'snow-maiden')
+    royal = m.name == 'djinn-sultan'
+    size = 1. if mortal or snow else 1.16 if royal else 1.36
+    pivot = v(.035, 1.043+.045*(size-1))
+    # Each portrait looks above the horizon. Rotate the cranium about the ear,
+    # including hair roots, circlets and earrings, with a much smaller lift on
+    # the heavy wind spirit. Keep the existing eye height relative to the staff.
+    tilt = {'sorcerer': .145, 'mage': .085, 'djinn': .074, 'djinn-sultan': .125,
+            'enchantress': .105, 'snow-maiden': .139}[m.name]
+    profile = xyz[head]-pivot
+    profile *= (.91, .973, .93) if mortal else (.934, .992, .986) if snow else (.96, 1., .972)
+    profile[:, :2] = profile[:, :2] @ np.array([[cos(tilt), sin(tilt)], [-sin(tilt), cos(tilt)]])
+    xyz[head] = profile+pivot+v(.004, .011 if mortal else -.006 if snow else .008)
+
+    if mortal or snow:
+        # A long V from the rib cage to the sash continues into the drape.
+        # The mage keeps his heavier build. Leave the hands, staff and orb fixed.
+        robe = np.isin(bone, ('Body', 'Spine', 'Mantle'))
+        waist = np.exp(-((y[robe]-.591)/.185)**2)
+        trim = .096 if m.name == 'mage' else .143 if mortal else .055
+        x[robe] *= 1-trim*waist
+        z[robe] *= 1-trim*waist
+        if mortal:
+            collar = robe & (finish == FUR) & (y > .625)
+            # Stack the fur along the shoulder slope, exposing the embroidered
+            # stole and sternum. Break up the old straight fringe.
+            z[collar] *= .876
+            x[collar] *= .91
+            fringe = np.clip((.947-y[collar])/.228, 0, 1)
+            y[collar] += fringe*(.056+.012*np.sin(104*z[collar]))
+            paint[collar] *= (.79, .84, .93)
+        else:
+            # Lengthen the apparent leg line and draw out the train.
+            back = robe & (x < 0)
+            x[back] *= 1+.17*np.clip(1-y[back]/.625, 0, 1)
+    else:
+        # A softer taper below the ribs. Draw the vortex out from the waist
+        # into a much less squat silhouette, preserving its grounded tip.
+        abdominal = (bone == 'Spine') | (bone == 'Body')
+        taper = 1-(.134 if royal else .091)*np.exp(-((y[abdominal]-.565)/.139)**2)
+        x[abdominal] *= taper
+        z[abdominal] *= taper
+        mist = finish == CLOUD
+        x[mist] *= .92
+        z[mist] *= .91
+        y[mist] -= .046*np.sin(np.pi*np.clip(y[mist]/.56, 0, 1))
+    m.xyz = list(xyz)
+    m.colours = list(paint)
+
+
 def smooth_samples(a, steps, periodic=False):
     """Interpolate along the first dimension. Wrap the seam on closed rings."""
     stations = np.arange(len(a) if periodic else len(a)-1)
@@ -74,6 +135,90 @@ def hoop(m, bone, centre, u, w, radius, wall, colour=GOLD, finish=BRASS, n=20, s
         m.tris.extend([(end+j, end+k, start+j), (end+k, start+k, start+j)])
 
 
+def eye_shape(name, woman, bald):
+    mage = name == 'mage'
+    slope = .98 if woman else .38 if bald else -.25 if mage else .26
+    aperture = 2.19 if woman else 1.94 if mage else 2.15
+    centre = 20.4 if woman else 21.
+    radius = 8.67 if woman else 8.81
+    return slope, aperture, centre, radius
+
+
+def portrait_eye(m, head, point, feature, deep, woman, frost, bald, s):
+    """A corneal patch trimmed by upper and lower lids, with the iris in the
+    same surface. Its edges roll back into the socket at both canthi.
+    """
+    mage = m.name == 'mage'
+    human = mage or m.name == 'sorcerer'
+    almond, aperture, centre, side = eye_shape(m.name, woman, bald)
+    glint = .47*s
+    def contour(u, t):
+        arch = max(0., 1-u*u)**.73
+        lid = (.26+.07*u+(.28 if mage else 0))*arch
+        x = 57.65-3.54*u-2.67*u*u+.94*arch*(1-t*t)
+        y = 5.86+almond*u+arch*aperture*t+lid
+        return x, y, centre+side*u
+    white = colour('786459' if human else '829cc3' if frost else '60647c')
+    iris = colour('638091' if mage else '885632' if human else '82d4ef' if frost else '50699e')
+    pupil = colour('6fb0dc' if frost else '19151a')
+    limbal = colour('45819e' if frost else '292127')
+    start = len(m.xyz)
+    n = 43
+    for k in range(17):
+        t = 1-k/8
+        for i,u in enumerate(np.linspace(-.997, .997, n)):
+            x, y, z = contour(u, t)
+            d = np.hypot(z-centre+.54, y-6.46)
+            value = white if d > 3.87 else limbal if d > 3.34 else iris if d > 1.81 else pupil
+            value = value*(.83-.25*t-.36*u*u)
+            if (z-centre+1.25+glint)**2+(y-7.25)**2 < .39:
+                value = colour('f7f5ea')
+            m.point(head, point(x,y,z), value, LIGHT if frost else FLESH)
+            if i and k:
+                a = start+(k-1)*n+i-1
+                b, d = (a+1, a+n) if s == 1 else (a+n, a+1)
+                m.tris.extend([(a,b,d), (b,a+n+1,d)])
+    for direction in (1,-1):
+        rim, width = [], []
+        for u in np.linspace(-1.,1.,21):
+            x, y, z = contour(u, direction)
+            rim.append((x+.14, y, z))
+            width.append(.36+(1-u*u)**.55)
+        feature(rim, np.array(width)*(.47 if direction == 1 else .21), deep)
+
+
+def neckline(m, head, c, size, skin, woman):
+    """Vary the throat section between the clavicles, larynx and jaw.
+    Blend into the existing skull joint past the centre of neck rotation.
+    """
+    _, spine, pivot = m.joints[head]
+    top = c[1]-.016*size
+    radius = (.031 if woman else .038)*size
+    start = len(m.xyz)
+    n = 48
+    for k,t in enumerate(np.linspace(0, 1, 25)):
+        y = .875+(top-.875)*t
+        u = np.clip((y-pivot[1]+.015)/.054, 0., 1.)
+        joint = blend(spine, head, u*u*(3-2*u))
+        p = v(.003+.016*t*t, y)
+        for j in range(n):
+            theta = tau*j/n
+            d = v(cos(theta),0,-sin(theta))
+            angle = abs(theta if theta < tau/2 else theta-tau)
+            muscle = np.exp(-((angle-.13-1.68*t)/.19)**2-((t-.512)/.39)**2)
+            throat = np.exp(-(angle/.264)**2-((t-.57)/.106)**2)
+            r = radius*(1+1.22*(1-t)**4+.16*t**3+.081*muscle+(.053 if woman else .116)*throat)
+            q = p+r*d
+            q[2] *= 1+.51*(1-t)**4
+            idx = m.point(joint,q,skin,FLESH)
+            m.colours[idx] *= .93-.34*t*t+.115*muscle
+        if k:
+            m.join(start+n*(k-1), n)
+    end = len(m.xyz)-n
+    for i in range(1,n-1):
+        m.tris.extend([(start,start+i+1,start+i),(end,end+i,end+i+1)])
+
+
 def face(m, head, c, skin, hair, woman, size, bald):
     """One surface from the jaw to the crown, with an inset orbital socket.
 
@@ -83,12 +228,13 @@ def face(m, head, c, skin, hair, woman, size, bald):
     """
     human = m.name in ('mage', 'sorcerer')
     frost = m.name in ('snow-maiden', 'enchantress')
+    neckline(m, head, c, size, skin, woman)
     scale = size*.001
-    lip, deep, light = (
-        ('987578', '542b25', 'd19770') if human else
-        ('7a8aa8', '34446e', 'e6f4ff') if frost else
-        ('53576c', '232433', '9da4b1') if bald else
-        ('4b427c', '141432', '738adb'))
+    lip, deep = (
+        ('995f52', '552d25') if human else
+        ('7a8aa8', '34446e') if frost else
+        ('53576c', '232433') if bald else
+        ('4b427c', '141432'))
     # Angular men's jaw, tapered spirits' chin and the high cheeks of the sultan.
     rings = [
         (-68, 46, 45, 37, 26,  2, 22, -13),
@@ -118,12 +264,16 @@ def face(m, head, c, skin, hair, woman, size, bald):
         ( 72,  8,  7,  5,  2, -8, 14, -25)]
     count = 32
     net = []
-    for k, (h, bridge, inner, eye, cheek, side, width, back) in enumerate(rings):
+    for h, bridge, inner, eye, cheek, side, width, back in rings:
+        taper = min(1., max(0., (-h-15)/49))
+        taper = taper*taper*(3-2*taper)
         if woman:
-            width *= .979-.164*min(1, max(0, (-h-25)/38))
+            width *= .977-.195*taper
             bridge -= 4 if -29 <= h <= -16 else 1
-        if bald and h < -30:
-            width *= 1.09
+        else:
+            width *= 1-(.072 if bald else .157)*taper
+        if m.name == 'mage' and -29 <= h <= -16:
+            bridge += 3
         profile = [(bridge, 0), (bridge*.74+inner*.26, .081), (inner, .18),
                    (.58*inner+.42*eye, .299), (eye, .45),
                    (.55*eye+.45*cheek+1.1, .61), (cheek, .75),
@@ -133,30 +283,92 @@ def face(m, head, c, skin, hair, woman, size, bald):
         for j in range(-16, 16):
             x, t = profile[abs(j)]
             z = width*t
-            y = h+.125*x+max(0, -h-34)*t*t*.34
-            if h < -34:
-                y -= 3*min(1., (z/24)**2)
+            y = h+.125*x+taper*(11.7*t*t+max(0., 18-x)*.23)
             shade = skin
             if -44 <= h <= -38 and abs(j) < 4:
                 shade = lip
             elif h == -29 and abs(j) < 3 or -5 <= h <= 5 and 2 <= abs(j) <= 6:
                 shade = deep
-            elif h in (-16, -10) and abs(j) in (4, 5, 6):
-                shade = light
             rgb = colour(shade)
-            if human and h < -32 and shade == skin:
-                rgb *= (.66, .64, .69)
-            elif h < -50 or abs(j) >= 10:
-                rgb *= .8
-            elif h in (-21, 10, 15):
-                rgb *= 1.1
+            if human and shade == skin:
+                rgb *= 1-taper*np.array([.31, .33, .29])
+            if abs(j) >= 10:
+                rgb *= .85
             if shade == deep:
-                rgb = rgb*.72+colour(skin)*.28
+                rgb = rgb*.51+colour(skin)*.49
             net.append([x, y, z if j < 0 else -z, *rgb])
     # Interpolate pigments and positions together, without splitting the nose seam.
     rows = np.array(net).reshape(-1, count, 6)
-    rows = smooth_samples(rows, 3)
-    rows = smooth_samples(rows.transpose(1, 0, 2), 3, True).transpose(1, 0, 2)
+    rows = smooth_samples(rows, 4)
+    rows = smooth_samples(rows.transpose(1, 0, 2), 5, True).transpose(1, 0, 2)
+    # A lip or nose station should not travel as a horizontal contour around
+    # the whole head. Blend into long, uninterrupted planes at the masseter,
+    # temple and underside of the jaw while keeping the centre profile crisp.
+    along = np.arange(len(rows))
+    for spread, strength in ((1.38, 1.), (5.2, np.clip((55-rows[:, :, 0])/17, 0., 1.)[:, :, None])):
+        gaussian = np.exp(-.5*((along[:, None]-along[None, :])/spread)**2)
+        gaussian /= gaussian.sum(axis=1, keepdims=True)
+        soft = (gaussian@rows.reshape(len(rows), -1)).reshape(rows.shape)
+        rows += (soft-rows)*strength
+    # Shape the cheekbone, nasolabial plane, lower lip, chin and under-eye pad
+    # directly in the facial surface. Keep their transitions broad and soft.
+    x, y, z = rows[:, :, :3].transpose(2, 0, 1)
+    side = abs(z)
+    front = np.clip((x-8)/31, 0, 1)
+    def relief(h, radius, width, distance):
+        return front*np.exp(-((y-h)/radius)**2-((side-width)/distance)**2)
+    older = m.name == 'mage'
+    cheek = relief(-8, 8, 31, 12)
+    hollow = relief(-23, 14, 33, 11)
+    bag = relief(-.6, 3.2, 21, 10)
+    furrow = relief(-26, 12, 16-.61*(y+25), 2.25)
+    philtrum = relief(-24, 4.5, 0, 2.15)
+    chin = relief(-51, 8.5, 0, 15)
+    mouth_y = -32-.005*side*side+.51*np.sin(z*.18)
+    seam = relief(mouth_y, 1.03, 0, 16)
+    lower = relief(mouth_y-2.61, 2.33, 0, 12)
+    bow = relief(mouth_y+2.68, 1.65, 5, 7.1)
+    x += 1.29*cheek-(3.69 if older or bald else 1.96)*hollow+1.36*bag
+    x -= (2.43 if older else .94)*furrow+.93*philtrum
+    x += 2.2*chin+1.35*bow+2.28*lower-1.14*seam
+    # Form the lids from the orbital surface itself. Recess each cornea under
+    # a hooded upper lid and blend the lower edge directly into the cheek.
+    slope, aperture, centre, radius = eye_shape(m.name,woman,bald)
+    u = (side-centre)/radius
+    arch = np.maximum(0., 1-u*u)**.73
+    level = 5.86+slope*u+(.26+.07*u+(.28 if older else 0))*arch
+    margin = abs(y-level)-aperture*arch
+    canopy = 57.65-3.54*u-2.67*u*u
+    lid = np.exp(-((margin-1.45)/1.44)**2)
+    orbit = front*np.exp(-(np.maximum(abs(u)-.92,0)/.42)**2-(np.maximum(margin-1,0)/4.3)**2)
+    x += orbit*(canopy-.67+1.67*lid-x)
+    # Round the alar cartilage into the cheek. The dark recess underneath
+    # belongs to the same skin, avoiding a pair of angular nostril blocks.
+    alar = relief(-16.46, 3.61, 8.53, 3.66)
+    nostril = relief(-19.1, 1.18, 7.3, 2.46)
+    x += 3.53*alar-1.32*nostril
+    if older:
+        for j in range(3):
+            crease = relief(23+j*4.8+.003*z*z, 1.08, 0, 25)
+            x -= .85*crease
+            rows[:, :, 3:] *= (1-.21*crease)[:, :, None]
+    pigment = 1+.045*cheek-.12*hollow-.1*bag-.23*furrow-.09*philtrum-.71*seam+.22*lower
+    pigment += .14*lid*orbit-.81*nostril
+    if older or bald:
+        crease = relief(-1+.021*(side-22)**2, 1.1, 23, 10)
+        x -= .94*crease
+        pigment -= .32*crease
+    rows[:, :, 3:] *= pigment[:, :, None]
+    # Let the outer ends of the brows follow the temple toward the hairline.
+    # Projecting pigment onto the orbital ridge keeps it continuous in profile.
+    brow = colour('47312a' if human else '526d8b' if frost else '353445' if bald else hair)
+    span = (side-8)/31
+    height = 14.6+(3.48 if woman else 2.21)*np.sin(span*2.85)+1.4*span
+    arch = np.maximum(0., np.sin(np.pi*np.clip(span,0,1)))**.39
+    depth = (.33+arch*(1.46 if woman else 2.17))*(1.25-.77*span)
+    cover = front*arch*np.exp(-((y-height)/np.maximum(.05,depth))**4)
+    x += .81*cover
+    rows[:, :, 3:] += cover[:, :, None]*(brow-rows[:, :, 3:])
     count = rows.shape[1]
     start = len(m.xyz)
     for k, row in enumerate(rows):
@@ -165,47 +377,24 @@ def face(m, head, c, skin, hair, woman, size, bald):
         if k:
             m.join(start+count*(k-1), count)
     last = len(m.xyz)-count
-    for i in range(1, count-1):
-        m.tris.extend([(start, start+i+1, start+i), (last, last+i, last+i+1)])
+    under = m.point(head, c+scale*v(14,-60), skin, FLESH)
+    crown = m.point(head, c+scale*v(-8,74), skin, FLESH)
+    for i in range(count):
+        j = (i+1)%count
+        m.tris.extend([(under, start+j, start+i), (crown, last+i, last+j)])
 
     for s in SIDES:
         def point(x, y, z):
             return c+scale*v(x, y, z*s)
         def feature(points, widths, paint, finish=FLESH, n=6):
             cord(m, head, [point(*p) for p in points], np.array(widths)*scale, paint, finish, n)
-        # Eye whites recede into both corners. The lids meet at the lacrimal duct.
-        eye = point(55.8, 5.3, 23.2)
-        m.oval(head, ICE if frost else 'c8c0b8', eye, scale*v(6.6, 5.4, 12.1), 14,
-               LIGHT if frost else FLESH)
-        if not frost:
-            m.oval(head, '4d321b' if human else '1c2046', point(61.5, 5.7, 22.7),
-                   scale*v(2.1, 4.8, 4.35), 8)
-            m.oval(head, CHARCOAL, point(63, 5.7, 22.4), scale*v(1.05, 3.8, 2.45), 6)
-        m.oval(head, SNOW, point(64, 7.1, 21.3), scale*v(.72, 1.07, 1.05), 5, LIGHT)
-        feature([(60, 4, 11), (63, 8, 17), (62, 10.1, 24), (58, 9.5, 31), (51, 8, 37)],
-                [1.1, 2.2, 2.3, 1.9, .65], deep)
-        feature([(60, 4, 11), (62, 2.6, 17), (61, 1.4, 24), (56, 3, 31), (51, 8, 37)],
-                [1, 1.8, 2.2, 1.65, .71], [deep, skin, light, skin, deep])
-        feature([(66, 14, 8), (65, 16, 14), (63, 19, 25), (55, 21, 35), (45, 17, 43)],
-                [1.4, 3.1, 3.5 if woman else 4.7, 2.7, .61], hair if not bald else deep, FUR)
+        portrait_eye(m, head, point, feature, deep, woman, frost, bald, s)
         # Ears have a dark inner bowl and a continuous outer helix.
         m.oval(head, skin, point(0, -8, 51), scale*v(10.3, 22, 7.9), 8, FLESH)
         m.oval(head, deep, point(1, -8, 57), scale*v(5.5, 14, 2.62), 6, FLESH)
         feature([(6, -14, 55), (8, -2, 58), (6, 5, 59), (-3, 8, 59), (-8, 4, 58),
                  (-9, -5, 57), (-4, -18, 55), (0, -23, 53)],
                 [1., 2.3, 2.9, 3.3, 3.5, 3.1, 2.6, 1.9], skin)
-        # Nose wings, nostril shadow, a curved upper lip and a closed mouth.
-        m.oval(head, skin, point(64, -16.3, 8.3), scale*v(5.2, 4.6, 4.4), 12, FLESH)
-        m.oval(head, deep, point(68, -19, 7.1), scale*v(1.9, 1.32, 2.84), 10, FLESH)
-        feature([(64, -29, 0), (65.5, -28.1, 5), (62.3, -30.8, 13), (58, -35, 20)],
-                [1.4, 1.88, 1.55, .62], lip)
-        feature([(65.6, -32.9, 0), (65, -32.5, 6), (62, -33.7, 13), (57.6, -35, 20)],
-                [1., 1.1, 1., .42], deep)
-        if m.name == 'mage' or bald:
-            feature([(61, -.9, 18), (59, -2, 25), (52, -1, 34), (46, 3, 40)],
-                    [.64, 1.04, .94, .46], deep)
-            feature([(64, -17, 12), (58, -23, 19), (55, -34, 23), (49, -41, 26)],
-                    [.22, .61, .54, .25], lip)
         if m.name == 'mage':
             for j in range(6):
                 a = j*.172
@@ -229,7 +418,7 @@ def face(m, head, c, skin, hair, woman, size, bald):
                     c+size*v(-.019, .081-.032*a*a, .063*t),
                     c+size*v(-.064, .068-.039*a*a, .062*t),
                     c+size*v(-.097, .019+.014*sin(j), .051*t)]
-            dye = light if frost else 'bbb6ac' if m.name == 'mage' else hair
+            dye = 'e6f4ff' if frost else 'bbb6ac' if m.name == 'mage' else hair
             cord(m, head, path, size*np.array([.001, .007, .01, .008, .001]), [hair, dye, hair, dye, hair], FUR)
     if m.name == 'mage':
         for i in range(-21, 22):
@@ -400,9 +589,13 @@ def hair_locks(m, head, plume, c, hair, snow, mage):
             end = c+v(-.093+.047*a*a, -.033-.042*abs(a), .063*a)
             path = [root, root+v(-.019, .021, .011*a), c+v(-.045, .072-.031*a*a, .07*a),
                     c+v(-.079, .044-.033*a*a, .056*a), end+v(-.017, .025, .009*a), end]
-            colour = 'c8c0bd' if mage else '6c4a3c'
-            cord(m, plume, path, [.005, .011, .017, .016, .012, .0018],
-                 [hair, colour, hair, colour, hair, hair], FUR, 5)
+            colour = 'b7afa9' if mage else '553d32'
+            wave = v(.003*sin(i), .004*sin(3*i), .007*cos(i))
+            path = [point+wave*sin(k*1.72+i) for k,point in enumerate(path)]
+            cord(m, plume, path, [.003, .008, .013, .013, .009, .0011],
+                 [hair, colour, hair, colour, hair, hair], FUR, 8)
+            cord(m, plume, [point+v(.002, .008, .005*s) for point in path],
+                 [.001, .0028, .004, .003, .002, .0006], colour, FUR, 5)
         else:
             # Fine wisps frame the larger white locks and curl back from the temples.
             path = []
@@ -410,14 +603,14 @@ def hair_locks(m, head, plume, c, hair, snow, mage):
             lengths, tones = [], []
             for j, t in enumerate(np.linspace(0., 1., 33)):
                 wave = .044*sin(8*t+i*1.14)*t
-                rise = .171*sin(i*3.79)*t-(.316 if queen else .059)*t*t
+                rise = .118*sin(i*3.79)*t-(.316 if queen else .139)*t*t
                 hook = .049*sin(t*12+i)*t*t
                 path.append(root+v(-.421*t+.088*t**4+hook, .039*sin(3.21*t)+rise+wave,
                                    .096*a*t+.032*sin(9*t+s*1.27)*t))
-                lengths.append(.0009+(.019+.005*cos(i))*(1-t**1.56)*min(1., .069*j+.38))
+                lengths.append(.0007+(.013+.004*cos(i))*(1-t**1.56)*min(1., .069*j+.38))
                 tones.append((hair, SNOW, PALE, SNOW, hair, PALE)[(j//6+i)%6])
             cord(m, plume, path, lengths, tones, FUR, 8, .74)
-            fine = [p+v(.004, r*.84, .006*s) for p, r in zip(path, lengths)]
+            fine = [p+v(.004, r*.92, .008*s) for p, r in zip(path, lengths)]
             cord(m, plume, fine, np.array(lengths)*.15+.00013, SNOW, FUR, 5)
     if human:
         for s in SIDES:
@@ -800,13 +993,13 @@ def cloud(m, skin, royal, path, radius, follow):
 
 def bound_arm(m, upper, fore, shoulder, elbow, hand, skin, royal):
     d = unit(elbow-shoulder)
-    r = .059 if royal else .087
+    r = .052 if royal else .075
     m.loft(upper, skin, [(shoulder-r*.908*d, r*.28, r*.42),
                          (shoulder-r*.738*d, r*.74, r*.83),
                          (shoulder-r*.413*d, r*1.07, r*1.14),
-                         (shoulder, r*1.21, r*1.27),
-                         (shoulder+.54*r*d, r*1.09, r*1.12),
-                         (shoulder+.89*r*d, r*.987, r*.89),
+                         (shoulder, r*1.16, r*1.19),
+                         (shoulder+.54*r*d, r*1.07, r*1.05),
+                         (shoulder+.89*r*d, r*.955, r*.89),
                          (shoulder*.45+elbow*.55+.009*X, r*1.07, r*.926),
                          (shoulder*.34+elbow*.66+.009*X, r*1.09, r*.903),
                          (shoulder*.22+elbow*.78+.01*X, r*.94, r*.753),
@@ -1033,10 +1226,10 @@ def caster_arm(m, upper, fore, root, elbow, hand, skin, coat, trim, snow, queen,
                     q = path[5]
                     crystal(m, joint, path[10], q-.022*d+.016*unit(q-(a+.365*(b-a))), .008)
         return
-    m.loft(upper, coat, [(root-arm*.065, .049, .051), (root, .082, .078),
-                         (root+arm*.062, .089, .087), (.6*root+.4*elbow, .081, .079),
-                         (elbow-.036*arm, .073, .076), (elbow, .076, .071),
-                         (elbow+.042*arm, .069, .067)], 32, CLOTH, arm, Z, .092, smooth=5)
+    m.loft(upper, coat, [(root-arm*.065, .049, .051), (root, .074, .073),
+                         (root+arm*.062, .078, .079), (.6*root+.4*elbow, .074, .073),
+                         (elbow-.036*arm, .064, .069), (elbow, .072, .069),
+                         (elbow+.042*arm, .069, .067)], 32, CLOTH, arm, Z, .13, smooth=5)
     m.loft(fore, skin, [(elbow-.018*axis, .035, .033), (elbow+.047*axis, .04, .041),
                         (hand-.057*axis, .029, .031), (hand, .024, .023)], 19, FLESH, axis, Z, smooth=4)
     if not wide:

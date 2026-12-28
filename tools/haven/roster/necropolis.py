@@ -620,7 +620,11 @@ def walker(name, detail):
         m.loft(chest, ASH, [(v(-.026, .866), .027, .031), (v(-.018, .964), .021, .023),
                (c-.031*X, .03, .038, BONE)], 5, 14)
     else:
-        m.tube(chest, flesh, v(0, .882), c, .072 if not heavy else .127, .062, 7)
+        if detail:
+            from .necro_body import throat
+            throat(m, chest, c, flesh)
+        else:
+            m.tube(chest, flesh, v(0, .882), c, .072 if not heavy else .127, .062, 7)
     if bony:
         ribs(m, chest, name == 'arch-lich')
     elif not ghost:
@@ -698,7 +702,7 @@ def walker(name, detail):
             for i in range(3):
                 p = v(.146, .78-.052*i, s*(.112-.033*i))
                 m.tube(chest, BRASS, p, p+.025*X, .014, .011, 5, METAL)
-        for i in range(11):
+        for i in range(0 if detail else 11):
             a = i*tau/12
             m.oval(head, '603824', c+v(.072*cos(a), .083+.014*cos(i*4), .067*sin(a)),
                    (.039, .048, .041), 6, FUR)
@@ -707,7 +711,7 @@ def walker(name, detail):
             m.oval(0, BRASS, v(.118, .516, s*.208), (.015, .018, .017), 5, METAL)
     if name == 'arch-lich':
         for i in range(-3, 4):
-            p = c+v(-.087, -.039, i*.021)
+            p = c+v(-.087, -.039, i*.021)*(.81 if detail else 1.)
             m.vane(head, p, p+v(-.041, .234-.022*abs(i), .044*i), .014, -X,
                    BRASS, 'dcc39d', METAL, .77)
     # Bend the torso over the leading foot. Transform the motion pivots
@@ -724,6 +728,8 @@ def walker(name, detail):
         m.xyz = [bent(p, m.joints[bones[0]][0]) for p, bones in zip(m.xyz, m.bones)]
         m.joints = [(joint, parent, bent(p, joint)) for joint, parent, p in m.joints]
     if detail:
+        from .necro_body import tailor
+        tailor(m)
         m.round_lofts()
     return m
 
