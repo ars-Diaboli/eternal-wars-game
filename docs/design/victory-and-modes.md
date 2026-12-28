@@ -136,7 +136,8 @@ In priority order:
     when a marker lacks two passable neighboring cells free of objects, or when a legacy attack cell is impassable. It warns when two
     enemies' heroes can reach the same ground on day 1 (from their heroes and town
     entrances, through gates; monsters, garrisons and barriers count as passable), for map events that do something only after day 1 (by
-    the date in their conditions), for conditions (ignored), and for a combat place on a map that is not an arena.
+    the date in their conditions) and for conditions (ignored). Outside an arena it warns about a combat place
+    unless the marker indicates an [optional challenge](../technical/map-composing.md#optional-routes-and-challenges).
   - **Shipped maps** (ADR-180), hand-made (no generator template), on the new-game screen's Arenas tab: **Proving Grounds**
     (two players, each picking its faction for a random town and hero, mirrored halves, a sealed combat place); **Frostfang Pass** (two
     players and no towns: a Haven and a Necropolis mage buy their armies at map dwellings); **Four Banners** (two against two, allies sharing

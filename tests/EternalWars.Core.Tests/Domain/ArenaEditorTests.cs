@@ -1,4 +1,6 @@
+using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
@@ -37,6 +39,67 @@ public class ArenaEditorTests
         Assert.Equal(IssueSeverity.Warning, Assert.Single(Issues(ordinary, "not an arena")).Severity);
         Assert.Empty(Issues(ordinary, "needs a combat place"));
     }
+
+    [Fact]
+    public void OnlyTheMarkerDirectlyNorthOfAnOptionalDuel_IsUsedOnAnOrdinaryMap()
+    {
+        var state = Create("A.......B", ".........", ".........");
+        Add<CombatPlace>(state, BuiltInMapObjects.CombatPlace, 2, 0);
+        var distant = Add<CombatPlace>(state, BuiltInMapObjects.CombatPlace, 4, 0);
+        var legacy = AddLegacy<CombatPlace>(state, BuiltInMapObjects.CombatPlace, 6, 0);
+        var duel = Duel();
+        state.Setup.SetMapEvents(new MapEventSet
+        {
+            Events = [duel],
+            Cells = [new EventCell(2, 1, 0, duel.Name), new EventCell(7, 1, 0, duel.Name)],
+        });
+
+        var warnings = Issues(state, "not an arena");
+        Assert.Equal([distant.Position, legacy.Position], warnings.Select(i => i.Position));
+        Assert.All(warnings, issue => Assert.Equal(IssueSeverity.Warning, issue.Severity));
+    }
+
+    [Fact]
+    public void AnUnrelatedQuestionOrCompulsoryFight_DoesNotUseTheMarker()
+    {
+        var state = Create("A...B", ".....");
+        var place = Add<CombatPlace>(state, BuiltInMapObjects.CombatPlace, 2, 0);
+        var question = new QuestionAction("Rest?", [new EventAnswer("Yes", [new ManaAction(new NumberExpr(5))]), new EventAnswer("No", [])]);
+        var fight = new BattleAction([new CreatureStack(BuiltInCreatures.Footman, 12)]);
+        Check([question]);
+        Check([question, fight]);
+        Check([new QuestionAction("Which fight?", [new EventAnswer("First", [fight]), new EventAnswer("Second", [fight])])]);
+
+        void Check(IReadOnlyList<EventAction> actions)
+        {
+            state.Setup.SetMapEvents(new MapEventSet
+            {
+                Events = [new MapEventDefinition("offer", MapEventKind.Hero, actions)],
+                Cells = [new EventCell(2, 1, 0, "offer")],
+            });
+            Assert.Equal(place.Position, Assert.Single(Issues(state, "not an arena")).Position);
+        }
+    }
+
+    [Fact]
+    public void ADuelOnBlockedGround_DoesNotUseTheMarker()
+    {
+        var state = Create("A...B", "..#..");
+        var place = Add<CombatPlace>(state, BuiltInMapObjects.CombatPlace, 2, 0);
+        var duel = Duel();
+        state.Setup.SetMapEvents(new MapEventSet { Events = [duel], Cells = [new EventCell(2, 1, 0, duel.Name)] }, check: false);
+
+        Assert.Equal(place.Position, Assert.Single(Issues(state, "not an arena")).Position);
+    }
+
+    private static MapEventDefinition Duel() => new("duel", MapEventKind.Hero,
+    [
+        new QuestionAction("Accept the challenge?",
+        [
+            new EventAnswer("Fight", [new BattleAction([new CreatureStack(BuiltInCreatures.Footman, 12)]), new RemoveCellAction()]),
+            new EventAnswer("Leave", []),
+        ]),
+    ]);
 
     [Fact]
     public void ACombatPlaceNeedsTwoOpenNeighbors()

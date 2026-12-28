@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 
@@ -11,7 +12,7 @@ namespace EternalWars.Core.Domain.Editing.Checks;
 /// An arena map (ADR-097, ARN-2 e): without a combat place it is faulty (an error); warnings when two enemies can meet on day 1 (their heroes
 /// reach the same ground, <see cref="DayOneReach"/>), for map events that do something only on a later day (day 2 is the battle, and there is
 /// no turn after it), for victory and defeat conditions (the arena ignores them) and when fewer than two teams start with a hero or a town. A
-/// combat place on a map without the switch does nothing.
+/// combat place outside an arena can mark an optional fight on the tile immediately south of it.
 /// </summary>
 internal sealed class ArenaCheck : IMapCheck
 {
@@ -22,7 +23,7 @@ internal sealed class ArenaCheck : IMapCheck
         var places = scenario.ObjectsById<CombatPlace>().ToList();
         if (!scenario.Rules.Arena)
         {
-            foreach (var place in places)
+            foreach (var place in places.Where(p => !MarksDuel(scenario, p)))
             {
                 yield return new(IssueSeverity.Warning, Texts.Line("check.arena.place-unused", ("place", place.Definition.Name)), place.Position);
             }
@@ -76,11 +77,29 @@ internal sealed class ArenaCheck : IMapCheck
             }
         }
 
-        foreach (var definition in scenario.MapEvents.Set.Events.Where(e => MapEvents.MapEventChecks.RunsOnlyAfter(e, ArenaRules.PreparationDay)))
+        foreach (var definition in scenario.MapEvents.Set.Events.Where(e => MapEventChecks.RunsOnlyAfter(e, ArenaRules.PreparationDay)))
         {
             yield return new(IssueSeverity.Warning,
                 Texts.Line("check.arena.late-event", ("event", definition.Name)), null, definition.Name);
         }
+    }
+
+    /// <summary>The hero event offers the fight. The marker itself remains blocked and has no arena effect.</summary>
+    private static bool MarksDuel(GameState scenario, CombatPlace place)
+    {
+        var approach = place.VisitPosition.Step(Direction.South);
+        if (!place.Footprint.IsAdjacent || !scenario.MapEvents.Cells.TryGetValue(approach, out var name)
+            || scenario.MapEvents.Set.Find(name) is not { Kind: MapEventKind.Hero, Enabled: true } duel
+            || !scenario.Map.Contains(approach) || !scenario.Terrains.IsPassable(scenario.Map.GetTerrain(approach))
+            || scenario.ObjectCellAt(approach) is not null)
+        {
+            return false;
+        }
+
+        static bool Fights(EventAnswer answer) => MapEventTree.Actions(answer.Actions).Any(a => a is BattleAction { Army.Count: > 0 });
+
+        return MapEventTree.Actions(duel.Actions).OfType<QuestionAction>()
+            .Any(question => question.Answers.Any(Fights) && question.Answers.Any(answer => !Fights(answer)));
     }
 
     /// <summary>

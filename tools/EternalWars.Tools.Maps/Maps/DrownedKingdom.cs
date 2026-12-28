@@ -101,7 +101,11 @@ internal static partial class Atlas
         c.Story(
             "The kings of Caer built dams to give their people fields, and the fields fed the greatest realm of its age. Then one night the dams were opened from the inside.",
             "Three towns on the high banks have lived by the lakes ever since. This summer the water is falling. The spires of Old Caer stand clear of the mere, and the causeways are dry.");
+        c.ExactSite(BuiltInMapObjects.AbandonedMineId(ResourceType.Mercury), 41, 31);
+        c.Lookout(ObjectColour.Blue, (50, 34), (19, 41), (47, 12), (74, 49));
+
         c.Rumours(
+            "Look through the blue glass on any shore and you can count the riders at Old Caer.",
             "Fishermen on the great mere throw back anything that wears a ring.",
             "The bells of the Bell Meadows are forty feet down. Nobody has explained who rings them.",
             "Old Caer had a library. The books are dry. That is what frightens people.");

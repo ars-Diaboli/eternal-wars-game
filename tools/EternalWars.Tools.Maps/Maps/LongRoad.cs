@@ -99,7 +99,10 @@ internal static partial class Atlas
         c.Story(
             "Everything that is worth stealing has gone along the Long Road: salt and silk one way, furs and iron the other.",
             "The toll at Tollbridge has not been paid since spring. In the west and in the east they are arguing about who should collect it.");
+        c.ExactSite(BuiltInMapObjects.TownGate, 78, 12);
+
         c.Rumours(
+            "In the Upper Pastures there is a gate that opens onto your own town square, wherever that may be.",
             "Camels will not go east of the Sheepwalk. Sledge dogs will not go west of it.",
             "The merchant in the Upper Pastures buys anything, and does not ask whose it was.",
             "Tollbridge has a garrison, but its captain can be reasoned with. Bring more reasons than he has.");

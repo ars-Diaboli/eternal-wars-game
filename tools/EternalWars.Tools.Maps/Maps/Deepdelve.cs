@@ -120,7 +120,11 @@ internal static partial class Atlas
         c.Story(
             "Pickaxe Hill and Lantern Row have dug towards each other for thirty years, each hoping to reach the mother lode first.",
             "Last week both shafts broke through into the same hall. There were already torches on the walls.");
+        c.ExactSite(DepositRules.Id(ResourceType.Ore), 25, 31, level: 1);
+        c.ExactSite(BuiltInMapObjects.AbandonedMineId(ResourceType.Sulfur), 49, 14, level: 1);
+
         c.Rumours(
+            "The Hot Shafts closed when the miners heard digging from below. There is fresh ore west of the Black Lake.",
             "There is a town at the bottom of the mountain. It sends its tax collectors up at night.",
             "The mushrooms in the west halls glow brighter when you talk. Nobody likes to think why.",
             "Follow the old rails. They were here before the company.");

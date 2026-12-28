@@ -75,7 +75,10 @@ internal static partial class Atlas
         c.Story(
             "For nine hundred years the monks of Saint Orrin kept the causeway dry. Then the sea came in one night and kept the monks.",
             "Now lamps burn in the abbey again. Grimsedge and Reedhome both watch them, each from its own end of the road.");
+        c.ExactSite(DepositRules.Id(ResourceType.Mercury), 28, 24);
+
         c.Rumours(
+            "The beads in the mud west of the abbey are quicksilver. An alchemist could make a living there.",
             "Wreckers on the strand light false fires. What they gather, they bury.",
             "At low tide a horse can cross the channel in the south, if it is a brave horse.",
             "The abbey's lamps are lit every night, and nobody living buys the oil.");

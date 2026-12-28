@@ -135,7 +135,10 @@ internal static partial class Atlas
         c.Story(
             "The king died in the spring, at table, before he could finish the sentence. The word he was about to say was a name.",
             "His guard still holds Kingsholm and lets nobody in. Six duchies have mustered. Each duke has sworn himself to the one on the far side of the realm, for now.");
+        c.Outpost(BuiltInMapObjects.Garrison, 81, 53, ("haven.pikeman", 22), ("haven.archer", 12));
+
         c.Rumours(
+            "The eastern watch still guards the road to Kingsholm. Nobody has told them the king is dead.",
             "The guard of Kingsholm has pay for one more season. After that, the gate is a question of price.",
             "There is a treasury under the palace, and a door to it that only opens inwards.",
             "The dukes all swore on the same holy book. The bishop noticed that it was about cookery.");

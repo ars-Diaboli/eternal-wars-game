@@ -178,10 +178,10 @@
       "XYHFCBBAA99999ABBBBBBBCCCCCBBAAAAA9888888888877779BCCCCCCCBBCCDDDEEEEEDCDCCBCBBag",
       "aXHGB999988999ABBBBBBBBBBBBBAAA99A8888888888899999AACCCCCCBBBCDDDEDEEDDBBBCBBAAci",
       "aYHFB999987999ABBBBBBBBBBBBBAA9888888888888889AAAAABCCCCCCBBBBDDDDEECCBBBBCBBBBXc",
-      "bYFEA9999AABBBCCBBBBBBBBAAAA9A9988888888888889AAAAAABCCCCCBBBBDDDDEEDCBBBDDDDDBXX",
-      "aYcCAA9AADDDDDDCCBBBBBBBBBBBBBA99999998899988AAAA9999ACCCCBBBBCCDDDDCCDCDDDDDDCXY",
-      "aXXA999BDDDDDDDDDCCCBAABBBBBBBAAAAXXAAAA99989AAAA9999ABXBAAAABCCCCCDDCDDDDDDDDCXZ",
-      "bX99999CDDDDDDDDDDDCCAAXXBBBBCCCCXYZBBBBAA99YXAAA99999XXY999ABBBBBCCCDDDDDDDDDDXZ",
+      "bYFEA9999AABBBCCBBBBBBBBAAAA9A9988889999988889AAAAAABCCCCCBBBBDDDDEEDCBBBDDDDDBXX",
+      "aYcCAA9AADDDDDDCCBBBBBBBBBBBBBA99999999999988AAAA9999ACCCCBBBBCCDDDDCCDCDDDDDDCXY",
+      "aXXA999BDDDDDDDDDCCCBAABBBBBBBAAAAXX999999989AAAA9999ABXBAAAABCCCCCDDCDDDDDDDDCXZ",
+      "bX99999CDDDDDDDDDDDCCAAXXBBBBCCCCXYXAAAAAA99YXAAA99999XXY999ABBBBBCCCDDDDDDDDDDXZ",
       "dX9999ACDDDDDDDDEFFEDCAXXXBBBCCCCZccBBBBAAAAXX99999999XY8889ABBBBBCCCCDDDDDDDDDYZ",
       "eX9999ACDDDDDDDDFIIGFDBZfXBBCCDDDZaCCDCDCCCAX888898777XY88999BBBBBBBCCDDDDDDDDEXX",
       "gX99AABDDDDDDDDDGJJIGEeccYABBDDDDZZCCDDDDDCAX888888776XX98999ABBBBBBBCCCCDDDDDEEZ",
@@ -224,6 +224,7 @@
     "standardVictory": true,
     "elimination": true,
     "rumours": [
+      "The gate south of Marrow opens for a seasoned hero. Green riders take the long road round.",
       "Dragons still come here to die. Some of them change their minds, and stay.",
       "At night you can feel the ground lift a little, and settle again. Travellers are told that it is the wind.",
       "Two valleys between the ribs are still warm."
@@ -8658,6 +8659,15 @@
       "x": 5,
       "y": 46,
       "level": 0
+    },
+    {
+      "kind": "questSite",
+      "quest": "the heart\u0027s threshold",
+      "id": 980,
+      "definition": "quest.gate",
+      "x": 36,
+      "y": 37,
+      "level": 0
     }
   ],
   "events": {
@@ -8766,6 +8776,33 @@
         "enabled": true,
         "towns": [],
         "stages": []
+      },
+      {
+        "name": "the heart\u0027s threshold",
+        "kind": "Quest",
+        "actions": [],
+        "enabled": true,
+        "towns": [],
+        "stages": [
+          {
+            "requirement": {
+              "type": "compare",
+              "left": {
+                "type": "quantity",
+                "quantity": "HeroLevel"
+              },
+              "op": "GreaterOrEqual",
+              "right": {
+                "type": "number",
+                "value": 3
+              }
+            },
+            "proposal": "The road to Marrow is barred. Only a hero of level 3 or higher may pass between these ribs.",
+            "actions": [],
+            "progress": "",
+            "completion": ""
+          }
+        ]
       }
     ],
     "variables": {},

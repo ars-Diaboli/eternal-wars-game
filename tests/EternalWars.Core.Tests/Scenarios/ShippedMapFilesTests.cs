@@ -1,5 +1,10 @@
 using EternalWars.Core.Data.Maps;
 using EternalWars.Core.Domain.Analysis;
+using EternalWars.Core.Domain.Armies;
+using EternalWars.Core.Domain.Commands;
+using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Creatures;
+using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
@@ -23,6 +28,107 @@ public class ShippedMapFilesTests
     public static TheoryData<string> Keys => [.. BuiltInMaps.All.Select(m => m.Key)];
 
     private static GameState Create(string key) => BuiltInMaps.Find(key)!.Create();
+
+    [Fact]
+    public void TheSilentMoot_CanBeDeclinedAndPaysOnceAfterWinning()
+    {
+        var stones = Create("the-singing-stones");
+        var marker = Assert.Single(stones.Objects.OfType<CombatPlace>());
+        var tile = marker.Position.Step(Direction.South);
+        var challenge = stones.MapEvents.Set.Find(stones.MapEvents.Cells[tile])!;
+        Assert.All(stones.Heroes, h => Assert.True(MapConnectivity.Reachable(stones, h.Position).Contains(tile)));
+
+        // Play the shipped event on a short approach with a known army.
+        var state = TestWorld.Create(".....", "A....", "....B");
+        TestWorld.Add<CombatPlace>(state, BuiltInMapObjects.CombatPlace, 1, 0);
+        state.GetHero(TestWorld.A).Army.Set(0, new CreatureStack(BuiltInCreatures.Footman, 200));
+        state.Setup.SetMapEvents(new MapEventSet { Events = [challenge], Cells = [new EventCell(1, 1, 0, challenge.Name)] });
+        var session = TestWorld.Start(state);
+        var player = state.GetPlayer(TestWorld.Blue);
+        var gold = player.Resources.Gold;
+        session.Step(TestWorld.A, Direction.East);
+        Assert.IsType<MapEventDecision>(state.PendingDecision);
+        session.Execute(new AnswerMapEventCommand(player.Id, 1)).ThrowIfRejected();
+        Assert.Null(state.PendingDecision);
+        Assert.Equal(gold, player.Resources.Gold);
+
+        session.Step(TestWorld.A, Direction.West);
+        session.Step(TestWorld.A, Direction.East);
+        session.Execute(new AnswerMapEventCommand(player.Id, 0)).ThrowIfRejected();
+        Assert.IsType<BattleDecision>(state.PendingDecision);
+        Assert.Equal(gold, player.Resources.Gold);
+        session.AutoResolve();
+        Assert.Equal(gold + 2000, player.Resources.Gold);
+        Assert.Empty(state.MapEvents.Cells);
+    }
+
+    [Fact]
+    public void TheShippedFiles_ShowEveryColourAndResourceAndBothGarrisonLayouts()
+    {
+        var sites = BuiltInMaps.All.SelectMany(m => m.Load().Objects).Select(o => o.Definition).ToHashSet();
+        foreach (var colour in Enum.GetValues<ObjectColour>())
+        {
+            foreach (var family in new[] { BuiltInMapObjects.KeymasterTent, BuiltInMapObjects.BorderGate, BuiltInMapObjects.MagiWindow, BuiltInMapObjects.MagiEye })
+            {
+                Assert.Contains(BuiltInMapObjects.ColouredId(family, colour), sites);
+            }
+        }
+
+        foreach (var resource in Enum.GetValues<ResourceType>())
+        {
+            Assert.Contains(DepositRules.Id(resource), sites);
+            Assert.Contains(BuiltInMapObjects.AbandonedMineId(resource), sites);
+        }
+
+        Assert.Subset(sites, new HashSet<string> { BuiltInMapObjects.Garrison, BuiltInMapObjects.VerticalGarrison, BuiltInMapObjects.OneWayMonolithEntrance,
+            BuiltInMapObjects.OneWayMonolithExit, BuiltInMapObjects.QuestGate, BuiltInMapObjects.TownGate, BuiltInMapObjects.CombatPlace,
+            BuiltInMapObjects.AstrologersTower });
+    }
+
+    [Theory]
+    [MemberData(nameof(Keys))]
+    public void TheSpecialSites_HavePartnersAndDefenders(string key)
+    {
+        var state = Create(key);
+        var windows = state.Objects.OfType<MagiWindow>().Select(w => w.Colour).ToHashSet();
+        Assert.Equal(windows, state.Objects.OfType<MagiEye>().Select(e => e.Colour).ToHashSet());
+        var tents = state.Objects.OfType<KeymasterTent>().Select(t => t.Colour).ToHashSet();
+        Assert.Equal(tents, state.Objects.OfType<BorderPost>().Select(g => g.Colour).ToHashSet());
+        Assert.All(state.Objects.OfType<MapGarrison>().Where(g => g.Owner is null), g => Assert.False(g.Troops.IsEmpty));
+        var exits = state.Objects.OfType<OneWayGateExit>().Select(e => e.Id).ToHashSet();
+        Assert.Equal(exits, state.Objects.OfType<OneWayGateEntrance>().Select(e => e.Exit!.Value).ToHashSet());
+        Assert.All(state.Objects.OfType<QuestSite>().Where(q => q.IsBarrier), q => Assert.NotNull(q.Quest));
+    }
+
+    [Theory]
+    [MemberData(nameof(Keys))]
+    public void ClosedGatesAndUndiscoveredPortals_LeaveTentsAndTownsReachable(string key)
+    {
+        var map = BuiltInMaps.Find(key)!.Load();
+        if (!map.Objects.Any(o => IsGate(o) || o is GateEntranceDocument)) return;
+
+        // Use the ordinary connectivity flood with impassable stops of the same shapes.
+        // A garrison ends a route at its centre. An obelisk cannot teleport a hero.
+        var closed = MapConverter.ToGameState(map with { Objects = [.. map.Objects.Select(Close)] });
+        foreach (var hero in closed.Heroes)
+        {
+            var reached = MapConnectivity.Reachable(closed, hero.Position);
+            foreach (var site in closed.Objects.Where(o => o is Town or KeymasterTent or OneWayGateExit))
+            {
+                Assert.True(reached.Contains(site.VisitPosition), $"{hero.Id} cannot reach {site.Label} without the shortcut.");
+            }
+        }
+
+        static bool IsGate(MapObjectDocument o) => o.Definition == BuiltInMapObjects.QuestGate ||
+            o.Definition.StartsWith(BuiltInMapObjects.BorderGate + ".", StringComparison.Ordinal);
+
+        static MapObjectDocument Close(MapObjectDocument o) => o switch
+        {
+            _ when IsGate(o) => new GarrisonDocument { Definition = BuiltInMapObjects.Garrison, Id = o.Id, X = o.X, Y = o.Y, Level = o.Level, Turns = o.Turns },
+            GateEntranceDocument => new ObeliskDocument { Definition = BuiltInMapObjects.Obelisk, Id = o.Id, X = o.X, Y = o.Y, Level = o.Level },
+            _ => o,
+        };
+    }
 
     [Fact]
     public void TheShippedMaps_HaveNamesOfTheirOwn_AndDifferInSize()

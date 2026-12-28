@@ -112,7 +112,11 @@ internal static partial class Atlas
         c.Story(
             "No rain has fallen on the red country for thirty summers. The wells at the canyon mouths are down to mud.",
             "In the middle of the maze lies the Still Water, which has never been dry. Three clans have set out for it on the same morning.");
+        c.ExactSite(DepositRules.Id(ResourceType.Gold), 55, 27);
+        c.Border(ObjectColour.Red, (51, 20), (44, 37));
+
         c.Rumours(
+            "The red keymaster pitched his tent north of the oasis. His gate opens the short road along its western rim.",
             "A sphinx sleeps on the Vulture Flats. It is said to snore in riddles.",
             "Bones as long as a street lie at the Dry Fork. Nobody has found what killed it.",
             "The garrison of Stillwater sells water to all three clans, and swords to nobody.");

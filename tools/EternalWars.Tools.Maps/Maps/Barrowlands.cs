@@ -107,7 +107,10 @@ internal static partial class Atlas
         c.Story(
             "Candlebury has kept a light in every window since the first king was laid under the hill. This autumn the lights began to go out, one after another.",
             "Across the downs, Mournhold has opened its gates. The barrows lie halfway between the two.");
+        c.Lookout(ObjectColour.Black, (31, 35), (35, 18), (32, 56));
+
         c.Rumours(
+            "From the heath or Lychgate, look through black glass. The same eye watches the barrows.",
             "The kings were buried with their guards. Nobody thought to tell the guards when to stop.",
             "On Hangman's Heath the ropes are new.",
             "If you hear singing at Lychgate, it is a funeral. If you know the tune, it is yours.");

@@ -326,7 +326,7 @@ Rules: [shared object rules](#shared-object-rules).
 | Hill Fort | Upgrades tiers **1–3**, stack by stack, for **150 % of the price difference**; tiers 4–5 only in towns (MAP-11) |
 | Town Gate | Teleports to one of **its owner's towns** (not teammates'), no movement cost, picked from a list; a town with an occupied entrance is listed but unavailable; routes do not plan through it (MAP-12) |
 | War Machine Factory | Sells the hero **its own offensive machine** (ADR-056), the ammo cart and the healing tent at blacksmith prices; not one it already has (MAP-13) |
-| Window / Eye of the Magi | Four colours (red, green, blue, black); a Window reveals **radius 6** around every Eye of its colour, at most **4 Eyes** a colour, every visit (ADR-073). Editor only, never generated |
+| Window / Eye of the Magi | Four colours (red, green, blue, black). A Window reveals **radius 6** around every Eye of its colour on every visit, with at most **4 Eyes** per colour (ADR-073). Placed in authored scenarios and in the editor. Random maps omit them. |
 | Tavern | Four offers. The visitor stays beside the entrance. The new hero appears on a free cell next to the entrance, preferring the cell below. Hiring fails at the hero limit or without a free cell. Each tavern rolls its own pool from all factions weekly (ADR-071, TOWN-4). |
 | Garrison | Flagged like a mine and watching the ground around it like one, captured by beating its guards (from the map or generator). The owner's heroes pass both ways and may leave or take creatures; enemies must beat the guards (MAP-19). Generator connection guard |
 | Keymaster's Tent | Four colours; a visit gives the **player** that key. A **border guard** of the colour vanishes after the first key holder passes; a **border gate** stays and lets every key holder through (MAP-20). Generator connection guard |
@@ -353,7 +353,7 @@ Rules: [shared object rules](#shared-object-rules).
 | Witch Hut | **Two skills** (map-set or rolled); a visit raises one a level, or the same group's next skill where it cannot; **one lesson per hero level** (MAP-34) |
 | University / War Academy | Lessons in the magic schools / the six general groups (never Primal Fury), drawn per hero on its first visit with the level-up weights and kept: up to **2 new groups** (the group's first skill at Basic) and **2 skills of its learned groups** one level up; any number a visit, each **1000 gold + 5 crystal, mercury and sulfur**; learned lessons and new groups past the 6-group limit shown disabled (ADR-139). Generator value 2500, one of each per map |
 | Obelisk | Once per player: opens pieces of the **puzzle map** (below); at most **25** a map (ADR-140) |
-| Combat place | One blocked marker. On day 2 the champions use available neighbouring positions. See [arena](victory-and-modes.md#game-modes) for defender selection and fallback (ADR-803). |
+| Combat place | One blocked marker. In an [arena](victory-and-modes.md#game-modes) the champions use neighbouring positions on day 2 (ADR-803). In a scenario, step onto the tile directly south of a [challenge marker](../technical/map-composing.md#optional-routes-and-challenges) to consider the offered fight (ADR-818). |
 
 **The Grail** (ADR-126, ADR-140, MAP-36):
 - **Where**: buried on diggable ground at least **10 cells from every edge** (maps under 24×24 have none), placed by the author or drawn at

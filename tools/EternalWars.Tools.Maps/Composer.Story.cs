@@ -119,7 +119,7 @@ internal sealed partial class Composer
             Events = _events.Count > 0 ? new MapEventSet { Events = _events } : null,
             Rules = _rumours.Count > 0 || _victory.Count > 0 ? new ScenarioRulesDocument(Victory: _victory.Count > 0 ? _victory : null, Rumours: _rumours.Count > 0 ? _rumours : null) : null,
         };
-        var state = MapConverter.ToGameState(document);
+        var state = MapConverter.ToGameState(compareLots ? document : AddSites(document));
         foreach (var hero in state.Heroes)
         {
             var reached = Core.Domain.Editing.MapConnectivity.Reachable(state, hero.Position);

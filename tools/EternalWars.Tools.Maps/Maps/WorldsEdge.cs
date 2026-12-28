@@ -230,7 +230,11 @@ internal static partial class Atlas
             "There were other continents once. The old charts show them, with their cities and their kings. The ships that went to look for them found the edge.",
             "This one is all that is left. Eight realms share it, and in the middle of it the Mountain of Fire has begun to wake.");
         c.News(8, "A shepherd from the Northwest March says he fell down a hole and walked home underground. He was gone for a week. He is wearing a very good coat.");
+        c.Border(ObjectColour.Black, (56, 83), (59, 69));
+        c.ExactSite(BuiltInMapObjects.AbandonedMineId(ResourceType.Crystal), 96, 41, level: 1);
+
         c.Rumours(
+            "The black key is kept southwest of the Mountain of Fire. In the Old Diggings below, the crystal miners have gone silent.",
             "Four old gates lead down, one in every march. Nobody remembers digging them.",
             "If you sail far enough you can hear the sea falling.",
             "Pyre pays for coal, sulfur and bad news.",

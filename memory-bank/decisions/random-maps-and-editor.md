@@ -88,6 +88,7 @@
 | [795](#adr-795-local-variation-in-natural-scenery-and-generator-version-41-2026-12-27) | Local variation in natural scenery and generator version 41 (2026-12-27) | implemented |
 | [796](#adr-796-natural-scenery-details-on-repeated-footprints-and-generator-version-42-2026-12-27) | Natural scenery details on repeated footprints and generator version 42 (2026-12-27) | implemented |
 | [813](#adr-813-place-working-scenery-beside-its-settlement-2026-12-28) | Place working scenery beside its settlement (2026-12-28) | proposed |
+| [818](#adr-818-place-optional-routes-and-challenges-on-settled-scenario-layouts-2026-12-28) | Place optional routes and challenges on settled scenario layouts (2026-12-28) | implemented |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -2189,3 +2190,18 @@ eight previously unused pieces in shipped scenarios.
 **Status**: proposed
 
 Keep ovens and straw near the farms and village buildings they serve.
+
+### ADR-818: Place optional routes and challenges on settled scenario layouts (2026-12-28)
+
+**Status**: implemented
+
+Drawing new sites before stocking a settled scenario moves existing guards and can change
+the roads to whole regions. Append [exact plots](../../docs/technical/map-composing.md#optional-routes-and-challenges)
+after fitting the lot and keep old object IDs. Give each side a route to the keys and towns
+without using the shortcuts. The [sixteen scenarios](../../docs/content/shipped-maps.md#optional-routes-and-finds)
+pair information sites, offer resource investments and keep original starting mines.
+
+A combat place alone has no effect outside an arena. Recognise an optional battle on its
+south approach so that the marker can announce a real challenge while unused markers still
+raise a warning. Existing hero events handle the choice and reward. Keep arena starts,
+random map generation and the map format unchanged.

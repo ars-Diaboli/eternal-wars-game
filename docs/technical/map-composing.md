@@ -67,6 +67,26 @@ origin for `Redress`, particularly on the open corner of a larger piece (ADR-796
 After changing the lot, check the exact origins again. Compose all maps in a staging folder and
 compare the files. For a scenery-only pass, only the chosen scenery definitions should differ.
 
+### Optional routes and challenges
+
+On a settled lot, use `ExactSite` for a free plot in the finished landscape (ADR-818).
+Give the upper-left cell and, underground, `level: 1`. The composer appends these sites after
+fitting buildings. Their IDs follow the highest used ID, so earlier references remain intact.
+Like exact scenery, these sites stay out of alternative lot rankings. Check the plots again
+if the stock or scenery changes. Keep the entrance open and use the reachability report
+for every start. Compare the [shipped routes](../content/shipped-maps.md#optional-routes-and-finds)
+with the game camera.
+
+- Use `Border` for a keymaster and a matching gate. Keep a road to the tent and the opposing
+  towns open while the gate is locked. A `QuestGate` checks a single requirement without taking a payment.
+- A `Lookout` pairs one Eye with one or more matching Windows. `OneWay` takes the entrance
+  first and the exit second. Leave a way back from the landing. Give a neutral `Outpost` troops.
+- For a scenario duel, `Challenge` puts a modern combat marker immediately north of an empty,
+  passable tile. That tile runs an enabled hero event whose question offers a battle and a
+  way to decline. The marker stays blocked. Put the prize and cell removal after the battle
+  in the acceptance branch so that declining preserves the offer and only a win pays out.
+  The editor still warns about an unused marker. Arena rules are independent of this event.
+
 ### What to look out for
 - **Shores.** The water takes its look from the ground around it: swamp makes it a bog, sand and beach a lagoon, wasteland acid. Give a clear lake a rim
   of dirt or grass.

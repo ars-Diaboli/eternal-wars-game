@@ -132,6 +132,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 
 - [ ] Balance the arenas after a play-test (ADR-180, ADR-758): the computer's Haven wins every game on Frostfang Pass, and the west wins about
   seven in ten on Four Banners. See the [game counts](../docs/papers/asset-reuse-production.md#checking-a-shipped-map).
+- [x] Place [34 interactable definitions across all 16 scenarios](../docs/content/shipped-maps.md#optional-routes-and-finds), with optional routes, matching keys and windows, and a challenge at Mootmark (ADR-818).
 - [ ] Play the [sixteen shipped map files](../docs/content/shipped-maps.md#map-files) with people (ADR-759): pacing, the strength of the guards and the quests.
 - [x] Apply [preset video memory and integrated performance targets](../docs/technical/performance.md#game-timing) and shorten integrated checks (ADR-748).
 - [x] Use [native mip sampling and shadows](../docs/technical/geometry.md#map-pilot-levels), full Medium textures and preset scene budgets (ADR-750).

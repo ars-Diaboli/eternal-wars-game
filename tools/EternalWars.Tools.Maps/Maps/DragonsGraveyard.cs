@@ -94,7 +94,11 @@ internal static partial class Atlas
         c.Story(
             "Nobody knows what killed it. The oldest songs say that it was tired. The hills have grown over its back, but the ribs still stand out of the ground, and nothing green will live between them.",
             "In Marrow, where its heart was, the dead have begun to sweep the streets. They say they are expecting somebody.");
+        c.QuestGate(36, 37, "the heart's threshold", QuestForms.Level(3,
+            "The road to Marrow is barred. Only a hero of level 3 or higher may pass between these ribs."));
+
         c.Rumours(
+            "The gate south of Marrow opens for a seasoned hero. Green riders take the long road round.",
             "Dragons still come here to die. Some of them change their minds, and stay.",
             "At night you can feel the ground lift a little, and settle again. Travellers are told that it is the wind.",
             "Two valleys between the ribs are still warm.");

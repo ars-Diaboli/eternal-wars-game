@@ -124,7 +124,11 @@ internal static partial class Atlas
         c.Story(
             "The Great Slow has never cared who owned its banks. It gives fish to the west and floods to the east, and the next year it changes its mind.",
             "Ferrymoot has always belonged to both sides on alternate days. Last market day nobody could agree which day it was.");
+        c.Outpost(BuiltInMapObjects.VerticalGarrison, 61, 58, ("haven.footman", 24), ("haven.archer", 10));
+        c.Lookout(ObjectColour.Green, (60, 54), (55, 28), (63, 82));
+
         c.Rumours(
+            "The green windows upriver and downriver both look over the east road on Ferryman's Isle.",
             "The river is lowest in the evening. So are the people who wait by the fords.",
             "The eels of the delta grow as long as a barge. The people of Eelmarket will tell you that it is the barge that grows.",
             "The ferryman was an old man when my grandmother was a girl.");

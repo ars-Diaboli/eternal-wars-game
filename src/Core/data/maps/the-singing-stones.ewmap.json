@@ -244,11 +244,11 @@
       "dYBBBCDHIIIIDDDDDDDDDDCBBBBBCDEEGHIIIIHGFGGHIIIIIIIIHHHIIJIIIHFGGGGGFCBA9AACDDDDDDDDDDFILLKKJIahg",
       "ZXBBBCDGIIIIGGGFEEDDDDBBBBBBCCDDFGIIHHGGFGGGHIIIIIIIIIHHHIIIIFEFFFFFECA99AACCDDDDDCDDEGKNNMMLKcgk",
       "dXBBBCDGIIIIHGFFEDDDDCBBBBBBBCCDFFHHGFFFFFFFHIIIIIIIIIHHIIIHGFEDDDDCCBA99999BDDDCCBCEGJLNNNMLKgie",
-      "hYBBCCCGGGHHFEDEDDDDCCBBBBBBBBCDFFGFE0000FFFHIIIIIIIIIIIIIIHGFEDDCCCCBA99999BDDDCCCDEHJLMMMMKJiee",
-      "dYCCCCCCDDDDDDDCDDCCCCCBBBCCCCCDFFF000;;00FFGHHIIIIIIIIIIIIIHGFEDCCCCBAA9999ACDDCCCDFILMMMLKIHGcg",
-      "ZYCCCCCCCCCCCCCCCDCCCCCBBCCCCCEFGFE0;;;;@0EFGHHHHHIIIJJJJIIIHHGEDDCCCBBA999ABCCCCDDEGJLMMMKIGEEbj",
-      "YZCCCCCCCCCBBBCCCCCCCCCBBCDDDEFGGGF0;;;;@00FGGHHHHHHIJJJJJIIIHGFEDCCCCCA999ACCCCCDDEGJLMMLIHFDDai",
-      "cCCCCCCCCCCBBBCCBCCCCBBBACCDDFGGHHG0000;@00FFGGGGGGGIJJJJJIIIHHGFEDCCCCA99AACCCCCDDEHIKLKJGEDCCYi",
+      "hYBBCCCGGGHHFEDEDDDDCCBBBBBBBBCDFFGFE0000FFFHIIIIIIIIIIIIIIHGFEDDDDCCBA99999BDDDCCCDEHJLMMMMKJiee",
+      "dYCCCCCCDDDDDDDCDDCCCCCBBBCCCCCDFFF000;;00FFGHHIIIIIIIIIIIIIHGEDDDDCCBAA9999ACDDCCCDFILMMMLKIHGcg",
+      "ZYCCCCCCCCCCCCCCCDCCCCCBBCCCCCEFGFE0;;;;@0EFGHHHHHIIIJJJJIIIHHFDDDDCCBBA999ABCCCCDDEGJLMMMKIGEEbj",
+      "YZCCCCCCCCCBBBCCCCCCCCCBBCDDDEFGGGF0;;;;@00FGGHHHHHHIJJJJJIIIHFDDDDCCCCA999ACCCCCDDEGJLMMLIHFDDai",
+      "cCCCCCCCCCCBBBCCBCCCCBBBACCDDFGGHHG0000;@00FFGGGGGGGIJJJJJIIIHFFEEDCCCCA99AACCCCCDDEHIKLKJGEDCCYi",
       "CCCCCCCCCCCBBBCBBAAAA99AABCDEFGHHHHFEC0000FFFGGGGGGGGJJJJJIIIIHHGFDCCCCBAAABCCCCCDDEFHJJIHFDBBBYg",
       "CCCCCCDCCCCBBBBBAA9999999AEEGGHHJJIIIHFEEFFFFGGGGGGGGJJJJJIIIIIHGFDCCCDBBBBBCCCCDDDEFGIHHEDBAABXf",
       "CCCCCDDDCCCBBBB9A998899999EGGGGHJJJJJIHGGGGGGGGGGGGGGIJJJJIIIIIIGFEEEEDCBBBBDDDDDDDDEFGGGFEEBBBYg",
@@ -332,6 +332,7 @@
     "standardVictory": true,
     "elimination": true,
     "rumours": [
+      "Stand just south of the crossed swords below Mootmark to challenge the riders. The astrologer watches from the east.",
       "Put your ear to the First Stone at noon. Then do not tell anybody what it said.",
       "The mammoths still come to the old grounds, though there is nobody left to hunt them. There is nobody left who tried.",
       "Mootmark belongs to no clan. That is why everybody wants it."
@@ -15799,6 +15800,22 @@
       "x": 35,
       "y": 87,
       "level": 0
+    },
+    {
+      "kind": "astrologersTower",
+      "id": 1825,
+      "definition": "astrologers-tower",
+      "x": 63,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "combatPlace",
+      "id": 1826,
+      "definition": "combat-place",
+      "x": 47,
+      "y": 53,
+      "level": 0
     }
   ],
   "events": {
@@ -15900,10 +15917,66 @@
         "enabled": true,
         "towns": [],
         "stages": []
+      },
+      {
+        "name": "the silent moot",
+        "kind": "Hero",
+        "actions": [
+          {
+            "type": "question",
+            "text": "Twelve wolf riders stand for the five clans. Will you fight them for the moot\u0027s purse of 2,000 gold?",
+            "answers": [
+              {
+                "text": "Fight for the purse",
+                "actions": [
+                  {
+                    "type": "battle",
+                    "army": [
+                      {
+                        "creature": "stronghold.wolf-rider",
+                        "count": 12
+                      }
+                    ]
+                  },
+                  {
+                    "type": "resource",
+                    "resource": "Gold",
+                    "amount": {
+                      "type": "number",
+                      "value": 2000
+                    }
+                  },
+                  {
+                    "type": "removeCell"
+                  }
+                ]
+              },
+              {
+                "text": "Leave the field",
+                "actions": []
+              }
+            ]
+          }
+        ],
+        "enabled": true,
+        "towns": [],
+        "stages": []
       }
     ],
     "variables": {},
-    "cells": [],
+    "cells": [
+      {
+        "x": 47,
+        "y": 54,
+        "level": 0,
+        "event": "the silent moot",
+        "position": {
+          "x": 47,
+          "y": 54,
+          "level": 0
+        }
+      }
+    ],
     "keptVariables": [],
     "takenVariables": [],
     "isEmpty": false

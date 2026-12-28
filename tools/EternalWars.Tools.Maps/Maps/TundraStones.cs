@@ -139,7 +139,18 @@ internal static partial class Atlas
         c.Story(
             "Every fifth winter the clans bring their quarrels to the Singing Stones, and the stones decide. They have never been wrong, and they have never been asked twice.",
             "This winter the stones are silent. Five clans stand around them in the snow, and each one says it heard its own name.");
+        c.ExactSite(BuiltInMapObjects.AstrologersTower, 63, 39);
+        c.Challenge(47, 53, "the silent moot", new QuestionAction(
+            "Twelve wolf riders stand for the five clans. Will you fight them for the moot's purse of 2,000 gold?",
+            [
+                new EventAnswer("Fight for the purse", [
+                    new BattleAction([new CreatureStack(new CreatureId("stronghold.wolf-rider"), 12)]),
+                    Composer.Gives(ResourceType.Gold, 2000), new RemoveCellAction()]),
+                new EventAnswer("Leave the field", []),
+            ]));
+
         c.Rumours(
+            "Stand just south of the crossed swords below Mootmark to challenge the riders. The astrologer watches from the east.",
             "Put your ear to the First Stone at noon. Then do not tell anybody what it said.",
             "The mammoths still come to the old grounds, though there is nobody left to hunt them. There is nobody left who tried.",
             "Mootmark belongs to no clan. That is why everybody wants it.");

@@ -103,7 +103,11 @@ internal static partial class Atlas
         c.Story(
             "There was one coast here once. In a single night the sea took it apart and left four pieces, and a lighthouse to mourn them.",
             "The islanders wade the sandbars to trade, to steal, and lately to fight. Whoever keeps the light decides which ships come in.");
+        c.OneWay((41, 45), (47, 15));
+        c.OneWay((52, 51), (46, 80));
+
         c.Rumours(
+            "The island portals cast you out to the north and south reefs. Neither will bring you back.",
             "The portals were built so the priests would not have to get their feet wet.",
             "A leviathan lies on the South Reef. The gulls will not land on it.",
             "The lighthouse keeper has not been seen to eat, sleep or age.");

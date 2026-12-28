@@ -89,7 +89,11 @@ internal static partial class Atlas
         c.Story(
             "Your grandparents were told to take only the fallen wood. Your parents were told not to go too deep. Nobody has told you anything.",
             "The trails all bend one way now, towards the Heartwood. The other settlements have noticed it too.");
+        c.ExactSite(BuiltInMapObjects.AbandonedMineId(ResourceType.Lumber), 24, 53);
+        c.Border(ObjectColour.Green, (47, 30), (37, 30));
+
         c.Rumours(
+            "East of the green gate, the keymaster keeps a tent among the oaks. The old sawmill lies far to the south.",
             "A tree in the Heartwood answers questions. It takes its time.",
             "Lights over the Witchmere are not lanterns. Do not follow them, unless they follow you first.",
             "The stags in the hills have started to stand guard in pairs.");

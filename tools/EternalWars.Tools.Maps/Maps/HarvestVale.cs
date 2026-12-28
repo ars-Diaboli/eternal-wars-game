@@ -68,7 +68,10 @@ internal static partial class Atlas
         c.Story(
             "The last warm days of the year. In the vale between the Shepherds' Hills and the Beacon Hills the barns are full, and the two river towns no longer speak.",
             "Whoever holds the mill road at first frost will feed an army all winter.");
+        c.ExactSite(DepositRules.Id(ResourceType.Lumber), 4, 24);
+
         c.Rumours(
+            "There is timber enough for another sawmill in the woods by the west road.",
             "The miller has not paid his wheelwright, they say, and the wheel has stopped.",
             "Shepherds saw a fire on the Beacon Hills, where nobody keeps a beacon any more.",
             "Old gold is still dug in the hills. The diggers do not like visitors.");

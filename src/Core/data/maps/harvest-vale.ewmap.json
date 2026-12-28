@@ -186,7 +186,7 @@
       "BBAA9999ACEEE98BBB98877800007778999999AAABCCCBBAA",
       "CBBA99999CCA77777797000000000788999999AABBCCCCCBB",
       "CCBA99999998777777770;;;;;;;0098999999AABBCCCCCBB",
-      "CCBAA99999887777777600;----;;089999999AABCCCCCCBB",
+      "CCBA999999887777777600;----;;089999999AABCCCCCCBB",
       "CCBA999999888777787700;--(-;;089999999AABBCCCCCBB",
       "BBBA999999887777888700;;---;0098999999AAABBBBBBBB",
       "AAAA9999998988888887600;;;;;07899999999AABBBBBBBB",
@@ -228,6 +228,7 @@
     "standardVictory": true,
     "elimination": true,
     "rumours": [
+      "There is timber enough for another sawmill in the woods by the west road.",
       "The miller has not paid his wheelwright, they say, and the wheel has stopped.",
       "Shepherds saw a fire on the Beacon Hills, where nobody keeps a beacon any more.",
       "Old gold is still dug in the hills. The diggers do not like visitors."
@@ -4605,6 +4606,14 @@
       "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 30,
       "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "deposit",
+      "id": 513,
+      "definition": "deposit.lumber",
+      "x": 4,
+      "y": 24,
       "level": 0
     }
   ],

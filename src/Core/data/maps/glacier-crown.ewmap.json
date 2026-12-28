@@ -198,10 +198,10 @@
       "XXFEDB9111456DEFGHHHHHHGGFGGGHHHHHHHHHHGGGFGdgemhfYXIIHHGGGGGGGGFFE611115999899XX",
       "cXBA987411115ABDFGGHHGGGFGGGGGdZHHHHHHHHGGGGbcipqifYYIHHHHHHHHGGFFE611114611667XY",
       "XXA777741111119BDFGGHHGGGGGGdcaGHHHHHHHHGGGGGbgilndeZYHHaHHHHHHGFFE511111111144ZZ",
-      "XDA777741111111ACFGGHHdeGGGcebHHHHHHHHHHGGGGHZXbkfaehZXXXXXbIIHGGFE911111111112ac",
-      "DDA9777411111111BDFGHZZZGGbbbZHHHHHHHHHHGGGGGGGYaXXegfddeeeZIIHGGECA11111111121XX",
-      "DDC987441111118ACDFXYXbXYZbfXGHHHHHHHHHHGGFFFFGIIIXXbedkmmgXIIHGGFCB9111111113XXX",
-      "DDDCA811111179ACDEXXgfdeeedXXGHHHHHHGGGHHFFFFFGHHHHHXYeeklfYXXXXGEDEDDCCC111155XX",
+      "XDA777731111111ACFGGHHdeGGGcebHHHHHHHHHHGGGGHZXbkfaehZXXXXXbIIHGGFE911111111112ac",
+      "DDA9777311111111BDFGHZZZGGbbbZHHHHHHHHHHGGGGGGGYaXXegfddeeeZIIHGGECA11111111121XX",
+      "DDC987431111118ACDFXYXbXYZbfXGHHHHHHHHHHGGFFFFGIIIXXbedkmmgXIIHGGFCB9111111113XXX",
+      "DDDCA811111149ACDEXXgfdeeedXXGHHHHHHGGGHHFFFFFGHHHHHXYeeklfYXXXXGEDEDDCCC111155XX",
       "EEEGFEDA199DDEFEDXXfionlibaXGGHHHHGGFFFFFFFFFFFGGGGGHXaecdfecdcXXEEEFFFFD999999Yb",
       "FFGGIIIFBEGGGGGEZZfejkrqkbXXGHGGFEDCC8888EEDDDEFGGGGHHYXXcjjjlheXXEFFFFFECCCCCXXa",
       "GGGHIIIHGGGGGGGcchgjfgnjkaXGFGFEDBA996337A98119EGGGGGGHHXbcjpnrheXFFFFFFFFEEEEXYZ",
@@ -276,6 +276,7 @@
     "standardVictory": true,
     "elimination": true,
     "rumours": [
+      "The blue keymaster camps beside the Star College. His key opens the western pass.",
       "The masters of the Star College are still at their desks. They have not moved in eighty years.",
       "Mammoths go to the Wolfwalk to die. The wolves know it.",
       "On the clearest nights a bell rings under the ice."
@@ -10463,6 +10464,30 @@
       "definition": "scenery.dead-tree.small",
       "x": 64,
       "y": 64,
+      "level": 0
+    },
+    {
+      "kind": "deposit",
+      "id": 1195,
+      "definition": "deposit.crystal",
+      "x": 46,
+      "y": 43,
+      "level": 0
+    },
+    {
+      "kind": "keymaster",
+      "id": 1196,
+      "definition": "keymaster.blue",
+      "x": 42,
+      "y": 43,
+      "level": 0
+    },
+    {
+      "kind": "borderPost",
+      "id": 1197,
+      "definition": "border.gate.blue",
+      "x": 8,
+      "y": 25,
       "level": 0
     }
   ],

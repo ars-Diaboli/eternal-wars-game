@@ -88,7 +88,11 @@ internal static partial class Atlas
             "A hundred years ago Old Morrow swallowed a dragon city whole. The gold went down with it.",
             "This spring the crater wall broke in four places. From the forts on the slopes you can see something shine inside.");
         c.News(8, "The ground shook in the night. Ash falls on the slopes, and the lava in the riverbeds runs faster than it did last week.");
+        c.ExactSite(DepositRules.Id(ResourceType.Sulfur), 33, 40);
+        c.Lookout(ObjectColour.Red, (36, 40), (37, 16), (56, 39), (34, 54), (10, 37));
+
         c.Rumours(
+            "Each slope has a red window. Watch the crater through it before you send your miners in.",
             "The dragons in the crater are not dead. They are waiting for the mountain to finish.",
             "Cinderwatch and Smoulder were built to watch the mountain. Now they watch each other.",
             "Sulfur is cheap here. Cold water is not.");

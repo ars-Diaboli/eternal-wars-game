@@ -28,6 +28,30 @@ opens with its story, has rumours of its own in the taverns, and quests at the S
 | The Crownlands | 128 × 128 | 6, two against two against two | Six duchies around the walled capital of a king without an heir |
 | World's Edge | 144 × 144, with an underground | 8 | Eight realms from the ice to the dunes on the last continent, with a dark country below |
 
+## Optional routes and finds
+
+The tavern rumours point to these sites. Coordinates use the map editor's zero-based grid
+and give the **entrance**. For the duel they give the tile that offers the challenge.
+
+| Map | What to look for |
+|---|---|
+| Harvest Vale | Develop the lumber deposit at (5,25) on the west road. |
+| Barrowlands | Black windows at (35,19) and (32,57) overlook the barrows at (31,35). |
+| Deepdelve | Below ground, work the ore at (26,32) or clear the abandoned sulfur dune at (50,15). |
+| Saltfen Causeway | The mercury deposit lies west of the abbey at (29,25). |
+| The Dragon's Graveyard | A level 3 hero can cross the gate south of Marrow at (37,37). |
+| The Old Wood | The green key at (48,31) opens the gate at (38,30). The abandoned sawmill stands at (25,54). |
+| Glacier Crown | Find the blue key at (43,44) and crystal at (47,44) near the college. The western gate stands at (9,25). |
+| The Red Canyons | Take the red key at (52,21) to the gate at (45,37). A gold vein lies at (56,28). |
+| The Drowned Kingdom | Three blue windows overlook Old Caer at (50,34). Clear the abandoned alchemist's lab at (42,32). |
+| Cinder Caldera | Each slope has a red window overlooking the crater at (36,40), beside the sulfur deposit at (34,41). |
+| Shattered Coast | Island portals lead from (41,45) to (47,16) and from (52,51) to (46,81). Return by another route. |
+| The Long Road | The gate at (79,13) offers a way back to one of your own towns. |
+| Riverlands | Green windows at (55,29) and (63,83) reveal the island at (60,54). A garrison guards the east road at (61,59). |
+| The Singing Stones | Visit the astrologer at (64,40). Step onto (47,54) south of the marker to fight twelve wolf riders for 2,000 gold or walk away. |
+| The Crownlands | A neutral garrison holds the eastern road to Kingsholm at (82,53). |
+| World's Edge | The black key at (57,84) opens the pass at (60,69). Clear the abandoned crystal cavern at (97,42) underground. |
+
 ## Maps in code
 
 The last three are [arenas](../design/victory-and-modes.md).

@@ -97,7 +97,11 @@ internal static partial class Atlas
         c.Story(
             "The Star College stood on an island in the lake. One winter the lake froze, and it did not melt that spring, nor in any spring after.",
             "This year the lights are seen again above the peaks. Three valleys have each sent an army to learn who lit them.");
+        c.ExactSite(DepositRules.Id(ResourceType.Crystal), 46, 43);
+        c.Border(ObjectColour.Blue, (42, 43), (8, 25));
+
         c.Rumours(
+            "The blue keymaster camps beside the Star College. His key opens the western pass.",
             "The masters of the Star College are still at their desks. They have not moved in eighty years.",
             "Mammoths go to the Wolfwalk to die. The wolves know it.",
             "On the clearest nights a bell rings under the ice.");

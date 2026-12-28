@@ -5,6 +5,8 @@
 
 ## Current work
 
+- [Shipped routes and finds](../docs/content/shipped-maps.md#optional-routes-and-finds) (ADR-818). When moving sites, run `ShippedMapFilesTests` and compose all 16 recipes. Check the optional fight south of Mootmark and the return paths from the Shattered Coast reefs.
+
 - [Combat models](../tools/haven/README.md) (ADR-749, ADR-815). Check all 189 skinned creatures on roster pages 01–14 and inspect the action sheets when adjusting joints or release points. The painted guards remain on the adventure map.
 
 - [Haven creature portraits](../docs/content/prompts/creature-icons/haven.md) (ADR-805, ADR-806). All nine pairs are installed. Keep the guard outlines and both world paint sizes aligned with the [approved set](../docs/content/art/creature-portrait-review-2026-12-28-haven.csv).
