@@ -27,68 +27,7 @@ def jewel(x, z, y, r, pigment, n):
                 [(0, .39*r), (.46, r), (.63, .97*r), (1, .063*r)], n)
 
 
-def key(x, y, z, r, n):
-    """The bow, neck and bit of a gilded key hanging upright."""
-    for i in range(n):
-        def at(j):
-            a = j*tau/n
-            return (x+sin(a)*r, y-cos(a)*r, z)
-        m.rod(at(i), at(i+1), r*.186, gold, 6)
-    m.rod((x, y-.895*r, z), (x, y-3.368*r, z), .225*r, gold)
-    for h in (1.423, 2.891, 3.325):
-        m.rod((x-.312*r, y-h*r, z), (x+.78*r, y-h*r, z), .136*r, gold, 6)
-
-
-def key_counter(pigment):
-    """Waxed rain fly over the lock keeper's desk, pulled down at the front stays."""
-    for s in (-1, 1):
-        x = .37+.361*s
-        # A braced ridge against the pavilion takes the pull from the guy ropes.
-        m.rod((x, .044, -.308), (x, 1.078, -.316), .033, m.bark, 7)
-        m.beam((x, .783, -.308), (x-.148*s, 1.004, -.316), .045, m.post)
-        m.box(x, .012, .578, .131, .109, .134, m.pick(m.granite), .046)
-        m.rod((x, .071, .578), (x+.019*s, .881, .614), .036, m.post, 7)
-        m.rod((x+.019*s, .764, .614), (x+.019*s, .809, .614), .043, m.iron)
-        m.beam((x, .57, .586), (x-.163*s, .756, .607), .037, m.timber)
-        peg = (x+.144*s, .067, .877)
-        m.rod((peg[0], .006, peg[2]), (peg[0]+s*.021, .147, peg[2]+.021), .023, m.wood, 5)
-        m.cords((x+.019*s, .808, .614), peg)
-    m.rod((-.062, .746, .604), (.799, .746, .604), .033, m.bark)
-    m.rod((-.074, .993, -.31), (.803, .993, -.31), .037, m.post)
-
-    def canvas(u, v, hem=0):
-        sag = sin(tau*.5*v)
-        seam = sin(tau*2.5*u)**2
-        x = .37+(u-.5)*(.823-.041*sag)
-        # The right-hand corner is reefed higher over the open ledger.
-        y = 1.029-.24*v-.109*sag-.036*seam-.019*sin(u*tau*.5)
-        tuck = u*u*v**3
-        return x, y+.113*tuck-hem*(.062+.048*seam), -.322+.967*v+.032*hem-.082*tuck
-
-    for i in range(25):
-        a, b = i/25, (i+1)/25
-        linen = m.pick(("ccac76", "cba976", "c7a576"))
-        for j in range(6):
-            u, v = j/6, (j+1)/6
-            panel = [canvas(a, u), canvas(a, v), canvas(b, v), canvas(b, u)]
-            # Narrow woven selvedge on the outside panels.
-            tint = pigment if i in (1, 23) else ("a98959" if i < 5 or i > 19 else linen)
-            m.face(panel, tint, (.91 if i%5 else .77) * (1-.24*v**3))
-            m.face(panel[::-1], tint, .55)
-        for top, bottom, tint in ((0, .72, pigment), (.72, 1, "b99054")):
-            hem = [canvas(a, 1, top), canvas(a, 1, bottom), canvas(b, 1, bottom), canvas(b, 1, top)]
-            m.face(hem, tint, .69)
-    # A rolled storm flap hangs from the last two gores, lashed at either end.
-    def fold(u):
-        x, y, z = canvas(u, 1)
-        return x, y-.048, z+.062
-    with finish("Weathered"):
-        for i in range(7):
-            t = .49+i*.073
-            m.rod(fold(t), fold(t+.073), .051, "b39766", 7)
-        for u in (.57, .92):
-            m.rod(fold(u-.019), fold(u+.019), .059, "5e4035", 7)
-            m.rod(canvas(u, .807), fold(u), .014, "694939", 5)
+def key_counter():
     # Heavy oak strongbox, riveted straps, stylus and a hide-bound ledger.
     m.table(.357, .655, .704, .387, .316)
     for i in range(6):
@@ -113,11 +52,132 @@ def key_counter(pigment):
                      m.pick(m.moss+("66553f", "827266")))
 
 
+def pavilion_roof(pigment, dye, n):
+    """Four cloth panels meet on one short ridge above the open counter."""
+    trim = "d3ac69"
+    corners = [(-.856, .336), (.856, .336), (.856, -.857), (-.856, -.857)]
+    ridge = [(-.337, -.294), (.337, -.294), (.337, -.294), (-.337, -.294)]
+
+    def cloth(side, u, t):
+        j = (side+1) % 4
+        def rail(i, axis):
+            return corners[i][axis]*(1-t)+ridge[i][axis]*t
+        x, z = (rail(side, a)*(1-u)+rail(j, a)*u for a in (0, 1))
+        # Tension from each tie breaks into small folds at the hem. The centre
+        # of the front gore is a flat, reinforced piece for the sewn device.
+        tension = sin(t*tau*.5)
+        slack = (.11*tension+.032*(1-t))*sin(u*tau*.5)
+        folds = (.047*(1-t)**2+.038*tension)*sin(u*tau*(3 if side%2 else 4))**2
+        if side == 0:
+            flat = min(1, max(0, (abs(x)-.222)/min(.192, .634-.519*t)))
+            slack = slack*flat+.047*tension*(1-flat)
+            folds *= flat
+        return x, .865+.764*t-slack-folds, z
+
+    for side in range(4):
+        count = 24 if side%2 else 32
+        for i in range(count):
+            u, v = i/count, (i+1)/count
+            selvage = i in (0, count-1)
+            wear = m.rand(.9, 1.06)
+            for k in range(9):
+                a, b = k/9, (k+1)/9
+                points = [cloth(side, u, a), cloth(side, v, a), cloth(side, v, b), cloth(side, u, b)]
+                if selvage:
+                    m.face(points, trim, .78*wear)
+                elif i in (2, count-3):
+                    m.face(points, pigment, .51*dye*wear)
+                else:
+                    m.face(points, pigment, dye*wear*(.72 if k == 0 else .97))
+            def hem(w, r):
+                x, y, z = cloth(side, w, 0)
+                fall = .084+.05*sin(w*tau*count/8)**2
+                return x*(1+.012*r), y-r*fall, z+(z+.26)*.021*r
+            for top, bottom, c in ((0, .74, pigment), (.74, 1, trim)):
+                m.face([hem(u, bottom), hem(v, bottom), hem(v, top), hem(u, top)],
+                       c, dye*.88 if c == pigment else .87)
+        # Bound corners are continuous with the ridge, even at the short ends.
+        for j in range(9):
+            m.rod(cloth(side, 0, j/9), cloth(side, 0, (j+1)/9), .012, bronze, 4)
+    m.rod((-.37, 1.627, -.294), (.37, 1.627, -.294), .03, bronze, 8)
+
+    # Map the key to the same piecewise slope as the cloth. Its bow has the
+    # matching gate's cut, so the four variants can also be told apart by shape.
+    def stitch(x, t, lift=.012):
+        k = int(t*9)
+        a, b = (cloth(0, .5, j/9) for j in (k, k+1))
+        f = t*9-k
+        return x, a[1]*(1-f)+b[1]*f+lift, a[2]*(1-f)+b[2]*f+lift
+    def bow(j, r, lift):
+        a = tau*j/n
+        return stitch(sin(a)*r, .65-cos(a)*r, lift)
+    with finish("Alloy"):
+        # A narrow highlight along the bevel, a darker turned inner edge and
+        # two wards low on the shank keep the outline distinct on pale cloth.
+        profile = [(.204, .006), (.19, .023), (.127, .023), (.114, .006)]
+        for i in range(n):
+            for (r, h), (s, k), metal in zip(profile, profile[1:], ("cb924a", "efc16b", "875128")):
+                m.face([bow(i, r, h), bow(i+1, r, h), bow(i+1, s, k), bow(i, s, k)], metal)
+        for t, u in ((.119, .263), (.263, .375), (.375, .483)):
+            m.rod(stitch(0, t, .026), stitch(0, u, .026), .033, "e3af5b", 8)
+        for t, a, b, w in ((.195, 0, .158, .049), (.127, 0, .095, .039),
+                           (.266, .084, .158, .038), (.411, -.07, .07, .041)):
+            m.beam(stitch(a, t, .024), stitch(b, t, .024), w, "e6b15b")
+        m.beam(stitch(.138, .19, .024), stitch(.138, .266, .024), .039, "e6b15b")
+        m.rod(stitch(0, .377, .026), stitch(0, .461, .026), .05, "ebba65", 8)
+
+
+def pavilion_walls(pigment, dye):
+    # The poles sit inboard of the weather edge. Stays terminate at the side
+    # pegs, keeping the open southern approach clear.
+    for s in (-1, 1):
+        for z, foot in ((-.774, -.924), (.249, .59)):
+            x = s*.764
+            m.rod((x, .018, z), (x, .823, z), .035, m.post, 7)
+            m.box(x, .051, z, .118, .096, .118, m.pick(m.granite), .037)
+            m.rod((x, .702, z), (x, .758, z), .045, m.iron)
+            m.rod((s*.906, .006, foot), (s*.929, .152, foot+.016), .023, m.wood, 5)
+            m.cords((x, .755, z), (s*.924, .11, foot))
+        for i in range(18):
+            def wall(u, t):
+                f = .016*cos(u*tau*5+.59*t)+.059*(1-t)**3
+                return s*(.766+f), .031+.787*t, -.791+1.052*u
+            for k in range(4):
+                a, b, u, v = k/4, (k+1)/4, i/18, (i+1)/18
+                m.face([wall(u, a), wall(u, b), wall(v, b), wall(v, a)][::s],
+                       "644435" if k == 0 else pigment, dye*m.rand(.68, .93))
+        # Drawn folds spread from the leather ties down to a dusty hem.
+        def curtain(u, t):
+            opening = .39+.191*sin(t*tau*.5)**3-.214*t**5
+            ripple = sin(u*tau*3+.73*t)
+            return s*(opening+(.775-opening)*u), .052+.764*t, .254+ripple*(.015+.043*abs(t-.46))
+        for k in range(8):
+            lo, hi = k/8, (k+1)/8
+            for j in range(14):
+                a, b = j/14, (j+1)/14
+                m.face([curtain(a, lo), curtain(b, lo), curtain(b, hi), curtain(a, hi)][::s],
+                       pigment, dye*m.rand(.86, 1.07))
+            m.rod(curtain(0, lo), curtain(0, hi), .015, "d7b77f", 5)
+        m.rod(curtain(0, .49), curtain(1, .49), .032, bronze, 6)
+        m.beam((s*.33, .064, -.294), (s*.33, 1.619, -.294), .064, m.post)
+    m.box(0, .042, -.78, 1.559, .778, .036, "463331")
+    # A faded woven runner starts inside and unrolls between the service chests.
+    m.box(0, .056, -.248, 1.444, .032, .924, "463331")
+    m.box(-.126, .012, .495, .221, .076, .567, "463331")
+    m.box(-.126, .088, .29, .226, .012, .988, "825844")
+    for s in (-1, 1):
+        m.box(-.126+s*.084, .1, .29, .018, .004, .988, "bd8a52")
+    for i in range(9):
+        x = -.221+.024*i
+        m.rod((x, .097, .779), (x, .036, .827+.018*cos(i)), .008, "b79364", 4)
+    m.beam((-.767, .789, .223), (.767, .789, .223), .063, m.post)
+
+
 def tent(pigment, n):
-    """The tent faces its outdoor counter on the south-east service square."""
-    x, z = -.033, -.467
-    linen, leather = "c9ae80", "674635"
-    dye = 1.07 if pigment == families["black"][0] else .56
+    """Keymaster's field pavilion. A single pitched roof shelters the open shop."""
+    z = -.467
+    linen = "e8c991"
+    dye = 1.16 if pigment == families["black"][0] else .61
     # Laid flags at the threshold fade into churned earth at the pegs.
     for i in range(6):
         x0 = .401+m.rand(-.045, .031)
@@ -134,134 +194,58 @@ def tent(pigment, n):
                 u, v = cx+.396*sin(a), cz+.388*cos(a)
                 m.rubble(u, .008, v, m.rand(.071, .108), m.rand(.051, .094),
                          m.pick(m.moss+("66553f", "827266")))
-                if u > -.115 and v > -.181:
+                if abs(u) < .8 and v < .742:
                     continue
                 for j in range(5):
                     d = a+m.rand(-1.18, 1.18)
                     tip = (u+.078*sin(d), m.rand(.109, .208), v+.091*cos(d))
                     m.face([(u-.021, .034, v), (u+.028, .038, v), tip], m.pick(m.moss))
 
-    # Each gore dips between the stitched ribs and narrows around a brass cap.
-    # An offset centre pole pulls the roof taut on one side of the door.
-    mast = -.174
-    def rim(i, y, radius):
-        a = i*tau/16
-        return x+.828*radius*sin(a), y, z+.405*radius*cos(a)
-
-    def eave(i):
-        return .794+.014*cos(i*tau/8)-.039*sin(i*tau/2)**2
-
-    def canopy(i, t):
-        trough = sin(i*tau/2)**2
-        scale = .079+.922*(1-t)**1.493
-        height = eave(i)*(1-t)+1.472*t-.225*trough*t*(1-t)
-        u, y, v = rim(i, height, scale)
-        return u+(mast-x)*t, y, v
-
-    def skirt(i, t):
-        # Wide wet hems break the regularity of the ground line.
-        fluting = (.025+.026*(1-t))*cos(2*tau*i+t)
-        radius = .909+fluting+.065*(1-t)**3
-        return rim(i, (.046+.016*sin(i*tau))*(1-t)+eave(i)*t, radius)
-
-    def valance(i, t):
-        return rim(i, eave(i)-t*(.079+.042*sin(i*tau/2)**2), 1.004+.013*t)
-
-    for i in range(16):
-        for j in range(6):
-            a, b = i+j/6, i+(j+1)/6
-            for k in range(7):
-                lo, hi = k/7, (k+1)/7
-                # Dust at the eaves and one re-sewn gore at the windward shoulder.
-                repair = i in (10, 11) and (k < 3 or k == 3 and j < 3)
-                cloth = "9a7350" if repair else ("816449" if k == 0 else pigment)
-                fade = (.73 if k == 1 else .94) - .16*sin(a*tau/2)**2
-                m.face([canopy(a, lo), canopy(b, lo), canopy(b, hi), canopy(a, hi)],
-                       cloth, (.78 if cloth != pigment else dye)*m.rand(.87, 1.03)*fade)
-            for top, bottom, tint in ((0, .61, pigment), (.61, .78, leather), (.78, 1, linen)):
-                m.face([valance(a, bottom), valance(b, bottom), valance(b, top), valance(a, top)],
-                       tint, dye if tint == pigment else .87)
-            if i >= 3:
-                for k in range(5):
-                    lo, hi = k/5, (k+1)/5
-                    m.face([skirt(a, lo), skirt(b, lo), skirt(b, hi), skirt(a, hi)],
-                           pigment if k else leather, dye*m.rand(.63, .82))
-        if i%2 == 0:
-            for k in range(7):
-                m.rod(canopy(i, k/7), canopy(i, (k+1)/7), .009, "aa875f", 4)
-            m.rod(rim(i, .027, .906), rim(i, eave(i), .941), .032, m.post, 6)
-        if i in (0, 4, 6, 8, 10, 12, 14):
-            peg = rim(i, .038, 1.105)
-            m.rod(peg, rim(i, .166, 1.127), .026, m.wood, 5)
-            m.cords(rim(i, eave(i), 1), rim(i, .091, 1.113), .013)
-
-    # Recessed opening and two curtains, gathered tightly around the jambs.
-    m.box(.311, .031, -.302, .752, .697, .054, "231d20")
-    for s in (-1, 1):
-        def curtain(u, t):
-            draw = .077+.163*(1-t)+.137*sin(t*tau*.5)**4
-            offset = draw+(.389-draw)*u
-            pleat = sin(2*tau*u+.74*t)*(.014+.035*abs(t-.39))
-            return .342+s*offset, .047+.706*t, -.091-.121*(.47+s*offset)**2+pleat
-        for k in range(8):
-            lo, hi = k/8, (k+1)/8
-            for j in range(9):
-                a, b = j/9, (j+1)/9
-                m.face([curtain(a, lo), curtain(b, lo), curtain(b, hi), curtain(a, hi)][::s],
-                       pigment, dye*m.rand(.84, 1.08))
-            m.rod(curtain(0, lo), curtain(0, hi), .016, linen, 5)
-        m.rod(curtain(0, .416), curtain(1, .416), .022, m.brass, 6)
-
-    # Hammered socket, faceted beacon and an embroidered pennon on the peak.
-    m.rod((mast, .01, z), (mast, 1.68, z), .041, m.post)
-    m.strip((mast, 1.395, z), (mast, 1.569, z), m.brass,
-            [(0, .144), (.18, .148), (.39, .102), (1, .051)], 12, aspect=.758)
-    jewel(mast, z, 1.553, .086, pigment, n)
-    m.rod((mast, 1.719, z), (mast, 2.084, z), .018, m.brass)
+    pavilion_walls(pigment, dye)
+    pavilion_roof(pigment, dye, n)
+    # A forked pennon flies from the windward end of the ridge.
+    mast, z = -.337, -.294
+    m.strip((mast, 1.602, z), (mast, 1.718, z), m.brass,
+            [(0, .082), (.24, .093), (.65, .05), (1, .049)], 9)
+    jewel(mast, z, 1.702, .069, pigment, n)
+    m.rod((mast, 1.845, z), (mast, 2.178, z), .019, m.brass, 7)
     def pennon(t, v):
-        return (mast+.591*t, 2.057-.227*v*(1-t)-.097*t+.034*sin(t*tau),
-                z+.098*sin(.83*t*tau)+.044*t*v)
-    for i in range(10):
-        a, b = i/10, (i+1)/10
-        for u, v, tint in ((0, .14, linen), (.14, 1, pigment)):
+        notch = .161*(1-abs(2*v-1))*t**3
+        return (mast+.684*t-notch, 2.154-.233*v-.061*t+.029*sin(t*tau),
+                z+.095*sin(.86*t*tau)+.04*t*v)
+    for i in range(12):
+        a, b = i/12, (i+1)/12
+        for u, v, tint in ((0, .11, linen), (.11, .5, pigment), (.5, 1, pigment)):
             ribbon = [pennon(a, u), pennon(a, v), pennon(b, v), pennon(b, u)]
             m.face(ribbon, tint)
             m.face(ribbon[::-1], tint, .74)
 
-    # Raised enamel plaque on iron-bound oak. Polygonal key bows match the locks.
-    px, pz = -.487, .504
-    m.box(px, .178, pz, .554, .711, .111, m.bark)
-    m.box(px, .223, pz+.052, .479, .647, .061, pigment)
-    for s in (-1, 1):
-        post = px+s*.291
-        m.box(post, 0, pz, .157, .184, .176, m.pick(m.granite), .049)
-        m.box(post, .114, pz, .082, .891, .117, m.post)
-        m.beam((post, .068, pz-.261), (post, .491, pz), .061, m.wood)
-        for y in (.22, .804):
-            m.box(post, y, pz, .113, .067, .138, m.iron)
-            disc(post, y+.034, pz+.068, .025, .019, m.brass, 6)
-        m.beam((px+s*.376, .875, pz), (px, 1.108, pz), .078, m.wood, 1.96)
-        m.beam((px+s*.356, .884, pz+.069), (px, 1.102, pz+.069), .024, m.brass)
-        m.face([(px, .855, pz+.012), (post, .855, pz+.012), (px, 1.09, pz+.012)][::s], m.post)
-        m.barrel(px+s*.159, .143, .124, .051)
-    for h in (.18, .848):
-        m.box(px, h, pz+.063, .586, .058, .069, m.timber)
-    with finish("Alloy"):
-        key(px, .702, pz+.191, .119, n)
-        m.rod((px, .818, pz+.191), (px, .892, pz+.071), .021, bronze, 6)
-        m.rod((px, .528, pz+.073), (px, .528, pz+.191), .022, bronze, 6)
-    # A lit travelling lamp on the shadowed side of the doorway.
-    m.beam((.733, .652, -.373), (.772, .652, -.138), .048, m.bark)
-    m.rod((.759, .539, -.151), (.759, .673, -.151), .018, m.iron, 5)
-    m.strip((.759, .487, -.151), (.759, .58, -.151), m.iron,
-            [(0, .102), (.21, .111), (1, .034)], 6)
+    # A travelling lamp and lock chest balance the counter across the aisle.
+    m.beam((-.758, .688, .25), (-.629, .683, .495), .052, m.bark)
+    m.rod((-.629, .551, .478), (-.629, .683, .478), .018, m.iron, 5)
+    m.strip((-.629, .516, .478), (-.629, .588, .478), m.iron,
+            [(0, .113), (.21, .121), (1, .034)], 6)
     with finish("Glow"):
-        m.rod((.759, .321, -.151), (.759, .487, -.151), .074, "ffbf61", 6)
+        m.rod((-.629, .359, .478), (-.629, .516, .478), .084, "ffbf61", 6)
     for i in range(4):
         a = i*tau/4+tau/8
-        m.box(.759+.074*cos(a), .313, -.151+.074*sin(a), .018, .192, .022, m.iron)
-    m.rod((.759, .289, -.151), (.759, .329, -.151), .089, m.iron, 6)
-    key_counter(pigment)
+        m.box(-.629+.081*cos(a), .351, .478+.081*sin(a), .018, .167, .022, m.iron)
+    m.rod((-.629, .332, .478), (-.629, .367, .478), .096, m.iron, 6)
+    m.box(-.514, .067, .578, .509, .181, .383, m.bark)
+    for i in range(6):
+        m.box(-.514+.082*(i-2.5), .245, .578, .08, .045, .393, m.pick(m.roof_oak))
+    for x in (-.717, -.321):
+        m.box(x, .094, .775, .047, .191, .026, m.iron)
+        m.box(x, .28, .578, .047, .024, .407, m.iron)
+        disc(x, .204, .785, .014, .012, m.brass, 5)
+    m.box(-.514, .157, .778, .073, .103, .025, m.brass)
+    # Rolled permits tied with leather at the lamp end of the lock chest.
+    for i in range(2):
+        x = -.463+.084*i
+        m.rod((x, .34, .497), (x+.027, .34, .739), .042, "c4a56e", 9)
+        m.rod((x+.011, .34, .602), (x+.014, .34, .633), .047, "70432f", 8)
+    key_counter()
+
 
 
 def eye_inlay(x, y, z, radius, tilt, pigment, n):
