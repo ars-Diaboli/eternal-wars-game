@@ -27,6 +27,56 @@ three channels once on entry at four samples per cell. The largest field uses 27
 The formation, reach and grid use their existing data. All graphics presets reuse the existing
 model library. The [faction comparison](#faction-siege-comparison) covers the other seven streets.
 
+### Field terrain comparison
+
+Run `./tools/smoke-godot.ps1 -Only 'game-field-*'` and compare frame 24 at 1600 × 900,
+seed 42, with the grid and reach visible. The reference is `c043cf74` with the same troops
+and battle camera. Grass and forest are controls. Look for changes beside the formations,
+under the movement preview and near the bottom of the view where the HUD cuts off the bank.
+
+| Fields | Before | What to look for now |
+|---|---|---|
+| Dirt and highlands | Brown or green ground with similar patches of wear | Timber and clay on the woodland floor, pale granite breaking through alpine turf |
+| Rough, rocky ground and wasteland | Strong grain across the ranks, with little separation between loose stone and soil | Ochre ledges, lichen on slate, or cracked clay and exposed ribs |
+| Sand and beach | The same flat warm interior on both | A caravan and wind ripples inland, a grounded skiff and a foaming wet margin at the coast |
+| Snow and ice | The grid crosses pale mottling of similar scale | Blue hollows under loose snow, fine fractures and powder on exposed ice |
+| Tundra and stone circles | Similar red-brown fields | Amber foliage and rusty heather on tundra, lichen, a crown of stones and a cairn on the other field |
+| Shallows and swamp | A dark, nearly opaque bed makes reach hard to trace | Light sandbars beneath the jetty, dark channels between mossy hummocks in the swamp |
+| Cursed lands and coal mine | The chapel and pithead stand apart from the ground | Broken paving at the chapel and short rails by the winch, fading into the approach |
+| Subterranean and lava | Even grey rock or fine red speckles | Violet seams by the grotto, bright fissures in the outer basalt and cool rock through the ranks |
+
+The ground and verge share the same curved patches. The pithead rails and the wheel marks
+use the same slope. The defending town replaces the smaller group on the right, leaving the
+gate, moat and keep clear. The same landmarks persist at Low quality.
+
+All 19 field captures on each side completed without warnings. Inspect the snow and shallow
+water landings at frames 29 and 35. Check the intact and broken gates in Inferno and Necropolis
+at frames 59 and 98. Medium ice and Low marsh also retained the crossing. These four siege
+checks reported 24 texture UID fallbacks to paths. The surfaces appeared intact in the frames.
+
+### Shallow water performance
+
+The live field probe used the `game-field-shallows` map, seed 42, High at 2560 × 1440.
+Each column covers three processes with three cycles each. Compare the medians of the
+nine per-cycle 95th percentiles for frame times. The middle run dropped below 1 GB of free
+memory, so the final run started again with 14.8 GB free.
+
+| Measurement | Before | After, low free memory | After, repeat |
+|---|---:|---:|---:|
+| First entry, ms | 524 | 802 | 595 |
+| Repeat entry, ms | 136 | 258 | 147 |
+| Idle frame, ms | 2.03 | 3.56 | 2.40 |
+| Idle GPU, ms | 1.68 | 1.63 | 1.71 |
+| Zoom frame, ms | 2.22 | 3.57 | 2.20 |
+| Shot frame, ms | 2.06 | 3.59 | 2.38 |
+| Idle draws / triangles | 161 / 461,176 | 165 / 441,192 | 165 / 441,194 |
+| Idle video memory, MiB | 479.4 | 488.0 | 481.3 |
+
+The updated banks cost four draws and reduced the visible triangle count. All menu returns
+had 582 nodes and zero orphans. The slowest shot frame rose from 40.1 ms to 56.4 ms on the
+repeat. Other work ran on the machine, so the entry and frame timings need a quiet retest
+before assigning the difference to the scenery.
+
 ### Camera and playback checks
 
 All 45 battle scenarios passed, including all 19 fields and eight fortified towns. The game,

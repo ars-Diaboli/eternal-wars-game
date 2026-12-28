@@ -91,12 +91,19 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
 
         mat.SetShaderParameter("noise_field", TerrainSplat.NoiseField);
         var pattern = land.Ground;
+        mat.SetShaderParameter("landmark_trail", new Vector2(pattern.LandmarkTrail.Z, pattern.LandmarkTrail.Slope));
         using var image = Image.CreateFromData(pattern.Width, pattern.Height, false, Image.Format.Rgb8, pattern.Raster());
         mat.SetShaderParameter("deposits", ImageTexture.CreateFromImage(image));
         mat.SetShaderParameter("margin", BattleGroundPattern.Margin);
         mat.SetShaderParameter("contact", Deposits);
         mat.SetShaderParameter("forest", land.Terrain == TerrainType.ForestFloor);
-        mat.SetShaderParameter("cold", land.Family == SceneryFamilies.Cold);
+        mat.SetShaderParameter("dirt_field", land.Terrain == TerrainType.Dirt);
+        mat.SetShaderParameter("highlands", land.Terrain == TerrainType.Highlands);
+        mat.SetShaderParameter("snow", land.Terrain == TerrainType.Snow);
+        mat.SetShaderParameter("tundra", land.Terrain == TerrainType.Tundra);
+        mat.SetShaderParameter("circles", land.Terrain == TerrainType.StoneCircles);
+        mat.SetShaderParameter("rocky", land.Terrain == TerrainType.RockyGround);
+        mat.SetShaderParameter("wasteland", land.Terrain == TerrainType.Wasteland);
         mat.SetShaderParameter("cursed", land.Terrain == TerrainType.CursedLands);
         mat.SetShaderParameter("sand", land.Terrain == TerrainType.Sand);
         mat.SetShaderParameter("grit", land.Terrain == TerrainType.Rough);

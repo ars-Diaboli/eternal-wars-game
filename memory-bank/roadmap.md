@@ -63,6 +63,8 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
       the treatment through Haven's gate and street (ADR-814).
 - [x] Give the other seven playable towns [distinct siege streets and defences](../docs/papers/battle-landscape-plan.md#faction-siege-comparison)
       and compare intact gates and breaches from the game camera (ADR-816).
+- [x] Give the [other 17 battlefields](../docs/papers/battle-landscape-plan.md#field-terrain-comparison)
+      distinct landmarks, ground cover and surface wear. Compare all 19 fields at play zoom (ADR-814).
 
 ## Phase 3: Towns and progression (closed out, ADR-114)
 

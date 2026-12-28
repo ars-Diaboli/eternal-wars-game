@@ -21,6 +21,11 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   and the towers clear. Grass wheel tracks fade before deployment. On beaches, leave open water
   beyond the tide line. Ground and planting stay in place across damage and reload. Low keeps
   a subset of the same planting.
+- **Landmarks and terrain** (ADR-814). Trees frame the meadow and forest clearing. On other
+  terrain a landmark on the left faces a smaller group offset along the right bank. A town
+  takes the place of that group in a siege. Follow the wind across sand and snow and the flow
+  around reeds in the shallows. Match the shape of the ground cover to those same curves.
+  Leave the playable surface still, with surf, glints and pulsing heat confined to the banks.
 - **Ground contact and light** (ADR-814). Moss, straw, drifts, scree and wet seams follow permanent
   cover. Press low litter below the grid and carry the same deposits up the foot of the model.
   Leave walls and spell rubble out of the planting. On Medium and High with Atmosphere on, shade

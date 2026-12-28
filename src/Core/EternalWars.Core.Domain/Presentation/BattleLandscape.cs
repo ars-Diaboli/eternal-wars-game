@@ -46,6 +46,11 @@ public sealed class BattleLandscape
 
     public float Pattern => Sample(0, 0, 0) * 100;
 
+    // Share the foot of the west landmark with the ground treatment.
+    internal const float LandmarkX = -3.55f;
+    internal float LandmarkZ => (Terrain == TerrainType.Subterranean ? 5.4f : 4.4f) + Sample(7, 0, 0) * 2.2f;
+    private float FlankZ => LandmarkZ < 5.5f ? 7.6f : 3.2f;
+
     // Width previews only request art. Build the height samples once the player commits.
     private BattleRelief? _relief;
     public BattleRelief Relief => _relief ??= new BattleRelief(this, _width, Depth);
@@ -101,7 +106,8 @@ public sealed class BattleLandscape
     }
 
     public IEnumerable<Prop> Surround(bool sparse) =>
-        Skyline(sparse).Concat(Approach(sparse)).Concat(Outcrops(sparse)).Concat(Understory(sparse)).Concat(GroundCover(sparse));
+        Skyline(sparse).Concat(Approach(sparse)).Concat(Outcrops(sparse))
+            .Concat(Understory(sparse)).Concat(NearBank(sparse)).Concat(GroundCover(sparse));
 
     private IEnumerable<Prop> Skyline(bool sparse)
     {
@@ -122,7 +128,10 @@ public sealed class BattleLandscape
                 continue;
             }
 
-            var model = i % 5 == 0 && Family is SceneryFamilies.Green or SceneryFamilies.Cold ? Art.Landmark : Art.Skyline;
+            // Leave room for the authored groups, especially behind tall cave spires.
+            if (!back && Art.Flank != null && Math.Abs(z - (x < 0 ? LandmarkZ : FlankZ)) < 2.2f + size / 2 &&
+                (x < 0 ? -x : x - _width) < 5 + size / 2) continue;
+            var model = i % 5 == 0 && Art.Flank == null ? Art.Landmark : Art.Skyline;
             if (Terrain == TerrainType.Grass && i % 5 is 1 or 2)
             {
                 model = "tree_norway_spruce";
@@ -132,31 +141,55 @@ public sealed class BattleLandscape
         }
     }
 
-    private IEnumerable<Prop> Approach(bool sparse)
+    private IEnumerable<Prop> Approach(bool sparse) =>
+        Art.Flank is { } flank ? Landmarks(flank, sparse) : Clearing(sparse);
+
+    private IEnumerable<Prop> Clearing(bool sparse)
     {
-        if (Terrain is TerrainType.Grass or TerrainType.ForestFloor)
+        // Pull one shoulder into the meadow and wrap the clearing on both sides.
+        var forest = Terrain == TerrainType.ForestFloor;
+        var west = Fort > 0 || Sample(17, 0, 0) < 0.5f;
+        for (var i = 0; i < (forest ? 6 : 3); i++)
         {
-            // Pull one shoulder into the meadow and wrap the clearing on both sides.
-            var forest = Terrain == TerrainType.ForestFloor;
-            var west = Fort > 0 || Sample(17, 0, 0) < 0.5f;
-            for (var i = 0; i < (forest ? 6 : 3); i++)
-            {
-                var left = i < 3 ? west : !west;
-                if (!left && Fort > 0 || sparse && i % 3 == 2) continue;
-                var span = (forest ? 3.4f : 2.45f) + 1.15f * Sample(17, i, 1);
-                var x = 1.72f + span * 0.5f + Sample(17, i, 2) * 1.35f;
-                if (left && i % 3 == 1) x += 1.48f;
-                var z = (i % 3) * 4.65f + Sample(17, i, 3) * 1.8f - 0.9f;
-                x = left ? -x : _width + x;
-                if (Fits(x, z, span))
-                    yield return new(i % 3 == 0 ? Art.Landmark : Art.Skyline, x, z, span, Sample(17, i, 4) * MathF.Tau, true);
-            }
+            var left = i < 3 ? west : !west;
+            if (!left && Fort > 0 || sparse && i % 3 == 2) continue;
+            var span = (forest ? 3.4f : 2.45f) + 1.15f * Sample(17, i, 1);
+            var x = 1.72f + span * 0.5f + Sample(17, i, 2) * 1.35f;
+            if (left && i % 3 == 1) x += 1.48f;
+            var z = (i % 3) * 4.65f + Sample(17, i, 3) * 1.8f - 0.9f;
+            x = left ? -x : _width + x;
+            if (Fits(x, z, span))
+                yield return new(i % 3 == 0 ? Art.Landmark : Art.Skyline, x, z, span, Sample(17, i, 4) * MathF.Tau, true);
         }
-        else
+    }
+
+    private IEnumerable<Prop> Landmarks(string flank, bool sparse)
+    {
+        yield return new(Art.Landmark, LandmarkX, LandmarkZ, 3.7f, -0.25f, true);
+        if (Fort == 0)
+            yield return new(flank, _width + 3.04f, FlankZ, 2.55f, 0.3f + Sample(7, 1, 0) * 0.6f, true);
+
+        // Offset the two shoulders along the approach. Let a tree or spire rise
+        // behind the smaller group and trail brush, scree and litter towards the ranks.
+        for (var side = 0; side < (Fort == 0 ? 2 : 1); side++)
         {
-            var z = 2.4f + (Sample(7, 0, 0) * 3);
-            if (Terrain == TerrainType.Subterranean) z += 2.60f;
-            yield return new(Art.Landmark, -4.25f, z, 3.9f, -0.25f, true);
+            var west = side == 0;
+            var z = west ? LandmarkZ : FlankZ;
+            var x = west ? -4.25f : _width + 3.9f;
+            yield return new(Art.Skyline, x, z - 3.1f, west ? 2.55f : 3.2f, Sample(7, side, 1) * MathF.Tau, true);
+            for (var j = 0; j < (sparse ? 6 : 12); j++)
+            {
+                var n = side * 12 + j;
+                var drift = (j % 6 + Sample(18, n, 0)) / 6;
+                var offset = 2.18f + (1 - drift) * 0.85f + Sample(18, n, 1) * 0.8f;
+                var px = west ? -offset : _width + offset;
+                var pz = z + (west ? 1.65f : 1.15f) + drift * 3.35f;
+                var model = j == 0 ? Art.Small : j is 1 or 3 or 8 ? Art.Brush : j % 2 == 0 ? Art.Tuft : Art.Litter;
+                var span = j == 0 ? 1.32f : model == Art.Brush ? 0.65f + Sample(18, n, 2) * 0.45f
+                    : 0.22f + (1 - drift) * 0.28f;
+                if (Fits(px, pz, span))
+                    yield return new(model, px, pz, span, Sample(18, n, 3) * MathF.Tau, span > 0.5f);
+            }
         }
     }
 
@@ -166,7 +199,7 @@ public sealed class BattleLandscape
         // downhill at decreasing scale, with a skirt of the terrain's brush.
         var coast = Terrain == TerrainType.Beach;
         var enclosed = Family is SceneryFamilies.Deep or SceneryFamilies.Fire or SceneryFamilies.Rock;
-        for (var bank = 0; bank < 4; bank++)
+        for (var bank = 0; bank < (Art.Flank == null ? 4 : 2); bank++)
         {
             var side = bank >= 2;
             var right = bank % 2 == 1;
@@ -185,7 +218,7 @@ public sealed class BattleLandscape
                 var pz = z + (side ? along : inward);
                 var span = j == 0 ? size : size * (0.18f + Sample(9, n, 2) * 0.34f);
                 if (!Fits(px, pz, span) || coast && !side && px >= 0 && px <= _width) continue;
-                var model = j == 0 && coast && !side ? Art.Landmark : j < 3 ? Art.Big : Art.Brush;
+                var model = j < 3 ? Art.Big : Art.Brush;
                 yield return new(model, px, pz, span, Sample(9, n, 3) * 6.28f, true);
             }
         }
@@ -203,6 +236,8 @@ public sealed class BattleLandscape
                 continue;
             }
 
+            if (Art.Flank != null && (x < 0 || x > _width) &&
+                Math.Abs(z - (x < 0 ? LandmarkZ : FlankZ)) < 2.2f) continue;
             var brush = i % 4 == 0 ? Art.Big : Art.Brush;
             if (Terrain == TerrainType.Grass && i % 4 == 1)
             {
@@ -211,7 +246,10 @@ public sealed class BattleLandscape
 
             yield return new(brush, x, z, size, Sample(2, i, 3) * 6.28f, true);
         }
+    }
 
+    private IEnumerable<Prop> NearBank(bool sparse)
+    {
         // Make space for a view into the clearing between two uneven near banks.
         var opening = _width * (0.25f + 0.5f * Sample(12, 0, 0));
         for (var i = 0; i < 10; i++)
@@ -219,7 +257,7 @@ public sealed class BattleLandscape
             var x = ((i + Sample(5, i, 0)) * (_width + 10) / 10) - 5;
             var z = Depth + 1.10f + (Sample(5, i, 1) * 1.65f);
             if (Math.Abs(x - opening) < 2.3f) continue;
-            z += 3.8f * Sample(12, i, 1);
+            z += (Art.Flank == null ? 3.8f : 1.1f) * Sample(12, i, 1);
             for (var j = 0; j < (sparse ? 2 : 4); j++)
             {
                 var n = (i * 4) + j;
@@ -239,7 +277,7 @@ public sealed class BattleLandscape
         for (var i = 0; i < 5; i++)
         {
             var x = ((i + Sample(10, i, 0)) * (frontage + 4) / 5) - 2;
-            var z = Depth + 1.02f + 2.05f * Sample(10, i, 1);
+            var z = Depth + 1.02f + (Art.Flank == null ? 2.05f : 0.82f) * Sample(10, i, 1);
             for (var j = 0; j < (sparse ? 4 : 9); j++)
             {
                 var n = i * 9 + j;

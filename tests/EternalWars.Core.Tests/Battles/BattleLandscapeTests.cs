@@ -246,6 +246,39 @@ public class BattleLandscapeTests
     }
 
     [Fact]
+    public void LandmarksStayVisibleOnLowAndTheOtherFlankYieldsToTheTown()
+    {
+        var fort = SiegeLayout.Of(SiegeRules.Create(new SiegeSpec(3, 5, new TownTypeId(TownIds.Haven))));
+        foreach (var terrain in Enum.GetValues<TerrainType>().Where(TerrainCatalog.Default.IsPassable))
+        {
+            if (terrain is TerrainType.Grass or TerrainType.ForestFloor) continue;
+            var field = new BattleLandscape(terrain, Location, 30, false, null);
+            var siege = new BattleLandscape(terrain, Location, BattleState.SiegeWidth, false, fort);
+            foreach (var land in new[] { field, siege })
+            {
+                var sparse = land.Surround(true).ToHashSet();
+                var full = land.Surround(false).ToArray();
+                var landmark = Assert.Single(full, p => p.Model == land.Art.Landmark);
+                Assert.Contains(landmark, sparse);
+                Assert.InRange(landmark.X, -4f, -3f);
+                Assert.InRange(landmark.Z, 4f, 8f);
+                Assert.DoesNotContain(full, p => p != landmark && p.Size > 2 &&
+                    Math.Abs(p.X - landmark.X) < 2 && Math.Abs(p.Z - landmark.Z) < 2);
+                if (land.Fort > 0)
+                {
+                    Assert.DoesNotContain(full, p => p.Model == land.Art.Flank);
+                    continue;
+                }
+
+                var flank = Assert.Single(full, p => p.Model == land.Art.Flank);
+                Assert.Contains(flank, sparse);
+                Assert.True(flank.X > 30 * BattleLandscape.CellSize);
+                Assert.True(Math.Abs(flank.Z - landmark.Z) > 2);
+            }
+        }
+    }
+
+    [Fact]
     public void EveryTownKeepsItsOwnIdentityOnForeignGroundAndReservesTheStreet()
     {
         var towns = BuiltInMapObjects.PlayableTowns.Select(t => t.Value).Append(TownIds.Conflux).Append(TownIds.DragonUtopia);
