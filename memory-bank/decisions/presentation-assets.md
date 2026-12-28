@@ -65,6 +65,7 @@
 | [810](#adr-810-ground-adventure-sites-and-wear-their-approaches-2026-12-28) | Ground adventure sites and wear their approaches (2026-12-28) | implemented |
 | [811](#adr-811-scale-hamlet-scenery-against-the-tree-canopy-2026-12-28) | Scale hamlet scenery against the tree canopy (2026-12-28) | proposed |
 | [812](#adr-812-fit-living-trees-and-rural-scenery-against-towns-2026-12-28) | Fit living trees and rural scenery against towns (2026-12-28) | proposed |
+| [817](#adr-817-shape-each-town-around-its-terrain-and-turn-buildings-towards-their-streets-2026-12-28) | Shape each town around its terrain and turn buildings towards their streets (2026-12-28) | implemented |
 
 ### ADR-208: Map objects are drawn in batches; captions show nearby or under the pointer (ADR-031, ADR-207, 2026-11-18)
 **Status**: implemented. Rendering only: no rule, save or map format changes.
@@ -1033,3 +1034,15 @@ Compare hamlet roofs with the tree canopy so cottages leave nearby props visible
 **Status**: proposed
 
 Use town walls as a second reference for the scale of living trees and rural buildings.
+
+### ADR-817: Shape each town around its terrain and turn buildings towards their streets (2026-12-28)
+
+**Status**: implemented
+
+A repeated plot grid and straight-on shop fronts made different towns hard to tell apart.
+Give every faction its own [camera, skyline and street plan](../../docs/technical/content-authoring.md#town-layouts).
+Fit the keep and its approach to the terrain as a unit. Group other buildings around paths,
+turn their entrances towards the street and use the sides of the frame. Give buildings with
+the same function different proportions, rooflines and construction in each faction.
+Compare the [game views](../../docs/papers/town-models/README.md) with the key paintings.
+Keep the open edges, two spare sites, building rules and frame limits of ADR-807 through ADR-809.

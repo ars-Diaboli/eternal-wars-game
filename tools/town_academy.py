@@ -63,8 +63,41 @@ def lantern(x, z, base, h, r):
     dome(x, z, base+h+.13, r*1.09)
 
 
-def hall():
-    # Broad stepped palace, a high central drum and two different flanking spires.
+def _loggia(level):
+    """Blue-glass senate chamber over a bowed portico, framed in copper."""
+    for i in range(7):
+        a = (i-3)*tau/15
+        x, z = 2.45*sin(a), 2.78+1.48*cos(a)
+        if i != 3:
+            m.strip((x, 0, z), (x, 5.29, z), marble,
+                    [(0, .306), (.17, .251), (.24, .179), (.86, .144), (1, .271)], 8)
+            for y in (1.10, 4.65):
+                drum(x, z, y, .115, .218, bronze, 8)
+        if i:
+            for y, w, tint in ((5.21, .492, granite[0]), (5.66, .286, snow),
+                               (6.62, .132, bronze), (8.48, .337, marble), (8.78, .246, snow)):
+                m.beam((prev[0], y, prev[1]), (x, y, z), w, tint)
+            for k in range(3):
+                u = (k+.5)/3
+                p = x+(prev[0]-x)*u
+                q = z+(prev[1]-z)*u
+                m.box(p, 5.71, q, .103, .921, .103, granite[2])
+            m.face([(prev[0], 6.59, prev[1]-.06), (x, 6.59, z-.06), (x, 8.48, z-.06),
+                    (prev[0], 8.48, prev[1]-.06)], granite[0])
+            lancet((prev[0]+x)*.5, 6.73, (prev[1]+z)*.5, .46, 1.53, "a6caec", a-tau/30)
+        m.box(x, 5.76, z, .161, 2.69, .161, marble)
+        if level == 4 and i%2 == 0:
+            taper((x, 8.86, z), (x, 10.77, z), .223, .024, bronze, 8)
+        prev = x, z
+    for y, h, pigment in ((5.131, .536, granite[2]), (8.349, .479, academy.roof)):
+        m.strip((0, y, 2.71), (0, y+h, 2.71), pigment, [(0, 2.42), (1, 2.47)], 16, aspect=.61)
+    if level == 4:
+        flag(0, 8.49, 4.438, 1.126, 2.66)
+        lantern(0, 3.14, 8.83, 2.984, 1.114)
+
+
+def hall(level=1):
+    # Broad stepped palace, a high central drum and a growing constellation of cupolas.
     m.box(0, 0, -.2, 6.56, 9.54, 6.52, "79828f")
     for y, h, w, tint in ((0, .48, 7.36, granite[0]), (.48, .24, 7.1, marble),
                           (4.72, .29, 6.93, marble), (8.97, .44, 7.17, granite[1]),
@@ -89,10 +122,31 @@ def hall():
     for s in (-1, 1):
         m.box(1.46*s, 0, 3.12, .48, 8.99, .61, marble)
         flag(1.46*s, 8.94, 3.56, 1.06, 3.91)
-    lantern(0, -.32, 9.65, 5.32, 2.47)
-    lantern(3.05, 2.85, 0, 12.69, 1.37)
-    lantern(-2.87, -2.95, 0, 12.03, 1.01)
-    pennant(3.05, 14.72, 2.85, 1.87, blue)
+    lantern(0, -.32, 9.65, (2.12, 3.46, 4.31, 5.32)[level-1], 2.47)
+    southeast = (7.319, 11.265, 12.69, 12.69)[level-1]
+    lantern(3.05, 2.85, 0, southeast, 1.37)
+    lantern(-2.87, -2.95, 0, 10.19 if level < 3 else 12.03, 1.01)
+    pennant(3.05, southeast+2.03, 2.85, 1.87, blue)
+    # Deep buttresses cast shadows on the pale side walls. Snow fills the broad stepped caps.
+    for s in (-1, 1):
+        for j in range(4):
+            z = (j-1.5)*1.23-.2
+            m.box(3.47*s, 0, z, .664, 1.15, .41, granite[0])
+            m.beam((3.676*s, .85, z), (3.354*s, 8.81, z), .295, marble)
+            for y, x, r in ((1.15, 3.64, .48), (4.72, 3.55, .44), (8.17, 3.422, .548)):
+                m.box(x*s, y, z, r, .226, r, granite[1])
+                m.box(x*s, y+.21, z, r+.04, .112, r+.029, snow)
+    if level >= 2:
+        lantern(-2.87, 2.89, 0, 11.56, 1.06)
+        for s in (-1, 1):
+            x = 2.87*s
+            m.beam((x, 8.79, 3.63), (x, 8.79, 4.34), .119, bronze)
+            flag(x, 8.79, 4.34, .89, 3.07)
+    if level >= 3:
+        _loggia(level)
+    if level == 4:
+        lantern(2.89, -2.36, 0, 15.55, 1.14)
+        pennant(-2.88, 13.29, 2.89, 2.13, blue)
 
 
 def observatory():
@@ -131,6 +185,10 @@ def observatory():
             for j in range(24):
                 p = point(j*tau/24)
                 m.rod(p, point((j+1)*tau/24), .135-.019*k, bronze if k%2 == 0 else "e5b467", 6)
+                if k == 1:
+                    # The sidereal band carries a half-hour scale visible on the turn.
+                    q = tuple(u+(v-u)*(.87 if j%2 else .92) for u, v in zip(center, p))
+                    m.beam(p, q, .075 if j%2 else .132, "efc469")
                 if j%3 == 0 and k == 0:
                     m.rod(center, p, .069, bronze, 5)
                     m.rod((p[0], p[1]-.12, p[2]), (p[0], p[1]+.12, p[2]), .221, m.brass)

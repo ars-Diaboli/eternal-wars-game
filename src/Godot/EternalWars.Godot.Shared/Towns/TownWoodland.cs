@@ -11,7 +11,10 @@ internal static class TownWoodland
     {
         var land = root.GetNodeOrNull<Node3D>(townType == TownIds.Haven ? "Town" : "Land");
         if (land is null) return;
-        Verges(land, townType, models);
+        if (root.HasMeta("verges"))
+        {
+            Verges(land, townType, models, root.GetMeta("verges").AsVector3Array());
+        }
 
         // Keep the skyline groves and side framing. Thin overlapping rows and leave the
         // near approach clear, particularly the two Bestiary trees in front of the hall.
@@ -68,7 +71,7 @@ internal static class TownWoodland
 
     // Break the line of the front plots, and anchor the bottom of the stair. Each batch
     // reuses one existing shrub or outcrop, up to 18 × 1,500 triangles with no shadow pass.
-    private static void Verges(Node3D land, string town, SceneryModels models)
+    private static void Verges(Node3D land, string town, SceneryModels models, Vector3[] beds)
     {
         var source = town switch
         {
@@ -84,18 +87,11 @@ internal static class TownWoodland
         };
         if (source is null || models.BattleProp(source) is not { } model) return;
         var places = new List<Transform3D>();
-        ReadOnlySpan<(float X, float Z, float Size)> clusters =
-        [
-            (-18, 11, 1.7f), (-16.8f, 11.6f, .92f), (-13.6f, 6, 2.2f), (-13.1f, 5, 1.2f),
-            (-8.1f, 9.2f, 1.6f), (-7.5f, 10.1f, .98f), (4.4f, 11.3f, 1.4f),
-            (10.3f, -4.8f, 2.5f), (11.8f, -3.2f, 2), (12, -1.6f, 1.4f),
-            (16, -1.5f, 1.7f), (17.5f, -2.7f, 2.3f), (16.2f, 12.6f, 1.5f),
-            (23.9f, 13, 1.4f), (25, 12.2f, 2.1f), (26.4f, 12.2f, 1.2f), (32.7f, 9, 2.3f), (34, 9, 1.17f),
-        ];
         var ratio = Mathf.Min(.76f, model.Bounds.Size.Y / Mathf.Max(model.Bounds.Size.X, model.Bounds.Size.Z));
-        foreach (var (x, z, size) in clusters)
+        // The middle component holds the spread of a bed at ground level.
+        foreach (var bed in beds)
         {
-            places.Add(Fit(model, new Vector3(x, 0, z), 0, size * ratio, size));
+            places.Add(Fit(model, new Vector3(bed.X, 0, bed.Z), 0, bed.Y * ratio, bed.Y));
         }
 
         Plant(land, model, places);

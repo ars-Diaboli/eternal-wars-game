@@ -18,20 +18,48 @@ QUARTERS = {"haven": "dawn", "academy": "dawn", "necropolis": "ashen", "dungeon"
             "stronghold": "fire", "inferno": "fire", "sylvan": "forest", "swamp-bestiary": "forest"}
 
 
+def finish(town, p, ns, colors, slots, uv):
+    """Weather the same materials differently on a wet pier, a glacier and an ash field."""
+    x, y, z = np.moveaxis(p, 2, 0)
+    rain = .5 + .28*np.sin(7*x + 4*z + .28*y) + .22*np.cos(9*z - 3*x + .45*y)
+    tide = np.clip(1.05 - y*.86 + .58*(rain-.5), 0, 1)
+    masonry = np.isin(slots, ("Weathered", "Earth"))
+    wood = np.isin(slots, ("Timber", "Bark"))
+    solid = masonry | wood
+    up = np.clip(ns[:, 1, None], 0, 1)
+    tone = 1.03 + .10*up - .34*tide + .12*(rain-.5)*(1-up)
+    colors[solid] *= tone[solid, :, None]
+    if town == "academy":
+        # Leave vertical faces, glazing and the steep pitches free of snow.
+        frost = np.clip((up-.68)*2.5, 0, .72) * (.55 + .45*rain)
+        colors[masonry] += frost[masonry, :, None] * ([.82, .88, .94] - colors[masonry])
+    else:
+        stain = {"sylvan": (-.23, .05, -.24), "swamp-bestiary": (-.24, .08, -.25),
+                 "inferno": (.04, -.19, -.22), "stronghold": (.12, -.04, -.19),
+                 "necropolis": (-.08, -.04, .02)}.get(town, (-.1, .015, -.14))
+        colors[solid] *= 1 + (tide*rain)[solid, :, None] * stain
+
+    slots[wood] = "Timber"
+    slots[np.isin(slots, ("Leaf", "Earth", "Fungus"))] = "Weathered"
+    uv *= .22
+    # Face projection keeps mortar level around corners. A plank top needs two
+    # horizontal axes, otherwise the normal map collapses to a line on decks.
+    axis = np.argmax(abs(ns), axis=1)
+    wall = solid & (axis != 1)
+    across = np.where((axis == 0)[:, None], -z, x)
+    uv[wall, :, 0] = across[wall] * .34
+    uv[wall, :, 1] = -y[wall] * .34
+    uv[wood & wall, :, 1] *= .52
+    deck = wood & ~wall
+    uv[deck, :, 0] = z[deck] * .38
+    uv[deck, :, 1] = x[deck] * .2
+
+
 def export(folder, name):
     p, ns, colors, slots, uv = WORKSHOP.surfaces()
     if not np.isfinite(p).all() or not 0 < len(p) <= 20000:
         raise ValueError(f"{folder.name}/{name}: check geometry ({len(p)} triangles)")
-    # Town metres. Leave a dark tide line on foundations, run grain up the posts.
-    x, y, z = np.moveaxis(p, 2, 0)
-    dark = np.clip(1 - y + .24*np.sin(3*x + 5*z), 0, 1)
-    colors *= (1.08 - .32*dark + .055*np.sin(x*5 + z*7)*np.cos(y*2))[..., None]
-    wood = np.isin(slots, ("Timber", "Bark"))
-    slots[wood] = "Timber"
-    slots[np.isin(slots, ("Leaf", "Earth", "Fungus"))] = "Weathered"
-    uv *= .22
-    uv[wood, :, 0] = (x + z)[wood] * .33
-    uv[wood, :, 1] = -y[wood] * .18
+    finish(folder.name, p, ns, colors, slots, uv)
 
     # Keep warm windows separate from cool magic in the same tower.
     materials = {}

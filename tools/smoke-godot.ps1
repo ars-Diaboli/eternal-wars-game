@@ -545,21 +545,21 @@ $scenarios = @(
     @{ Name = 'game-graphics'; App = 'EternalWars.Game'; Frames = 84; Map = $townsMap; Args = @('--light-day=7')
        Input = '3:key:Enter;8:wheel:up,2,800,420;22:key:F10;24:click:@Graphics;27:wheel:down,5,850,520;30:click:@High;33:choose:Medium;36:press:Apply;40:key:Escape;53:key:F10;55:click:@Graphics;58:wheel:up,18,850,520;61:wheel:down,5,850,520;64:click:@Medium#1;67:choose:Low;70:expect:Low;71:press:Apply;75:key:Escape' },
     # The town's 3D scene (ADR-297): T opens Castlebridge (Haven's layout behind the bars, the map put away); a click on the tavern opens the
-    # Tavern window, one on the keep the Hall; a right click on the Footman's dwelling (a greybox block) its information; Escape leaves, and
+    # Tavern window, one on the keep the Hall; a right click on the Footman's dwelling its information; Escape leaves, and
     # the map is back.
     @{ Name = 'game-town-scene'; App = 'EternalWars.Game'; Frames = 76; Map = $townsMap
-       Input = '3:key:Enter;12:key:T;20:click:640,470;30:key:Escape;36:click:1140,250;46:key:Escape;52:rclick:470,525;62:key:Escape;66:key:Escape;70:key:Escape' },
+       Input = '3:key:Enter;12:key:T;20:click:643,523;30:key:Escape;36:click:1036,234;46:key:Escape;50:move:522,486;54:rclick:522,486;62:key:Escape;66:key:Escape;70:key:Escape' },
     # The town camera (TOWN-14, ADR-302): T opens Castlebridge at the hero shot; a click on the tavern opens its window at once while the camera
     # eases toward it, Escape eases back; E held turns the view to its 25° stop, two wheel turns zoom in two steps; B opens the Hall and the
     # camera eases to the keep from there, Escape back; Q held turns it the other way, the wheel and − zoom out; Escape leaves.
     @{ Name = 'game-town-camera'; App = 'EternalWars.Game'; Frames = 110; Map = $townsMap
-       Input = '3:key:Enter;12:key:T;20:click:640,470;34:key:Escape;44:hold:E,24;56:wheel:up,2,800,300;70:key:B;82:key:Escape;88:hold:Q,14;96:wheel:down,1,800,300;98:key:Minus;106:key:Escape' },
+       Input = '3:key:Enter;12:key:T;20:click:643,523;34:key:Escape;44:hold:E,24;56:wheel:up,2,800,300;70:key:B;82:key:Escape;88:hold:Q,14;96:wheel:down,1,800,300;98:key:Minus;106:key:Escape' },
     # Hover and pick (ADR-304): T opens Castlebridge; the pointer over the tavern outlines it in bronze (its name and state on the status bar),
     # over the caravan's empty plot a ghost of it shows; → walks the ring of plots and ← back, Enter opens the one reached (the Stables' land: the
     # Hall with the Stables selected); "Show in town" closes the Hall and shows the Stables' ghost, the camera eased toward it; Escape puts it away;
     # a click on the caravan's land opens the Hall with the Caravan selected; Escape twice leaves.
     @{ Name = 'game-town-pick'; App = 'EternalWars.Game'; Frames = 124; Map = $townsMap
-       Input = '3:key:Enter;12:key:T;20:move:640,470;28:move:900,600;34:key:Right;40:key:Right;46:key:Right;52:key:Right;58:key:Right;64:key:Right;70:key:Left;76:key:Enter;84:press:Show in town;98:key:Escape;106:click:900,600;114:key:Escape;118:key:Escape' },
+       Input = '3:key:Enter;12:key:T;20:move:643,523;28:move:754,606;34:key:Right;40:key:Right;46:key:Right;52:key:Right;58:key:Right;64:key:Right;70:key:Left;76:key:Enter;84:press:Show in town;98:key:Escape;106:click:754,606;114:key:Escape;118:key:Escape' },
     # The eight town layouts (ADR-300): Blue holds a town of each type with everything built; T opens the first, ] goes through the other seven
     # (each layout loaded, every plot shown; a layout without a plot for one of its town's buildings or lines reports an error); Escape leaves.
     @{ Name = 'game-town-layouts'; App = 'EternalWars.Game'; Frames = 104; Map = $townLayoutsMap

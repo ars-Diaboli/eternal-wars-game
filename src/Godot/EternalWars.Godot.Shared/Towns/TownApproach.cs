@@ -10,11 +10,6 @@ namespace EternalWars.Godot.Shared.Towns;
 /// </summary>
 internal static class TownApproach
 {
-    private static readonly StandardMaterial3D Finish = new()
-    {
-        VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = .96f,
-    };
-
     private readonly record struct Ground(Color Crag, Color Shelf, Color Road)
     {
         public Ground(string crag, string shelf, string road)
@@ -33,9 +28,38 @@ internal static class TownApproach
         _ => new("77766d", "738348", "b3ab93"),
     };
 
+    // Plot yaw and horizontal scale carry the hill, too. Heights are measured from the
+    // town's waterline in metres, independent of the model's vertical scale.
+    private static Transform3D Bed(Marker3D marker) =>
+        new(new Basis(marker.Basis.X, Vector3.Up, marker.Basis.Z), new Vector3(marker.Position.X, 0, marker.Position.Z));
+
+    /// <summary>The point where the stairs join the streets, in the Town node's X,Z plane.</summary>
+    internal static Vector2 Foot(Marker3D fort, string townType)
+    {
+        if (fort.HasMeta("stair_foot"))
+        {
+            return (Vector2)fort.GetMeta("stair_foot");
+        }
+
+        var local = townType switch
+        {
+            TownIds.Academy => new Vector2(8, 21),
+            TownIds.Sylvan => new Vector2(-9, 18),
+            TownIds.Dungeon => new Vector2(1, 21),
+            TownIds.Stronghold => new Vector2(-7, 20),
+            TownIds.Inferno => new Vector2(6, 20),
+            TownIds.Necropolis => new Vector2(-3, 18),
+            TownIds.SwampBestiary => new Vector2(-6, 17),
+            _ => new Vector2(-6, 19),
+        };
+        var end = Bed(fort) * At(local, 0);
+        return new(end.X, end.Z);
+    }
+
     public static void Dress(Node3D root, string townType)
     {
-        if (root.GetNodeOrNull<Marker3D>("Town/plot_fort") is not { } marker)
+        if (root.GetNodeOrNull<Node3D>("Town") is not { } plots ||
+            plots.GetNodeOrNull<Marker3D>("plot_fort") is not { } marker)
         {
             return;
         }
@@ -49,26 +73,28 @@ internal static class TownApproach
 
         var ground = Palette(townType);
         var height = marker.Position.Y;
-        // The doors are offset from the ward's centre. Leave the smithy to the left of the stair foot
-        // and the stable or dwelling on the right, with several metres of road between the plots.
-        var gate = new Vector2(marker.Position.X + (townType == TownIds.Sylvan ? .37f : 2), marker.Position.Z + 7);
-        var shoulder = gate + (marsh ? new Vector2(0, 3.13f) : new Vector2(-.42f, 2.67f));
-        var foot = new Vector2(14.03f, marsh ? -2.91f : -.81f);
+        var bed = Bed(marker);
+        var end = bed.AffineInverse() * At(Foot(marker, townType), 0);
+        // The gate is offset in the fort model. Keep the landing square to the doors
+        // before the route swings toward the town's main street.
+        var gate = new Vector2(townType == TownIds.Sylvan ? .37f : 2, 7);
+        var shoulder = gate + Vector2.Down * (marsh ? 4.4f : 2.9f);
+        var route = new Route(shoulder, new Vector2(end.X, end.Z), townType);
         var masonry = new RelicMesh();
-        Street(masonry, ground, gate, shoulder, foot, height);
+        Street(masonry, ground, gate, route, height);
         if (marsh)
         {
-            // The shell wall's two runs flank the archway at x = 24. End the arcade
-            // before the bend and let the existing house at (17, 1) face the lower steps.
-            Arcade(masonry, ground, 10.77f, 21.51f, 4);
-            Arcade(masonry, ground, 26.19f, 33.44f, 3);
+            // The shell wall's two runs flank the archway at local x = 2.
+            Arcade(masonry, ground, -11.23f, -.49f, 4, height);
+            Arcade(masonry, ground, 4.19f, 11.44f, 3, height);
         }
 
-        var mesh = (ArrayMesh)masonry.Finish(Finish);
-        var hillside = new Hillside(ground, height, shoulder, foot, marsh);
+        using var facing = TownGround.Rock();
+        var mesh = (ArrayMesh)masonry.Finish(facing);
+        var hillside = new Hillside(ground, height, route, plots, bed);
         hillside.AddTo(mesh);
 
-        root.AddChild(new MeshInstance3D { Name = "CastleApproach", Mesh = mesh });
+        plots.AddChild(new MeshInstance3D { Name = "CastleApproach", Transform = bed, Mesh = mesh });
         rise.Visible = false;
         if (marsh)
         {
@@ -86,15 +112,7 @@ internal static class TownApproach
             Hide(land, "RiseRock2");
         }
 
-        if (townType == TownIds.Academy)
-        {
-            Summit(root, land, ground, "Peak", "plot_dwelling-academy_colossus", temple: true);
-            Summit(root, land, ground, "Spur", "plot_observatory", temple: false);
-        }
-        else if (townType == TownIds.Sylvan)
-        {
-            Summit(root, land, ground, "Ledge", "plot_dwelling-sylvan_pegasus", temple: false);
-        }
+        RaisedPlots(plots, land, ground);
     }
 
     private static void Hide(Node3D land, string name)
@@ -106,20 +124,22 @@ internal static class TownApproach
     }
 
     // The broken courses, inset arches and hanging moss belong to the land even before the shell wall rises.
-    private static void Arcade(RelicMesh m, Ground ground, float left, float right, int count)
+    private static void Arcade(RelicMesh m, Ground ground, float left, float right, int count, float height)
     {
-        const float Front = -8.67f;
+        const float Front = 10.33f;
         var span = (right - left) / count;
+        var spring = height - 2.69f;
+        var pitch = spring / 8;
         for (var i = 0; i <= count; i++)
         {
             var x = left + span * i;
             for (var j = 0; j < 8; j++)
             {
                 var tint = ground.Road.Darkened(.13f + .27f * Variation(x + j));
-                m.Block(new(x, .271f + j * .56f, Front), new(.72f, .559f, 1.65f), tint, taper: .97f);
+                m.Block(new(x, (.5f + j) * pitch, Front), new(.72f, pitch, 1.65f), tint, taper: .97f);
             }
 
-            foreach (var y in new[] { .27f, 1.11f, 4.24f })
+            foreach (var y in new[] { .27f, spring * .28f, spring - .07f })
             {
                 m.Block(new(x, y, Front), new(1.02f, .38f, 1.97f), ground.Road.Darkened(.16f));
             }
@@ -133,52 +153,85 @@ internal static class TownApproach
             for (var j = 0; j < 11; j++)
             {
                 var angle = (j + .5f) * Mathf.Pi / 11;
-                var centre = new Vector3(x + radius * (1 + Mathf.Cos(angle)), 4.31f + radius * Mathf.Sin(angle), Front);
+                var centre = new Vector3(x + radius * (1 + Mathf.Cos(angle)), spring + radius * Mathf.Sin(angle), Front);
                 m.Block(centre, new(span * .124f, .58f, 1.84f), ground.Road.Darkened(.21f * Variation(x + j)),
                     roll: angle - Mathf.Pi / 2, taper: 1.33f);
             }
 
             // Cantilevered slab behind the parapet. Each arch bears a continuous load.
-            m.Block(new(x + radius, 6.35f, Front - .79f), new(span + .01f, 1.27f, 3.27f), ground.Crag, taper: 1);
+            m.Block(new(x + radius, height - .65f, Front - .79f), new(span + .01f, 1.27f, 3.27f), ground.Crag, taper: 1);
             for (var j = 0; j < 6; j++)
             {
                 var u = x + span * (j + .5f) / 6;
                 var seed = Variation(u);
-                m.Block(new(u, 6.65f, Front + .89f), new(span / 6, .658f, .46f), ground.Road.Darkened(seed * .32f));
-                m.Block(new(u, 6.91f, Front + 1.08f), new(.55f, .18f, .47f), ground.Shelf, roll: seed * .3f);
+                m.Block(new(u, height - .35f, Front + .89f), new(span / 6, .658f, .46f), ground.Road.Darkened(seed * .32f));
+                m.Block(new(u, height - .09f, Front + 1.08f), new(.55f, .18f, .47f), ground.Shelf, roll: seed * .3f);
                 if (seed > .36f)
                 {
                     var length = 2.19f * seed;
-                    m.Block(new(u, 6.92f - length * .5f, Front + 1.21f), new(.09f, length, .157f),
+                    m.Block(new(u, height - .08f - length * .5f, Front + 1.21f), new(.09f, length, .157f),
                         ground.Shelf.Lightened((1 - seed) * .17f), roll: .056f, taper: 3.3f);
                 }
             }
         }
     }
 
-    private static void Summit(Node3D root, Node3D land, Ground ground, string name, string plot, bool temple)
+    // Keep the slopes in the layout when the building is absent or the player chooses its alternative.
+    // One static surface for every plot outside the keep, transformed from its marker's own axes.
+    private static void RaisedPlots(Node3D plots, Node3D land, Ground ground)
     {
-        if (land.GetNodeOrNull<Node3D>(name) is not { } support ||
-            root.GetNodeOrNull<Marker3D>($"Town/{plot}") is not { } marker)
+        StoneSurface? stone = null;
+        foreach (var marker in plots.GetChildren().OfType<Marker3D>())
         {
-            return;
+            var name = marker.Name.ToString();
+            if (!name.StartsWith(TownOverview.PlotNodePrefix, StringComparison.Ordinal) ||
+                name is "plot_town-hall" or "plot_fort" or "plot_shell-wall")
+            {
+                continue;
+            }
+
+            var support = name switch
+            {
+                "plot_dwelling-academy_colossus" => "Peak",
+                "plot_observatory" => "Spur",
+                "plot_dwelling-sylvan_pegasus" => "Ledge",
+                _ => null,
+            };
+            if (support is not null)
+            {
+                Hide(land, support);
+                if (support == "Peak")
+                {
+                    for (var i = 0; i < 5; i++)
+                    {
+                        Hide(land, $"Cloud{i}");
+                    }
+                }
+            }
+
+            if (marker.Position.Y <= .5f)
+            {
+                continue;
+            }
+
+            stone ??= new StoneSurface(ground);
+            stone.Frame = Bed(marker);
+            if (support is not null)
+            {
+                stone.SummitCap(marker.Position.Y, support == "Peak");
+            }
+            else
+            {
+                var size = (Vector3)marker.GetMeta("size", new Vector3(6.8f, 0, 6.8f));
+                stone.Knoll(marker.Position.Y, new Vector2(size.X, size.Z) * .5f);
+            }
         }
 
-        var stone = new StoneSurface(ground);
-        var mesh = new ArrayMesh();
-        stone.SummitCap(marker.Position.Y, temple);
-        stone.Append(mesh);
-        root.AddChild(new MeshInstance3D
+        if (stone is not null)
         {
-            Name = $"Rock{name}", Position = new Vector3(marker.Position.X, 0, marker.Position.Z), Mesh = mesh,
-        });
-        support.Visible = false;
-        if (temple)
-        {
-            for (var i = 0; i < 5; i++)
-            {
-                Hide(land, $"Cloud{i}");
-            }
+            var hills = new ArrayMesh();
+            stone.Append(hills);
+            plots.AddChild(new MeshInstance3D { Name = "PlotHills", Mesh = hills });
         }
     }
 
@@ -187,94 +240,291 @@ internal static class TownApproach
 
     private static Vector3 At(Vector2 point, float y) => new(point.X, y, point.Y);
 
-    private static void Street(RelicMesh m, Ground ground, Vector2 gate, Vector2 start, Vector2 foot, float height)
+    // The street shader and the topography share the same endpoints. The gate stays square to its
+    // landing, while the rest of the road bends independently of the orientation of the keep.
+    private sealed class Route(Vector2 start, Vector2 foot, string townType)
     {
-        var direction = (foot - start).Normalized();
-        var cross = new Vector2(direction.Y, -direction.X);
-        var yaw = Mathf.Atan2(direction.X, direction.Y);
-        var count = Mathf.CeilToInt(height / .19f);
-        var run = foot.DistanceTo(start) / count;
-        // The upper landing is broad enough to turn from the straight gate onto the diagonal stair.
-        m.Block(At(gate + new Vector2(-.39f, 1.65f), height * .64f), new(4.39f, height * .72f, 3.78f),
-            ground.Crag, taper: .97f);
-        for (var j = 0; j < 11; j++)
+        private readonly Vector2 _axis = foot - start;
+        public string Town { get; } = townType;
+        public bool Earth => Town is TownIds.Haven or TownIds.Stronghold;
+        public float HalfWidth { get; } = townType switch
         {
-            var row = gate + new Vector2(-.35f, 3.15f - j * .651f);
+            TownIds.Sylvan => 1.29f,
+            TownIds.Academy => 2.15f,
+            TownIds.Necropolis => 1.48f,
+            TownIds.Stronghold => 1.93f,
+            TownIds.Inferno => 1.94f,
+            _ => 1.71f,
+        };
+
+        private readonly float _bend = townType switch
+        {
+            TownIds.Haven => -1.16f,
+            TownIds.Stronghold => 1.21f,
+            TownIds.Sylvan => -.86f,
+            TownIds.Necropolis => .64f,
+            _ => 0,
+        };
+
+        public Vector2 Point(float t)
+        {
+            var side = new Vector2(_axis.Y, -_axis.X).Normalized();
+            return start + t * _axis + side * (_bend * Mathf.Sin(Mathf.Pi * t));
+        }
+
+        public float Progress(Vector2 p) =>
+            Mathf.Clamp((p - start).Dot(_axis) / Mathf.Max(.001f, _axis.LengthSquared()), 0, 1);
+    }
+
+    private static void Street(RelicMesh m, Ground ground, Vector2 gate, Route route, float height)
+    {
+        var reach = route.Point(0).Y - gate.Y;
+        var width = Mathf.Max(route.HalfWidth * 2, 3.8f);
+        var timber = route.Town == TownIds.Sylvan;
+        var road = timber ? new Color("946c49") : ground.Road;
+        m.Block(At(gate + Vector2.Down * (reach * .5f), height * .5f - .05f), new(width, height, reach + 1.17f),
+            ground.Crag, taper: .98f);
+        var rows = Mathf.CeilToInt((reach + 4) / .64f);
+        for (var j = 0; j < rows; j++)
+        {
+            var row = gate + Vector2.Down * (reach + .31f - j * .64f);
             for (var k = -2; k <= 2; k++)
             {
-                m.Block(At(row + Vector2.Right * (k * .72f), height - .02f), new(.715f, .115f, .647f),
-                    ground.Road.Darkened(.19f * Variation(j * 5 + k)), taper: 1);
+                m.Block(At(row + Vector2.Right * (k * width / 5), height - .02f), new(width / 5 - .007f, .115f, .635f),
+                    road.Darkened(.19f * Variation(j * 5 + k)), taper: 1);
             }
         }
 
+        if (route.Earth)
+        {
+            // Interrupt the earthen bank with isolated kerbstones instead of a paved staircase.
+            for (var j = 0; j < 19; j++)
+            {
+                var t = (j + .5f) / 19;
+                var forward = (route.Point(t + .01f) - route.Point(t)).Normalized();
+                var side = new Vector2(forward.Y, -forward.X);
+                var edge = route.Point(t) + side * ((j % 2 == 0 ? 1 : -1) * (route.HalfWidth + .09f));
+                m.Block(At(edge, (1 - t) * height - .17f), new(.51f, .57f + .44f * Variation(j), .91f),
+                    ground.Crag.Lightened(.11f * Variation(j)), Mathf.Atan2(forward.X, forward.Y), .33f * Variation(j), .67f);
+            }
+            return;
+        }
+
+        var count = Mathf.Clamp(Mathf.CeilToInt(height / .2f), 12, 50);
         for (var i = 0; i < count; i++)
         {
-            var centre = start + direction * ((i + .5f) * run);
+            var a = route.Point((float)i / count);
+            var b = route.Point((i + 1f) / count);
+            var centre = (a + b) * .5f;
+            var direction = (b - a).Normalized();
+            var cross = new Vector2(direction.Y, -direction.X);
+            var yaw = Mathf.Atan2(direction.X, direction.Y);
+            var run = a.DistanceTo(b);
             var y = height * (1 - (float)i / count);
-            // Continuous stone beneath the treads carries the stair across hollows in the scarp.
-            m.Block(At(centre, y * .5f - .17f), new(3.43f, y + .14f, run + .05f), ground.Crag, yaw, taper: 1);
-            for (var k = -1; k <= 1; k++)
+            var half = route.HalfWidth;
+            if (timber)
             {
-                var middle = centre + cross * (.94f * k);
-                var shade = Variation(i * 3 + k);
-                m.Block(At(middle, y - .088f), new(.932f, .24f, run + .044f),
-                    ground.Road.Darkened(.19f * shade), yaw, taper: 1);
-                m.Block(At(middle + direction * (run * .48f), y - .015f), new(.923f, .094f, .091f),
-                    ground.Road.Lightened(.11f * shade), yaw, taper: 1);
+                // Slats and exposed timber trestles over the roots.
+                m.Block(At(centre, y - .073f), new(half * 2 + .28f * Variation(i), .16f, run + .043f),
+                    road.Darkened(.26f * Variation(i)), yaw, taper: 1);
+            }
+            else
+            {
+                // Continuous stone beneath the treads carries the stair across hollows in the scarp.
+                m.Block(At(centre, y * .5f - .17f), new(half * 2, y + .14f, run + .065f), ground.Crag, yaw, taper: 1);
+                var slab = (2 * half - .56f) / 3;
+                for (var k = -1; k <= 1; k++)
+                {
+                    var middle = centre + cross * (slab * k);
+                    var shade = Variation(i * 3 + k);
+                    m.Block(At(middle, y - .088f), new(slab - .009f, .24f, run + .044f),
+                        road.Darkened(.24f * shade), yaw, taper: 1);
+                    m.Block(At(middle + direction * (run * .48f), y - .015f), new(slab - .01f, .094f, .091f),
+                        road.Lightened(.11f * shade), yaw, taper: 1);
+                }
             }
 
             for (var side = -1; side <= 1; side += 2)
             {
-                var edge = centre + cross * (1.58f * side);
-                m.Block(At(edge, y + .095f), new(.39f, .49f, run + .015f),
-                    ground.Road.Darkened(.31f), yaw, taper: .97f);
-                if (i % 7 == 0 || i == count - 1)
+                var edge = centre + cross * ((half - .12f) * side);
+                if (timber)
                 {
-                    m.Block(At(edge, y + .51f), new(.57f, 1.14f, .55f), ground.Road.Darkened(.11f), yaw);
-                    m.Block(At(edge, y + 1.13f), new(.63f, .18f, .62f), ground.Road, yaw);
+                    if (i % 5 == 0)
+                    {
+                        Trestle(m, route, side, height, i, count, road);
+                    }
+                    continue;
+                }
+
+                var worn = route.Town is TownIds.SwampBestiary or TownIds.Necropolis;
+                var stone = worn ? ground.Crag.Lerp(ground.Shelf, Variation(i + side)) : road.Darkened(.29f);
+                var kerb = worn ? .16f * Variation(i) : .11f;
+                m.Block(At(edge, y + kerb), new(.39f, .49f, run + .031f), stone, yaw, taper: .97f);
+                if (i % 8 == 0 || i == count - 1)
+                {
+                    var spike = route.Town is TownIds.Dungeon or TownIds.Inferno;
+                    m.Block(At(edge, y + .42f), new(.54f, 1.02f, .55f), stone.Darkened(.09f), yaw);
+                    m.Block(At(edge, y + (spike ? 1.34f : 1)), new(.63f, spike ? .93f : .18f, .62f),
+                        spike ? stone : road, yaw, taper: spike ? .037f : .91f);
                 }
             }
         }
     }
 
+    private static void Trestle(RelicMesh m, Route route, int side, float height, int i, int count, Color timber)
+    {
+        Vector3 Post(float t)
+        {
+            var dir = (route.Point(t + .01f) - route.Point(t - .01f)).Normalized();
+            var offset = new Vector2(dir.Y, -dir.X) * ((route.HalfWidth - .18f) * side);
+            return At(route.Point(t) + offset, (1 - t) * height);
+        }
+
+        var a = Post((float)i / count);
+        var b = Post(Mathf.Min(1, (i + 5f) / count));
+        var delta = b - a;
+        var yaw = Mathf.Atan2(-delta.Z, delta.X);
+        var pitch = Mathf.Atan2(delta.Y, new Vector2(delta.X, delta.Z).Length());
+        var beam = timber.Darkened(.36f);
+        m.Block(new(a.X, a.Y * .5f + .42f, a.Z), new(.22f, a.Y + 1.11f, .22f), beam, yaw);
+        if (i + 5 >= count)
+        {
+            m.Block(new(b.X, .43f, b.Z), new(.22f, 1.11f, .22f), beam, yaw);
+        }
+
+        var middle = (a + b) * .5f;
+        m.Block(middle + Vector3.Up * .82f, new(delta.Length() + .11f, .12f, .13f), timber, yaw, pitch, 1);
+        m.Block(middle + Vector3.Down * .21f, new(delta.Length() + .11f, .38f, .37f), beam, yaw, pitch, 1);
+    }
+
     // The steep faces and the thin soil on their shelves share a surface. Flat normals keep the
     // larger breaks in the rock readable even when the street is only a few dozen pixels across.
-    private sealed class Hillside(Ground ground, float height, Vector2 shoulder, Vector2 foot, bool marsh)
+    private sealed class Hillside(Ground ground, float height, Route route, Node3D plots, Transform3D bed)
     {
         private readonly StoneSurface _stone = new(ground);
+        private readonly bool _marsh = route.Town == TownIds.SwampBestiary;
+        private readonly List<(Transform3D Local, Vector3 Half, float Height)> _plots = [];
 
         public void AddTo(ArrayMesh mesh)
         {
+            // Trim the foot of the escarpment where it meets a lower building or reserved site.
+            foreach (var plot in plots.GetChildren().OfType<Marker3D>())
+            {
+                if (plot.Position.Y >= height || !plot.HasMeta("size"))
+                {
+                    continue;
+                }
+
+                var half = (Vector3)plot.GetMeta("size") * .5f;
+                var local = Bed(plot).AffineInverse() * bed;
+                var centre = local.AffineInverse().Origin;
+                if (Mathf.Abs(centre.X) < 26 && Mathf.Abs(centre.Z) < 24)
+                {
+                    _plots.Add((local, half, plot.Position.Y));
+                }
+            }
+
             Slope();
             Outcrops();
+            if (route.Earth)
+            {
+                Ramp();
+            }
             _stone.Append(mesh);
         }
 
-        private Vector2 NearestTread(Vector2 p)
+        private float ClearPlots(Vector2 point, float level, float margin)
         {
-            var delta = foot - shoulder;
-            return shoulder + delta * Mathf.Clamp((p - shoulder).Dot(delta) / delta.LengthSquared(), 0, 1);
+            if (Mathf.Abs(point.X) < 12.46f && Mathf.Abs(point.Y) < 8.86f)
+            {
+                return level;
+            }
+
+            foreach (var (local, half, floor) in _plots)
+            {
+                var p = local * At(point, 0);
+                var outside = Mathf.Max(Mathf.Abs(p.X) - half.X, Mathf.Abs(p.Z) - half.Z);
+                var clearance = Mathf.Max(0, outside - margin);
+                level = Mathf.Min(level, floor - .18f + clearance * 2.67f);
+            }
+
+            return level;
+        }
+
+        // A banked path worn into the escarpment, with a warmer crown between two darker wheel ruts.
+        private void Ramp()
+        {
+            ReadOnlySpan<float> profile = [-1.6f, -1.05f, -.91f, -.62f, -.46f, -.31f, 0, .31f, .46f, .62f, .91f, 1.05f, 1.6f];
+            Span<Vector3> prev = stackalloc Vector3[profile.Length];
+            for (var i = 0; i <= 26; i++)
+            {
+                var t = i / 26f;
+                var dir = (route.Point(t + .01f) - route.Point(t - .01f)).Normalized();
+                var side = new Vector2(dir.Y, -dir.X);
+                var behind = Vector3.Zero;
+                var left = Vector3.Zero;
+                for (var j = 0; j < profile.Length; j++)
+                {
+                    var width = profile[j] * route.HalfWidth;
+                    var p = route.Point(t) + side * width;
+                    var lip = j is 1 or 11;
+                    var wheel = j is 4 or 8;
+                    var drop = lip ? .06f : wheel ? .04f : 0;
+                    var y = (1 - t) * (height - drop) + .061f;
+                    var point = At(p, j is 0 or 12 ? -.15f : y);
+                    if (i > 0 && j > 0)
+                    {
+                        var colour = j switch
+                        {
+                            1 or 12 => ground.Crag,
+                            2 or 11 => ground.Shelf,
+                            4 or 5 or 8 or 9 => ground.Road.Darkened(.18f),
+                            _ => ground.Road,
+                        };
+                        colour = colour.Darkened(.11f * Variation(i + j * 7));
+                        _stone.Triangle(behind, prev[j], point, colour);
+                        _stone.Triangle(behind, point, left, colour);
+                    }
+
+                    behind = prev[j];
+                    prev[j] = point;
+                    left = point;
+                }
+            }
         }
 
         private float Elevation(Vector2 p)
         {
-            // A level 25 × 18 m bed for the full curtain, with a gentler slope on the front.
-            // Pull in the eastern edge above the golem workshop and the west by the spell school.
-            var side = Mathf.Max(0, Mathf.Abs(p.X - 22) - 12.59f) / 3.66f;
-            var frontRun = marsh ? 2.67f : 3.32f + 3.13f * Mathf.Clamp((31 - p.X) / 5, 0, 1);
-            var front = Mathf.Max(0, p.Y + 9.91f) / frontRun;
-            var rear = Mathf.Max(0, -28.15f - p.Y) / 3.05f;
+            // A flat 25 × 18 m bed under the curtain. Wide shoulders on the grassy banks,
+            // steeper crystalline faces underground and layered sandstone above the desert.
+            var side = Mathf.Max(0, Mathf.Abs(p.X) - 12.59f) / 3.48f;
+            var frontRun = route.Town switch
+            {
+                TownIds.SwampBestiary => 2.35f,
+                TownIds.Dungeon or TownIds.Inferno => 3.43f,
+                TownIds.Haven or TownIds.Sylvan => 6.22f,
+                _ => 4.93f,
+            };
+            frontRun *= .88f + .11f * Mathf.Sin(.5f * p.X);
+            var front = Mathf.Max(0, p.Y - 9.1f) / frontRun;
+            var rear = Mathf.Max(0, -9.15f - p.Y) / 3.05f;
             var t = new Vector2(side, front + rear).Length();
             var ripple = Mathf.Sin(p.X * .91f + p.Y) + .71f * Mathf.Cos(p.X * 1.41f - p.Y * 1.91f);
-            var level = height * (1 - t + .076f * Mathf.Sin(Mathf.Pi * Mathf.Clamp(t, 0, 1)) * ripple);
-            level = Mathf.Min(level, 3.3f * (p.X - p.Y - 18.54f));
-            var closest = NearestTread(p);
-            if (p.DistanceSquaredTo(closest) < 6.76f && p.Y > -10.52f)
+            var mantle = Mathf.Sin(Mathf.Pi * Mathf.Clamp(t, 0, 1));
+            var level = height * (1 - t + .078f * mantle * ripple);
+            if (route.Town == TownIds.Stronghold)
             {
-                level = Mathf.Min(level, height * closest.DistanceTo(foot) / foot.DistanceTo(shoulder) - .31f);
+                level += .44f * mantle * Mathf.Sin(3.21f * level);
             }
 
-            return Mathf.Max(-.32f, level - .013f);
+            var progress = route.Progress(p);
+            var margin = route.HalfWidth + .89f;
+            if (p.Y > 8.49f && p.DistanceSquaredTo(route.Point(progress)) < margin * margin)
+            {
+                level = Mathf.Min(level, height * (1 - progress) - .39f);
+            }
+
+            return Mathf.Max(-.32f, ClearPlots(p, level - .013f, .43f));
         }
 
         private void Slope()
@@ -287,14 +537,14 @@ internal static class TownApproach
                 for (var i = 0; i < previous.Length; i++)
                 {
                     var seed = j * previous.Length + i;
-                    var p = new Vector2(5 + i * .81f, -32.11f + j * .79f)
+                    var p = new Vector2(-17 + i * .81f, -13.11f + j * .79f)
                         + new Vector2(Variation(seed) - .5f, Variation(seed + .5f) - .5f) * .32f;
                     var point = At(p, Elevation(p));
                     var upper = previous[i];
                     if (i > 0 && j > 0 && Mathf.Max(Mathf.Max(upperLeft.Y, upper.Y), Mathf.Max(left.Y, point.Y)) > 0)
                     {
                         var steep = Mathf.Clamp(Mathf.Abs(point.Y - upperLeft.Y) / 1.6f, 0, 1);
-                        var colour = ground.Shelf.Lerp(ground.Crag, steep).Darkened(.17f * Variation(seed + .27f));
+                        var colour = ground.Shelf.Lerp(ground.Crag, steep).Darkened(.15f * Variation(seed + .27f));
                         _stone.Triangle(upperLeft, upper, point, colour);
                         _stone.Triangle(upperLeft, point, left, colour.Darkened(.04f));
                     }
@@ -309,24 +559,42 @@ internal static class TownApproach
         private void Outcrops()
         {
             // Vary whole groups of crags together to produce irregular ribs with low scree at their feet.
-            for (var i = 0; i < 32; i++)
+            for (var i = 0; i < 30; i++)
             {
-                var x = 9.82f + i * .813f;
+                var x = -12.3f + i * .85f;
                 var ridge = Variation(i);
-                for (var j = marsh ? 3 : 0; j < (marsh ? 5 : 9); j++)
+                for (var j = _marsh ? 2 : 0; j < (_marsh ? 4 : 8); j++)
                 {
                     var seed = i * 9 + j;
-                    var p = new Vector2(x + Variation(seed + .16f) - .5f, -10.52f + .76f * j + .39f * Variation(seed));
+                    var p = new Vector2(x + Variation(seed + .16f) - .5f, 9.24f + .76f * j + .39f * Variation(seed));
                     var radius = (.51f + .66f * Variation(seed + .44f)) * (1.08f - .079f * j);
                     var y = Elevation(p);
-                    if (y < 0 || p.X - p.Y < 18.51f + radius || p.DistanceTo(NearestTread(p)) < 2.05f + radius)
+                    if (y < 0 || p.DistanceTo(route.Point(route.Progress(p))) < route.HalfWidth + .42f + radius)
                     {
                         continue;
                     }
 
                     var h = radius * (.52f + 1.55f * ridge);
-                    var tint = ground.Crag.Lerp(ground.Shelf, .31f * Variation(seed + .78f));
-                    _stone.Crag(p, radius, Mathf.Min(height + .24f, y + h), tint, seed);
+                    var turf = route.Town is TownIds.Haven or TownIds.Sylvan or TownIds.Academy ? .86f : .31f;
+                    var tint = ground.Crag.Lerp(ground.Shelf, turf * Variation(seed + .78f));
+                    var cap = ClearPlots(p, Mathf.Min(height + .24f, y + h), radius + .37f);
+                    if (cap > .12f)
+                    {
+                        _stone.Crag(p, radius, cap, tint, seed);
+                    }
+                }
+            }
+
+            // Large adjoining ribs keep the exposed flanks broken up when the player turns the camera.
+            for (var i = 0; i < 38; i++)
+            {
+                var p = new Vector2((i % 2 == 0 ? 1 : -1) * (13.19f + Variation(i)), i / 2 - 8.46f);
+                var width = .91f + .47f * Variation(i * 3);
+                var y = Mathf.Min(height, Elevation(p) + height * .32f * Variation(i + .4f));
+                var cap = ClearPlots(p, y, width + .37f);
+                if (cap > .12f)
+                {
+                    _stone.Crag(p, width, cap, ground.Crag, i + 6, new Vector2(Mathf.Sign(p.X) * .75f, 0));
                 }
             }
         }
@@ -337,6 +605,7 @@ internal static class TownApproach
         private readonly List<Vector3> _points = [];
         private readonly List<Vector3> _normals = [];
         private readonly List<Color> _paint = [];
+        public Transform3D Frame { get; set; } = Transform3D.Identity;
 
         public void Append(ArrayMesh mesh)
         {
@@ -352,6 +621,9 @@ internal static class TownApproach
 
         public void Triangle(Vector3 a, Vector3 b, Vector3 c, Color colour)
         {
+            a = Frame * a;
+            b = Frame * b;
+            c = Frame * c;
             var normal = (c - a).Cross(b - a).Normalized();
             foreach (var point in (ReadOnlySpan<Vector3>)[a, b, c])
             {
@@ -359,6 +631,38 @@ internal static class TownApproach
                 _normals.Add(normal);
                 _paint.Add(colour);
             }
+        }
+
+        // A 4–8 m plot (typically 100–210 px wide at 1440p). Five bands of 24 points
+        // and 24 crags total 936 triangles per hill, including its turf and broken rim.
+        public void Knoll(float height, Vector2 half)
+        {
+            const int Sides = 24;
+            var seed = Frame.Origin.X * 7.3f + Frame.Origin.Z;
+            var spread = Mathf.Clamp(.33f + height * .27f, .51f, 1.79f);
+            Span<Vector3> profile = stackalloc Vector3[5 * Sides];
+            for (var i = 0; i < Sides; i++)
+            {
+                var axis = Vector2.FromAngle(i * Mathf.Tau / Sides);
+                var ridge = Variation(i + seed);
+                var cleft = Variation(i - seed * 1.33f);
+                var run = spread * (.58f + .72f * ridge);
+                // Follow rectangular foundations all the way to their corners. Stagger the
+                // rock faces underneath and let the grassy lip project over shaded crevices.
+                var edge = axis * half / Mathf.Max(Mathf.Abs(axis.X), Mathf.Abs(axis.Y));
+                var rim = edge + axis * (.12f + .39f * cleft);
+                profile[i] = At(rim + axis * run, -.28f);
+                profile[i + Sides] = At(rim + axis * run * .62f, height * (.26f + .31f * ridge));
+                profile[i + 2 * Sides] = At(rim - axis * .13f, height * (.69f + .11f * cleft));
+                profile[i + 3 * Sides] = At(rim + axis * .11f, height - Mathf.Min(.41f, height * .15f));
+                profile[i + 4 * Sides] = At(rim, height - .009f);
+                var radius = Mathf.Min(.31f + .48f * cleft, height * .46f);
+                var top = height * (.35f + .63f * ridge);
+                var tint = ground.Crag.Lerp(ground.Shelf, .32f * cleft);
+                Crag(rim + axis * run * .41f, radius, top, tint, i, axis * run * .64f);
+            }
+
+            Cap(profile, height);
         }
 
         // The temple stairs are 7.18 m square. Keep a clear 5.3 m radius on the crown.
@@ -381,22 +685,7 @@ internal static class TownApproach
                 profile[i + 4 * Sides] = At(axis * extent, height - .009f);
             }
 
-            for (var i = 0; i < Sides; i++)
-            {
-                var next = (i + 1) % Sides;
-                for (var j = 0; j < 4; j++)
-                {
-                    var a = profile[i + j * Sides];
-                    var b = profile[next + j * Sides];
-                    var c = profile[next + (j + 1) * Sides];
-                    var d = profile[i + (j + 1) * Sides];
-                    var tint = j >= 2 ? ground.Shelf : ground.Crag.Darkened(.27f * Variation(i));
-                    Triangle(a, b, c, tint);
-                    Triangle(a, c, d, tint.Darkened(.053f));
-                }
-
-                Triangle(Vector3.Up * (height - .009f), profile[i + 4 * Sides], profile[next + 4 * Sides], ground.Shelf);
-            }
+            Cap(profile, height);
 
             var ridges = temple ? 57 : 43;
             for (var i = 0; i < ridges; i++)
@@ -417,6 +706,32 @@ internal static class TownApproach
                     var slope = direction * (run * (1 - step) * (.47f + .33f * ridge));
                     Crag(centre, width, Mathf.Clamp(y, .37f, limit), tint, seed, slope);
                 }
+            }
+        }
+
+        private void Cap(ReadOnlySpan<Vector3> profile, float height)
+        {
+            var sides = profile.Length / 5;
+            for (var i = 0; i < sides; i++)
+            {
+                var next = (i + 1) % sides;
+                for (var j = 0; j < 4; j++)
+                {
+                    var a = profile[i + j * sides];
+                    var b = profile[next + j * sides];
+                    var c = profile[next + (j + 1) * sides];
+                    var d = profile[i + (j + 1) * sides];
+                    var tint = j switch
+                    {
+                        3 => ground.Shelf.Lightened(.11f * Variation(i)),
+                        2 => ground.Crag.Lerp(ground.Shelf, .42f).Darkened(.23f),
+                        _ => ground.Crag.Darkened(.26f * Variation(i)),
+                    };
+                    Triangle(a, b, c, tint);
+                    Triangle(a, c, d, tint.Darkened(.053f));
+                }
+
+                Triangle(Vector3.Up * (height - .009f), profile[i + 4 * sides], profile[next + 4 * sides], ground.Shelf);
             }
         }
 

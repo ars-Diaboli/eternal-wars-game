@@ -132,7 +132,7 @@ def _gate():
         m.box(j*.116, 7.72, 4.32, .097, .33, .19, m.pick(CAPS))
 
 
-def hall():
+def hall(level=1):
     """Overlapping inner wards behind the gatehouse, stepping up to the east."""
     m.box(0, 0, .4, 10.15, 10.8, 7.03, necropolis.wall)
     for y in (3.18, 9.73, 10.72):
@@ -142,8 +142,20 @@ def hall():
         m.box(.99*i, 9.3, 3.88, .37, .62, .39, m.pick(ASHLAR))
     for x in (-3.83, 4.02):
         _tower(x, 3.21, 2.95, 12.98 if x < 0 else 13.79)
-    _tower(-3.01, -1.72, 4.37, 15.03)
-    _tower(1.95, -1.28, 5.39, 18)
+    # Build up the western ward first. Only the Capitol has the high square donjon.
+    _tower(-3.01, -1.72, 4.37, 11.31 if level == 1 else 15.03)
+    _tower(1.95, -1.28, 5.39, (11.8, 13.41, 16.3, 18)[level-1])
+    # Corbelled galleries project from the tall south towers, casting a dark
+    # broken band around the flanks below the machicolations.
+    for s, x, y in ((-1, -5.305, 8.44), (1, 5.495, 9.25)):
+        m.box(x+s*.21, y, 3.21, .71, .22, 2.67, m.pick(CAPS))
+        for i in range(-2, 3):
+            z = 3.21+.53*i
+            m.beam((x, y-.72, z), (x+s*.49, y, z), .201, m.pick(ASHLAR))
+            m.box(x+s*.46, y+.19, z, .181, .76, .2, m.pick(ASHLAR))
+        m.box(x+s*.46, y+.95, 3.21, .241, .14, 2.51, m.pick(CAPS))
+        for z in (2.68, 3.74):
+            lancet(x, y+.22, z, .4, 1.89, "15212b", s*tau/4)
     _gate()
 
 
@@ -185,6 +197,14 @@ def amplifier():
     with finish("Glow"):
         m.strip((0, 20.77, 0), (0, 22.97, 0), necropolis.light,
                 [(0, .27), (.36, .44), (.54, .33), (1, .007)], 7)
+    # Split iron collars pin the teeth to the obelisk where they converge.
+    for y, r in ((5.83, 1.73), (11.18, 1.24)):
+        with finish("Alloy"):
+            drum(0, 0, y, .21, r, "49484c", 12)
+            for j in range(8):
+                a = j*tau/8
+                x, z = (r-.052)*sin(a), (r-.052)*cos(a)
+                m.box(x, y-.13, z, .293, .49, .293, "817873")
 
 
 BUILDINGS = {"town-hall": hall, "necromancy-amplifier": amplifier}

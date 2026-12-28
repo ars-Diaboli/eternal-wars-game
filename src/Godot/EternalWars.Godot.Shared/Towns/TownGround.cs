@@ -21,16 +21,16 @@ internal static class TownGround
             return;
         }
 
-        var (soil, track) = town switch
+        var (soil, track, terrain) = town switch
         {
-            TownIds.Haven => ("738345", "b6a17a"),
-            TownIds.Sylvan => ("4d6240", "907854"),
-            TownIds.Academy => ("cedce8", "9c9b9b"),
-            TownIds.Necropolis => ("514f4b", "82786d"),
-            TownIds.Dungeon => ("494451", "787085"),
-            TownIds.Inferno => ("443535", "71534a"),
-            TownIds.Stronghold => ("af764a", "daa268"),
-            _ => ("435335", "847550"),
+            TownIds.Haven => ("829344", "c0a57b", "highlands"),
+            TownIds.Sylvan => ("4d663c", "a48965", "forest_floor"),
+            TownIds.Academy => ("cedce8", "939399", "snow"),
+            TownIds.Necropolis => ("514f4b", "857970", "cursed_lands"),
+            TownIds.Dungeon => ("494451", "867d95", "subterranean"),
+            TownIds.Inferno => ("4a3531", "856152", "coal_mine"),
+            TownIds.Stronghold => ("ad6d43", "d9a770", "wasteland"),
+            _ => ("485934", "927d56", "swamp"),
         };
         using var mat = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/town_ground.gdshader") };
         mat.SetShaderParameter("soil", new Color(soil));
@@ -39,7 +39,17 @@ internal static class TownGround
         mat.SetShaderParameter("frozen", town == TownIds.Academy);
         mat.SetShaderParameter("marsh", town == TownIds.SwampBestiary);
         mat.SetShaderParameter("lava", town == TownIds.Inferno);
+        if (town is TownIds.Academy or TownIds.Necropolis or TownIds.Dungeon or TownIds.Inferno &&
+            root.GetNodeOrNull<Marker3D>("Town/plot_fort") is { } fort)
+        {
+            var axis = fort.Basis.X;
+            mat.SetShaderParameter("paving", new Vector2(axis.X, axis.Z).Normalized());
+        }
+
+        mat.SetShaderParameter("earth", GD.Load<Texture2D>($"res://shared/textures/terrain/{terrain}.png"));
         mat.SetShaderParameter("gravel", GD.Load<Texture2D>("res://shared/textures/terrain/rocky_ground.png"));
+        mat.SetShaderParameter("relief", GD.Load<Texture2D>("res://shared/textures/terrain/rocky_ground_normal.png"));
+        new TownLanes().Paint(mat, root, town);
         floor.MaterialOverride = mat;
 
         // The artist can still see the fallback landscape in the editor and without a painting.

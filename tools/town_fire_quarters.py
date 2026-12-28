@@ -56,7 +56,7 @@ def tusks(x, y, z, w, h, colour=bone):
 
 
 def lodge(level):
-    town_stronghold.hall()
+    town_stronghold.hall(level)
     # A full-width gallery under the skull. Leave the stair open beneath it.
     for j in range(25):
         x = (j-12)*.434
@@ -102,7 +102,7 @@ def spire(x, y, z, r, h):
 
 
 def citadel(level):
-    town_inferno.hall()
+    town_inferno.hall(level)
     # Processional arch built out over the gatehouse.
     m.arch(0, 6.08, 4.29, 2.25, 16, BASALT, .48)
     m.arch(0, 6.08, 4.57, 2.07, 16, (EDGE, BRONZE), .17)
@@ -131,7 +131,7 @@ def citadel(level):
 
 
 def stockade(r, height, metal=False):
-    """The entrance always faces the camera, with a clear 44-degree opening."""
+    """Keep the 44-degree opening on local +Z, facing the approach."""
     def at(j, f, h):
         return r*f*sin(j*tau/32), h, r*f*cos(j*tau/32)
 
@@ -155,12 +155,48 @@ def scree(r, stone):
         m.stone(d*sin(a), 0, d*cos(a), m.rand(.08, .26), m.rand(.14, .49), m.pick(stone), .98, 6)
 
 
+def _war_tent():
+    """A low campaign tent. Patches sag away from the lashed ridge pole."""
+    for z in (-1.79, .37):
+        for s in (-1, 1):
+            taper((s*1.93, .12, z), (-s*.29, 2.98, z), .127, .062, m.post)
+            for h in (2.51, 2.64):
+                drum(0, z, h, .09, .187, m.oak, 6)
+            m.rod((s*1.74, .41, z), (s*2.08, .13, z*1.1), .043, m.oak, 5)
+        m.rod((0, .11, z-.32), (0, 2.64, z-.32), .112, m.bark)
+    m.rod((0, 2.67, -2.04), (0, 2.67, .72), .094, m.post)
+
+    def canvas(s, u, t):
+        return (s*(1.97*t-.18*sin(3.14*t)), 2.74-2.49*t-.14*sin(3.14*u), -1.87+2.39*u)
+    for s in (-1, 1):
+        for i in range(6):
+            a, b = i/6, (i+1)/6
+            c = m.pick(("914531", "803d35", "ae6844"))
+            for j in range(4):
+                u, v = j*.25, (j+1)*.25
+                p = [canvas(s, a, u), canvas(s, b, u), canvas(s, b, v), canvas(s, a, v)][::s]
+                m.face(p, c)
+                m.face(p[::-1], "59362a")
+                if i%2 == 0:
+                    m.rod(canvas(s, a, u), canvas(s, a, v), .047, m.bark, 5)
+        m.face([canvas(s, 1, 0), canvas(s, 1, 1), (.59*s, .2, .47)][::-s], RUST)
+        m.face([canvas(s, 0, 0), canvas(s, 0, 1), (0, .17, -1.87)][::s], "64352a")
+        for j in range(4):
+            x = s*(1.27+.17*j)
+            taper((x, .12, -.77), (x, 1.81-.27*j, -.81), .088, .048, m.bark)
+    m.face([(-.73, .13, .26), (.73, .13, .26), (0, 2.58, .26)], shadow)
+    m.log_pile(1.71, .1, 3, 1.06, .126)
+
+
 def camp(line, up):
     """A low goblin camp, or a war shelter with a shield rack and crossed cleavers."""
     goblin = line == "goblin"
     drum(0, 0, 0, .145, 2.67, "98724f", 16)
-    stronghold_yurt(-.61, -.72, 1.58, 1.7, "be8855" if goblin else "75473a")
-    stronghold_yurt(1.05, -.93, 1.06, 1.22, "ad7c55")
+    if goblin:
+        stronghold_yurt(-.61, -.72, 1.58, 1.7, "be8855")
+        stronghold_yurt(1.05, -.93, 1.06, 1.22, "ad7c55")
+    else:
+        _war_tent()
     m.log_pile(-1.64, 1.29, 3, 1.17, .163)
     for j in range(3):
         m.barrel(1.29+j*.41, .96+j*.31, .26, .12)
@@ -183,8 +219,9 @@ def camp(line, up):
     if up:
         stockade(2.6, 1.27)
         for s in (-1, 1):
-            m.rod((s*1.22, 0, 2.3), (s*1.22, 3.41, 2.3), .099, m.post)
-            stronghold_hide(1.22*s, 3.23, 2.39, .94, 1.66, RUST)
+            x, z = (s*1.22, 2.3) if goblin else (s*1.94, -.91)
+            m.rod((x, 0, z), (x, 3.41, z), .099, m.post)
+            stronghold_hide(x, 3.23, z+.09, .94, 1.66, RUST)
         if goblin:
             stronghold_yurt(1.46, 1.77, .77, 1.19, "bd8a55")
         else:
@@ -248,35 +285,64 @@ def eyrie(line, up):
         stronghold_skin(0, 0, h+2.42, 2.11, 1.14, "8c5934", 14)
 
 
+def _wolf_den(up):
+    """Low, separate bays for wolves under a hide stretched over bent ribs."""
+    for x in (-1.03, 1.03):
+        m.box(x, .08, -.71, 1.85, .91, 2.23, "5c392a")
+        m.box(x, .09, .422, 1.33, .77, .077, shadow)
+        m.rod((x, .84, .32), (x, .84, .49), .684, shadow, 10)
+        for j in range(4):
+            z = -1.83+j*.783
+            m.arch(x, .81, z, .92, 7, LOGS, .099)
+            if j < 3:
+                for i in range(7):
+                    def skin(k, t):
+                        a = k*tau/14
+                        return x+1.013*cos(a), .79+1.03*sin(a), z+t
+                    m.face([skin(i, 0), skin(i+1, 0), skin(i+1, .783), skin(i, .783)],
+                           m.pick(("905a3f", "70422f", "85523d")))
+        for s in (-1, 1):
+            u = x+s*.88
+            m.rod((u, 0, .5), (u, 1.19, .5), .139, m.post, 6)
+            m.rod((u, .94, .5), (u, .94, -1.87), .13, m.bark, 6)
+        if up:
+            m.rod((x, .11, -1.37), (x, 4.12, -1.37), .16, m.bark)
+            stronghold_hide(x, 3.81, -1.15, 1.19, 1.83, RUST)
+    if up:
+        # A lookout on the spine between both dens.
+        watch(0, 1.41, -.7, 1.46, 3.37)
+
+
 def pens(line, up):
     centaur = line == "centaur"
     stockade(2.73, 1.19)
-    for j in range(7):
-        m.rod((-1.76, .14+j*.276, -1.82), (1.76, .14+j*.276, -1.82), .157, m.pick(LOGS), 6)
-    for i in range(3):
-        x = (i-1)*1.59
-        m.rod((x, 0, -.19), (x, 2.71, -.19), .137, m.post, 6)
-        m.beam((x, 1.89, -1.91), (x, 2.62, .32), .201, m.post)
-        for j in range(3):
-            m.box(x, .12+j*.42, -.91, .126, .111, 1.64, m.timber)
-    for i in range(16):
-        x = (i-7.5)*.24
-        m.beam((x, 1.97, -2.13), (x, 2.73, .34), .248, m.pick(LOGS), .51)
-    stronghold_hide(-1.42, 2.77, .31, .83, 1.42, RUST)
     for j in range(3):
         m.barrel(1.18+j*.39, .63, .205, 0)
     if centaur:
+        for j in range(7):
+            m.rod((-1.76, .14+j*.276, -1.82), (1.76, .14+j*.276, -1.82), .157, m.pick(LOGS), 6)
+        for i in range(3):
+            x = (i-1)*1.59
+            m.rod((x, 0, -.19), (x, 2.71, -.19), .137, m.post, 6)
+            m.beam((x, 1.89, -1.91), (x, 2.62, .32), .201, m.post)
+            for j in range(3):
+                m.box(x, .12+j*.42, -.91, .126, .111, 1.64, m.timber)
+        for i in range(16):
+            x = (i-7.5)*.24
+            m.beam((x, 1.97, -2.13), (x, 2.73, .34), .248, m.pick(LOGS), .51)
+        stronghold_hide(-1.42, 2.77, .31, .83, 1.42, RUST)
         for s in (-1, 1):
             m.rod((s*1.47, 0, 1.65), (s*1.47, 2.14, 1.65), .094, m.bark)
             for j in range(4):
                 m.rod((s*1.47, 1.52, 1.75+j*.044), (s*1.47, 1.52, 1.82+j*.044),
                       .59-.141*j, (bone, RUST)[j%2], 12)
     else:
+        _wolf_den(up)
         for s in (-1, 1):
             m.rod((s*1.42, .06, 1.26), (s*1.42, 1.62, 1.26), .134, m.bark)
             shield(s*1.42, 1.18, 1.39, .48)
         tusks(0, .11, 2.28, 1.29, 2.88)
-    if up:
+    if up and centaur:
         watch(-1.42, .18, -.97, 1.21, 4.67)
         stronghold_skin(1.13, -.81, 2.71, 1.45, 1.77, "995b39", 14)
         for s in (-1, 1):
@@ -365,13 +431,39 @@ def foundry(line, up):
     for j in range(4):
         for s in (-1, 1):
             m.box(2.07*s, j*h/4, -.74, .22, h*.242, 2.39, m.pick(BASALT))
-    for j in range(12):
-        m.box((j-5.5)*.381, h, -.78, .373, .211, 2.55, m.pick(BASALT))
+    if forge:
+        # A steep, stepped hood collects exhaust under three iron flues.
+        for i in range(4):
+            m.box(0, h+.241*i, -.78, 4.52-.31*i, .23, 2.46-.18*i, m.pick(BASALT))
+        m.strip((0, h+.71, -1.21), (0, 7.28 if up else 5.86, -1.21), IRON,
+                [(0, .66), (.16, .57), (.84, .43), (.93, .57), (1, .58)], 10)
+        drum(0, -1.21, 7.27 if up else 5.85, .061, .5, shadow)
+    elif dogs:
+        for j in range(12):
+            m.box((j-5.5)*.381, h, -.78, .373, .211, 2.55, m.pick(BASALT))
+    else:
+        # A steep gable over the charger's stalls, with an open vent
+        # beneath each bronze verge.
+        for i in range(10):
+            x = (i-4.5)*.451
+            m.beam((x, h, -1.93), (x, h+.88, -.77), .439, m.pick(BASALT), .43)
+            m.beam((x, h+.88, -.77), (x, h, .42), .439, m.pick(BASALT), .43)
+        for s in (-1, 1):
+            m.face([(2.17*s, h-.04, -1.89), (2.17*s, h+.86, -.77),
+                    (2.17*s, h-.04, .42)][::s], shadow)
+            for z in (-1.87, .4):
+                m.beam((2.19*s, h-.09, z), (2.19*s, h+.89, -.77), .124, BRONZE)
+                m.beam((2.19*s, h-.07, -.77), (2.19*s, h+.51, z*.36-.49), .141, BRONZE)
     stockade(2.53 if dogs else 2.72, .96 if dogs else 1.43, True)
     if dogs:
         for x in (-1.32, 0, 1.32):
             portal(x, .43, .036, .496, .69, True)
         for s in (-1, 1):
+            for z in (-1.46, -.74, -.02):
+                lancet(s*2.18, .24, z, .47, 1, "d84226", s*tau/4)
+                m.box(s*2.18, .11, z, .23, .14, .61, m.pick(BASALT))
+            for z in (-1.79, -.35):
+                m.beam((s*2.31, .06, z), (s*2.17, 1.64, z), .206, IRON)
             for j in range(5):
                 m.box(.67*s, 0, .66+.31*j, .079, .66, .083, IRON)
             m.box(.67*s, .61, 1.23, .081, .11, 1.32, BRONZE)
@@ -390,12 +482,15 @@ def foundry(line, up):
                 for i in range(12):
                     a = i*tau/12
                     m.box(1.67*s+.79*cos(a), 1.04+.79*sin(a), .91, .227, .19, .22, m.iron)
-                h = 5.26+.54*s
-                m.strip((1.21*s, 3.19, -1.03), (1.21*s, h, -1.03), IRON,
+                top = 5.07+.54*s+(.72 if up else 0)
+                m.strip((1.21*s, 3.19, -1.03), (1.21*s, top, -1.03), IRON,
                         [(0, .62), (.36, .44), (.94, .36), (1, .47)], 10)
-                drum(1.21*s, -1.03, h-.04, .13, .49, BRONZE)
+                drum(1.21*s, -1.03, top-.04, .13, .49, BRONZE)
+                drum(1.21*s, -1.03, top+.09, .013, .412, shadow)
+                for j in (-1, 0, 1):
+                    lancet(s*2.18, .72, -.78+.63*j, .47, 1.94, "c44324", s*tau/4)
                 if up:
-                    flame(1.21*s, h+.09, -1.03, .44)
+                    flame(1.21*s, top+.09, -1.03, .33)
             else:
                 # Horseshoe above the open paddock.
                 m.rod((1.73*s, 0, 1.73), (1.73*s, 2.18, 1.73), .134, IRON)
@@ -405,7 +500,15 @@ def foundry(line, up):
             m.arch(0, 3.61, -.32, 1.01, 12, (BRONZE, EDGE), .24)
             for s in (-1, 1):
                 m.box(s, 3.26, -.32, .26, .38, .32, BRONZE)
-        if up:
+        if up and forge:
+            # Hoist above the loading bay. Two chains drop to the travelling beam.
+            m.box(0, 5.31, .76, 4.13, .31, .32, IRON)
+            for s in (-1, 1):
+                m.beam((s*1.9, .06, .68), (s*1.9, 5.5, .76), .26, IRON)
+                m.beam((s*1.9, 4.11, .76), (s*.89, 5.31, .76), .17, BRONZE)
+                chains(s*.71, .76, 5.34, 1.65)
+            m.box(0, 3.79, .76, 1.86, .17, .18, BRONZE)
+        elif up:
             for s in (-1, 1):
                 spire(1.78*s, 2.85, .065, .74, 3.37)
             tusks(0, 3.17, .46, 1.53, 2.83, BRONZE)
@@ -471,12 +574,8 @@ def pit(line, up):
             tusks(0, 3.89, 0, 1.22, 2.67, BRONZE)
 
 
-def hatchery(line, up):
-    """Sunken birthing pools beneath the horned shrine or the imps' perches."""
-    imp = line == "imp"
-    scree(2.49, BASALT)
-    for j in range(3):
-        x, z = ((-1.24, .81), (1.24, .81), (0, -1.13))[j]
+def _imp_pools():
+    for j, (x, z) in enumerate(((-1.24, .81), (1.24, .81), (0, -1.13))):
         h = .83 if j != 2 else 1.5
         m.strip((x, 0, z), (x, h, z), IRON,
                 [(0, 1.16), (.3, .92), (.84, 1.07), (1, 1.16)], 12)
@@ -491,7 +590,13 @@ def hatchery(line, up):
             m.box(u, .07, v, .21, h-.16, .198, m.pick(BASALT))
         if j == 2:
             flame(x, h+.04, z, .57)
-    if imp:
+
+
+def hatchery(line, up):
+    """Sunken birthing pools beneath the horned shrine or the imps' perches."""
+    scree(2.49, BASALT)
+    if line == "imp":
+        _imp_pools()
         for s in (-1, 1):
             x = s*1.82
             m.rod((x, 0, -1.32), (x, 3.46, -1.32), .124, IRON)
@@ -500,7 +605,25 @@ def hatchery(line, up):
             if up:
                 spire(x, 0, -1.67, .81, 4.53)
     else:
-        tusks(0, .37, -.51, 2.41, 4.21, "6a544b")
+        # One great cauldron split by a broken crown, molten rock between
+        # the buttresses. The plaza of low individual pools belongs to imps.
+        m.strip((0, .03, -.25), (0, 2.31, -.25), IRON,
+                [(0, 2.21), (.24, 1.66), (.61, 1.92), (.84, 2.12), (1, 2.17)], 16)
+        with finish("Glow"):
+            drum(0, -.25, 2.31, .084, 1.84, "b42512", 16)
+        for j in range(14):
+            a = j*tau/14
+            u, v = sin(a), cos(a)
+            m.strip((u*2.24, 0, v*2.24-.25), (u*2.06, 2.61-.37*v, v*2.06-.25), m.pick(BASALT),
+                    [(0, .41), (.49, .21), (.81, .32), (1, .22)], 7)
+            for h in (.18, 1.79):
+                m.beam((u*2.17, h, v*2.17-.25),
+                       (sin(a+tau/14)*2.17, h, cos(a+tau/14)*2.17-.25), .182, BRONZE)
+            for i in range(3):
+                p = a+i*tau/42
+                m.rubble(sin(p)*1.94, 2.29, cos(p)*1.94-.25, .237, m.rand(.13, .42), m.pick(BASALT))
+        tusks(0, 1.74, -.81, 2.33, 2.87, "6a544b")
+        flame(0, 2.3, -.25, .61)
         if up:
             m.arch(0, 3.13, -1.71, 1.76, 14, BASALT, .44)
             for s in (-1, 1):

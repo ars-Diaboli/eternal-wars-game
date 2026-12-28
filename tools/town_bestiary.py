@@ -34,12 +34,13 @@ def _moss(x, y, z, r):
     creeper(x, y, z+r*.536, r*rand(1.34, 3.42))
 
 
-def _longhouse():
+def _longhouse(level):
     """Split reed bundles hang below the eaves of a bowed ridgepole."""
     m.box(0, 4.197, -.396, 7.868, 3.462, 4.007, "533e2d")
+    rise = (1.76, 2.267, 2.79, 3.073)[level-1]
     for side in (-1, 1):
         def slope(u, v, lift=0):
-            return (u*4.589, 7.421+3.073*(1-v)**1.39+.464*u**4+lift, -.326+side*v*3.108)
+            return (u*4.589, 7.421+rise*(1-v)**1.39+.464*u**4+lift, -.326+side*v*3.108)
 
         for i in range(24):
             a, b = i/12-1, (i+1)/12-1
@@ -64,7 +65,18 @@ def _longhouse():
                 m.face([a, (4.589*s, 7.269, -.326), b][::-side*s], m.bark)
                 m.rod(a, b, .102, m.post, 6)
             x, y, z = slope(s, .136)
-            m.rod((x, y, z), (x, 11.733, -.326-side*.597), .133, m.timber, 7)
+            m.rod((x, y, z), (x, 8.66+rise, -.326-side*.597), .133, m.timber, 7)
+        # Deep shutters and diagonal bracing on the exposed gable walls.
+        for i in range(3):
+            x, z = 3.989*side, -.381+(i-1)*1.246
+            m.box(x, 5.213, z, .147, 1.607, 1.052, shadow)
+            with finish("Glow"):
+                m.box(x+.082*side, 5.347, z, .061, 1.326, .783, "b67c38")
+            for h in (5.217, 5.823, 6.29, 6.797):
+                m.box(x+.134*side, h, z, .203, .159, 1.051, m.post)
+            m.beam((x+.101*side, 4.152, z-.617), (x+.481*side, 7.717, z-.617), .177, m.timber)
+            m.beam((x+.192*side, 6.161, z-.617), (x+.488*side, 7.716, z+.441), .119, m.timber)
+        m.box(4.244*side, 7.367, -.353, .285, .241, 4.817, m.post)
     # Three shutters either side of the door, behind a rail of wet poles.
     for s in (-1, 1):
         for i in range(3):
@@ -95,7 +107,7 @@ def _longhouse():
     m.beam((-1.117, 7.673, 2.769), (1.117, 7.673, 2.769), .147, m.post)
 
 
-def hall():
+def hall(level=1):
     # The stone lower court admits the visitor under the older ruin.
     m.box(0, 0, -.711, 7.702, 4.04, 4.758, swamp.foot)
     m.box(0, 3.737, -.156, 9.246, .358, 6.549, swamp.wall)
@@ -115,7 +127,7 @@ def hall():
                 _column(4.139*s, 1.264-1.446*j, 3.648, .288)
     for i in range(5):
         m.box(0, .132*i, 3.501-.338*i, 2.317-i*.218, .156, .426, pick(_BLOCK), .012)
-    _longhouse()
+    _longhouse(level)
 
 
 def totem():

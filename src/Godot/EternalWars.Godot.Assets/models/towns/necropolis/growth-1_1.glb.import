@@ -47,6 +47,11 @@ _subresources={
 "use_external/fallback_path": "res://shared/models/objects/finishes/site_alloy.tres",
 "use_external/path": "res://shared/models/objects/finishes/site_alloy.tres"
 },
+"Timber": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://shared/models/objects/finishes/site_timber.tres",
+"use_external/path": "res://shared/models/objects/finishes/site_timber.tres"
+},
 "Weathered": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://shared/models/objects/finishes/site_weathered.tres",

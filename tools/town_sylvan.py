@@ -124,12 +124,29 @@ def _tower(x, z, level):
     _pennant(x, level-.224, z+1.917, 3.65)
 
 
-def hall():
+def _cradle(x, z, y, side):
+    """Living branches hook underneath the eaves and support a hanging side lamp."""
+    for dz in (-1.64, 1.64):
+        wrist = (x+2.318*side, y-1.397, z+.617*dz)
+        _bough([(x+1.013*side, y-4.994, z+.159*dz, .371),
+                (x+1.266*side, y-3.116, z+.33*dz, .263), (*wrist, .214),
+                (x+2.456*side, y+.22, z+.683*dz, .123),
+                (x+1.944*side, y+2.843, z+.667*dz, .084)], 7)
+        spray(np.array(wrist), (0 if side>0 else tau/2)+.32*dz, .689, .554, _MOSS, 6)
+    m.rod((x+2.309*side, y-1.311, z-1.018), (x+2.309*side, y-1.311, z+1.018), .172, m.timber, 7)
+    m.rod((x+2.309*side, y-1.269, z), (x+2.309*side, y-2.267, z), .055, m.iron, 5)
+    lantern(x+2.309*side, y-2.82, z, .313, "ffb95a")
+
+
+def hall(level=1):
     # The fort is two metres west of the hall marker.
     x = -1.63
     m.box(x, 0, -.74, 12.12, 8.67, 4.77, m.char)
     for s in (-1, 1):
-        _tower(x+s*5.877, -.84, 9.91-.091*s)
+        # The western trunk grows first. The east galleries follow the crown in stages.
+        height = (8.168, 9.486, 9.991, 9.991) if s < 0 else (5.337, 6.72, 7.673, 9.63)
+        _tower(x+s*5.877, -.84, height[level-1])
+        _cradle(x+s*5.877, -.84, height[level-1], s)
         for j in range(2):
             _gallery(x+s*3.411, .497+4.12*j, 2.11, 3.176, 4.09, 2)
     _roof(x, 8.424, -.519, 12.076, 6.05, 2.44, True)
@@ -256,6 +273,21 @@ def grove():
         _pennant(s*2.754, 12.563, 2.382, 3.544)
         m.rod((s*2.834, 6.663, 1.828), (s*2.834, 8.049, 1.828), .054, m.iron, 5)
         lantern(s*2.834, 6.142, 1.828, .292, "a4db9e")
+    # Garlands hang from the living side only, below the dense crown.
+    for i, (x, y, z) in enumerate(((3.72, 16.91, -1.53), (5.014, 17.687, .649),
+                                   (3.284, 18.115, 2.084), (1.873, 16.77, 2.774))):
+        tail = 4.12+.667*i
+        start = (1.123, 16.088, .222)
+        tip = (x, y, z)
+        _bough([(*start, .383), (x*.822, y-.628, z*.663, .216), (*tip, .105)])
+        p = tip
+        for j in range(5):
+            q = x+.222*sin(j*.91+i), y-tail*(j+1)/5, z+.219*sin(j*1.72)
+            m.rod(p, q, .049, m.bark, 5)
+            if j < 4:
+                spray(np.array(q), 1.15+j*2.39, .468, -.493, _CROWN, 4)
+            p = q
+        lantern(q[0], q[1]-.437, q[2], .231, "c4bd78")
 
 
 BUILDINGS = {"town-hall": hall, "elder-grove": grove}

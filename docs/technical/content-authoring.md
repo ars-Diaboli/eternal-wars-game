@@ -179,10 +179,24 @@ Without the painting the layout's own sky shows.
 When a painting is in use, `TownGround` blends the ground into the same panorama beyond
 the buildings. Keep fallback scenery under the land node in the `TownBackdrop` group so that
 the editor landscape gives way to the finished scene in play.
-Align the horizon to the distant hills above the roofs. Check the road from
-the market through the central fork to the foot of the keep in the game camera. If a plot
-moves across a route, adjust the lanes in `town_ground.gdshader` and the stairs in
-`TownApproach`. Keep the Bestiary's elevated Shell Wall approach clear.
+Align the horizon to the distant hills above the roofs. Compose each layout in its own
+`Camera` and leave space above the recruitment bar and beside the town list (ADR-817).
+Turn each plot about Y so its local +Z faces the street. Use uniform scale. Set
+`metadata/size` to the unscaled width, height and depth of the largest building on the
+plot in metres, excluding projections over water. `TownLanes` uses that footprint and
+the approach direction to paint the roads once when the layout loads.
+
+Place small groups of ground cover along the verges and at the foot of the stairs.
+The layout root's optional `metadata/verges` is a PackedVector3Array. Each entry gives
+the X coordinate, spread in metres and Z coordinate of one shrub or outcrop. Leave
+the two reserved sites clear. The layout's town type determines the species or stone.
+
+Move the fort, hall and Bestiary's Shell Wall together. Place the hall at (2, 0, −2)
+in fort space and the Shell Wall at (0, 0, 8.6). Supply the lower end of the approach in
+`metadata/stair_foot` on the fort as a Vector2 in town X, Z. Leave a path wide enough
+for the stairs and a clear landing. `TownApproach` fits the hillside below the keep and
+supports other raised plots with outcrops. Inspect the hills, doorways and rooflines
+in the opening view and at both turn limits.
 
 Keep the town perimeter open at all settlement and fort levels (ADR-809). Frame the side
 and back of the settlement with scenery from its painting. Leave breaks between groups

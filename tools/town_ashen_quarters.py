@@ -182,7 +182,17 @@ def _graves(up):
 
 def _vault(creature, up):
     if creature == "ghoul":
-        _chapel(necropolis, 3.55, 3.18, 2.61, .8)
+        # A low lintel half buried in the barrow. Broken turf hangs over
+        # the outer stones, leaving the central vault exposed.
+        _masonry(0, -.78, 3.55, 3.18, 0, 2.31, grave.ASHLAR)
+        _arch(0, .81, .39, 1.17, 1.63, necropolis)
+        _stair(.81, 1.53, grave.ASHLAR, 3)
+        for i in range(-3, 4):
+            for j in range(5):
+                h = 3.51-.085*i*i-.064*(j-2)**2
+                m.rubble(i*.524, 1.27, -2.01+j*.59, .64, h-1.27, pick(grave.BASALT))
+        for i in range(7):
+            m.box((i-3)*.51, 2.14, .87, .49, .34+.17*sin(i*.53), .51, pick(grave.CAPS))
         for s in (-1, 1):
             for j in range(8):
                 m.stone(s*2.08, 0, -2.27+j*.51, .67, rand(.95, 2.54), pick(grave.BASALT))
@@ -201,6 +211,18 @@ def _vault(creature, up):
             _gable(x, -.53, 2.86, 3.32, 4.95, 2.68, necropolis)
             for i in (-1, 1):
                 lancet(x+i*.44, 1.16, .89, .69, 3.44, "49768a")
+                # The gable returns are visible looking down either aisle.
+                z = -.53+i*.64
+                lancet(x+1.3*s, 1.36, z, .72, 2.78, "395865", s*tau/4)
+                m.box(x+1.33*s, 1.19, z, .38, .21, .94, grave.CAPS[1])
+                m.beam((x+1.66*s, .12, z), (x+1.33*s, 1.2, z), .27, grave.ASHLAR[2])
+            # A single chimney and steep dormer break the roof line.
+            if s == -1:
+                _masonry(x+.28, -1.14, .78, .91, 6.35, 2.95, grave.ASHLAR)
+            else:
+                _masonry(x, .92, 1.09, .76, 4.93, 1.77, grave.ASHLAR)
+                _gable(x, .92, 1.24, .93, 6.7, .97, necropolis)
+                lancet(x, 5.19, 1.31, .56, 1.42, "60949f")
             if up:
                 _pier(x, 1.63, 0, 7.61, .53, necropolis)
                 m.strip((x, 7.54, 1.63), (x, 12.77, 1.63), necropolis.roof,
@@ -211,6 +233,14 @@ def _vault(creature, up):
         return
     # A mortuary workshop grows handling gear above its pitched roof.
     _chapel(necropolis, 3.41, 2.84, 3.31, 1.16)
+    m.box(-.94, 3.16, -.92, .81, 1.44, .78, necropolis.foot)
+    for j in range(3):
+        m.box(-.94, 4.28+j*.21, -.92, .94, .17, .92, pick(grave.ASHLAR))
+    for j in (-1, 0, 1):
+        m.beam((j*1.14, 2.91, .81), (j*1.14, 2.49, 1.81), .153, m.bark)
+    for j in range(10):
+        u = (j-4.5)*.274
+        m.beam((u, 3.02, .81), (u, 2.59, 1.78), .265, pick(("463738", "574741")), .49)
     for s in (-1, 1):
         x = s*1.88
         for j in range(3):
@@ -227,8 +257,36 @@ def _vault(creature, up):
                 m.rod(rope(j/8), rope((j+1)/8), .056, IRON, 5)
 
 
+def _belfry(up):
+    """Open-sided bell frame on a square stair tower, with a steep tiled hood."""
+    for i in range(4):
+        m.box(0, .137*i, 0, 3.9-i*.29, .146, 3.9-i*.29, pick(grave.CAPS))
+    roof = 5.34 if up else 4.24
+    floor = roof-1.89
+    _masonry(0, 0, 2.97, 2.87, .53, floor-.53, grave.ASHLAR)
+    _arch(0, 1.44, .47, 1.12, floor-.73, necropolis)
+    for s in (-1, 1):
+        lancet(1.49*s, .83, 0, .57, floor-.91, "538194", s*tau/4)
+        for t in (-1, 1):
+            x, z = 1.49*s, 1.43*t
+            _pier(x, z, floor-.11, 2.06, .23, necropolis)
+            m.beam((x*1.28, 0, z*1.28), (x, floor, z), .392, pick(grave.CAPS))
+            m.beam((x, floor+.82, z), (x*.36, roof, z), .16, grave.BASALT[0])
+            if up:
+                taper((x, roof, z), (x, roof+1.63, z), .34, .024, necropolis.roof)
+                _fire(x*1.22, z*1.22, .71, CYAN)
+    m.box(0, floor-.19, 0, 3.87, .27, 3.83, necropolis.trim)
+    m.box(0, roof-.11, 0, 3.91, .19, 3.91, grave.BASALT[0])
+    m.strip((0, floor+.31, 0), (0, roof, 0), "716556",
+            [(0, .91), (.12, .91), (.21, .74), (.74, .53), (.82, .61), (1, .18)], 12)
+    drum(0, 0, floor+.14, .34, .17, IRON)
+    _gable(0, 0, 3.92, 4.08, roof, 2.29 if up else 1.71, necropolis)
+    for i in (-1, 0, 1):
+        lancet(.54*i, roof+.14, 2.048, .36, 1.41-.56*abs(i), "446d76")
+
+
 def _sanctum(creature, up):
-    """Lich colonnade, wight belfry and eight-legged bone pavilion."""
+    """Lich colonnade or eight-legged bone pavilion."""
     lich = creature == "lich"
     r = 2.84 if lich else 1.92
     h = 3.79 if lich else 3.41
@@ -262,16 +320,6 @@ def _sanctum(creature, up):
                     x, z = s*2.51, j*2.51
                     _pier(x, z, 0, 5.25, .35, necropolis)
                     _fire(x, z, 5.25, CYAN)
-    elif creature == "wight":
-        roof = 5.42 if up else h+.39
-        if up:
-            for s in (-1, 1):
-                for j in (-1, 1):
-                    _pier(s*1.2, j*1.2, h+.29, 1.76, .19, necropolis)
-            m.strip((0, 3.86, 0), (0, 5.46, 0), "787070",
-                    [(0, .91), (.22, .66), (.79, .53), (1, .18)], 10)
-        m.strip((0, roof, 0), (0, roof+2.34, 0), necropolis.roof,
-                [(0, 2.31), (.2, 1.59), (1, .02)], 8)
     else:
         for i in range(8):
             a = (i+.5)*tau/8
@@ -327,9 +375,10 @@ def _dragon(up):
                 _fire(.35+s*2.42, -3+j*2.34, .38, CYAN)
 
 
-def _stables(style, up):
+def _cavalry(up):
+    style = necropolis
     _chapel(style, 3.65, 3.21, 3.26, 1.57)
-    colour = style.light
+    # Twin, iron-shod braces prop up the slate eaves above the hitching rails.
     for s in (-1, 1):
         x = 2.23*s
         for j in range(5):
@@ -338,6 +387,11 @@ def _stables(style, up):
                     [(0, .14), (.78, .09), (.85, .17), (1, .014)], 5)
         for y in (.37, .98, 1.45):
             m.beam((x, y, -2.17), (x, y, 2.19), .113, IRON)
+        for z in (-1.91, .21):
+            m.beam((x, .38, z), (s*1.83, 3.28, z), .179, style.foot)
+            for h in (.3, 1.51):
+                m.box(x-s*.134*(h-.38), h, z, .29, .15, .29, IRON)
+            m.beam((s*1.83, 3.23, z), (x, 2.71, z), .154, style.trim)
         # A scalloped horse shield and paired lances on each side of the door.
         m.strip((s*1.34, 1.13, 1.21), (s*1.34, 2.58, 1.21), style.trim,
                 [(0, .022), (.61, .4), (1, .38)], 7, aspect=.38)
@@ -345,9 +399,43 @@ def _stables(style, up):
             taper((s*1.34, .38, 1.13), (s*1.34+j*.69, 3.31, 1.13), .086, .022, IRON)
         if up:
             _pier(x, -1.61, 0, 5.21, .27, style)
-            _fire(x, -1.61, 5.21, colour)
+            _fire(x, -1.61, 5.21, style.light)
             for y in (3.63, 4.49):
                 m.beam((x, y, -1.61), (s*.19, 4.62, -1.61), .19, style.trim)
+
+
+def _raiders(up):
+    """Split stalls carved into the cavern. Veins follow the tilted roof plates."""
+    _masonry(0, -1.78, 3.89, .75, .02, 2.83, cave.SLATE)
+    for i in range(-2, 3):
+        h = (2.91, 3.67, 4.94, 4.18, 3.25)[i+2]
+        x = i*.89
+        m.strip((x, .06, -1.32), (x+.18, h, -1.33), pick(cave.SLATE),
+                [(0, .77), (.53, .63), (.69, .58), (1, .036)], 7, .39, .041, 1.62)
+        m.beam((x, 2.76, -1.89), (x+.09, 2.39, .64), .21, dungeon.foot, 4.29)
+        cave._shard(x, -.78, 2.55, .28, h*.46, i*.67, .34, i%2 == 1)
+    for i in (-1, 0, 1):
+        x = i*1.91
+        _pier(x, .46, .06, 2.56, .26, dungeon)
+        cave._needle(x, .46, 2.59, 1.56, .31)
+        if up:
+            cave._needle(x, -1.43, 2.91, 3.31-.97*abs(i), .55)
+            for h in (2.68, 3.09):
+                m.beam((x, h, -1.43), (x, h-.28, .52), .143, cave.SILVER)
+        for j in range(4):
+            m.box(x, 0, -1.13+.45*j, .17, 1.31, .431, pick(cave.SLATE))
+    for s in (-1, 1):
+        _arch(.96*s, -.89, .01, 1.1, 1.56, dungeon)
+        for j in range(5):
+            taper((s*(1.85-.15*j), 2.39, .55), (s*(1.74-.15*j), 1.7+.14*j, .56),
+                  .132, .011, IVORY)
+        for j in range(4):
+            z = .39+j*.52
+            m.box(s*1.86, 0, z, .21, 1.13, .179, dungeon.trim)
+            if j < 3:
+                m.rod((s*1.86, .98, z), (s*1.86, .98, z+.52), .076, IRON, 6)
+        if up:
+            _fire(s*.94, .42, 2.65, PURPLE)
 
 
 def _den(beast, up):
@@ -460,16 +548,40 @@ def _watch(creature, up):
     high = 4.31 if scout else 5.31
     for j in range(4):
         drum(0, 0, .141*j, .16, 2.25-.125*j, pick(cave.SLATE), 10)
-    cave._spire(0, 0, 1.34, .54, high, high+1.97, 1)
+    if eye:
+        # A watchful lens borne in an open cradle, with two pairs of
+        # hooked prongs. Leave the round silhouette clear of the spires.
+        m.strip((0, .54, 0), (0, high-1.11, 0), dungeon.foot,
+                [(0, 1.83), (.18, 1.51), (.72, .87), (.98, 1.15), (1, 1.13)], 12)
+        for i in range(10):
+            a = tau*i/10
+            taper((1.69*sin(a), .62, 1.69*cos(a)),
+                  (.98*sin(a), high-1.22, .98*cos(a)), .181, .11, dungeon.wall)
+        m.strip((0, high-.45, -1.56), (0, high-.45, 1.28), dungeon.roof,
+                [(0, .36), (.18, 1.14), (.51, 1.54), (.78, 1.31), (1, 1.08)], 12)
+        for s in (-1, 1):
+            for t in (-1, 1):
+                m.beam((1.07*s, 3.31, .56*t), (1.63*s, high-.32, .76*t), .31, cave.BLACK)
+                taper((1.63*s, high-.32, .76*t), (1.36*s, high+1.84, .43*t), .227, .027, dungeon.trim)
+    else:
+        cave._spire(0, 0, 1.34, .54, high, high+1.97, 1)
     _arch(0, 1.32, .59, 1.03, 1.84, dungeon)
     for s in (-1, 1):
         _pier(s*1.57, .81, .39, high-.49, .24, dungeon)
         if eye:
-            for j in range(4):
-                a = j*.52
-                cave._needle(s*(1.25+.44*sin(a)), .83, high-.21, 1.17+.54*j, .18)
+            cave._needle(1.6*s, .81, high-.21, 2.72, .34)
         if up:
-            cave._spire(s*1.8, -.51, .59, .08, high+1.27, high+3.01, 1)
+            if scout:
+                # The landing becomes a covered lookout. One tall post
+                # watches the switchback, the other anchors the gangway.
+                peak = high+3.01 if s > 0 else high+1.41
+                _pier(s*1.8, -.51, .08, peak-1.03, .41, dungeon)
+                cave._needle(s*1.8, -.51, peak-1.01, 1.02, .38)
+                m.beam((s*1.8, high-1.21, -.51), (s*1.11, high, 1.57), .24, dungeon.trim)
+            elif eye:
+                cave._spire(s*1.57, -1.1, .61, .08, high+.56, high+3.01, 1)
+            else:
+                cave._shard(s*1.34, -.38, .11, .96, high+2.9, s*tau/4, .82, True)
             _fire(s*1.56, .81, high, "ff914a")
     if scout:
         drum(0, 0, high-.14, .21, 2.27, dungeon.trim, 12)
@@ -478,6 +590,12 @@ def _watch(creature, up):
             p = 2*sin(a), high+.81, 2*cos(a)
             taper((p[0], high, p[2]), p, .11, .073, IRON)
             m.rod(p, (2*sin(b), high+.81, 2*cos(b)), .062, dungeon.trim, 5)
+        if up:
+            m.strip((0, high+1.14, 0), (0, high+2.54, 0), dungeon.roof,
+                    [(0, 2.31), (.18, 1.66), (.79, .69), (1, .09)], 12)
+            for i in range(6):
+                a = i*tau/6
+                drum(1.92*sin(a), 1.92*cos(a), high, 1.26, .091, dungeon.trim, 6)
     elif eye:
         for r, v in ((1.12, 1.41), (.94, 1.59), (.74, 1.71)):
             m.rod((0, high-.45, v-.42), (0, high-.45, v), r, dungeon.trim, 12)
@@ -524,7 +642,7 @@ def _rift(up):
 
 def _hall(town, level):
     if town == "necropolis":
-        grave.hall()
+        grave.hall(level)
         grave._tower(-6.78, .44, 2.63, 10.02)
         if level >= 3:
             grave._tower(5.96, -.47, 2.34, 13.42)
@@ -543,7 +661,7 @@ def _hall(town, level):
                     taper((s*1.72, 15.26, 2.03+1.23*j), (s*1.72, 16.91, 2.03+1.23*j),
                           .33, .012, necropolis.roof)
     else:
-        cave.hall()
+        cave.hall(level)
         for s in (-1, 1):
             cave._spire(s*1.34, 2.27, .73, 11.59, 14.14, 17.56, 1)
             if level >= 3:
@@ -598,12 +716,16 @@ def draw(town, plot, level):
         _graves(up)
     elif creature in ("ghoul", "vampire", "zombie"):
         _vault(creature, up)
-    elif creature in ("wight", "lich", "death-weaver"):
+    elif creature == "wight":
+        _belfry(up)
+    elif creature in ("lich", "death-weaver"):
         _sanctum(creature, up)
     elif creature == "bone-dragon":
         _dragon(up)
-    elif creature in ("dark-knight", "dark-raider"):
-        _stables(necropolis if town == "necropolis" else dungeon, up)
+    elif creature == "dark-knight":
+        _cavalry(up)
+    elif creature == "dark-raider":
+        _raiders(up)
     elif creature in ("manticore", "troglodyte"):
         _den(creature == "manticore", up)
     elif creature == "medusa":

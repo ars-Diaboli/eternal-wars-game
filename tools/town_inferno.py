@@ -64,11 +64,14 @@ def sickle(x, y, z, h, reach):
                     m.rod(edge(a, j), edge(a, j+1), .044, "726151", 4)
 
 
-def hall():
+def hall(level=1):
     # Three ascending ribs. The differently sized blades lean out over the gallery roof.
     for x, z, h, rise, reach in ((-3.77, -1.72, 15.63, 6.69, 5.15),
                                 (-.29, -2.51, 14.89, 5.82, 4.53),
                                 (3.29, -2.78, 13.42, 5.22, 2.44)):
+        # One vent after another retakes the skyline. Leave the low city
+        # with a line of open furnaces before the great sickles are forged.
+        h -= (4-level)*(1.23 if x < -1 else .79)
         m.box(x, 0, z, 3.34, h, 3.53, m.pick(BASALT))
         for s in (-1, 1):
             for t in (-1, 1):
@@ -79,7 +82,14 @@ def hall():
             m.box(x, h*f-.25, z, 3.73, .25, 3.91, "716059")
         for k in range(3):
             lancet(x+.74*(k-1), h-3.21, z+1.773, .5, 1.89, "f0682b")
-        sickle(x, h-.04, z, rise, reach)
+        if level >= (2 if x < -1 else 3 if x < 1 else 4):
+            sickle(x, h-.04, z, rise*(.54+.115*level), reach*(.54+.115*level))
+        else:
+            m.strip((x, h, z), (x, h+1.67, z), IRON,
+                    [(0, 1.44), (.47, 1.03), (.91, 1.27), (1, 1.31)], 10)
+            drum(x, z, h+1.58, .12, 1.31, BRONZE, 10)
+            with finish("Glow"):
+                drum(x, z, h+1.7, .019, 1.04, "bc461a", 10)
 
     m.box(0, 0, .37, 10.77, 9.33, 5.07, "39343a")
     m.box(0, 0, 1.59, 6.04, 12.21, 3.53, "494246")
@@ -107,6 +117,12 @@ def hall():
         for j in range(5):
             lancet(5.39*s, 5.51, -1.49+.91*j, .578, 2.34, "d85023", s*tau/4)
             m.box(s*5.21, 9.31, -1.68+j, .51, .48, .52, m.pick(BASALT))
+            z = -1.945+.91*j
+            m.box(s*5.39, .03, z, .392, 4.87, .28, IRON)
+            m.box(s*5.41, 4.41, z, .56, .28, .4, "816454")
+            lancet(5.39*s, 1.07, z+.455, .49, 2.54, "b73e1c", s*tau/4)
+        for y in (.63, 3.97):
+            m.box(s*5.55, y, .21, .19, .23, 4.93, BRONZE)
         for j in range(2):
             lancet(s*(3.68+.72*j), 5.41, 2.912, .61, 2.59, "ff6823")
         for j in range(7):
@@ -163,6 +179,19 @@ def altar():
                 m.face([u, v, corner(k+1, j+1, y+.5), corner(k+1, j, y+.5)], IRON)
                 if k == 4:
                     m.face([u, v, (0, y+.482, 0)], tint, 1.28)
+        # Recessed flues between the sulphur-streaked courses let the
+        # furnace glow through without turning whole masonry bands orange.
+        for j in (1, 3, 6, 9, 12, 14):
+            def vent(i, t, f):
+                a, b = corner(i, j, base+i*.5), corner(i, j+1, base+i*.5)
+                return ((a[0]+(b[0]-a[0])*t)*f, a[1], (a[2]+(b[2]-a[2])*t)*f)
+            m.face([vent(1, .21, 1.018), vent(1, .79, 1.018),
+                    vent(3, .79, 1.018), vent(3, .21, 1.018)], shadow)
+            with finish("Glow"):
+                for u in (.29, .45, .61):
+                    m.face([vent(1.13, u, 1.024), vent(1.13, u+.09, 1.024),
+                            vent(2.61, u+.09, 1.024), vent(2.61, u, 1.024)], "ac3617")
+            m.beam(vent(3, .16, 1.012), vent(3, .84, 1.012), .142, IRON)
         for j in range(10):
             z = r-.02-j*.132
             m.box(0, base, z, 1.74, (j+1)*.25, .161, m.pick(BASALT))

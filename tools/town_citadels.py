@@ -7,13 +7,15 @@ triangles and staying below 14k. Y up, doors and steps to +Z.
 """
 from math import cos, sin, tau
 
-from site_architecture import (STYLES, academy, bone, drum, dungeon, haven, horn,
-                               inferno, lantern, necropolis, orbit, shadow, shell,
+from site_architecture import (STYLES, academy, bone, canopy, drum, dungeon, haven, horn,
+                               inferno, lancet, lantern, necropolis, orbit, shadow, shell,
                                stronghold, sunburst, swamp, sylvan, taper)
 from site_art import finish, m, pick, rand
 from site_groves import limb, spray, tuft, yew
-from site_town_stronghold import stronghold_hide
+from site_town_stronghold import stronghold_hide, stronghold_skin
+from town_dungeon import _needle
 from town_forts import build as fort
+from town_haven import pennant
 from town_inferno import flame
 
 
@@ -53,7 +55,7 @@ def _citadel(style):
     """Reinforce the planked gate with iron straps and two watch bays."""
     gate = .37 if style == sylvan else 2
     timber = style in (stronghold, sylvan, swamp)
-    crown = 3.94 if timber else 4.93 if style != haven else 5.92
+    crown = 3.94 if timber else 5.92 if style == haven else 4.93
     front = 7.31 if style == stronghold else 7.45
     metal = m.brass if style in (academy, haven, inferno) else m.iron
     for s in (-1, 1):
@@ -102,6 +104,26 @@ def _citadel(style):
         for i in range(-2, 3):
             m.box(gate+i*.641, crown-.52, 7, .374, .487, .93, style.wall)
         m.arch(gate, 2.14, 7.356, 1.81, 13, (style.wall, style.trim), .247)
+    if style == sylvan:
+        for side in (-1, 1):
+            limb([(gate+side*1.72, 0, 7.47, .36), (gate+side*1.73, 2.91, 7.47, .24),
+                  (gate+side*.97, 4.19, 7.46, .22), (gate-side*.48, 4.84, 7.39, .07)], m.post)
+    elif style == swamp:
+        shell(gate, 4.34, 7.44, .932)
+    elif style == dungeon:
+        for side in (-1, 1):
+            m.beam((gate+side*1.82, 4.48, 7.29), (gate, 6.72, 7.29), .36, style.trim)
+            _needle(gate+side*1.82, 7.29, 4.61, 2.84, .37)
+    elif style == necropolis:
+        for i in range(-5, 6):
+            top = 3.83-.31*abs(i)
+            taper((gate+i*.25, top, 7.44), (gate+i*.25, 0, 7.44), .073, .059, m.iron, 5)
+        for y in (.22, 1.49, 2.38):
+            m.box(gate, y, 7.44, 2.91, .126, .18, m.iron)
+    elif style == inferno:
+        for sign in (-1, 1):
+            horn(gate+sign*1.9, crown-.48, 7.2, sign, 2.9, "743e2b")
+            m.beam((gate, .51, 7.34), (gate+sign*1.31, 2.95, 7.34), .18, "aa6939")
 
 
 def _rampart(style):
@@ -125,65 +147,99 @@ def _rampart(style):
 
 
 def _castle(style):
-    """Arm the two front towers. Hang a long standard under each new parapet."""
+    """The final addition belongs to each fort's leading tower or wall walk."""
     _rampart(style)
-    radius = {haven: 2.11, academy: 1.78, dungeon: 1.58, necropolis: 1.68,
-              inferno: 1.68, sylvan: 1.57, stronghold: 1.09, swamp: 1.57}[style]
-    top = {haven: 7.71, academy: 8.13, dungeon: 7.68, necropolis: 9.16,
-           inferno: 7.94, sylvan: 6.69, stronghold: 6.03, swamp: 6.69}[style]
-    for side in (-1, 1):
-        x = side*(10 if style == haven else 10.3)
-        r = radius
-        wood = style in (stronghold, sylvan)
-        trim = m.timber if wood else style.trim
-        if style == necropolis:
-            for delta, h in ((-.62, .47), (-.15, .16)):
-                m.box(x, top+delta, 7, 2*r, h, 2*r, style.wall if delta < -.5 else trim)
-        else:
-            m.strip((x, top-1.38, 7), (x, top, 7), style.wall,
-                    [(0, r*.54), (.51, r*.79), (.71, r), (1, r)], 12)
-            drum(x, 7, top-.144, .179, r*1.004, trim, 12)
-        for i in range(12):
-            a, b = tau*(i+.5)/12, tau*(i+1.5)/12
-            u, v = sin(a)*r*.901, cos(a)*r*.901
-            low = x+u*.58, top-1.933, 7+v*.58
-            high = x+u, top-.22, 7+v
-            m.beam(low, high, .169, trim)
-            if wood:
-                m.rod(high, (x+u, top+.88, 7+v), .072, m.timber, 6)
-                m.rod((x+u, top+.66, 7+v), (x+sin(b)*r*.901, top+.66, 7+cos(b)*r*.901),
-                      .061, m.post, 5)
-            elif style in (inferno, dungeon):
-                taper(high, (x+u, top+.78+.46*(i%2), 7+v), .162, .019, style.trim, 5)
-            else:
-                m.box(x+u, top, 7+v, .383, .53, .383, style.wall)
-        if style == stronghold:
-            for s in (-1, 1):
-                m.rod((x+s*.74, 6.41, 7), (x+s*2.52, 9.89, 7), .128, m.post, 6)
-            stronghold_hide(x, 7.63, 7.952, 1.41, 4.22, "852f21")
-        else:
-            _banner(style, x, top-.16, 7+r-.119, 1.67, 4.49)
-
-
-def _dais(style):
-    """Three tide-stained steps up to the monument, processional gap at the front."""
-    for i, r in enumerate((2.61, 2.26, 1.94)):
-        drum(0, 0, .224*i, .224, r, style.foot, 16)
-        drum(0, 0, .224*i+.146, .077, r+.04, style.wall, 16)
-    for i in range(1, 16):
-        a = i*tau/16
-        x, z = 2.38*sin(a), 2.38*cos(a)
-        if i%2:
-            m.strip((x, .21, z), (x, 1.03, z), style.wall,
-                    [(0, .173), (.27, .16), (.77, .098), (1, .185)], 7)
-            lantern(x, 1.03, z, .114, style.light)
-        else:
-            m.stone(x, .18, z, .162, .314, style.foot)
+    if style == haven:
+        # A slate guardhouse over the main gate and the sun standard.
+        m.box(2, 4.91, 7, 3.29, 2.27, 1.83, style.wall)
+        for x in (1.21, 2, 2.79):
+            lancet(x, 5.59, 7.92, .42, 1.19, "915f34")
+        for side in (-1, 1):
+            m.beam((2, 8.92, 7), (2+side*2.16, 7.14, 7), .24, style.roof, 10.4)
+        _banner(style, -3.77, 8.86, 9.32, 2.19, 6.27)
+        pennant(-3.77, 14.64, 7, 3.18, "f3e7d4")
+    elif style == academy:
+        # A rooftop telescope on the open eastern bulwark.
+        drum(10.3, 7, 5.13, 1.62, .64, style.trim)
+        orbit(10.3, 7.74, 7, 1.62, .41, m.brass, .13)
+        with finish("Alloy"):
+            m.strip((11.31, 6.82, 7.56), (8.21, 9.64, 5.84), "b47c3f",
+                    [(0, .22), (.61, .46), (.85, .47), (.93, .66), (1, .66)], 10)
+        for x in (-9.83, 10.3):
+            _banner(style, x, 5.03, 9.11, 1.42, 3.86)
+    elif style == necropolis:
+        # Ribbed belfry above the battlements. A single exposed bell.
+        for x in (-10.76, -8.74):
+            drum(x, 5.91, 12.59, 2.09, .169, style.foot)
+            m.beam((x, 14.48, 5.91), (-9.75, 15.27, 5.91), .31, style.trim)
+        m.box(-9.75, 14.43, 5.91, 2.42, .24, .33, style.wall)
+        m.strip((-9.75, 13.18, 5.91), (-9.75, 14.45, 5.91), "5d504a",
+                [(0, .68), (.23, .47), (.72, .35), (1, .12)], 9)
+        _banner(style, -9.75, 11.16, 7.98, 1.84, 6.19)
+        for x in (0, 4):
+            lantern(x, 4.91, 7, .52, style.light)
+    elif style == inferno:
+        # Low, glowing vaulted fireboxes under a row of bronze chimney hoods.
+        for j in range(4):
+            x = -7.29+j*1.78
+            h = 8.12-j*.82
+            m.box(x, 0, 7.13, 1.72, h, 1.86, style.foot)
+            canopy(style, x, 7, h, .91, 1.31)
+            m.arch(x, 1.93, 8.08, .73, 9, (style.wall, style.trim), .18)
+            lancet(x, .41, 8.07, 1.22, 2.19, style.light)
+        _banner(style, -10.3, 10.72, 8.24, 1.48, 5.39)
+    elif style == dungeon:
+        for j in range(3):
+            x = 5.61+1.45*j
+            h = 6.45+1.18*j
+            drum(x, 7, 0, h, .54, style.wall, 8)
+            _needle(x, 7, h, 3.61+j*.61, .67)
+            lancet(x, h-2.27, 7.55, .4, 1.95, style.light)
+            m.beam((x, h-.64, 7), (x+1.48, h+.39, 7), .27, style.trim)
+        _banner(style, -6.89, 10.86, 8.06, 1.12, 4.49)
+    elif style == stronghold:
+        # Spar-bound hide shelter on the western fighting deck.
+        stronghold_skin(-9.16, 6.28, 6.31, 2.43, 1.72, "ad7c55", 14)
+        for s in (-1, 1):
+            for t in (-1, 1):
+                m.rod((-9.16+s*1.84, 4.19, 6.28+t*1.67),
+                      (-9.16+s*.97, 7.54, 6.28+t*.84), .13, m.bark, 6)
+            m.rod((10.3+s*.74, 6.66, 7), (10.3+s*2.52, 10.28, 7), .128, m.post, 6)
+        stronghold_hide(10.3, 8.17, 8.12, 1.41, 4.22, "852f21")
+    elif style == sylvan:
+        # Twin open walkways around a single tree, hung with pennants.
+        for h in (4.11, 6.64):
+            drum(-10.3, 6.26, h, .31, 2.21, m.post, 12)
+            for i in range(10):
+                a, b = tau*i/10, tau*(i+1)/10
+                x, z = -10.3+2.06*sin(a), 6.26+2.06*cos(a)
+                m.rod((x, h+.2, z), (x, h+1.1, z), .093, m.timber, 5)
+                m.rod((x, h+.95, z), (-10.3+2.06*sin(b), h+.95, 6.26+2.06*cos(b)), .066, m.oak, 5)
+                m.beam((-10.3+.64*sin(a), h-1.74, 6.26+.64*cos(a)), (x, h, z), .19, m.post)
+        _banner(style, -10.3, 6.87, 8.58, 1.46, 4.61)
+    elif style == swamp:
+        # A guardian skull built into the broken architrave.
+        shell(-10.3, 9.79, 3.11, 1.51)
+        for s in (-1, 1):
+            horn(-10.3+s*1.05, 9.47, 2.42, s, 2.67, bone)
+        for j in range(5):
+            x = -11.12+j*.41
+            drum(x, 3.01, 7.82, 1.46, .08, m.post, 5)
+            lantern(x, 7.38, 3.01, .25, style.light)
+        _banner(style, 10.3, 8.76, 8.04, 1.27, 4.35)
 
 
 def _dawnspire():
     """Pale buttressed shrine crowned with a disk of gold and two lengths of ray."""
-    _dais(haven)
+    for i, r in enumerate((2.61, 2.26, 1.94)):
+        drum(0, 0, .224*i, .224, r, haven.foot, 8)
+        drum(0, 0, .224*i+.146, .077, r+.04, haven.wall, 8)
+    for side in (-1, 1):
+        x = side*1.48
+        drum(x, 1.68, .21, 1.68, .26, haven.wall, 8)
+        lantern(x, 1.88, 1.68, .34, haven.light)
+        for j in range(5):
+            m.box(x, .21+j*.31, 1.68, .62, .076, .62, haven.trim)
     m.strip((0, .67, 0), (0, 6.44, 0), haven.wall,
             [(0, 1.56), (.28, 1.22), (.39, 1.38), (.92, .53), (1, .73)], 12)
     for y, r in ((.93, 1.59), (1.84, 1.42), (2.91, 1.45), (6.34, .77)):
@@ -212,7 +268,14 @@ def _dawnspire():
 
 def _orrery():
     """A two-storey astronomical clock with an hourglass on the celestial axis."""
-    _dais(academy)
+    # Bronze hour markers set into the marble foot of the clock.
+    for i, r in enumerate((2.51, 2.23, 1.96)):
+        drum(0, 0, i*.224, .224, r, academy.wall, 16)
+        drum(0, 0, i*.224+.16, .055, r+.026, m.brass, 16)
+    for i in range(24):
+        a = tau*i/24
+        u, v = sin(a), cos(a)
+        m.beam((1.85*u, .61, 1.85*v), (2.51*u, .17, 2.51*v), .17 if i%3 == 0 else .058, m.brass)
     for y, r, h, color in ((.67, 1.72, .29, academy.trim), (.96, 1.44, 2.54, academy.foot),
                            (3.5, 1.84, .21, m.brass), (3.71, 2.01, .28, academy.wall),
                            (3.99, 1.91, .21, "f3f5ff"), (4.2, 1.42, .61, academy.roof)):
@@ -253,7 +316,15 @@ def _orrery():
 
 def _lantern():
     """A violet beacon hanging between two long, hooked crags."""
-    _dais(dungeon)
+    m.strip((0, 0, 0), (0, .68, 0), dungeon.foot,
+            [(0, 2.57), (.5, 2.32), (1, 2.01)], 9, rough=.066)
+    for i in range(11):
+        a = i*tau/11
+        u, v = sin(a), cos(a)
+        h = rand(.87, 2.96)*(1-.42*v)
+        taper((2.08*u, .14, 2.08*v), (2.55*u, h, 2.55*v), .52, .026, dungeon.wall, 5)
+        with finish("Glow"):
+            taper((2.31*u, .23, 2.31*v), (2.68*u, h*.71, 2.68*v), .147, .017, dungeon.light, 5)
     for s in (-1, 1):
         path = [(1.13, .57, .81), (1.74, 3.5, .61), (2.11, 6.74, .41),
                 (1.91, 8.44, .327), (1.29, 9.81, .229), (0, 10.79, .098)]
@@ -288,7 +359,14 @@ def _lantern():
 
 def _pyre():
     """An iron fire-basket slung between three riveted gallows."""
-    _dais(inferno)
+    drum(0, 0, 0, .69, 2.61, inferno.foot, 8)
+    for i in range(16):
+        a = i*tau/16
+        u, v = sin(a), cos(a)
+        m.beam((1.39*u, .69, 1.39*v), (2.61*u, .69, 2.61*v), .29, inferno.wall)
+        m.beam((2.61*u, .69, 2.61*v), (2.68*u, .13, 2.68*v), .225, inferno.trim)
+    with finish("Glow"):
+        drum(0, 0, .37, .117, 2.64, "ba3815", 8)
     for i in range(3):
         a = (i+.5)*tau/3
         x, z = 2.21*sin(a), 2.21*cos(a)
@@ -335,7 +413,16 @@ def _pyre():
 
 def _throne():
     """A basalt seat with paired tusks for arms and a great fan of rib bones."""
-    _dais(necropolis)
+    for j in range(3):
+        m.box(0, j*.224, 0, 5.18-j*.56, .224, 5.22-j*.58, necropolis.foot)
+    for side in (-1, 1):
+        for j in range(6):
+            z = j*.75-1.96
+            x = side*2.19
+            h = 2.62-.32*j
+            drum(x, z, .19, h, .09, m.iron, 6)
+            taper((x, h+.16, z), (x, h+.77, z), .17, .01, necropolis.trim, 5)
+        m.beam((x, 2.5, -2.02), (x, .9, 1.88), .147, m.iron)
     for j in range(5):
         m.box(0, .67+j*.214, -.029-j*.175, 3.28-.11*j, .217, 3.52-.364*j, necropolis.wall)
     m.box(0, 1.74, -.51, 2.59, 1.11, 2.28, necropolis.foot)
@@ -366,10 +453,13 @@ def _throne():
 
 def _heartwood():
     """A divided trunk encloses a luminous amber heart under short folded sprays."""
-    _dais(sylvan)
+    m.strip((0, 0, 0), (.1, .91, 0), "48553c",
+            [(0, 2.41), (.52, 2.23), (1, 1.33)], 14, rough=.124)
     for i in range(10):
         a = i*tau/10
         u, v = cos(a), sin(a)
+        limb([(2.61*u, .08, 2.61*v, .06), (2.29*u, .59, 2.29*v, .22),
+              (1.51*u, .91, 1.51*v, .31)], m.post)
         limb([(u*1.81, .611, v*1.81, .36), (u*.65, 1.41, v*.65, .36),
               (u*.45, 2.96, v*.45, .29), (u*.82, 4.36, v*.81, .11)], m.post)
         tuft(1.54*u, .69, 1.54*v, .71, yew, 4)
@@ -398,7 +488,13 @@ def _heartwood():
 
 def _mire():
     """Mother Mire. A luminous egg cupped by weathered shell and guardians' tusks."""
-    _dais(swamp)
+    drum(0, 0, 0, .68, 1.79, swamp.foot, 10)
+    for i in range(13):
+        a = i*tau/13
+        x, z = 2.06*sin(a), 2.06*cos(a)
+        m.rubble(x, 0, z, .69, rand(.42, 1.29), pick((swamp.wall, "575f42")))
+        if i%3 == 0:
+            lantern(x, .49, z, .37, swamp.light)
     m.strip((0, .65, 0), (0, 5.03, 0), swamp.wall,
             [(0, 1.62), (.31, 1.13), (.61, .83), (.92, 1.38), (1, 1.59)], 12)
     for i in range(8):
@@ -426,7 +522,12 @@ def _mire():
 
 def _khan():
     """The Khan's gilded death mask and helmet, raised above a stand of spears."""
-    _dais(stronghold)
+    with finish("Timber"):
+        for side in (-1, 1):
+            m.rod((side*1.44, .175, -2.42), (side*1.44, .175, 2.42), .179, m.bark, 7)
+        for j in range(11):
+            z = (j-5)*.443
+            m.rod((-rand(2.35, 2.64), .51, z), (rand(2.22, 2.66), .51, z), .231, pick((m.bark, m.post)), 7)
     for i in range(10):
         a = tau*i/10
         x, z = 1.33*sin(a), 1.33*cos(a)

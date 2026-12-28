@@ -84,42 +84,68 @@ def lookout(x, z, r, h, rise):
     taper((x, h+rise-.09, z), (x, h+rise+.34, z), .078, .019, m.brass)
 
 
-def hall():
-    # Keep foundations clear of the separate curtain and its five watchtowers.
-    m.box(0, 0, -.41, 5.28, 12.62, 5.38, "b6ae9f")
+def _hoarding(y):
+    """A covered timber walk projects from the west wall between the stair turrets."""
+    m.box(-2.984, y, -.21, 1.08, .17, 3.79, m.bark)
+    m.box(-3.393, y+.14, -.21, .134, .72, 3.68, m.post)
+    for j in range(6):
+        z = -1.99+j*.717
+        m.beam((-2.58, y-1.11, z), (-3.421, y, z), .21, m.post)
+        m.box(-3.4, y, z, .181, 1.59, .154, m.timber)
+        m.beam((-2.58, y+2.01, z), (-3.6, y+1.548, z), .142, m.bark)
+        if j != 5:
+            m.beam((-3.409, y+.89, z), (-3.409, y+.89, z+.717), .136, m.timber)
+            m.beam((-3.425, y+.12, z), (-3.425, y+.86, z+.717), .127, m.timber)
+    for j in range(4):
+        x, h = -2.551-j*.274, y+2.174-j*.121
+        for i in range(6):
+            z = -2.148+i*.651
+            m.face([(x, h, z), (x, h, z+.652), (x-.297, h-.092, z+.652),
+                    (x-.297, h-.092, z)][::-1], m.pick(slate))
+
+
+def hall(level=1):
+    # The stone solar gains another storey before the high towers are crowned.
+    parapet = (7.21, 8.82, 10.83, 10.83)[level-1]
+    m.box(0, 0, -.41, 5.28, parapet+1.79, 5.38, "b6ae9f")
     for y, h, w, tint in ((0, .53, 5.72, haven.foot), (3.72, .18, 5.5, haven.trim),
-                          (10.83, .23, 5.85, haven.trim), (11.06, 1.51, 5.74, haven.wall),
-                          (12.57, .17, 5.97, haven.foot)):
+                          (parapet, .23, 5.85, haven.trim), (parapet+.23, 1.51, 5.74, haven.wall),
+                          (parapet+1.74, .17, 5.97, haven.foot)):
         m.box(0, y, -.41, w, h, w+.10, tint)
+    courses = round(parapet/.542)
     for s in (-1, 1):
         for t in (-1, 1):
-            for j in range(20):
-                m.box(2.49*s, j*.542, -.41+2.55*t, .46, .525, .45, m.pick(stone))
+            for j in range(courses):
+                m.box(2.49*s, j*parapet/courses, -.41+2.55*t, .46, parapet/courses-.017, .45, m.pick(stone))
         for j in range(9):
             k = (j-4)*.635
-            m.box(k, 10.26, -.41+2.706*s, .31, .62, .43, m.pick(stone))
-            m.box(2.66*s, 10.26, -.41+k, .43, .62, .31, m.pick(stone))
-            lancet(k, 11.31, -.41+2.928*s, .315, .99, "553723", tau/4*(1-s))
-            lancet(2.88*s, 11.31, -.41+k, .315, .99, "553723", tau/4*s)
+            m.box(k, parapet-.57, -.41+2.706*s, .31, .62, .43, m.pick(stone))
+            m.box(2.66*s, parapet-.57, -.41+k, .43, .62, .31, m.pick(stone))
+            lancet(k, parapet+.48, -.41+2.928*s, .315, .99, "553723", tau/4*(1-s))
+            lancet(2.88*s, parapet+.48, -.41+k, .315, .99, "553723", tau/4*s)
         for y in (4.38, 7.64):
+            if y+2.26 > parapet:
+                continue
             for t in (-1, 1):
                 lancet(s*1.81+t*.23, y, 2.282, .35, 1.75, "b3743e")
                 lancet(2.64*s, y, -.41+t*.92, .48, 1.86, "80523a", s*tau/4)
     portal(0, 2.31, 1.76, stone)
-    standard(0, 10.59, 2.67, 2.12, 6.29)
+    standard(0, parapet-.24, 2.67, 2.12, parapet-4.54)
     for j in range(9):
         x = (j-4)*.50
         for y in (.63, 1.17, 1.71, 2.25, 2.79, 3.33, 6.44, 9.79):
-            if y > 4 or abs(x) > 1.31:
+            if y < parapet-.61 and (y > 4 or abs(x) > 1.31):
                 m.box(x, y, 2.28, .484, .33, .072, m.pick(stone))
+    eaves = parapet+1.90
     for i in range(10):
         a, b = i/10, (i+1)/10
-        m.strip((0, 12.73+a*3.48, -.41), (0, 12.73+b*3.48, -.41), m.pick(slate),
+        m.strip((0, eaves+a*3.48, -.41), (0, eaves+b*3.48, -.41), m.pick(slate),
                 [(0, 4.51-4.21*a), (1, 4.36-4.21*b)], 4, tau/8)
-    pennant(0, 16.19, -.41, 2.54, "fff4da")
-    lookout(4.05, -.68, 1.60, 12.81, 3.78)
-    lookout(-2.51, -2.37, .88, 12.95, 2.32)
-    lookout(3.30, 2.25, 1.06, 8.64, 2.28)
+    pennant(0, eaves+3.46, -.41, 2.54, "fff4da")
+    lookout(4.05, -.68, 1.60, (6.28, 9.38, 10.25, 12.81)[level-1], 3.78)
+    lookout(-2.51, -2.37, .88, (8.64, 8.64, 12.95, 12.95)[level-1], 2.32)
+    lookout(3.30, 2.25, 1.06, 6.35 if level < 3 else 8.64, 2.28)
+    _hoarding(parapet-2.95)
 
 
 def guild():

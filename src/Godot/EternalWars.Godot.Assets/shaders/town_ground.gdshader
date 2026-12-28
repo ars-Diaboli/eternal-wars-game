@@ -2,6 +2,11 @@
 shader_type spatial;
 render_mode depth_prepass_alpha;
 uniform sampler2D gravel : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D earth : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D relief : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D lanes : filter_linear, repeat_disable;
+uniform vec4 lane_uv;
+uniform vec2 paving = vec2(0.0);
 uniform vec3 soil : source_color;
 uniform vec3 track : source_color;
 uniform bool coast;
@@ -14,29 +19,43 @@ void vertex() {
     world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
-float lane(vec2 p, vec2 a, vec2 b) {
-    vec2 ab = b - a;
-    return length(p - a - ab * clamp(dot(p - a, ab) / dot(ab, ab), 0.0, 1.0));
+// Stone courses follow the keep's orientation. Break the paving up towards the grassy verge.
+float setts(vec2 p, float grain) {
+    vec2 blocks = vec2(dot(p, paving), dot(p, vec2(-paving.y, paving.x))) * vec2(1.17, 1.86);
+    blocks += (grain - .22) * .19;
+    blocks.x += mod(floor(blocks.y), 2.0) * .5;
+    vec2 edge = abs(fract(blocks) - .5);
+    float joint = max(edge.x, edge.y);
+    float blur = clamp(fwidth(joint), .025, .24);
+    return 1.04 - .38 * smoothstep(.44 - blur, .44 + blur, joint);
 }
 
 void fragment() {
     vec2 p = world.xz;
     vec2 bends = vec2(sin(p.y * .83), sin(p.x * .57)) * .39;
-    float grain = texture(gravel, p / 8.0).g;
+    float grain = texture(gravel, p / 11.0).g;
     float wear = texture(gravel, p / 38.0 + bends * .011).g;
     vec2 q = p + bends + vec2(grain - .25, wear - .25);
-    vec2 junction = vec2(3.0, 4.0);
-    float d = min(lane(q, vec2(-2.0, 23.0), junction), lane(q, junction, vec2(16.0, -3.0)));
-    d = min(d, lane(q, vec2(-18.0, 12.0), vec2(2.0, 14.0)));
-    d = min(d, lane(q, vec2(2.0, 14.0), vec2(33.0, 8.0)));
-    d = min(d, lane(q, junction, vec2(-6.0, -13.0)));
-    d = min(d, lane(q, vec2(-5.0, 1.0), vec2(5.0, -1.0)));
-    d = min(d, lane(q, vec2(-6.0, -13.0), vec2(-23.0, -15.0)));
-    d = min(d, lane(q, vec2(31.0, 8.0), vec2(53.0, 1.0)));
-    d = min(d, lane(q, vec2(-13.0, -14.0), vec2(-11.0, 10.0)));
-    vec3 surface = mix(soil, track, 1.0 - smoothstep(.62, 1.65, d + wear * .5));
-    surface *= clamp(.39 + grain * 1.4 + wear, .35, 1.68);
-    ROUGHNESS = .91;
+    // Red measures wear along the lane. Green softens the transition into each building's foot.
+    vec2 plot = texture(lanes, mix(p, q, .34) * lane_uv.xy + lane_uv.zw).rg;
+    float traffic = plot.r + smoothstep(.0, .24, plot.r) * (.39 * (grain - .22) + .29 * (wear - .22));
+    float lane = smoothstep(.14, .57, traffic);
+    vec3 ground = texture(earth, (p + .18 * bends) / 24.0).rgb;
+    vec3 surface = mix(soil, ground, frozen ? .66 : .31);
+    surface *= clamp(.55 + .72 * grain + 1.27 * wear, .47, 1.46);
+    vec3 path = track * clamp(.46 + 1.75 * grain + .79 * wear, .43, 1.6);
+    if (dot(paving, paving) > .5) {
+        path *= mix(1.0, setts(p, grain), smoothstep(.25, .65, traffic));
+    } else {
+        // Two lighter wheel marks and a narrow, darker verge on the earthen ways.
+        float rut = 1.0 - smoothstep(.02, .17, abs(traffic - .76));
+        path *= .87 + .26 * rut;
+    }
+    float verge = 1.0 - smoothstep(.02, .23, abs(traffic - .2));
+    surface = mix(surface, path, lane) * (1.0 - .17 * verge);
+    surface *= 1.0 - plot.g * (.32 - .1 * lane);
+    float dry = clamp(.97 - .18 * lane - .21 * wear, .59, .98);
+    float wet = 0.0;
     if (coast) {
         // Harbor mouth by the market, then the pine-covered headland.
         float point = 13.0 * (1.0 - smoothstep(-11.0, 6.0, p.y)) + 15.0 * (1.0 - smoothstep(-45.0, -28.0, p.y));
@@ -48,7 +67,7 @@ void fragment() {
         lake += .16 * smoothstep(.82, 1.0, crest) * smoothstep(.18, .39, wear + ripple);
         surface = mix(lake, surface, smoothstep(-.4, .45, bank));
         surface += .16 * (1.0 - smoothstep(.0, .46, abs(bank)));
-        ROUGHNESS = mix(.38, .91, smoothstep(-1.0, .0, bank));
+        wet = 1.0 - smoothstep(-1.0, .0, bank);
     }
     if (marsh || lava) {
         float channel = min(abs(q.x + 27.0 + 2.8 * sin(.22 * q.y)), abs(q.x - 45.0 + 3.2 * sin(.16 * q.y)));
@@ -56,15 +75,20 @@ void fragment() {
         if (marsh) {
             channel = min(channel, abs(q.y - 20.0 + 2.1 * sin(.25 * q.x)) + 6.0 * (1.0 - smoothstep(.0, 6.0, p.x)));
         }
-        float edge = channel + wear * 2.0 + grain;
+        // Allow a rocky apron beneath a building or a causeway near a channel.
+        float edge = channel + wear * 2.0 + grain + 3.2 * max(plot.g, lane);
         float water = 1.0 - smoothstep(1.7, 2.6, edge);
         surface = mix(surface, vec3(.02, .09, .09) * (.8 + grain), water);
-        ROUGHNESS = mix(.91, .27, water);
+        wet = water;
         if (lava) {
             EMISSION = vec3(2.4, .27, .025) * water * (.35 + 1.6 * grain + smoothstep(.6, 1.9, edge));
         }
     }
     // Let the sky itself show through at the rim. Keep the centre opaque in the depth prepass.
+    NORMAL_MAP = texture(relief, p / 11.0).rgb;
+    NORMAL_MAP_DEPTH = mix(.84 - .26 * lane, .13, wet);
+    ROUGHNESS = mix(dry, frozen ? .37 : .27, wet);
+    SPECULAR = .2 + .2 * wet;
     ALBEDO = surface;
     ALPHA = 1.0 - smoothstep(44.0, 102.0, length(p) + wear * 8.0);
 }

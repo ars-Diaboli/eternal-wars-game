@@ -84,7 +84,7 @@ def _porch():
         m.box(x, 5.05, 2.69, .94, 4.26, .101, "483565")
 
 
-def hall():
+def hall(level=1):
     """Five crowns over a stair cut into the crag."""
     m.box(0, 0, -.16, 6.29, 11.84, 5.61, dungeon.wall)
     for y in (.037, 4.88, 9.39, 11.54):
@@ -99,11 +99,29 @@ def hall():
             _needle(3.14*side, j*1.29+.55, 12.25, 2.12, .31)
             for y in (1, 6):
                 lancet(3.15*side, y, j*1.29-.07, .59, 3.32, "8052a1", side*tau/4)
-        _spire(3*side, -2.35, .89, 0, 15.32+.36*side, 20.25+.64*side, 2)
-        _spire(3*side, 2.32, .88, 0, 12.97-.47*side, 17.32-.64*side, 2)
-        for y in (11, 12):
-            m.beam((3*side, y, -2.35), (1.28*side, y+3.99, -.52), .23, dungeon.trim)
-    _spire(0, -.55, 1.96, 11.73, 17.76, 22.35, 1)
+        rear = (12.57, 13.6, 14.19, 15.32)[level-1]+.36*side
+        _spire(3*side, -2.35, .89, 0, rear, rear+1.23*level+.26*side, 2)
+        _spire(3*side, 2.32, .88, 0, 12.97-.47*side, 15.25+.52*level-.64*side, 2)
+        # Stepped flying buttresses spring out from both cliffs of the nave.
+        for z in (-.79, 1.26):
+            x = side*3.79
+            m.strip((x, 0, z), (x, 6.31, z), BLACK,
+                    [(0, .41), (.15, .31), (.89, .196), (1, .31)], 6)
+            _needle(x, z, 6.31, 1.96, .29)
+            for y in (4.11, 6.24):
+                m.beam((x, y, z), (3.17*side, y+2.42, z), .22, dungeon.trim)
+        if level > 1:
+            for y in (10.61, 11.69):
+                m.beam((3*side, y, -2.35), (1.28*side, y+3.13, -.52), .23, dungeon.trim)
+    if level == 1:
+        # A low, ribbed octagonal lantern before the central spire rises.
+        m.strip((0, 11.72, -.55), (0, 14.21, -.55), dungeon.roof,
+                [(0, 2.07), (.29, 1.54), (.88, .61), (1, .31)], 8, tau/16)
+        for i in range(8):
+            a = (i+.5)*tau/8
+            m.beam((2.07*sin(a), 11.81, 2.07*cos(a)-.55), (0, 14.56, -.55), .19, BLACK)
+    else:
+        _spire(0, -.55, 1.96, 11.73, 12.96+1.2*level, 16.03+1.58*level, 1)
     _porch()
 
 
@@ -158,6 +176,11 @@ def spring():
         _shard(2.16*u, 2.16*v, .38, m.rand(.28, .52), m.rand(1.06, 3.26), a, .83, i % 3 != 0)
         with finish("Glow"):
             taper((2.83*u, .27, 2.83*v), (2.12*u, 1.46, 2.12*v), .061, .041, "ac78ee", 5)
+    # An inclined vein breaks the radial profile, with pale flecks caught
+    # along the fracture rather than a second luminous band around the base.
+    for i in range(9):
+        x, z = 1.07+.19*i, -1.46+.33*i
+        _shard(x, z, .31, .49-.027*i, 1.46+4.67*sin(.348*i), 1.8, .83, i%3 == 1)
 
 
 BUILDINGS = {"town-hall": hall, "mana-spring": spring}

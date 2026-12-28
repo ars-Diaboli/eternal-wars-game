@@ -193,6 +193,8 @@ def _circle(up, druid):
         x, z = r*.86*u, r*.86*v
         h = 1.595-.316*v+rand(-.187, .229)
         if druid:
+            # A weathered pair of lintels centres on the tallest standing stone.
+            h *= (1.09, .78, .92, 1.057, 1.087, 1.045, .83, .67, 1.03)[i]
             m.strip((x, .012, z), (x*.911, h, z*.911), pick(m.granite),
                     [(0, .581), (.455, .482), (.864, .381), (1, .227)], 7, a, .097)
             for s in (-1, 1):
@@ -201,7 +203,7 @@ def _circle(up, druid):
                            (x+s*.186, .712+.22*j, z+.413), .084, sylvan.trim)
             if up:
                 lantern(x*.921, h, z*.921, .241, "b8e4ba")
-                if i:
+                if i in (1, 3, 4, 5, 8):
                     m.beam(last, (x*.922, h-.111, z*.922), .328, pick(m.granite))
             last = (x*.922, h-.111, z*.922)
         else:
@@ -237,6 +239,30 @@ def _circle(up, druid):
             m.beam((s*.19, .832, -1.47), (s*.908, 1.242, -1.47), .154, m.brass)
         if up:
             wood._pennant(0, 2.531, -1.428, 1.33)
+
+
+def _landing():
+    """Two ribbed wings split around a skylight over the cliff stables."""
+    for s in (-1, 1):
+        def slope(t, z):
+            return s*(.437+t*4.235), 3.02+2.308*t*t+.445*(1-z*z), z*2.091
+
+        for i in range(6):
+            a, b = i/6, (i+1)/6
+            for j in range(6):
+                u, v = -1+j/3, -1+(j+1)/3
+                panel = [slope(a, u), slope(a, v), slope(b, v), slope(b, u)][::s]
+                m.face(panel, pick(wood._SLATE))
+                m.face(panel[::-1], m.post)
+            for z in (-1, -.5, 0, .5, 1):
+                m.beam(slope(a, z), slope(b, z), .138, m.timber)
+        for t in (0, .5, 1):
+            for j in range(6):
+                m.beam(slope(t, -1+j/3), slope(t, -1+(j+1)/3), .147, sylvan.trim)
+        for z in (-1, 1):
+            m.beam((3.923*s, 2.084, 1.591*z), slope(.86, .762*z), .213, m.post)
+            m.beam((2.352*s, 2.392, 1.591*z), slope(.51, .762*z), .191, m.timber)
+            taper(slope(1, z), (4.829*s, 6.011, z*2.128), .12, .016, sylvan.trim)
 
 
 def _gallery(up, pegasus):
@@ -290,17 +316,27 @@ def _gallery(up, pegasus):
             x = -4.11+j*.746
             m.box(x, .332, .082, .733, .053, 4.091, pick(wood._HEWN))
             m.beam((x, 2.853, -2.184), (x, 2.853, 2.184), .134, m.post)
-        wood._roof(0, 2.962, 0, 9.164, 4.461, 1.398, True)
+        if pegasus:
+            _landing()
+        else:
+            wood._roof(0, 2.962, 0, 9.164, 4.461, 1.398, True)
         for i in range(3):
             m.box(0, i*.112, 2.438-.13*i, 1.884, .128, .312, pick(m.granite))
         for s in (-1, 1):
             if pegasus:
                 _fan(s*.38, 2.913, 2.362, s, 2.146, ("c7cbbe", "8ca0a0", "ddd5ae"))
-            if up:
+            if up and not pegasus:
                 _pavilion(s*3.822, -.094, 2.962, 1.004, 1.862, sylvan)
                 wood._pennant(s*3.784, 2.822, 2.332, 1.916)
         if up and pegasus:
             _pavilion(0, 0, 3.544, 1.167, 1.593, sylvan)
+            for s in (-1, 1):
+                wood._pennant(s*4.289, 4.987, 2.103, 2.146)
+                m.beam((s*4.289, 4.997, 2.098), (s*3.927, 3.122, 1.594), .153, m.timber)
+                for j in range(5):
+                    x = s*(2.637+.424*j)
+                    m.rod((x, 3.753+.315*j, 2.075), (x, 3.348, 2.075), .054, m.iron, 5)
+                    lantern(x, 2.914, 2.075, .222, "e0b46a")
     if not pegasus:
         for s in (-1, 1):
             roots(s*3.646, .924, .707)
@@ -400,25 +436,52 @@ def _pier(r, level, height):
         m.box(x, level, 0, .12*r, .121, 2*(r*r-x*x)**.5, pick((m.timber, m.post, m.bark)))
 
 
+def _hatchery(up):
+    """An old open-air cistern, its broken dome shored up with curved ribs."""
+    drum(0, 0, 1.34, .283, 2.293, swamp.foot, 12)
+    with _at(0, 1.587, 0, 1):
+        _pool(0, 0, 1.681, True)
+    for j in range(9):
+        a = (j+1)*tau/10
+        x, z = 2.149*sin(a), 2.149*cos(a)
+        h = 3.46-.543*cos(a)+.371*sin(a)
+        taper((x, 1.46, z), (x, h, z), .247, .167, pick(marsh._BLOCK), 7)
+        drum(x, z, h-.19, .21, .328, swamp.trim, 8)
+        if j:
+            m.beam(last, (x, h, z), .239, swamp.wall)
+        last = (x, h, z)
+        if 2 <= j <= 7:
+            limb([(x, h-.08, z, .161), (x*.768, 4.211, z*.748, .14),
+                  (x*.418, 4.767, z*.422, .113), (.143, 4.89, -.118, .068)], bone)
+        if j in (1, 7):
+            marsh._moss(x, h+.16, z, .448)
+    if up:
+        drum(.143, -.118, 4.746, .232, .492, swamp.trim, 8)
+        lantern(.143, 4.973, -.118, .337, swamp.light)
+
+
 def _hut(up, kappa):
     with _at(0, 0, -.792, 1):
         _pier(2.396, 1.268, 3.31)
-        _pavilion(0, 0, 1.379, 2.118, 2.171, swamp)
-        drum(0, 0, 1.381, 2.142, 1.348, m.char, 10)
-        for i in range(10):
-            a = i*tau/10
-            if i:
-                lancet(1.351*sin(a), 1.454, 1.351*cos(a), .695, 1.573, "f8b363", a)
-            m.rod((1.353*sin(a+.314), 1.379, 1.353*cos(a+.314)),
-                  (1.353*sin(a+.314), 3.537, 1.353*cos(a+.314)), .098, m.timber, 6)
-        for i in range(8):
-            m.box(i*.122-.427, 1.429, 1.369, .117, 1.796, .1, pick(wood._BARK))
-        for j in range(2):
-            m.box(0, 1.684+j*1.173, 1.413, 1.062, .133, .107, m.timber)
-        for i in range(39):
-            a = i*tau/39
-            m.rod((2.267*sin(a), 3.376, 2.267*cos(a)),
-                  (1.767*sin(a), 4.172, 1.767*cos(a)), rand(.047,.112), pick(marsh._REEDS), 5)
+        if kappa:
+            _hatchery(up)
+        else:
+            _pavilion(0, 0, 1.379, 2.118, 2.171, swamp)
+            drum(0, 0, 1.381, 2.142, 1.348, m.char, 10)
+            for i in range(10):
+                a = i*tau/10
+                if i:
+                    lancet(1.351*sin(a), 1.454, 1.351*cos(a), .695, 1.573, "f8b363", a)
+                m.rod((1.353*sin(a+.314), 1.379, 1.353*cos(a+.314)),
+                      (1.353*sin(a+.314), 3.537, 1.353*cos(a+.314)), .098, m.timber, 6)
+            for i in range(8):
+                m.box(i*.122-.427, 1.429, 1.369, .117, 1.796, .1, pick(wood._BARK))
+            for j in range(2):
+                m.box(0, 1.684+j*1.173, 1.413, 1.062, .133, .107, m.timber)
+            for i in range(39):
+                a = i*tau/39
+                m.rod((2.267*sin(a), 3.376, 2.267*cos(a)),
+                      (1.767*sin(a), 4.172, 1.767*cos(a)), rand(.047,.112), pick(marsh._REEDS), 5)
         for j in range(9):
             m.box(0, j*.151, 4.719-j*.297, 1.15, .22, .294, pick(wood._BARK))
         for s in (-1, 1):
@@ -448,10 +511,15 @@ def _hut(up, kappa):
     if up:
         for s in (-1, 1):
             x = s*2.523
-            _pavilion(x, .271, .211, 1.054, 3.435 if kappa else 4.243, swamp)
             if kappa:
-                lantern(x, 4.718, .272, .361, swamp.light)
+                h = 3.17+.623*s
+                _shaft(x, .271, 0, h)
+                drum(x, .271, h*.766, .235, .548, swamp.wall)
+                taper((x, h*.766+.229, .271), (x, h, .271), .503, .882, bone, 9)
+                lantern(x, h, .272, .416, swamp.light)
+                marsh._moss(x, h-.344, .883, .455)
             else:
+                _pavilion(x, .271, .211, 1.054, 4.243, swamp)
                 horn(x, 2.39, 1.362, s, 1.862, bone)
 
 
@@ -626,7 +694,7 @@ def _shaft(x, z, y, h):
 
 
 def _court(level):
-    wood.hall()
+    wood.hall(level)
     # Braided lower galleries wrap the original living towers.
     for s in (-1, 1):
         x = -1.63+s*5.877
@@ -667,7 +735,7 @@ def _court(level):
 
 
 def _acropolis(level):
-    marsh.hall()
+    marsh.hall(level)
     # A gallery of trophies on the overhang, followed by two reed watch fires.
     for s in (-1, 1):
         for j in range(4):
@@ -677,8 +745,13 @@ def _acropolis(level):
             marsh._moss(s*4.141, 4.116, z, .447)
     if level >= 3:
         for s in (-1, 1):
-            _pavilion(s*3.173, -1.849, 7.129, 1.273, 2.874, swamp)
-            lantern(s*3.173, 8.373, -1.849, .617, swamp.light)
+            # One roofed watch fire and a lower, exposed horn lookout.
+            h = 2.153 if s < 0 else (3.061 if level == 3 else 3.68)
+            _pavilion(s*3.173, -1.849, 7.129, 1.273, h, swamp, roof=s > 0)
+            lantern(s*3.173, 7.326+h*.36, -1.849, .617, swamp.light)
+            if s < 0:
+                for j in (-1, 1):
+                    horn(s*3.173+j*.926, 9.166, -1.849, j, 1.919, bone)
             m.beam((3.173*s, 7.128, -1.847), (3.173*s, 4.038, -1.847), .412, m.post)
             _fan(s*1.238, 7.439, 2.837, s, 2.764, (bone, "c4a26b", "957047"))
     if level == 4:

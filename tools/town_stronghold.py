@@ -6,6 +6,8 @@ Aim for 10k triangles per plot, cap 20k. The fort owns the outer stockade.
 """
 from math import cos, sin, tau
 
+import numpy as np
+
 from site_architecture import bone, drum, lantern, shadow, taper
 from site_art import finish, m
 from site_town_stronghold import stronghold_hide
@@ -15,8 +17,9 @@ LOGS = (m.bark, m.post, "694938", "896047", "624338")
 SKINS = ("9a613e", "b67b50", "784b38", "a7734b", "8f5c43")
 
 
-def trophy():
+def trophy(size):
     """Deep cheek hollows and iron-bound horns mounted on a lashed trestle."""
+    first = len(m.faces)
     m.strip((0, 9.18, 4.93), (0, 13.97, 3.42), bone,
             [(0, .54), (.24, .69), (.45, .96), (.65, 1.66), (.86, 1.53), (1, .77)],
             14, rough=.023, aspect=.84)
@@ -52,9 +55,17 @@ def trophy():
             if j in (2, 3, 8):
                 with finish("Alloy"):
                     m.strip(a, b, "86613d", [(.08, r*1.1), (.78, r*1.06)], 10)
+    if size != 1:
+        # A smaller kill first hangs low over the doorway. Grow the entire
+        # armature about its foot on the ridge, keeping the tines in proportion.
+        for i in range(first, len(m.faces)):
+            poly, tint, pigment = m.faces[i]
+            foot = (0, 9.02, 4.31)
+            m.faces[i] = foot+(np.asarray(poly)-foot)*size, tint, pigment
 
 
-def hall():
+def hall(level=1):
+    size = (.43, .67, .84, 1)[level-1]
     # Split-log walls on a raised floor. A dark vestibule behind the two open leaves.
     m.box(0, 0, .47, 9.85, 5.56, 6.63, "493327")
     for j in range(13):
@@ -109,16 +120,27 @@ def hall():
             z = -3.26+j*1.94
             m.rod((5.64*s, 0, z), (5.71*s, 5.88, z), .17, m.pick(LOGS), 7)
             m.rod((5.65*s, 2.04, z), (5.67*s, 5.57, z-1.57 if j else z+1.57), .13, m.bark, 6)
-        m.rod((4.27*s, 0, 4.61), (1.13*s, 15.26, 3.47), .236, m.post)
-        m.rod((4.63*s, 0, -2.73), (1.39*s, 14.19, 3.55), .201, m.bark)
-        for h in (5.76, 9.69, 14.43):
+        # Raised hide shutters on the flanks, with firelight behind the slats.
+        for z in (-1.75, .19, 2.13):
+            m.box(5.156*s, 2.61, z, .13, 1.21, 1.28, shadow)
+            with finish("Glow"):
+                for j in (-1, 0, 1):
+                    m.box(5.221*s, 2.73, z+j*.354, .047, .99, .249, "ca864b")
+            m.beam((s*5.13, 3.96, z), (s*5.89, 3.57, z), .114, m.post, 13)
+            m.box(5.24*s, 2.47, z, .36, .14, 1.53, m.post)
+        height = 9.02+6.24*size
+        m.rod((4.27*s, 0, 4.61), (1.13*s*size, height, 4.31-.84*size), .236, m.post)
+        m.rod((4.63*s, 0, -2.73), (1.39*s*size, 9.02+5.17*size, 4.31-.76*size), .201, m.bark)
+        for h in (5.76, 9.04+.65*size, 9.02+5.41*size):
             for dy in (-.11, 0, .11):
-                drum((4.27-.206*h)*s, 4.61-.074*h, h+dy, .108, .309, m.plank, 7)
-        m.rod((1.44*s, 14.62, 3.54), (5.85*s, .03, -.68), .046, m.oak, 5)
+                drum((4.27-(4.27-1.13*size)*h/height)*s, 4.61-(.3+.84*size)*h/height,
+                     h+dy, .108, .309, m.plank, 7)
+        m.rod((1.44*s*size, 9.02+5.6*size, 4.31-.77*size), (5.85*s, .03, -.68), .046, m.oak, 5)
     m.rod((0, 9.09, -3.51), (0, 9.09, 5.09), .251, m.bark)
-    for y, w in ((14.41, 2.47), (9.67, 3.76)):
-        m.rod((-w, y, 4.56-.074*y), (w, y, 4.56-.074*y), .19, m.bark)
-    trophy()
+    for y, w, z in ((9.02+5.39*size, 2.47*size, 4.31-.8*size),
+                    (9.02+.65*size, 1.1+2.66*size, 4.31-.46*size)):
+        m.rod((-w, y, z), (w, y, z), .19, m.bark)
+    trophy(size)
 
 
 def ring():
@@ -134,6 +156,19 @@ def ring():
     def at(j, r, h):
         a = j*tau/48
         return r*sin(a), h, r*cos(a)-.25
+
+    # A sagging awning over the west benches, lashed to the inward posts.
+    for j in range(26, 35, 2):
+        for r, h in ((5.19, 3.32), (3.74, 2.77)):
+            m.rod(at(j, r, .13), at(j, r, h+.2), .096, m.post, 6)
+        m.rod(at(j, 5.19, 3.32), at(j, 3.74, 2.77), .09, m.oak, 6)
+        if j != 26:
+            for i in (0, 1):
+                a = j-2+i
+                p = [at(a, 5.19, 3.32-i*.19), at(a, 3.74, 2.77-i*.19),
+                     at(a+1, 3.74, 2.58+i*.19), at(a+1, 5.19, 3.13+i*.19)]
+                m.face(p, "b5753a")
+                m.face(p[::-1], "734127")
 
     for i in range(2, 47):
         h = m.rand(1.39, 2.39)-.53*cos(i*tau/48)

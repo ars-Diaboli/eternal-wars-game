@@ -10,6 +10,7 @@ const TOWNS := {
 var studio := SubViewport.new()
 var camera := Camera3D.new()
 var labels := {}
+var views := {}
 
 func _initialize():
     run.call_deferred()
@@ -115,6 +116,19 @@ func run():
             var layout: Node3D = load("res://shared/scenes/towns/%s.tscn" % town).instantiate()
             var ward: Node3D = layout.get_node("Town/plot_fort")
             var hall: Node3D = layout.get_node("Town/plot_town-hall")
+            var shot: Camera3D = layout.get_node("Camera")
+            var a: Vector3 = layout.get_node("Town/ReserveA").position
+            var b: Vector3 = layout.get_node("Town/ReserveB").position
+            var plots: Node3D = layout.get_node("Town")
+            var view := shot.transform.affine_inverse() * plots.transform
+            var rows := []
+            for i in 3:
+                rows.append([view.basis.x[i], view.basis.y[i], view.basis.z[i]])
+            views[town] = {
+                "sites": [a.x, a.z, b.x, b.z], "fov": shot.fov,
+                "rows": rows,
+                "offset": [view.origin.x, view.origin.y, view.origin.z],
+            }
             model(fort, town, "fort", 3)
             model(fort, town, "town-hall", 4).transform = ward.transform.affine_inverse() * hall.transform
             layout.free()
@@ -159,6 +173,7 @@ func run():
         names[town] = await catalogue(town, args[0])
     var data := FileAccess.open(args[0].path_join("catalogue.js"), FileAccess.WRITE)
     data.store_line("const catalogue = " + JSON.stringify(names, "  ") + ";")
+    data.store_line("const townCameras = " + JSON.stringify(views) + ";")
     data.close()
     quit()
 

@@ -161,6 +161,14 @@ def _chapel(up):
     _disc(0, 4.18, 1.86, .78, (haven.trim, m.iron, "9e3433", gold))
     _sun(0, 4.18, 2.08, .85)
     for s in (-1, 1):
+        for z in (-.98, .30):
+            x = 2.29*s
+            m.box(x, 0, z, .46, .38, .51, haven.foot)
+            m.box(x, .38, z, .31, 2.13, .33, haven.wall)
+            m.box(x, 2.45, z, .43, .22, .43, parish.stone[1])
+            m.beam((x, 2.16, z), (1.68*s, 3.46, z), .287, haven.wall)
+            m.beam((x, 2.61, z), (1.68*s, 3.71, z), .157, parish.stone[2])
+            taper((x, 2.67, z), (x, 3.62, z), .242, .014, parish.slate[0], 6)
         lancet(1.29*s, 1.34, 1.58, .38, 1.84, haven.light)
         _column(s*1.17, 2.01, 0, .97, .18, haven.wall)
         with finish("Glow"):
@@ -390,42 +398,35 @@ def _dawn(up):
 
 
 def _council(town, level):
-    """Flanking ward, elevated gatehouse, then the Capitol's high gallery and spires."""
-    snowy = town == "academy"
-    style = academy if snowy else haven
-    stones = north.granite if snowy else parish.stone
-    if snowy:
-        north.hall()
-        north.lantern(-2.87, 2.89, 0, 11.56, 1.06)
-    else:
-        parish.hall()
-        parish.lookout(-2.34, 2.02, .989, 11.61, 2.92)
-        parish.lookout(2.41, -2.37, .896, 13.99, 2.84)
-    z = 4.05 if snowy else 3.05
-    width = 3.92 if snowy else 3.24
+    """Haven adds a square gatehouse and raised walk. Academy opens a curved loggia."""
+    if town == "academy":
+        north.hall(level)
+        return
+    stones = parish.stone
+    parish.hall(level)
+    parish.lookout(-2.34, 2.02, .989, 8.17 if level == 2 else 11.61, 2.92)
+    parish.lookout(2.41, -2.37, .896, 10.36 if level == 2 else 13.99, 2.84)
+    z, width = 3.05, 3.24
     for s in (-1, 1):
-        x = 2.87*s if snowy else (.34+2.6*s)
-        if snowy:
-            north.flag(x, 8.79, z+.22, .89, 3.07)
-        else:
-            _shield(x, 6.46, z+.23, .486)
+        x = .34+2.6*s
+        _shield(x, 6.46, z+.23, .486)
         for j in range(10):
             m.box(x, .11+j*.39, z-.28, .53, .37, .411, pick(stones))
     if level < 3:
         return
     for s in (-1, 1):
         x = width*.45*s
-        _column(x, z, 0, 4.83, .243, style.wall)
-        m.box(x, 0, z-.41, .34, 4.8, .97, style.foot)
+        _column(x, z, 0, 4.83, .243, haven.wall)
+        m.box(x, 0, z-.41, .34, 4.8, .97, haven.foot)
     m.arch(0, 3.23, z, width*.45, 19, stones, .32)
-    for y, h, w, tint in ((4.86, .34, 1.12, style.foot), (5.20, .14, 1.16, style.trim),
-                          (7.5, .21, 1.12, style.wall)):
+    for y, h, w, tint in ((4.86, .34, 1.12, haven.foot), (5.20, .14, 1.16, haven.trim),
+                          (7.5, .21, 1.12, haven.wall)):
         m.box(0, y, z-.36, width*w, h, 1.57, tint)
     for j in range(6):
-        _column((j-2.5)*width*.19, z+.25, 5.32, 2.22, .113, style.trim)
+        _column((j-2.5)*width*.19, z+.25, 5.32, 2.22, .113, haven.trim)
     for j in range(15):
         m.box((j-7)*width*.069, 5.34, z+.34, .091, .63, .112, pick(stones))
-    m.box(0, 5.91, z+.34, width*1.05, .128, .15, style.wall)
+    m.box(0, 5.91, z+.34, width*1.05, .128, .15, haven.wall)
     for j in range(9):
         m.box((j-4)*width*.127, 7.71, z+.22, .287, .48, .25, pick(stones))
     if level < 4:
@@ -437,38 +438,32 @@ def _council(town, level):
                 m.box(u, y, z-.34, .196, .253, 1.06, pick(stones))
         for j in range(8):
             m.box(1.74*s, .11+j*.48, z+.22, .47, .45, .29, pick(stones))
-        m.beam((s*1.64, 4.52, z-.29), (s*2.88, 7.87, z-.27), .283, style.trim)
-        _column(s*2.69, z-.41, 5, 2.7, .163, style.trim)
-    if snowy:
-        north.lantern(2.89, -2.36, 0, 15.55, 1.14)
-        north.lantern(0, 3.37, 7.67, 3.82, 1.11)
-        north.flag(0, 7.68, z+.53, 1.33, 2.92)
-        parish.pennant(-2.88, 13.29, 2.89, 2.13, north.blue)
-    else:
-        for s in (-1, 1):
-            x = 1.57*s
-            m.strip((x, 7.61, z-.17), (x, 12.62, z-.17), haven.wall,
-                    [(0, .53), (.65, .48), (.77, .59), (1, .59)], 10)
-            for j in range(8):
-                a = tau*j/8
-                lancet(x+.59*sin(a), 11.55, z-.17+.59*cos(a), .22, .76, "7b482b", a)
-            for j in range(7):
-                taper((x, 12.61+j*.34, z-.17), (x, 12.96+j*.34, z-.17),
-                      .738-j*.1, .64-j*.1, pick(parish.slate), 12)
-            parish.pennant(x, 14.96, z-.17, 1.82, haven.trim)
-            for j in range(12):
-                a = tau*j/12
-                u, v = x+.49*sin(a), z-.17+.49*cos(a)
-                m.box(u, 10.77, v, .103, .593, .104, pick(stones))
-                for y in (8.12, 10.21):
-                    m.box(u, y, v, .142, .18, .144, pick(stones))
-            for j in range(9):
-                m.box(s*2.04, j*.47, z-.021, .24, .45, .37, pick(stones))
-                m.box(s*1.50, j*.47, z-.021, .24, .45, .37, pick(stones))
-        parish.standard(0, 7.72, z+.40, 1.32, 2.93)
-        _sun(0, 8.83, z+.44, 1.04)
-        for s in (-1, 1):
-            parish.lookout(s*2.975, -.67, .529, 13.42, 2.51)
+        m.beam((s*1.64, 4.52, z-.29), (s*2.88, 7.87, z-.27), .283, haven.trim)
+        _column(s*2.69, z-.41, 5, 2.7, .163, haven.trim)
+    for s in (-1, 1):
+        x = 1.57*s
+        m.strip((x, 7.61, z-.17), (x, 12.62, z-.17), haven.wall,
+                [(0, .53), (.65, .48), (.77, .59), (1, .59)], 10)
+        for j in range(8):
+            a = tau*j/8
+            lancet(x+.59*sin(a), 11.55, z-.17+.59*cos(a), .22, .76, "7b482b", a)
+        for j in range(7):
+            taper((x, 12.61+j*.34, z-.17), (x, 12.96+j*.34, z-.17),
+                  .738-j*.1, .64-j*.1, pick(parish.slate), 12)
+        parish.pennant(x, 14.96, z-.17, 1.82, haven.trim)
+        for j in range(12):
+            a = tau*j/12
+            u, v = x+.49*sin(a), z-.17+.49*cos(a)
+            m.box(u, 10.77, v, .103, .593, .104, pick(stones))
+            for y in (8.12, 10.21):
+                m.box(u, y, v, .142, .18, .144, pick(stones))
+        for j in range(9):
+            m.box(s*2.04, j*.47, z-.021, .24, .45, .37, pick(stones))
+            m.box(s*1.50, j*.47, z-.021, .24, .45, .37, pick(stones))
+    parish.standard(0, 7.72, z+.40, 1.32, 2.93)
+    _sun(0, 8.83, z+.44, 1.04)
+    for s in (-1, 1):
+        parish.lookout(s*2.975, -.67, .529, 13.42, 2.51)
 
 
 def _flue(x, z, h):
@@ -483,7 +478,25 @@ def _flue(x, z, h):
 
 
 def _forge(up):
-    _nave(academy, 3.40, 3.36, 2.64, 1.21, -.54, north.granite, rows=6)
+    # Barrel kiln with iron hoops. Side draught vents reveal the furnace bed.
+    m.box(0, 0, -.54, 3.4, 2.1, 3.36, north.granite[0])
+    m.rod((0, 2.1, -2.22), (0, 2.1, 1.14), 1.7, north.granite[1], 24)
+    for j in range(4):
+        z = -2.21+j*1.12
+        rail = [(1.74*cos(i*tau/24), 2.1+1.74*sin(i*tau/24), z) for i in range(13)]
+        for a, b in zip(rail, rail[1:]):
+            m.beam(a, b, .16, m.iron)
+        for s in (-1, 1):
+            m.beam((s*2, 0, z), (s*1.74, 2.19, z), .317, north.granite[2])
+            for y, w in ((0, .51), (.36, .44), (1.82, .36)):
+                m.box(s*(2-y*.12), y, z, w, .29, w, m.iron)
+            if j < 3:
+                m.box(1.71*s, .47, z+.56, .104, 1.25, .806, shadow)
+                for k in range(3):
+                    with finish("Glow"):
+                        m.box(1.77*s, .62, z+.35+k*.21, .03, .89, .115, "ef7b32")
+                for y in (.39, 1.66):
+                    m.box(1.81*s, y, z+.56, .252, .152, .86, north.granite[1])
     _flue(-1.28, -.93, 4.84)
     m.box(0, .32, 1.15, 2.04, 1.41, .18, shadow)
     m.rod((0, 1.73, 1.16), (0, 1.73, 1.26), 1.02, shadow, 16)

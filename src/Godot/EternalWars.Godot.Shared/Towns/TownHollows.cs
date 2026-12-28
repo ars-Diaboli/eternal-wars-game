@@ -55,16 +55,16 @@ internal static class TownHollows
         ]);
         Group(land, models, "forsaken_graves",
         [
-            (-30.8f, -7, 6.2f, 2.24f, .4f), (-32, -40, 8.2f, 2.97f, -.33f),
+            (-31.8f, 4, 6.2f, 2.24f, .4f), (-32, -40, 8.2f, 2.97f, -.33f),
         ]);
         Group(land, models, "obstacle_leaning_graves",
         [
             (-31.5f, -13, 4.7f, 2.9f, .82f), (-36, -28, 4.3f, 2.9f, -.25f),
-            (-23, -37.6f, 5.2f, 3.43f, .18f),
+            (-27, 11.6f, 5.2f, 3.43f, .18f),
         ]);
         Group(land, models, "obstacle_riven_tomb",
         [
-            (-30.4f, -.8f, 4.4f, 2.38f, 1.16f), (-18, -38, 4.9f, 2.16f, -.61f),
+            (-30.4f, -.8f, 4.4f, 2.38f, 1.16f), (27, 9.5f, 4.9f, 2.16f, -.61f),
         ]);
         Group(land, models, "wild_curse_root",
         [

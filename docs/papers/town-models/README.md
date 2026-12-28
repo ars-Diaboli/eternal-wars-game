@@ -18,7 +18,14 @@ towns. Open an image to inspect the full-size view.
 [compare the four settlement stages](haven-progression.jpg) or
 [see the eight skylines together](overview.jpg).
 
-## Open edges
+## Streets and skyline
+
+Each opening view follows a different route through town. In Haven the street climbs
+from the docks to the keep on the right. Academy steps up to a temple on the left
+with the observatory across the valley. In Sylvan the road forks beneath the giant
+tree. Dungeon wraps around the Mana Spring. Switch between towns with the arrow
+keys to compare the same trades. Look at the roofline, width, entrance and the way
+each building turns towards its own stretch of road.
 
 The keep shows the fort level. The same stretches of landscape remain visible from a
 village to a Capitol. Compare Haven’s wooded headland with Academy’s icefall, Sylvan’s
@@ -58,14 +65,14 @@ sightlines and picking again when a new building takes a site.
 
 | In game | All buildings | Plots | Models | Triangles | Site A | Site B |
 |---|---|---:|---:|---:|---|---|
-| [Haven](haven-game.webp) | [Catalogue](haven-catalogue.webp) | 22 | 41 | 154,861 | −11.5, 16 | 13, 17 |
-| [Sylvan](sylvan-game.webp) | [Catalogue](sylvan-catalogue.webp) | 22 | 41 | 166,661 | −23, 0 | 10, 18 |
-| [Academy](academy-game.webp) | [Catalogue](academy-catalogue.webp) | 23 | 42 | 175,410 | −10, 6 | 12, 19 |
-| [Necropolis](necropolis-game.webp) | [Catalogue](necropolis-catalogue.webp) | 23 | 42 | 160,658 | −17, 16 | −4, 15 |
-| [Inferno](inferno-game.webp) | [Catalogue](inferno-catalogue.webp) | 22 | 41 | 157,583 | −11, 15 | 9, 16 |
-| [Dungeon](dungeon-game.webp) | [Catalogue](dungeon-catalogue.webp) | 22 | 41 | 158,992 | −12, 16 | 10, 18 |
-| [Stronghold](stronghold-game.webp) | [Catalogue](stronghold-catalogue.webp) | 20 | 38 | 137,676 | −15, 16 | 32, 5 |
-| [Bestiary](swamp-bestiary-game.webp) | [Catalogue](swamp-bestiary-catalogue.webp) | 20 | 38 | 159,089 | −11, 16 | 2, 2 |
+| [Haven](haven-game.webp) | [Catalogue](haven-catalogue.webp) | 22 | 41 | 155,239 | −8, 14 | 17, 13 |
+| [Sylvan](sylvan-game.webp) | [Catalogue](sylvan-catalogue.webp) | 22 | 41 | 162,116 | −14, 12 | 15, 12 |
+| [Academy](academy-game.webp) | [Catalogue](academy-catalogue.webp) | 23 | 42 | 170,032 | −11, 11 | 22, 9 |
+| [Necropolis](necropolis-game.webp) | [Catalogue](necropolis-catalogue.webp) | 23 | 42 | 156,947 | −12, 10 | 13, 12 |
+| [Inferno](inferno-game.webp) | [Catalogue](inferno-catalogue.webp) | 22 | 41 | 150,136 | −11, 13 | 13, 12 |
+| [Dungeon](dungeon-game.webp) | [Catalogue](dungeon-catalogue.webp) | 22 | 41 | 146,494 | −18, 10 | 5, 13 |
+| [Stronghold](stronghold-game.webp) | [Catalogue](stronghold-catalogue.webp) | 20 | 38 | 131,589 | −12, 10 | 10, 14 |
+| [Bestiary](swamp-bestiary-game.webp) | [Catalogue](swamp-bestiary-catalogue.webp) | 20 | 38 | 157,415 | −15, 12 | 14, 10 |
 
 [Conflux](conflux-left.webp) and [Dragon Utopia](dragon-utopia-left.webp) show enlarged adventure
 exteriors. Their town screens remain proposals. At Conflux, vary the height of the elemental
@@ -75,8 +82,8 @@ diagonal fault above the rib gate and allow for ledges by the watchtower and spr
 ## Checking the models
 
 The 174 plots have 150 additional levels, including an upgrade for each of the 72
-dwelling lines. Each model has 1,752–18,938 triangles. The average share below 2 px²
-at the three 2560 × 1440 camera angles ranges from 4.79% to 61.90% per model. Keep
+dwelling lines. Each model has 1,868–19,523 triangles. The average share below 2 px²
+at the three 2560 × 1440 camera angles ranges from 6.87% to 64.52% per model. Keep
 fine details that help the close view. Check whether a change to the roof, silhouette
 or entrance would read better at normal zoom before spending more of the two million
 source triangles available per town.
@@ -87,7 +94,8 @@ To reproduce the studio renders and game checks after importing, run from the pr
 
 ```powershell
 & $env:GODOT --path src/Apps/EternalWars.Game --audio-driver Dummy --resolution 256x144 --script "$PWD/tools/town-studies.gd" -- "$PWD/.shots/town-plates"
-./tools/smoke-godot.ps1 -Only 'game-town-layouts,game-town-upgrades,game-town-alternates,game-town-states,game-town-build,game-town-pick,game-town-camera,game-town-shell,game-town-budget,game-town-budget-kept' -Jobs 1 -Png -Out .shots/town-review
+./tools/smoke-godot.ps1 -Only 'game-town-layouts,game-town-upgrades,game-town-alternates,game-town-states' -RenderingDriver d3d12 -Jobs 1 -Png -Out .shots/town-review
+./tools/smoke-godot.ps1 -Only 'game-town-build,game-town-pick,game-town-scene,game-town-camera,game-town-shell,game-town-budget,game-town-budget-kept' -RenderingDriver d3d12 -Jobs 1 -Out .shots/town-checks
 ```
 
 The game previews use frames 23, 33, 43, 53, 63, 73, 83 and 94 of the three matching
@@ -95,9 +103,9 @@ town runs. The Haven settlement comparison takes the first four from `game-town-
 The frame probe counts the whole scene including the ground, houses, trees, outcrops,
 depth and shadow passes. It has a separate limit of 1.5 million submitted triangles.
 
-On a Radeon RX 7900 XT at High, both 1440p runs passed the count and memory checks.
-Across the 56 town samples, including transitions, the separate peaks were 1,111,917
-submitted triangles, 1,017 draws, 1,159 MB and 475.3 ms to open. GPU time reached
-5.1 ms. During recording, 45 of the 56 CPU frames exceeded 16.7 ms. Measure frame
-pacing outside movie capture before drawing conclusions about 60 fps. The logs also
-showed existing adventure object texture references resolving by path after UID warnings.
+On a Radeon RX 7900 XT at High with Direct3D 12, both 1440p runs passed the count
+and memory checks. Across the 56 samples, including transitions, the separate peaks
+were 1,078,223 submitted triangles, 883 draws, 2,004 MB and 860.2 ms to open.
+GPU time reached 5.5 ms. During recording, 34 of the 56 CPU frames exceeded
+16.7 ms. Measure frame pacing outside movie capture before drawing conclusions
+about 60 fps.
