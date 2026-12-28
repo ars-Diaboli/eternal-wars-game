@@ -157,6 +157,9 @@ func gallery(actors: Array, info: Array, destination: String) -> bool:
     camera.size = rows * HEIGHT
     sheet.add_child(camera)
     camera.position = Vector3(10, 4.1, 9.5)
+    var study := destination.ends_with("haven-") or destination.ends_with("sylvan-") or destination.ends_with("academy-")
+    if study:
+        camera.position = Vector3(10, 1.8, 8)
     camera.look_at(Vector3.ZERO)
     for settings in [[-49, 22, .94, "fff4e3"], [-26, -142, 1.8, "cfdefe"]]:
         var light := DirectionalLight3D.new()
@@ -166,6 +169,7 @@ func gallery(actors: Array, info: Array, destination: String) -> bool:
         sheet.add_child(light)
     var mat := ShaderMaterial.new()
     mat.shader = load("res://shared/shaders/battle_creature.gdshader")
+    mat.set_shader_parameter("creature_livery", load("res://shared/textures/creature_livery.png"))
     for i in actors.size():
         var model: Node3D = actors[i]
         model.reparent(sheet)
@@ -183,7 +187,11 @@ func gallery(actors: Array, info: Array, destination: String) -> bool:
         sheet.add_child(label)
         label.size = Vector2(CELL.x, 40)
         label.position = Vector2(i%columns*CELL.x, (i/columns+1)*CELL.y-49)
-    for mode in ["standing", "action", "reverse"]:
+    var modes := ["standing", "action", "reverse"]
+    if study:
+        modes = ["standing", "front", "side", "rear", "reverse", "action"]
+    var front := -rad_to_deg(atan2(camera.position.z, camera.position.x))
+    for mode in modes:
         for i in actors.size():
             var model: Node3D = actors[i]
             var player: AnimationPlayer = model.find_children("*", "AnimationPlayer", true, false)[0]
@@ -192,10 +200,22 @@ func gallery(actors: Array, info: Array, destination: String) -> bool:
                         "Radiant Spirit": -32, "Royal Griffin": 7, "Lich": -18, "Arch Lich": -18,
                         "Skeleton": -16, "Skeleton Warrior": -12, "Troglodyte": -16, "Deep Troglodyte": -16,
                         "Minotaur": -24, "Minotaur Guard": -24, "Halfling": -21, "Magog": -18,
-                        "Druid": -16, "Druid Elder": -16, "Dwarf": -22, "Naga": -22, "Naga Queen": -22,
-                        "Pegasus": -18, "Silver Pegasus": -18, "Faerie Dragon": -11}
+                        "Druid": -16, "Druid Elder": -16, "Dwarf": -12, "Naga": -22, "Naga Queen": -22,
+                        "Dwarf Defender": -12, "Gremlin Master": -12,
+                        "Pegasus": 10, "Silver Pegasus": 10, "Faerie Dragon": -11,
+                        "Pixie": -14, "Sprite": -14, "Phoenix": -15, "Mage": -8, "Enchantress": -8}
             model.rotation_degrees.y = yaw.get(info[i][0], 10)
+            if destination.ends_with("haven-"):
+                model.rotation_degrees.y = {"Crusader": 2, "Footman": 5, "Pikeman": 0, "Inquisitor": -17,
+                    "Guardian": -9, "Archer": -3, "Marksman": -7, "Monk": -6, "Priest": 5,
+                    "Radiant Spirit": -14, "Seraph": -24}.get(info[i][0], model.rotation_degrees.y)
             match mode:
+                "front":
+                    model.rotation_degrees.y = front
+                "side":
+                    model.rotation_degrees.y = front + 90
+                "rear":
+                    model.rotation_degrees.y = front + 180
                 "action":
                     model.rotation_degrees.y = 7
                     player.play("shot" if firing else "strike")
@@ -205,7 +225,7 @@ func gallery(actors: Array, info: Array, destination: String) -> bool:
                     player.play("idle")
                     player.seek(.0, true)
                     player.pause()
-                    model.rotation_degrees.y = 170
+                    model.rotation_degrees.y = front + 221 if study else 170
             var center := Vector2((i%columns-(columns-1)*.5)*CELL.x/CELL.y, (rows-1)*.5-i/columns)
             fit(model, camera, center * HEIGHT)
         for tick in 3:

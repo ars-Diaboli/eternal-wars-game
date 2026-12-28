@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-820**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-821**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -22,7 +22,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 22 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 | [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 60 |
-| [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 14 |
+| [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 15 |
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 93 |
@@ -853,3 +853,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [817](presentation-assets.md#adr-817-shape-each-town-around-its-terrain-and-turn-buildings-towards-their-streets-2026-12-28) | presentation-assets | Shape each town around its terrain and turn buildings towards their streets (2026-12-28) | implemented |
 | [818](random-maps-and-editor.md#adr-818-place-optional-routes-and-challenges-on-settled-scenario-layouts-2026-12-28) | random-maps-and-editor | Place optional routes and challenges on settled scenario layouts (2026-12-28) | implemented |
 | [819](presentation-world.md#adr-819-skinned-adventure-guards-with-shared-idle-motion-2026-12-28) | presentation-world | Skinned adventure guards with shared idle motion (2026-12-28) | implemented |
+| [820](presentation-battle.md#adr-820-portrait-materials-for-haven-sylvan-and-academy-creatures-2026-12-28) | presentation-battle | Portrait materials for Haven, Sylvan and Academy creatures (2026-12-28) | implemented |

@@ -57,7 +57,7 @@ internal sealed class BattleCreature
         };
         Height = 0.049f + hover + _scale * height;
         _skin.Mesh = model.Mesh;
-        _skin.MaterialOverride = _paint ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/battle_creature.gdshader") };
+        _skin.MaterialOverride = _paint ??= CreatureMesh.Paint("battle_creature");
         _skin.SetInstanceShaderParameter("metres_per_unit", _metresPerUnit);
         _skin.Skin = model.Skin;
         _skin.Skeleton = new NodePath("..");

@@ -16,7 +16,7 @@ Use real metres in the GLB and fit the actors to the existing battle footprints.
 
 Plan at 2560 × 1440 High, normal travel zoom. The adventure reference is 15 m and 63 px/m.
 Use the [battle camera](../../docs/papers/battle-scene-plan.md#articulated-creatures) to check these
-combat-only actors in open and packed formations. Reserve the higher detail of an interactable
+actors in open and packed formations. Reserve the higher detail of an interactable
 (1.5–2× comparable scenery) for exposed surfaces and silhouettes. Keep the 2 px² review threshold.
 Apply the [geometry limits](../../docs/technical/geometry.md#authoring-limits) to the entire skin including equipment.
 
@@ -29,6 +29,32 @@ Apply the [geometry limits](../../docs/technical/geometry.md#authoring-limits) t
 | Griffin, Royal Griffin | 72 × 55 | 3,600 | 6,000 |
 | Lancer, Champion | 76 × 61 | 4,200 | 6,000 |
 | Radiant Spirit, Seraph | 76 × 65 | 4,000 | 6,000 |
+
+## Portrait materials
+
+Follow the [approved portraits](../../docs/content/art/creature-portrait-review-2026-12-28-haven.csv)
+for adult proportions, stances, equipment and the difference between ranks. Footman, Pikeman
+and Archer wear mail beneath their tunics. Reserve plate for the armoured ranks. Model the
+edge, boss and curvature of each shield and the individual overlapping vanes of the wings.
+
+Use the [Sylvan and Academy briefs](roster/README.md) to check leaf skirts, wing membranes,
+horse tack, stone, scale armour and the difference between forged and living bodies.
+
+[Livery](livery.gd) samples 512 px portraits into one 512 × 1024 atlas shared by
+the map and battle. Keep mipmaps on. The two shield panels use sRGB colour. The other swatches
+vary the value of the underlying dye. After a painting changes, check the sample rectangles
+before rebuilding the atlas from the repository root.
+
+```powershell
+& $env:GODOT --headless --audio-driver Dummy --path src/Apps/EternalWars.Game --script (Resolve-Path tools/haven/livery.gd).Path
+```
+
+[Patina](patina.py) samples short rays against the bind mesh to shade seams without baking
+moving weapon shadows across a body. On these three factions, negative V stores rest depth minus three.
+U selects a finish in [the shader](../../src/Godot/EternalWars.Godot.Assets/shaders/creature_livery.gdshaderinc).
+Keep each triangle within one finish. Sylvan and Academy use an offset of 32 for their
+materials. UV2 carries rest XY or local coordinates on shields, wings, scales, faces and shirts.
+Keep the existing nonnegative V convention for the other factions.
 
 ## Rebuild and review
 
@@ -56,7 +82,8 @@ $out = New-Item -ItemType Directory -Force artifacts/creature-combat
 The travel audit covers static assets. The exporter and Godot preview enforce the caps on
 the whole combat skin. Omit the output directory and use `--headless` for the preview's
 checks alone. A rendered run writes standing, action and reverse sheets for each group
-(e.g. `academy-standing.png`). To render a subset, append group IDs after the directory. The sheets fit
+(e.g. `academy-standing.png`). Append `sylvan academy haven` after the directory to render
+these three factions alone. They also have front, side and rear sheets. The sheets fit
 each figure and its equipment in the cell. Judge relative size and overlap from the game
 camera on High and Low.
 

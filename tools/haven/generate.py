@@ -8,6 +8,7 @@ import subprocess
 from beasts import griffin, rider
 from glb import export
 from people import infantry
+from patina import dress
 from roster import academy, conflux, dragons, dungeon, inferno, necropolis, stronghold, swamp, sylvan
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -79,6 +80,8 @@ def main():
         muzzle = sum(bone.endswith('_muzzle') for bone, _, _ in m.joints)
         if faction != 'haven' and actor['IsRanged'] and muzzle != 1:
             raise ValueError(f'{key} needs a single release socket')
+        if faction in ('haven', 'sylvan', 'academy'):
+            dress(m, faction)
         files[args.out / faction / f'{name}.glb'] = export(m, actor)
         counts.update(clip['name'] for clip in actor['clips'])
         print(f"{key:32} {len(m.tris):10} {len(m.joints):7} {len(actor['clips']):7} {max(p[1] for p in m.xyz)*m.metres:12.2f}")

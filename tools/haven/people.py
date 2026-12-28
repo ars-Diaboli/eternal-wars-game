@@ -1,8 +1,11 @@
 """Haven field dress, plate harness, vestments and the two winged orders."""
-from skin import (BELT, BLUE, BOOT, BRONZE, CLOTH, DARK, EDGE, FUR, GOLD, IVORY,
-                  LIGHT, LINEN, MAIL, METAL, PALE, SHADOW, SIDES, SKIN, STEEL, TEAM,
+from math import cos, pi, sin
+
+from haven_heads import FLESH, face, great_helm, hood
+from skin import (BELT, BLUE, BOOT, BRONZE, CLOTH, DARK, EDGE, GOLD, IVORY,
+                  LINEN, MAIL, METAL, SHADOW, SIDES, SKIN, STEEL, TEAM,
                   X, Y, Z, Skin, blend, v)
-from arms import equip
+from arms import LEATHER, equip
 from wings import wings
 
 
@@ -16,19 +19,27 @@ def infantry(name):
     gold = name == 'sacred-warrior' or angel
     m = Skin(name, 1.8 if angel else 1.65 if great else 1.5)
     chest = m.bone('Spine', 0, v(0, .56))
-    neck = m.bone('Skull', chest, v(.012, .956))
+    offset = v(.019, -.045) if zeal else v(0, 0) if monk or great else v(.009, -.024)
+    neck = m.bone('Skull', chest, v(.012, .956)+offset)
     cloth = {'monk': '794327', 'zealot': 'bda078'}.get(name, LINEN if field else IVORY)
     metal = 'ddaa51' if angel else 'b5bdcc' if plate else DARK
     trim = GOLD if gold or not (field or zeal or name == 'monk') else BELT
-    legs = {s: boot(m, s, plate, metal, trim, angel, great, monk) for s in SIDES}
-    skirt(m, cloth, trim, field, zeal, monk, plate, legs)
-    torso(m, chest, metal, trim, cloth, field, zeal, monk, plate, gold)
+    legs = {s: stance(m, s, plate, metal, angel, great, monk) for s in SIDES}
+    skirt(m, cloth, field, zeal, monk, plate, legs, angel, great)
+    torso(m, chest, metal, cloth, field, zeal, monk, plate, angel, great)
     if monk:
         hood(m, neck, chest, cloth, trim)
     elif great:
         great_helm(m, neck, metal, trim, gold)
     else:
+        # Seat the skull in the collar, with the zealot leaning into his weapon.
+        first, joints = len(m.xyz), len(m.joints)
         face(m, neck, angel, plate, trim)
+        for i in range(first, len(m.xyz)):
+            m.xyz[i] = m.xyz[i]+offset
+        for i in range(joints, len(m.joints)):
+            joint, parent, pivot = m.joints[i]
+            m.joints[i] = joint, parent, pivot+offset
     if angel:
         wings(m, chest, True)
     equip(m, chest, metal, cloth, plate, monk)
@@ -36,6 +47,7 @@ def infantry(name):
 
 
 def boot(m, s, plate, steel, trim, angel, great, monk):
+    """The Sylvan workshop still uses the original stride and proportions."""
     hip = v(0, .493, s*.063)
     stride = .054 if angel or monk else .11 if great or m.name in ('zealot', 'crusader') else .084
     knee = v(.027+s*stride*.50, .284, s*.071)
@@ -57,157 +69,247 @@ def boot(m, s, plate, steel, trim, angel, great, monk):
                        (ankle+.012*X, .061, .048, steel if plate else BOOT)], 8, METAL if plate else CLOTH)
     return thigh, shin
 
+# Stride, stance width and how far the lead knee bends, in battle units.
+STANCES = {
+    'footman': (.126, .088, .048), 'crusader': (.206, .132, .120),
+    'pikeman': (.064, .068, .035), 'guardian': (.187, .123, .125),
+    'archer': (.151, .099, .062), 'marksman': (.132, .093, .045),
+    'zealot': (.195, .118, .145), 'inquisitor': (.102, .093, .043),
+    'monk': (.052, .070, .025), 'priest': (.064, .072, .029),
+    'paladin': (.107, .085, .047), 'sacred-warrior': (.204, .128, .125),
+    'radiant-spirit': (.054, .069, .081), 'seraph': (.130, .088, .103),
+}
 
-def skirt(m, cloth, trim, field, zeal, monk, plate, legs):
-    length = .47 if monk else .24 if plate or zeal else .18
-    base = .55-length
-    hem = m.bone('Mantle', 0, v(0, .535))
-    shade = '542f1d' if m.name == 'monk' else 'af8e63' if zeal else BLUE
-    start = len(m.xyz)
-    if field or plate:
-        m.loft(hem, DARK, [(v(0, base-.025), .148, .169), (v(0, .53), .092, .124, DARK, 0)], 10, MAIL)
-    width = .214 if not monk else .246
-    m.loft(hem, cloth, [
-        (v(-.006, base), width*.88, width, shade),
-        (v(-.005, base+.015), width*.87, width*.99, shade),
-        (v(-.004, base+.025), width*.86, width*.98),
-        (v(0, .476), .144, .17, cloth, blend(0, hem, .4)),
-        (v(0, .556), .113, .132, cloth, 0)], 16, folds=.08)
-    if not field:
-        # Split front stole with coloured piping and a weighted hem.
+
+def stance(m, s, plate, steel, angel, great, monk):
+    stride, spread, bend = STANCES[m.name]
+    hip = v(0, .531, .054*s)
+    ankle = v(-s*stride-.015, .055+(.086 if angel and s < 0 else 0), s*spread)
+    knee = .53*hip+.47*ankle+v(bend if s < 0 else .02, .014 if angel else 0, .01*s)
+    thigh = m.bone('Thigh', 0, hip, s)
+    shin = m.bone('Shin', thigh, knee, s)
+    foot = m.bone('Hoof', shin, ankle, s)
+    # A tapered last, broad across the toes and narrow at the heel.
+    n = 10 if great else 7
+    toe = v(.053, 0, s*.019)
+    paint = steel if plate else '613b25'
+    m.loft(foot, paint, [
+        (ankle+toe-.055*Y, .096, .039, SHADOW),
+        (ankle+toe-.044*Y, .099, .042, BRONZE if plate else BOOT),
+        (ankle+.95*toe-.026*Y, .092, .043),
+        (ankle+.36*toe+.006*Y, .059, .037),
+        (ankle+.023*Y, .037, .033, DARK if plate else BOOT)], n, METAL if plate else LEATHER)
+    if monk:
+        m.tube(thigh, BOOT, ankle, hip, .038, .054, 6, tip=0)
+        return thigh
+    if plate:
+        # Flaring lames overlap the cuisse. The poleyn projects beyond the greave.
+        m.loft(thigh, steel, [
+            (knee-.009*Y, .047, .047, DARK),
+            (.72*knee+.28*hip, .059, .054),
+            (.48*knee+.52*hip, .066, .062),
+            (hip, .063, .061, DARK)], n, METAL)
+        m.loft(shin, steel, [
+            (ankle-.007*Y, .052, .045, GOLD),
+            (ankle+.009*Y, .048, .042),
+            (ankle*.8+knee*.2, .034, .032),
+            (ankle*.38+knee*.62-.007*X, .054, .046),
+            (ankle*.17+knee*.83, .048, .041, BRONZE),
+            (knee, .048, .044)], n, METAL)
+        m.loft(shin, steel, [
+            (knee+v(.029, -.055), .042, .046, GOLD),
+            (knee+.023*X, .059, .060),
+            (knee+v(.021, .055), .041, .049, GOLD)], n, METAL)
+        if great or angel:
+            m.vane(shin, ankle+v(.024, .01), knee+v(.045, -.032), .019, X, GOLD, EDGE, METAL, .18)
+            m.sun(shin, knee+v(.033, 0, .057*s), s*Z, .033, rays=5)
+        if great:
+            for i in range(3):
+                t = .25+i*.19
+                origin = (1-t)*knee+t*hip
+                m.loft(thigh, steel, [(origin-.034*Y, .071, .071, BRONZE),
+                                      (origin-.026*Y, .071, .069, GOLD),
+                                      (origin-.018*Y, .068, .067),
+                                      (origin+.036*Y, .065, .065)], 9, METAL)
+            for i in range(3):
+                p = ankle+(1.95-.4*i)*toe+Y*(.009*i-.022)
+                m.tube(foot, GOLD, p-Z*.039, p+Z*.039, .004, n=5, finish=METAL)
+    else:
+        pants = '49362a'
+        m.loft(thigh, SKIN if m.name == 'zealot' else pants, [
+            (knee-.033*Y, .047, .046), (knee+.033*Y, .057, .048),
+            (.65*knee+.35*hip, .056, .052), (hip, .068, .063)], 7, FLESH if m.name == 'zealot' else CLOTH)
+        wrap = m.name == 'pikeman'
+        m.loft(shin, '978165' if wrap else BOOT, [
+            (ankle-.005*Y, .041, .039), (ankle+.04*Y, .038, .036),
+            (.52*ankle+.48*knee, .051, .043), (.38*ankle+.62*knee, .055, .049, BELT),
+            (.34*ankle+.66*knee, .047, .044, pants), (.17*ankle+.83*knee, .054, .047, pants),
+            (knee, .051, .046, SKIN if m.name == 'zealot' else pants)], 7)
+        for t in (.15, .32, .49) if wrap else (.12, .51):
+            p = (1-t)*ankle+t*knee
+            m.tube(shin, LINEN if wrap else '815337', p-.009*Y-.004*X, p+.004*Y+.003*X,
+                   .042+.026*t, n=7)
+    return thigh
+
+
+def skirt(m, cloth, field, zeal, monk, plate, legs, angel, great):
+    hem = m.bone('Mantle', 0, v(0, .601))
+    stride, spread, _ = STANCES[m.name]
+    base = .112 if monk or angel else .344 if field or m.name == 'paladin' else .221
+    width = spread + (.159 if monk or angel else .101)
+    length = stride + (.116 if monk or angel else .078 if field else .049)
+    billow = .254 if angel else .197 if m.name == 'sacred-warrior' else .026
+    if not (great or zeal or angel):
+        m.loft(hem, cloth if monk else DARK, [
+            (v(0, base-.045 if field or monk else .308), length*.71, width*.72),
+            (v(0, .477), .099, .126), (v(0, .606), .084, .109, DARK, 0)],
+            16 if monk else 10, CLOTH if monk else MAIL, folds=.12 if monk else 0)
+    # Cut a front tabard and a trailing back panel, leaving slits over the thigh armour.
+    crest = angel or great or m.name == 'priest'
+    for front in (True, False):
+        count = 16 if monk or angel or great or field else 10
+        centre = 0 if front else pi
+        span = 1.68 if monk else 1.48 if field else 1.16 if zeal else .61 if front else 1.43
+        band = '6b422c' if m.name == 'monk' else '967441' if zeal else '466887'
+        for i in range(count+1):
+            t = i*2/count-1
+            a = centre + span*t
+            x, z = cos(a), -sin(a)
+            wind = billow*(1-x)*.5
+            edge = base+.022*sin(3*a)+.014*cos(5*a)+(.033*(i%2) if zeal else 0)
+            if angel and front:
+                edge += .118*abs(t)
+            if angel and not front:
+                # The cape flies back and to one side, exposing the gilded greaves.
+                wind += .124*(1-t*t)
+                edge += .092*(1-t*t)+.042*sin(6*t)
+            extent = (1-.14*(i%2))*(1+.045*sin(5*a))
+            top = v(x*.084, .619, z*.103)
+            sweep = -z*stride*.32 if field or zeal else 0
+            tip = v(x*length-wind+sweep, edge, z*width)*extent
+            if angel and not front:
+                tip[2] += (.21+.09*sin(5*t))*(1-t*t)
+            tip[1] = edge
+            if field and front:
+                tip[0] += .026
+            if front and angel:
+                tip[0] += .055
+            if monk and m.name == 'monk':
+                tip[1] += .027*(i%2)+.052*max(0, -z)
+            leg = legs[1 if z > 0 else -1]
+            joint = blend(hem, leg, min(.78, abs(z)) if front else abs(z)*.48)
+            edge_tint = band if abs(t) == 1 and not field else cloth
+            if m.name == 'priest' and front and abs(i-count//2) == 1:
+                edge_tint = band
+            start = len(m.xyz)
+            for u, col in ((0, cloth if field else GOLD if plate else band), (.046, band),
+                           (.089, edge_tint), (.53, edge_tint), (.79, edge_tint), (1, edge_tint)):
+                p = (1-u)*tip+u*top
+                p += sin(pi*u)*v(.029*x, .017*sin(4*a+u*4), .023*z)
+                if u == .79:
+                    p += v(.009*x, .009*sin(2*a), .008*z)
+                index = m.point(0 if u == 1 else joint, p, col, CLOTH)
+                if i%2:
+                    m.colours[index] *= .66 if monk else .78
+            if i:
+                for j in range(start, start+5):
+                    m.tris.extend([(j-6, j, j+1), (j-6, j+1, j-5)])
+            if front and i == count//2 and crest:
+                # Keep the crest on the same centre pleat as the fabric it decorates.
+                emblem = m.xyz[start+3]+.002*X
+    if crest:
+        m.sun(hem, emblem, X, .038 if monk else .047)
+    if angel or great or m.name in ('inquisitor', 'crusader', 'guardian'):
         for s in SIDES:
-            tip = v(width*.92, base-.025+(s+1)*.013, s*.045)
-            belt = v(.111, .564, s*.038)
-            m.loft(0, cloth, [(tip, .014, .037, trim, hem),
-                             (tip+.019*Y, .014, .038, cloth, hem),
-                             (v(.15, .462, s*.043), .017, .04), (belt, .017, .04)], 4)
-    # Skin the cloth over each leg. Let the centre pleat swing freely between them.
-    for i in range(start, len(m.xyz)):
-        _, y, z = m.xyz[i]
-        if y < base+.04:
-            thigh, shin = legs[1 if z > 0 else -1]
-            weight = min(abs(z)*12, .76)
-            calf = .46 if monk else 0
-            m.bones[i] = (hem, thigh, shin, 0)
-            m.weights[i] = (1-weight, weight*(1-calf), weight*calf, 0)
-    if m.name in ('sacred-warrior', 'crusader', 'priest', 'seraph', 'radiant-spirit'):
+            for i in range(3 if great else 2 if angel or m.name == 'inquisitor' else 1):
+                k = i*.024
+                c = v(.015, -k+.573, s*(.092+k))
+                m.loft(legs[s], 'dab268' if angel else STEEL, [(c-.084*Y, .105, .068, GOLD), (c-.068*Y, .102, .064),
+                                        (c, .076, .042, BRONZE)], 8 if angel or great else 7, METAL)
+
+
+def torso(m, chest, steel, cloth, field, zeal, monk, plate, angel, great):
+    stock = m.name == 'marksman'
+    shell = SKIN if zeal else '613a26' if stock else steel if angel or great else cloth
+    mode = METAL if great or angel else FLESH if zeal else LEATHER if stock else CLOTH
+    n = 18 if mode == METAL else 12
+    waist = .082 if m.name == 'radiant-spirit' else .096
+    bodice = len(m.xyz)
+    m.loft(chest, shell, [
+        (v(0, .587), waist, .101, shell, 0),
+        (v(0, .634), waist, .116),
+        (v(.004, .657), waist+.013, .123),
+        (v(0, .71), waist, .125),
+        (v(.013, .827), .115, .154),
+        (v(.003, .889), .11, .16),
+        (v(0, .930), .067, .101)], n, mode, folds=.053 if not zeal and mode == CLOTH else 0)
+    if mode == CLOTH:
+        # Gather the shirt along oblique lines where it tucks into the belt.
+        for i in range(bodice, len(m.xyz)):
+            p = m.xyz[i]
+            angle = 2*pi*(i-bodice)/n
+            pinch = sin(4*angle+13*p[1]) * max(0, 1-abs(p[1]-.67)/.17)
+            p[1] += .017*pinch
+            p[0] += .014*pinch*cos(angle)
+            m.finish[i] = (17, .5-.48*sin(angle), min(1., max(0., (.906-p[1])/.27)))
+    if field or zeal:
         for s in SIDES:
-            m.vane(hem, v(-.08, .58, .08*s), v(-.35, base-.026, .175*s), .096, Z*s,
-                   IVORY, BLUE, bend=.44)
-
-
-def torso(m, chest, steel, trim, cloth, field, zeal, monk, plate, gold):
-    is_stock = m.name == 'marksman'
-    shell = SKIN if zeal else BELT if is_stock else steel if plate and gold or m.name == 'paladin' else cloth
-    width = .142 if m.name == 'radiant-spirit' else .169
-    m.loft(chest, shell, [(v(0, .535), .101, .116, shell, 0), (v(0, .64), .108, .125),
-                          (v(.009, .80), .132, width), (v(.005, .87), .117, width+.007),
-                          (v(.007, .939), .088, .102)], 12, METAL if shell == steel else CLOTH)
-    m.loft(0, BELT if not zeal else LINEN, [(v(0, .522), .132, .151), (v(0, .579), .123, .14)], 12)
-    m.tube(0, trim, v(.109, .557), v(.132, .557), .029, .028, 4, METAL)
-    m.tube(chest, SKIN if zeal else DARK, v(.013, .91), v(.018, 1.01), .085, .067,
-           8, CLOTH if zeal else MAIL)
-    if plate or is_stock:
-        m.loft(chest, trim, [(v(.008, .907), .125, .139), (v(.007, .95), .097, .112, steel)], 10, METAL)
+            hub = v(0, .878, s*.133)
+            m.loft(chest, SKIN if zeal else DARK, [
+                (hub-.06*Y, .056, .054),
+                (hub-.009*Y, .070, .067),
+                (hub+.031*Y, .061, .057),
+                (hub+.049*Y, .036, .038)], 8, FLESH if zeal else MAIL)
+    # A narrow livery strip remains visible when the camera looks down on the back.
+    m.vane(chest, v(-.070, .921), v(-.093, .611), .051, -X, BLUE, BLUE, TEAM, .14)
+    belt = 'a58658' if monk or zeal else BRONZE if angel or great else BOOT
+    m.loft(0, belt, [(v(0, .595), .105, .123), (v(0, .626), .103, .119)], 12, METAL if great or angel else LEATHER)
+    m.tube(0, GOLD if not field else BRONZE, v(.103, .613), v(.115, .613), .023, .017, 6, METAL)
+    m.vane(0, v(.109, .617), v(.155, .474, .032), .019, X, belt, belt, LEATHER, bend=.21)
+    if zeal:
+        m.loft(chest, SKIN, [(v(.0, .887), .089, .111), (v(.014, .941), .061, .063),
+                              (v(.04, .987), .042, .042)], 10, FLESH)
+    else:
+        m.tube(chest, SHADOW if monk else DARK, v(.013, .91), v(.018, .959 if monk else .99),
+               .060, .044, 8, MAIL)
+    if not zeal and not monk:
+        m.loft(chest, DARK, [(v(0, .906), .115, .155, GOLD if plate else DARK),
+                              (v(.003, .935), .083, .095, steel if plate else DARK),
+                              (v(.012, .951), .065, .070, GOLD if plate else DARK)], 10, METAL if plate else MAIL)
     if zeal:
         for s in SIDES:
-            m.oval(chest, SKIN, v(.091, .828, s*.073), (.067, .077, .081))
-        m.tube(chest, LINEN, v(-.03, .917, -.135), v(.118, .61, .095), .057, .028)
-    if is_stock:
-        for s in SIDES:
-            for i in range(4):
-                m.tube(chest, BRONZE, v(.085, .623+i*.067, s*.078), v(.117, .623+i*.067, s*.078),
-                       .009, .008, 4, METAL)
-    m.sun(chest, v(.144 if not zeal else .16, .802), X,
-          .043 if zeal or m.name == 'monk' else .061 if field else .096)
-    # A narrow livery strip remains visible when the camera looks down on the back.
-    m.vane(chest, v(-.092, .937), v(-.117, .574), .085, -X, BLUE, BLUE, TEAM, .39)
+            m.oval(chest, SKIN, v(.092, .84, s*.065), (.05, .067, .067), 7, FLESH)
+        m.loft(chest, LINEN, [(v(.09, .621, .022), .018, .032),
+                              (v(.103, .746, .052), .016, .031),
+                              (v(.122, .843, .083), .019, .028),
+                              (v(.061, .911, .112), .012, .037),
+                              (v(0, .946, .114), .015, .031)], 7, folds=.15)
+        for i in range(3):
+            y=.566+.018*i
+            m.loft(0, BELT if i == 1 else 'a77e51', [(v(0, y), .122, .141), (v(0, y+.021), .119, .14)], 11)
     if monk:
-        m.loft(chest, cloth, [(v(0, .764), .163, .242, trim), (v(0, .798), .164, .237),
-                              (v(0, .919), .134, .201), (v(0, .953), .114, .125)], 16, folds=.084)
-
-
-def hood(m, head, chest, cloth, trim):
-    # Recessed opening surrounded by a flared cowl. The face stays completely shaded.
-    m.loft(head, cloth, [(v(-.169, 1.037), .038, .029), (v(-.056, 1.065), .145, .128),
-                        (v(.055, 1.075), .152, .137), (v(.141, 1.08), .125, .104, trim)], 10,
-           axis=X, across=Y)
-    m.loft(head, SHADOW, [(v(.14, 1.081), .108, .086), (v(.148, 1.076), .104, .082)], 10,
-           axis=X, across=Y)
-    m.spike(head, cloth, v(.061, 1.15), v(.181, 1.167), .062, CLOTH)
-    if m.name == 'priest':
+        m.loft(chest, cloth, [(v(0, .808), .138, .221, '85562d' if m.name == 'monk' else GOLD),
+                              (v(0, .834), .14, .213), (v(0, .919), .123, .168),
+                              (v(0, .956), .095, .107)], 18, folds=.119)
         for s in SIDES:
-            m.tube(chest, GOLD, v(.11, .937, s*.077), v(.149, .593, s*.061), .014, .016, 5, METAL)
-
-
-def great_helm(m, head, steel, trim, plume):
-    m.loft(head, steel, [(v(.016, .97), .093, .099), (v(.044, 1.037), .115, .108),
-                         (v(.03, 1.144), .117, .108), (v(.022, 1.182), .094, .087)], 12, METAL)
-    m.loft(head, SHADOW, [(v(.041, 1.069), .12, .109), (v(.039, 1.094), .12, .11)], 12)
-    m.loft(head, trim, [(v(.032, 1.096), .134, .115), (v(.032, 1.116), .122, .111)], 12, METAL)
-    m.vane(head, v(.16, 1.11), v(.144, .993), .021, X, trim, STEEL, METAL)
-    if plume:
-        root = v(-.014, 1.17)
-        tail = m.bone('Plume', head, root)
-        m.tube(tail, GOLD, root, root+.069*Y, .04, .028, 6, METAL)
-        for i in range(6):
-            fan = v(-.2, 1.31-.017*i, .023*(i-3))
-            end = v(-.48+.026*i, 1.014-.04*i, .022*(i-3))
-            m.vane(tail, root, fan-.064*X, .071, Z, LINEN, IVORY, bend=.24)
-            m.vane(tail, fan+.057*X, end, .074, Z, IVORY, PALE, bend=.3)
-
-
-def face(m, head, angel, plate, trim):
-    c = v(.039, 1.058)
-    bald = m.name in ('inquisitor', 'zealot')
-    long = m.name == 'seraph'
-    m.loft(head, SKIN, [(c+v(.031, -.101), .054, .05), (c+v(.013, -.056), .086, .083),
-                        (c+.037*Y, .099, .089), (c+v(-.014, .096), .072, .064),
-                        (c+v(-.016, .109), .045, .04)], 10)
-    m.spike(head, SKIN, c+v(.094, .005), c+v(.129, -.027), .022, CLOTH, 4)
-    m.tube(head, '753b32', c+v(.105, -.047, -.026), c+v(.105, -.047, .026), .005, .005, 4)
-    hair = 'eeb75b' if angel else '53301e'
-    for s in SIDES:
-        eye = c+v(.094, -.002, s*.034)
-        m.oval(head, SHADOW, eye, (.011, .012, .023), 6)
-        m.oval(head, EDGE if angel else LINEN, eye+.006*X, (.007, .008, .016), 5, LIGHT if angel else CLOTH)
-        m.oval(head, SHADOW, eye+.012*X, (.004, .008, .006), 5)
-        m.tube(head, hair if angel else SHADOW, c+v(.103, .009, s*.012), c+v(.078, .021, s*.065), .009, .008, 4)
-        if bald:
-            m.vane(head, c+v(.088, -.009, s*.048), c+v(.055, -.059, s*.075), .008, s*Z,
-                   '8c4537', 'ab6343')
-        m.oval(head, SKIN, c+v(-.022, -.016, s*.081), (.018, .033, .018), 5)
-        if not bald:
-            m.tube(head, hair, c+v(-.019, .067, s*.058), c+v(-.051, -.062, s*.061), .04, .039, 5)
-    if m.name in ('marksman', 'archer', 'footman'):
-        m.loft(head, hair, [(c+v(.056, -.123), .034, .032), (c+v(.056, -.069), .061, .072),
-                            (c+v(.047, -.048), .063, .087)], 8)
-    if bald:
-        return
-    if angel:
-        strand = m.bone('Plume', head, c-.073*X)
-        for i in range(7):
-            root = c+v(-.046, .08-.012*i, (i-3)*.024)
-            m.vane(strand, root, root+v(-.27+.012*i, -.15-.016*i, .017*(i-3)), .06,
-                   Z, GOLD, EDGE, bend=.44)
-    if long:
-        m.oval(head, hair, c+v(-.02, .064), (.114, .081, .101), 9, FUR)
-        return
-    leather = m.name == 'archer'
-    mat, cap = (CLOTH, '965129') if leather else (METAL, GOLD if angel else STEEL)
-    m.loft(head, cap, [(c+.046*Y, .118, .111), (c+.091*Y, .113, .102),
-                       (c+.133*Y, .075, .068), (c+.146*Y, .029, .029)], 10, mat)
-    brim = .123 if leather or angel or m.name in ('pikeman', 'crusader') else .179
-    m.loft(head, cap, [(c+.039*Y, brim, brim*.91, trim if plate or m.name == 'marksman' else cap),
-                       (c+.052*Y, brim*.96, brim*.87), (c+.076*Y, .11, .11)], 12, mat)
-    if plate and not angel:
+            m.tube(0, LINEN, v(.104, .609, .013*s), v(.17, .409+.023*s, .017*s), .01, n=5)
+            p = v(.17, .409+.023*s, .017*s)
+            m.oval(0, 'ad7942', p, (.014, .024, .014), 5)
+            m.tube(0, BRONZE if m.name == 'priest' else LINEN, p-.011*Y, p-.042*Y, .008, .018)
+        if m.name == 'priest':
+            for s in SIDES:
+                m.vane(chest, v(.062, .957, .096*s), v(.12, .619, .049*s), .024, X, GOLD, BLUE, bend=1.81)
+    if stock or great or angel:
         for s in SIDES:
-            m.vane(head, c+v(.03, .061, .098*s), c+v(.039, -.095, .081*s), .064, Z*s,
-                   STEEL, PALE, METAL, .21)
-        m.vane(head, c+v(.118, .076), c+v(.14, -.037), .018, X, GOLD, EDGE, METAL)
-    if plate:
-        m.sun(head, c+v(.115, .078), X, .041)
-    if angel:
-        for i in range(5):
-            m.vane(head, c+v(.052, .09, (i-2)*.012), c+v(-.12-.022*i, .284-i*.022, .017*(i-2)),
-                   .057, Z, GOLD, EDGE, METAL)
+            p = v(.099, .878, s*.079)
+            m.vane(chest, p, v(.099, .643, s*.056), .017, X, BRONZE, GOLD, METAL, bend=.45)
+            if stock:
+                for i in range(4):
+                    p = v(.082, .664+i*.057, .077*s)
+                    m.tube(chest, BRONZE, p-.015*X, p+.014*X, .007, n=4, finish=METAL)
+            if great or angel:
+                for k in range(3):
+                    a = v(.121, .762-.046*k)
+                    m.vane(chest, a, v(.039, .836-.056*k, s*.139), .018, X, EDGE, GOLD, METAL, .76)
+    m.sun(chest, v(.14 if monk or zeal else .128, .832), X,
+          .033 if zeal or m.name == 'monk' else .042 if field else .066)

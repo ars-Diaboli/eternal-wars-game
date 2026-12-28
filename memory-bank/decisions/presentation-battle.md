@@ -20,6 +20,7 @@
 | [814](#adr-814-ground-contact-and-atmosphere-in-battle-2026-12-28) | Ground contact and atmosphere in battle (2026-12-28) | implemented |
 | [815](#adr-815-skinned-haven-combat-models-2026-12-28) | Skinned Haven combat models (2026-12-28) | partly superseded by ADR-819 |
 | [816](#adr-816-faction-streets-and-defenses-in-sieges-2026-12-28) | Faction streets and defenses in sieges (2026-12-28) | implemented |
+| [820](#adr-820-portrait-materials-for-haven-sylvan-and-academy-creatures-2026-12-28) | Portrait materials for Haven, Sylvan and Academy creatures (2026-12-28) | implemented |
 
 ### ADR-314: The battle HUD restyle: side plates, a bottom row of the stack panel, the timeline and a 4 × 2 action grid; spells and warcries in a battle spell book; an attack estimate with kills and the return blow (ADR-110, ADR-156, ADR-195, ADR-309, owner, 2026-11-26)
 
@@ -210,3 +211,14 @@ still belong to the encounter terrain. This keeps the town recognisable away fro
 Build the street from the visible fort level and town type. The houses convey no information about
 what the defender has built. Keep the fittings on the [target they belong to](../../docs/design/presentation/battle.md#battle-screen)
 so damage and restoration agree without extra state. Keep the passage clear through the middle.
+
+### ADR-820: Portrait materials for Haven, Sylvan and Academy creatures (2026-12-28)
+
+**Status**: implemented
+
+Extend ADR-815 and ADR-819. The first silhouettes and bright, uniformly smooth surfaces made
+the figures look like toys beside their painted portraits. Fit the stance, equipment and drape
+to the approved art and reuse its [material samples](../../tools/haven/README.md#portrait-materials)
+on all 54 articulated models for Haven, Sylvan and Academy. Local shadows and one shared atlas
+preserve detail inside the existing triangle and surface limits. Check distant figures in shadow
+and inspect equipment from the front, side and rear as well as during attacks.

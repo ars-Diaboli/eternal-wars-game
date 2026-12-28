@@ -11,6 +11,18 @@ Budget the complete skinned actor with weapons and wings at 2560 × 1440 High, 1
 63 px/m. Keep the 2 px² review threshold and [authoring limits](../../../docs/technical/geometry.md#authoring-limits).
 Use 1.5–2× the visible detail of comparable scenery. Check battle fit on the actual formation plates.
 
+## Sylvan and Academy
+
+Follow the [Sylvan](../../../docs/content/prompts/creature-icons/sylvan.md) and
+[Academy](../../../docs/content/prompts/creature-icons/academy.md) paintings for stance,
+clothing, weapons and anatomy. Compare a pair from the front, side and rear. The silver
+Pegasus needs a recognisable armoured rider and the two firebirds need distinct wing arcs.
+Check the stone and obsidian wing joints, four Naga hands and the continuous tail seam.
+Preserve the release point of every shooter. See [portrait materials](../README.md#portrait-materials)
+for the atlas and UV convention.
+
+## Fitted size and limits
+
 | Catalogue size | Estimated fitted pixels | Target triangles | Cap |
 |---|---:|---:|---:|
 | Small | 36 × 48 | 2,100 | 3,000 |

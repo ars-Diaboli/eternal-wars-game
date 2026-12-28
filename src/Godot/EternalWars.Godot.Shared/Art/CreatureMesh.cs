@@ -12,6 +12,13 @@ internal static class CreatureMesh
 
     public static string PathFor(string id) => $"res://shared/scenes/battle/{id.Replace('.', '/')}.glb";
 
+    public static ShaderMaterial Paint(string shader)
+    {
+        var material = new ShaderMaterial { Shader = GD.Load<Shader>($"res://shared/shaders/{shader}.gdshader") };
+        material.SetShaderParameter("creature_livery", GD.Load<Texture2D>("res://shared/textures/creature_livery.png"));
+        return material;
+    }
+
     public static Model Read(PackedScene source)
     {
         var scene = source.Instantiate();

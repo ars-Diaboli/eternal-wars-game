@@ -16,58 +16,125 @@ def shoulder(s):
     return v(0, .88, .164*s)
 
 
+TIMBER, LEATHER = 6, 7
+
+
+def socket(side):
+    # The academy and dungeon workshops still share the broader shoulder().
+    return v(0, .88, .133*side)
+
+
+def hand_mesh(m, wrist, p, side, grip, plated, palm):
+    skin = 'b87752' if not plated else STEEL
+    finish = METAL if plated else CLOTH
+    if palm:
+        axis = unit(v(.72, .24, .69*side)) if m.name == 'seraph' else direction(.21)
+        across = np.cross(axis, Y)
+        m.loft(wrist, skin, [(p-.041*axis, .023, .017), (p, .032, .018),
+                             (p+.029*axis, .034, .012)], 6, finish, axis, across)
+        for i, length in enumerate((.051, .059, .054, .041)):
+            a = p+.019*axis+(i-1.5)*.015*across*side
+            m.tube(wrist, skin, a, a+length*axis+.011*Y+(i-1.5)*.005*across*side, .009, .006, 4)
+        m.tube(wrist, skin, p, p-.044*across*side+.028*Y+.017*axis, .016, .009, 5)
+    else:
+        out = side*Z
+        f = unit(np.cross(grip, out))*side
+        m.loft(wrist, skin, [(p-.046*grip, .024, .023), (p-.016*grip, .036, .037),
+                             (p+.035*grip, .034, .035)], 6, finish, grip, f)
+        # Knuckles wrap across the shaft. A contrasting thumb crosses the fist.
+        for i in range(4):
+            q = p+grip*(.026-i*.017)+f*.023
+            m.tube(wrist, skin, q+.023*out, q+.013*f-.015*out, .012, .008, 4, finish)
+        m.tube(wrist, skin, p+.028*grip-.021*f+.02*out, p+.017*grip+.026*f+.029*out,
+               .016, .009, 4, finish)
+
+
 def equip(m, chest, metal, cloth, plate, monk):
-    def sleeve(side, upper, elbow, fore, hand, wrist, open_palm=False, follow=False):
-        root = shoulder(side)
+    def sleeve(side, upper, elbow, fore, hand, wrist, open_palm=False, follow=False, grip=Y):
+        root = socket(side)
         zeal = m.name == 'zealot'
         angel = m.name in ('radiant-spirit', 'seraph')
-        flesh = zeal or monk or angel
-        gauntlet = SKIN if flesh else metal if plate else BOOT
-        glove = METAL if plate and not flesh else CLOTH
-        # The forward edge of each cuff travels with its own hand, including on the bowstring.
-        arm = SKIN if zeal else cloth if monk else DARK
-        shader = CLOTH if monk or zeal else MAIL
+        flesh = zeal or (m.name == 'seraph')
+        arm = SKIN if flesh else cloth if monk else DARK
+        shader = CLOTH if monk or flesh else MAIL
         hinge = blend(fore, wrist, .27) if follow else fore
-        radius = .084 if zeal or monk else .072
-        m.tube(upper, arm, root, elbow, radius, .061, 7, shader, hinge)
-        m.oval(hinge, metal if plate else arm, elbow, (.065, .075, .065), 6, METAL if plate else shader)
-        if plate:
-            hub = root+Z*(.017*side)
-            width = .108 if m.name in ('sacred-warrior', 'seraph') else .093
-            m.loft(upper, metal, [(hub-.077*Y, width, .095, GOLD),
-                                  (hub-.055*Y, width+.006, .101),
-                                  (hub+.028*Y, width, .094),
-                                  (hub+.079*Y, width*.54, .061)], 8, METAL)
-            if angel or m.name == 'sacred-warrior':
-                m.sun(upper, hub+.097*side*Z, Z*side, .061)
-        else:
-            m.oval(upper, arm, root, (.082, .094, .087), 7, shader)
-            if not (zeal or monk):
-                m.tube(upper, cloth, root, root*.68+elbow*.32, .089, .087, 7)
-        arm_colour = metal if plate else LINEN if zeal else arm
-        cuff = GOLD if plate or m.name == 'priest' else BELT
-        axis = unit(hand-elbow)
-        # Keep the second ring at the elbow bound to the articulated forearm.
+        limb, axis = unit(elbow-root), unit(hand-elbow)
         join = blend(fore, wrist, .76)
-        end = hand*.76+elbow*.24
-        r = .1 if monk else .046
-        m.loft(fore, arm_colour, [(elbow, .055, .055, arm_colour, hinge),
-                                  (elbow*.74+hand*.26, .07, .07, arm_colour, hinge),
-                                  (end, r, r, arm_colour, join),
-                                  (hand, .041, .041, gauntlet, wrist)], 7,
-               METAL if plate else shader, axis, Z)
-        m.tube(join, cuff, end-axis*.022, end+axis*.009, r+.007, r+.008, 7, METAL if cuff == GOLD else CLOTH)
-        if open_palm:
-            m.oval(wrist, SKIN, hand, (.061, .031, .052))
-            for i in range(-2, 2):
-                base = hand+v(.029, 0, (i+.5)*.021)
-                m.tube(wrist, SKIN, base, base+v(.066-abs(i+.5)*.009, .021, i*.004),
-                       .013, .009, 4)
-            m.tube(wrist, SKIN, hand, hand+v(.036, .044, -.045*side), .022, .012, 5)
+        end = hand-.052*axis
+        trim = GOLD if plate else BRONZE
+        if monk:
+            # Drop the lower edge of the bell sleeve vertically, independent of the forearm.
+            n = 12
+            m.loft(upper, cloth, [(root-.044*limb, .055, .061), (root+.054*limb, .082, .084),
+                                  (elbow, .084, .074, cloth, hinge)], n, CLOTH, limb, Z, .1)
+            start = len(m.xyz)
+            fall = unit(axis-Y*axis[1])
+            trim = GOLD if m.name == 'priest' else BELT
+            lining = BLUE if m.name == 'priest' else BOOT
+            cuff = end-.113*Y
+            m.loft(fore, cloth, [(elbow-.046*fall-.015*Y, .066, .097, cloth, hinge),
+                                  (elbow-.082*Y, .081, .173, cloth, hinge),
+                                  (elbow*.65+hand*.35-.108*Y, .094, .191, cloth, hinge),
+                                  (cuff-.023*axis, .083, .194, cloth, join),
+                                  (cuff, .086, .198, trim, join),
+                                  (cuff+.003*axis, .073, .186, lining, join),
+                                  (cuff-.049*axis, .061, .165, BOOT, join)],
+                   n, CLOTH, fall, np.cross(Y, fall), .12)
+            # Pull the underside back so the sleeve falls in an asymmetric sweep.
+            for i in range(start, len(m.xyz)):
+                m.xyz[i][0] -= max(0, end[1]-.06-m.xyz[i][1])*.26
+            m.tube(join, SKIN, end-.067*axis, hand, .032, .023, tip=wrist)
         else:
-            m.oval(wrist, gauntlet, hand, (.057, .069, .056), 7, glove)
-            m.tube(wrist, gauntlet, hand+v(-.015, .034, .032*side),
-                   hand+v(.036, .009, .046*side), .017, .014, 5, glove)
+            width = .061 if zeal else .056
+            m.loft(upper, arm, [(root-.053*limb, .034, .034),
+                                (root+.008*limb, width, width),
+                                (root*.57+elbow*.43, width-.005, width+.002),
+                                (elbow, .039, .039, arm, hinge)], 8, shader, limb, Z)
+            if plate:
+                # The pauldron follows the angle of the humerus in every pose.
+                hub = root+Z*(.017*side)
+                n = 10 if angel or m.name in ('sacred-warrior','paladin') else 8
+                rings = [(hub-.075*limb, .035, .035, STEEL), (hub-.035*limb, .076, .075),
+                         (hub+.021*limb, .086, .09), (hub+.037*limb, .089, .093, trim),
+                         (hub+.044*limb, .065, .065, DARK), (hub+.087*limb, .074, .076, trim)]
+                if n == 10 or m.name == 'guardian':
+                    rings.extend([(hub+.094*limb, .059, .057, DARK),
+                                  (hub+.137*limb, .066, .068, trim)])
+                m.loft(upper, metal, rings, n, METAL, limb, Z)
+                if not angel:
+                    # The gilded edge turns under into a dark, overlapping rerebrace.
+                    low = root+.147*limb
+                    m.loft(upper, metal, [(low-.064*limb, .055, .055, DARK),
+                                          (low-.051*limb, .062, .065, trim),
+                                          (low-.009*limb, .058, .059),
+                                          (low, .06, .061, trim)], 8, METAL, limb, Z)
+            elif m.name == 'marksman':
+                m.loft(upper, cloth, [(root-.055*limb, .049, .046), (root+.026*limb, .069, .068),
+                                      (root+.068*limb, .069, .063, BLUE)], 7, CLOTH, limb, Z)
+            if plate:
+                # Fitted couter covers the mail gap through a full elbow bend.
+                m.loft(hinge, metal, [(elbow-.081*limb, .049, .05, DARK),
+                                      (elbow-.066*limb, .055, .056, trim),
+                                      (elbow, .057, .059),
+                                      (elbow+.032*limb, .049, .047),
+                                      (elbow+.051*limb, .021, .021, trim)], 7, METAL, limb, Z)
+            else:
+                m.oval(hinge, arm, elbow, (.045, .052, .045), 6, shader)
+            bracer = metal if plate else LINEN if zeal else BELT if m.name in ('marksman','archer') else DARK
+            finish = METAL if plate else CLOTH if zeal else LEATHER if bracer == BELT else MAIL
+            m.loft(fore, bracer, [(elbow, .039, .04, arm, hinge),
+                                   (elbow*.76+hand*.24, .049, .05, trim if plate else arm, hinge),
+                                   (elbow*.67+hand*.33, .05, .051),
+                                   (end, .031, .031, trim if plate else bracer, join),
+                                   (hand, .022, .022, bracer, wrist)], 7, finish, axis, Z)
+            if plate:
+                m.tube(join, trim, end-axis*.011, end+axis*.005, .036, .038, 7, METAL)
+            if zeal:
+                for t in (.36, .51, .64, .77):
+                    q = elbow*(1-t)+hand*t
+                    r = .061-.031*t
+                    m.tube(blend(fore, wrist, t), LINEN, q-axis*.012, q+axis*.012, r+.004, r, 7)
+        hand_mesh(m, wrist, hand, side, grip, plate and not angel, open_palm)
 
     if m.name in ('archer', 'marksman'):
         ranged(m, chest, sleeve)
@@ -82,17 +149,28 @@ def equip(m, chest, metal, cloth, plate, monk):
 def duelist(m, chest, sleeve):
     seraph = m.name == 'seraph'
     raised = m.name != 'footman'
-    elbow = v(.018, .702, .246) if raised else v(-.021, .65, .225)
-    hand = v(.189, .882, .284) if raised else v(.21, .583, .242)
-    arm = m.bone('UpperArm', chest, shoulder(1), 1)
+    if seraph:
+        elbow, hand, angle = v(.015, .717, .295), v(.124, .79, .508), 1.18
+    elif raised:
+        elbow, hand, angle = v(.018, .979, .33), v(.159, 1.148, .327), .486
+    else:
+        elbow, hand, angle = v(-.022, .663, .194), v(.132, .483, .247), -.33
+    arm = m.bone('UpperArm', chest, socket(1), 1)
     fore = m.bone('Elbow', arm, elbow, 1)
     grip = m.bone('Sword', fore, hand, 1)
-    sleeve(1, arm, elbow, fore, hand, grip)
-    sword(m, grip, hand, direction(1.23 if raised else .16), .825 if seraph else .58,
-          GOLD if raised else DARK, flame=seraph)
-    free = m.bone('Prayer' if seraph else 'Shield', chest, shoulder(-1), -1)
-    elbow = v(.084, .687, -.245)
-    hand = v(.349, .769, -.245) if seraph else v(.308, .687, -.177)
+    axis = direction(angle)
+    sleeve(1, arm, elbow, fore, hand, grip, grip=axis)
+    blade = len(m.xyz)
+    haven_blade(m, grip, hand, axis, .673 if seraph else .533 if raised else .483,
+                GOLD if raised else DARK, flame=seraph)
+    if seraph:
+        # Turn the flame across the open palm instead of sighting down its edge.
+        for i in range(blade, len(m.xyz)):
+            x, y, z = m.xyz[i] - hand
+            m.xyz[i] = hand + v(.6*x+.8*z, y, -.8*x+.6*z)
+    free = m.bone('Prayer' if seraph else 'Shield', chest, socket(-1), -1)
+    elbow = v(.021, .742, -.317) if seraph else v(.062, .683, -.206)
+    hand = v(.158, .829, -.517) if seraph else v(.267, .695, -.129)
     fore = m.bone('Forearm', free, elbow, -1)
     wrist = m.bone('Grip', fore, hand, -1)
     sleeve(-1, free, elbow, fore, hand, wrist, open_palm=seraph)
@@ -128,157 +206,228 @@ def sword(m, grip, hand, axis, length, trim, great=False, flame=False):
                 m.vane(grip, root, tip, .042, s*Z, 'ff8a23', EDGE, LIGHT, .39)
 
 
+def haven_blade(m, grip, hand, axis, length, trim, great=False, flame=False):
+    edge = np.cross(Z, axis)
+    guard = hand+(.154 if great else .082)*axis
+    pommel = hand-(.212 if great else .102)*axis
+    width = .042 if great else .031 if flame else .023
+    reach = .133 if great else .116 if flame else .088
+    m.tube(grip, BELT, pommel, guard, .016, .018, 6, LEATHER)
+    m.oval(grip, trim, pommel, (.032, .041, .032), 6, METAL)
+    # A ridged blade catches light on both bevels even at the battle camera's far stop.
+    m.loft(grip, PALE, [(guard, width, .011, STEEL), (guard+axis*.066, width, .012),
+                        (guard+axis*length*.8, width*.64, .008),
+                        (guard+axis*length, .001, .001, EDGE if flame else PALE)],
+           4, LIGHT if flame else METAL, axis, edge)
+    rings = []
+    for t in (-1, -.88, 0, .88, 1):
+        p = guard+edge*reach*t
+        if flame or great:
+            p += axis*.016*abs(t)
+        r = .02 if abs(t) == 1 or t == 0 else .012
+        rings.append((p, r, r*.8))
+    m.loft(grip, trim, rings, 6, METAL, edge, axis)
+    if great or flame:
+        for s in SIDES:
+            m.sun(grip, guard+Z*s*.014, Z*s, .044, flame, 6)
+            if great:
+                for t in (.103, .197):
+                    lug = guard+axis*t
+                    m.spike(grip, trim, lug, lug-.035*axis+s*edge*.069, .026)
+            else:
+                for i in range(5):
+                    root = guard+axis*(.041+.099*i)+s*edge*.016
+                    tip = root+axis*(.16-.003*i)+s*edge*(.013+.011*(i % 2))
+                    m.vane(grip, root, tip, .018, s*Z, 'ff8a23', EDGE, LIGHT, .33)
+
+
 def shield(m, wrist, hand, kite):
-    normal = unit(v(1, 0, .32))
-    centre = hand+.081*normal
-    across = np.cross(normal, Y)
-    m.tube(wrist, BOOT, hand-.053*Y, hand+.053*Y, .024)
+    normal = unit(v(1, 0, .375))
+    centre = hand+.077*normal
+    right = np.cross(Y, normal)
     for s in SIDES:
-        base = hand+s*.054*Y
-        m.tube(wrist, BELT, base, base+.084*normal, .017)
+        base = hand+s*.039*Y
+        m.tube(wrist, BELT, base, base+.073*normal, .014, n=5, finish=LEATHER)
     if kite:
-        # The point projects below the wrist. The gold border stays visible on all edges.
-        for offset, size, colour, finish in ((0, 1, GOLD, METAL), (.016, .91, BLUE, TEAM), (.029, .81, IVORY, CLOTH)):
-            c = centre+normal*offset
-            m.loft(wrist, colour, [(c-.405*size*Y, .012, .012), (c-.112*size*Y, .196*size, .029),
-                                   (c+.176*size*Y, .239*size, .032), (c+.246*size*Y, .159*size, .028),
-                                   (c+.279*size*Y, .037, .017)], 6, finish, Y, across)
-        m.sun(wrist, centre+.061*normal+.055*Y, normal, .164)
+        half = [(.013, 0), (.32, .125), (.49, .23), (.5, .31),
+                (.42, .56), (.24, .78), (.008, 1)]
+        outline = [(x, y) for x, y in reversed(half)]+[(-x, y) for x, y in half]
+        width, depth = .426, .675
+        centre -= .039*Y
     else:
-        m.tube(wrist, STEEL, centre-.026*normal, centre+.012*normal, .246, .246, 16, METAL)
-        m.tube(wrist, WOOD, centre, centre+.023*normal, .229, .225, 16)
-        m.tube(wrist, DARK, centre, centre+.052*normal, .095, .082, 10, METAL)
-        m.tube(wrist, STEEL, centre+.042*normal, centre+.087*normal, .074, .039, 10, METAL)
-        for i in range(8):
-            angle = tau*i/8
-            p = centre+.209*(cos(angle)*across+sin(angle)*Y)
-            m.spike(wrist, STEEL, p+normal*.021, p+normal*.04, .013)
+        outline = [(.5*cos(tau*i/20), .5-.5*sin(tau*i/20)) for i in range(20)]
+        width = depth = .413
+    n = len(outline)
+    rim = GOLD if kite else STEEL
+    # The shield bends around the wielder. The rim wraps both faces with a raised lip.
+    start = len(m.xyz)
+    for k, (scale, offset, paint) in enumerate(((1, -.021, DARK), (1, .007, rim),
+                                                (.94, .012, rim), (.932, .005, BRONZE))):
+        for x, y in outline:
+            p = centre+scale*(width*x*right+depth*(.5-y)*Y)
+            m.point(wrist, p+normal*(offset-(.137*x*x if kite else 0)), paint, METAL)
+        if k:
+            m.join(start+n*(k-1), n)
+    rear = m.point(wrist, centre-.022*normal, BOOT, METAL)
+    face = m.point(wrist, centre+.005*normal, 'ffffff', CLOTH)
+    code = 9 if kite else 8
+    m.finish[face] = (code, .5, .5)
+    for i, (x, y) in enumerate(outline):
+        p = m.xyz[start+n*3+i]
+        j = m.point(wrist, p, 'ffffff', CLOTH)
+        m.finish[j] = (code, x+.5, y)
+        nxt = (i+1) % n
+        m.tris.extend([(face, j, face+1+nxt), (rear, start+nxt, start+i)])
+    if not kite:
+        m.loft(wrist, STEEL, [(centre, .069, .069, DARK), (centre+.018*normal, .061, .061),
+                              (centre+.048*normal, .037, .037), (centre+.056*normal, .013, .013)],
+               10, METAL, normal, Y)
 
 
 def two_handed(m, chest, sleeve):
-    # Angle, butt reach, head socket. The two grips share the rotating haft.
+    # Near hand is the lower grip. The common pivot keeps both fists attached on impact.
     angle, butt, reach = {
-        'pikeman': (1.51, .708, 1.01),
-        'guardian': (1.18, .61, .685),
-        'zealot': (.98, .264, .504),
-        'inquisitor': (1.415, .258, .404),
-        'radiant-spirit': (1.31, .586, .739),
+        'pikeman': (1.55, .773, .89),
+        'guardian': (1.285, .755, .432),
+        'zealot': (.965, .465, .282),
+        'inquisitor': (1.122, .391, .33),
+        'radiant-spirit': (1.482, .821, .31),
         'paladin': (1.57, 0, 0),
-        'sacred-warrior': (1.01, 0, 0)
+        'sacred-warrior': (.999, 0, 0)
     }[m.name]
     angel = m.name == 'radiant-spirit'
     great = m.name in ('paladin', 'sacred-warrior')
     spear = angel or m.name in ('pikeman', 'guardian')
     kind = 'Greatsword' if great else 'Pike' if spear else 'Polearm'
-    # Offset the butt to the rear hand's side so it passes beside the ribs during a thrust.
-    pivot = v(.288, .81 if m.name == 'sacred-warrior' else .739, -.126 if spear else .042)
+    pivot = {'radiant-spirit': v(.282, .811, -.289), 'paladin': v(.251, .846),
+             'sacred-warrior': v(.255, .801), 'pikeman': v(.196, .777),
+             'guardian': v(.235, .703), 'zealot': v(.229, .637),
+             'inquisitor': v(.224, .668)}[m.name]
     haft = m.bone(kind, chest, pivot)
-    axis = unit(direction(angle)+.23*Z) if spear else direction(angle)
+    axis = unit(direction(angle)-(.025 if spear else .19)*Z)
     edge = unit(np.cross(axis, Z))
     for s in SIDES:
-        root = shoulder(s)
-        elbow = root+v(.169, -.102, -.017) if spear and s > 0 else root+v(.072+s*.026, -.192+.058*s, s*.047)
-        hand = pivot+axis*s*(.139 if spear else .081)
+        root = socket(s)
+        if angel:
+            hand = v(-.014, .489, .328) if s > 0 else pivot
+            elbow = v(-.039, .681, .275) if s > 0 else v(.054, .665, -.233)
+        else:
+            hand = pivot-axis*s*(.071 if great else .062 if m.name == 'pikeman' else .128)
+            elbow = v(.064, .679, .194) if great else v(-.026, .662, .176)
+            if s < 0:
+                elbow = v(.153, .739, -.206)
+            elif m.name == 'zealot':
+                elbow = v(-.088, .674, .215)
         arm = m.bone('Support', chest, root, s)
         fore = m.bone('Forearm', arm, elbow, s)
-        wrist = m.bone('Grip', haft, hand, s)
-        sleeve(s, arm, elbow, fore, hand, wrist, follow=True)
+        holds = not (angel and s > 0)
+        wrist = m.bone('Grip', haft if holds else fore, hand, s)
+        sleeve(s, arm, elbow, fore, hand, wrist, follow=holds, grip=axis)
     if great:
-        sword(m, haft, pivot, axis, .88, GOLD if m.name == 'sacred-warrior' else STEEL, great=True)
+        haven_blade(m, haft, pivot, axis, .746, GOLD if m.name == 'sacred-warrior' else STEEL, great=True)
         return
     base = pivot-axis*butt
-    socket = pivot+axis*reach
-    trim = DARK if m.name in ('zealot', 'pikeman') else GOLD
-    m.tube(haft, IVORY if angel else WOOD, base, socket, .023, .018, 7)
-    m.tube(haft, trim, base, base+axis*.072, .031, .026, 7, METAL)
-    m.tube(haft, trim, socket-.085*axis, socket+.056*axis, .031, .039, 7, METAL)
+    top = pivot+axis*reach
+    trim = BRONZE if m.name in ('zealot', 'pikeman') else GOLD
+    m.tube(haft, GOLD if angel else WOOD, base, top, .017, .015, 8, METAL if angel else TIMBER)
+    m.tube(haft, trim, base, base+axis*.041, .023, .02, 7, METAL)
+    m.tube(haft, trim, top-.068*axis, top+.047*axis, .023, .026, 7, METAL)
     if spear:
-        m.vane(haft, socket, socket+.309*axis, .054, Z, GOLD if angel else STEEL, PALE,
-               LIGHT if angel else METAL)
+        m.vane(haft, top, top+(.248 if angel else .201)*axis, .033, Z, GOLD if angel else STEEL, PALE, METAL)
         if angel:
             for s in SIDES:
-                m.sun(haft, socket+.07*axis+.026*s*Z, Z*s, .148, True)
-        if m.name == 'guardian':
-            # Splayed cutting edge and a separate back spike identify the halberd.
-            m.loft(haft, STEEL, [(socket, .062, .031), (socket+.111*edge, .109, .022),
-                                 (socket+.163*edge, .176, .004, PALE)], 4, METAL, edge, axis)
-            m.spike(haft, STEEL, socket, socket-.168*edge-.067*axis, .053)
-            m.tube(haft, GOLD, socket-axis*.106, socket-axis*.076, .042, .046, 7, METAL)
+                m.sun(haft, top+.027*axis+.026*s*Z, Z*s, .121, True)
+            m.spike(haft, GOLD, base, base-.065*axis, .024)
+        elif m.name == 'guardian':
+            # Crescent blade and rear beak of the halberd.
+            for s in SIDES:
+                m.vane(haft, top, top+.132*edge+s*.143*axis, .052, Z, DARK, PALE, METAL)
+            m.loft(haft, STEEL, [(top, .034, .024), (top+.088*edge, .053, .012),
+                                 (top+.134*edge, .131, .009), (top+.176*edge, .047, .003, PALE)],
+                   6, METAL, edge, axis)
+            m.spike(haft, STEEL, top, top-.121*edge-.052*axis, .032)
+            m.tube(haft, GOLD, top-axis*.073, top-axis*.056, .031, .031, 7, METAL)
         if not angel:
-            tied = socket-axis*(.142 if m.name == 'guardian' else .081)
+            tied = top-axis*.083
             flag = m.bone('Pennon', haft, tied)
             for s in SIDES:
-                m.vane(flag, tied+s*.039*axis+.043*edge, tied-.282*edge+(.046*s-.058)*axis,
-                       .048, Z, BLUE, BLUE, TEAM, .48)
+                m.vane(flag, tied+s*.012*axis, tied-.136*edge+(.019*s-.082)*axis,
+                       .013, Z, BLUE, BLUE, TEAM, .48)
     elif m.name == 'zealot':
-        head = socket+.161*axis
-        m.tube(haft, DARK, socket, head, .042, .058, 7, METAL)
+        head = top+.111*axis
+        m.tube(haft, DARK, top, head, .032, .027, 7, METAL)
         for i in range(7):
             outward = edge*cos(tau*i/7)+Z*sin(tau*i/7)
-            m.loft(haft, DARK, [(socket+.081*axis, .084, .016), (socket+.103*axis+.082*outward, .089, .014),
-                                (socket+.119*axis+.111*outward, .042, .008, STEEL)], 4, METAL, outward, axis)
-        m.spike(haft, STEEL, head, head+.102*axis, .047)
+            m.loft(haft, DARK, [(top+.053*axis, .057, .013), (top+.061*axis+.042*outward, .049, .008),
+                                (top+.067*axis+.069*outward, .021, .003, STEEL)], 4, METAL, outward, axis)
+        m.spike(haft, STEEL, head, head+.023*axis, .021)
     else:
         def block(c, extent, width, colour):
             across = unit(axis+Z)
             m.loft(haft, colour, [(c-edge*extent, width, width), (c+edge*extent, width, width)],
                    4, METAL, edge, across)
-        block(socket, .159, .143, DARK)
+        block(top, .102, .084, DARK)
         for s in SIDES:
-            block(socket+s*.134*edge, .021, .157, GOLD)
-            block(socket+s*.174*edge, .024, .17, STEEL)
-            m.sun(haft, socket+.105*s*Z, Z*s, .094)
-        m.spike(haft, GOLD, socket+.098*axis, socket+.167*axis, .047)
+            block(top+s*.095*edge, .007, .087, GOLD)
+            block(top+s*.108*edge, .007, .077, STEEL)
+            m.sun(haft, top+.0595*s*Z, Z*s, .048)
+            m.tube(haft, BRONZE, top+.059*axis*s-.1*edge, top+.059*axis*s+.1*edge, .005, n=5, finish=METAL)
 
 
 def devotion(m, chest, sleeve):
     priest = m.name == 'priest'
-    elbow = v(.174, .688, .167)
-    hand = shoulder(0)+direction(-.42)*.48
-    prayer = m.bone('Prayer', chest, shoulder(1), 1)
-    fore = m.bone('Forearm', prayer, elbow, 1)
-    palm = m.bone('Grip', fore, hand, 1)
-    sleeve(1, prayer, elbow, fore, hand, palm, open_palm=True)
+    elbow = v(.121, .727, -.252)
+    hand = v(.331, .798, -.287)
+    prayer = m.bone('Prayer', chest, socket(-1), -1)
+    fore = m.bone('Forearm', prayer, elbow, -1)
+    palm = m.bone('Grip', fore, hand, -1)
+    sleeve(-1, prayer, elbow, fore, hand, palm, open_palm=True)
     if priest:
-        link = hand+v(-.048, 0, .029)
+        link = hand+v(-.034, 0, -.024)
         censer = m.bone('Censer', palm, link)
-        bowl = link-.211*Y
+        bowl = link-.197*Y
         for s in SIDES:
-            m.tube(censer, GOLD, link, bowl+.054*s*X, .006, n=4, finish=METAL)
-        m.loft(censer, GOLD, [(bowl-.101*Y, .016, .016), (bowl-.078*Y, .051, .051, BRONZE),
-                              (bowl-.023*Y, .076, .076), (bowl, .074, .074),
-                              (bowl+.043*Y, .027, .027)], 8, METAL)
-    elbow = v(.074, .646, -.227)
-    hand = v(.291, .811, -.199) if priest else v(.177, .812, -.038)
-    relic = m.bone('Relic', chest, shoulder(-1), -1)
-    fore = m.bone('Forearm', relic, elbow, -1)
-    wrist = m.bone('Grip', fore, hand, -1)
-    sleeve(-1, relic, elbow, fore, hand, wrist)
+            m.tube(censer, GOLD, link, bowl+.042*s*X, .003, n=4, finish=METAL)
+        m.loft(censer, GOLD, [(bowl-.079*Y, .011, .011), (bowl-.063*Y, .037, .037, BRONZE),
+                              (bowl-.021*Y, .048, .048), (bowl, .046, .046),
+                              (bowl+.047*Y, .014, .014)], 8, METAL)
+    elbow = v(-.039, .671, .267) if priest else v(.024, .67, .216)
+    hand = v(.079, .796, .371) if priest else v(.135, .797, .045)
+    relic = m.bone('Relic', chest, socket(1), 1)
+    fore = m.bone('Forearm', relic, elbow, 1)
+    wrist = m.bone('Grip', fore, hand, 1)
+    sleeve(1, relic, elbow, fore, hand, wrist)
     if not priest:
-        m.tube(wrist, BELT, hand, hand-.12*Y, .009, n=4)
-        m.sun(wrist, hand-.112*Y, X, .051)
+        m.tube(wrist, BELT, hand, hand+.042*Y, .007, n=4, finish=LEATHER)
+        m.sun(wrist, hand+.047*Y, X, .047)
         return
-    top = hand+.539*Y
-    m.tube(wrist, WOOD, hand-.753*Y, top, .024, .018, 7)
-    m.tube(wrist, GOLD, top-.094*Y, top+.024*Y, .025, .049, 8, METAL)
-    centre = top+.131*Y
+    top = hand+.172*Y
+    m.tube(wrist, WOOD, hand-.745*Y, top, .016, .013, 8, TIMBER)
+    for h in (.06, .466, .637, .745):
+        m.tube(wrist, GOLD, top-(h+.025)*Y, top-h*Y, .023, .025, 7, METAL)
+    m.tube(wrist, GOLD, top-.026*Y, top+.033*Y, .024, .031, 8, METAL)
+    centre = top+.111*Y
     normal = unit(v(.72, 0, 1))
     across = np.cross(normal, Y)
-    for i in range(12):
-        def radial(j):
-            return cos(tau*j/12)*Y + sin(tau*j/12)*across
-        p = centre+.133*radial(i)
-        m.tube(wrist, GOLD, p, centre+.133*radial(i+1), .019, n=5, finish=METAL)
-        m.spike(wrist, GOLD, p, p+(.083 if i % 3 == 0 else .051)*radial(i), .021)
-        if i % 3 == 0:
-            m.tube(wrist, BRONZE, centre, p, .009, n=4, finish=METAL)
-    for s in SIDES:
-        m.sun(wrist, centre, s*normal, .073, True)
+    first = len(m.xyz)
+    for i in range(16):
+        d = cos(tau*i/16)*Y + sin(tau*i/16)*across
+        p = centre+.083*d
+        for k in range(5):
+            m.point(wrist, p+.014*(d*cos(tau*k/5)+normal*sin(tau*k/5)), GOLD, METAL)
+        for k in range(5):
+            a = first+i*5+k
+            b = first+i*5+(k+1)%5
+            m.tris.extend([(a, (a-first+5)%80+first, b), (b, (a-first+5)%80+first, (b-first+5)%80+first)])
+    for d in (Y, -Y, across, -across):
+        m.tube(wrist, GOLD, centre, centre+.09*d, .015, n=5, finish=METAL)
+        m.spike(wrist, GOLD, centre+.083*d, centre+.125*d, .023)
+    m.oval(wrist, GOLD, centre, (.032, .032, .032), 7, METAL)
 
 
 def ranged(m, chest, sleeve):
     stock = m.name == 'marksman'
-    origin = shoulder(0)
+    origin = socket(0)
     axis = direction(-.32 if stock else -.48)
     up = np.cross(Z, axis)
     bow = m.bone('Stock' if stock else 'Bow', chest, origin)
@@ -286,42 +435,47 @@ def ranged(m, chest, sleeve):
     grip = centre-axis*.184-up*.063 if stock else centre
     string = centre-axis*(.31 if stock else .22)
     nock = bow if stock else m.bone('Nock', bow, string)
-    left = m.bone('Support', bow, shoulder(-1), -1)
-    elbow = (shoulder(-1)+grip)*.5+v(0, -.129 if stock else -.047, -.048)
+    left = m.bone('Support', bow, socket(-1), -1)
+    elbow = (socket(-1)+grip)*.5+v(0, -.129 if stock else -.047, -.048)
     fore = m.bone('Forearm', left, elbow, -1)
     wrist = m.bone('Grip', fore, grip, -1)
-    sleeve(-1, left, elbow, fore, grip, wrist)
-    draw = m.bone('Support' if stock else 'DrawArm', bow if stock else chest, shoulder(1), 1)
-    elbow = shoulder(1)+v(.048, -.206, .069)
+    sleeve(-1, left, elbow, fore, grip, wrist, grip=up)
+    draw = m.bone('Support' if stock else 'DrawArm', bow if stock else chest, socket(1), 1)
+    elbow = socket(1)+v(.048, -.206, .069)
     rear = string-axis*.027-up*.072 if stock else string+.029*Z
     fore = m.bone('Forearm', draw, elbow, 1)
     wrist = m.bone('Grip', nock, rear, 1)
-    sleeve(1, draw, elbow, fore, rear, wrist)
+    sleeve(1, draw, elbow, fore, rear, wrist, grip=up)
     if stock:
         # Keep the rail clear for the battle projectile, which spawns at the nose.
         m.loft(bow, WOOD, [(origin-.057*up, .073, .038), (origin+.16*axis-.052*up, .048, .032),
-                           (centre+.06*axis-.041*up, .034, .036)], 8, CLOTH, axis, up)
+                           (centre+.06*axis-.041*up, .034, .036)], 8, TIMBER, axis, up)
         m.tube(bow, STEEL, origin+.158*axis, centre+.061*axis, .016, .017, 5, METAL)
         m.tube(bow, BRONZE, rear, string, .023, .017, 5, METAL)
     else:
-        m.tube(bow, BOOT, centre-.067*up, centre+.067*up, .028, n=7)
+        m.tube(bow, BOOT, centre-.067*up, centre+.067*up, .019, n=7, finish=LEATHER)
     for s in SIDES:
         side = s*(Z if stock else up)
         bend = centre+side*(.223 if stock else .286)-axis*.048
         tip = centre+side*(.365 if stock else .548)-axis*.169
-        finish, colour = (METAL, STEEL) if stock else (CLOTH, WOOD)
-        m.tube(bow, colour, centre, bend, .032 if stock else .023, .021, 6, finish)
-        m.tube(bow, colour, bend, tip, .022, .012, 6, finish)
-        m.tube(bow, LINEN, tip, string, .005, .005, 4, tip=nock)
-        m.tube(bow, BRONZE, tip, tip+(bend-tip)*.106, .016, .017, 5, METAL)
+        finish, colour = (METAL, STEEL) if stock else (TIMBER, WOOD)
+        # A continuous curved stave keeps the string taut without a hinged silhouette.
+        rings = []
+        for i in range(8):
+            t = i/7
+            p = centre+(tip-centre)*t+axis*(.169*t*(1-t))
+            rings.append((p, .014-.007*t*t, .022-.014*t))
+        m.loft(bow, colour, rings, 6, finish, side, axis)
+        m.tube(bow, LINEN, tip, string, .003, .003, 4, tip=nock)
+        m.tube(bow, BRONZE, tip, tip+(bend-tip)*.106, .01, .011, 5, METAL)
     # The hip quiver stays loaded during release. The airborne arrow belongs to the battle view.
-    base = v(-.079, .363, .192)
-    lip = base+v(-.173, .221, .028)
-    m.tube(0, BELT, base, lip, .052, .069, 7)
-    m.tube(0, BRONZE, lip-.017*Y, lip+.011*Y, .076, .075, 7, METAL)
+    base = v(-.072, .451, .139)
+    lip = base+v(-.087, .188, .028)
+    m.tube(0, BELT, base, lip, .042, .049, 7, LEATHER)
+    m.tube(0, BRONZE, lip-.017*Y, lip+.011*Y, .055, .056, 7, METAL)
     for i in range(2 if stock else 5):
-        d = unit(v(-.66+(i-2)*.142, 1, (i % 2)*.19))
+        d = unit(v(-.46+(i-2)*.109, 1, (i % 2)*.19))
         root = lip+v((i-2)*.019, -.027, .012*(-1)**i)
-        tail = root+d*(.154 if stock else .257-.016*i)
-        m.tube(0, WOOD, root, tail, .008, n=4)
-        m.vane(0, tail-.101*d, tail+.019*d, .025, Z, LINEN, IVORY)
+        tail = root+d*(.106 if stock else .132-.005*i)
+        m.tube(0, WOOD, root, tail, .005, n=4, finish=TIMBER)
+        m.vane(0, tail-.068*d, tail+.012*d, .014, Z, LINEN, IVORY)
