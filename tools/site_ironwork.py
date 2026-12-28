@@ -51,6 +51,14 @@ def escutcheon(at, tint, sides):
     shield = [(0, .224), (-.155, .159), (-.146, -.045), (-.096, -.146),
               (0, -.231), (.096, -.146), (.146, -.045), (.155, .159)]
     plate(at, shield, -.048, 0, m.pick(steel))
+    # Deep forged lip beyond the enamel. Let the crown shade the field.
+    for i, (u, v) in enumerate(shield):
+        x, y = shield[i-1]
+        m.face([at(x, y, -.006), at(x*1.065, y*1.054, .043),
+                at(u*1.065, v*1.054, .043), at(u, v, -.006)], m.pick(rust))
+        m.face([at(x*1.065, y*1.054, .043), at(x*.957, y*.963, .041),
+                at(u*.957, v*.963, .041), at(u*1.065, v*1.054, .043)],
+               edge if i in (0, 1, 7) else bronze)
     plate(at, shield, -.003, .018, gilt, .96)
     field = [(.865*u, .87*v) for u, v in shield]
     # Hammered enamel catches light differently on each face. Reserve emission for the lantern.
@@ -74,10 +82,18 @@ def writ(at, tint, sides):
               (.151, .146), (0, .264)]
     plate(at, tablet, -.05, .006, bronze, .96)
     with finish("Weathered"):
-        plate(at, [(u*.88, v*.904) for u, v in tablet], .004, .022, tint)
-        plate(at, [(-.097, .117), (-.104, -.096), (.105, -.101), (.098, .117)], .022, .033, "ffe4af")
-        for y in (-.106, .118):
-            m.rod(at(-.127, y, .039), at(.127, y, .039), .022, "f1ce95", 6)
+        plate(at, [(u*.88, v*.904) for u, v in tablet], .004, .022, "503427")
+        for s in (-1, 1):
+            m.beam(at(.132*s, -.169, .025), at(.132*s, .145, .025), .037, "87593d")
+            m.beam(at(-.14, .142*s, .03), at(.14, .142*s, .03), .029, "a7774c")
+        # A dog-eared writ lifts clear of its backing beside a single iron tack.
+        plate(at, [(-.097, .117), (-.104, -.053), (-.055, -.096), (.105, -.101), (.098, .117)],
+              .022, .033, "f2d6a1")
+        m.face([at(-.104, -.053, .033), at(-.074, -.078, .066), at(-.055, -.096, .033)], "c99a61")
+        m.rod(at(-.111, .107, .042), at(.117, .11, .042), .016, "ffe3aa", 6)
+    stud(at, -.055, .11, .054, .024, "393130")
+    for s in (-1, 1):
+        stud(at, s*.129, -.14, .044, .014, m.pick(steel))
     for i, end in enumerate((.042, .07, .061, .001)):
         y = .069-.032*i
         m.beam(at(-.068, y, .043), at(end, y, .043), .012, "845c39")
@@ -117,8 +133,13 @@ def lantern(x, tint, quest):
 
 def standard(x, tint, sides, quest):
     # Battered stone shoe, iron-clad heartwood and two splayed foot braces.
-    for i, y in enumerate((0, .074, .146)):
-        m.box(x, y, -.01, .273-i*.029, .078, .534-i*.067, m.pick(stone), .033)
+    m.box(x, 0, -.01, .268, .066, .534, m.pick(stone), .033)
+    m.box(x, .065, -.01, .24, .025, .461, "4c4039")
+    for s in (-1, 1):
+        m.box(x, .089, -.01+s*.108, .238, .122, .203, m.pick(stone), .043)
+        m.box(x+s*.111, .108, .135, .062, .159, .201, m.pick(stone), .032)
+        m.box(x+s*.1, .073, -.208, .054, .155, .14, m.pick(stone), .035)
+    m.box(x, .2, -.01, .213, .033, .381, m.pick(stone), .032)
     with finish("Timber"):
         for s in (-1, 1):
             m.box(x+.047*s, .201, -.038, .092, .547, .185, m.pick(m.roof_oak), .027)
@@ -139,7 +160,7 @@ def standard(x, tint, sides, quest):
         m.box(x, .282, -.132, .156, .321, .025, tint)
         lantern(x, tint, quest)
         m.beam((x, .361, .061), (x, .533, .165), .097, m.pick(rust))
-        face = panel(x, .492, .187, .62, width=.86)
+        face = panel(x, .492, .164, .62, width=.86)
         if quest:
             writ(face, tint, sides)
         else:
@@ -156,6 +177,9 @@ def guard(tint, sides, quest=False):
     for s in (-1, 1):
         m.box(s*.35, 0, .318, .219, .103, .203, m.pick(stone), .04)
         m.box(s*.35, 0, -.314, .22, .116, .202, m.pick(stone), .04)
+        for j in range(7):
+            m.rubble(s*m.rand(.192, .425), .016, m.rand(.275, .401),
+                     m.rand(.046, .075), m.rand(.064, .139), m.pick(("625b52", "71695c", "4f503a")))
     with finish("Timber"):
         for y in (.22, .45):
             m.box(0, y, -.335, .848, .074, .063, m.pick(m.roof_oak), .011)

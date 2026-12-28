@@ -1704,13 +1704,29 @@ def obelisk():
     # A compact eight-point wayfinder, with the sight centred above the compass plinth.
     z0 = 0
     masonry = ("7b786e", "969087", "777078", "a0917a")
+    # Tapered voussoirs follow the step curve. Spalls cut into the exposed
+    # lip of each block, leaving a dark joint and a lighter broken face.
     for j in range(3):
         radius = .401-j*.064
+        y = .091*j
         for i in range(12):
             t = (i+j*.5)*tau/12
-            def pos(a):
-                return radius*cos(a), .047+j*.091, z0+radius*sin(a)
-            beam(pos(t-.258), pos(t+.258), rand(.084, .103), rng.choice(masonry), 1.53)
+            tint = rng.choice(masonry)
+            outer = radius+rand(.062, .087)
+            chip = rand(.012, .048)
+            def tread(height, lip, trim):
+                angles = (t-.25+trim, t-.105, t+.25-trim)
+                radii = (outer-lip-chip, outer-lip, outer-lip)
+                return [(r*cos(a), y+height, z0+r*sin(a)) for a,r in
+                        [*zip(angles, radii), (angles[2], radius-.082), (angles[0], radius-.082)]]
+            bottom = tread(0, .008, 0)
+            rim = tread(rand(.059, .078), 0, .003)
+            top = tread(rand(.086, .097), rand(.014, .03), .025)
+            for low, high, value in ((bottom, rim, .73), (rim, top, 1.04)):
+                for k in range(5):
+                    face([low[k-1], high[k-1], high[k], low[k]], tint, value*rand(.88, 1.10))
+            face(top[::-1], tint, rand(.94, 1.12))
+            face(bottom, tint, .62)
     rod((0, .01, z0), (0, .265, z0), .258, shale, 12)
     for i in range(8):
         t = tau*i/8
@@ -1744,10 +1760,17 @@ def obelisk():
     course(.257, .323, .264, .25, "817970")
     course(.321, .397, .242, .209, "46454b")
     course(.393, .443, .225, .217, brass)
-    course(.442, 1.697, .20, .128, "444452")
+    for lo, hi, tint in ((.442, .886, "505059"), (.886, 1.317, "4c4e55"), (1.317, 1.697, "52565a")):
+        r, s = (.20-(y-.442)*(.072/1.255) for y in (lo, hi))
+        course(lo, lo+.013, r-.012, r, "333337")
+        course(lo+.013, hi-.012, r, s, tint)
+        course(hi-.012, hi, s, s-.012, "626263")
     course(1.69, 1.747, .138, .151, brass)
-    course(1.744, 1.812, .16, .139, "43695f")
-    course(1.81, 2.062, .144, .003, brass)
+    # Recess the collar in shadow below the overhanging bronze cap.
+    course(1.747, 1.792, .123, .122, "242827")
+    course(1.792, 1.834, .168, .17, "43695f")
+    course(1.834, 1.867, .17, .14, "8c7952")
+    course(1.867, 2.062, .14, .003, brass)
 
     # An eight-point compass rose in aged brass around a turquoise sight.
     for i in range(4):

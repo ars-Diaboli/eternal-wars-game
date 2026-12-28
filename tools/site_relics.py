@@ -15,14 +15,17 @@ chalk = ("ddcca1", "c4ae88", "ad9b7c", "98866e")
 def meadow():
     """Broken turf over the whole occupied clearing, tapering into the grass at its edges."""
     with finish("Earth"):
-        edge = [rand(.86,.95)*(1+.076*sin(3*a-.45)) for a in np.arange(32)*tau/32]
+        # A low scalloped skirt allows the map grass to show through between runners.
+        edge = [rand(.78, .92) + .064*sin(3*a-.45) + .057*sin(7*a+.7)
+                for a in np.arange(32)*tau/32]
         previous = [(0,.059,0)]*32
-        for r,y in ((.33,.069),(.62,.085),(.87,.046),(1,0)):
+        for r,y in ((.33,.055),(.62,.068),(.84,.029),(1,0)):
             ring = [(r*edge[j]*cos(a), y*rand(.66,1.18), r*edge[j]*sin(a))
                     for j,a in enumerate(np.arange(32)*tau/32)]
             for i in range(32):
                 patch = [previous[i],ring[i],ring[i-1]]
-                face(patch if r == .33 else patch+[previous[i-1]], pick(("695841","705d43","695c44")))
+                palette = ("695841","705d43","695c44") if r < .84 else ("55552f","626135","55522d")
+                face(patch if r == .33 else patch+[previous[i-1]], pick(palette))
             previous = ring
         for i in range(37):
             a, r = tau*i/37, rand(.59,.817)
@@ -49,16 +52,32 @@ def grass_tuft(x, z, h, count=7):
                 face([fold, edge, tip][::s], c, 1.15)
 
 
+def meadow_edge():
+    """Islands of long grass beyond the undergrowth, with a gap at the approach."""
+    for angle, spread in ((.17, .39), (.88, .22), (2.12, .53), (2.91, .21), (3.72, .6), (5.16, .51)):
+        for i in range(8):
+            a = angle + spread*i/8
+            r = rand(.696, .826)
+            grass_tuft(r*cos(a), r*sin(a), rand(.087, .199), 5)
+
+
 def mushroom(x, z, h, r):
     """Sienna woodland caps with curled margins, a fluted stem and radial gills."""
-    tilt = rand(-.37, .37)
+    tilt = rand(-.45, .45)
     n = 17 if r > .153 else 10
     drift = rand(-.34, .34)*r
     with finish("Fungus"):
+        # The cap hides the upper stem. Reserve the fluting for mature caps.
+        stem = [(0, .395*r), (.66, .201*r), (1, .277*r)]
+        if r > .153:
+            stem.insert(1, (.27, .317*r))
         strip((x, .038, z), (x+drift, h, z), pick(("dfc49a", "ddc7aa", "c5ae89")),
-              [(0, .395*r), (.27, .317*r), (.66, .201*r), (.93, .229*r), (1, .277*r)], 8, rough=.096)
-        a0, dome = rand(0, tau), rand(.43, .81)
-        cap = pick(("a34f2b", "8f4329", "ac6536", "8c5333", "b07941"))
+              stem, 6 if r > .153 else 5, rough=.096)
+        a0 = rand(0, tau)
+        # Button caps are pale and high, old ones spread flat with a dark crown.
+        dome = rand(.32, .65) if r > .153 else rand(.67, 1.06)
+        cap = pick(("954d2c", "743a26", "934f2e") if r > .153 else
+                   ("b47d52", "ae6337", "995530", "c38954"))
         angles = [a0+tau*i/n for i in range(n)]
         def point(a, width, lift):
             f = width*r*(1+.075*sin(3*a+a0)+.051*sin(5*a))
@@ -97,22 +116,22 @@ def faerie_ring():
     def ring(a):
         radius = .607+.034*sin(3*a+.32)+.042*sin(5*a)
         return -.033+radius*cos(a), .063+radius*.898*sin(a)
-    for i in range(19):
-        a = tau*(i+rand(-.19, .19))/19
+    for i in (0, 2, 4, 5, 6, 9, 10, 11, 12, 14, 17, 18):
+        a = tau*(i+rand(-.32, .32))/19
         x, z = ring(a)
-        r = rand(.079, .13)
+        r = rand(.063, .134)
         mushroom(x, z, .106+rand(.72, 1.49)*r, r)
         grass_tuft(x-.04, z+.061, rand(.117, .214))
-        if i%3 == 0:
-            mushroom(x-.067, z+.091, .169, .068)
-    for x, z, h, r in [(.167,-.512,.603,.269), (.556,-.42,.394,.198), (.682,-.242,.234,.124),
-                       (-.69,.314,.392,.179), (-.55,.492,.244,.114), (-.34,-.636,.371,.167),
-                       (.497,.47,.334,.187), (.668,.447,.228,.129), (.376,.651,.194,.113)]:
+        if i in (0, 5, 9, 12, 14):
+            mushroom(x-.085, z+.074, rand(.118,.184), rand(.042,.069))
+    for x, z, h, r in [(.167,-.512,.603,.239), (.556,-.42,.394,.163), (.682,-.242,.234,.091),
+                       (-.69,.314,.392,.179), (-.55,.492,.211,.087), (-.34,-.636,.371,.167),
+                       (.497,.47,.334,.187), (.668,.447,.228,.088), (.376,.651,.194,.063)]:
         mushroom(x, z, h, r)
         grass_tuft(x, z+.047, .264)
     for i in range(9):
-        a = tau*i/9
-        stone(.207*cos(a), .033, .046+.18*sin(a), rand(.037, .106), .092, pick(basalt), n=6)
+        a = rand(.57, 2.71)
+        stone(.307*cos(a), .033, .046+.244*sin(a), rand(.037, .106), .092, pick(basalt), n=6)
     for x, z, h in [(-.617,-.547,.367), (-.752,-.231,.201), (-.764,.105,.208), (.558,-.642,.317),
                     (.607,-.185,.238), (-.337,.702,.161), (-.492,.585,.247), (-.241,-.627,.264),
                     (.494,.582,.242), (.689,.277,.269), (.149,.725,.174)]:
@@ -121,6 +140,7 @@ def faerie_ring():
         a = tau*i/36
         x, z = ring(a)
         grass_tuft(x, z, rand(.121, .221), 5)
+    meadow_edge()
 
 
 def clover(x, y, z, r, leaf_count):
@@ -128,10 +148,12 @@ def clover(x, y, z, r, leaf_count):
     rod((x-.027, .048, z+.03), (x, y, z), .041*r, "647238", 4)
     turn = rand(0, tau)
     for i in range(leaf_count):
-        a, lift = turn+tau*i/leaf_count+.08*sin(turn+3*i), rand(-.19, .349)
+        a, lift = turn+tau*i/leaf_count+.165*sin(turn+3*i), rand(-.33, .52)
+        length, roll = r*rand(.77, 1.11), rand(-.66, .66)
         c = pick(("4d6c36", "5e793c", "4d753f", "52672c", "3e6036", "718746"))
         def p(u, v, h):
-            return x+r*(u*cos(a)+v*sin(a)), y+r*(h+lift*v), z+r*(v*cos(a)-u*sin(a))
+            return (x+length*(u*cos(a)+v*sin(a)), y+length*(h+lift*v+roll*u),
+                    z+length*(v*cos(a)-u*sin(a)))
         # Two surfaces meet at a creased midrib.
         for s in (-1, 1):
             edge = [p(0, 0, 0), p(.297*s,.404,.17), p(.383*s,.534,.211),
@@ -150,20 +172,22 @@ def clover_field():
         stone(rand(-.773, .68), 0, rand(-.663, -.43), rand(.113, .186), rand(.17, .409), pick(basalt))
     # Uncut clover spreads in patches on either side of the stones. Stagger
     # the runners, flower heads and leaf height so stems show through the gaps.
-    for a in np.arange(9)*tau/9:
-        u, v = .535*cos(a), .533*sin(a)
-        for i in range(8):
-            x, z = u+rand(-.224,.224), v+rand(-.235,.235)
-            grass_tuft(x, z, rand(.129, .256), 5)
+    for u, v, density in ((-.48,-.26,14), (.26,-.53,7), (.5,-.05,12),
+                          (-.46,.38,11), (.216,.44,13), (.075,.014,8)):
+        for i in range(density):
+            x, z = u+rand(-.223,.208), v+rand(-.22,.215)
+            grass_tuft(x, z, rand(.136, .318), 5)
             with finish("Leaf"):
-                clover(x, rand(.153, .341), z, rand(.109, .192), 3)
+                clover(x, rand(.13, .31), z, rand(.069, .168), 3)
+    meadow_edge()
     with finish("Leaf"):
-        for x, z, r, h in [(-.385,-.378,.292,.463), (.444,-.356,.24,.381), (-.443,.332,.263,.413),
-                           (.377,.282,.346,.512), (-.012,.013,.21,.367), (.228,.644,.196,.321)]:
+        for x, z, r, h in [(-.385,-.318,.227,.403), (.459,-.121,.167,.349),
+                           (-.443,.332,.185,.326), (.229,.363,.294,.512)]:
             clover(x, h, z, r, 4)
     # Dense white clover heads, the younger florets still tinged with pink.
     for i in range(21):
-        x, z, y = rand(-.713, .701), rand(-.656, .707), rand(.309, .491)
+        u, v = pick(((-.48,-.26), (.26,-.53), (.5,-.05), (-.46,.38), (.216,.44)))
+        x, z, y = u+rand(-.18, .18), v+rand(-.16, .16), rand(.232, .391)
         with finish("Leaf"):
             rod((x-.032, .063, z), (x, y, z), .007, "7b8548", 4)
             for k in range(14):
@@ -196,15 +220,20 @@ def rainbow():
     cuts = 36
     def vertex(t, band):
         a = tau*t*.5
-        w = .82-.23*band
-        return w*cos(a), .129+(1.156-.236*band)*sin(a), -.028-.417*sin(a)-.336*cos(a)
+        # A broader, ragged fan of spray near the pool narrows towards the crest.
+        spray = cos(a)**6
+        w = .779-.169*band + spray*((.5-band)*.202+.014*sin(51*a))
+        return (w*cos(a), .129+(1.156-.189*band)*sin(a),
+                -.028-.417*sin(a)-.336*cos(a)+spray*.075*sin(35*a+band))
     with finish("Rainbow"):
         for j, c in enumerate(colors):
             for i in range(cuts):
                 u, v = i/cuts, j/len(colors)
                 t, w = (i+1)/cuts, (j+1)/len(colors)
                 quad = [(u, v), (t, v), (t, w), (u, w)]
-                rainbow_uv[len(faces)] = np.array(quad)
+                # Ease into the existing translucent arc shader so neither end
+                # describes a solid band against the bank.
+                rainbow_uv[len(faces)] = np.array([(s-.054*sin(tau*s), f) for s, f in quad])
                 face([vertex(*p) for p in quad], c)
 
     # Slick stones, a dark reflecting pool and the sparse grass of the spray zone.
@@ -225,6 +254,7 @@ def rainbow():
 
     # Weathered, riveted bronze pot. Mottled verdigris gathers below the rolled lip.
     x, z = -.454, .361
+    vessel = len(faces)
     with finish("Alloy"):
         turned(x, z, "58473b", [(.043,.16), (.091,.214), (.259,.276), (.35,.249),
                                 (.421,.202), (.445,.221), (.462,.207)], 18)
@@ -239,19 +269,38 @@ def rainbow():
             for i in range(10):
                 rod(eye(i*tau/10), eye((i+1)*tau/10), .014, "956e46", 5)
         turned(x, z, "b48942", [(.44,.193), (.481,.126), (.502,.044)], 13)
-        for i in range(72):
+        for i in range(48):
             a, r = rand(0, tau), rand(.012, .168)
             u, v = x+r*cos(a), z+r*sin(a)
             y = .509-.255*r+rand(0, .018)
             rod((u,y-.012,v), (u+rand(-.004,.004),y,v+rand(-.003,.003)), .034,
                 pick(("bb813c", "edb654", "ffdc85", "d2923f")), 8)
-    for i in range(8):
-        grass_tuft(x+.313*cos(i*tau/8), z+.313*sin(i*tau/8), rand(.142,.26))
+    for i in range(vessel, len(faces)):
+        poly, tint, pigment = faces[i]
+        poly = np.array(poly)
+        poly[:, 1] = np.maximum(0, poly[:, 1]-.114+.192*(poly[:, 0]-x))
+        faces[i] = poly, tint*.85, pigment
+    for i in range(11):
+        a = i*tau/11
+        u, v = x+.272*cos(a), z+.289*sin(a)
+        stone(u, .018, v, rand(.073,.135), rand(.133,.244), pick(("696661","575447","687342")), n=6)
+        grass_tuft(u,v,rand(.19,.331))
     # A runnel spills through a gap in the upper basin. The lower pool fills
     # the hollow beside the pot, with shingle and curled reeds at its outlet.
-    water(.061, -.438, .199, .602, clear, .499)
-    water(.308, .298, .134, .361, clear, 1.183, sink=.012)
+    water(.061, -.438, .199, .602, ("203739", "284849", "365556", "50665d"), .499, sink=.022)
+    water(.308, .298, .134, .361, clear, 1.183, sink=.029)
     with finish("Water"):
+        # Broken ripple fronts radiate from the landing of the runnel.
+        for k in range(5):
+            radius = .049 + .039*k
+            for j in range(11):
+                if (j+3*k)%5 == 0:
+                    continue
+                def ripple(t, dr):
+                    return .291+(radius+dr)*cos(t), .137-.007*k, .186+.72*(radius+dr)*sin(t)
+                a = .13+.278*j
+                face([ripple(a,0), ripple(a,.013), ripple(a+.278,.008), ripple(a+.278,0)],
+                     pick(("8aaba4","728e8d","bdd1bb")))
         last = None
         for i in range(10):
             t = i/9
@@ -339,26 +388,34 @@ def rally():
         turned(x, z, brass, [(y+.036, .081), (y+.072, .081)], 8)
     for i in range(4):
         a = i*tau/4
-        beam((x+.254*cos(a), .136, z+.254*sin(a)), (x, .521, z), .087, bark)
+        u, v = x+.256*cos(a), z+.256*sin(a)
+        step(u, v, .103, .142, .142, .107, basalt[1])
+        beam((u, .177, v), (x, .621, z), .099, bark)
+        rod((u,.171,v),(u,.256,v),.048,iron,6)
+    for y in (1.163, 1.886):
+        for k in range(3):
+            turned(x, z, "ab8c5c", [(y+.022*k, .085), (y+.022*k+.02, .087)], 8)
+        rod((x+.045,y,z),(x+.139,y-.143,z+.068),.012,"997b4f",5)
     turned(x, z, brass, [(1.944, .063), (2.028, .129), (2.262, .004)], 5, .61)
     # Sewn saltire. The diagonal braid follows the folds, including at the deeply forked fly.
     def cloth(u, v, lift=0):
         gust = u**.54
-        return (x+.038+1.398*u-.366*(1-abs(2*v-1))*u**5,
-                1.919-.788*v-.159*sin(u*3.22)+gust*(.053*sin(12*u+2*v)+.048*v),
-                z+.177*gust*sin(u*9+v*1.41)+.189*v*gust-.154*u+lift)
-    for i in range(18):
-        a, b = i/18, (i+1)/18
-        for j in range(8):
-            c = "412e35" if j < 4 else "a36429"
-            u, v = j/8, (j+1)/8
+        pleat = .068*sin(23*v-9*u)*(1-u)**3*sin(v*3.14)
+        return (x+.038+1.398*u-.413*(1-abs(2*v-1))*u**5,
+                1.919-.788*v-.183*sin(u*3.22)+gust*(.053*sin(12*u+2*v)+.168*v),
+                z+.224*gust*sin(u*8.5+v*1.82)+.191*v*gust-.126*u+lift+pleat)
+    for i in range(23):
+        a, b = i/23, (i+1)/23
+        for j in range(12):
+            c = "5a2831" if j < 6 else "9a612f"
+            u, v = j/12, (j+1)/12
             points = [cloth(a, u), cloth(a, v), cloth(b, v), cloth(b, u)]
             face(points, c)
             face(points[::-1], c)
         for k, band in enumerate((lambda u: 0, lambda u: 1, lambda u: u, lambda u: 1-u)):
             for s in (-1, 1):
                 def braid(u, edge):
-                    v = max(0, min(1, band(u)+edge*.052))
+                    v = max(0, min(1, band(u)+edge*(.043-.024*u)))
                     return cloth(u, v, s*(.009+.003*k))
                 quad = [braid(a, -1), braid(a, 1), braid(b, 1), braid(b, -1)]
                 face(quad[::s], "cbb482" if k < 2 else ivory)
@@ -408,22 +465,33 @@ def sphinx():
     for s in (-1, 1):
         # Paired courses and recumbent lion forelegs with carved toes.
         x = .959*s
-        step(x, .263, 0, .613, 1.274, .164, sandstone[2])
+        step(x, .263, 0, .602, 1.274, .148, "785338")
         for j in range(5):
-            box(x, .158, -.219+j*.245, .613, .117, .238, pick(sandstone), .034)
+            box(x, .139, -.219+j*.245, .574, .087, .228, pick(("76523a","85613d","906a44")), .069)
+        # A low shadow return separates the carved paw from its two courses.
+        box(x,.204,.279,.401,.081,1.018,"574032",.037)
         strip((x, .24, -.396), (s*.612, 1.23, -.452), sandstone[1],
               [(0, .29), (.28, .274), (.746, .329), (1, .217)], 11, rough=.039, aspect=1.255)
-        strip((x, .536, -.379), (x, .362, .712), sandstone[1],
-              [(0, .281), (.472, .229), (.73, .186), (.889, .247), (1, .223)], 10, rough=.025, aspect=.94)
+        strip((x, .624, -.379), (x, .446, .711), "c9a477",
+              [(0, .272), (.472, .208), (.73, .173), (.889, .231), (1, .25)], 12, rough=.038, aspect=1.16)
         for j in range(4):
             t = j-1.5
-            toe = x+.113*t
-            strip((toe, .369, .603), (toe, .34, .87-.018*abs(t)), pick(sandstone),
-                  [(0, .064), (.56, .068), (.89, .057), (1, .032)], 8, aspect=1.53)
+            toe = x+.138*t
+            tip = .936-.061*abs(t)
+            strip((toe, .472, .573), (toe, .382, tip), pick(("c89e70","b89464","d3ae7d")),
+                  [(0, .067), (.56, .082), (.89, .062), (1, .032)], 9, aspect=1.73)
+            strip((toe,.438,tip-.055),(toe,.291,tip+.023),"a17a4f",
+                  [(0,.039),(.55,.044),(1,.006)],6)
+        # Abraded ledges follow the shoulder rather than the horizontal courses.
+        for i in range(5):
+            y = .391+.122*i
+            u = s*(1.189-.046*i)
+            strip((u,y,-.55),(u-.045*s,y-.053,-.145),pick(("926538","b38957","ab774f")),
+                  [(0,.019),(.31,.057),(.74,.04),(1,.01)],6,rough=.113)
         # Broken pylons, each retaining part of its turquoise-and-gold collar.
         col = s*1.164
         step(col, -.563, .13, .516, .594, .137, pick(sandstone))
-        count = 6 if s < 0 else 4
+        count = 4 if s < 0 else 3
         for j in range(count):
             y = .248+j*.261
             strip((col, y, -.563), (col, y+.265, -.563), pick(sandstone),
@@ -458,19 +526,29 @@ def sphinx():
         # Side panels connect the headdress to the shoulders.
         strip((s*.277, 1.313, -.418), (s*.306, 1.887, -.512), sandstone[0],
               [(0, .154), (.77, .204), (1, .167)], 8, aspect=1.33)
-    turned(0, -.437, "c4a077", [(1.365, .134), (1.421, .224), (1.604, .299), (1.774, .339),
-                                (1.878, .334), (2.025, .374), (2.132, .306)], 16, .962)
+    # Lean the head out over the gate, undercutting the jaw. The back of the
+    # carving stays buried in the headdress when viewed from above.
+    strip((0,1.309,-.237),(0,2.127,-.19),"c4a077",
+          [(0,.168),(.21,.291),(.55,.362),(.83,.351),(1,.316)],16,aspect=1.274)
     turned(0, -.499, lapis, [(1.99, .482), (2.095, .451)], 16, .978)
     turned(0, -.499, brass, [(2.082, .46), (2.117, .446)], 16, .978)
+    # Central bridge, split muzzle pads and projecting basalt nose.
+    strip((0,1.892,.131),(0,1.766,.501),"b28b5b",
+          [(0,.119),(.53,.105),(.89,.122),(1,.098)],10,aspect=1.26)
+    strip((0,1.537,.099),(0,1.526,.407),"765135",[(0,.222),(.72,.195),(1,.119)],11,aspect=.57)
+    strip((0,1.751,.43),(0,1.732,.546),"59392b",[(0,.122),(.67,.128),(1,.073)],8,aspect=.71)
     for s in (-1, 1):
-        beam((s*.048, 1.876, -.112), (s*.258, 1.89, -.209), .063, sandstone[2])
-        beam((s*.062, 1.794, -.129), (s*.236, 1.827, -.202), .065, shadow)
+        strip((s*.145,1.662,.074),(s*.089,1.632,.463),"d3ad79",
+              [(0,.159),(.68,.15),(.88,.114),(1,.072)],10,aspect=.82)
+        strip((s*.193,1.631,.042),(s*.244,1.736,.214),"bc905c",
+              [(0,.17),(.67,.135),(1,.063)],9)
+        strip((s*.343,1.993,-.259),(s*.482,2.265,-.123),"ae7e50",
+              [(0,.146),(.66,.121),(1,.063)],9,aspect=.86)
+        beam((s*.048, 1.915, .266), (s*.319, 1.989, .113), .085, sandstone[2])
+        beam((s*.076, 1.841, .252), (s*.309, 1.911, .133), .095, shadow)
         with finish("Glow"):
-            beam((s*.079, 1.799, -.094), (s*.184, 1.817, -.129), .03, "d99a44")
-    strip((0, 1.663, -.099), (0, 1.893, -.144), sandstone[1],
-          [(0, .041), (.212, .074), (1, .034)], 6, aspect=1.32)
-    beam((-.113, 1.561, -.144), (.113, 1.561, -.144), .027, umber)
-    strip((0, 1.331, -.156), (0, 1.438, -.214), sandstone[2], [(0, .087), (1, .103)], 7)
+            beam((s*.119, 1.862, .287), (s*.222, 1.891, .228), .031, "ce8c42")
+    strip((0, 1.277, .097), (0, 1.458, .281), sandstone[2], [(0, .087), (1, .132)], 7)
     turned(0, -.068, brass, [(1.994, .044), (2.124, .075), (2.257, .033)], 6)
     # Eroded stair, split along different joints in each course.
     for j in range(4):
@@ -639,6 +717,24 @@ def watch_platform(x, h):
         rod((x-.133, h+.099, z-.034), (x-.133, h+.099, z+.034), .019, iron, 6)
     # Recessed brass handle on the hatch.
     box(x, h+.084, .046, .107, .026, .035, brass)
+    # A stone lining above the hatch recesses the walkway. A timber mantlet
+    # shelters the outer side, clear of the stair up from the open passage.
+    for i in range(12):
+        a = tau*i/12
+        b = a+.49
+        def breast(t, r, y):
+            return x+r*cos(t), h+y, r*sin(t)
+        beam(breast(a,.303,.145), breast(b,.303,.145), .094, pick(basalt), 1.8)
+        if i%2:
+            beam(breast(a,.315,.253), breast(b,.315,.253), .138, pick(ashlar), 1.09)
+    outer = 1 if x > 0 else -1
+    for side in (-1, 1):
+        u, v = x+.185*outer, .169*side
+        beam((u,h+.031,v),(u,h+.432,v),.048,bark)
+        beam((u,h+.405,v),(x+.371*outer,h+.342,v),.046,wood)
+    for j in range(5):
+        v = (j-2)*.079
+        beam((x+.094*outer,h+.464,v), (x+.385*outer,h+.369,v), .077, pick((bark,wood)),.58)
 
 
 def gate_leaf(s, j):
@@ -670,14 +766,21 @@ def garrison(vertical):
     with finish("Earth"):
         box(0, 0, 0, 1.223, .029, .873, "554934")
     for i in range(7):
-        n = 4 if i%2 else 3
-        for j in range(n):
-            x = (j-(n-1)*.5)*1.17/n
-            box(x, .014, -.382+.128*i, 1.17/n-.007, rand(.031, .061), .125, pick(chalk), .026)
+        # Set the wagon tracks down into the surface, and vary their width
+        # as they leave the passage. Keep the centre below the feet of riders.
+        z = -.382+.128*i
+        rut = .202+.038*cos(i*.672)
+        joint = rand(-.079, .079)
+        joints = [-.585, -rut-.056, -rut+.057, joint, rut-.05, rut+.066, .585]
+        for j, (a,b) in enumerate(zip(joints, joints[1:])):
+            track = j in (1,4)
+            c = pick(("846849", "856f59", "655135") if track else chalk)
+            h = rand(.021,.028) if track else rand(.04,.057)
+            box((a+b)*.5,.014,z,b-a-.006,h,.124,c,.022)
     for s in (-1, 1):
         x = s*.989
         # The near tower on a north-south road stays lower for visibility.
-        h = 1.205 if vertical and s < 0 else 1.497+.056*s
+        h = .971 if vertical and s < 0 else 1.259+.056*s
         keep_tower(x, 0, h, False)
         watch_platform(x, h)
         for i in range(8):
@@ -691,9 +794,9 @@ def garrison(vertical):
             beam(slit(a, h-.323, .337), slit(a, h-.071, .404), .091, pick(chalk))
         turned(x, 0, iron, [(h-.132, .391), (h-.093, .406)], 16)
         with finish("Earth"):
-            for i in range(12):
-                a = tau*i/12
-                stone(x+.382*cos(a), .016, .339*sin(a), .073, rand(.099, .227),
+            for i in range(20):
+                a = tau*(i+rand(-.34,.34))/20
+                stone(x+.391*cos(a), .016, .377*sin(a), rand(.053,.108), rand(.099, .248),
                       pick(("52572e", "675b3a", "534c34")), n=5)
         for j in (-1, 1):
             gate_leaf(s, j)
@@ -735,6 +838,22 @@ def field_buckler(a, b):
         strip(a, b, "75614b", [(.921, .097), (1.048, .078), (1.081, .034)], 12)
 
 
+def buckle_impact(start, a, b):
+    """Hammer blows deform both the hide panels and the iron band underneath."""
+    normal = (b-a)/np.linalg.norm(b-a)
+    up = np.array([0,normal[2],-normal[1]])
+    for i in range(start,len(faces)):
+        poly, tint, pigment = faces[i]
+        p = np.array(poly)-a
+        plane = p-(p@normal)[:,None]*normal
+        impact = np.zeros(len(p))
+        for x,t,size in ((-.216,.227,.098),(.288,-.119,.083),(-.058,-.321,.069)):
+            delta = plane-([x,0,0]+up*t)
+            impact += np.exp(-np.sum(delta*delta,axis=1)/(size*size))
+        bent = p-impact[:,None]*(normal*.082+plane*.118)
+        faces[i] = bent+a,tint*(1-.38*impact.mean()),pigment
+
+
 def combat(vertical):
     if vertical:
         paving(0, .493, True)
@@ -745,6 +864,7 @@ def combat(vertical):
     for s in (-1, 1):
         sword(-.249*s, .272, -.303+.041*s, .498*s, .817, -.301, .073, worn=not vertical)
     a, b = np.array([0, .491, -.493]), np.array([0, .817, -.188])
+    start_shield = len(faces)
     if vertical:
         # Keep the older north-south encounter marker for legacy exports.
         strip(a, b, brass, [(.34, .322), (.591, .329), (.62, .293)], 16)
@@ -754,8 +874,10 @@ def combat(vertical):
             angle = tau*i/12
             p = a+(b-a)*.607 + [.311*cos(angle), .211*sin(angle), -.225*sin(angle)]
             rod(p, p+(b-a)*.066, .022, iron, 5)
+        buckle_impact(start_shield, a, b)
     else:
         field_buckler(a, b)
+        buckle_impact(start_shield, a, b)
         # Bind the blades to a weathered timber stand, with sockets in the plinth.
         turned(0, -.481, iron, [(.302, .321), (.34, .306)], 12)
         for s in (-1, 1):
@@ -771,10 +893,20 @@ def combat(vertical):
     for s in (-1, 1):
         votive(s*.369, -.229, 0, .338, .061)
     if not vertical:
-        # A compact circular dais replaces the off-centre marker and long path.
-        # Keep the crest facing the approaching player and inset a bronze rim.
-        turned(0,-.481,basalt[2],[(.027,.466),(.101,.461),(.127,.427)],16)
-        turned(0,-.481,brass,[(.072,.467),(.093,.468)],16)
+        turned(0,-.481,basalt[2],[(.027,.446),(.101,.441),(.127,.421)],16)
+    # The buried masonry is exposed only between tufts of grit and churned dirt.
+    for i in range(start,len(faces)):
+        poly, tint, pigment = faces[i]
+        poly = np.array(poly)
+        poly[:,1] = np.maximum(0,poly[:,1]-.079)
+        faces[i] = poly,tint,pigment
+    for j in range(21):
+        t = tau*(j+rand(-.31,.31))/21
+        x,z = .374*cos(t), -.481+.389*sin(t)
+        stone(x,0,z,rand(.047,.096),rand(.049,.114),pick(("554634","72604a","795a43")),n=6)
+        if j%3 == 0:
+            beam((x,.052,z),(x+.069*cos(t),.082,z-.059*sin(t)),.032,bark)
+    if not vertical:
         for i in range(start, len(faces)):
             poly, tint, pigment = faces[i]
             faces[i] = (np.asarray(poly)+[0,0,.481], tint, pigment)

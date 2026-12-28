@@ -188,13 +188,14 @@ def inferno_town():
             m.box(x+.309*s, h-.033, .33-j*.076, .091, .263, .114, m.pick(burnt))
     drum(x, z, 2.064, .254, .536, style.wall, 12)
     with finish("Glow"):
-        drum(x, z, 2.318, .021, .436, "da5927", 12)
+        drum(x, z, 2.318, .021, .436, "9e401e", 12)
         for i in range(11):
             a = tau*i/11
-            h = m.rand(.319, .768)
+            h = m.rand(.211, .562) * (1 if i%3 else .57)
             p, q = x+.216*cos(a), z+.216*sin(a)
-            m.strip((p, 2.326, q), (p+.121, 2.338+h, q-.081), m.pick(("d95e29", "e88a39", "eeab57")),
+            m.strip((p, 2.326, q), (p+.056, 2.338+h, q-.045), m.pick(("a23b1e", "c06124", "e89a41")),
                     [(0, .135), (.36, .116), (.754, .031), (1, .008)], 5, a, .31)
+    # Charred vents rise above the fire bowl. Slits of light remain between them.
     for i in range(10):
         a = i*tau/10
         taper((x+.568*sin(a), 2.029, z+.568*cos(a)), (x+.45*sin(a), 2.586, z+.45*cos(a)),
@@ -259,14 +260,15 @@ def inferno_town():
         m.rod((-1.627+.196*s, .269, 1.641), (-1.627+.196*s, .269, 1.717), .125, m.iron, 8)
 
     # The birthing basins descend from the hot escarpment towards the kennels.
-    for x, z, r in ((.762, .442, .438), (1.444, .825, .377), (2.202, .212, .511)):
+    pools = ((.762, .442, .438), (1.444, .825, .377), (2.202, .212, .511))
+    for x, z, r in pools:
         drum(x, z, .147, .197, r, style.foot, 12)
         with finish("Glow"):
-            drum(x, z, .345, .037, .861*r, "a32a1a", 12)
+            drum(x, z, .345, .015, .8*r, "8c3717", 12)
         for k in range(4):
-            t = k*tau/4
-            m.rubble(x+.4*r*sin(t), .349, z+.4*r*cos(t), r*m.rand(.16, .329),
-                     .078, m.pick(basalt))
+            t = k*2.39
+            m.rubble(x+.53*r*sin(t), .333, z+.49*r*cos(t), r*m.rand(.205, .338),
+                     .049+.02*k, m.pick(basalt))
         for i in range(12):
             t = tau*i/12
             m.beam((x+r*.94*sin(t), .379, z+r*.94*cos(t)),
@@ -278,7 +280,7 @@ def inferno_town():
     # Chained pit with a hoist. The winch stands on the two rear corner posts.
     x, z = 1.712, 1.592
     with finish("Glow"):
-        m.box(x, .139, z, .897, .037, .601, "8c2b21")
+        m.box(x, .139, z, .897, .037, .601, "702f20")
     for s in (-1, 1):
         m.box(x+.455*s, .132, z, .121, .219, .731, style.wall)
         m.box(x, .132, z+.316*s, .922, .21, .123, style.wall)
@@ -309,3 +311,27 @@ def inferno_town():
             x = m.rand(-2.307, -.946)
             m.rubble(x, .123, m.rand(1.71, 2.143), m.rand(.083, .147), m.rand(.102, .246),
                      m.pick(basalt))
+
+    # Sintered fragments have a hot lower lip and a cold upper face.
+    for i in range(9):
+        a = tau*i/9
+        r = .291+.052*sin(5*a)
+        u, v = -.544+r*cos(a), -1.128+r*sin(a)
+        h = 2.574+.192*cos(2*a)+.038*sin(4*a)
+        m.strip((u, 2.325, v), (u+.053*cos(a), h, v+.049*sin(a)),
+                m.pick(("512e2a", "674635", "392d2b")),
+                [(0, .147), (.72, .11), (1, .073)], 5, a, .094)
+
+    # Each grate has a different run of split iron bars over a recessed hearth.
+    with finish("Alloy"):
+        for (x, z, r), angle in zip(pools, (.38, -.46, .74)):
+            u, v = cos(angle), sin(angle)
+            for i in (-2, -1, 0, 1, 2):
+                offset = .306*i
+                length = r*(.9-offset*offset)**.5
+                def end(t):
+                    return x+offset*r*u-t*v, .421+.018*sin(i*3.6), z+offset*r*v+t*u
+                m.beam(end(-length), end(length if i != 1 else -.09*r),
+                       .137*r, m.pick(("463738", "664237", "423538")), 1.24)
+        for i in range(4):
+            m.box(1.412+.197*i, .202, 1.592, .114, .076, .579, "473737")

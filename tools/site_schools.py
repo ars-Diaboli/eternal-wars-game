@@ -92,7 +92,23 @@ def library():
         box(x+.342*s, .104, .632, .087, .069, .124, iron)
     box(x, .053, .415, .784, .097, .568, wood)
     box(x, .52, .413, .802, .084, .548, wood)
-    book(x, .607, .412, .395)
+    # The open folio sits forward of a short pitched awning, above a dark leather mat.
+    box(x,.601,.481,.674,.027,.369,bark)
+    book(x, .632, .482, .291)
+    for s in (-1,1):
+        box(x+s*.369,.548,.198,.041,.556,.056,oak)
+        beam((x+s*.369,.826,.208), (x+s*.369,1.018,.335), .048, wood)
+        beam((x+s*.369,1.184,.031), (x+s*.369,1.021,.34), .054, oak)
+    for j in range(6):
+        u = x+(j-2.5)*.136
+        c = pick(("374c48","566d61","637d69"))
+        with finish("Timber"):
+            sheet = [(u-.068,1.208,.005),(u-.068,1.024,.346),
+                     (u+.068,1.024,.346),(u+.068,1.208,.005)]
+            face(sheet,c)
+            face(sheet[::-1],c,.67)
+        beam((u-.068,1.225,.005),(u-.068,1.041,.346),.023,"867152")
+    box(x,.999,.342,.836,.047,.034,brass)
     for s in (-1, 1):
         ring(x+.34*s, .591, .184, .045, .12, brass, 6)
         with finish("Glow"):
@@ -139,7 +155,7 @@ def watch_drum(x, z, h, palette, glass):
 
 
 def marletto():
-    tiles = ("76382d", "874535", "8b4e39", "6e392f")
+    tiles = ("6e4336", "735247", "8b5946", "603934")
     hall(.362, -.489, .958, .629, .683, .217, tiles, "918171", 1)
     x, z = -.405, -.361
     watch_drum(x, z, 1.382, m.granite, "ffbd64")
@@ -162,23 +178,32 @@ def marletto():
         panel = [flag(i, 0), flag(i, 1), flag(i+1, 1), flag(i+1, 0)]
         for side in (panel, panel[::-1]):
             face(side, "ad7c38" if i == 1 else "89352b")
-    # A rimmed, convex heater shield leans against an oak trestle.
+    # The crest hangs from a weathered timber bracket above two worn steps.
+    for i in range(2):
+        for j in range(3):
+            box(x+(j-1)*.233,.005,.754-.133*i,.23,.062+i*.055,.146,pick(m.granite),.038)
+    box(x,.465,.604,.669,.094,.096,oak)
+    for i in range(14):
+        a = i*tau/14
+        beam((x+.449*cos(a),1.324,z+.449*sin(a)),
+             (x+.449*cos(a+.423),1.324,z+.449*sin(a+.423)),.076,
+             pick(("87705d", "92887a", "71726b", "706354")),1.34)
     for s in (-1, 1):
-        beam((x+.235*s, .014, .762), (x+.154*s, .719, .461), .065, post)
-        beam((x+.234*s, .015, .271), (x+.154*s, .719, .461), .065, oak)
+        beam((x+.235*s, .014, .762), (x+.154*s, .562, .581), .065, post)
+        beam((x+.234*s, .015, .271), (x+.154*s, .562, .581), .065, oak)
         def panel(u, v):
-            return x+s*.293*u, .163+.562*v, .818-.271*v-.121*u*u
+            return x+s*.246*u, .106+.491*v, .819-.17*v-.082*u*u
         for i in range(5):
             u, v = i/5, (i+1)/5
             a, b = .548*u**1.51, .548*v**1.51
             board = [panel(u, a), panel(v, b), panel(v, 1), panel(u, 1)][::s]
-            face(board, "c89b5b" if i == 0 else "8c2f24")
+            face(board, "b68b50" if i == 0 else "712c23")
             face(board[::-1], bark)
             beam(panel(u, a), panel(v, b), .032, brass)
             beam(panel(u, 1), panel(v, 1), .035, brass)
         beam(panel(1, .548), panel(1, 1), .032, brass)
         beam(panel(0, .64), panel(.55, .64), .056, brass)
-    bead(x, .522, .664, .079, brass)
+    bead(x, .422, .716, .061, brass)
     gatehouse(.464, tiles)
 
 
@@ -224,23 +249,36 @@ def training_grounds():
     for u in (-.714, -.144):
         box(u, .051, -.662, .076, 1.051, .094, bark)
     # Straw targets and faded oxblood scoring rings.
-    for x, r in [(-.283, .342), (.488, .263)]:
+    for x, r, dy, dz in [(-.283,.342,0,-.071), (.488,.263,-.144,.156)]:
+        with finish("Earth"):
+            strip((x,.035,-.368+dz),(x,.085,-.366+dz), "76533b",
+                  [(0,.366),(.89,.307),(1,.233)], 10, rough=.077)
+            for i in range(7):
+                stone(x+rand(-.215,.218), .029, -.184+dz+rand(-.16,.128),
+                      rand(.045, .103), .044, pick(("654027","987451","a58c59")), n=5)
         for s in (-1, 1):
-            beam((x+s*.225, .016, -.164), (x-s*.077, .951, -.548), .073, timber)
-            beam((x+s*.244, .016, -.746), (x-s*.071, .819, -.48), .074, post)
+            beam((x+s*.225, .016, -.164+dz), (x-s*.077, .951+dy, -.548+dz), .073, timber)
+            beam((x+s*.244, .016, -.746+dz), (x-s*.071, .819+dy, -.48+dz), .074, post)
         for i, c in enumerate((post, timber, "cead77", "813628", "d7bd85", "862f25")):
             d = .027*i
             with finish("Timber"):
-                rod((x, .737+d*.527, -.417+d), (x, .761+d*.527, -.381+d), r*(1-.171*i), c, 14)
+                rod((x, .737+dy+d*.527, -.417+dz+d), (x, .761+dy+d*.527, -.381+dz+d), r*(1-.171*i), c, 14)
         for i in range(14):
             a = tau*i/14
             u, v = r*cos(a), r*sin(a)
-            beam((x+u, .744+v*.85, -.418-.52*v), (x+.94*u, .787+v*.81, -.343-.52*v),
+            beam((x+u, .744+dy+v*.85, -.418+dz-.52*v), (x+.94*u, .787+dy+v*.81, -.343+dz-.52*v),
                  .032, pick((oak, post, timber)))
-        for i in range(3):
-            a = x+rand(-.139, .149)
-            rod((a, .719, -.306), (a+.051, .629, -.056), .012, post, 5)
-            rod((a+.04, .647, -.126), (a+.051, .629, -.056), .021, bone, 5)
+        # Torn tufts round the impact holes and two quarrels still in the straw.
+        for i in range(11):
+            a = x+rand(-.15,.161)
+            v = rand(-.142,.141)
+            y = .819+dy+v
+            z = -.258+dz-.54*v
+            rod((a,y,z-.045), (a,y+.018,z+.029), .023 if i<4 else .012, bark, 5)
+            if i<2:
+                tip = (a-.081+.136*i, y-.122, z+.247)
+                rod((a,y,z), tip, .013, post, 5)
+                rod((a-.061+.102*i, y-.091, z+.186), tip, .023, bone, 5)
     footing(.497, .462, .405)
     quintain(.497, .462)
 
@@ -267,7 +305,18 @@ def gazebo():
                 return x+.369*cos(angle), .808+.268*t, z+.369*sin(angle)
             for j in range(3):
                 beam(half(j/3), half((j+1)/3), .063, pick(m.limestone))
-    ring(x, 1.056, z, .491, .091, "aba089", 8)
+    ring(x, 1.056, z, .491, .091, "766556", 8)
+    for i in range(8):
+        a = i*tau/8
+        u, v = cos(a), sin(a)
+        # Separate battered plinths with a bronze shoe and a projecting rafter tail.
+        strip((x+.381*u,.107,z+.381*v), (x+.369*u,.381,z+.369*v), pick(m.granite),
+              [(0,.137),(.57,.118),(.88,.082),(1,.076)], 6)
+        ring(x+.369*u,.349,z+.369*v,.089,.057,brass,8)
+        beam((x+.359*u,.921,z+.359*v), (x+.532*u,1.085,z+.532*v), .057,"675448")
+        beam((x+.297*u,1.083,z+.297*v), (x+.555*u,1.083,z+.555*v), .064,"988263")
+        beam((x+.509*u,1.082,z+.509*v),
+             (x+.509*cos(a+tau/8),1.082,z+.509*sin(a+tau/8)), .058,"4a4134")
     profile = ((1.123, .526), (1.192, .441), (1.419, .334), (1.613, .142), (1.73, .049))
     for i in range(8):
         a = i*tau/8
@@ -306,8 +355,8 @@ def gazebo():
 
 def garden():
     grove.conifer(-.524, -.483, 1.96, .41)
-    grove.conifer(-.148, -.615, 1.419, .276)
-    grove.conifer(.618, -.69, 1.283, .257)
+    grove.conifer(-.09, -.638, 1.129, .235)
+    grove.conifer(.578, -.651, 1.527, .29)
     for s in (-1, 1):
         x = .46+.307*s
         ring(x, 0, -.284, .093, .725, lime, 8)
@@ -337,11 +386,65 @@ def garden():
               pick(("d5a246", "f7cf71", "ffe5aa")), [(0, .041), (.53, .082), (1, .007)], 6, aspect=.52)
     bead(x, .451, z, .104, "fff4b1")
     garden_steps()
+    # The yews have lifted the first paving stones on both banks.
+    with finish("Bark"):
+        for s in (-1, 1):
+            u = .44+s*.258
+            grove.limb([(.244+.334*s,.386,-.64,.077), (u,.087,-.393,.082),
+                        (u-.042*s,.32,-.185,.052), (u-.071*s,.282,.051,.041),
+                        (u-.148*s,.355,.175,.032), (u-.166*s,.311,.319,.006)], "765036")
+            grove.limb([(u-.045*s,.288,.053,.041), (u-.128*s,.29,.082,.026),
+                        (u-.163*s,.267,.011,.009)], "927655", 5)
+    for x, y, z in ((.198,.348,.171), (.664,.285,.515), (.102,.221,-.173), (-.069,.191,-.154)):
+        grove.tuft(x,y,z,.174,grove.fern,count=8)
+
+
+def forked_oak():
+    """Two leaders divide round an open scar. Keep a window to the book below."""
+    grove.roots(0, -.393, .34)
+    dark = ("425331", "476039", "57733a", "566e37")
+    light = ("84953d", "8a8b44", "989b53", "757937")
+    bole = [(0,0,-.39,.214), (.027,.173,-.36,.173), (-.036,.542,-.308,.115),
+            (.041,.809,-.336,.125), (-.118,1.187,-.444,.103),
+            (-.163,1.616,-.356,.07), (-.119,2.025,-.46,.037)]
+    with finish("Bark"):
+        grove.limb(bole, "765036", 12)
+        for i in range(6):
+            ridges = [(x+r*.88*cos(i+.4*j), y, z+r*.88*sin(i+.4*j), .274*r)
+                      for j,(x,y,z,r) in enumerate(bole)]
+            grove.limb(ridges, pick(("62422e","907052","7f5a3f")), 5)
+        grove.limb([(*bole[3][:3], .104), (.18,1.07,-.36,.099), (.259,1.327,-.231,.082),
+                    (.21,1.596,-.183,.041), (.248,1.763,-.138,.029)], "856242", 8)
+    # The far crown leans into the wind. Leave the lower fork exposed.
+    boughs = [
+        (-.145,1.556,-.364, -.29,1.76,-.604,.227),
+        (-.052,1.037,-.387, -.277,1.423,-.133,.219),
+        (-.14,1.624,-.371, -.252,1.879,-.229,.208),
+        (-.11,1.975,-.45, -.065,2.005,-.423,.219),
+        (.22,1.254,-.263, .242,1.621,-.472,.211),
+        (.18,1.067,-.358, .316,1.322,-.301,.178),
+        (.207,1.519,-.198, .224,1.746,-.084,.225),
+        (.023,.767,-.337, -.296,1.052,-.39,.185),
+        (-.173,1.457,-.367, .038,1.534,-.659,.244),
+        (.217,1.274,-.22, .17,1.364,.075,.195),
+        (-.12,1.613,-.359, -.052,1.786,-.126,.165),
+    ]
+    for i,(x,y,z,u,h,v,r) in enumerate(boughs):
+        joint = (.4*x+.6*u, .7*y+.3*h-.088, .27*z+.73*v)
+        with finish("Bark"):
+            grove.limb([(x,y,z,.064), (*joint,.049), (u,h,v,.02)], "684330")
+            grove.limb([(*joint,.028), (u*.79,h-.088,v+.091,.013)], "8c6a47", 5)
+        grove.tuft(u*.79, h-.088, v+.091, r*.82, dark, 12)
+        grove.tuft(u,h,v,r,light if i in (0,2,3,6,9) else grove.oak,15)
+        if i in (1,5,7,9):
+            with finish("Alloy"):
+                rod((u,h-.043,v), (u,h-.195,v), .009, brass, 4)
+                bead(u,h-.189,v,.043,"d79a45")
 
 
 def knowledge_tree():
     # Roots have grown up through the old arc of stone steps around the lectern.
-    grove.elder(-.006, -.397, 2.204, .438)
+    forked_oak()
     for i in range(7):
         a = i*tau/7
         grove.tuft(.261*cos(a), .066, -.466+.291*sin(a), .136)
@@ -349,7 +452,7 @@ def knowledge_tree():
     for y, r, h in ((0, .33, .123), (.119, .205, .279), (.391, .245, .075)):
         ring(x, y, z, r, h, pick(m.limestone), 8)
     ring(x, .345, z, .221, .028, brass, 8)
-    book(x, .467, z, .324)
+    book(x, .467, z, .251)
     for i in range(13):
         a = i*tau/18-.515
         x1, z1 = .393*cos(a), z+.393*sin(a)
@@ -359,9 +462,11 @@ def knowledge_tree():
     for side in (-1, 1):
         with finish("Bark"):
             for i in range(3):
-                grove.limb([(0,.51,-.387,.074),(.186*side,.168,-.094,.068),
-                            ((.217+.066*i)*side,.142,.186,.056),
-                            ((.381-.023*i)*side,.063,.425+.136*i,.022)], pick((wood,oak,bark)), 6)
+                grove.limb([(-.021,.514,-.307,.09),(.159*side,.249,-.089,.091),
+                            ((.217+.066*i)*side,.214,.136,.075),
+                            ((.309+.049*i)*side,.251-.059*i,.367,.062),
+                            ((.214+.072*i)*side,.125,.642+.072*i,.03)],
+                           pick(("664532", "98714e", "785338")), 7)
 
 
 def learning_stone():
@@ -428,6 +533,8 @@ def dream_teacher():
                 for j in range(4):
                     p = [fold(k, j), fold(k+1, j), fold(k+1, j+1), fold(k, j+1)]
                     c = "896844" if j==3 else ("593e54", "493047", "533550", "6a5065")[k]
+                    if j == 0:
+                        c = ("926677", "814e63", "765663", "ab766e")[k]
                     face(p, c)
                     face(p[::-1], c, .66)
         for j in range(4):
@@ -436,8 +543,9 @@ def dream_teacher():
         strip((px, py-.119, pz), (px, py, pz), brass,
               [(0, .021), (.38, .043), (1, .009)], 6)
     ring(x, 1.484, z, .046, .194, brass)
+    strip((x,1.425,z),(x,1.59,z),brass,[(0,.114),(.57,.066),(1,.128)],10)
     with finish("Glow"):
-        bead(x, 1.677, z, .12, "be97c2")
+        bead(x, 1.686, z, .126, "e3add1")
     hoop(lambda a: (x+.219*cos(a), 1.683+.182*sin(a), z+.149*sin(a)), .021)
     for u, v in [(.479, -.385), (-.451, .484)]:
         footing(u, v, .303, 9)
@@ -448,10 +556,48 @@ def dream_teacher():
             a = tau*i/8
             strip((u+.107*cos(a), .334, v+.107*sin(a)), (u+.208*cos(a), .547, v+.208*sin(a)),
                   pick(("664467", "795663", "443245")), [(0, .061), (.524, .087), (1, .007)], 6)
+        ring(u,.403,v,.13,.057,iron)
+        ring(u,.439,v,.112,.031,brass)
         with finish("Glow"):
-            bead(u, .497, v, .109, "baa2d3")
+            bead(u, .498, v, .078, "82698a")
+        for i in range(4):
+            t = i*tau/4
+            beam((u+.108*cos(t), .44, v+.108*sin(t)),
+                 (u+.071*cos(t), .55, v+.071*sin(t)), .026, brass)
     dream_seat(.397, .405)
 
+
+
+def dial(x, z, star):
+    """Sunken bronze lines and a kerb of uneven radial paving stones."""
+    ring(x,.015,z,.354,.086,"544f48",16)
+    ring(x,.093,z,.284,.037,"59545c" if star else "82715d",16)
+    ring(x,.111,z,.254,.028,"474351" if star else "b09c7d",16)
+    for i in range(16):
+        a,b = (i+.027)*tau/16,(i+.972)*tau/16
+        y = rand(.137,.16)
+        def rim(hi):
+            return [(x+cos(t)*r,hi,z+sin(t)*r)
+                    for t,r in [(a,.27),(b,.27),(b,.364),(a,.364)]]
+        cap, foot = rim(y),rim(.037)
+        tint = pick(m.granite if star else m.limestone)
+        face(cap,tint)
+        for j in range(4):
+            face([foot[j-1],foot[j],cap[j],cap[j-1]],tint,.81)
+        if star and i%2==0:
+            with finish("Alloy"):
+                reach = .239 if i%4==0 else .154
+                strip((x,.124,z),(x+reach*cos(a),.149,z+reach*sin(a)),"bca47d",
+                      [(0,.046),(1,.006)],4)
+        if not star:
+            radius = .144 if i%4==0 else .189
+            beam((x+radius*cos(a),.139,z+radius*sin(a)),
+                 (x+.245*cos(a),.139,z+.245*sin(a)), .021,bark)
+    if star:
+        ring(x,.13,z,.043,.039,brass,8)
+    else:
+        beam((x,.143,z+.104),(x,.379,z-.145),.032,brass)
+        beam((x,.148,z-.148),(x,.362,z-.142),.027,iron)
 
 
 def astronomy(astrologer):
@@ -473,14 +619,14 @@ def astronomy(astrologer):
         ring(x, h+.018, z, .411, .075, crow[0])
         ring(x, h+.081, z, .193, .129, brass)
         armillary(x, h+.617, z, .454, False)
-        ring(x, 0, .476, .381, .139, "817875")
-        ring(x, .123, .476, .348, .083, brass)
-        ring(x, .197, .476, .312, .046, crow[0])
-        for i in range(8):
-            a = tau*i/8
-            r = .291 if i%2 == 0 else .19
-            strip((x, .239, .476), (x+r*cos(a), .241, .476+r*sin(a)),
-                  bone, [(0, .062), (1, .005)], 4)
+        # A green bronze cradle sits under the brass equator.
+        with finish("Alloy"):
+            for s in (-1,1):
+                beam((x+s*.119,h+.103,z),(x+s*.384,h+.336,z),.075,"477469")
+                beam((x+s*.384,h+.323,z),(x+s*.447,h+.623,z),.063,"6c856a")
+                rod((x+s*.398,h+.616,z),(x+s*.482,h+.616,z),.067,"96784e",8)
+            ring(x,h+.153,z,.229,.059,"448173",12)
+        dial(x,.476,True)
     else:
         # Standing seams between hammer-formed copper plates.
         profile = [(0, .453), (.156, .443), (.297, .373), (.398, .252), (.459, .124)]
@@ -505,15 +651,20 @@ def astronomy(astrologer):
                 rod(tube(t), tube(t+.048), r, brass, 12)
             rod(tube(1.043), tube(1.062), .171, "28282f", 12)
             rod(tube(1.06), tube(1.066), .152, "48758d", 12)
-        # Garden sundial.
-        strip((x, 0, .473), (x, .453, .473), "9c9284",
-              [(0, .287), (.267, .179), (.791, .139), (1, .317)], 10)
-        ring(x, .427, .473, .331, .059, brass)
-        ring(x, .483, .473, .295, .039, "c4ba9e", 16)
-        for i in range(14):
-            a = i*tau/14
-            beam((x+.221*cos(a), .529, .473+.221*sin(a)), (x+.29*cos(a), .529, .473+.29*sin(a)), .022, bark)
-        beam((x, .519, .563), (x, .743, .321), .041, brass)
+        # The tube pivots between two bronze cheeks above a slewing ring.
+        with finish("Alloy"):
+            ring(x,h+.149,z,.441,.047,"282d29",24)
+            ring(x,h+.171,z,.449,.028,"987542",24)
+            for s in (-1,1):
+                pivot = (x+.37, h+.492, z+.179*s+.032)
+                beam((x+.391,h+.165,z+.158*s),pivot,.092,"507368")
+                beam((x+.167,h+.26,z+.273*s),pivot,.063,"63553c")
+                rod((x+.37,h+.492,z+.105*s+.032),pivot,.093,iron,10)
+                rod(pivot,(x+.37,h+.492,z+.228*s+.032),.063,brass,8)
+            for j in range(12):
+                a = j*tau/12
+                ring(x+.411*cos(a),h+.189,z+.411*sin(a),.029,.035,"5e513f",6)
+        dial(x,.473,False)
 
 
 MODELS = {

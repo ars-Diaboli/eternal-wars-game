@@ -13,9 +13,9 @@ def sylvan_town():
     pick, rand = m.pick, m.rand
     bark = ("55473b", "675644", "625347", "4f4438", "705f4b")
     hewn = ("957857", "816344", "775d49", "ae936d")
-    leaf = ("445834", "4d6138", "617141", "748049", "515f37", "878447")
+    leaf = ("3e5a36", "4c673f", "627640", "778648", "41593e", "92884d")
     shrub = ("364a33", "556238", "3e5336", "5a633a")
-    tiles = ("425956", "4c6160", "40595c", "4a5b57", "586c67", "506159")
+    tiles = ("486365", "537074", "476769", "4b6560", "5a7470", "5a6967")
     amber = "bc7c3d"
 
     def wood(nodes, n=5, tint=None):
@@ -154,12 +154,18 @@ def sylvan_town():
                     wood([(*end,.021), (end[0]+.109*j,end[1]+.094,end[2]-.137*j,.012),
                           (end[0]+.226*j,end[1]+rand(.141,.316),end[2]-.124*j,.004)],4)
             else:
-                foliage(*end,.437,15)
+                # Back-light the branch forks. Edge clusters are small
+                # where the crown crosses the western watch roof.
+                radius = .437 if end[2] < -2.35 else .246 if end[2] > -.71 else .359
+                foliage(*end, radius, 15)
         if not dead:
-            foliage(*elbow,.568,18)
+            foliage(*elbow, .453 if b < 0 else .293, 18)
     for i in range(9):
         t = 2.4*i
-        foliage(x-.37+.57*cos(t),rand(3.41,3.841),z+.526*sin(t),.553,18)
+        # Tall leaf fans alternate with compact sprays to let the
+        # pale trunk show through a gap towards the southeast.
+        r = (.43, .29, .492, .253, .337, .461, .401, .259, .376)[i]
+        foliage(x-.354+.679*cos(t), rand(3.41,3.841), z+.566*sin(t), r, 18)
     # Paired timber props shore up the dying east limb.
     for s in (-1,1):
         m.beam((x+1.302,.526,z+s*.436),(x+.813,2.89,z+.137),.102,m.post)
@@ -290,3 +296,11 @@ def sylvan_town():
         x,z = ((1.674+.763*cos(i),1.698+.282*sin(i)) if i<6
                else (-1.747+.743*cos(i),1.35+.767*sin(i)))
         foliage(x,.263,z,.252,7,shrub)
+
+    # A fork of sun-bleached bark catches the light over the exposed wood.
+    for a in (2.18, 3.04, 4.19):
+        u, v = cos(a), sin(a)
+        elbow = (-.752+.554*u, 3.32, -1.347+.433*v)
+        end = (-.872+.839*u, 3.696, -1.347+.643*v)
+        wood([(-.868, 3.187, -1.266, .097), (*elbow, .08), (*end, .016)], 5, "998464")
+        wood([(*elbow, .053), (end[0]+.117*v, 3.613, end[2]-.176*u, .011)], 4, "8c7757")

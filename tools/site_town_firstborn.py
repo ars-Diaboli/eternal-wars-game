@@ -165,7 +165,7 @@ def conflux_town():
         drum(x, z, y+.756, .092, .578, style.wall, 12)
         dome(x, y+.841, z, .545, metal)
         prism(x, y+.172, z, .484, light)
-        prism(x, y+1.348, z, .427, light)
+        prism(x, y+1.348, z, .347, light)
         if frost:
             for i in range(13):
                 a = i*tau/13
@@ -196,9 +196,35 @@ def conflux_town():
         m.strip((0, .46, .072), (0, 1.051, .072), jade,
                 [(0, .458), (.155, .419), (.269, .267), (.841, .277), (1, .401)], 12)
         drum(0, .072, 1.044, .07, .442, brass, 12)
-    with finish("Glow"):
-        profile = [((1-cos(i*tau/16))*.5, .401*max(.037, sin(i*tau/16))) for i in range(9)]
-        m.strip((0, 1.29, .072), (0, 2.092, .072), "996bdc", profile, 16)
+    # A bronze cradle carries the clear upper hemisphere. The shadow of
+    # the bowl cools the glass below its equator and darkens the lower rim.
+    def lens(i, j):
+        angle = j*tau/16
+        radius = .401*sin(i*tau/16)
+        return radius*cos(angle), 1.691-.401*cos(i*tau/16), .072-radius*sin(angle)
+
+    bands = ("342547", "493158", "583672", "69408b", "7a4aa3", "8253b1", "935fac", "ab85c5")
+    for i, tint in enumerate(bands):
+        with finish("Glow" if i >= 3 else "Alloy"):
+            for j in range(16):
+                face = [lens(i, j), lens(i, j+1), lens(i+1, j+1), lens(i+1, j)]
+                m.face(face, tint, .78+.21*cos(.3927*j-.83))
+
+    with finish("Alloy"):
+        m.strip((0, 1.101, .072), (0, 1.492, .072), "597066",
+                [(0, .279), (.33, .237), (.57, .284), (1, .419)], 12)
+        for k in range(8):
+            a = (k+.5)*tau/8
+            def brace(r, y):
+                return r*cos(a), y, .072+r*sin(a)
+            m.beam(brace(.334, 1.107), brace(.449, 1.459), .067, brass)
+            m.beam(brace(.449, 1.459), brace(.419, 1.68), .054, brass)
+            m.beam(brace(.419, 1.68), brace(.354, 1.913 if k%2 else 1.837), .038, brass)
+            m.rod(brace(.409, 1.663), brace(.471, 1.663), .045, "cab57d", 6)
+        for k in range(16):
+            p, u = lens(4, k), lens(4, k+1)
+            m.beam(p, u, .038, brass)
+
     for i in range(11):
         a = i*tau/11
         m.stone(.713*cos(a), 1.576+.277*cos(a+.35), .072+.713*sin(a), m.rand(.048, .11),

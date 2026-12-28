@@ -33,8 +33,8 @@ def lantern(x, y, z):
 
 
 def exchange():
-    # A ribbed patinated canopy between the jewel galleries, with a folded
-    # valance over the exchange counter and a run of brass-bound display cases.
+    # A repaired linen sunshade, furled further on the right so the
+    # exchange counter peeks through the gap between the two vaults.
     landing(0,.91)
     for s in (-1,1):
         x = .405*s
@@ -42,24 +42,37 @@ def exchange():
               [(0,.093),(.22,.085),(.27,.05),(.88,.057),(1,.101)], 7)
         beam((x,.679,.554),(x,.938,.313),.047,timber)
         beam((x,.927,-.116),(x,.927,.747),.057,post)
-    def awning(x, t):
-        return x, 1.061-.216*t-.073*sin(t*tau/2)-.009*cos(x*53), -.169+.92*t
-    with finish("Alloy"):
+    def awning(x, t, lift=0):
+        edge=.56-.124*x
+        return (x, 1.099-.105*t-(.111+.032*sin(24*x))*sin(t*tau/2)
+                -.044*t*(1-(x/.474)**2)+lift, -.169+edge*t)
+    with finish("Timber"):
         for i in range(12):
             x = (i-6)*.079
+            dye = ("7f4e3a","b59966","d1b27a","c4a570","b7915f","714633")[i%6]
             for j in range(5):
-                a,b = j/5,(j+1)/5
-                face([awning(x,a),awning(x,b),awning(x+.079,b),awning(x+.079,a)],
-                     pick(("43625f","51716a","4e736c")))
-                if not i%2:
-                    beam(awning(x,a),awning(x,b),.016,"a6854f")
+                t,u = j/5,(j+1)/5
+                face([awning(x,t),awning(x,u),awning(x+.079,u),awning(x+.079,t)],dye,
+                     .96-.045*j)
             p,q = awning(x,1),awning(x+.079,1)
-            face([p,(x+.039,.725+.042*(i%2),.766),q],"ab8042")
+            face([p,(x+.031,.793+.024*sin(i*3),p[2]+.021),q],dye,.73)
+        # Diagonal patch with overcast stitches.
+        for j in range(4):
+            t=.27+.107*j
+            x=-.277+.108*t
+            face([awning(x,t,.012),awning(x+.012,t+.107,.012),
+                  awning(x+.19,t+.107,.012),awning(x+.178,t,.012)],"775648")
+            for edge in (x,x+.178):
+                beam(awning(edge-.015,t,.021),awning(edge+.02,t+.057,.021),.012,oak)
+        beam(awning(-.47,1),awning(.47,1),.033,post)
+        for s in (-1,1):
+            beam(awning(.456*s,1),(.41*s,.949,.588),.024,timber)
     box(0,.138,.511,.665,.281,.279,post)
     box(0,.411,.531,.735,.057,.342,oak)
+    box(0,.467,.54,.69,.018,.261,"35282b")
     for i in range(3):
         x = .221*(i-1)
-        box(x,.467,.54,.202,.052,.199,brass)
+        box(x,.483,.54,.186,.035,.186,brass)
         box(x,.518,.54,.162,.015,.154,"592437")
         strip((x,.53,.54),(x,.62,.54),pick(("b4a880","54877d","914442")),[(0,.054),(.5,.074),(1,.031)],6)
 
@@ -100,7 +113,21 @@ def barbican():
             box(x,1.104,z,.184,.213,.184,pick(m.granite),.03)
     door(0,.574,.315,.501)
     box(0,.832,.242,1.023,.211,.926,"786f63")
-    box(0,1.016,.26,1.094,.101,.97,"a89a87")
+    # The low court drains through stone-lined gutters on each side.
+    box(0,1.016,.26,1.094,.101,.97,"514a42")
+    for j in range(5):
+        for i in range(3):
+            box((i-1)*.201,1.109,.007+j*.139,.198,.033,.135,
+                pick(("69665f","655f58","827c70")), .032)
+    for s in (-1,1):
+        box(.369*s,1.117,.343,.084,.013,.789,"374038")
+        for j in range(5):
+            box(.437*s,1.114,.062+j*.144,.072,.054,.139,pick(m.granite))
+        box(.369*s,.941,.814,.116,.092,.211,"756f60")
+        box(.369*s,.987,.851,.065,.051,.157,"39362c")
+        box(.373*s,.657,.819,.103,.293,.051,"555447")
+    for j in range(6):
+        box((j-2.5)*.167,1.114,.683,.161,.048,.174,pick(m.granite),.037)
     for j in range(4):
         x = (j-1.5)*.291
         box(x,1.115,.681,.157,.186,.149,pick(m.granite),.041)
@@ -212,8 +239,14 @@ def reading_porch():
         beam((x,.735,-.163),(x,.735,.68),.077,post)
         beam((x,.732,.559),(0,1.008,.559),.069,pick(m.granite))
         for j in range(4):
-            beam((0,1.028,.615-.222*j),(s*.476,.719,.615-.222*j),.046,
-                 pick(("324356","475261","536479")), 4.77)
+            mid=.614-.222*j
+            # Interrupted courses stop the porch from reading as a flat slab.
+            for k in range(3):
+                def tile(t):
+                    return (s*.481*t,1.031-.315*t+.013*k,mid+.019*s*(k%2))
+                beam(tile(k/3),tile((k+1)/3+.034),.043,
+                     pick(("3b4e63","596978","435969","485b6f")),5.24)
+        beam((0,1.034,.747),(s*.487,.708,.747),.061,post)
     rod((0,1.037,-.183),(0,1.037,.734),.038,post,6)
     # The oak leaves sit inside this wall, at the outer end of the arcade.
     box(0,.14,.479,.717,.6,.073,"796d60")
@@ -221,25 +254,26 @@ def reading_porch():
         beam((s*.312,.171,.421),(s*.312,.163,-.142),.063,post)
         lantern(s*.38,.445,.681)
     box(0,.771,.551,.242,.112,.156,"a39277",.022)
-    rod((0,.859,.649),(0,.859,.69),.082,brass,10)
+    rod((0,.859,.644),(0,.859,.688),.101,iron,10)
+    rod((0,.859,.687),(0,.859,.697),.074,brass,10)
 
 
 def training_post():
     """Armoured practice target on a braced, raised fighting stage."""
-    landing(0,1.017)
-    x,z = -.064,.393
+    x,z = -.367,.497
+    boards(x,.454,.788)
     box(x,.121,z,.122,.947,.113,post)
     for s in (-1,1):
         box(x,.145,z+s*.195,.614,.072,.089,timber)
         beam((x+s*.248,.177,z+s*.194),(x,.479,z),.061,wood)
-    beam((x-.379,.716,z),(x+.369,.716,z),.082,wood)
+    beam((x-.262,.716,z),(x+.256,.716,z),.082,wood)
     strip((x,.374,z),(x,.811,z),"846037",[(0,.111),(.31,.091),(.82,.173),(1,.125)],9)
     strip((x,.789,z),(x,1.089,z),iron,[(0,.126),(.43,.132),(.44,.16),(.61,.126),(.93,.068),(1,.026)],10)
-    rod((x-.233,.683,z+.033),(x-.233,.683,z+.149),.208,wood,12)
-    rod((x-.233,.683,z+.146),(x-.233,.683,z+.164),.182,"89352c",12)
-    rod((x-.233,.683,z+.163),(x-.233,.683,z+.227),.076,brass,9)
-    beam((x+.312,.522,z+.032),(x+.312,1.141,z+.032),.048,timber)
-    box(x+.312,.839,z+.032,.206,.051,.056,oak)
+    rod((x-.192,.683,z+.033),(x-.192,.683,z+.149),.175,wood,12)
+    rod((x-.192,.683,z+.146),(x-.192,.683,z+.164),.152,"89352c",12)
+    rod((x-.192,.683,z+.163),(x-.192,.683,z+.227),.064,brass,9)
+    beam((x+.201,.522,z+.032),(x+.201,1.141,z+.032),.048,timber)
+    box(x+.201,.839,z+.032,.206,.051,.056,oak)
 
 
 def herb_shed(seer):

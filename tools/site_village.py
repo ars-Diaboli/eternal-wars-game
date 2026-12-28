@@ -316,12 +316,21 @@ def hill_fort():
         x,z = .963*s,.329
         for i in range(13):
             a = i*tau/13
-            stone(x+.291*cos(a),0,z+.332*sin(a),.141,rand(.318,.621),pick(m.granite))
+            stone(x+.269*cos(a),0,z+.332*sin(a),.141,rand(.318,.621),pick(m.granite))
         strip((x,.051,z),(x,1.231,z),"85786a",
               [(0,.421),(.456,.328),(.874,.329),(1,.41)],16)
         for y,r in ((.443,.363),(.985,.349),(1.189,.424)):
             rod((x,y,z),(x,y+.077,z),r,pick(m.granite),16)
         rod((x,1.263,z),(x,1.277,z),.327,m.char,16)
+        # Inset plank walk with a trapdoor to the drum interior.
+        for j in range(-3,4):
+            length=2*(.288**2-(.079*abs(j))**2)**.5
+            box(x+.079*j,1.274,z,.074,.028,length,post if j%3 else timber)
+        box(x,1.302,z,.268,.017,.24,bark)
+        for j in range(4):
+            box(x+(j-1.5)*.058,1.318,z,.054,.024,.219,wood)
+        for t in (-1,1):
+            box(x,1.34,z+.073*t,.268,.022,.031,iron)
         def point(a,y,r):
             return x+r*sin(a),y,z+r*cos(a)
         for i in range(16):
@@ -329,7 +338,8 @@ def hill_fort():
             beam(point(a,1.015,.324),point(a,1.221,.393),.086,pick(m.granite))
             beam(point(a-.19,1.301,.341),point(a+.19,1.301,.341),.087,pick(m.granite),1.57)
             if i%2 == 0:
-                beam(point(a-.247,1.409,.34),point(a+.247,1.409,.34),.159,pick(m.granite),1.085)
+                beam(point(a-.247,1.409,.34),point(a+.247,1.409,.34),.159,"746f65",1.085)
+                beam(point(a-.239,1.495,.34),point(a+.239,1.495,.34),.043,pick(m.granite),4.3)
                 u,y,v = point(a,.594,.329)
                 lancet(u,y,v,.078,.297,"302d26",a)
                 beam(point(a-.227,.59,.341),point(a+.227,.59,.341),.037,pick(m.granite),1.4)
@@ -351,13 +361,25 @@ def stables():
     service_court(False)
     hall(0,-.492,1.691,.655,.866,.518,("84503b","814833","965741","744431"),"9f8566",2)
     door(.477,-.165,.228,.312)
-    # An iron-backed brass shoe follows the front pitch.
+    # An old farrier's sign straddles the tiled pitch. A darker backing
+    # separates the nail heads and the rubbed brass from the burned clay.
+    def roof_sign(u,v,h=0):
+        return -.411+u,1.194+.49*v+h,-.272-.374*v
+    for s in (-1,1):
+        beam(roof_sign(-.238,.243*s,-.053),roof_sign(.238,.243*s,-.053),.101,timber)
+    for j in range(5):
+        u=(j-2)*.103
+        beam(roof_sign(u,-.346),roof_sign(u,.346),.099,post if j%2 else bark,.56)
+    for s in (-1,1):
+        beam(roof_sign(-.262,s*.296,.033),roof_sign(.262,s*.296,.033),.044,iron)
+        for d in (-1,1):
+            rod(roof_sign(.214*d,s*.296,.042),roof_sign(.214*d,s*.296,.083),.021,iron,6)
     def shoe(t):
-        return (-.408+.264*cos(t),1.199+.18*sin(t),-.229-.142*sin(t))
+        return roof_sign(.166*cos(t),.039+.207*sin(t),.082)
     for i in range(9,22):
-        beam(shoe(i*tau/20),shoe((i+1)*tau/20),.073,brass)
+        beam(shoe(i*tau/20),shoe((i+1)*tau/20),.056,brass)
     for i in (9,22):
-        rod(shoe(i*tau/20),tuple(v+w for v,w in zip(shoe(i*tau/20),(0,.069,.056))),.05,brass)
+        rod(shoe(i*tau/20),tuple(v+w for v,w in zip(shoe(i*tau/20),(0,.049,.037))),.037,brass)
     box(-.455,.156,-.099,.619,.686,.081,"29241e")
     for i in range(7):
         box(-.455+(i-3)*.081,.132,-.04,.079,.26,.047,pick((post,bark,wood)))
@@ -382,6 +404,14 @@ def stables():
             x = -.562+.011*i
             strip((x,.731-i*.023,.069-i*.018),(x-.027,.613-i*.021,.108-i*.018),
                   "302620",[(0,.034),(.49,.033),(1,.014)],5)
+    # A pale blaze separates the bay's forehead from the shaded stall.
+    with finish("Timber"):
+        for s in (-1,1):
+            a=(-.452,.776,.206)
+            b=(-.39,.653,.318)
+            c=(-.351,.542,.394)
+            face([a,(-.454+.042*s,.762,.203),(-.39+.024*s,.641,.317),b][::s],"d3b288")
+            face([b,(-.39+.024*s,.641,.317),(-.351+.014*s,.534,.386),c][::s],"b79e7d")
     strip((-.384,.559,.314),(-.376,.543,.338),brass,[(0,.07),(1,.07)],9)
     # Hand-split rails, through bracing, stone trough and a bound sheaf.
     for s in (-1,1):
@@ -399,7 +429,7 @@ def stables():
     with finish("Earth"):
         for i in range(22):
             x,z = -.69+rand(-.079,.079),.273+rand(-.073,.067)
-            strip((x,.046,z),(x+rand(-.062,.062),rand(.29,.393),z),pick(("a68851","927440","bc9659")),
+            strip((x,.046,z),(x+rand(-.062,.062),rand(.29,.393),z),pick(("c9a154","b98543","d1b468")),
                   [(0,.035),(.61,.022),(1,.032)],5)
     rod((-.69,.193,.273),(-.69,.219,.273),.113,bark,11)
     fronts.farrier()
@@ -527,6 +557,20 @@ def cartographer(deep):
         rod((x,cy-.39,z-.094), (x,cy+.444,z+.105),.024,"947344",8)
         rod((x,cy+.403,z+.096), (x,cy+.439,z+.105),.051,"c79550",8)
 
+    # The meridian rests in a verdigris-coated yoke instead of hovering
+    # over the little balcony. Pins secure the two ends of the axle.
+    with finish("Alloy"):
+        for s in (-1,1):
+            foot = (x+s*.219,1.103,z)
+            pin = (x+s*.373,cy,z)
+            strip(foot,pin,"4a7368",[(0,.079),(.18,.059),(.77,.029),(1,.054)],7)
+            rod((x+s*.299,cy,z),(x+s*.416,cy,z),.044,"8d7954",10)
+            rod((x+s*.406,cy,z),(x+s*.434,cy,z),.058,"b79b5e",7)
+            beam((x+s*.203,1.109,z+.169),(x+s*.334,1.436,z),.042,"5b786a")
+        for i in range(10):
+            a,b = i*tau/10,(i+1)*tau/10
+            beam((x+.38*cos(a),1.241,z+.38*sin(a)),
+                 (x+.38*cos(b),1.241,z+.38*sin(b)),.052,"567467")
     # Working chart desk. A brass rose, dividers and rolled parchment identify the trade.
     table(-.492,.434,.741,.532,.332)
     for s in (-1,1):
@@ -534,13 +578,30 @@ def cartographer(deep):
         box(-.492+s*.311,.113,.431,.039,.045,.477,post)
         rod((-.492+s*.279,.421,.181), (-.492+s*.279,.421,.687),.051,"ccaf84")
         rod((-.492+s*.279,.421,.133), (-.492+s*.279,.421,.741),.022,wood)
-    box(-.492,.366,.434,.549,.012,.457,"c9b284")
+    # Break the chart over the front edge with a rolled corner and
+    # a shallow crease between the ivory rollers.
+    def paper(u,v,lift=0):
+        edge=max(v-.68,0)
+        return (-.492+u, .381+.017*cos(11*u)**2+.013*sin(23*v+u*5)
+                +.015*(u/.266)**4-.76*edge+lift, min(v,.683)+edge*.278)
+    for i in range(8):
+        x0=-.266+.0665*i
+        breaks=[.193,.271,.357,.431,.508,.591,.68,.728,.824+.017*sin(4*i)]
+        for t,h in zip(breaks,breaks[1:]):
+            face([paper(x0,t),paper(x0,h),paper(x0+.0665,h),paper(x0+.0665,t)],
+                 "c4a472" if h<=.68 else "a47f54", .81+(.16 if i in (1,2,5,6) else 0))
     for j in range(8):
         a = tau*j/8
-        u, v, r = cos(a),sin(a), .109 if j%2 else .16
-        face([(-.492,.38,.43),(-.492+r*u,.38,.43+r*v),(-.492+.034*v,.38,.43-.034*u)],bark)
+        u,v,r = cos(a),sin(a), .095 if j%2 else .158
+        face([paper(0,.43,.021),paper(.036*v,.43-.036*u,.021),
+              paper(r*u,.43+r*v,.021)][::-1],bark)
     for s in (-1,1):
-        rod((-.331,.395,.254),(-.338+.057*s,.395,.427),.011,brass,5)
+        rod((-.331,.422,.254),(-.338+.057*s,.418,.427),.011,brass,5)
+        for k in range(7):
+            u=.183*s+.021*sin(2*k)
+            v=.386+k*.039
+            beam(paper(u,v,.009),paper(.183*s+.021*sin(2*k+2),v+.039,.009),
+                 .012,"564739" if deep else "45656a")
     if deep:
         for j in range(6):
             a = -.769+.11*j
@@ -603,7 +664,13 @@ def university():
                 beam(pt(j*tau/16),pt((j+1)*tau/16),.078,pick(ashlar))
         arch(x,.521,.586,.278,11,ashlar,.091)
         box(x,.769,.245,.751,.094,.864,ashlar[2])
-        roof(x,.252,.807,.918,.847,.287,tiles)
+        # Slates on the sheltered north walk have a wetter, darker tone.
+        # Stagger the ridge and project the return fascia beyond the arcade.
+        ridge=.252+.039*s
+        roof(x,ridge,.807,.916,.866,.281,tiles if s==1 else ("36454a","4b5759","505e64"))
+        box(x,.782,ridge+.429,.821,.081,.069,"393633")
+        for i in range(3):
+            box(x+.266*(i-1),.839,ridge+.464,.261,.044,.036,ashlar[i])
         for j in range(6):
             box(x-.307+j*.123,.814,.696,.067,.067,.079,pick(ashlar))
         box(x,.074,.562,.286,.22,.266,ashlar[1],.033)
@@ -620,7 +687,11 @@ def university():
     z = -.495
     with finish("Alloy"):
         profile = [(1.31,.418),(1.546,.433),(1.697,.384),(1.852,.274),(1.955,.118)]
-        strip((0,0,z),(0,1,z),"415767",profile,20)
+        strip((0,0,z),(0,1,z),"365661",profile,20)
+        # Lead flashing beneath the brass fillet and a weathered green
+        # lower band over the joint between roof and lantern.
+        rod((0,1.437,z),(0,1.488,z),.439,"343d40",10)
+        strip((0,1.486,z),(0,1.534,z),"55786d",[(0,.44),(1,.451)],20)
         for j in range(10):
             a = tau*j/10
             for (y,r),(h,w) in zip(profile,profile[1:]):
@@ -630,7 +701,7 @@ def university():
         strip((0,2.15,z),(0,2.471,z),"586765",[(0,.179),(.374,.086),(.573,.044),(1,.009)],10)
     for i in range(8):
         a = i*tau/8
-        rod((.122*cos(a),1.941,z+.122*sin(a)),(.122*cos(a),2.139,z+.122*sin(a)),.022,ashlar[2],6)
+        rod((.122*cos(a),1.941,z+.122*sin(a)),(.122*cos(a),2.139,z+.122*sin(a)),.022,ashlar[2],5)
     with finish("Glow"):
         rod((0,1.943,z),(0,2.125,z),.108,"e4b575",10)
     fronts.reading_porch()
@@ -641,13 +712,22 @@ def war_academy():
     tiles = ("7c3c2c","863d2f","653c32","9c543e")
     stonework = ("7e7770","958974","ae9d86","92877b")
     hall(0,-.485,1.876,.614,1.031,.446,tiles,"948576")
-    door(0,-.174,.259,.44)
+    # Stepped entry porch, distinct from the archery butt on the left.
+    box(.038,0,-.063,.74,.746,.26,"5f5242")
+    door(.038,.076,.259,.44,pave=False)
+    for i in range(4):
+        box(.133,.123-.03*i,.22+.169*i,.438+.046*i,.033,.162,pick(m.granite),.026)
+    for s in (-1,1):
+        for j in range(5):
+            box(.038+s*.36,j*.154,.067,.135,.153,.186,pick(stonework),.018)
+        beam((.038,.953,.176),(.038+s*.459,.704,.176),.085,post)
+    roof(.038,.042,.955,.371,.773,.111,("6b4c42","804535","693628"),lean=True)
     box(0,.762,-.226,.876,.648,.231,"655751")
     box(0,1.39,-.244,.986,.097,.297,stonework[2])
     for i in range(5):
         box((i-2)*.201,1.484,-.228,.113,.132,.179,pick(stonework),.028)
     for s in (-1,1):
-        x,z = 1.021*s,-.413
+        x,z = 1.021*s,-.413+.051*s
         for i in range(10):
             r = .349 if i < 2 else .315
             strip((x,i*.133,z),(x,(i+1)*.133,z),pick(stonework),[(0,r),(.906,r),(1,r-.013)],12)
@@ -686,14 +766,20 @@ def war_academy():
         beam((.967+s*.262,.083,.569),(.967+s*.262,.417,.381),.049,wood)
     for y in (.16,.681):
         box(.967,y,.405,.627,.073,.064,oak)
-    for i in range(5):
-        x = .764+.103*i
+    for i in range(4):
+        x = .764+.136*i
         y = rand(.952,1.209)
-        rod((x,.047,.587),(x,y,.294),.019,wood,6)
+        rod((x,.047,.587+.041*(i%2)),(x,y,.294),.019,wood,6)
         strip((x,y-.051,.307),(x,y+.183,.241),iron,[(0,.024),(.398,.052),(1,.004)],5)
     for i,c in enumerate(("75533a","bb9559","78382e","c7a670","822e24")):
         y, z = .588+.011*i,.449+.026*i
         rod((-.976,y-.032,z-.081),(-.976,y,z),(.331,.311,.214,.143,.073)[i],c,20)
+    # Straw peeks through a worn crescent on the sunward face.
+    for j in range(8):
+        t=.19+j*.24
+        u,v=.249*cos(t),.249*sin(t)
+        beam((-.976+u,.604+v,.48-.39*v),(-.976+u*.88,.606+v*.88,.477-.346*v),
+             .017,timber)
     for i in range(3):
         x = -1.057+.089*i
         rod((x,.59+.041*i,.527),(x+.034,.397,.846),.009,oak,5)
@@ -760,6 +846,51 @@ def turret_shakes(x, z, seer):
           [(0, .068), (.48, .059), (.55, .082), (1, .012)], 9)
 
 
+def vessel_lip(x, z, y, radius, seer):
+    """Raised rim with a dark return, reflected sky and a sheltered liquid edge."""
+    def point(r, h, angle):
+        return x+r*radius*cos(angle), y+h*radius, z+r*radius*sin(angle)
+
+    sides = 18 if seer else 16
+    for i in range(sides):
+        t, u = tau*i/sides, tau*(i+1)/sides
+        rim = "a5804e" if seer else "6f6561"
+        with finish("Alloy"):
+            for (r,h),(rr,hh),metal in (
+                ((.96,0),(1,.19),"796048" if seer else "403d39"),
+                ((1,.19),(.95,.28),rim),
+                ((.95,.28),(.82,.265),rim),
+                ((.82,.265),(.79,.115),"493f36" if seer else "34352d"),
+            ):
+                face([point(r,h,t),point(rr,hh,t),point(rr,hh,u),point(r,h,u)],metal)
+        shade = 1-.41*max(0,-sin(t))
+        with finish("Weathered"):
+            face([point(.8,.115,t),point(.8,.115,u),point(.8,.032,u),point(.8,.032,t)],
+                 "303642" if seer else "242617",shade)
+            face([point(.8,.04,t),point(.63,.04,t),point(.63,.04,u),point(.8,.04,u)],
+                 "214755" if seer else "344726",shade)
+        with finish("Glow"):
+            for r,rr,c in ((.63,.43,"285869" if seer else "485c2c"),
+                           (.43,.21,"366781" if seer else "658438")):
+                face([point(r,.04,t),point(rr,.04,t),point(rr,.04,u),point(r,.04,u)],c,shade)
+            face([point(.21,.04,t),point(0,.04,t),point(.21,.04,u)],
+                 "53889a" if seer else "92a94c",shade)
+    if not seer:
+        # Pale flecks cluster around the spoon, a few bubbles breaking free
+        # of the darkened surface rather than an even glow across the cauldron.
+        with finish("Glow"):
+            for u,v,h,r in ((-.09,-.03,.024,.034),(.08,.02,.014,.021),
+                            (-.06,.08,.019,.016),(-.067,-.051,.122,.027),
+                            (-.095,-.057,.195,.015),(-.139,-.043,.251,.009)):
+                stone(x+u,y+h,z+v,r,r*1.7,"a6b765",n=6)
+        for s in (-1,1):
+            rod((x+.216*s,y+.047,z),(x+.276*s,y+.041,z),.027,iron)
+            for i in range(6):
+                def loop(a):
+                    return x+s*(.263+.067*sin(a)),y+.04-.024*sin(a),z+.066*cos(a)
+                rod(loop(tau*i/12),loop(tau*(i+1)/12),.018,iron,5)
+
+
 def hut(seer):
     from site_gothic import creeper
     clearing()
@@ -804,24 +935,26 @@ def hut(seer):
         strip((x, .012, .526), (x, .497, .526), "ada799",
               [(0, .311), (.235, .282), (.38, .161), (.681, .198), (.93, .337), (1, .361)], 10)
         rod((x, .477, .526), (x, .541, .526), .359, brass, 10)
-        rod((x, .54, .526), (x, .548, .526), .311, "405580", 10)
+        vessel_lip(x,.526,.537,.36,True)
         for i in range(9):
             u, v = cos(i*tau/9), sin(i*tau/9)
             beam((x+.236*u, .076, .526+.236*v), (x+.194*u, .348, .526+.194*v),
                  .055, m.granite[0])
-            rod((x+.196*u, .379, .526+.196*v), (x+.147*u, .678, .526+.147*v), .019, brass, 5)
+            if i%3==0:
+                rod((x+.209*u,.593,.526+.209*v),(x+.136*u,.703,.526+.136*v),.022,brass,5)
         with finish("Glow"):
-            strip((x, .479, .526), (x, .816, .526), "4b99b6",
-                  [(0, .084), (.347, .171), (.593, .181), (.833, .126), (1, .048)], 10)
+            strip((x,.579,.526),(x,.839,.526),"426c91",
+                  [(0,.072),(.336,.127),(.613,.141),(.884,.091),(1,.041)],9)
+            # Uneven upper glint leaves the underside of the orb in shadow.
+            strip((x+.027,.803,.508),(x+.041,.84,.515),"8ec1cf",
+                  [(0,.055),(.57,.037),(1,.013)],7)
     else:
         iron_pot(x, .091, .508, .269)
-        with finish("Glow"):
-            rod((x, .47, .508), (x, .485, .508), .211, "8fbd51", 12)
+        vessel_lip(x,.508,.47,.252,False)
         rod((x-.027, .473, .483), (x-.389, .863, .573), .021, oak)
         for i in range(13):
             a = tau*i/13
             stone(x+.293*cos(a), 0, .508+.294*sin(a), .071, rand(.073, .154), pick(m.granite))
-            stone(x+rand(-.136, .136), .47, .508+rand(-.128, .128), .032, .046, "cee69a", n=4)
     fronts.herb_shed(seer)
 
 

@@ -113,8 +113,8 @@ def necropolis_town():
         with finish("Glow"):
             for i in range(3):
                 u = x+(i-1)*.085
-                m.strip((u, 1.337, 1.683), (u+.063, 1.733-.137*abs(i-1), 1.691), blue,
-                        [(0, .093), (.32, .1), (1, .009)], 5)
+                m.strip((u, 1.337, 1.683), (u+.045, 1.793-.203*abs(i-1), 1.691),
+                        ("387184", "88d8df", "458494")[i], [(0, .066), (.32, .073), (1, .009)], 5)
 
     # The Amplifier. Nested basalt blades rise from a stepped radial plinth.
     x, z = -.013, -.428
@@ -137,7 +137,7 @@ def necropolis_town():
             with finish("Glow"):
                 m.beam(blade(.532, .801), blade(.396, 1.406), .046, "54bacb")
     with finish("Glow"):
-        m.strip((x, 3.789, z), (x, 4.207, z), blue, [(0, .097), (.47, .123), (1, .008)], 6)
+        m.strip((x, 3.789, z), (x, 4.207, z), "80b6c4", [(0, .097), (.47, .123), (1, .008)], 6)
 
     def necropolis_door(x, y, z, w, h):
         m.box(x, y, z, w, h, .081, shadow)
@@ -218,7 +218,7 @@ def necropolis_town():
     hip_roof(necropolis, -1.507, -1.769, 1.712, 1.042, 1.466, .702)
     necropolis_door(-1.442, .14, -.819, .363, .459)
     for i in (-1, 0, 1):
-        lancet(-1.442+.144*i, 1.061, -.834, .148, .833-.158*abs(i), "68b0c1")
+        lancet(-1.442+.144*i, 1.061, -.834, .148, .833-.158*abs(i), ("426f7d", "6a95a6", "537785")[i+1])
     for s in (-1, 1):
         x = -1.442+s*.381
         m.box(x, .138, -.818, .131, 1.598, .195, m.pick(grey))
@@ -390,3 +390,43 @@ def necropolis_town():
                             taper(base, (u+.342*cos(a+.61), y+.419, v+.344*sin(a+.61)), .027, .004, "403d3d", 4)
                         base = branch
                 base = end
+
+    # A bronze cage encloses each gate flame. Its hoops and crockets rise
+    # to a single finial, preserving the twin silhouettes above the gate.
+    with finish("Alloy"):
+        for s in (-1, 1):
+            x = .845*s
+            def bar(i, r, h):
+                return x+r*cos(tau*i/6), h, 1.683+r*sin(tau*i/6)
+            for i in range(6):
+                m.beam(bar(i, .202, 1.341), bar(i, .194, 1.591), .038, "726150")
+                m.beam(bar(i, .194, 1.591), bar(i, .017, 1.868), .036, "93816c")
+                m.beam(bar(i, .198, 1.591), bar(i+1, .198, 1.591), .028, "584d44")
+            taper((x, 1.839, 1.683), (x, 2.013, 1.683), .062, .008, ash, 5)
+
+    # Recess the spire's pale glass behind the tips of the black fins.
+    for i in range(4):
+        a = tau*(i+.33)/4
+        taper((-.013+.148*cos(a), 3.614, -.428+.148*sin(a)),
+              (-.013+.089*cos(a), 4.121, -.428+.089*sin(a)), .057, .005, slate, 5)
+
+    # Deep carved reveals keep the narrow lancets separate at dusk.
+    for i in (-1, 0, 1):
+        x = -1.442+.144*i
+        spring = 1.618-.118*abs(i)
+        for s in (-1, 1):
+            a = x+s*.068
+            m.box(a, 1.038, -.789, .027, spring-1.038, .115, "706f70")
+            m.beam((a, spring, -.771), (x, spring+.153, -.771), .035, ash)
+        m.box(x, 1.341, -.796, .132, .044, .079, slate)
+    m.box(-1.442, .968, -.779, .629, .091, .203, m.pick(grey))
+    for j in range(7):
+        a, b = tau*j/14, tau*(j+1)/14
+        m.beam((-1.442+.167*cos(a), 2.101+.167*sin(a), -.773),
+               (-1.442+.167*cos(b), 2.101+.167*sin(b), -.773), .065, m.pick(grey))
+
+    # Weathered limestone coping on the curtain facing the rider.
+    for s in (-1, 1):
+        for i in range(5):
+            t = (i+.5)/5
+            m.box(s*(.845+.145*t), .389, 1.68+1.304*t, .337, .063, .247, m.pick(grey), .046)

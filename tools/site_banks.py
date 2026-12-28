@@ -214,8 +214,22 @@ def mansion():
             t = i*tau/12
             m.box(x+.304*sin(t), h-.154, z+.304*cos(t), .074, .146, .074, m.pick(chalk))
             if i%2 == 0:
-                for y in (.323, h-.466):
-                    lancet(x+.308*sin(t), y, z+.308*cos(t), .144, .368, ice, t)
+                # The lead divides cooled glass below the hood. A few dark
+                # bays break the otherwise continuous necklace of lights.
+                for level, y in enumerate((.323, h-.466)):
+                    pane = (i//2 + level + s) % 4
+                    u, v = sin(t), cos(t)
+                    tint = ("47636a", "6499a4", "344954", ice)[pane]
+                    lancet(x+.305*u, y, z+.305*v, .157, .369, tint, t)
+                    m.rod((x+.317*u,y+.04,z+.317*v), (x+.317*u,y+.294,z+.317*v),
+                          .013, m.iron, 4)
+                    for side in (-1, 1):
+                        x0, z0 = x+.31*u+.079*side*v, z+.31*v-.079*side*u
+                        m.face([(x0, y, z0), (x0, y+.28, z0),
+                                (x0+.051*u, y+.28, z0+.051*v),
+                                (x0+.051*u, y, z0+.051*v)][::side], basalt[2])
+                        m.beam((x0+.022*u, y+.268, z0+.022*v),
+                               (x+.332*u, y+.361, z+.332*v), .032, basalt[3])
         spire(x, z, .401, h, .727, tiles)
         gothic.grille(s, .449)
         for i in range(2):
@@ -616,16 +630,25 @@ def cavern(name, colors, heights, spring, rise, ashlar, glow):
              paint(m.pick(colors)), n=9, slope=-.21, lean=.29)
     if name == "lair":
         hit = surface(cliff)
-        for x, z, size in ((.93, .41, .45), (-.94, -.16, .32), (.83, -.28, .29), (-1.09, .55, .19)):
-            for i in range(13):
-                root = hit(np.array([x+m.rand(-.16, .16), 0, z+m.rand(-.14, .14)]))
+        # A long exposed fault across the right shelf, two smaller seams
+        # in the shade of the roots. Only cleaved tips emit light.
+        for x, z, size in ((.93, .41, .43), (-.94, -.16, .32), (.83, -.28, .24), (-1.09, .55, .19)):
+            for i in range(11):
+                run = (i-5)*.045
+                root = hit(np.array([x+run, 0, z-.48*run+m.rand(-.057, .057)]))
                 if root:
-                    axis = m.unit(root[1]*.5+[m.rand(-.55, .57), .74, m.rand(-.11, .69)])
-                    prism(cliff, root[0], axis, size*m.rand(.39, 1.12), size*m.rand(.088, .24),
-                          paint(m.pick(("674883", "a272cb", "a387ba", "814a98"))), chipped=i%5 == 0)
+                    axis = m.unit(root[1]*.5+[run*1.65, .74, m.rand(.04, .42)])
+                    length = size*(1.15-abs(run)*2.34)*m.rand(.61, 1.04)
+                    prism(cliff, root[0], axis, length, size*m.rand(.096, .18),
+                          paint(m.pick(("584366", "a476c6", "8666a2", "734e82"))), chipped=i%5 == 0)
+                    # The final six triangles cap the hexagonal prism.
+                    if length > .18 and i%3:
+                        facets = cliff.faces["crystal"]
+                        cliff.faces.setdefault("cleavage", []).extend(facets[-6:])
+                        del facets[-6:]
     points = np.array(cliff.points)
     for layer, triangles in cliff.faces.items():
-        with finish("Glow" if layer == "crystal" else "Earth"):
+        with finish("Glow" if layer == "cleavage" else "Earth"):
             for indices in triangles:
                 tri = points[list(indices)]
                 p = tri[:, :3].copy()
@@ -701,9 +724,14 @@ def lair():
             z = .395+i*.054
             with finish("Earth"):
                 m.stone(x,0,z,.163,m.rand(.138,.302),m.pick(basalt),n=5)
-            with finish("Glow"):
-                m.strip((x,.052,z),(x+s*.083,m.rand(.27,.539),z+.026),m.pick(("724585","936cb1","653979")),
-                        [(0,.052),(.69,.058),(1,.007)],5)
+            tip = (.48-.021*i)*m.rand(.75,1.22)
+            with finish("Earth"):
+                m.strip((x,.052,z),(x+s*.083,tip,z+.026),m.pick(("493d55","634779","523955")),
+                        [(0,.076),(.74,.055),(1,.007)],5)
+            if i in (0, 3, 5):
+                with finish("Glow"):
+                    taper((x+s*.064,tip-.062,z+.02),(x+s*.083,tip+.011,z+.026),
+                          .057,.004,"9864b7",5)
     for j in range(6):
         m.box(m.rand(-.089,.095),0,.124+j*.129,.491,m.rand(.053,.081),.125,m.pick(basalt),.068)
 
@@ -714,15 +742,36 @@ def imp_cache():
            .33, .304, ("824932", "9d613e", "734337", "9e795c"), "ff5618")
     # A battered clamped furnace, its iron grate and a stream of clinker.
     x, z = -.84, -.388
-    for j in range(9):
+    for j in range(7):
         r = .404-.017*j
         m.strip((x, .48+.14*j, z), (x, .62+.14*j, z), m.pick(m.brick),
                 [(0, r), (.84, r), (1, r-.024)], 10, .18, .047)
-    for y, r in ((.93, .391), (1.37, .321), (1.687, .303)):
+    for y, r in ((.93, .391), (1.37, .321), (1.603, .303)):
         drum(x, z, y, .069, r, m.iron, 12)
-    drum(x, z, 1.753, .013, .243, shadow)
+    # Two courses of refractory brick surround a deep, soot-lined throat.
+    # One missing brick leaves a tongue of light on the upper edge.
+    for j in range(2):
+        y = 1.449+j*.148
+        for i in range(12):
+            if j and i == 2:
+                continue
+            a = (i+j*.5)*tau/12
+            b = a+tau/12-.024
+            h = y+.16-m.rand(.003,.051 if j else .013)
+            def ring(t, r, v):
+                return (x+r*cos(t), v, z+r*sin(t))
+            r = m.rand(.147,.184)
+            tint = m.pick(("684439","8a523a","774839","523839"))
+            m.face([ring(a,.289,y),ring(a,.283,h),ring(b,.283,h),ring(b,.289,y)],tint)
+            m.face([ring(a,r,y),ring(b,r,y),ring(b,r,h),ring(a,r,h)],"47221c")
+            m.face([ring(a,r,h),ring(b,r,h),ring(b,.283,h),ring(a,.283,h)],tint,.79)
+            for t,sign in ((a,1),(b,-1)):
+                m.face([ring(t,r,y),ring(t,r,h),ring(t,.283,h),ring(t,.289,y)][::sign],tint,.52)
     with finish("Glow"):
-        drum(x, z, 1.767, .009, .167, fire)
+        drum(x, z, 1.465, .014, .19, "cb4015")
+        for i in range(6):
+            a = i*tau/6
+            m.rubble(x+.073*cos(a),1.473,z+.073*sin(a),.068,m.rand(.061,.14),fire)
     for i in range(-3, 4):
         m.rod((i*.094, .053, .178), (i*.094, .644-.061*abs(i), .178), .019, m.iron, 5)
     m.box(0, .356, .206, .79, .046, .041, m.iron)
@@ -731,9 +780,10 @@ def imp_cache():
         for i in range(33):
             t = m.rand(0, tau)
             d = m.rand(0, radius*.84)
-            with finish("Glow" if i%4 else "Earth"):
+            hot = i%3 and d < radius*.56
+            with finish("Glow" if hot else "Earth"):
                 m.rubble(s*cx+d*cos(t), y-.036, cz+d*sin(t), .079, .097+radius-d,
-                         m.pick(("cd3a16", "ff8c27", "f75f13")) if i%4 else slag[0])
+                         m.pick(("cd3a16", "ff8c27", "f75f13")) if hot else slag[0])
     # Offset the pouring race to the right of the kiln. The iron collars
     # enclose channels of slag, with cooled crust at their lower ends.
     for j in range(7):
@@ -757,23 +807,31 @@ def imp_cache():
 def dragon_city():
     granite = ("505461", "444652", "666571", "676d79", "737373")
     cavern("dragon-city", granite, ((1.28, 1.45, .94, .72), (1.63, 1.32, 1.06, .69)),
-           .55, .648, ("8c7c64", "b19e85", "969089", "ac8b61"), "ffad37")
+           .55, .648, ("796f61", "958773", "756f68", "877256"), "ffad37")
+    # Horizontal ledges carry the stepped strata of the cliff over the arch.
+    with finish("Earth"):
+        for j in range(3):
+            for i in range(5):
+                x = (i-2)*.253 + (.041 if j%2 else -.034)
+                h = 1.303+.04*sin(8*x)-.41*abs(x)+j*.086
+                m.box(x,h,-.108-j*.127,.303,.114,.64,granite[(i+j)%5],.119)
     # An upper citadel cut into the crag, with copper-capped watch spires.
-    for x, z, y, r in ((.76, -.398, 2.013, .358), (-.92, -.48, 1.674, .341),
+    for x, z, y, r in ((.76, -.398, 2.013, .358), (-.92, -.48, 1.523, .301),
                        (-.744, .036, 1.323, .194)):
         m.strip((x, .39, z), (x, y, z), granite[4],
                 [(0, 1.15*r), (.78, .87*r), (.84, r), (1, r)], 8, tau/16)
         for j in range(8):
             a = tau*j/8
             u, v = sin(a), cos(a)
-            lancet(x+.924*r*u, y-.163, z+.924*r*v, .351*r, .158, "ffad35", a)
+            lancet(x+.924*r*u, y-.174, z+.924*r*v, .302*r, .138,
+                   "f39439" if j%3 != 1 else "805938", a)
             m.box(x+r*u, y-.45, z+r*v, r*.208, .267, r*.208, granite[2], .038)
         for level in (y-.197, y):
             m.strip((x, level, z), (x, level+.043, z), m.brass,
                     [(0, r), (1, r*1.08)], 8, tau/16)
         with finish("Alloy"):
             m.strip((x, y+.034, z), (x, y+1.31*r, z), "4a5151",
-                    [(0, r*1.13), (.17, r*.836), (.69, r*.323), (1, .018)], 8, tau/16)
+                    [(0, r*1.18), (.17, r*.836), (.69, r*.323), (1, .018)], 8, tau/16)
     for s in (-1, 1):
         with finish("Alloy"):
             for j in range(21):
@@ -817,7 +875,19 @@ def forest_glen():
     for x, z, h, r in ((-.983, -.475, 1.94, .437), (-.296, -.578, 1.579, .322),
                        (.242, -.571, 2.211, .337), (.945, -.499, 1.736, .384),
                        (-1.077, .375, 1.254, .317), (1.037, .466, 1.117, .322)):
+        # A wind-leaning stand with open patches between branches. Short
+        # sunlit tips give way to a dark, sheltered mid-storey.
+        first = len(m.faces)
         grove.conifer(x, z, h, r)
+        for i in range(first,len(m.faces)):
+            poly, tint, pigment = m.faces[i]
+            weight = 1.0
+            if pigment in grove.yew:
+                height = poly[0][1]/h
+                weight = (.72+.43*height)*(.93+.19*cos(11*x+14*height))
+                tint = tint*[(1.18 if x<0 else 1.0),1.01,.71]
+            points = [(a+.093*(b/h)**2, b, z+(c-z)*(.86+.113*sin(8*x))) for a,b,c in poly]
+            m.faces[i] = (points, tint*weight, pigment)
     for i in range(6):
         m.box(m.rand(-.074, .074), 0, -.116+i*.151, .532, .053, .16, m.pick(m.granite), .05)
     for s in (-1, 1):
@@ -846,8 +916,9 @@ def forest_glen():
                 grove.limb([(s*.914,.285,.321,.103),(s*.701,.117,.263+j*.094,.091),
                             (s*.436,.209,.231+j*.123,.072),(s*.193,.133,.272+j*.136,.036),
                             (-s*.168,.047,.353+j*.141,.008)],m.pick(("754933","5b4032","826249")),5)
-    for j in range(4):
-        grove.tuft(-.452+j*.083,.092,.673,.212,count=5)
+    for x,z,w in ((-.608,.616,.238),(-.49,.708,.166),(-.829,.65,.182),(.764,.63,.24),
+                  (-1.158,.659,.169),(.51,.694,.138),(1.205,.686,.124)):
+        grove.tuft(x,.074,z,w,count=5)
 
 
 def treasury_court(colors):
@@ -880,7 +951,7 @@ def dwarven_treasury():
             m.box(s*.683, .175*j, -.242, .367, .172, .36, m.pick(stone), .036)
         for j in range(6):
             w = .461-.027*j
-            z = .266-j*.071
+            z = .266-j*.071-(.153 if s<0 else 0)
             m.box(.917*s, .072+.211*j, z, w, .211, .525, m.pick(stone), .036)
             m.box(.917*s, .255+.211*j, z, w+.04, .052, .558, basalt[0])
         x = .91*s
@@ -899,15 +970,33 @@ def dwarven_treasury():
                     m.rand(.271, .739), m.pick(stone))
         # Bronze-bound payroll coffers and exposed ingots under the abutments.
         x = .86*s
-        m.crate_frame(x, .093, .647, .511, .336, False)
+        z = .487 if s<0 else .663
+        m.crate_frame(x, .093, z, .511, .336, False)
         with finish("Alloy"):
             for k in (-1, 1):
-                m.box(x+k*.173, .085, .647, .044, .245, .382, "51463c")
-            m.box(x, .139, .647, .496, .149, .316, "655136")
-            for i in range(7):
-                m.strip((x-.169+.11*(i%4)+.051*(i//4), .277+.058*(i//4), .647),
-                        (x-.169+.11*(i%4)+.051*(i//4), .345+.058*(i//4), .647),
-                        m.pick(("c79144", "ad7941", "edb654")), [(0, .073), (1, .061)], 4, tau/8, aspect=2.73)
+                u = x+k*.173
+                m.box(u, .085, z, .044, .245, .382, "51463c")
+                for end in (-1,1):
+                    # The turned corner is rubbed bright, the pin left oxidised.
+                    v = z+end*.172
+                    m.box(u,.297,v,.059,.046,.069,"bd975b",.04)
+                    drum(u,v,.342,.011,.014,"4c5d53",6)
+            m.box(x, .139, z, .496, .149, .316, "584834")
+            for i in range(4 if s<0 else 6):
+                u = x-.169+.11*(i%4)+.051*(i//4)
+                v = z+m.rand(-.023,.022)
+                y = .277+.058*(i//4)
+                m.strip((u,y,v),(u,y+.068,v),m.pick(("ac8045","87633a","d6a757")),
+                        [(0,.073),(1,.061)],4,tau/8,aspect=2.38)
+        if s<0:
+            # A lid propped against the partly unloaded coffer.
+            with finish("Timber"):
+                for j in range(4):
+                    y = .071+j*.066
+                    m.box(x,y,z+.242-j*.018,.534,.068,.052,m.pick((m.oak,m.wood,m.timber)))
+            for k in (-1,1):
+                u = x+k*.181
+                m.beam((u,.073,z+.269),(u,.34,z+.201),.035,"776047")
 
     # The toothed rim sits behind the projecting jambs. Six sliding bolts
     # run in dark channels between the iron door and the wheel boss.
@@ -947,7 +1036,7 @@ def dwarven_treasury():
     for j in range(3):
         for i in range(4-j):
             x = (i-1.5+j*.5)*.136
-            m.strip((x,.414+j*.066,.445),(x,.48+j*.066,.445),m.brass,
+            m.strip((x,.414+j*.066,.445),(x,.48+j*.066,.445),m.pick(("987446","c5a664","ad8447")),
                     [(0,.092),(1,.078)],4,tau/8,aspect=3.061)
     for z in (.278,.625):
         m.box(0,.612,z,.338,.023,.042,m.iron)
@@ -989,9 +1078,25 @@ def medusa_stores():
     for z in (-.127, -.824):
         m.face([(-1.106,1.511,z),(1.106,1.511,z),(0,1.971,z)][::1 if z > -.25 else -1], "74685e")
     for s in (-1, 1):
-        for j in range(9):
-            z = -.857+j*.088
-            m.beam((0,1.982,z), (s*1.162,1.511,z), .102, m.pick(("684439", "865743", "725045")))
+        # Lapped terracotta tiles, dark beneath the ridge. A broken run just
+        # below the ridge cap leaves a fan of damp, older clay on one pitch.
+        m.beam((0,1.943,-.504), (s*1.16,1.472,-.504), .073, "442f29", 11.6)
+        for j in range(7):
+            z = -.845+j*.117
+            for k in range(6):
+                u = k*.189
+                v = u + m.rand(.212,.239)
+                if (s,j,k) in ((1,4,0),(-1,2,3),(1,5,4)):
+                    v -= .115
+                rain = s>0 and abs(j-4) <= k*.5
+                colour = m.pick(("513d35","625042","5c4135") if rain
+                                else ("714738","8c5c43","955c46","765047"))
+                m.beam((s*u,1.996-.409*u,z),(s*v,2.018-.409*v,z),.055,colour,2.11)
+    for j in range(6):
+        z = -.906+j*.142
+        if j != 3:
+            m.rod((0,2.007,z),(0,2.007,z+.138),.046,m.pick(("8e6044","8c5138")),7)
+    for s in (-1,1):
         for i in range(5):
             x = i*.232
             m.beam((s*x,1.989-.407*x,-.076), (s*(x+.231),1.896-.407*x,-.076), .123, m.pick(stone))
@@ -1004,10 +1109,17 @@ def medusa_stores():
             x = .104+.048*i
             m.rod((s*.083,1.79,-.08), (s*x,1.845-i*.054,-.074), .026, stone[0], 6)
             m.rod((s*x,1.845-i*.054,-.074), (s*(x+.106),1.764-i*.063,-.071), .028, stone[2], 6)
-    for x, z, h in ((-.79,.34,.491), (-.69,.67,.361), (.707,.54,.564), (.944,.262,.438)):
+    for index,(x,z,h) in enumerate(((-.79,.154,.491),(-.604,.437,.361),(-.803,.677,.341),
+                                     (.695,.146,.564),(.95,.244,.438),(.721,.51,.352))):
         m.strip((x,.081,z), (x,h,z), m.pick(("8e6044", "805444", "754738")),
                 [(0,.068),(.48,.131),(.68,.119),(.81,.057),(.97,.057),(1,.081)], 10)
         drum(x, z, h, .009, .063, shadow)
+        # A complete lid, one cleaved in half and one missing a wedge.
+        lids = {0: range(8), 2: range(4,8), 4: (0,1,2,5,6,7)}
+        for j in lids.get(index, ()):
+            a,b = j*tau/8, (j+1)*tau/8
+            m.face([(x,h+.036,z),(x+.078*cos(b),h+.011,z+.078*sin(b)),
+                    (x+.078*cos(a),h+.011,z+.078*sin(a))],"b08a69")
         for s in (-1, 1):
             m.rod((x+.109*s,h*.68,z), (x+.142*s,h*.851,z), .014, "ad7b5b", 5)
             m.rod((x+.142*s,h*.851,z), (x+.05*s,h*.946,z), .014, "ad7b5b", 5)
@@ -1034,10 +1146,12 @@ def medusa_stores():
 
 def scale_cupola(x, y, z, r, h, depth, count):
     """Raised scalloped copper sheets overlap the lower edge of each course."""
-    patina = ("446961", "3e5a56", "4f766c", "58726a", "45625f")
+    patina = ("45625d", "3c5a51", "597c71", "59766a", "426960")
     with finish("Alloy"):
         profile = [(0,1),(.085,1.04),(.24,.927),(.467,.868),(.677,.656),(.851,.319),(1,.127)]
-        m.strip((x,y,z), (x,y+h,z), "304b48", [(t,r*w) for t,w in profile], count, aspect=depth)
+        m.strip((x,y,z), (x,y+h,z), "273f3b", [(t,r*w) for t,w in profile], count, aspect=depth)
+        m.strip((x,y-.032,z),(x,y+.033,z),"282d2c",[(0,r),(.74,1.065*r),(1,1.014*r)],
+                count,aspect=depth)
         for j in range(1,len(profile)-1):
             t, w = profile[j]
             u, v = profile[j+1]
@@ -1046,12 +1160,25 @@ def scale_cupola(x, y, z, r, h, depth, count):
             for i in range(count):
                 a, b = tau*i/count, tau*(i+1)/count
                 tip = pt((a+b)*.5,t-.047,w+.046)
-                c = m.pick(patina)
+                # Salt is carried straight down by runoff. Drier upper
+                # plates hold onto their original red-brown cast.
+                stream = .65*sin(4*a+x)+.45*cos(7*a-x+.22*j)
+                if stream>.52:
+                    c = m.pick(("559785","659282","658c78"))
+                elif t>.59 or stream<-.71:
+                    c = m.pick(("725748","95684e","81664d"))
+                else:
+                    c = m.pick(patina)
                 left, right = pt(a,t,w+.017), pt(b,t,w+.017)
                 head = pt((a+b)*.5,u,v+.028)
-                m.face([head,right,tip,left], c)
+                shade = .66 if j==1 else 1.0
+                m.face([head,right,tip,left], c, shade)
                 m.face([left,pt(a,u,v+.016),head], c, .86)
                 m.face([head,pt(b,u,v+.016),right], c, 1.116)
+                if j==1:
+                    foot = pt((a+b)*.5,t-.103,w+.013)
+                    m.face([left,tip,foot], "283d38")
+                    m.face([tip,right,foot], "304038")
                 if i%4 == 0:
                     m.rod(left, pt(a,u,v+.016), .014, "ad8255", 5)
         m.strip((x,y+h-.035,z), (x,y+h+.25,z), "bc9055",

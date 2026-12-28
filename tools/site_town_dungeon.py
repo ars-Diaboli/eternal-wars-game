@@ -163,22 +163,26 @@ def dungeon_town():
         m.rubble(x+.655*cos(a), .129, z+.653*sin(a), .224, m.rand(.152, .367), m.pick(slate))
     drum(x, z, .134, .169, .708, dungeon.foot, 11)
     with finish("Glow"):
-        drum(x, z, .292, .022, .585, "a55cdb", 11)
+        drum(x, z, .292, .022, .585, "502e6f", 11)
         for i in range(18):
             a = i*tau/18
             h = m.rand(.581, 1.124)
-            m.strip((x+.313*cos(a), .277, z+.313*sin(a)), (x+.81*cos(a), h, z+.851*sin(a)),
-                    m.pick(("7739ba", "593da2", "9352be")), [(0, .102), (.641, .165), (1, .004)], 5)
+            reach = .58+.234*cos(3*a)
+            m.strip((x+.313*cos(a), .277, z+.313*sin(a)), (x+reach*cos(a), h, z+reach*sin(a)),
+                    m.pick(("38224d", "473367", "632e85")), [(0, .102), (.641, .132), (1, .004)], 5)
         prev = None
-        for y, r, shift, tint in ((.268, .241, 0, "572b82"), (1.155, .378, .071, "6c379e"),
-                                  (2.051, .263, -.088, "733dcc"), (2.792, .289, .167, "9e52e5"),
-                                  (3.334, .207, .416, "a979ef"), (3.874, .014, .276, "e6bfff")):
+        for y, r, shift, tint in ((.268, .241, 0, "331c43"), (1.155, .378, .071, "482564"),
+                                  (2.051, .263, -.088, "6437a3"), (2.792, .289, .167, "783ec6"),
+                                  (3.334, .207, .416, "a36be4"), (3.874, .014, .276, "d8b8ff")):
             ring = [(x+r*cos(tau*j/7+shift), y+r*m.rand(-.25, .25), z-r*sin(tau*j/7+shift))
                     for j in range(7)]
             if prev:
                 for j in range(7):
-                    m.face([prev[j-1], prev[j], ring[j]], tint, m.rand(.224, 1.08))
-                    m.face([prev[j-1], ring[j], ring[j-1]], tint, m.rand(.298, .714))
+                    # A partly opaque rind cleaves open on the southern facets.
+                    fracture = j in (0, 5, 6) and 2 < y < 3.8
+                    m.face([prev[j-1], prev[j], ring[j]], tint, m.rand(.195, .93))
+                    m.face([prev[j-1], ring[j], ring[j-1]],
+                           "3c2257" if fracture else tint, m.rand(.23, .649))
             prev = ring
         m.face(ring, "edd3ff")
     for i in range(9):
@@ -186,6 +190,22 @@ def dungeon_town():
         m.strip((x+.237*cos(a), .238, z+.237*sin(a)),
                 (x+.41*cos(a), m.rand(1.37, 2.8), z+.41*sin(a)), m.pick(("38254d", "412967")),
                 [(0, .172), (.319, .182), (.725, .125), (1, .008)], 5)
+
+    # Black rock around the base has two off-axis splinters torn from the
+    # parent crystal. Pale quartz is only visible on their cut inner faces.
+    for sign, length in ((-1, 2.98), (1, 2.52)):
+        def vein(u, y, v):
+            return x+sign*(.234+.16*(y-1)+u), y, z+.286+v
+        tip = vein(-.044, length, -.09)
+        for i in range(6):
+            def plane(j, y, r):
+                a = tau*j/6
+                return vein(r*cos(a), y+.106*cos(a), r*sin(a))
+            a, b = plane(i, 1.128, .125), plane(i+1, 1.128, .125)
+            c, d = plane(i, length-.493, .151), plane(i+1, length-.493, .151)
+            with finish("Glow" if i in (0, 1, 2) else "Weathered"):
+                m.face([a, c, d, b][::sign], ("53376b", "7552a7", "3e2159")[i%3])
+                m.face([c, tip, d][::sign], "b087de" if i == 2 else "674684")
 
     # A bronze serpent winds around the pediment above the Medusa sanctuary.
     x, z = -1.742, .496
@@ -317,7 +337,7 @@ def dungeon_town():
             tip = (u+m.rand(-.113, .086), y+h, v)
             m.strip((u, y, v), tip, "a19d9c", [(0, .051), (.7, .019), (1, .027)], 5, i)
             with finish("Glow"):
-                m.strip(tip, (tip[0]-.026, y+h+r*.733, v), m.pick(("625596", "786193", "589192", "688892")),
+                m.strip(tip, (tip[0]-.026, y+h+r*.733, v), m.pick(("433e63", "584562", "426466", "505f6c")),
                         [(0, r*.736), (.23, r), (.824, r*.52), (1, r*.161)], 7, i, .046)
 
     # A line of drooping iron chains between the lightless watch and the court.
@@ -354,3 +374,11 @@ def dungeon_town():
         h = m.rand(.37, .82)
         m.strip((x, .152, z), (x+.121*cos(a), h, z+.116*sin(a)), "473054",
                 [(0, .107), (.614, .083), (1, .013)], 5, i)
+
+    # A mineral seam through the terrace interrupts the circular spring.
+    with finish("Earth"):
+        for i in range(16):
+            a = .24+i*.177
+            r = .719+.127*cos(a*5)
+            m.stone(-.361+r*cos(a), .133, -.324+r*sin(a), .131+.046*sin(a*7),
+                    .341+.17*cos(a*6.7), m.pick(slate), n=5)

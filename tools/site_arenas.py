@@ -72,6 +72,17 @@ def fighting_pit():
                    pick(("b7a283", "99805d", "967353", "ab9067")))
             if i%7:
                 course(a, a+.127, .349, .014, .048, .004, "d8ccaa")
+        # A worn diagonal where the two fighters advance. Leave small hollows
+        # of ochre in the chalk instead of drawing a solid stripe.
+        for i in range(-9, 10):
+            x = i*.054
+            z = .31*x + rand(-.035,.035)
+            a, b = rand(.023,.06), rand(.014,.053)
+            y = .053 + .0002*i
+            face([(x-a,y,z-b), (x-a*.6,y,z+b*.62), (x+a,y,z+b),
+                  (x+a*.6,y,z-b*.45)], pick(("69503a","9a7951","765432","b09468")))
+            if i % 4:
+                beam((x,.056,z-.034), (x+.04,.056,z-.022), .014, "dbc899")
     # Two crossed practice swords and iron-rimmed shields on an oak rack.
     for s in (-1, 1):
         x = -.47 + s*.115
@@ -108,8 +119,8 @@ def focus():
             strip(mark(a, .085, .182), mark(a, .168, .413), brass,
                   [(0, .042), (.56, .025), (1, .003)], 6)
     with finish("Glow"):
-        strip((x, .28, z), (x, .76, z), "9875bd",
-              [(0, .008), (.33, .115), (.68, .091), (1, .004)], 6, rough=.09)
+        strip((x, .282, z), (x, .68, z), "815b9d",
+              [(0, .008), (.32, .097), (.68, .071), (1, .004)], 6, rough=.09)
 
 
 def terrace(magic, palette):
@@ -191,17 +202,33 @@ def stadium(magic):
             radius = .43+j*.085
             level = .061+j*.083
             if i in (1, 5, 8):
+                # Set each radial stair a half step below its adjacent benches.
                 for k in range(2):
-                    course(a, b-.012, radius+.042*k, .042, .027, level+.04*k, pick(palette))
+                    rise = .051+.041*(2*j+k)
+                    course(a+.026,b-.026,radius+.042*k,.041,.026,rise-.026,
+                           pick(("6e6667", "817873", "706663") if magic else palette))
+                    course(a+.038,b-.046,radius+.042*k,.014,rise,.011,pick(palette))
             else:
-                course(a, b-.009, radius, .084, .017, level, pick(palette))
-                if not magic:
-                    with finish("Timber"):
-                        course(a, b-.015, radius, .081, level+.017, .024, pick(BENCH))
+                seam = a+(.138 if (i+j)%2 else .26)
+                for start, end in ((a+.004, seam-.007), (seam+.007, b-.005)):
+                    patina = magic and (j==0 or (3*i+j)%5==0)
+                    pigment = pick(("393843", "43434d", "3e464b") if patina else palette)
+                    rise = level + rand(-.007,.008)
+                    course(start, end, radius, .081, .017, rise, pigment)
+                    if not magic:
+                        with finish("Timber"):
+                            course(start, end, radius, .082, rise+.016, .025, pick(BENCH))
         arcade(a, b, spring, palette, magic)
+        # Shift the coping joints clear of the stair openings.
+        stair = i in (1, 5, 8)
         course(a, b-.005, .757, .155, h-.019, .064, pick(palette))
         if magic:
-            course(a, b, .739, .188, h+.042, .036, pick(PATINA))
+            if not stair:
+                for k in range(3):
+                    start = a+k*(b-a)/3
+                    course(start, start+.128, .739, .188, h+.042, rand(.023,.042), pick(PATINA))
+            else:
+                course(a+.031, b-.031, .803, .084, h+.042, .013, "928679")
             with finish("Alloy"):
                 beam(point(a, .757, spring+.028), point(b, .757, spring+.028), .021, brass)
         else:

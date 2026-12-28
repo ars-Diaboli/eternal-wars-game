@@ -41,6 +41,8 @@ def academy_town():
                     (x+.036*sin(a), y-.298-.036*cos(a), z+.047),
                     (x+r*cos(a), y-.298+r*sin(a), z+.047)], "f7cd77")
 
+    leading = []
+
     def academy_lantern(x, z, base, height, radius, crown=True):
         # Stepped drum with an open arcaded lantern above its frost line.
         top = base+height
@@ -50,7 +52,25 @@ def academy_town():
             drum(x, z, y, .069, radius*1.19, snow if y == top else marble, 12)
         for k in range(8):
             a = k*tau/8
-            lancet(x+radius*sin(a), base+height*.297, z+radius*cos(a), radius*.464, height*.47, light, a)
+            # The glass sits at the back of a tapered arch. Give the
+            # sun-facing bays a pale stone sill and an overhanging hood.
+            y = base+height*.297
+            w, h = radius*.464, height*.47
+            glass = ("537c9e", "416583", "709fb6", "577e92")[k%4]
+            lancet(x+radius*sin(a), y, z+radius*cos(a), w, h, glass, a)
+            outline = [(-.5, 0), (.5, 0), (.5, .76), (0, 1), (-.5, .76)]
+            def reveal(point, depth):
+                u, v = point
+                r = radius+depth
+                return x+r*sin(a)+u*w*cos(a), y+v*h, z+r*cos(a)-u*w*sin(a)
+            for j, p in enumerate(outline):
+                q = outline[j-1]
+                front = .046 if j in (3, 4) else .032
+                m.face([reveal(p, .005), reveal(q, .005), reveal(q, front), reveal(p, front)],
+                       marble if j == 1 else "666877")
+            if k in (0, 1, 7):
+                leading.append((reveal(outline[0], .033), reveal(outline[1], .033), .047, marble))
+                leading.append((reveal((0, .04), .019), reveal((0, .91), .019), .021, bronze))
             t = a+tau/16
             m.beam((x+radius*sin(t), base, z+radius*cos(t)),
                    (x+radius*sin(t), top-.144, z+radius*cos(t)), .067, marble)
@@ -181,7 +201,7 @@ def academy_town():
     for s in (-1, 1):
         for i in range(5):
             v = z-.68+i*.331
-            lancet(x+s*.667, .38, v, .228, .703, light, s*tau/4)
+            lancet(x+s*.667, .38, v, .228, .703, "6893b5", s*tau/4)
             m.beam((x+s*.766, .141, v+.164), (x+s*.696, 1.132, v+.164), .097, granite)
         for i in range(8):
             v = z-.971+.242*i
@@ -203,7 +223,7 @@ def academy_town():
         m.beam((x+s*.762, 1.124, z+.96), (x, 1.734, z+.96), .082, marble)
         m.box(x+s*.561, .126, z+.865, .137, 1.279, .183, granite)
         taper((x+s*.561, 1.376, z+.865), (x+s*.561, 1.808, z+.865), .174, .014, academy.roof)
-        lancet(x+s*.384, .38, z+.871, .223, .69, light)
+        lancet(x+s*.384, .38, z+.871, .223, .69, "79acc5")
     for s in (-1, 1):
         m.beam((x+s*.734, 1.137, z-.99), (x+s*.734, 1.137, z+.977), .071, marble)
     m.beam((x, 1.739, z-.988), (x, 1.739, z+.978), .084, marble)
@@ -302,3 +322,34 @@ def academy_town():
               .014, m.brass, 4)
     for j in range(3):
         m.box(-1.838, .129, 1.69+.144*j, .626, .109-.031*j, .151, marble)
+
+    for start, end, width, tint in leading:
+        m.beam(start, end, width, tint)
+
+    # A broken frost line on the exposed edge of the curtain. Wind
+    # strips the frozen caps back to darker stone between merlons.
+    for a, b in zip(path, path[1:]):
+        u, v = b[0]-a[0], b[1]-a[1]
+        count = round((u*u+v*v)**.5/.41)
+        h = .403 if max(a[1], b[1]) > 2 else .682
+        for i in range(count):
+            def coping(t, side):
+                shift = .174*side/(u*u+v*v)**.5
+                return a[0]+u*t-v*shift, h+.066, a[1]+v*t+u*shift
+            lo, hi = (i+.241)/count, (i+.759)/count
+            tint = m.pick(("9ea4ac", "777f8d", "b6bec2", "b4aca0"))
+            m.face([coping(lo, 1), coping(hi, 1), coping(hi, -1), coping(lo, -1)], tint)
+    # Bronze and blue stone divide the two white temple slopes into
+    # staggered rows where the underlying slate has shed the snow.
+    for s in (-1, 1):
+        for j in range(3):
+            for i in range(5):
+                def tile(u, v):
+                    return -1.606+s*u*.89, 3.076-u*.356, -2.42+v*.282
+                u = (j+.056)/3
+                v = (j+.922)/3
+                colour = snow if i+j+s > 3 or (i+j)%3 == 0 else "8494a2"
+                m.face([tile(u, i), tile(u, i+.96), tile(v, i+.96), tile(v, i)][::s], colour)
+        m.box(-1.838+s*.384, .358, 1.57, .284, .067, .163, marble)
+        m.box(-1.838+s*.384, .38, 1.579, .028, .637, .048, bronze)
+    m.beam((-1.606, 3.086, -2.429), (-1.606, 3.086, -.985), .076, bronze)
