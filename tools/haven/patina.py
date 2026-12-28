@@ -41,10 +41,11 @@ def dress(m, faction):
     xyz = np.asarray(m.xyz)
     triangles = np.asarray(m.tris)
     n = m.normals()
+    if not np.isfinite(n).all():
+        raise ValueError(f'{m.name}: invalid bind normals')
     shade = occlusion(xyz, triangles, n)
     paint = np.asarray(m.colours)
-    # Reserve negative V for this atlas. Store rest depth so the weave
-    # stays fixed to the skin while a joint turns.
+    # Store rest depth so the weave stays fixed to the skin while a joint turns.
     m.uv = xyz[:, :2].copy()
     styles = np.array([s[0] for s in m.finish])
     def matches(code):
@@ -70,6 +71,14 @@ def dress(m, faction):
     for i, recipe in enumerate(m.finish):
         if len(recipe) == 3:
             m.uv[i] = recipe[1:]
+    if faction == 'conflux':
+        # Keep the actual sparks separate from the luminous bodies.
+        if m.name in ('fire-spirit', 'fire-elemental'):
+            styles[(styles == CLOTH) | (styles == 10)] = 18
+        elif m.name in ('void-elemental', 'energy-elemental'):
+            styles[(styles == CLOTH) | (styles == 10)] = 19
+    if styles.min() < 0 or styles.max() > 19 or np.max(xyz[:, 2]) >= 2:
+        raise ValueError(f'{m.name}: finish or rest depth outside the livery range')
     m.finish = np.column_stack((styles, xyz[:, 2]-3))
     # Cool dark iron, tarnished brass, tawny linen and umber in the folds.
     metal = (styles == METAL) | (styles == 13)
@@ -82,10 +91,20 @@ def dress(m, faction):
     paint[styles == 5] *= [1.48, 1.22, 1.0]
     paint[styles == 3] = 1
     if faction != 'haven':
-        # The second set of materials uses the same fabric and metal indices
-        # but has its own swatches, bark, wing membranes, stone and crystal.
+        # All palettes use the same local finish codes. Keep an offset of
+        # 32 per palette so cylindrical UVs (16, 17) have separate codes.
         m.finish[(styles == 16) & mapped, 0] = 17
-        m.finish[:, 0] += 32
+        if faction in ('sylvan', 'academy'):
+            palette = 1
+        elif faction in ('necropolis', 'dungeon', 'inferno') or m.name in (
+                'black-dragon', 'specter', 'banshee', 'mummy', 'lich-dragon',
+                'gog', 'magog', 'breeder', 'fel-breeder', 'efreet', 'golden-golem'):
+            palette = 2
+        else:
+            palette = 3
+        m.finish[:, 0] += 32 * palette
+        if faction == 'inferno':
+            paint[styles == 10] *= [.79, .71, .67]
         if m.name in ('fire-bird', 'phoenix'):
             paint[styles == 2] *= [.88, .68, .47]
             paint[styles == 11] *= [1.32, .76, .46] if m.name == 'phoenix' else [1.14, .78, .68]

@@ -18,14 +18,14 @@ def model(name):
         'gremlin': (gremlin, .84), 'gremlin-master': (gremlin, .91),
         'dwarf': (dwarf, 1.17), 'dwarf-defender': (dwarf, 1.24),
         'gargoyle': (gargoyle, 1.24), 'obsidian-gargoyle': (gargoyle, 1.32),
-        'iron-golem': (forged, 2.4), 'animated-armor': (forged, 2.55),
-        'golden-golem': (forged, 2.7),
+        'iron-golem': (construct, 2.4), 'animated-armor': (construct, 2.55),
+        'golden-golem': (construct, 2.7),
         'sorcerer': (caster, 1.52), 'mage': (caster, 1.57),
         'snow-maiden': (caster, 1.48), 'enchantress': (caster, 1.59),
         'djinn': (spirit, 2.2), 'djinn-sultan': (spirit, 2.36),
         'naga': (serpent, 2.16), 'naga-queen': (serpent, 2.28),
-        'colossus': (giant, 4.7), 'titan': (giant, 5.2),
-        'thane': (giant, 2.38), 'thunder-thane': (giant, 2.56),
+        'colossus': (sentinel, 4.7), 'titan': (sentinel, 5.2),
+        'thane': (thane, 2.38), 'thunder-thane': (thane, 2.56),
     }[name]
     m = Skin(name, metres)
     family(m, m.bone('Spine', 0, v(0, .54)))
@@ -40,104 +40,6 @@ def breast(m, spine, colour, w, depth, finish=CLOTH, waist=.63):
     # Keep a patch of team colour visible even from the far side of the formation.
     m.vane(spine, v(-depth*.57, .942), v(-depth*.78, .54), w*.5, -X,
            ROYAL, COBALT, TEAM, .72)
-
-
-def legs(m, hip, width, radius, thigh_colour, ankle_colour, trim, plate=False, talons=False):
-    for s in SIDES:
-        a = v(0, hip, s*width)
-        b = v((.17 if talons else .04)+s*.053, hip*.54, s*width*1.25)
-        c = v(s*.089-.036, .081, s*width*1.35)
-        upper = m.bone('Thigh', 0, a, s)
-        lower = m.bone('Shin', upper, b, s)
-        foot = m.bone('Hoof', lower, c, s)
-        material = METAL if plate else CLOTH
-        r = radius
-        m.tube(upper, thigh_colour, a, b, r*1.12, r*.82, 8, material)
-        m.oval(lower, ankle_colour, b+.02*X, (r, r*1.16, r), 7, material)
-        m.loft(lower, ankle_colour, [(c-.029*Y, r*.76, r*.82), (c+.025*Y, r*.72, r*.72),
-                                    (.7*b+.3*c, r, r), (b, r*.84, r*.85)], 8, material)
-        m.tube(lower, trim, .53*b+.47*c, .71*b+.29*c, r, r*1.05, 8, material)
-        m.loft(foot, ankle_colour, [(c+v(.048, -.081), r*1.57, r, trim),
-                                   (c+v(.048, -.058), r*1.61, r*1.05),
-                                   (c+v(.035, -.012), r*1.49, r), (c+.031*Y, r*.74, r*.8)], 8, material)
-        if talons:
-            for i in (-1, 0, 1):
-                p = c+v(.104, -.041, i*.044)
-                m.spike(foot, trim, p, p+v(.092-.02*abs(i), -.039, .026*i), .032)
-        elif plate:
-            m.vane(lower, b+r*1.32*X, c+r*.83*X, r*.42, X, trim, SILVER, METAL)
-        if m.name == 'colossus':
-            for i in range(3):
-                start = c+v(.079+i*.016, .039*i, -.068)
-                m.tube(lower, DARK, start, start+v(.022, .038, .132), .013, n=5)
-                m.tube(lower, DARK, start+.132*Z, start+v(.022, .038), .013, n=5)
-
-
-def arm(m, spine, s, shoulder, elbow, hand, r, skin, cuff, motion='UpperArm',
-        finish=CLOTH, grip='Grip', weapon=None, label='', palm=False, glove=None):
-    # A two-handed weapon owns both wrists. The sleeve follows the grip at its narrow end.
-    upper = m.bone(motion, spine, shoulder, s, label)
-    fore = m.bone('Elbow' if motion == 'UpperArm' else 'Forearm', upper, elbow, s, label)
-    wrist = m.bone(grip, fore if weapon is None else weapon, hand, s, label)
-    glove = glove or skin
-    m.oval(upper, skin, shoulder, (r*1.22, r*1.41, r*1.18), 7, finish)
-    m.tube(upper, skin, shoulder, elbow, r, .8*r, 7, finish)
-    m.oval(fore, skin, elbow, (r*.89, r, r*.89), 6, finish)
-    axis = unit(hand-elbow)
-    link = blend(fore, wrist, .73)
-    band = hand*.73+elbow*.27
-    radius = r*1.37 if glove != skin and finish == CLOTH else .75*r
-    m.loft(fore, skin, [(elbow, r*.8, r*.8), (elbow*.68+hand*.32, r, r),
-                        (band, radius, radius, skin, link), (hand, .57*r, .57*r, glove, wrist)],
-           7, finish, axis, Z if abs(axis[2]) < .9 else Y)
-    m.tube(link, cuff, band-axis*.031, band+axis*.011, radius*1.21, radius*1.15, 8, METAL)
-    if palm:
-        m.oval(wrist, glove, hand, (.063, .035, .052), 6, finish)
-        for i in (-1.5, -.5, .5, 1.5):
-            p = hand+v(.036, 0, i*.021)
-            m.tube(wrist, glove, p, p+v(.072-.011*abs(i), .028, .009*i), .012, .006, 4, finish)
-        m.spike(wrist, glove, hand-.023*s*Z, hand+v(.041, .052, -.064*s), .021, finish)
-    else:
-        m.oval(wrist, glove, hand, (r*.93, r*1.16, r*.9), 7, finish)
-        m.tube(wrist, glove, hand+r*v(-.3, .7, .45*s), hand+r*v(.59, .1, .77*s),
-               r*.31, r*.24, 5, finish)
-    return upper, wrist
-
-
-def portrait(m, spine, c, skin, brow, eye, size=1, shine=False, finish=CLOTH):
-    neck = v(c[0]*.37, c[1]-.103)
-    head = m.bone('Skull', spine, neck)
-    m.tube(spine, skin, v(0, .88), c-.048*Y, .084*size, .067*size, 8, finish, head)
-    m.loft(head, skin, [(c+size*v(x, y), size*d, size*w)
-                        for x, y, d, w in [(.038, -.108, .056, .052), (.02, -.062, .083, .08),
-                                          (0, .018, .106, .092), (-.014, .08, .086, .08),
-                                          (-.019, .108, .043, .048)]], 10, finish)
-    m.spike(head, skin, c+.1*size*X, c+size*v(.137, -.036), .024*size, finish)
-    m.tube(head, SHADOW, c+size*v(.103, -.058, -.031), c+size*v(.103, -.058, .031), .005*size, n=4)
-    for s in SIDES:
-        p = c+size*v(.097, .004, .036*s)
-        m.oval(head, INK, p, size*v(.014, .018, .028), 5)
-        m.oval(head, eye, p+.008*size*X, size*v(.011, .012, .022), 5, LIGHT if shine else CLOTH)
-        if not shine:
-            m.oval(head, INK, p+.018*size*X, size*v(.004, .011, .005), 4)
-        m.tube(head, brow, c+size*v(.107, .014, .011*s), c+size*v(.076, .033, .069*s),
-               .013*size, .008*size, 5)
-        m.oval(head, skin, c+size*v(-.019, -.011, s*.088), size*v(.022, .037, .017), 5, finish)
-    return head
-
-
-def braid(m, head, c, colour, trim, end):
-    root = c+v(.09, -.074)
-    bone = m.bone('Plume', head, root, label='braid')
-    for s in SIDES:
-        m.vane(bone, c+v(.127, -.044), root+v(.02, -.06, .105*s), .04, X, colour, colour, FUR, .36)
-    m.loft(bone, colour, [(end, .013, .009, trim), (end+.078*Y, .038, .046),
-                          (root+v(.019, -.073), .069, .101), (root, .046, .105)], 12, FUR, folds=.15)
-    for i in range(5):
-        p = root*(1-i*.17)+end*i*.17
-        r = .053-i*.006
-        m.oval(bone, colour, p+v(.049, -.018, (-1)**i*.016), (r, .06, r), 6, FUR)
-    m.tube(bone, trim, end+v(.028, .043), end+v(.026, .067), .049, .053, 7, METAL)
 
 
 def arc(m, bone, a, b, offset, r=.012):
@@ -362,45 +264,6 @@ def gremlin(m, spine):
             m.tube(grip, skin, p, q, .017,.012,4,10)
             m.tube(grip, skin, q, q+v(.017,-.015,-.029*s), .012,.006,4,10)
         m.tube(grip, skin, h+.036*X, h+v(.061,-.03,-.02*s), .017,.01,5,10)
-
-
-def haft(m, grip, p, axis, reach, hammer, heavy):
-    head = p+axis*reach
-    normal = np.cross(axis, Z)
-    m.tube(grip, WOOD, p-axis*(.345 if heavy else .147), head, .026, .035, 8)
-    m.tube(grip, DARK, head-axis*.119, head+axis*.078, .041, .049, 7, METAL)
-    if hammer:
-        width = .188 if heavy else .131
-        across = unit(axis+Z)
-        m.tube(grip, IRON, head-width*normal, head+width*normal, width*.686, n=6, finish=METAL)
-        for s in SIDES:
-            tip = head+width*s*normal
-            m.loft(grip, STEEL, [(tip+s*normal*d, width*r, width*r, col)
-                                 for d, r, col in [(-.041, .82, GOLD if heavy else DARK),
-                                                   (.009, .92, STEEL), (.037, .88, PALE)]],
-                   4, METAL, s*normal, across)
-            if heavy:
-                m.sun(grip, head+.108*s*Z, Z*s, .107, True)
-                arc(m, grip, tip+.112*axis, head-axis*.181+s*.055*Z, normal*.063)
-    else:
-        for s in (SIDES if heavy else (1,)):
-            edge = s*normal
-            m.loft(grip, STEEL, [(head, .073, .045), (head+.103*edge, .103, .037),
-                                 (head+.176*edge-.051*axis, .187, .024, SILVER),
-                                 (head+.21*edge-.046*axis, .199, .005, SNOW)], 6, METAL, edge, axis)
-        if not heavy:
-            m.spike(grip, STEEL, head, head-normal*.122, .06)
-    m.tube(grip, GOLD if heavy else BRONZE, head-.137*axis, head-.102*axis, .052, n=7, finish=METAL)
-
-
-def helm(m, head, c, metal, trim, tall=False):
-    m.loft(head, metal, [(c+.037*Y, .149, .14, trim), (c+.066*Y, .145, .137),
-                         (c+.138*Y, .098, .103), (c+.169*Y, .049, .046)], 12, METAL)
-    m.vane(head, c+.109*Y+.124*X, c+v(.173, -.036), .024, X, trim, metal, METAL)
-    if tall:
-        for s in SIDES:
-            m.vane(head, c+v(.027, .076, s*.124), c+v(.084, -.134, s*.088),
-                   .066, s*Z, trim, metal, METAL, .21)
 
 
 def ironbeard(m, spine, guard):
@@ -729,12 +592,15 @@ def sentinel_wing(m, spine, s, black, rock, edge, shade):
 
 
 def construct(m, spine):
-    # Both suits are built around a dark, articulated core. The iron cuirass
+    # All suits are built around a dark, articulated core. The iron cuirass
     # hangs in a shallow arch. The enchanted one drops to a central keel.
     royal = m.name == 'animated-armor'
     metal = 13 if royal else METAL
     plate, trim, dark = ('a4a8aa', 'e1aa48', '34303b') if royal else ('76685f', 'aa7750', '392e2b')
     width = .234 if royal else .266
+    gilded = m.name == 'golden-golem'
+    if gilded:
+        metal, plate, trim, dark = 13, 'dc993e', 'ffd780', '5a3924'
 
     def studs(joint, positions):
         for p in positions:
@@ -768,7 +634,25 @@ def construct(m, spine):
         (.032, .202, width*.93, plate), (.133, .21, width*1.03, plate),
         (.22, .176, width*.96, plate), (.262, .142, width*.73, trim)],
         -.054 if royal else .047, 16)
-    if royal:
+    if gilded:
+        # Faceted blue compass rose set directly into the convex breast.
+        center = v(.218, .798)
+        peak = m.point(spine, center+.028*X, '476df0', METAL)
+        for i in range(16):
+            a = tau*i/16
+            r = (.091 if i%4 == 0 else .075) if i%2 == 0 else .03
+            radial = Y*cos(a)+Z*sin(a)
+            p = center + r*radial - 1.53*r*r*X
+            m.point(spine, p, '1b365e' if i%2 else ROYAL, METAL)
+            m.point(spine, p+.011*radial-.003*X, trim, METAL)
+            j, k = peak+1+2*i, peak+1+2*((i+1)%16)
+            m.tris.extend([(peak, j, k), (j, j+1, k), (k, j+1, k+1)])
+        for s in SIDES:
+            for i in range(6):
+                y = .69 + .041*i
+                p = v(.156-.022*(i/5)**3, y, s*(.145+.035*sin(tau*i/10)))
+                studs(spine, [p])
+    elif royal:
         leaf(spine, v(.226, .67), X, .193)
     else:
         studs(spine, [v(.198*cos(t), .689+.047*max(0, cos(t))**4, .229*sin(t))
@@ -785,17 +669,23 @@ def construct(m, spine):
                               (.065, .116, .117, trim)], -.031)
     head = m.bone('Skull', spine, v(.015, .964))
     c = v(.031, 1.063)
-    # Recessed slit under a projecting brow. The lower visor opens into a
-    # vertical vent on the gilded suit.
+    # Recessed slit under a projecting brow. The sword carrier also has a
+    # vertical vent in its lower visor.
     shell(head, c, [(-.1, .092, .105, dark), (.008, .091, .105, '0d0e13'),
                     (.026, .112, .117, trim if royal else dark),
                     (.049, .106, .115, plate), (.086, .093, .1, plate),
                     (.116, .065, .069, plate), (.128, .027, .028, trim)], -.016 if royal else 0)
+    if gilded:
+        # The eye slit stops at the temples. The bronze hood curls round it.
+        m.loft(head, ICE, [(c+v(.085,.003),.027,.073), (c+v(.085,.016),.029,.073,FROST)],
+               10, LIGHT)
     for i in range(15):
         a = (i/14-.5)*(tau-(.46 if royal else .024))
         start = len(m.xyz)
         for y, r, col in ((-.103, .12, trim), (-.092, .118, plate),
                           (-.01, .109, plate), (0, .111, dark)):
+            if gilded and abs(a) < 2.5 and y == 0:
+                y, r, col = .044, .111, plate
             m.point(head, c+v(-r*cos(a), y, r*sin(a)), col, metal)
         if i:
             for j in range(start, start+3):
@@ -837,7 +727,7 @@ def construct(m, spine):
                             (ankle+toe-.022*Y, .153, .098),
                             (ankle+.56*toe+.008*Y, .131, .093),
                             (ankle+.036*Y, .079, .076)], 10, metal)
-        for j in range(3 if royal else 1):
+        for j in range(3 if royal or gilded else 1):
             p = ankle+(1.07+.5*j)*toe-.022*j*Y
             shell(foot, p, [(-.021, .085, .104, trim), (-.012, .084, .103, plate),
                             (.013, .067, .089, plate)], -.009, 8)
@@ -849,7 +739,7 @@ def construct(m, spine):
         fore = m.bone('Elbow' if carry else 'Forearm', upper, elbow, s)
         grip = m.bone('Sword' if carry else 'Grip', fore, hand, s)
         m.tube(upper, dark, shoulder, elbow, .107, .087, 9, METAL)
-        for i in range(2 if royal else 1):
+        for i in range(2 if royal or gilded else 1):
             shell(upper, shoulder+v(0, -.113-i*.052, s*(.052+.023*i)), [
                 (-.03, .124, .112, trim), (-.017, .128, .115, plate),
                 (.064, .109, .101, plate)], .021, 10)
@@ -871,6 +761,16 @@ def construct(m, spine):
                              (hand-.034*axis, .087, .083, plate, blend(fore, grip, .65))],
                10, metal, axis, Z)
         blade = unit(v(1, .387, -.31)) if carry else unit(v(.022, .67, .72*s))
+        if gilded:
+            # Rows of shallow rivets follow the forged lip of the vambrace.
+            tangent = unit(np.cross(axis, Z))
+            for offset, radius in ((.025,.112), (np.linalg.norm(hand-elbow)-.069,.093)):
+                studs(fore, [elbow+axis*offset+radius*(tangent*cos(t)+Z*sin(t))
+                             for t in (tau*i/8 for i in range(8))])
+            studs(shin, [ankle+.033*Y+v(.087*cos(t), 0, .081*sin(t))
+                         for t in (tau*i/8 for i in range(8))])
+            studs(thigh, [hip+v(.029+.117*cos(t), -.067, .043*s+.108*sin(t))
+                          for t in (tau*i/9 for i in range(9))])
         m.oval(grip, plate, hand, (.099, .107, .096), 8, metal)
         for i in range(4):
             q = hand+.039*(i-1.5)*blade
@@ -891,62 +791,6 @@ def construct(m, spine):
                 m.tube(grip, GOLD, guard, end, .032, .022, 7, METAL)
                 m.spike(grip, GOLD, end, end+.05*blade, .024)
             m.sun(grip, guard+.023*Z, Z, .047)
-
-
-def forged(m, spine):
-    if m.name != 'golden-golem':
-        construct(m, spine)
-        return
-    # Retain the neutral Golden Golem's rounded joints and luminous visor.
-    plate, trim = GOLD, EDGE
-    width, depth = .305, .232
-    legs(m, .512, width*.55, width*.465, plate, plate, trim, True)
-    breast(m, spine, plate, width, depth, METAL)
-    for i in range(3):
-        p = (.399+.081*i)*Y
-        m.loft(0, plate, [(p, depth, width*.84, trim), (p+.029*Y, depth, width*.85),
-                          (p+.076*Y, depth*.86, width*.73)], 12, METAL)
-    m.loft(spine, INK, [(.89*Y, depth*.75, width*.6), (.967*Y, .085, .098)], 10)
-    head = m.bone('Skull', spine, v(.023, .944))
-    c = v(.05, 1.076)
-    m.loft(head, plate, [(c-.121*Y, .108, .118), (c-.047*Y, .143, .136),
-                         (c+.079*Y, .144, .133), (c+.134*Y, .111, .099),
-                         (c+.153*Y, .069, .057)], 10, METAL)
-    m.loft(head, ICE, [(c-.012*Y, .153, .135), (c+.016*Y, .154, .136)],
-           12, LIGHT)
-    m.tube(spine, ROYAL, v(.222, .793), v(.259, .793), .131, .122, 8, METAL)
-    m.sun(spine, v(.261, .793), X, .114)
-    for s in SIDES:
-        arc(m, spine, v(.215, .853, s*.141), v(.167, .651, s*.098), Z*.049)
-        for i in range(3):
-            m.oval(head, trim, c+v(.131-.018*i, .067, s*(.041+i*.031)), (.016, .02, .017), 6, METAL)
-            p = v(.106+.029*i, .701+i*.054, s*width*.73)
-            m.oval(spine, trim, p, (.026, .027, .025), 6, METAL)
-        shoulder = v(0, .85, s*width)
-        hand = v(.284, .413, s*(width+.096))
-        elbow = v(.008, .574, s*(width+.093))
-        upper, wrist = arm(m, spine, s, shoulder, elbow, hand, .148,
-                           plate, trim, 'Fist', METAL)
-        r = width*.684
-        m.loft(upper, plate, [(shoulder-.119*Y, r, r*.85, trim), (shoulder-.084*Y, r*1.04, r*.9),
-                              (shoulder+.062*Y, r*.99, r*.89),
-                              (shoulder+.144*Y, r*.61, r*.55)], 10, METAL)
-        for i in range(4):
-            p = hand+v(.114, (i-1.5)*.047)
-            m.oval(wrist, plate, p, (.047, .041, .081), 6, METAL)
-            q = shoulder+v((i-1.5)*r*.41, -.062, s*r*(.91-.081*abs(1.5-i)))
-            m.oval(upper, trim, q, (.022, .027, .024), 6, METAL)
-
-
-
-def crown(m, head, c, colour=GOLD, ice=False):
-    m.loft(head, colour, [(c+.037*Y, .131, .131), (c+.079*Y, .134, .134)], 12, METAL)
-    for i in range(10):
-        normal = v(cos(i*tau/10), 0, sin(i*tau/10))
-        base = c+.054*Y+.116*normal
-        tip = base+(.222 if i == 0 else .109 if i % 2 else .163)*Y+.049*normal
-        m.spike(head, FROST if ice and i % 2 else colour, base, tip, .043)
-    m.oval(head, ICE, c+v(.144, .089), (.03, .057, .033), 7, LIGHT)
 
 
 def arcanist_head(m, spine, skin, hair, woman, size=1, bald=False):
@@ -1713,48 +1557,239 @@ def sentinel(m, spine):
             m.bone('Grip', wrist, end, label='muzzle')
 
 
-def giant(m, spine):
-    if 'thane' not in m.name:
-        return sentinel(m, spine)
-    storm = m.name == 'thunder-thane'
-    skin = '98bedc'
-    trim = GOLD if storm else IRON
-    legs(m, .542, .109, .102, skin, BOOT, trim)
-    breast(m, spine, skin, .257, .181)
-    for s in SIDES:
-        m.oval(spine, skin, v(.125, .821, s*.104), (.096, .128, .126), 10)
-        for i in range(3):
-            m.oval(spine, skin, v(.132, .605+.057*i, .044*s), (.05, .051, .059), 7)
-    m.loft(0, ROYAL, [(.315*Y, .195, .248, trim), (.378*Y, .184, .241),
-                      (.527*Y, .153, .181)], 16, folds=.1)
-    m.loft(0, ROYAL, [(.493*Y, .166, .204, trim), (.518*Y, .171, .207),
-                      (.587*Y, .153, .192)], 12)
-    m.tube(0, trim, v(.157, .536), v(.188, .536), .049, .053, 6, METAL)
-    c = v(.046, 1.058)
-    head = portrait(m, spine, c, skin, PALE, FROST, 1.12, True)
-    braid(m, head, c, SNOW, trim, v(.247, .649))
+def thane_leg(m, s, storm):
+    hip = v(0, .555, .101*s)
+    knee = v(.069+.047*s, .301, .163*s)
+    ankle = v(-.035+.084*s, .07, .197*s)
+    thigh = m.bone('Thigh', 0, hip, s)
+    shin = m.bone('Shin', thigh, knee, s)
+    foot = m.bone('Hoof', shin, ankle, s)
+    cloth, hide = '504755', '4b3935'
+    m.loft(thigh, cloth, [(knee-.036*Y, .067, .071, SHADOW),
+                          (knee-.01*Y, .098, .089), (knee+.031*Y, .083, .076, DARK),
+                          (.45*knee+.55*hip, .11, .113), (hip, .11, .109)],
+           10, folds=.1)
+    m.loft(shin, hide, [(ankle, .061, .057), (.63*ankle+.37*knee, .063, .064),
+                         (.25*ankle+.75*knee, .087, .08), (knee, .072, .077, SHADOW)], 9, 7)
+    toe = v(.055, 0, .014*s)
+    m.loft(foot, hide, [(ankle+toe-.07*Y, .138, .071, SHADOW),
+                         (ankle+toe-.051*Y, .139, .072), (ankle+toe-.018*Y, .124, .071),
+                         (ankle+.041*Y, .067, .061)], 10, 7)
+    # Cross-bound leather puttees or chased bronze greaves.
+    edge = GOLD if storm else '866951'
     if storm:
-        crown(m, head, c)
-        arc(m, head, c+v(.159, -.067), v(.265, .667), .07*Z)
+        m.loft(shin, IRON, [(ankle+.01*Y, .072, .066, GOLD),
+                             (.44*ankle+.56*knee, .081, .078), (knee, .092, .089, GOLD)], 9, 13)
+    for i in range(3):
+        for sign in SIDES:
+            start = len(m.xyz)
+            for j in range(10):
+                a = tau*j/10
+                for d in (-.026, .026):
+                    t = .18+.249*i+.121*sign*sin(a)+d
+                    center = ankle*(1-t)+knee*t
+                    r = (.076 if storm else .066)+.026*t
+                    m.point(shin, center+v(r*cos(a),0,-r*sin(a)), edge, METAL if storm else 7)
+            for j in range(10):
+                a, b = start+2*j, start+2*((j+1)%10)
+                m.tris.extend([(a, b, a+1), (b, b+1, a+1)])
+    m.tube(shin, edge, knee-.057*Y,knee-.028*Y,.091,.092,9,13 if storm else 7)
+    for i in range(2):
+        center = ankle+v(.062+.044*i,.011-.016*i,.014*s)
+        for side in SIDES:
+            m.tube(foot, '786653',center,center+v(0,-.037,.067*side),.012,n=5,finish=7)
+    # Ragged split skirt, individually weighted to the moving thighs.
+    col = '867571' if not storm else '776050'
+    m.loft(thigh, col, [(.64*knee+.36*hip, .125, .126, 'b39772'),
+                         (.36*knee+.64*hip, .124, .129),
+                         (hip+.056*Y, .104, .104, hide, 0)], 12, 13 if storm else 7, folds=.07)
+    for i in range(7):
+        a = i*tau/10-.33
+        p = .58*knee+.42*hip+v(.115*cos(a), .016, s*.12*sin(a))
+        m.vane(thigh, p, p+v(.015, -.067-.039*(i%2), .028*s), .046,
+               v(cos(a),0,s*sin(a)), col, 'c5b7a3' if storm else hide, FUR)
+
+
+def thane_face(m, spine, skin, storm):
+    c = v(.053, 1.155)
+    head = m.bone('Skull', spine, v(.026,1.053))
+    m.loft(head, skin, [(c+v(.029,-.102), .054, .05),
+                        (c+v(.019,-.054), .078, .073),
+                        (c+v(.004,-.006), .084, .081),
+                        (c+v(-.007,.036), .096, .082),
+                        (c+v(-.013,.079), .078, .068),
+                        (c+v(-.013,.101), .046, .044)], 12, 10)
+    m.loft(head, skin, [(c+v(.102,-.039), .013,.02), (c+v(.106,-.027), .02,.017),
+                         (c+v(.085,.021), .012,.01)], 6, 10)
+    beard = m.bone('Plume', head, c+v(.08,-.053), label='braid')
+    wool, white = 'b3b0a7', 'eee6d4'
+    for s in SIDES:
+        side = s*Z
+        m.oval(head, skin, c+v(-.018,-.015,.08*s), (.016,.041,.013), 6, 10)
+        m.oval(head, '475273', c+v(.081,.001,.038*s), (.012,.016,.027), 5, 10)
+        m.vane(head, c+v(.095,-.004,.012*s), c+v(.084,.004,.059*s), .007,
+               X, ICE, FROST if storm else PALE, LIGHT)
+        m.tube(head, skin, c+v(.095,.009,.009*s), c+v(.069,.025,.066*s), .014,.01,5,10)
+        m.vane(head, c+v(.102,.01,.004*s), c+v(.075,.023,.067*s), .009, X, wool, PALE, FUR)
+        m.vane(head, c+v(.118,-.048,.001*s), c+v(.101,-.111,.08*s),
+               .022,X, white, wool, FUR, .94)
+        m.vane(beard, c+v(-.011,-.017,.074*s), c+v(.124,-.183,.097*s),
+               .031, side, wool, white, FUR, .46)
+    # Three lengths of rope braid, each wound through its own bronze clasp.
+    for s in (-1, 0, 1):
+        a = c+v(.08-.033*abs(s), -.048, .057*s)
+        b = c+v(.171, -.282+.068*abs(s), .064*s)
+        r = .044-.015*abs(s)
+        for turn in SIDES:
+            points = [a+(b-a)*t + turn*r*.43*(Z*cos(tau*t*1.65)+X*sin(tau*t*1.65))
+                      for t in np.linspace(0,1,10)]
+            streamer(m, beard, points, [r*.82]*10, [wool, white]*5, n=5)
+        axis = unit(b-a)
+        m.tube(beard, GOLD, b-.013*axis, b+.02*axis, 1.16*r, 1.02*r, 7, 13)
+        m.vane(beard, b, b+v(.011,-.086,.011*s), r*.98, X, white, wool, FUR, .16)
+    if storm:
+        m.loft(head, '7d7981', [(c+.024*Y, .096,.089,GOLD),
+                                 (c+.069*Y,.099,.085,GOLD)], 14, 13)
+        for i in range(9):
+            normal = v(cos(tau*i/9),0,sin(tau*i/9))
+            p = c+.029*Y+.091*normal
+            m.vane(head, p-.024*Y, p+(.102 if i==0 else .079)*Y+.009*normal,
+                   .019, normal, BRONZE, EDGE, METAL, .34)
     else:
         for s in SIDES:
-            arc(m, head, c+v(.108, .047, .035*s), c+v(-.072, .064, .084*s), .021*Y)
-    sash = m.bone('Pennon', 0, v(-.08, .525, .15))
-    for s in SIDES:
-        m.vane(sash, v(-.08, .541, .15), v(-.39+.07*s, .224+s*.088, .251),
-               .072, Z, COBALT, ROYAL, bend=.3)
-    pivot, axis = v(.343, .739), direction(1.16)
+            arc(m, head, c+v(.052,.049,.061*s), c+v(-.063,.043,.072*s), .014*Y, .003)
+
+
+def thane_weapon(m, joint, p, axis, storm):
+    # The edge lies in the same inclined plane as the haft and its two grips.
+    normal = unit(np.cross(axis, Y))
+    edge = unit(np.cross(normal, axis))
+    center = p+.485*axis
+    m.tube(joint, '604437', p-.421*axis, center, .024,.027,9,7)
+    for t in (-.41,-.09,.09,.289,.381):
+        c = p+t*axis
+        m.tube(joint, 'bf965f', c-.013*axis, c+.013*axis,.032,n=8,finish=13)
+    m.loft(joint, IRON, [(center+t*axis,r,r,col) for t,r,col in
+                          [(-.081,.051,GOLD),(-.06,.062,IRON),(.064,.062,STEEL),(.086,.042,GOLD)]],
+           8, 13, axis, normal)
+    if storm:
+        m.loft(joint, '6a6062', [(center+t*edge,r,r,col) for t,r,col in
+                                  [(-.172,.092,STEEL),(-.148,.111,GOLD),(-.118,.106,IRON),
+                                   (.118,.106,IRON),(.148,.111,GOLD),(.172,.092,STEEL)]],
+               8, 13, edge, normal)
+        for s in SIDES:
+            m.sun(joint, center+.109*s*normal, normal*s, .084, rays=6)
+            tip = center+.143*s*edge+.092*normal
+            arc(m, joint, tip-.134*axis, tip+.134*axis, .041*edge, .007)
+        arc(m,joint,center+.14*edge-.106*axis,p+.155*axis+.059*Y,.059*normal,.006)
+    else:
+        # Convex silver cutting edge and a scooped beard under the axe socket.
+        for s in SIDES:
+            size = 1 if s < 0 else .69
+            # Sweep a bevel section along the cutting arc, narrowing the
+            # inside to form a hook at each end of the blade.
+            start = len(m.xyz)
+            for t, inner, outer in [(-.199,.186,.19),(-.134,.129,.219),(-.086,.092,.23),
+                                    (-.047,.032,.237),(0,.018,.239),(.047,.032,.236),
+                                    (.077,.112,.228),(.14,.143,.206),(.162,.181,.185)]:
+                depth = min(.034, (outer-inner)*.32)
+                for d,z,col in [(inner,-depth,IRON), (outer-depth,-depth*.51,STEEL),
+                                (outer,0,PALE), (outer-depth,depth*.51,STEEL), (inner,depth,IRON)]:
+                    m.point(joint, center+size*(axis*t+s*edge*d)+s*z*normal, col,13)
+            for i in range(8):
+                m.join(start+5*i,5)
+            for i in range(1,4):
+                m.tris.extend([(start,start+i+1,start+i),(start+40,start+40+i,start+41+i)])
+            for i in SIDES:
+                m.vane(joint, center+.051*s*edge+.042*i*normal,
+                       center+.214*s*size*edge+.018*i*normal,.021,
+                       normal*i,GOLD,EDGE,METAL,.16)
+
+
+def thane_arm(m, spine, s, skin, storm, weapon, pivot, axis):
+    shoulder = v(0, .951, s*.227)
+    elbow = v(.062-.047*s, .694-.051*s, .306*s)
+    hand = pivot-.196*s*axis
+    upper = m.bone('Support', spine, shoulder, s)
+    fore = m.bone('Forearm', upper, elbow, s)
+    wrist = m.bone('Grip', weapon, hand, s)
+    m.loft(upper, skin, [(elbow-.031*Y,.062,.066,skin,fore),
+                          (elbow+.047*Y,.073,.076),
+                          (.6*shoulder+.4*elbow+.018*X,.095,.089),
+                          (shoulder,.099,.098),(shoulder+.068*Y,.064,.071)], 10,10)
+    for i in range(2):
+        a = shoulder+v(.068,-.047*i,.073*s)
+        b = .55*shoulder+.45*elbow+v(.105,-.038*i,.023*s)
+        arc(m, upper, a, b, .021*Z, .007 if storm else .004)
+        arc(m, upper, b, .31*shoulder+.69*elbow+v(.07,-.03*i,.052*s), .021*Z, .005 if storm else .003)
+    if storm:
+        m.loft(upper, '846f52', [(shoulder-.083*Y, .119,.126,GOLD),
+                                (shoulder-.055*Y,.121,.137),
+                                (shoulder+.063*Y,.111,.111,IRON)], 11,13)
+    # The rigid grip follows the weapon. Blend the cuff from elbow to wrist.
+    along = unit(hand-elbow)
+    inset = .72*elbow+.28*hand
+    blend1, blend2 = blend(fore,wrist,.32), blend(fore,wrist,.8)
+    m.tube(fore, skin, elbow-.028*along, inset+.024*along,.066,.081,8,10,blend1)
+    trim = GOLD if storm else SILVER
+    m.loft(fore, '7d7371', [(inset-.014*along,.088,.088,trim,blend1),
+                             (inset+.013*along,.093,.092,IRON,blend1),
+                             (hand-.083*along,.063,.065,IRON,blend2),
+                             (hand-.049*along,.067,.067,trim,wrist)], 10,13,along,Z)
+    m.tube(blend1,trim,inset-.011*along,inset+.004*along,.091,.096,9,13)
+    m.tube(wrist,trim,hand-.067*along,hand-.049*along,.071,.071,9,13)
+    m.oval(wrist, skin, hand-.014*X,(.051,.071,.061),7,10)
+    for i in range(4):
+        q = hand+(i-1.5)*.032*axis
+        m.tube(wrist,skin,q+v(.02,.041),q+v(.046,-.032),.019,.016,5,10)
+    m.tube(wrist, skin, hand-.04*X, hand+.05*Y-.03*s*axis, .025,.019,5,10)
+
+
+def thane(m, spine):
+    storm = m.name == 'thunder-thane'
+    skin = '8294b7'
+    coat, hem = '243779', 'be9355'
+    m.loft(spine, skin, [(v(0,.542),.148,.178,skin,0), (v(0,.701),.134,.148),
+                          (v(.009,.878),.163,.223), (v(.008,.965),.146,.232),
+                          (v(0,1.015),.095,.138), (v(.041,1.101),.077,.079)], 14,10)
+    pivot, axis = v(.323, .679), unit(v(.487,.396,-.786))
     weapon = m.bone('Polearm', spine, pivot)
-    haft(m, weapon, pivot, axis, .554, storm, True)
+    thane_weapon(m, weapon, pivot, axis, storm)
+    thane_face(m, spine, skin, storm)
     for s in SIDES:
-        shoulder = v(0, .856, .248*s)
-        hand = pivot+.111*s*axis
-        elbow = v(.12, .635+.067*s, s*.257)
-        upper, wrist = arm(m, spine, s, shoulder, elbow, hand, .104, skin, STEEL, 'Support',
-                           weapon=weapon)
-        for i in range(2):
-            start = shoulder+v(.043, -.059*i, s*.113)
-            arc(m, upper, start, start+v(.049, -.113, -.013*s), .045*X)
-        band = .35*elbow+.65*hand
-        m.tube(wrist, STEEL, band-.037*unit(hand-elbow), band+.041*unit(hand-elbow),
-               .104, .094, 9, METAL)
+        thane_leg(m, s, storm)
+        thane_arm(m, spine, s, skin, storm, weapon, pivot, axis)
+        m.oval(spine, skin, v(.116,.897,.097*s), (.079,.103,.119), 9,10)
+        m.oval(spine, '91847d',v(-.049,.996,.173*s), (.192,.097,.159), 9,FUR)
+        for i in range(11):
+            a = .31*i
+            root = v(-.043+.132*cos(a),1.054,.133*s+.096*s*sin(a))
+            tip = root+v(.078*cos(a),-.084-.032*(i%2),s*(.047+.066*sin(a)))
+            m.vane(spine,root,tip,.046,v(cos(a),0,s*sin(a)), 'bdb4a9','665a55',FUR,.43)
+        start = v(.145,.988,.142*s)
+        m.tube(spine, hem, start-.022*X, start+.012*X,.041,n=9,finish=13)
+        m.sun(spine,start+.014*X,X,.034,rays=6)
+        if storm:
+            m.vane(spine, start, v(.118,.659,.117*s), .071,X,coat,ROYAL,bend=1.16)
+        else:
+            m.tube(spine,'57443f',start,v(.19,.872,.034*s),.026,n=6,finish=7)
+            m.tube(spine,'57443f',v(.19,.872,.034*s),v(.084,.717,-.14*s),.027,n=6,finish=7)
+    m.loft(0, '5b463e', [(.512*Y,.177,.221,hem),(.593*Y,.171,.2),
+                          (.668*Y,.145,.164,hem)],14,7)
+    m.tube(0,hem,v(.153,.604),v(.186,.604),.054,.051,12,13)
+    m.sun(0,v(.187,.604),X,.046)
+    sash = m.bone('Pennon', 0, v(.175,.559))
+    m.loft(sash, coat, [(v(.207,.211,-.014),.018,.046,hem),
+                         (v(.226,.289,-.003),.028,.084),
+                         (v(.177,.571),.018,.066)], 12,folds=.18)
+    for s in SIDES:
+        m.vane(sash,v(.198,.567,.042*s),v(.237,.226,.043*s),
+               .012,X,hem,GOLD,METAL,.77)
+    mantle = m.bone('Mantle', spine, v(-.113,.989))
+    base = v(-.383,.151) if storm else v(-.229,.688)
+    m.loft(mantle, coat if storm else '81746f',
+           [(base,.074,.318,hem if storm else '534b4a'),
+            (base+.049*Y,.079,.311),
+            (.55*base+v(-.073,.407),.077,.255),
+            (v(-.108,.983),.059,.208)],20,CLOTH if storm else FUR,folds=.22)
+    m.vane(mantle,v(-.17,.958),base-.083*X+.034*Y,.071,-X,ROYAL,COBALT,TEAM,.37)

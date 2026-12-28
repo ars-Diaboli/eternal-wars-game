@@ -1,4 +1,4 @@
-# Run from Game after importing. Check the entire catalogue, then render the three-quarter views.
+# Run from Game after importing. Check the catalogue, then render five views and an attack.
 extends SceneTree
 
 const CAPS := {"Small": 3000, "Medium": 6000, "Large": 10000}
@@ -36,6 +36,17 @@ func check(model: Node3D, id: String, limit: int, ranged: bool) -> bool:
             return false
     if triangles <= 0 or triangles > limit:
         return false
+    # A mixed finish would interpolate through other materials on the way
+    # across a face. Check the attributes as Godot imported them.
+    var paint: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+    var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+    for uv in paint:
+        if not uv.is_finite() or uv.y >= -1.0 or uv.x < 0 or uv.x >= 128 or fmod(roundf(uv.x), 32) > 19:
+            return false
+    for i in range(0, indices.size(), 3):
+        var field := roundi(paint[indices[i]].x)
+        if field != roundi(paint[indices[i+1]].x) or field != roundi(paint[indices[i+2]].x):
+            return false
     var players := model.find_children("*", "AnimationPlayer", true, false)
     if players.size() != 1:
         return false
@@ -156,10 +167,7 @@ func gallery(actors: Array, info: Array, destination: String) -> bool:
     camera.projection = Camera3D.PROJECTION_ORTHOGONAL
     camera.size = rows * HEIGHT
     sheet.add_child(camera)
-    camera.position = Vector3(10, 4.1, 9.5)
-    var study := destination.ends_with("haven-") or destination.ends_with("sylvan-") or destination.ends_with("academy-")
-    if study:
-        camera.position = Vector3(10, 1.8, 8)
+    camera.position = Vector3(10, 1.8, 8)
     camera.look_at(Vector3.ZERO)
     for settings in [[-49, 22, .94, "fff4e3"], [-26, -142, 1.8, "cfdefe"]]:
         var light := DirectionalLight3D.new()
@@ -187,9 +195,7 @@ func gallery(actors: Array, info: Array, destination: String) -> bool:
         sheet.add_child(label)
         label.size = Vector2(CELL.x, 40)
         label.position = Vector2(i%columns*CELL.x, (i/columns+1)*CELL.y-49)
-    var modes := ["standing", "action", "reverse"]
-    if study:
-        modes = ["standing", "front", "side", "rear", "reverse", "action"]
+    var modes := ["standing", "front", "side", "rear", "reverse", "action"]
     var front := -rad_to_deg(atan2(camera.position.z, camera.position.x))
     for mode in modes:
         for i in actors.size():
@@ -200,6 +206,10 @@ func gallery(actors: Array, info: Array, destination: String) -> bool:
                         "Radiant Spirit": -32, "Royal Griffin": 7, "Lich": -18, "Arch Lich": -18,
                         "Skeleton": -16, "Skeleton Warrior": -12, "Troglodyte": -16, "Deep Troglodyte": -16,
                         "Minotaur": -24, "Minotaur Guard": -24, "Halfling": -21, "Magog": -18,
+                        "Thane": -11, "Thunder Thane": -11, "Lich Dragon": -16,
+                        "Cerberus": -13, "Familiar": -13, "Arch Devil": -68,
+                        "Hydra": -13, "Chaos Hydra": -13, "Wyvern": -6, "Wyvern Monarch": -6,
+                        "Dark Knight": -6, "Spectator": -12, "Beholder": -12,
                         "Druid": -16, "Druid Elder": -16, "Dwarf": -12, "Naga": -22, "Naga Queen": -22,
                         "Dwarf Defender": -12, "Gremlin Master": -12,
                         "Pegasus": 10, "Silver Pegasus": 10, "Faerie Dragon": -11,
@@ -225,7 +235,7 @@ func gallery(actors: Array, info: Array, destination: String) -> bool:
                     player.play("idle")
                     player.seek(.0, true)
                     player.pause()
-                    model.rotation_degrees.y = front + 221 if study else 170
+                    model.rotation_degrees.y = front + 221
             var center := Vector2((i%columns-(columns-1)*.5)*CELL.x/CELL.y, (rows-1)*.5-i/columns)
             fit(model, camera, center * HEIGHT)
         for tick in 3:

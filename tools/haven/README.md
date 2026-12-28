@@ -37,10 +37,10 @@ for adult proportions, stances, equipment and the difference between ranks. Foot
 and Archer wear mail beneath their tunics. Reserve plate for the armoured ranks. Model the
 edge, boss and curvature of each shield and the individual overlapping vanes of the wings.
 
-Use the [Sylvan and Academy briefs](roster/README.md) to check leaf skirts, wing membranes,
+Use the [roster briefs](roster/README.md) for all other creatures. Check leaf skirts, wing membranes,
 horse tack, stone, scale armour and the difference between forged and living bodies.
 
-[Livery](livery.gd) samples 512 px portraits into one 512 × 1024 atlas shared by
+[Livery](livery.gd) samples 512 px portraits into one 1024 × 1024 atlas shared by
 the map and battle. Keep mipmaps on. The two shield panels use sRGB colour. The other swatches
 vary the value of the underlying dye. After a painting changes, check the sample rectangles
 before rebuilding the atlas from the repository root.
@@ -50,11 +50,13 @@ before rebuilding the atlas from the repository root.
 ```
 
 [Patina](patina.py) samples short rays against the bind mesh to shade seams without baking
-moving weapon shadows across a body. On these three factions, negative V stores rest depth minus three.
+moving weapon shadows across a body. Negative V stores rest depth minus three on all 189 models.
 U selects a finish in [the shader](../../src/Godot/EternalWars.Godot.Assets/shaders/creature_livery.gdshaderinc).
-Keep each triangle within one finish. Sylvan and Academy use an offset of 32 for their
-materials. UV2 carries rest XY or local coordinates on shields, wings, scales, faces and shirts.
-Keep the existing nonnegative V convention for the other factions.
+Keep each triangle within one finish. The four palettes start at 0 (Haven), 32 (Sylvan and
+Academy), 64 (dark armour, bone and volcanic rock) and 96 (hide, scales and ice).
+Patina assigns the last two by faction and creature, including the neutral relatives.
+Local finishes 18 and 19 give fire and energy bodies a glow distinct from their sparks.
+UV2 carries rest XY or local coordinates on shields, wings, scales, faces and shirts.
 
 ## Rebuild and review
 
@@ -81,9 +83,9 @@ $out = New-Item -ItemType Directory -Force artifacts/creature-combat
 
 The travel audit covers static assets. The exporter and Godot preview enforce the caps on
 the whole combat skin. Omit the output directory and use `--headless` for the preview's
-checks alone. A rendered run writes standing, action and reverse sheets for each group
-(e.g. `academy-standing.png`). Append `sylvan academy haven` after the directory to render
-these three factions alone. They also have front, side and rear sheets. The sheets fit
+checks alone. A rendered run writes front, standing (three-quarter), side, reverse
+(rear three-quarter), rear and action sheets for each group (e.g. `neutral-standing.png`).
+Append faction IDs such as `dragon-utopia neutral` after the directory to limit the run. The sheets fit
 each figure and its equipment in the cell. Judge relative size and overlap from the game
 camera on High and Low.
 

@@ -3,9 +3,9 @@
 uniform sampler2D creature_livery : filter_linear_mipmap, repeat_disable;
 
 vec3 swatch(float field, vec2 st, float lod) {
-    vec2 cell = vec2(mod(field,4.0), floor(field*.25));
+    vec2 cell = vec2(mod(field,8.0), floor(field*.125));
     vec2 edge = vec2(.5 / 128.0 * exp2(ceil(lod)));
-    return textureLod(creature_livery, (cell + clamp(st, edge, 1.0-edge)) / vec2(4.,8.), lod).rgb;
+    return textureLod(creature_livery, (cell + clamp(st, edge, 1.0-edge)) / 8.0, lod).rgb;
 }
 
 vec3 weave(float field, vec3 p) {
@@ -20,8 +20,8 @@ vec3 weave(float field, vec3 p) {
 
 void livery_surface(vec2 uv, vec2 cloth, vec3 paint, vec3 n, vec3 view, out vec3 base,
                    out vec3 reflected, out float rough, out float metalness) {
-    bool haven = uv.x < 31.5;
-    float row = haven ? 0.0 : 16.0;
+    float row = floor((uv.x+.5)/32.0) * 16.0;
+    bool haven = row == 0.0;
     int field = int(mod(uv.x+.5,32.0));
     bool armour = field == 1 || field == 13;
     bool mail = field == 5;
@@ -41,10 +41,22 @@ void livery_surface(vec2 uv, vec2 cloth, vec3 paint, vec3 n, vec3 view, out vec3
         float strand = dot(p,vec3(41.,-4.,29.)) + sin(15.*p.y)*.45;
         detail = .27*detail + vec3(.075*sin(6.28318*strand)*(1.-smoothstep(.2,.52,fwidth(strand))));
     }
-    if (!haven && (field == 16 || field == 17)) {
+    if (field == 18 || field == 19) {
+        // Flame and lightning stay on the skin during the strike.
+        float grazing = 1.0-clamp(dot(n,view),0.,1.);
+        vec3 flow = weave(row+2.,p*vec3(3.2,1.9,3.2));
+        float falloff = .18 + .86*grazing*grazing + .8*max(0.,flow.g);
+        if (field == 18) {
+            detail = flow*.62;
+            reflected = vec3(1.,.32,.014)*falloff*glow;
+        } else {
+            detail *= .45;
+            reflected = sqrt(paint)*falloff*glow;
+        }
+    } else if (!haven && (field == 16 || field == 17)) {
         vec2 coil = field == 17 ? cloth*vec2(1.7,5.6) : vec2(p.x+.68*p.z,p.y);
         float facets = scales(coil);
-        detail = weave(24., vec3(coil,0.)*vec3(4.5,3.,1.)) + vec3(facets*.85);
+        detail = weave(row+8., vec3(coil,0.)*vec3(4.5,3.,1.)) + vec3(facets*.85);
         rough = .42;
         metalness = .33;
         reflected = sqrt(paint)*max(0.,facets)*.42;
@@ -61,7 +73,7 @@ void livery_surface(vec2 uv, vec2 cloth, vec3 paint, vec3 n, vec3 view, out vec3
         rough = .23;
         metalness = .18;
     } else if (!haven && field == 6) {
-        detail = weave(22.,p*vec3(6.,1.6,6.));
+        detail = weave(row+6.,p*vec3(6.,1.6,6.));
     } else if (field == 16 || field == 17) {
         float lod = clamp(log2(78.0*max(length(dFdx(cloth)),length(dFdy(cloth)))),.0,5.0);
         detail = (swatch(skin ? 10.0 : 2.0,cloth,lod) - .5)*(skin ? 1.65 : 1.4);
@@ -104,7 +116,7 @@ void livery_surface(vec2 uv, vec2 cloth, vec3 paint, vec3 n, vec3 view, out vec3
         reflected = glint * (.07*sky+.34*band) * (mail ? .26 : .78) * sqrt(paint);
         rough = clamp(rough-.5*fleck.g,.26,.74);
     }
-    float strength = mail ? 3.6 : (skin ? .9 : (armour ? 2.4 : 2.15));
+    float strength = mail ? 3.6 : (skin ? (row == 32. ? 1.85 : .9) : (armour ? 2.4 : 2.15));
     vec3 tooth = detail*strength + fleck*(skin ? .52 : 1.66);
     base = paint * clamp(1.0+tooth,vec3(.30),vec3(1.78));
     if (field == 2) reflected += base*(haven ? 1.35 : .93)*glow;

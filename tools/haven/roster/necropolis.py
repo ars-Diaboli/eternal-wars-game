@@ -6,9 +6,9 @@ from skin import (BELT, BLUE, BOOT, BRONZE, CLOTH, DARK, FUR, LIGHT, LINEN, META
                   PALE, SHADOW, SIDES, SKIN, STEEL, TEAM, WOOD, X, Y, Z, Skin,
                   blend, unit, v)
 
-VOID, BLACK, IRON, RUST = '0b0c13', '1d1b25', '36384a', '9c5841'
-ASH, BONE, CYAN, BLOOD = '878f92', 'd4d1c5', '66eeff', '95162a'
-BRASS, WRAP = 'c79750', 'cec19d'
+VOID, BLACK, IRON, RUST = '0b0c13', '1d1b25', '565157', '765243'
+ASH, BONE, CYAN, BLOOD = '837566', 'b9ac94', '54ddd8', '852535'
+BRASS, WRAP = 'b68b56', 'a89674'
 LICH = ('lich', 'arch-lich')
 GUARD = ('skeleton', 'skeleton-warrior')
 SHADE = ('wight', 'wraith')
@@ -59,81 +59,92 @@ def claws(m, joint, hand, colour, reach=.112, nail=VOID):
 
 def face(m, neck, c, flesh):
     name = m.name
-    head = m.bone('Skull', neck, c-v(.056, .071))
     skull = name in GUARD+LICH+SHADE
-    savage = name in GHOUL or name == 'flesh-golem'
-    chin = .105 if savage else .072
-    width = .123 if savage else .099
-    upper = BONE if skull else flesh
-    m.loft(head, upper, [(c+v(.042, -.055), .075, width*.72),
-                        (c+v(.015, -.026), .102, width), (c+.037*Y, .113, width*1.04),
-                        (c+v(-.018, .095), .089, width*.79),
-                        (c+v(-.026, .116), .051, width*.45)], 10)
-    jaw = m.bone('Jaw', head, c-v(.025, .04))
-    drop = .052 if name == 'zombie' else .026 if savage or name in VAMPIRE else .01
-    m.oval(jaw, SHADOW, c+v(.052, -.052-drop*.55), (.071, .024+drop*.68, chin), 6)
-    m.loft(jaw, flesh, [(c+v(.038, -.107-drop), .048, chin*.71),
-                       (c+v(.043, -.079-drop), .081, chin),
-                       (c+v(.013, -.055-drop), .091, chin*.94)], 8)
+    beast = name in GHOUL
+    dead = name in RISEN or beast
+    head = m.bone('Skull', neck, c-v(.046, .069))
+    jaw = m.bone('Jaw', head, c-v(.022, .023))
+    shade = '716151' if skull else '655047' if dead else '695354'
+    drop = .045 if beast or name == 'zombie' else .015 if skull or name in VAMPIRE else .006
+    # Cheek hollow, brow ridge, receding temple and domed crown.
+    muzzle = .048 if beast else .017 if skull else .005
+    skin = 14 if skull else 10
+    m.loft(head, flesh, [(c+v(.025+muzzle, -.041), .038, .034, shade),
+                        (c+v(.009+muzzle, -.027), .059, .046),
+                        (c+v(.011, -.013), .068, .069),
+                        (c+v(-.009, .008), .076, .067, shade),
+                        (c+v(-.006, .024), .087, .069),
+                        (c+v(-.013, .058), .079, .066),
+                        (c+v(-.019, .084), .057, .05),
+                        (c+v(-.021, .094), .027, .025)], 10, skin)
+    m.loft(jaw, flesh, [(c+v(.037+muzzle, -.088-drop), .027, .027, shade),
+                       (c+v(.024+muzzle, -.072-drop), .044, .044),
+                       (c+v(.005+muzzle, -.05-drop), .056, .049),
+                       (c+v(.002+muzzle, -.043-drop), .058, .047, shade)], 8, skin)
+    m.oval(jaw, '321920', c+v(.018+muzzle, -.041-drop*.49), (.05, .01+drop*.71, .043), 6)
     if skull:
-        m.spike(head, VOID, c+v(.112, -.028), c+v(.119, .002), .015, CLOTH)
+        m.spike(head, VOID, c+v(.085, -.028), c+v(.084, .003), .014, CLOTH)
     else:
-        m.spike(head, flesh, c+v(.108, .014), c+v(.143, -.038), .025, CLOTH)
+        m.loft(head, flesh, [(c+v(.08, -.027), .013, .015, shade),
+               (c+v(.084, -.018), .019, .016), (c+v(.073, .021), .008, .009)], 5, skin)
     for s in SIDES:
-        eye = c+v(.103, .007, .044*s)
-        r = .035 if skull else .02
-        m.oval(head, VOID, eye, (.021, r, r*1.26), 6)
-        if name not in GHOUL:
-            glow = ('ff253c' if name in VAMPIRE else PALE if name == 'flesh-golem'
-                    else CYAN if skull or name in RISEN or name == 'mummy' else LINEN)
-            size = (.021 if s == 1 else .006) if name == 'flesh-golem' else .012
-            m.oval(head, glow, eye+v(.018, 0, s*.004), (.009, size, size*1.37), 5, LIGHT)
-        m.tube(head, upper if skull or savage else SHADOW, c+v(.118, .025, s*.011),
-               c+v(.072, .043, s*width*.89), .015, .019, 5)
+        eye = c+v(.068, .003, .032*s)
+        r = .022 if skull else .012
+        m.oval(head, VOID, eye, (.012, r, .02), 6)
+        if not beast:
+            glow = CYAN if skull or name == 'mummy' else 'ff6551' if name in VAMPIRE else 'd4c2aa'
+            m.vane(head, eye+v(.012, -.001, -.009*s), eye+v(.007, .004, .011*s),
+                   .005, X, glow, glow, LIGHT if skull or name in VAMPIRE else CLOTH, .25)
+        m.vane(head, c+v(.086, .011, s*.004), c+v(.041, .03, s*.069), .015,
+               X+s*Z, flesh, shade if skull else SHADOW, skin, .41)
+        m.vane(head, c+v(.072, -.016, .026*s), c+v(.012, -.014, .078*s), .013,
+               X+s*Z, flesh, shade, skin, .43)
+        if skull or dead or name in VAMPIRE:
+            m.vane(jaw, c+v(.045+muzzle, -.08-drop, .029*s), c+v(-.015, -.008, .06*s),
+                   .016, s*Z, flesh, flesh, skin)
+            for i in range(4 if dead or skull else 2):
+                p = c+v(.067+muzzle-.003*i*i, -.036, (.006+.011*i)*s)
+                fang = .027 if beast or name in VAMPIRE and i else .013
+                m.spike(head, BONE, p, p+v(.004, -fang), .008, CLOTH, 4)
+                if dead:
+                    m.spike(jaw, LINEN, p-(.018+drop)*Y, p+v(.004, -drop), .008, CLOTH, 4)
         if name in VAMPIRE:
-            m.spike(head, flesh, c+v(-.021, 0, .091*s), c+v(-.107, .061, s*.164), .033, CLOTH)
-            m.spike(head, BONE, c+v(.118, -.044, .042*s), c+v(.135, -.104, .037*s), .013, CLOTH)
-        if skull or savage or name == 'zombie':
-            for i in range(3):
-                p = c+v(.116-.004*i*i, -.048, (.011+.022*i)*s)
-                m.spike(head, BONE, p, p+v(.009, -.024-(.012*(i % 2) if savage else 0)), .014, CLOTH, 4)
-                if savage:
-                    m.spike(jaw, LINEN, p-.044*Y, p+v(.014, -.013), .012, CLOTH, 4)
-    if name in VAMPIRE or name == 'zombie':
-        hair = STEEL if name == 'vampire-lord' else BLACK
-        m.oval(head, hair, c+v(-.046, .069), (.123, .086, .113), 8, FUR)
-        for i in range(10):
-            a = .97+.48*i
-            root = c+v(.083*cos(a), .085, .093*sin(a))
-            m.vane(head, root, root+v(-.142, -.21-.076*sin(i*7), .054*sin(a)),
-                   .019 if name == 'zombie' else .052, v(cos(a), 0, sin(a)), hair, DARK, FUR, .41)
+            m.spike(head, flesh, c+v(-.012, -.009, .06*s), c+v(-.05, .037, s*.1), .021, skin)
+    if name in VAMPIRE+('zombie', 'halfling'):
+        hair = {'vampire-lord':'c2b9b1', 'vampire':BLACK, 'halfling':'69402a'}.get(name, '544536')
+        m.oval(head, hair, c+v(-.025, .062), (.092, .066, .078), 9, FUR)
+        for i in range(0 if name == 'halfling' else 13):
+            a = .84+.38*i
+            root = c+v(.073*cos(a), .081, .069*sin(a))
+            m.vane(head, root, root+v(-.137, -.202-.065*sin(i*7), .044*sin(a)),
+                   .013 if dead else .039, v(cos(a), 0, sin(a)), hair, shade, FUR, .53)
     if name in LICH or name == 'vampire-lord':
         trim = BRASS if name == 'arch-lich' else STEEL
-        m.tube(head, trim, c+.05*Y, c+.081*Y, .138, .128, 10, METAL)
-        if name != 'lich':
-            for i in range(9):
-                d = v(cos(i*tau/9), 0, sin(i*tau/9))
-                p = c+.114*d+.073*Y
-                m.spike(head, trim, p, p+.028*d+(.073+.041*(i % 2))*Y, .03)
+        m.tube(head, trim, c+.042*Y, c+.061*Y, .091, .088, 10, METAL)
+        for i in range(11):
+            a = tau*i/11
+            d = v(cos(a), 0, sin(a))
+            p = c+.08*d+.051*Y
+            m.spike(head, trim, p, p+.019*d+(.033+.032*(i % 2))*Y, .019)
     if name == 'mummy':
-        for h in (-.08, -.048, .057, .097):
-            m.tube(head, WRAP, c+h*Y+.016*X, c+(h+.035)*Y+.009*X,
-                   .111 if h > .07 else .131, .094 if h > .07 else .126, 9)
-    if name in ('peasant', 'halfling'):
-        m.loft(jaw, '624737', [(c+v(.054, -.126), .041, .043),
-               (c+v(.053, -.087), .076, .081), (c+v(.032, -.063), .087, .083)], 8, FUR)
+        for h in (-.075, -.05, .026, .053):
+            m.tube(head, WRAP, c+h*Y+.009*X, c+(h+.037)*Y-.004*X,
+                   .081 if h < 0 else .094, .061 if h > .05 else .09, 9)
+    if name in ('peasant', 'bandit'):
+        m.loft(jaw, '553f32', [(c+v(.035, -.112), .029, .028),
+               (c+v(.031, -.085), .055, .061), (c+v(.012, -.05), .063, .065)], 8, FUR)
     if name in SHADE or name in ('peasant', 'bandit'):
-        hood = VOID if name in SHADE else '66665d' if name == 'peasant' else '473731'
-        m.loft(head, hood, [(c+v(-.269, .041), .026, .024), (c-.096*X, .157, .139),
-                            (c+.031*X, .169, .152), (c+v(.103, .017), .153, .132),
-                            (c+v(.12, .012), .131, .117, BLACK)], 12, axis=X, across=Y)
-        # Leave a recessed opening in the front cap for the face.
-        del m.tris[-10:]
+        hood = '323039' if name in SHADE else '766554' if name == 'peasant' else '695340'
+        m.loft(head, hood, [(c+v(-.221, -.079), .019, .024), (c-.096*X, .136, .111),
+                            (c+.016*X, .148, .129), (c+v(.095, .002), .136, .111),
+                            (c+v(.104, -.005), .121, .098, BLACK)], 14, axis=X, across=Y)
+        del m.tris[-12:]
         for s in SIDES:
-            m.vane(head, c+v(.06, .105, .094*s), c+v(.104, -.199, .147*s),
-                   .05, s*Z, hood, BLACK, bend=.51)
+            m.vane(head, c+v(.064, .093, .079*s), c+v(.075, -.197, .142*s),
+                   .052, s*Z, hood, BLACK, bend=.51)
         if name == 'bandit':
-            m.tube(head, BLOOD, c+v(.065, -.135), c+v(.073, -.011), .089, .109, 9)
+            m.loft(head, '4c3227', [(c+v(.035, -.135), .081, .098),
+                   (c+v(.039, -.064), .094, .102), (c+v(.036, -.011), .086, .09)], 11, folds=.08)
     return head
 
 
@@ -141,21 +152,24 @@ def legs(m, s, flesh, cloth):
     name = m.name
     heavy = name == 'flesh-golem'
     bony = name in GUARD+LICH
-    size = 1.52 if heavy else 1.27 if name == 'halfling' else 1
+    size = 1.45 if heavy else 1.23 if name == 'halfling' else .92
     hip = v(0, .509, s*.073*size)
-    knee = v(.061-.043*s, .289, .095*size*s)
-    ankle = v(-.021-.093*s, .074, .11*size*s)
+    knee = v(.078-.069*s, .307, .112*size*s)
+    ankle = v(-.014-.137*s, .074, .135*size*s)
     thigh = m.bone('Thigh', 0, hip, s)
     shin = m.bone('Shin', thigh, knee, s)
     foot = m.bone('Hoof', shin, ankle, s)
     bare = name in RISEN or name in ('mummy', 'halfling') or bony
     if bony:
-        m.tube(thigh, BONE, hip, knee, .032, .024)
+        m.loft(thigh, BONE, [(hip, .047, .035), (.68*hip+.32*knee, .023, .017),
+               (.17*hip+.83*knee, .018, .021), (knee, .036, .038)], 6, 14, knee-hip, Z)
         m.tube(shin, BONE, knee, ankle, .023, .017)
         m.tube(shin, ASH, knee+.029*s*Z, ankle+.018*s*Z, .013, .011, 5)
         m.oval(shin, BONE, knee, (.043, .044, .043), 6)
     else:
-        m.tube(thigh, cloth, hip, knee, .085*size, .061*size, 8)
+        m.loft(thigh, flesh if heavy else cloth, [(hip, .089*size, .083*size),
+               (.4*hip+.6*knee, .082*size, .075*size),
+               (knee, .065*size, .056*size)], 9, 10 if heavy else 7, knee-hip, Z, .13)
         m.loft(shin, flesh if bare else BOOT, [(ankle, .046*size, .043*size),
                (.34*ankle+.66*knee, .063*size, .064*size), (knee, .057*size, .053*size)], 8)
         m.tube(shin, cloth, knee-.045*Y, knee+.028*Y, .069*size, .071*size, 7)
@@ -165,10 +179,10 @@ def legs(m, s, flesh, cloth):
         for i in range(-2, 3):
             p = ankle+v(.097*size, -.047, .022*size*i)
             m.tube(foot, flesh, p, p+X*size*(.079-.007*abs(i)), .017*size, .013*size, 4)
-    if name in ('peasant', 'mummy'):
+    if name in ('peasant', 'mummy', 'bandit'):
         for i in range(5):
             p = ankle+(knee-ankle)*(.09+.197*i)
-            m.tube(shin, WRAP if i % 2 else LINEN, p, p+v(.009*s, .031),
+            m.tube(shin, ('6e533e' if i % 2 else '4e392e') if name != 'mummy' else WRAP, p, p+v(.009*s, .031),
                    .053+.004*i, .057+.004*i, 7)
     if name == 'skeleton-warrior':
         m.tube(shin, RUST, ankle+.035*Y, knee, .041, .063, 7, METAL)
@@ -176,7 +190,7 @@ def legs(m, s, flesh, cloth):
 
 
 def ribs(m, chest, arch):
-    m.oval(0, BONE, v(0, .51), (.083, .066, .151), 8)
+    m.oval(0, ASH, v(0, .51), (.081, .055, .123), 7)
     m.tube(chest, ASH, v(-.042, .51), v(-.071, .921), .035, .043)
     m.tube(chest, BONE, v(.087, .718), v(.095, .868), .018, .025)
     if arch:
@@ -186,21 +200,36 @@ def ribs(m, chest, arch):
         for i in range(5):
             y = .68+.042*i
             side = v(-.019, y, (.106+.011*i)*s)
-            m.tube(chest, BONE, v(-.081, y+.027), side, .013, .016, 4)
-            m.tube(chest, BONE, side, v(.088, y+.008), .016, .012, 4)
+            m.loft(chest, BONE, [(v(-.073, y+.025), .013, .014), (side, .013, .014),
+                   (v(.049, y-.018, side[2]*.74), .011, .012), (v(.089, y+.008), .009, .011)],
+                   4, 14, X, Y)
 
 
 def robe(m, chest, cloth, trim):
     ghost = m.name in SHADE
     hem = m.bone('Mantle', 0, v(0, .56))
-    m.loft(hem, cloth, [(v(-.138, .184), .112 if ghost else .214, .146 if ghost else .227, VOID),
-           (v(-.058, .329), .18, .21), (v(0, .55), .121, .139, cloth, 0)], 16, folds=.15)
-    for i in range(14):
-        a = i*tau/14
-        d = v(cos(a), 0, sin(a))
-        root = v(0, .56)+.106*d
-        end = v(-.19-.14*sin(3*a)**2 if ghost else -.093, .032+.083*cos(i*4)**2)+.246*d
-        m.vane(hem, root, end, .074, d, cloth, VOID if ghost or i % 3 else trim, bend=.6)
+    # Each pleat is drawn downwind, with a different torn edge at its end.
+    n = 36 if ghost else 26
+    start = len(m.xyz)
+    for k, (height, radius, drift) in enumerate(((.048, .248, .42 if ghost else .104),
+                                                  (.219, .216, .216 if ghost else .04),
+                                                  (.427, .187, .063), (.59, .13, 0))):
+        for i in range(n):
+            a = tau*i/n
+            d = v(cos(a), 0, sin(a))
+            notch = .127*sin(i*7)**2 if k == 0 else 0
+            centre = v(-drift, height+notch)
+            m.point(hem if k < 3 else 0, centre+radius*(.79 if i%2 else 1)*d,
+                    BLACK if i%2 else cloth, CLOTH)
+        if k:
+            m.join(start+n*(k-1), n)
+    if ghost:
+        for i in range(18):
+            a = tau*i/18
+            d = v(cos(a), 0, sin(a))
+            p = v(.003, .63+.204*cos(i*4))+.126*d
+            m.vane(hem, p, v(-.32-.21*sin(4*a)**2, .087+.31*sin(i*3)**2)+.24*d,
+                   .081, d, cloth, '504c50' if i%4 == 0 else BLACK, bend=.55)
     if ghost:
         m.loft(chest, VOID, [(v(0, .52), .114, .12), (v(.03, .867), .158, .231),
                (v(.058, .971), .133, .143)], 14, folds=.14)
@@ -209,7 +238,7 @@ def robe(m, chest, cloth, trim):
     for s in SIDES:
         m.loft(chest, cloth, [(v(.071, .54, s*.109), .066, .062),
                (v(.017, .838, s*.16), .13, .094), (v(0, .931, s*.139), .16, .117),
-               (v(-.109, 1.133, s*.164), .021, .014, trim)], 8)
+               (v(-.109, .983 if ghost else 1.087, s*.184), .021, .014, trim)], 8)
         m.tube(chest, trim, v(.124, .556, s*.079), v(.16, .911, s*.107), .014, .021, 5)
         if m.name == 'arch-lich':
             for i in range(3):
@@ -220,16 +249,16 @@ def robe(m, chest, cloth, trim):
 def cape(m, joint, root, colour, rider=False):
     tail = m.bone('Mantle', joint, root)
     for i in range(-3, 4):
-        end = root+v(-.737 if rider else -.276, -.316 if rider else -.813, i*.097)
-        mid = root+v(-.372 if rider else -.152, -.126 if rider else -.437, i*.077)
+        end = root+v(-.724 if rider else -.298, -.556 if rider else -.866, i*.109)
+        mid = root+v(-.372 if rider else -.152, -.275 if rider else -.437, i*.091)
         m.loft(tail, colour, [(end+v(-.032*sin(i*8), -.035*cos(i*4)), .018, .059, BLACK),
                (mid, .039, .081), (root+.042*i*Z, .045, .055, colour, joint)],
                6, CLOTH, X if rider else Y, Y if rider else X)
 
 
 def staff(m, joint, hand, arch):
-    p = hand+v(.069, .62)
-    m.tube(joint, BLACK if arch else BOOT, hand-v(.073, .656), p, .021, .034, 7)
+    p = hand+v(.123, .62)
+    m.tube(joint, BLACK if arch else BOOT, hand-v(.139, .699), p, .021, .034, 7)
     m.tube(joint, BRASS if arch else STEEL, p-.092*Y, p, .036, .052, 6, METAL)
     top = p+.072*Y
     if arch:
@@ -254,7 +283,8 @@ def weapon(m, s, arm, hand):
         p = hand+v(.091, .013)
         m.loft(arm, RUST, [(p-.315*Y, .021, .036), (p-.133*Y, .033, .148),
                (p+.224*Y, .034, .163), (p+.281*Y, .029, .104, DARK)], 6, METAL)
-        m.oval(arm, BLACK, p+.025*X, (.025, .302, .146), 7)
+        m.loft(arm, '582f29', [(p+v(.031, -.271), .008, .034), (p+v(.031, -.095), .015, .116),
+               (p+v(.031, .207), .017, .14), (p+v(.031, .254), .014, .089)], 6, 7)
         m.oval(arm, BONE, p+.049*X, (.013, .094, .061), 5)
         for i in range(-2, 3):
             root = p+v(.052, .034, .022*i)
@@ -263,17 +293,17 @@ def weapon(m, s, arm, hand):
     elif name in GUARD or name == 'bandit':
         grip = m.bone('Sword', arm, hand, s)
         if name == 'skeleton':
-            top = hand+v(.134, .366)
-            m.tube(grip, WOOD, hand-v(.046, .119), top+.039*Y, .022, .019)
+            top = hand+v(.362, -.143)
+            m.tube(grip, WOOD, hand-v(.126, -.056), top+.039*X, .022, .019)
             m.loft(grip, RUST, [(top-.058*X, .055, .029), (top+.045*X, .045, .041),
                    (top+.136*X, .13, .023), (top+.173*X, .117, .008, ASH)], 6, METAL, X, Y)
         else:
-            blade(m, grip, hand, v(.42, .84) if s > 0 else v(.96, -.31),
-                  .51 if s > 0 else .285, RUST if name in GUARD else STEEL, BRONZE)
+            blade(m, grip, hand, v(.91, -.44),
+                  .51 if name in GUARD else .295, RUST if name in GUARD else STEEL, BRONZE)
     elif name in LICH:
         staff(m, m.bone('Relic', arm, hand), hand, name == 'arch-lich')
     elif name == 'halfling':
-        stone = hand+v(.339, .234)
+        stone = hand+v(.526, .174)
         for side in SIDES:
             m.tube(arm, BELT, hand, stone+.039*side*Z, .009, .013, 5)
         m.oval(arm, BOOT, stone, (.063, .039, .071), 6)
@@ -282,16 +312,16 @@ def weapon(m, s, arm, hand):
 
 
 def paired(m, chest, flesh, cloth, lord):
-    centre = v(.296, .789) if lord else v(.238, .715)
+    centre = v(.269, .798) if lord else v(.238, .715)
     grip = m.bone('Fist' if lord else 'Polearm', chest, v(0, .87))
     if lord:
-        blade(m, grip, centre, -Y, .634, IRON, VOID)
+        blade(m, grip, centre, -Y, .634, STEEL, IRON)
         axis = Y
     else:
-        axis = unit(v(.72, .59))
+        axis = unit(v(.62, .77))
         fork = centre+.492*axis
         edge = v(-axis[1], axis[0])
-        m.tube(grip, WOOD, centre-.627*axis, fork, .023, .021)
+        m.tube(grip, WOOD, centre-.771*axis, fork, .023, .021)
         m.tube(grip, IRON, fork-.098*edge, fork+.098*edge, .019)
         for i in range(-1, 2):
             p = fork+.092*edge*i
@@ -318,7 +348,7 @@ def arms(m, chest, s, flesh, cloth):
     sling = name == 'halfling' and s > 0
     cut = (name in GUARD and s > 0) or name == 'bandit'
     ghost = name in SHADE
-    upright = name in VAMPIRE or (name == 'mummy' and s < 0)
+    upright = name in VAMPIRE or (name == 'mummy' and s > 0)
     width = .245 if heavy else .189
     shoulder = v(.014, .861, width*s)
     elbow = v(.034, .648, (width+.041)*s)
@@ -327,30 +357,34 @@ def arms(m, chest, s, flesh, cloth):
         elbow += v(.142, .097)
         hand = v(.394, .775-.078*s, .225*s)
     elif sling:
-        elbow, hand = v(.109, .989, .257), v(.245, 1.091, .226)
+        elbow, hand = v(-.173, .9, .217), v(-.185, 1.192, .219)
+    elif name in GUARD or name == 'bandit':
+        hand = v(.113, .463, .247*s) if s > 0 else v(.151, .532, -.239)
+    elif name == 'halfling':
+        elbow, hand = v(.168, .789, -.245), v(.349, .672, -.289)
     elif heavy:
         hand = v(.159, .465+.05*s, .306*s)
-    elif upright or (s < 0 and name in ('skeleton', 'halfling')+LICH):
+    elif upright or (s < 0 and name in LICH):
         hand = v(.069, .464, .277*s)
     elif casting:
-        hand += v(.079, .032)
-    elif name == 'bandit':
-        hand += v(.055, -.094)
+        hand += v(.083, .032)
     motion = ('Prayer' if casting else 'Throw' if sling else 'UpperArm' if cut
               else 'Cast' if ghost or name == 'zombie' else 'Fist' if heavy or upright else 'Shield')
     arm = m.bone(motion, chest, shoulder, s)
     fore = m.bone('Elbow', arm, elbow, s) if cut else arm
-    muscle = .115 if heavy else .035 if name in GUARD else .067
+    muscle = .112 if heavy else .024 if name in GUARD else .059
     sleeve = flesh if heavy or name in GUARD else cloth
     m.oval(arm, sleeve, shoulder, (muscle*1.25, muscle*1.26, muscle*1.26), 7)
-    m.tube(arm, sleeve, shoulder, elbow, muscle, muscle*.8, 7)
+    m.loft(arm, sleeve, [(shoulder, muscle, muscle),
+           (.49*elbow+.51*shoulder, muscle*1.14, muscle), (elbow, muscle*.83, muscle*.74)],
+           7, 10 if heavy else CLOTH, elbow-shoulder, Z)
     m.oval(fore, sleeve, elbow, (muscle, muscle, muscle), 6)
     wide = name in SHADE+LICH
     m.tube(fore, cloth if wide or name in VAMPIRE or name == 'bandit' else flesh,
            elbow, hand, muscle*.98, .105 if wide else muscle*.61, 7)
-    for i in range(3 if name == 'mummy' or heavy else 1):
+    for i in range(3 if name == 'mummy' else 1):
         p = elbow+(hand-elbow)*(.16+.27*i)
-        m.tube(fore, WRAP if name == 'mummy' else BLACK if heavy else DARK, p, p+.13*(hand-elbow),
+        m.tube(fore, WRAP if name == 'mummy' else '755443' if heavy else DARK, p, p+.13*(hand-elbow),
                muscle*(1.07-.1*i), muscle*(1.05-.1*i), 7)
     if name in ('skeleton-warrior', 'mummy'):
         m.oval(arm, RUST if name in GUARD else BRASS, shoulder, (.087, .088, .09), 7, METAL)
@@ -368,9 +402,74 @@ def arms(m, chest, s, flesh, cloth):
             m.tube(fore, flesh, p, p+.88*s*w*Z, .26*w, .21*w, 5)
         weapon(m, s, fore, hand)
     else:
-        claws(m, fore, hand, flesh, .167 if ghost else .113)
+        claws(m, fore, hand, flesh, .148 if ghost else .082, VOID if ghost else flesh)
         if name == 'arch-lich':
             m.oval(fore, CYAN, hand+v(.043, .064), (.055, .074, .059), 6, LIGHT)
+
+
+def shroud(m, chest, shade):
+    # A shoulder-wide mantle with nested pleats. The hem recedes toward
+    # the spine so knees remain clear through the stride.
+    name = m.name
+    ghost = name in SHADE
+    lord = name == 'vampire-lord'
+    ragged = name in GUARD+RISEN or name in ('peasant', 'mummy')
+    short = name in ('peasant', 'halfling')+GUARD+RISEN
+    height = .93 if not ragged else .59
+    low = (.205 if name == 'mummy' else .25) if ragged else .48 if name in SHADE else .192
+    root = 0 if ragged else chest
+    count = 24
+    start = len(m.xyz)
+    for k in range(4):
+        t = k/3
+        for i in range(count):
+            angle = .62+(tau-1.24)*i/(count-1)
+            drape = sin(angle/2)**2
+            bottom = low+.084*sin(i*8)-.089*drape
+            if short:
+                bottom += .152 if name == 'halfling' else .071
+            height_now = bottom*(1-t)+height*t
+            x = (-.078 if short else -.21)*drape*(1-t)+(.222-.077*t)*cos(angle)
+            z = (.217-.053*t if short else .285-.081*t)*sin(angle)
+            inset = .89 if i%2 else 1
+            color = '993337' if lord and i in (0, count-1) else shade if i%2 else '4d3e35' if short or name in ('bandit', 'mummy') else BLACK
+            m.point(root, v(x*inset, height_now, z*inset), color, CLOTH)
+        if k:
+            for i in range(count-1):
+                a = start+(k-1)*count+i
+                m.tris.extend([(a, a+count, a+1), (a+1, a+count, a+count+1)])
+    if ghost or name in ('peasant', 'bandit', 'zombie'):
+        for i in range(15):
+            a = tau*i/15
+            d = v(cos(a), 0, sin(a))
+            tip = v(-.168 if ghost else -.076, .515+.208*sin(i*2)**2)+.246*d
+            m.vane(chest, v(.038, .936)+.069*d, tip, .077, d, shade, BLACK if ghost else '48392e',
+                   bend=.64)
+    if name in VAMPIRE or name in ('halfling', 'bandit', 'peasant'):
+        for s in SIDES:
+            m.vane(chest, v(.034, .929, .084*s), v(.134, .53, .017*s),
+                   .069, X, shade, BLACK, bend=.93)
+        for i in range(5):
+            p = v(.138+.008*cos(i), .602+i*.044)
+            m.tube(chest, BRASS, p, p+.018*X, .011, .009, 5, METAL)
+    if name in GUARD:
+        for s in SIDES:
+            for i in range(3):
+                p = v(-.012, .801+i*.036, .196*s)
+                m.loft(chest, RUST if name == 'skeleton-warrior' else '665546',
+                       [(p, .097-.014*i, .088, ASH), (p+.014*Y, .111-.014*i, .096),
+                        (p+.063*Y, .069-.013*i, .059)], 6, METAL if name != 'skeleton' else 7)
+    if name in RISEN:
+        for s in SIDES:
+            for i in range(5):
+                p = v(.158, .606+.048*i, .081*s)
+                m.vane(chest, p, p+v(-.138, -.051, .133*s), .046, X+s*Z,
+                       '906c57' if name == 'flesh-golem' else '84715b', '493231', 10, .45)
+    if name == 'wraith':
+        for i in range(23):
+            p = v(.014, .655+.292*sin(i*6)**2, .17*cos(i*4))
+            m.vane(chest, p, p+v(-.525-.148*sin(i*7), .124-.017*i, .091*cos(i*4)),
+                   .056, Z, BLACK, '443f47', bend=.7)
 
 
 def walker(name):
@@ -379,13 +478,13 @@ def walker(name):
     heavy = name == 'flesh-golem'
     ghost = name in SHADE
     bony = name in LICH+GUARD
-    flesh = (BONE if bony or name == 'wight' else ASH if ghost else '98a18a' if name == 'zombie'
-             else 'b2a380' if heavy else 'ded6d8' if name in VAMPIRE else WRAP if name == 'mummy' else SKIN)
-    cloth = {'zombie': '776358', 'flesh-golem': '473538', 'arch-lich': '661c28', 'lich': '465371',
-             'vampire-lord': '711025', 'mummy': WRAP, 'halfling': '63753a', 'peasant': '865338',
+    flesh = (BONE if bony or name == 'wight' else ASH if ghost else '999181' if name == 'zombie'
+             else 'b99b87' if heavy else 'ded6d8' if name in VAMPIRE else WRAP if name == 'mummy' else SKIN)
+    cloth = {'zombie': '706454', 'flesh-golem': '473538', 'arch-lich': '672632', 'lich': '434855',
+             'vampire-lord': '711025', 'mummy': WRAP, 'halfling': '655131', 'peasant': '745238',
              'bandit': '4f3932'}.get(name, BLACK)
     trim = BRASS if name == 'arch-lich' else VOID if ghost else STEEL
-    c = v(.164 if ghost or name == 'zombie' else .063, 1.036 if heavy or name == 'zombie' else 1.071)
+    c = v(.164 if ghost or name == 'zombie' else .042, 1.036 if heavy or name == 'zombie' else 1.071)
     m.tube(chest, flesh, v(0, .882), c, .044 if bony else .079, .066, 7)
     if bony:
         ribs(m, chest, name == 'arch-lich')
@@ -402,8 +501,12 @@ def walker(name):
             d = v(cos(a), 0, sin(a))
             m.vane(0, v(0, .574)+.106*d, v(0, .362+.057*sin(i*7))+.202*d,
                    .064, d, cloth, DARK if bony else cloth, bend=.451)
-    m.loft(0, BLUE, [(v(0, .529), .143, .166), (v(0, .583), .14, .159)], 10, TEAM)
-    m.oval(0, trim, v(.143, .557), (.026, .047, .044), 5, METAL)
+    m.loft(0, BELT if not ghost else VOID, [(v(0, .531), .136, .161),
+           (v(0, .584), .13, .157)], 12, 7)
+    m.vane(0, v(-.091, .584, .114), v(-.186, .376, .198), .032, Z, BLUE, BLUE, TEAM)
+    m.oval(0, trim, v(.135, .557), (.023, .034, .032), 5, METAL)
+    if name not in LICH:
+        shroud(m, chest, cloth)
     head = face(m, chest, c, flesh)
     for s in SIDES:
         side = ('714634' if s > 0 else 'bcc0a2') if heavy else flesh
@@ -420,59 +523,75 @@ def walker(name):
                 m.vane(chest, v(.082, .943, .074*s), v(.181, .862-.023*i, .016*i*s),
                        .034, X, LINEN, BONE)
     if heavy:
-        m.oval(head, '85694e', c+v(.016, .049, .059), (.108, .096, .084), 7)
+        for s in SIDES:
+            p = v(.01, .873, s*.246)
+            for i in range(6):
+                a = p+v(.079, .062-.026*i, s*(.049+.039*sin(i*.61)))
+                m.tube(chest, '472b28', a-.034*X, a+.039*X+.017*Y, .006, n=4)
         for s in SIDES:
             m.oval(chest, '887053' if s > 0 else 'af9089', v(.138, .821, .119*s), (.079, .108, .118), 8)
         for i in range(8):
-            p = v(.184+.027*sin(i*.36), .697+i*.027, .032*sin(i*.57))
-            m.tube(chest, BLACK, p-.048*Z, p+.043*Z+.017*Y, .009, n=4)
-            p = c+v(.123-.004*(i-4)**2, -.064+i*.023, .006)
-            m.tube(head, VOID, p-.021*Z, p+.021*Z+.012*Y, .006, n=4)
+            p = v(.169+.038*sin(i*.36), .687+i*.027, .032*sin(i*.57))
+            m.tube(chest, BLACK, p-.037*Z, p+.034*Z+.012*Y, .006, n=4)
+            p = c+v(.065-.0013*(i-4)**2, -.059+i*.018, .013)
+            m.tube(head, VOID, p-.015*Z, p+.015*Z+.01*Y, .004, n=4)
     if name == 'mummy':
         for i in range(5):
             p = v(.012, .594+.059*i)
             m.loft(chest, LINEN if i % 2 else WRAP, [(p, .126, .168), (p+.04*Y, .143, .18)], 9)
         m.tube(chest, BRASS, v(.025, .868), v(.025, .954), .194, .114, 10, METAL)
     if name == 'halfling':
-        m.oval(head, '603824', c+v(-.024, .077), (.113, .102, .113), 8, FUR)
-        for i in range(12):
+        for i in range(11):
             a = i*tau/12
-            m.oval(head, '603824', c+v(.091*cos(a), .074+.023*cos(i*4), .092*sin(a)),
-                   (.056, .079, .053), 6, FUR)
+            m.oval(head, '603824', c+v(.072*cos(a), .083+.014*cos(i*4), .067*sin(a)),
+                   (.039, .048, .041), 6, FUR)
         for s in SIDES:
             m.oval(0, BELT, v(.068, .491, s*.17), (.071, .108, .069), 7)
             m.oval(0, BRASS, v(.118, .516, s*.208), (.015, .018, .017), 5, METAL)
-    if name == 'arch-lich' or name == 'wraith':
+    if name == 'arch-lich':
         for i in range(-4, 5):
-            p = c+v(-.118, -.061, i*.031)
-            m.vane(head, p, p+v(-.103, .346-.053*abs(i), .069*i), .049, -X,
-                   BLACK, IRON if not ghost else VOID, METAL if not ghost else CLOTH, .77)
+            p = c+v(-.087, -.039, i*.021)
+            m.vane(head, p, p+v(-.036, .265-.02*abs(i), .033*i), .011, -X,
+                   BRASS, 'dcc39d', METAL, .77)
+    # Bend the torso over the leading foot. Transform the motion pivots
+    # with the bind pose so the shoulders still follow the spine.
+    lean = {'zombie': .248, 'skeleton': .14, 'skeleton-warrior': .085, 'bandit': .249,
+            'peasant': .151, 'flesh-golem': .159, 'mummy': .053, 'wight': .11, 'wraith': .11}
+    if name in lean:
+        def bent(p, joint):
+            shift = p[1]-.538
+            # Keep each weapon straight where it crosses the hips.
+            if not joint.startswith(('Polearm_', 'Sword_')):
+                shift = max(0., shift)
+            return p+X*lean[name]*shift
+        m.xyz = [bent(p, m.joints[bones[0]][0]) for p, bones in zip(m.xyz, m.bones)]
+        m.joints = [(joint, parent, bent(p, joint)) for joint, parent, p in m.joints]
     return m
 
 
 def crawler(name):
     savage = name == 'alghoul'
     m = Skin(name, 1.57 if savage else 1.42)
-    flesh = '847365' if savage else 'bcbdb6'
+    flesh = '826958' if savage else 'a49483'
     chest = m.bone('Spine', 0, v(-.211, .388))
-    m.loft(chest, flesh, [(v(-.326, .42), .093, .107, flesh, 0),
-           (v(-.194, .455), .156, .166, flesh, 0), (v(-.079, .513), .128, .148),
-           (v(.082, .61), .19, .211), (v(.207, .612), .225, .229),
-           (v(.293, .568), .122, .138)], 10, axis=X, across=Y)
-    neck = m.bone('Bite', chest, v(.212, .595))
-    c = v(.411, .551)
-    m.tube(neck, flesh, v(.177, .673), c, .164, .095, 9)
+    m.loft(chest, flesh, [(v(-.392, .526), .093, .107, flesh, 0),
+           (v(-.232, .581), .156, .166, flesh, 0), (v(-.079, .655), .128, .148),
+           (v(.082, .752), .19, .211), (v(.207, .739), .225, .229),
+           (v(.293, .702), .122, .138)], 10, axis=X, across=Y)
+    neck = m.bone('Bite', chest, v(.212, .707))
+    c = v(.481, .706)
+    m.tube(neck, flesh, v(.177, .797), c, .153, .077, 9)
     head = face(m, neck, c, flesh)
     for i in range(5):
         p = c+v(-.105+.04*i, .066)
         m.spike(head, ASH, p, p+v(-.062, .08-.009*i), .041, CLOTH)
     for i in range(8):
-        p = v(.248-.071*i, .788-.031*i-.014*(i-2)**2*.23)
+        p = v(.248-.071*i, .939-.031*i-.014*(i-2)**2*.23)
         m.oval(chest, ASH, p, (.061, .043, .048), 5)
         if savage:
-            m.spike(chest, BONE, p, p+v(-.125, .239-.021*i), .041)
+            m.spike(chest, BONE, p, p+v(-.183, .175-.016*i), .041)
     for s in SIDES:
-        hip = v(-.204, .416, .114*s)
+        hip = v(-.249, .537, .114*s)
         knee = v(-.026-.042*s, .252, .196*s)
         ankle = v(-.369-.071*s, .127, .217*s)
         leg = m.bone('Haunch', 0, hip, s)
@@ -483,10 +602,10 @@ def crawler(name):
         m.tube(shank, flesh, knee, ankle, .081, .046, 7)
         m.tube(shank, flesh, ankle, ankle+v(.072, -.049), .049, .043)
         claws(m, shank, ankle+v(.108, -.022), flesh, .084)
-        hinge = v(.186, .61, .184*s)
-        elbow = v(.052-.041*s, .351, .303*s)
+        hinge = v(.186, .746, .184*s)
+        elbow = v(.079-.061*s, .428, .303*s)
         reach = .179 if savage else .13
-        hand = v(.287-.102*s, .066+.46*reach, .32*s)
+        hand = v(.371-.132*s, .066+.46*reach, .32*s)
         arm = m.bone('Foreleg', chest, hinge, s)
         wrist = m.bone('Talon', arm, elbow, s)
         m.oval(arm, flesh, hinge, (.137, .17, .114), 8)
@@ -495,44 +614,75 @@ def crawler(name):
         m.tube(wrist, flesh, elbow, hand, .068, .038, 7)
         claws(m, wrist, hand, flesh, reach)
         for i in range(4):
-            root = v(-.081+.044*i, .582+.036*i, (.102+.018*i)*s)
+            root = v(-.081+.044*i, .721+.036*i, (.127+.018*i)*s)
             m.vane(chest, root, root+v(.068, -.201, .008*s), .036, s*Z,
                    ASH, flesh, bend=1.36)
             if savage:
                 root = hinge+v(.039-.037*i, .061, .065*s)
                 m.spike(arm, BONE, root, root+v(-.107, .186-.022*i, .098*s), .041)
-        m.vane(arm, hinge+.11*s*Z, elbow+.06*s*Z, .047, s*Z, BLUE, BLUE, TEAM, .48)
+        for i in range(6):
+            p = hinge+v(.061-.025*i, .071, s*(.059+.058*sin(.62*i)))
+            m.vane(arm, p, elbow+v(.048-.018*i, -.029, .054*s), .029, s*Z,
+                   'b09a86', flesh, 10, .65)
+            m.vane(wrist, elbow+v(.064-.026*i, .037, .058*s),
+                   hand+v(.024-.009*i, -.004, .037*s), .02, s*Z, flesh, '624539', 10, .83)
+        for i in range(7):
+            p = v(-.143+.052*i, .776+.025*i, (.133+.013*i)*s)
+            m.vane(chest, p, p+v(.048, -.229, -.013*s), .022, s*Z,
+                   'c6ac8a', flesh, 10, 1.24)
+        m.vane(arm, hinge+.11*s*Z, elbow+.06*s*Z, .017, s*Z, BLUE, BLUE, TEAM, .48)
     return m
 
 
 def spider(name):
     pale = name == 'fate-weaver'
     m = Skin(name, 2.26 if pale else 2.09)
-    plate, rim = (BONE, BRASS) if pale else (DARK, ASH)
+    plate, rim = ('d8c6a9', 'b48347') if pale else ('4a4140', '665449')
     thorax = m.bone('Spine', 0, v(-.101, .464))
     belly = m.bone('Tail', 0, v(-.101, .51))
-    m.loft(belly, plate, [(v(-.716, .748), .111, .126, rim), (v(-.623, .694), .253, .272),
-           (v(-.469, .667), .314, .343), (v(-.302, .608), .291, .302),
-           (v(-.144, .543), .207, .213), (v(-.066, .456), .091, .124, VOID)], 14,
+    m.loft(belly, plate, [(v(-.716, .951), .111, .126, rim), (v(-.623, .883), .283, .304),
+           (v(-.469, .843), .368, .372), (v(-.302, .784), .345, .362),
+           (v(-.144, .735), .272, .253), (v(-.066, .456), .091, .124, VOID)], 14,
            METAL, X, Y)
     m.oval(thorax, BLACK, v(.152, .509), (.356, .258, .253), 11)
     m.oval(thorax, plate, v(.174, .589), (.313, .229, .241), 10, METAL)
     head = m.bone('Bite', thorax, v(.322, .521))
     m.oval(head, plate, v(.436, .472), (.171, .181, .204), 10)
-    mark = VOID if pale else BONE
-    m.oval(belly, mark, v(-.472, .966), (.134, .035, .158), 10)
-    for i in range(-2, 3):
-        p = v(-.409, .967, i*.027)
-        m.tube(belly, mark, p, p+v(.135, -.055), .016, .012, 5)
     for s in SIDES:
-        m.oval(belly, plate, v(-.441, .993, s*.061), (.044, .014, .038), 7)
+        for i in range(6):
+            p = v(.453-.076*i, .629+.041*i-.007*i*i, s*(.102+.014*i))
+            m.vane(thorax, p, p+v(-.173, .132-.014*i, .093*s),
+                   .067, Y+s*Z, plate, rim, 13, .52)
+            p = v(.59-.014*i, .493+.029*(i%2), s*(.046+.025*i))
+            m.spike(head, rim, p, p+v(.058, -.097-.012*i, .013*s), .021)
+    # Bone mask in relief on the forward slope of the abdomen.
+    mark = 'e3ceb0' if pale else '82756a'
+    origin = v(-.214, .981)
+    axis = unit(v(.72, -.69))
+    normal = unit(v(.69, .72))
+    m.loft(belly, mark, [(origin-.244*axis, .038, .103),
+           (origin-.133*axis, .077, .206), (origin, .093, .219),
+           (origin+.119*axis, .073, .171), (origin+.196*axis, .031, .092)], 16, 14, axis, normal)
+    for i in range(-3, 4):
+        p = origin+.139*axis+.059*normal+.025*i*Z
+        m.tube(belly, mark, p, p+.099*axis, .017, .013, 6, 14)
+    for s in SIDES:
+        eye = origin+.059*normal+.093*s*Z
+        m.oval(belly, VOID, eye, (.045, .045, .058), 10)
+        m.spike(belly, VOID, origin+.098*axis+.077*normal+.021*s*Z,
+                origin+.023*axis+.101*normal, .023, 14)
+        for i in range(7):
+            p = v(-.624+.077*i, 1.064-.017*i, s*(.186+.036*sin(i*.62)))
+            m.vane(belly, p, p+v(.072, -.384, .149*s), .089, s*Z,
+                   '812336' if pale else plate, BLACK, 7, .45)
+            m.spike(belly, rim, p, p+v(-.121, .122, .06*s), .043)
         for i in range(3):
             a = v(-.535+.086*i, .863-.038*i, s*.219)
             m.vane(belly, a, a+v(-.193, -.262, s*.106), .069, s*Z,
                    BLUE if i == 1 else rim, BLACK, TEAM if i == 1 else METAL, .34)
         for i in range(4):
-            pos = v(.585-.028*i, .513+.028*(i % 2), s*(.052+.039*i))
-            r = .046 if i == 0 else .03
+            pos = v(.604-.023*i, .531+.023*(i % 2), s*(.052+.039*i))
+            r = .024 if i == 0 else .017
             m.oval(head, VOID, pos, (r, r, r), 7)
             m.oval(head, CYAN, pos+v(.54*r, .24*r, s*.28*r), (.61*r, .67*r, .57*r), 6, LIGHT)
         root = v(.548, .421, s*.083)
@@ -540,7 +690,7 @@ def spider(name):
         m.tube(jaw, BLACK, root, root+v(.106, -.064, .053*s), .076, .054, 7)
         m.vane(jaw, root+v(.082, -.018, .059*s), root+v(.142, -.232, -.049*s),
                .045, X, rim, BONE, METAL, 1.03)
-        for i, (x, y, z) in enumerate(((.647, .79, .359), (.276, .976, .513),
+        for i, (x, y, z) in enumerate(((.687, .85, .379), (.276, .989, .565),
                                         (-.159, .911, .567), (-.584, .867, .428))):
             hip = v(.323-.117*i, .521, .144*s)
             knee = v(x, y, z*s)
@@ -554,8 +704,18 @@ def spider(name):
             m.oval(leg, rim, hip+.046*s*Z, (.096, .084, .092), 7, METAL)
             m.tube(leg, BLACK, hip, knee, .054, .061, 8)
             m.tube(leg, plate, .75*hip+.25*knee, .16*hip+.84*knee, .08, .069, 8, METAL)
-            m.oval(shank, rim, knee, (.086, .103, .087), 7, METAL)
-            m.tube(shank, plate, knee, end, .074, .026, 8, METAL)
+            m.loft(shank, plate, [(knee+.047*Y, .053, .049),
+                   (knee, .091, .088, rim), (knee-.073*Y, .073, .083),
+                   (.66*knee+.34*end, .069, .084),
+                   (.54*knee+.46*end, .081, .089, rim),
+                   (.5*knee+.5*end, .062, .056), (end, .034, .031)], 10, 13, end-knee, X)
+            for j in range(3):
+                p = knee+(.053+.112*j)*(end-knee)
+                m.vane(shank, p+.054*s*Z, p+v(.033, -.207, .109*s), .032,
+                       Z*s, plate, rim, 13, .73)
+            p = knee*.81+hip*.19
+            m.vane(leg, p, p+v(-.121, -.48, .016*s), .061, s*Z,
+                   '802234' if pale else BLACK, VOID, bend=.47)
             m.tube(shank, BLACK, .35*knee+.65*end, end, .049, .029, 7)
             m.tube(shank, rim, .44*knee+.56*end, .37*knee+.63*end, .057, .055, 7, METAL)
             m.vane(hook, end+.063*Y, toe, .041 if pale else .032, s*Z, rim, VOID,
@@ -572,7 +732,7 @@ def cavalry(name):
     death = name == 'death-knight'
     m = Skin(name, 1.81)
     coat = '332d36'
-    trim = BLOOD if death else DARK
+    trim = '7d1b28' if death else '45434a'
     barrel(m, coat, [(-.448, .537, .083, .097), (-.361, .521, .192, .172),
                      (-.162, .502, .156, .165), (.068, .473, .176, .171),
                      (.218, .501, .211, .184), (.349, .508, .105, .092)])
@@ -613,7 +773,7 @@ def cavalry(name):
     m.loft(helm, BLACK, [(throat, .091, .092), (throat+v(.033, .078), .11, .108),
            (throat+v(.021, .133), .118, .107), (throat+.195*Y, .075, .077),
            (throat+.216*Y, .032, .033, IRON)], 10, METAL)
-    m.tube(helm, trim, throat+v(.018, .113), throat+v(.018, .132), .134, .123, 10, METAL)
+    m.tube(helm, IRON, throat+v(.018, .113), throat+v(.018, .132), .134, .123, 10, METAL)
     m.vane(helm, throat+v(.14, .137), throat+v(.118, -.023), .024, X, IRON, DARK, METAL, .74)
     for s in SIDES:
         horse_leg(m, coat, s, False, death)
@@ -622,7 +782,7 @@ def cavalry(name):
         bit = muzzle+v(-.042, .027, .091*s)
         m.spike(head, coat, ear, ear+v(.036, .144, .046*s), .039, FUR)
         m.tube(head, BLACK, ear, bit, .022, .016)
-        m.oval(head, CYAN, v(.511, .914, .104*s), (.041, .023, .017), 7, LIGHT)
+        m.oval(head, CYAN, v(.511, .914, .104*s), (.026, .012, .012), 7, LIGHT)
         m.oval(head, VOID, muzzle+v(.059, .007, s*.056), (.018, .028, .016), 6)
         m.vane(helm, throat+v(.144, .091, .013*s), throat+v(.094, .106, .094*s),
                .011, X+s*Z, CYAN, CYAN, LIGHT, .45)
@@ -637,7 +797,7 @@ def cavalry(name):
         m.tube(0, IRON, knee, boot, .062, .043, 8, METAL)
         m.oval(0, trim, knee, (.082, .083, .063), 7, METAL)
         m.oval(0, VOID, boot+.047*X, (.106, .059, .047), 7)
-        m.vane(0, seat+.148*s*Z, boot+v(-.086, -.073, .044*s), .116, s*Z, BLUE, BLUE, TEAM, .55)
+        m.vane(0, seat+.148*s*Z, boot+v(-.086, -.073, .044*s), .054, s*Z, BLUE, BLUE, TEAM, .55)
         hinge = throat+v(-.009, -.063, s*.154)
         arm = m.bone('Arm', rider, hinge, s) if s > 0 else rider
         elbow = hinge+v(-.032, -.167, .063*s)
@@ -651,18 +811,39 @@ def cavalry(name):
             for i in range(3):
                 p = hinge+v(.066-.061*i, .03, s*.045)
                 m.spike(arm, IRON, p, p+v(-.037, .106, .086*s), .037)
+        # Layered faulds, ragged caparison and neck armour hide the saddle seam.
+        cloth = trim if death else BLACK
+        for i in range(13):
+            x = -.471+.062*i
+            p = v(x, .666-.092*cos(i*.56), .172*s)
+            q = v(x-.132, .154+.132*sin(i*7)**2, .227*s)
+            m.vane(0, p, q, .079, s*Z, cloth, BLACK, bend=.39)
+            m.vane(0, p+.021*s*Z, .36*p+.64*q+.047*s*Z, .076, s*Z,
+                   IRON, trim, 13, .88)
+        for i in range(8):
+            p = v(.281+.018*i, .641+.036*i, s*(.176-.009*i))
+            m.vane(neck, p, p+v(-.207, -.074, -.026*s), .054, s*Z, IRON, BLACK, 13, .6)
+            m.spike(neck, IRON, p-.092*X, p+v(-.174, .083, .032*s), .03)
+        for i in range(4):
+            p = hinge+v(.012, .023-.031*i, .053*s)
+            m.vane(arm, p+.057*X, p+v(-.171, -.096, .073*s), .062, s*Z,
+                   '746765', IRON, 13, .88)
+            p = v(.058-.018*i, .516-.043*i, s*.29)
+            m.vane(0, p+.062*X, p+v(-.103, -.058), .048, s*Z, IRON, BLACK, 13, .58)
+        p = throat+v(.058, -.112, .076*s)
+        m.vane(rider, p, p+v(-.251, .101, .152*s), .07, Y, trim, BLACK, bend=.59)
         if s < 0:
             for j in SIDES:
                 m.tube(arm, BOOT, hand, bit+.091*(j+1)*Z, .009, n=4, tip=head)
         elif death:
-            blade(m, m.bone('Sword', arm, hand), hand, v(.48, .85), .794, IRON, BLOOD)
+            blade(m, m.bone('Sword', arm, hand), hand, v(.537, -.844), .758, '79737a', IRON)
         else:
             lance = m.bone('Joust', arm, hand)
-            axis = unit(v(.413, .91))
+            axis = unit(v(.38, .93))
             tip = hand+.946*axis
             m.tube(lance, VOID, hand-.413*axis, tip, .033, .018, 8)
             m.spike(lance, IRON, tip, tip+.262*axis, .043)
             m.tube(lance, DARK, hand+.056*axis, hand+.178*axis, .074, .035, 8, METAL)
             flag = m.bone('Pennon', lance, tip)
-            m.vane(flag, tip, tip-v(.336, .16), .068, Z, BLUE, BLUE, TEAM, .34)
+            m.vane(flag, tip, tip-v(.336, .16), .057, Z, BLACK, IRON, CLOTH, .34)
     return m

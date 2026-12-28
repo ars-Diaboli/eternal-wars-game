@@ -21,6 +21,19 @@ Check the stone and obsidian wing joints, four Naga hands and the continuous tai
 Preserve the release point of every shooter. See [portrait materials](../README.md#portrait-materials)
 for the atlas and UV convention.
 
+## Other rosters and their neutral relatives
+
+Use the same [portrait materials](../README.md#portrait-materials) on every rig. Compare each
+rank with its own portrait. Check exposed ribs, bandages and torn cloth against the darker
+armour in Necropolis. Keep Inferno horns clear of the wings and the three hound jaws distinct.
+View Dungeon riders and their mounts in profile. Check Stronghold weapon grips and mounted bows
+at release. Keep the swamp heads readable from above and the Conflux elements distinct in shadow.
+Inspect dragon wing roots from behind, then the open jaws and horn silhouette from the front.
+
+The [dispatcher](../generate.py) chooses builders by body type. A change to a builder can
+affect neutrals, Haspids or undead dragons in another group. Rebuild the full catalogue into a
+scratch directory and compare the affected IDs before installing a partial export.
+
 ## Fitted size and limits
 
 | Catalogue size | Estimated fitted pixels | Target triangles | Cap |

@@ -82,10 +82,9 @@ def export(m, actor):
 
     buf = Buffer()
     xyz = np.asarray(m.xyz)
-    x, y, z = xyz.T
     attrs = dict(POSITION=buf.store(xyz*m.metres, bounds=True), NORMAL=buf.store(m.normals()),
                  COLOR_0=buf.store(m.colours), TEXCOORD_0=buf.store(m.finish),
-                 TEXCOORD_1=buf.store(m.uv if hasattr(m, 'uv') else np.column_stack((x+.28*z, y-.56*z))),
+                 TEXCOORD_1=buf.store(m.uv),
                  JOINTS_0=buf.store(bones, 'u1'), WEIGHTS_0=buf.store(weights))
     primitive = dict(attributes=attrs, indices=buf.store(indices, '<u2'), material=0)
     material = dict(name='Livery', doubleSided=True, alphaMode='OPAQUE',
