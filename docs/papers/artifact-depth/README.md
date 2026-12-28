@@ -65,5 +65,21 @@ on the rest of the scene.
 - The game, editor and harness verified the artifact index. In the game the High,
   Medium and Low presets each used one surface, both geometry reductions and the
   matching 512 px inventory paint per model. The same renderer handles named
-  artifacts and level-specific spell scrolls. The three unresolved tier fallbacks
-  and the other 82 named models keep their existing meshes.
+  artifacts and level-specific spell scrolls.
+
+## Equipment, relics and rarity markers
+
+The other 82 named models use the same inventory paint and closed sections. These include
+seven shields, eight helms and crowns, ten suits of armour, ten neck pieces, six cloaks,
+three pairs of boots and 38 miscellaneous items. The three unresolved rarity markers use
+metal and gem finishes. A winged medal, an orb within intersecting hoops and a hollow
+coronet distinguish them even before an item is selected.
+
+| Models | Previous full | Full | Middle | Far |
+|---|---:|---:|---:|---:|
+| 82 named and three generic | 903,772 | 126,886 | 107,982 | 88,276 |
+
+These are sums for one of each model. All 85 fit their intake caps and pass the
+2 px² check. Compare the openwork of the Amulet of the Deep, the coiled bowstring,
+shield rims and the crown points at both switches. At 720p thin links merge at
+travel distance. The halo and outer contour carry the pickup cue.

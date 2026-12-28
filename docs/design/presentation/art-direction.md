@@ -182,8 +182,9 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Artifacts float at 70% of model scale. Their rim, glints and soft light spilling onto the ground
   match the hero screen's rarity colours, including green for set pieces. Each catalog entry
   has its own model. Inscribed scrolls use the model for their spell level. Unresolved random
-  pickups retain their tier shapes (ADR-592). Give [scrolls, weapons, rings and orbs](../../papers/artifact-depth/README.md)
-  physical depth. Show rolled ends, bevelled cutting edges, open bands and curved glass above a separate mount.
+  pickups use the winged medal, armillary orb and garnet crown (ADR-592). Give [all named artifacts](../../papers/artifact-depth/README.md)
+  physical depth. Show the rims of shields and helms, the folds of cloaks, open chain links,
+  rolled scroll ends, bevelled cutting edges and curved glass above a separate mount.
   Keep the inventory painting on these forms so players can recognise the same item from either view (ADR-799).
 - **Removable guards and prisons** (ADR-800). Leave daylight between the ironbound posts.
   Pair the lantern colour with a gilded shield showing the key bow in silhouette. Red uses a

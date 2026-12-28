@@ -79,16 +79,13 @@ class ModelPartsTests(unittest.TestCase):
     def test_solid_artifacts(self):
         art = runpy.run_path(str(TOOLS / "artifact-models.py"))
         with (art["SRC"] / "Core/data/artifacts.csv").open(encoding="utf-8-sig", newline="") as stream:
-            catalog = {row["id"]: row["slot"] for row in csv.DictReader(stream)}
-        expected = {key for key, slot in catalog.items() if slot in ("Weapon", "Ring")
-                    or key.startswith(("spell-scroll-", "orb-of-"))}
-        expected.update(("mystic-orb-of-mana", "woodcutters-axe", "sceptre-of-cinders"))
-        self.assertTrue(expected.issubset(art["SOLIDS"]))
+            catalog = {row["id"] for row in csv.DictReader(stream)}
+        self.assertEqual(catalog, set(art["SOLIDS"]))
         with TemporaryDirectory() as folder:
             out = Path(folder)
             for name in art["SOLIDS"]:
                 with self.subTest(model=name):
-                    mesh = art["sculpt"](name, catalog[name])
+                    mesh = art["sculpt"](name)
                     points, normal, uv, faces = mesh
                     self.assertTrue(np.all((uv >= 0) & (uv <= 1)))
                     np.testing.assert_allclose(np.linalg.norm(normal, axis=1), 1, atol=1e-6)

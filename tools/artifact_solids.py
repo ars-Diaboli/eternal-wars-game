@@ -8,11 +8,20 @@ import numpy as np
 
 def workshops():
     # Keep one registry for the generator, the LOD tool and the catalog tests.
+    from artifact_armour import ARMOUR
     from artifact_blades import BLADES
+    from artifact_cloth import CLOTH
+    from artifact_curios import CURIOS
+    from artifact_helms import HELMS
+    from artifact_jewels import JEWELS
+    from artifact_legion import LEGION
     from artifact_rings import RINGS
+    from artifact_shields import SHIELDS
+    from artifact_supply import SUPPLY
     from artifact_treasures import TREASURES
     from artifact_weapons import WEAPONS
-    return {**TREASURES, **RINGS, **BLADES, **WEAPONS}
+    return {**ARMOUR, **BLADES, **CLOTH, **CURIOS, **HELMS, **JEWELS, **LEGION,
+            **RINGS, **SHIELDS, **SUPPLY, **TREASURES, **WEAPONS}
 
 
 def unit(v):

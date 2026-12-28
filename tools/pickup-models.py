@@ -18,21 +18,10 @@ from pickup_cart import wagon
 from pickup_coffer import mage
 from pickup_mantle import remains
 from pickup_seal import pandora
-from pickup_parts import (bark, beam, blue, bronze, color, dark, faces, flame, gold,
+from pickup_parts import (bark, blue, bronze, color, dark, faces, flame, gold,
                           honey, iron, lib, oak, rand, rng, rod, rotate, ruby, sides,
                           silver, stone, strip)
 from pickup_treasure import chest, coins
-
-
-def curve(pts, r, c, n=5):
-    for a, b in zip(pts, pts[1:]):
-        rod(a, b, r, c, n)
-
-
-def loop(x, y, z, r, thick, c, vertical=False, count=20):
-    def pt(t):
-        return (x+r*cos(t), y+r*sin(t), z) if vertical else (x+r*cos(t), y, z+r*sin(t))
-    curve([pt(i*tau/count) for i in range(count+1)], thick, c)
 
 
 def ball(x, y, z, r, c, aspect=1, n=12, h=1):
@@ -42,13 +31,6 @@ def ball(x, y, z, r, c, aspect=1, n=12, h=1):
 
 def spike(a, b, r, c, n=6):
     strip(a, b, c, [(0, r*.8), (.62, r), (.8, r*.72), (1, .001)], n, rand(0, 1))
-
-
-def star(x, y, z, r, c):
-    for i in range(8):
-        t = i*pi/4
-        size = r if i % 2 == 0 else .6*r
-        spike((x, y, z), (x+size*cos(t), y+size*sin(t), z), .14*r, c, 4)
 
 
 def lumber():
@@ -300,56 +282,74 @@ def mercury():
         faces.append(([(.004,.671,-.003), rim[i-1], point], color("cf905d"), oak))
 
 
-def wings(y, z, c):
-    for s in sides:
-        for i in range(6):
-            a=(s*(.12+i*.012),y+.025*i,z)
-            b=(s*(.32+.023*i),y+.088+.063*i,z-.061)
-            strip(a,b,c,[(0,.014),(.34,.038),(.82,.018),(1,.001)],6,aspect=.48)
-        curve([(s*.114,y,z),(s*.245,y+.146,z),(s*.42,y+.42,z-.06)],.012,bronze)
+def band(x, y, z, profile, finish, count=20, vertical=False):
+    """Sweep a closed metal section without internal caps at every segment."""
+    rows = []
+    for i in range(count):
+        a = i*tau/count
+        rows.append([(x+r*cos(a), y+r*sin(a), z+v) if vertical else
+                     (x+r*cos(a), y+v, z+r*sin(a)) for r,v in profile])
+    for i, row in enumerate(rows):
+        prev = rows[i-1]
+        for j in range(len(row)):
+            quad = [prev[j-1],prev[j],row[j],row[j-1]]
+            faces.append((quad[::-1] if vertical else quad,
+                          color(finish)*rand(.84,1.10), finish))
+
+
+def hoop(x, y, z, r, w, finish, n=20, vertical=False):
+    band(x,y,z,[(r+w,0),(r,w),(r-w,0),(r,-w)],finish,n,vertical)
 
 
 def medal():
-    rod((0,.263,-.05),(0,.263,.033),.207,iron,32)
-    for r in (.153,.205):
-        loop(0,.263,.036,r,.013,silver,True,28)
-    loop(0,.525,0,.054,.016,silver,True)
-    star(0,.263,.05,.146,silver)
-    ball(0,.263,.067,.053,"b5e7ee",.56)
-    wings(.164,0,silver)
-    spike((0,.112,0),(0,.007,0),.043,silver)
-    rotate(0,-.59,0,(0,.263,0))
+    # A silver pilgrim badge with overlapping flight feathers and a raised compass.
+    strip((0,.26,-.048),(0,.26,.049),iron,[(0,.172),(.4,.212),(1,.19)],24)
+    hoop(0,.26,.041,.19,.021,silver,24,True)
+    hoop(0,.51,0,.053,.019,bronze,12,True)
+    for s in sides:
+        for i in range(5):
+            strip((s*.128,.16+.038*i,0),(s*(.298+.032*i),.204+.087*i,-.053),
+                  silver,[(0,.018),(.42,.046),(.82,.026),(1,.003)],5,aspect=.51)
+    for i in range(8):
+        t = i*pi/4
+        r = .167 if i%2 == 0 else .113
+        strip((0,.26,.06),(r*cos(t),.26+r*sin(t),.06),gold,
+              [(0,.037),(.4,.024),(1,.002)],4)
+    strip((0,.26,.049),(0,.26,.132),silver,[(0,.066),(.53,.064),(1,.027)],10)
+    spike((0,.108,0),(0,.004,0),.044,bronze)
+    rotate(0,-.59,0,(0,.26,0))
 
 
 def orb():
-    ball(0,.366,0,.255,blue,n=28)
-    for i,angle in enumerate([0,.71,-.81]):
-        start=len(faces)
-        loop(0,.366,0,.31+.025*i,.016,gold,count=36)
-        rotate(start,angle,2,(0,.366,0))
-    loop(0,.366,0,.326,.012,bronze,True,32)
+    # Armillary sphere with three continuous, differently inclined meridians.
+    ball(0,.37,0,.253,blue,n=17)
+    for i,angle in enumerate([.19,.93,-.78]):
+        start = len(faces)
+        hoop(0,.37,0,.284+.028*i,.021,gold if i != 1 else bronze,25)
+        rotate(start,angle,2,(0,.37,0))
+    rod((0,.035,0),(0,.705,0),.025,bronze)
     for s in sides:
-        spike((0,.366+s*.28,0),(0,.366+s*.362,0),.043,gold)
-        ball(s*.332,.366,0,.037,gold)
+        spike((0,.37+s*.256,0),(0,.37+s*.361,0),.054,gold)
+        strip((s*.29,.37,0),(s*.38,.37,0),gold,[(0,.02),(.5,.046),(1,.014)],7)
 
 
 def crown():
-    for i in range(24):
-        a,b=i*tau/24,(i+1)*tau/24
-        beam((.26*cos(a),.084,.26*sin(a)),(.26*cos(b),.084,.26*sin(b)),.132,bronze,.14)
-    for y in (.017,.145):
-        loop(0,y,0,.262+y*.14,.018,gold,count=24)
+    # A hollow coronet, inset garnet and alternating lancets.
+    band(0,0,0,[(.27,.022),(.293,.143),(.25,.143),(.233,.022)],bronze,36)
+    for r,y in ((.27,.028),(.29,.144)):
+        hoop(0,y,0,r,.019,gold,24)
     for i in range(12):
-        t=i*tau/12
-        x,z=cos(t),sin(t)
-        spike((.26*x,.11,.26*z),(.314*x,.28+.138*(i%3==0),.314*z),.057,gold)
-        ball(.278*x,.093,.278*z,.026,ruby,n=6)
-    for s in sides:
-        for i in range(6):
-            spike((s*.21,.086+.028*i,0),(s*(.344+.027*i),.188+.062*i,-.023),.036,gold)
-    ball(0,.167,.298,.092,gold,.52,h=1.38)
-    ball(0,.169,.341,.074,ruby,.52,h=1.37)
+        t = i*tau/12
+        x,z = cos(t),sin(t)
+        strip((.263*x,.119,.263*z),(.321*x,.279+.149*(i%3==0),.321*z),
+              gold,[(0,.056),(.46,.036),(.66,.043),(1,.002)],6)
+        if i%3 == 1:
+            strip((.266*x,.087,.266*z),(.314*x,.087,.314*z),ruby,
+                  [(0,.029),(.58,.034),(1,.016)],5)
+    for r,z,c in [(.098,.282,gold),(.077,.324,ruby)]:
+        strip((0,.165,z),(0,.165,z+.067),c,[(0,r),(.5,r),(1,r*.56)],12,aspect=1.38)
     rotate(0,-.63,0,(0,.15,0))
+
 
 def export(folder, name, width):
     """Split by material and planar projection. Batch all parts under one mesh."""

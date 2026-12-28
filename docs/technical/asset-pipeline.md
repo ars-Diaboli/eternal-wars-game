@@ -244,9 +244,10 @@ verify both groups in all three apps.
 
 ### Named artifacts
 
-Run `python tools/artifact-models.py .shots/artifacts/objects --solids` to stage the
-[solid map models](../papers/artifact-depth/README.md). Omit `--solids` for the whole
-named catalog, including the relief models. Keep the unresolved tier pickups separate.
+Run `python tools/artifact-models.py .shots/artifacts/objects` to stage all 117
+[named map models](../papers/artifact-depth/README.md). The three unresolved tier
+markers use the metal and gem finishes in `tools/pickup-models.py`. Regenerate those
+with the pickups and check them with `ModelPartsTests.test_pickups`.
 
 The [workshop registry](../../tools/artifact_solids.py) selects parts for each ID. Measure
 their profiles on a 182-unit square over the icon with depth towards the viewer. Join

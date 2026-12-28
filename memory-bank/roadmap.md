@@ -131,6 +131,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Rework [six loose resources and the treasure chest](../docs/papers/pickup-rework/README.md) with shared finishes, two geometry reductions and no individual exceptions (ADR-798).
 - [x] Rework the [Mage’s chest, Pandora’s Box and four roadside pickups](../docs/papers/loot-rework.md) with shared materials, two geometry reductions and a reviewed exception for the fallen adventurer (ADR-763, ADR-798).
 - [x] Give [35 scrolls, weapons, rings, orbs and tools](../docs/papers/artifact-depth/README.md) solid shapes and two geometry reductions with the existing inventory paint (ADR-799).
+- [x] Complete [82 remaining named artifacts and three rarity markers](../docs/papers/artifact-depth/README.md#equipment-relics-and-rarity-markers) and check both geometry reductions across all 120 models (ADR-799).
 - [x] Rework [four border guards, the quest guard and prison](../docs/papers/gothic-guards/README.md) with Gothic ironwork, shared material maps and two geometry reductions (ADR-800).
 - [x] Build a [site footprint planner](../docs/technical/asset-pipeline.md#site-footprint-planner) with model references and exportable drafts for persistent and removable interactables outside creature dwellings and neutral armies.
 - [x] Adopt [reviewed site footprints](../docs/design/adventure-map.md#map-objects), mirror asymmetric sites, turn border and quest gates, and use one arena marker across new and shipped maps (ADR-803).

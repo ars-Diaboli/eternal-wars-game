@@ -21,6 +21,7 @@ from object_finishes import IRONWORK, SLOTS
 
 builder = importlib.import_module("geometry-simplify")
 SOLID_ARTIFACTS = {"object_artifact_" + name for name in workshops()}
+SOLID_ARTIFACTS.update(("object_artifact_minor", "object_artifact_major", "object_artifact_relic"))
 # Projected mask resolution and half-turn in radians after camera compensation.
 HEAVY_GUARDS = {
     "guard_dungeon_shadow-horror": (1536, .24),

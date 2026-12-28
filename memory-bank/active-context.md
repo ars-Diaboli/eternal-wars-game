@@ -5,6 +5,8 @@
 
 ## Current work
 
+- [Map artifacts](../docs/papers/artifact-depth/README.md#equipment-relics-and-rarity-markers) (ADR-799). Check all 117 inventory paintings and the three generic tier markers with the [artifact workshop](../docs/technical/asset-pipeline.md#named-artifacts).
+
 - [Roadside services and ten town exteriors](../docs/technical/asset-pipeline.md#roadside-services-and-town-exteriors) (ADR-804). Check courtyard additions and forge smoke in developed towns. Conflux and Dragon Utopia have exterior art only.
 
 - [Permanent site art](../docs/technical/asset-pipeline.md#enchanted-sites-water-and-deposits), [banks and courts](../docs/technical/asset-pipeline.md#creature-banks-and-training-courts), [service landmarks](../docs/technical/asset-pipeline.md#shrines-training-and-service-landmarks), [gates and magical markers](../docs/technical/asset-pipeline.md#permanent-gates-and-magical-markers) and [warehouses, mills and mines](../docs/technical/asset-pipeline.md#warehouses-mills-and-mines) (ADR-639, ADR-743, ADR-803). Check legacy and current entrances with `ModelTextureFilesTests` and verify each affected geometry family in all three apps.
