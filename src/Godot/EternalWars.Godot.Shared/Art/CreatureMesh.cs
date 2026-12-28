@@ -6,7 +6,7 @@ namespace EternalWars.Godot.Shared.Art;
 /// <summary>Read a creature's mesh and joints for the battlefield or a batch of adventure guards.</summary>
 internal static class CreatureMesh
 {
-    internal readonly record struct Joint(string Name, int Parent, Vector3 Pivot, CreatureJoint Motion, float Side);
+    internal readonly record struct Joint(string Name, int Parent, Vector3 Pivot, MotionChannel Channel);
     internal sealed record Model(ArrayMesh Mesh, Skin Skin, Joint[] Bones, int Triangles, float MetresPerUnit, Vector3? Muzzle);
     internal static readonly Vector3 BowAxis = new(Mathf.Cos(0.48f), -Mathf.Sin(0.48f), 0);
 
@@ -28,22 +28,16 @@ internal static class CreatureMesh
             var mesh = (ArrayMesh)instance.Mesh;
             var skeleton = instance.GetNode<Skeleton3D>(instance.Skeleton);
             var joints = new Joint[skeleton.GetBoneCount()];
+            var names = Enumerable.Range(0, joints.Length).Select(i => skeleton.GetBoneName(i).ToString()).ToArray();
+            var channels = MotionChannel.Read(names);
             for (var i = 0; i < joints.Length; i++)
             {
-                var name = skeleton.GetBoneName(i);
-                var parts = name.Split('_');
-                var motion = Enum.Parse<CreatureJoint>(parts[0]);
-                var side = parts[1] switch
-                {
-                    "L" => -1, "C" => 0, "R" => 1,
-                    _ => throw new InvalidDataException($"Unknown joint side in {source.ResourcePath} on {name}"),
-                };
                 var rest = skeleton.GetBoneGlobalRest(i);
-                joints[i] = new(name, skeleton.GetBoneParent(i), rest.Origin, motion, side);
+                joints[i] = new(names[i], skeleton.GetBoneParent(i), rest.Origin, channels[i]);
             }
 
             // The common Body pivot is 0.39 battle units above the floor, exported in metres.
-            var metres = joints.Single(j => j.Motion == CreatureJoint.Body).Pivot.Y / 0.39f;
+            var metres = joints.Single(j => j.Channel.Joint == CreatureJoint.Body).Pivot.Y / 0.39f;
             return new(mesh, instance.Skin, joints, mesh.SurfaceGetArrayIndexLen(0) / 3, metres, Muzzle(joints, metres));
         }
         finally
@@ -63,10 +57,10 @@ internal static class CreatureMesh
         while (index >= 0)
         {
             var joint = joints[index];
-            var a = pose.Rotation(joint.Motion, joint.Side);
+            var a = pose.Rotation(joint.Channel.Joint, joint.Channel.Side);
             var rotation = Quaternion.FromEuler(new Vector3(a.Roll, a.Yaw, a.Pitch));
             p = joint.Pivot + rotation * (p - joint.Pivot);
-            if (joint.Motion == CreatureJoint.Nock) p -= BowAxis * (0.25f * metres);
+            if (joint.Channel.Joint == CreatureJoint.Nock) p -= BowAxis * (0.25f * metres);
             index = joint.Parent;
         }
         return p / metres;

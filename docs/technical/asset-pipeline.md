@@ -713,7 +713,7 @@ The map prefetches the GLB for each remembered creature. Both graphics presets u
 mesh, vertex paint and imported detail levels. A missing model keeps the procedural fallback.
 
 [GuardSkin](../../src/Godot/EternalWars.Godot.Shared/Map/GuardSkin.cs) samples the
-[idle poses](../../src/Core/EternalWars.Core.Domain/Presentation/GuardIdle.cs) into 48 frames of
+[idle poses](../../src/Core/EternalWars.Core.Domain/Presentation/CreatureRest.cs) at each creature’s own tempo into 80 frames of
 bone transforms per creature type. Keep rest axes aligned and use at most two influences per
 vertex. The [map shader](../../src/Godot/EternalWars.Godot.Assets/shaders/map_guard.gdshader)
 interpolates the loop with a phase based on position. Guards share region batches, with no

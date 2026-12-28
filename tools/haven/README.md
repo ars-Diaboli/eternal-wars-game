@@ -61,7 +61,7 @@ UV2 carries rest XY or local coordinates on shields, wings, scales, faces and sh
 ## Rebuild and review
 
 From the repository root, use Python 3 with NumPy and the project's .NET 10 SDK. The first
-command samples [CreaturePose](../../src/Core/EternalWars.Core.Domain/Presentation/CreatureRig.cs)
+command samples the [motion profiles](#motion) on the actual joints
 for the entire catalogue, checks joints, skin weights and size budgets, then writes the
 [combat scenes](../../src/Godot/EternalWars.Godot.Assets/scenes/battle). Edit the Python
 geometry and pose source before regenerating. Rebuilding replaces edits made directly to the GLBs.
@@ -94,6 +94,26 @@ fixture loads the full catalogue. The two game fixtures include a repeated arche
 
 ```powershell
 ./tools/smoke-godot.ps1 -NoBuild -Only 'game-adventure-guards-*,editor-adventure-guards'
+```
+
+## Motion
+
+Each [profile](../../src/Core/EternalWars.Core.Domain/Presentation/MotionStyles.cs) sets the
+gait, idle gesture, attack form, period, energy, weight and gesture timing for one creature.
+The [sampler](poses.cs) uses the same joint functions as combat. Map guards share the idle
+loop, with a different starting phase at each position. Keep numeric suffixes on repeated
+limbs and heads so they can move in sequence. Check the impact at 0.24 seconds and the
+full draw at 0.12 seconds in the exported clips. The travel clip shows a 1.5-unit move
+in place. In combat the distance and duration determine stride count and wing cadence.
+
+After importing, render a 24 fps contact sheet sequence. The default groups show 18 creatures.
+Append six space-separated catalogue IDs to review a specific group. Idle plays at its
+authored speed. The other actions play slowly for inspection.
+
+```powershell
+$motion = (Resolve-Path tools/haven/motion_preview.gd).Path
+$out = New-Item -ItemType Directory -Force artifacts/creature-motion/frames
+& $env:GODOT --path src/Apps/EternalWars.Game --script $motion -- $out.FullName
 ```
 
 ## Editing the skeleton

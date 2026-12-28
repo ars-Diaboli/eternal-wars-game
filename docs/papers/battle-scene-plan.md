@@ -507,12 +507,13 @@ and [ADR-815](../../memory-bank/decisions/presentation-battle.md#adr-815-skinned
 provide the joint motion and skin format used for the entire catalogue. The
 [builders](../../tools/haven/roster/README.md) export 189 GLBs with 988 clips. Each has
 one opaque surface. [CreatureMesh](../../src/Godot/EternalWars.Godot.Shared/Art/CreatureMesh.cs)
-reads the binds and projects the release socket at full aim. [CreaturePose](../../src/Core/EternalWars.Core.Domain/Presentation/CreatureRig.cs)
-samples local joint angles. [BattleCreature](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleCreature.cs)
-shares the skin binds and creates a skeleton per stack. Travel turns the body into its path.
-A melee swing aims during wind-up and holds that bearing until recovery. The existing hit,
-movement and death cues drive the joints. The shader adds breathing and colours the surface
-in bind space so markings follow the bones. The adventure guards remain available for all IDs.
+reads the binds and projects the release socket at full aim.
+[BattleCreature](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleCreature.cs) shares the
+skin binds and creates a skeleton per stack. The [motion profile](../../tools/haven/README.md#motion)
+sets the breathing rhythm, gestures, gait, attack and reaction to a blow. Travel turns the
+body into its path. A melee swing aims during wind-up and holds that bearing until recovery.
+Ranged creatures draw for the first third of the shot cue and recover during flight.
+The shader colours the surface in bind space so markings follow the bones.
 
 | Models | Roster page | Bones | Triangles per body | Camera check |
 |---|---|---:|---:|---|

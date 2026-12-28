@@ -182,10 +182,7 @@ func gallery(actors: Array, info: Array, destination: String) -> bool:
         var model: Node3D = actors[i]
         model.reparent(sheet)
         var part: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
-        var rig: Skeleton3D = part.get_node(part.skeleton)
-        var metres := rig.get_bone_global_rest(0).origin.y / .39
         part.material_override = mat
-        part.set_instance_shader_parameter("metres_per_unit", metres)
         part.set_instance_shader_parameter("heraldry", Vector3(.032, .21, .53))
         var label := Label.new()
         label.text = info[i][0]

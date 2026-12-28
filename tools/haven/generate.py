@@ -1,6 +1,7 @@
 """Rebuild the combat skins and sample preview actions from the game's pose functions."""
 import argparse
 from collections import Counter
+import csv
 import json
 from pathlib import Path
 import subprocess
@@ -54,13 +55,21 @@ def main():
     args = parser.parse_args()
     args.work.mkdir(exist_ok=True, parents=True)
     library = (args.work / 'poses.json').resolve()
-    subprocess.run(['dotnet', 'run', '--file', 'tools/haven/poses.cs', '--', library], cwd=ROOT, check=True)
+    with (ROOT / 'src/Core/data/creatures.csv').open(encoding='utf-8-sig', newline='') as source:
+        ids = [row['id'] for row in csv.DictReader(source)]
+    factions = {key.split('.')[0] for key in ids}
+    if args.faction and not set(args.faction) <= factions:
+        parser.error('Choose from ' + ', '.join(sorted(factions)))
+    models = {key: model(*key.split('.')) for key in ids
+              if not args.faction or key.split('.')[0] in args.faction}
+    rigs = (args.work / 'joints.json').resolve()
+    rigs.write_text(json.dumps({key: [bone[0] for bone in m.joints] for key, m in models.items()}), encoding='utf-8')
+    subprocess.run(['dotnet', 'run', '--file', 'tools/haven/poses.cs', '--', library, rigs], cwd=ROOT, check=True)
     samples = json.loads(library.read_bytes())
     actors = samples['library']
     motions = set(samples['joints'])
-    factions = {key.split('.')[0] for key in actors}
-    if args.faction and not set(args.faction) <= factions:
-        parser.error('Choose from ' + ', '.join(sorted(factions)))
+    if actors.keys() != models.keys():
+        raise ValueError('Pose library and model selections differ')
 
     # Validate the selected set before replacing any installed file.
     files = {}
@@ -68,9 +77,7 @@ def main():
     print('Creature                          Triangles   Bones   Clips   Height (m)')
     for key, actor in actors.items():
         faction, name = key.split('.')
-        if args.faction and faction not in args.faction:
-            continue
-        m = model(faction, name)
+        m = models[key]
         if m.name != name:
             raise ValueError(f'{key} yielded the wrong model: {m.name}')
         for bone, _, _ in m.joints:

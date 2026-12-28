@@ -26,15 +26,15 @@ public sealed class BattleAnimations(BattleFieldBuilder field)
         var cycles = Mathf.Clamp(Mathf.CeilToInt(distance / 1.5f), 1, 4);
         t.TweenMethod(Callable.From<float>(u =>
         {
-            var progress = u * u * (3 - (2 * u));
-            view.Position = start.Lerp(end, progress);
+            var travel = new CreatureTravel(view.Style, u, distance, seconds, flying);
+            view.Position = start.Lerp(end, travel.Advance);
             var rhythm = flying ? CreaturePose.Wingbeat(u, seconds) : u == 1 ? 0 : Mathf.Sin(u * Mathf.Tau * cycles);
-            var lift = flying ? BattleMotion.Flight(distance, u) : 0.058f * Math.Abs(rhythm);
             var lean = BattleMotion.Arc(u) * 0.11f;
             view.FaceTravel(delta, Mathf.SmoothStep(0, 0.30f, Math.Min(u, 1 - u)));
-            view.Pose((Vector3.Up * lift) + (delta.Normalized() * lean),
-                (rhythm * 0.14f) + (delta.Normalized().Z * lean), flying ? 0 : rhythm, flying ? rhythm * 0.95f : 0,
-                glide: flying ? BattleMotion.Arc(u) : 0);
+            var lateral = delta.Normalized().Cross(Vector3.Up) * travel.Sway;
+            view.Pose(Vector3.Up * travel.Lift + lateral, rhythm * 0.14f + delta.Normalized().Z * lean,
+                flying ? 0 : rhythm, flying ? rhythm * 0.95f : 0);
+            view.Animate(travel, Math.Min(u, 1 - u) * 6);
         }), 0f, 1f, seconds);
         t.TweenCallback(Callable.From(() => BattleEffects.Footfall(field.Effects!, end, field.Scenery?.Footing(end.X),
             view.Width * BattleSpace.CellSize, flying)));
@@ -56,8 +56,11 @@ public sealed class BattleAnimations(BattleFieldBuilder field)
         t.TweenProperty(view, TweenPaths.Scale, Vector3.One, 0.15f);
     }
 
-    private static void Strike(BattleUnitView attacker, Vector3 direction, StrikePose pose) =>
-        attacker.PoseAlong(direction, pose.Reach, pose.Turn, pose.Lift, pose.Stroke, pose.Drive, aim: pose.Aim);
+    private static void Strike(BattleUnitView attacker, Vector3 direction, StrikePose pose, float u, bool recovery)
+    {
+        attacker.PoseAlong(direction, pose.Reach, pose.Turn, pose.Lift, pose.Stroke, pose.Aim);
+        attacker.Animate(new CreatureAttack(attacker.Style, pose, u, recovery, false), (recovery ? 1 - u : u) * 3);
+    }
 
     public void Shot(Tween t, Vector3 from, Vector3 to, float duration, BattleUnitView? shooter = null, Vector3 aim = default) =>
         BattleMissile.Shoot(t, field.Effects!, from, to, duration, shooter, aim);
@@ -70,18 +73,20 @@ public sealed class BattleAnimations(BattleFieldBuilder field)
         var push = direction ?? (Vector3.Left * facing);
         var strike = striker is null ? default : BattleMotion.Strike(striker.Creature);
         if (striker is not null)
-            t.TweenMethod(Callable.From<float>(u => Strike(striker, push, strike.Approach(u))), 0f, 1f, 0.24f);
+            t.TweenMethod(Callable.From<float>(u => Strike(striker, push, strike.Approach(u), u, false)), 0f, 1f, 0.24f);
 
         // Contact starts the flash, recoil and recovery together. The original queue duration is unchanged.
         var text = field.FloatingText(caption, to + target.CenterOffset + (BattleView3D.ScreenUp * (target.BodyHeight + 0.56f)));
         t.TweenCallback(Callable.From(() => text.Visible = true));
         t.TweenMethod(Callable.From<Color>(target.TintBody), target.BaseColor, HitColor, 0.08f);
         if (striker is not null)
-            t.Parallel().TweenMethod(Callable.From<float>(u => Strike(striker, push, strike.Recover(u))), 0f, 1f, 0.21f);
+            t.Parallel().TweenMethod(Callable.From<float>(u => Strike(striker, push, strike.Recover(u), u, true)), 0f, 1f, 0.21f);
         t.Parallel().TweenMethod(Callable.From<float>(u =>
         {
             var force = BattleMotion.Arc(u);
-            target.PoseAlong(push, force * 0.095f, force * 0.43f, flinch: force);
+            var hit = new CreatureReaction(target.Style, u, false);
+            target.PoseAlong(push, -hit.Reach, force * 0.43f, hit.Lift);
+            target.Animate(hit, Math.Min(u, 1 - u) * 7);
         }), 0f, 1f, 0.24f);
         t.Parallel().TweenProperty(text, TweenPaths.Position, text.Position + (Vector3.Up * 0.6f), 0.45f);
         t.Parallel().TweenProperty(text, TweenPaths.ModulateAlpha, 0f, 0.45f);

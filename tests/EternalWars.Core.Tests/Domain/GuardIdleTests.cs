@@ -10,8 +10,8 @@ public class GuardIdleTests
     [InlineData(false)]
     public void TheLoopClosesForEveryJointAndSide(bool flying)
     {
-        var start = new GuardIdle(0, flying);
-        var end = new GuardIdle(1, flying);
+        var start = new CreatureRest(MotionStyles.For("haven.archer"), 0, flying);
+        var end = new CreatureRest(MotionStyles.For("haven.archer"), 1, flying);
         Assert.Equal(start.Lift, end.Lift, 5);
         foreach (var joint in Enum.GetValues<CreatureJoint>())
         foreach (var side in new[] { -1, 0, 1 })
@@ -27,7 +27,7 @@ public class GuardIdleTests
     [Fact]
     public void FeetStayPlantedAndFlyersClearTheGround()
     {
-        var samples = Enumerable.Range(0, 48).Select(i => new GuardIdle(i / 48f, false)).ToArray();
+        var samples = Enumerable.Range(0, 48).Select(i => new CreatureRest(MotionStyles.For("haven.archer"), i / 48f, false)).ToArray();
         foreach (var rest in samples)
         {
             Assert.Equal(0, rest.Lift);

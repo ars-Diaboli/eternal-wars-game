@@ -119,7 +119,7 @@ public partial class BattleUnitView : Node3D
         if (Rig != CreatureRig.None)
         {
             BaseColor = Colors.White;
-            _rig = new BattleCreature(Body, creature.Id.Value, Rig, extent, Spacing, sideColor, creature.IsFlying);
+            _rig = new BattleCreature(Body, creature.Id.Value, Rig, extent, Spacing, sideColor, creature.IsFlying, unit);
             FaceGuard(facing);
             bodyHeight = _rig.Height / 2;
         }
@@ -244,6 +244,16 @@ public partial class BattleUnitView : Node3D
         Body.Basis = Basis.FromScale(new Vector3(facing, 1, 1));
     }
 
+    internal MotionStyle Style => _rig?.Style ?? default;
+
+    public override void _Process(double delta)
+    {
+        if (Visible) _rig?.Tick(delta);
+    }
+
+    internal void Animate<T>(in T movement, float strength) where T : struct, ICreatureMovement =>
+        _rig?.Play(movement, strength);
+
     internal Vector3 CenterOffset => _rest + (Vector3.Up * BodyHeight);
     internal Vector3 Launch(Vector3 direction)
     {
@@ -258,7 +268,8 @@ public partial class BattleUnitView : Node3D
         {
             FaceTravel(direction, draw);
             Body.Position = _rest + direction * (0.055f * brace);
-            _rig.Pose(CreaturePose.Shot(draw, releasing));
+            var shot = new CreatureAttack(_rig.Style, default, releasing ? 1 - draw : draw, releasing, true);
+            _rig.Play(shot, draw * 3, shot.Pull);
         }
         else
             PoseAlong(direction, 0.055f * brace, 0.35f * brace);
@@ -275,19 +286,17 @@ public partial class BattleUnitView : Node3D
     // The guard's local X is mirrored for defenders. Turn toward the actual opponent,
     // including blows from behind and shots along the depth of the field.
     internal void PoseAlong(Vector3 direction, float reach, float turn, float lift = 0, float beat = 0,
-        float strike = 0, float flinch = 0, float aim = 0)
+        float aim = 0)
     {
         var facing = Side == BattleSide.Attacker ? 1 : -1;
         var twist = turn * ((direction.X * facing) - (direction.Z * 0.65f));
         FaceTravel(direction, aim);
-        Pose((direction * reach) + (Vector3.Up * lift), twist, beat: beat, strike: strike, flinch: flinch);
+        Pose((direction * reach) + (Vector3.Up * lift), twist, beat: beat);
     }
 
-    internal void Pose(Vector3 offset, float turn, float stride = 0, float beat = 0, float strike = 0, float flinch = 0,
-        float glide = 0)
+    internal void Pose(Vector3 offset, float turn, float stride = 0, float beat = 0)
     {
         Body.Position = _rest + offset;
-        _rig?.Pose(new CreaturePose(turn, stride, beat, strike, Flinch: flinch, Glide: glide));
         foreach (var mesh in _guards)
         {
             mesh.SetInstanceShaderParameter("battle_pose", new Vector4(turn, stride, beat, 1));
@@ -298,9 +307,16 @@ public partial class BattleUnitView : Node3D
 
     internal void Fall(float progress)
     {
+        if (_rig is not null)
+        {
+            var fall = new CreatureReaction(_rig.Style, progress, true);
+            Body.Position = _rest + _standing * new Vector3(fall.Reach, fall.Lift, 0);
+            _rig.Play(fall, progress * 5);
+            return;
+        }
+        progress *= progress;
         var sign = Side == BattleSide.Attacker ? 1 : -1;
         Body.Basis = new Basis(Vector3.Back, sign * progress * 1.24f) * _standing;
-        _rig?.Pose(new CreaturePose(Fall: progress));
         Scale = Vector3.One * (1f - (0.69f * progress * progress));
     }
 
@@ -308,6 +324,7 @@ public partial class BattleUnitView : Node3D
     {
         Body.Basis = _standing;
         Pose(Vector3.Zero, 0);
+        _rig?.Reset();
         Recoil(0);
         TintBody(BaseColor);
         Scale = Vector3.One;

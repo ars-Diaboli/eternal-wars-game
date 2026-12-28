@@ -15,15 +15,25 @@ internal sealed class BattleCreature
     private readonly float _metresPerUnit;
     private readonly float _scale;
     private readonly Vector3 _muzzle;
-    private CreaturePose _pose;
+    private readonly bool _flying;
+    private double _clock;
+    private CreatureRest _idle;
+    private bool _acting;
 
-    public BattleCreature(Node3D body, string id, CreatureRig rig, float extent, RankSpacing spacing, Color side, bool flying)
+    public MotionStyle Style { get; }
+
+    public BattleCreature(Node3D body, string id, CreatureRig rig, float extent, RankSpacing spacing, Color side, bool flying, int unit)
     {
         if (!Models.TryGetValue(id, out var model))
             Models[id] = model = CreatureMesh.Read(GD.Load<PackedScene>(CreatureMesh.PathFor(id)));
         // The original Haven weapons have a fixed full-draw height.
         var reach = rig switch { CreatureRig.Crossbow => 0.61f, CreatureRig.Cleric => 0.48f, _ => 0.54f };
         _muzzle = model.Muzzle ?? new Vector3(reach, 0.88f, 0);
+        Style = MotionStyles.For(id);
+        _flying = flying;
+        // Nearby stacks should not salute or take a breath at the same instant.
+        _clock = (Math.Abs(unit * .61803398875) % 1) * Style.Period;
+        _idle = new(Style, (float)_clock / Style.Period, flying);
         _metresPerUnit = model.MetresPerUnit;
         _bones = model.Bones;
         for (var i = 0; i < _bones.Length; i++)
@@ -58,7 +68,6 @@ internal sealed class BattleCreature
         Height = 0.049f + hover + _scale * height;
         _skin.Mesh = model.Mesh;
         _skin.MaterialOverride = _paint ??= CreatureMesh.Paint("battle_creature");
-        _skin.SetInstanceShaderParameter("metres_per_unit", _metresPerUnit);
         _skin.Skin = model.Skin;
         _skin.Skeleton = new NodePath("..");
         SetSide(side);
@@ -86,19 +95,55 @@ internal sealed class BattleCreature
 
     public void Flash(float amount) => _skin.SetInstanceShaderParameter("battle_flash", amount);
 
-    public void Pose(CreaturePose pose)
+    // Only the presentation clock advances here. Action tweens own the skeleton
+    // until they return to idle or the queue resets a cancelled step.
+    public void Tick(double delta)
     {
-        if (pose == _pose) return;
-        _pose = pose;
+        _clock = (_clock + delta) % Style.Period;
+        _idle = new(Style, (float)_clock / Style.Period, _flying);
+        if (!_acting) Reset();
+    }
+
+    public void Reset()
+    {
+        _acting = false;
+        Sample(_idle, 0, 0);
+    }
+
+    public void Play<T>(in T movement, float strength, float pull = 0) where T : struct, ICreatureMovement
+    {
+        if (strength <= 0)
+        {
+            Reset();
+            return;
+        }
+        _acting = true;
+        Sample(movement, 1 - StepEasing.Smooth(Math.Min(1, strength)), pull);
+    }
+
+    private void Sample<T>(in T movement, float rest, float pull) where T : struct, ICreatureMovement
+    {
+        var lift = _acting ? rest * _idle.Lift : _idle.Lift;
+        _skeleton.SetBonePosePosition(0, _skeleton.GetBoneRest(0).Origin + Vector3.Up * (lift * _metresPerUnit));
         for (var i = 0; i < _bones.Length; i++)
         {
-            var a = pose.Rotation(_bones[i].Motion, _bones[i].Side);
-            if (_bones[i].Motion == CreatureJoint.Nock)
+            var (joint, side, offset) = _bones[i].Channel;
+            if (joint == CreatureJoint.Nock)
             {
-                var rest = _skeleton.GetBoneRest(i).Origin;
-                _skeleton.SetBonePosePosition(i, rest - CreatureMesh.BowAxis * (0.25f * _metresPerUnit * pose.Pull));
+                var pivot = _skeleton.GetBoneRest(i).Origin;
+                _skeleton.SetBonePosePosition(i, pivot - CreatureMesh.BowAxis * (0.25f * _metresPerUnit * pull));
             }
-            _skeleton.SetBonePoseRotation(i, Quaternion.FromEuler(new Vector3(a.Roll, a.Yaw, a.Pitch)));
+
+            // Action poses already ease to zero at their ends. Fade out only
+            // the breathing layer, fully clearing it at contact and release.
+            var a = movement.Rotation(joint, side, offset);
+            var rotation = new Vector3(a.Roll, a.Yaw, a.Pitch);
+            if (rest > 0)
+            {
+                var b = _idle.Rotation(joint, side, offset);
+                rotation += new Vector3(b.Roll, b.Yaw, b.Pitch) * rest;
+            }
+            _skeleton.SetBonePoseRotation(i, Quaternion.FromEuler(rotation));
         }
     }
 }

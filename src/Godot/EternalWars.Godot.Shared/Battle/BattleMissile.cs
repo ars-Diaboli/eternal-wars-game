@@ -27,7 +27,7 @@ internal static class BattleMissile
         var delta = end - start;
         // Keep the bearing used by Launch. A hand or shoulder can sit off the missile's line of travel.
         var rise = BattleMotion.ShotRise(kind, delta.Length());
-        var delay = seconds * 0.18f;
+        var delay = seconds * (shooter is { Machine: null } ? 1f / 3 : 0.18f);
         tween.TweenMethod(Callable.From<float>(u =>
         {
             if (shooter is null) return;
@@ -54,7 +54,7 @@ internal static class BattleMissile
             if (shooter is null) return;
             if (kind is null)
             {
-                var release = Math.Min(1, u * 2.4f);
+                var release = u;
                 var brace = BattleMotion.Arc(release) * 0.6f - (1 - release);
                 shooter.AimShot(aim, brace, 1 - release, releasing: true);
             }

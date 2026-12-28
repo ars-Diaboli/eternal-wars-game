@@ -46,8 +46,8 @@ def animation(buf, m, nodes, clip):
         samplers.append(dict(input=times, output=buf.store(values), interpolation='LINEAR'))
 
     for index, node in enumerate(nodes[1:], 1):
-        kind, side, *_ = node['name'].split('_')
-        rotation = clip['rotations'].get(f'{kind}_{side}')
+        kind = node['name'].split('_')[0]
+        rotation = clip['rotations'].get(node['name'])
         if rotation is not None:
             if not np.allclose(np.linalg.norm(rotation, axis=1), 1):
                 raise ValueError(f"{node['name']} has a non-unit rotation")

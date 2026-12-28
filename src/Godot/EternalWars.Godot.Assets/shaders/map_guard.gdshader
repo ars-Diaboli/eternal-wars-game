@@ -2,7 +2,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D idle_bones : repeat_enable, filter_linear;
-uniform float metres_per_unit = 1.0;
+uniform float idle_seconds = 6.4;
 uniform vec3 heraldry = vec3(0.32);
 const float battle_flash = 0.0;
 const float glow = 0.32;
@@ -19,7 +19,7 @@ mat4 pose(int bind_index, float cycle, vec2 texel) {
 
 void vertex() {
     float offset = dot(MODEL_MATRIX[3].xz, vec2(0.38197, 0.27321));
-    float cycle = TIME / 6.4 + offset;
+    float cycle = TIME / idle_seconds + offset;
     vec2 texel = 1.0 / vec2(textureSize(idle_bones, 0));
     mat4 skin = pose(int(BONE_INDICES.x), cycle, texel);
     // The creature exporter uses one rigid joint or a blend of two.
@@ -28,8 +28,6 @@ void vertex() {
     }
     VERTEX = (vec4(VERTEX, 1.0) * skin).xyz;
     NORMAL = normalize((vec4(NORMAL, 0.0) * skin).xyz);
-    float upper = smoothstep(0.12, 0.86, VERTEX.y / metres_per_unit);
-    VERTEX.y += metres_per_unit * upper * 0.017 * sin(cycle * 12.56637);
 
     // Keep feet on the tile while giving the upper silhouette room at steep map angles.
     vec3 cam = MAIN_CAM_INV_VIEW_MATRIX[2].xyz;

@@ -8,7 +8,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// <summary>One idle loop per visible creature type, shared by every region and every copy on the map.</summary>
 internal static class GuardSkin
 {
-    private const int Frames = 48;
+    private const int Frames = 80;
 
     public static SceneryModel Create(CreatureDefinition creature, PackedScene scene)
     {
@@ -17,8 +17,9 @@ internal static class GuardSkin
         var scale = GuardIdle.Scale(model.MetresPerUnit, bounds.Size.Y, Math.Max(bounds.Size.X, bounds.Size.Z));
         var place = new Transform3D(Basis.FromScale(Vector3.One * scale), Vector3.Down * (bounds.Position.Y * scale));
         var finish = CreatureMesh.Paint("map_guard");
-        finish.SetShaderParameter("idle_bones", Bake(model, creature.IsFlying));
-        finish.SetShaderParameter("metres_per_unit", model.MetresPerUnit);
+        var style = MotionStyles.For(creature.Id.Value);
+        finish.SetShaderParameter("idle_bones", Bake(model, style, creature.IsFlying));
+        finish.SetShaderParameter("idle_seconds", style.Period);
         var c = Palette.Neutral.SrgbToLinear();
         finish.SetShaderParameter("heraldry", new Vector3(c.R, c.G, c.B));
         if (OS.IsDebugBuild() && LaunchArguments.AutoInput is not null)
@@ -28,7 +29,7 @@ internal static class GuardSkin
 
     // Store three affine rows per skin bind. The mesh indexes binds, which may be
     // named and in a different order from the skeleton. Each row wraps in time.
-    private static ImageTexture Bake(CreatureMesh.Model model, bool flying)
+    private static ImageTexture Bake(CreatureMesh.Model model, MotionStyle style, bool flying)
     {
         var joints = model.Bones;
         var order = new int[model.Skin.GetBindCount()];
@@ -48,11 +49,11 @@ internal static class GuardSkin
         using var image = Image.CreateEmpty(3 * order.Length, Frames, false, Image.Format.Rgbah);
         for (var frame = 0; frame < Frames; ++frame)
         {
-            var idle = new GuardIdle((float)frame / Frames, flying);
+            var idle = new CreatureRest(style, (float)frame / Frames, flying);
             for (var i = 0; i < joints.Length; ++i)
             {
                 var joint = joints[i];
-                var a = idle.Rotation(joint.Motion, joint.Side);
+                var a = idle.Rotation(joint.Channel.Joint, joint.Channel.Side, joint.Channel.Offset);
                 var rotation = Basis.FromEuler(new(a.Roll, a.Yaw, a.Pitch));
                 // Creature bind axes are aligned. Rotate about the rest pivot,
                 // then apply the parent's deformation, including the root lift.

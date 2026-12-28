@@ -21,6 +21,7 @@
 | [815](#adr-815-skinned-haven-combat-models-2026-12-28) | Skinned Haven combat models (2026-12-28) | partly superseded by ADR-819 |
 | [816](#adr-816-faction-streets-and-defenses-in-sieges-2026-12-28) | Faction streets and defenses in sieges (2026-12-28) | implemented |
 | [820](#adr-820-portrait-materials-for-haven-sylvan-and-academy-creatures-2026-12-28) | Portrait materials for Haven, Sylvan and Academy creatures (2026-12-28) | implemented |
+| [821](#adr-821-creature-specific-motion-for-the-entire-roster-2026-12-28) | Creature-specific motion for the entire roster (2026-12-28) | implemented |
 
 ### ADR-314: The battle HUD restyle: side plates, a bottom row of the stack panel, the timeline and a 4 × 2 action grid; spells and warcries in a battle spell book; an attack estimate with kills and the return blow (ADR-110, ADR-156, ADR-195, ADR-309, owner, 2026-11-26)
 
@@ -222,3 +223,14 @@ to the approved art and reuse its [material samples](../../tools/haven/README.md
 on all 54 articulated models for Haven, Sylvan and Academy. Local shadows and one shared atlas
 preserve detail inside the existing triangle and surface limits. Check distant figures in shadow
 and inspect equipment from the front, side and rear as well as during attacks.
+
+### ADR-821: Creature-specific motion for the entire roster (2026-12-28)
+
+**Status**: implemented
+
+Give every catalogue ID its own gait, idle gesture, attack form, timing and weight.
+A shared presentation sampler drives combat, the map's cached idle loops and the
+[portable clips](../../tools/haven/README.md#motion). Stagger related joints by their rig
+labels so multiple heads, wings and limbs can lead or follow a movement. Blend breathing
+out at impact and full draw to preserve contact and launch points. Combat still owns
+the path, facing and cue duration. Playback never advances game state or consumes randomness.
