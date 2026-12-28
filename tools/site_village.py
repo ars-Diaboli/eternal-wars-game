@@ -239,21 +239,23 @@ def war_machine_factory():
         box(x,.204,-.154,.083,1.318,.086,bark)
         beam((x,1.006,-.165),(x,1.496,.254),.071,wood)
         beam((x,1.481,-.705),(x,1.481,.342),.103,post)
+    # Bearings carry the axle. The toothed rim clears the forward crossbeam.
     for z in (-.196,.248):
+        box(.852,1.317,z,.212,.157,.088,post)
         beam((.491,1.481,z),(1.237,1.481,z),.072,timber)
     for i in range(14):
         a = tau*i/14
-        beam((.702+.297*cos(a),1.362+.297*sin(a),-.143),
-             (.702+.398*cos(a),1.362+.398*sin(a),-.143),.088,iron,1.31)
-    wheel(.702,1.362,-.143,.316,20,spokes=7)
-    rod((.702,1.362,-.478),(.702,1.362,.281),.084,brass)
+        beam((.852+.297*cos(a),1.395+.297*sin(a),.438),
+             (.852+.398*cos(a),1.395+.398*sin(a),.438),.088,iron,1.31)
+    wheel(.852,1.395,.438,.316,20,spokes=7)
+    rod((.852,1.395,-.286),(.852,1.395,.546),.084,brass)
     for i in range(6):
-        z = -.013+.033*i
-        rod((.702,1.362,z),(.702,1.362,z+.028),.117,post,10)
-    rod((.813,1.362,.146),(.813,.912,.146),.019,bark)
+        z = -.081+.033*i
+        rod((.852,1.395,z),(.852,1.395,z+.028),.117,post,10)
+    rod((.741,1.395,.017),(.741,.912,.017),.019,bark)
     for i in range(5):
         def hook(j):
-            return .868-.061*cos(j*.705),.917-.074*sin(j*.705),.146
+            return .802-.061*cos(j*.705),.917-.074*sin(j*.705),.017
         rod(hook(i),hook(i+1),.015,iron,5)
     # Field ballista on spoked wheels, with paired bow arms drawn back to the lock.
     box(.964, .33, .351, .187, .148, .973, timber)
@@ -268,23 +270,23 @@ def war_machine_factory():
     rod((.964, .551, -.066), (.964, .818, .884), .021, oak)
     strip((.964, .778, .713), (.964, .835, .925), iron, [(0, .081), (1, .008)], 4)
     # Braced shot rack next to the forge, with a spare rim and stacked bolts.
-    wheel(-1.154,.352,.014,.327,14,spokes=7)
+    wheel(-1.154,.352,-.087,.327,14,spokes=7)
     for i in range(5):
-        h = .287 if i==4 else .076
-        x,z = (-.971,.494) if i==4 else (-1.133+.324*(i%2),.332+.318*(i//2))
-        strip((x,h,z),(x,h+.326,z),iron,
-              [(.5-.5*cos(i*tau/16),max(.029,.162*sin(i*tau/16))) for i in range(9)],11)
+        h = .263 if i==4 else .076
+        x,z = (-.971,.596) if i==4 else (-1.111+.28*(i%2),.456+.28*(i//2))
+        strip((x,h,z),(x,h+.278,z),iron,
+              [(.5-.5*cos(i*tau/16),max(.029,.139*sin(i*tau/16))) for i in range(9)],11)
     for s in (-1,1):
         for j in range(2):
-            box(-.973+s*.367,.024+.106*j,.491,.083,.101,.767,bark)
-            box(-.973,.024+.106*j,.491+s*.366,.673,.101,.084,wood)
+            box(-.973+s*.324,.024+.106*j,.596,.083,.101,.654,bark)
+            box(-.973,.024+.106*j,.596+s*.319,.594,.101,.078,wood)
         for t in (-1,1):
-            box(-.973+s*.368,.013,.491+t*.369,.088,.259,.091,iron)
+            box(-.973+s*.324,.013,.596+t*.319,.088,.259,.084,iron)
         beam((.961+s*.153,.284,.319),(.961+s*.166,.508,.731),.056,timber)
         rod((.965+s*.074,.524,.029),(.965+s*.074,.756,.759),.019,iron)
     for i in range(6):
-        x = -1.31+i*.041
-        rod((x,.094,.194),(x+.029,.783+.038*i,-.041),.018,timber,5)
+        x = -1.396+i*.022
+        rod((x,.094,.177),(x+.008,.783+.038*i,.031),.018,timber,5)
     fronts.siege_bench()
 
 
@@ -720,8 +722,10 @@ def war_academy():
     for s in (-1,1):
         for j in range(5):
             box(.038+s*.36,j*.154,.067,.135,.153,.186,pick(stonework),.018)
-        beam((.038,.953,.176),(.038+s*.459,.704,.176),.085,post)
-    roof(.038,.042,.955,.371,.773,.111,("6b4c42","804535","693628"),lean=True)
+        # A level lintel carries the mono-pitch porch below the crossed blades.
+        beam((.038,.706,.176),(.038+s*.405,.706,.176),.076,post)
+        beam((.038+s*.33,.514,.176),(.038+s*.145,.696,.176),.047,timber)
+    roof(.038,.069,.955,.314,.762,.068,("6b4c42","804535","693628"),lean=True)
     box(0,.762,-.226,.876,.648,.231,"655751")
     box(0,1.39,-.244,.986,.097,.297,stonework[2])
     for i in range(5):

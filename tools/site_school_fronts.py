@@ -38,8 +38,8 @@ def gatehouse(x, tiles, library=False, arcane=False):
         for i in range(3):
             lancet(x+(i-1)*.142, .682, z+.02, .113, .303, "deb06c")
         for s in (-1,1):
-            for h in (.701,.837,.973):
-                box(x+s*.311,h,z,.123,.131,.142,pick(blocks),.018)
+            for h in (.701,.804,.907):
+                box(x+s*.303,h,z,.114,.104,.142,pick(blocks),.018)
         box(x,.646,z,.639,.044,.154,pick(blocks))
     if arcane:
         # Verdigris cupola on a brass colonnade, over the chart room.
@@ -56,10 +56,10 @@ def gatehouse(x, tiles, library=False, arcane=False):
         strip((x,y+.682,.326),(x,y+.877,.326), brass, [(0,.051),(.36,.076),(1,.008)])
     elif library:
         # Steep tiled cross-gable with a quatrefoil set under the eaves.
-        face([(x-.361,y-.078,z+.09), (x+.361,y-.078,z+.09), (x,y+.396,z+.09)], "bca78c")
+        face([(x-.361,y-.044,z+.09), (x+.361,y-.044,z+.09), (x,y+.396,z+.09)], "bca78c")
         for s in (-1,1):
             def roof_point(t, u):
-                return x+s*t*.421, y+.431-t*.534, u
+                return x+s*t*.421, y+.431-t*.468, u
             for i in range(5):
                 for j in range(7):
                     a, b = -.203+.142*j, -.063+.142*j

@@ -137,13 +137,15 @@ def churchyard():
                 m.box(u, .141*i, v, .186 if i%2 else .153, .142, .168,
                       m.pick(chalk), .026)
             m.box(u, 1.137, v, .101, .481, .102, chalk[1])
-            taper((u, 1.636, v), (u, 1.976, v), .088, .009, chalk[2], 5)
+            # The four corner finials stand on the ledge outside the spire.
+            m.box(u, 1.628, v, .155, .084, .155, chalk[2])
+            taper((u, 1.706, v), (u, 1.946, v), .062, .009, chalk[2], 5)
     for i in (-1, 1):
         lancet(x+i*.087, .429, -.138, .143, .587, "efb866")
     m.strip((x, 1.206, z), (x, 1.595, z), m.brass,
             [(0, .193), (.107, .199), (.318, .134), (.723, .105), (1, .033)], 12)
     drum(x, z, 1.143, .092, .039, m.iron, 6)
-    spire(x, z, .406, 1.642, .717, slate)
+    spire(x, z, .295, 1.656, .703, slate)
     # Broken cloister wall behind the sunken western graves.
     m.wall(-1.297, -.77, 1.301, 5, along_z=True, ruin=True)
     gothic.creeper(-.798, .902, -.117, .728)
@@ -164,7 +166,7 @@ def churchyard():
         m.box(x,.311,.459,.134,.078,.143,m.iron)
         m.beam((x,.661,-.15),(x,.661,.571),.075,m.timber)
         m.rod((x,.642,.527),(x,.642,.548),.021,m.brass,6)
-    porch(.717,.321,.573,.494,slate)
+    porch(.706,.243,.573,.494,slate)
     # Waist-high iron wicket between the two stone pads of the lychgate.
     with finish("Alloy"):
         for s in (-1,1):
@@ -592,12 +594,12 @@ def hideout():
         m.box(.121*i-.487,.061,.282,.116,m.rand(.052,.073),.809,m.pick((m.bark,m.wood,m.oak)))
     for s in (-1,1):
         x = .458*s
-        m.box(x,0,.517,.142,.736,.126,m.post)
+        m.box(x,0,.517,.142,.692,.126,m.post)
         m.box(x,.206,.517,.149,.061,.157,m.iron)
         m.beam((x,.485,.517),(x*.512,.679,.517),.061,m.wood)
-        m.beam((x,.703,.614),(x,.893,-.151),.074,m.timber)
-    m.beam((-.593,.697,.529),(.594,.697,.551),.087,m.oak)
-    m.roof(0,.244,1.186,.781,.724,.201,("66422a","674936","84593c","76503a"),lean=True)
+        m.beam((x,.669,.614),(x,.821,-.151),.064,m.timber)
+    m.beam((-.593,.67,.529),(.594,.67,.551),.073,m.oak)
+    m.roof(0,.244,1.186,.781,.744,.173,("66422a","674936","84593c","76503a"),lean=True)
     m.crate_frame(-.227,.129,.428,.323,.318,False)
     m.barrel(.329,.332,.116,.122)
     m.box(.121,.015,.734,.559,.076,.134,m.timber)
@@ -1144,22 +1146,19 @@ def medusa_stores():
     drum(0,.287,.818,.009,.256,shadow,14)
 
 
-def scale_cupola(x, y, z, r, h, depth, count):
-    """Raised scalloped copper sheets overlap the lower edge of each course."""
+def scale_cupola(x, y, z, r, h, count):
+    """Circular copper courses with folded lower edges and raised radial ribs."""
     patina = ("45625d", "3c5a51", "597c71", "59766a", "426960")
     with finish("Alloy"):
         profile = [(0,1),(.085,1.04),(.24,.927),(.467,.868),(.677,.656),(.851,.319),(1,.127)]
-        m.strip((x,y,z), (x,y+h,z), "273f3b", [(t,r*w) for t,w in profile], count, aspect=depth)
-        m.strip((x,y-.032,z),(x,y+.033,z),"282d2c",[(0,r),(.74,1.065*r),(1,1.014*r)],
-                count,aspect=depth)
+        m.strip((x,y-.032,z),(x,y+.085*h,z),"282d2c",[(0,r),(.74,1.065*r),(1,1.04*r)], count)
         for j in range(1,len(profile)-1):
             t, w = profile[j]
             u, v = profile[j+1]
             def pt(a, height, radius):
-                return x+r*radius*cos(a), y+h*height, z+depth*r*radius*sin(a)
+                return x+r*radius*cos(a), y+h*height, z+r*radius*sin(a)
             for i in range(count):
                 a, b = tau*i/count, tau*(i+1)/count
-                tip = pt((a+b)*.5,t-.047,w+.046)
                 # Salt is carried straight down by runoff. Drier upper
                 # plates hold onto their original red-brown cast.
                 stream = .65*sin(4*a+x)+.45*cos(7*a-x+.22*j)
@@ -1170,17 +1169,10 @@ def scale_cupola(x, y, z, r, h, depth, count):
                 else:
                     c = m.pick(patina)
                 left, right = pt(a,t,w+.017), pt(b,t,w+.017)
-                head = pt((a+b)*.5,u,v+.028)
-                shade = .66 if j==1 else 1.0
-                m.face([head,right,tip,left], c, shade)
-                m.face([left,pt(a,u,v+.016),head], c, .86)
-                m.face([head,pt(b,u,v+.016),right], c, 1.116)
-                if j==1:
-                    foot = pt((a+b)*.5,t-.103,w+.013)
-                    m.face([left,tip,foot], "283d38")
-                    m.face([tip,right,foot], "304038")
+                m.face([left,pt(a,u,v),pt(b,u,v),right], c, .76 if j==1 else 1.0)
+                m.face([pt(a,t,w),left,right,pt(b,t,w)], "283d38")
                 if i%4 == 0:
-                    m.rod(left, pt(a,u,v+.016), .014, "ad8255", 5)
+                    m.rod(left, pt(a,u,v), .014, "ad8255", 5)
         m.strip((x,y+h-.035,z), (x,y+h+.25,z), "bc9055",
                 [(0,.083),(.215,.087),(.356,.039),(.589,.055),(1,.006)], 9)
 
@@ -1214,9 +1206,17 @@ def naga_bank():
         drum(x,z,.256,.298,.112,stone[0],8)
         drum(x,z,.522,.085,.179,m.brass,8)
         lantern(x,.585,z,.114,"89c3ad")
-        scale_cupola(x,.994,z,.408,.464,1,16)
+        scale_cupola(x,.994,z,.408,.464,16)
     m.box(0,1.081,-.522,2.411,.117,.791,stone[2])
-    scale_cupola(0,1.184,-.505,1.168,.884,.352,32)
+    # Seat the dome on a central drum, leaving two parapeted terraces.
+    for s in (-1, 1):
+        m.box(s*.832,1.196,-.177,.745,.072,.089,stone[0])
+        m.box(s*1.153,1.196,-.567,.104,.074,.681,stone[0])
+        for i in range(4):
+            m.box(s*(.55+.201*i),1.264,-.177,.108,.103,.119,stone[1])
+    drum(0,-.498,1.177,.194,.424,stone[1],16)
+    drum(0,-.498,1.336,.068,.438,m.brass,16)
+    scale_cupola(0,1.39,-.498,.409,.683,20)
     # A smaller projecting copper drum links the two side kiosks.
     stair(.849, .974, 5, .038,.118, stone)
     m.box(0,0,.045,.821,.179,.487,stone[1])
@@ -1229,9 +1229,10 @@ def naga_bank():
                 drum(x,z,y,.055,.113,m.brass,8)
         m.box(x,.824,.141,.174,.144,.697,stone[0])
     m.arch(0,.574,.424,.381,11,stone,.113)
-    drum(0,.184,.917,.097,.509,stone[1],12)
-    drum(0,.184,1.008,.043,.526,m.brass,12)
-    scale_cupola(0,1.042,.184,.528,.457,.878,12)
+    m.box(0,.918,.132,.942,.103,.72,stone[1])
+    drum(0,.319,1.016,.071,.423,stone[1],12)
+    drum(0,.319,1.083,.043,.438,m.brass,12)
+    scale_cupola(0,1.124,.319,.41,.42,12)
 
 
 MODELS = {

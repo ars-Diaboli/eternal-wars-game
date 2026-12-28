@@ -41,11 +41,15 @@ def exchange():
         strip((x,.066,.551), (x,.941,.551), "817064",
               [(0,.093),(.22,.085),(.27,.05),(.88,.057),(1,.101)], 7)
         beam((x,.679,.554),(x,.938,.313),.047,timber)
-        beam((x,.927,-.116),(x,.927,.747),.057,post)
+        beam((x,.964,-.018),(x,.897,.578),.039,post)
     def awning(x, t, lift=0):
-        edge=.56-.124*x
-        return (x, 1.099-.105*t-(.111+.032*sin(24*x))*sin(t*tau/2)
-                -.044*t*(1-(x/.474)**2)+lift, -.169+edge*t)
+        edge=.478-.086*x
+        return (x, 1.141-.121*t-(.065+.017*sin(24*x))*sin(t*tau/2)
+                -.044*t*(1-(x/.474)**2)+lift, -.023+edge*t)
+    # The roller spans two wall brackets beyond the round clerestory.
+    for s in (-1, 1):
+        beam((s*.401, .875, -.121), (s*.401, 1.137, -.023), .049, post)
+    rod((-.489, 1.128, -.023), (.489, 1.128, -.023), .028, oak, 7)
     with finish("Timber"):
         for i in range(12):
             x = (i-6)*.079
@@ -323,10 +327,15 @@ def makeshift_shelter():
         rod((u,.036,.68),(u,.656+s*.086,.671),.031,post,6)
         rod((u,.634+s*.086,.678),(u+s*.088,.057,.877),.012,"b59871",5)
         rod((u+s*.088,0,.877),(u+s*.104,.119,.893),.023,wood,6)
-        beam((u,.626+s*.086,.671),(x,.968,-.134),.038,post)
+        # The edge ropes follow the sagging cloth to the ridge socket.
+        rod((u,.626+s*.086,.671),(u,.682+s*.086,.671),.026,wood,6)
     def tarp(u,v):
         ripple=.021*cos(u*21+.7*v)*sin(tau*v*.5)
-        return x+.374*u*(.235+v*.765), .982-.356*v-.114*sin(v*tau*.5)+.086*v*u+ripple-.112*(1-u*u)*v, v*.82-.14
+        return x+.364*u*(.053+v*.947), 1.051-.425*v-.114*sin(v*tau*.5)+.086*v*u+ripple-.112*(1-u*u)*v, v*.798-.127
+    beam((x, .038, -.127), (x, 1.057, -.127), .046, post)
+    for s in (-1, 1):
+        for j in range(7):
+            rod(tarp(s, j/7), tarp(s, (j+1)/7), .016, "74583d", 5)
     for i in range(10):
         for j in range(7):
             a,b,c,d=i/5-1,(i+1)/5-1,j/7,(j+1)/7

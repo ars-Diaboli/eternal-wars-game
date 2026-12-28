@@ -146,9 +146,9 @@ def canvas(x, z, w, d, y, rise, palette):
     for s in (-1, 1):
         for t in (-1, 1):
             a, b = x+s*(w*.5-.045), z+t*(d*.5-.055)
-            box(a, .056, b, .053, y+.012, .056, post)
-            beam((a, y-.223, b), (a-s*.173, y, b), .039, timber)
-        box(x, y-.037, z+s*(d*.5-.055), w, .054, .049, wood)
+            box(a, .056, b, .053, y-.112, .056, post)
+            beam((a, y-.261, b), (a-s*.173, y-.066, b), .039, timber)
+        box(x, y-.124, z+s*(d*.5-.055), w, .054, .049, wood)
         for i in range(12):
             tint = palette[i//2 % len(palette)]
             def point(u, v, hem=0):
@@ -161,8 +161,8 @@ def canvas(x, z, w, d, y, rise, palette):
                 face(patch[::-s], tint, .65)
             drop = rand(.068, .102)
             face([point(i, 1), point(i, 1, drop), point(i+1, 1, drop+.018), point(i+1, 1)][::s], tint)
-        beam((x+s*(w*.5-.045), y, z-d*.46), (x+s*(w*.5-.045), y+rise, z), .041, wood)
-        beam((x+s*(w*.5-.045), y, z+d*.46), (x+s*(w*.5-.045), y+rise, z), .041, wood)
+        beam((x+s*(w*.5-.045), y-.062, z-d*.46), (x+s*(w*.5-.045), y+rise-.073, z), .041, wood)
+        beam((x+s*(w*.5-.045), y-.062, z+d*.46), (x+s*(w*.5-.045), y+rise-.073, z), .041, wood)
 
 
 def counting_house():
@@ -171,9 +171,9 @@ def counting_house():
         for j in range(6):
             box(s*.437, .081+j*.148, -.805, .86, .145, .058, pick((bark, post, wood, timber)))
         for x in (.035, .851):
-            box(x*s, .047, -.758, .065, 1.116, .072, bark)
+            box(x*s, .047, -.758, .065, .991, .072, bark)
         beam((s*.062, .233, -.763), (s*.821, .979, -.763), .043, timber)
-        beam((s*.858, .928, -.76), (s*.858, 1.401, -.375), .049, post)
+        beam((s*.858, .928, -.76), (s*.858, 1.325, -.395), .049, post)
         for j in range(5):
             box(s*.843, .09+j*.12, -.424, .058, .111, .676, pick((post, timber, wood)))
         beam((s*.851, .079, -.074), (s*.851, .61, -.729), .047, bark)
@@ -205,15 +205,15 @@ def marketplace():
 
     apron()
     counting_house()
-    canvas(0, -.377, 1.844, 1.021, 1.063, .39, ("a66032", "bf965a", "99422b"))
+    canvas(0, -.395, 1.844, .985, 1.063, .39, ("a66032", "bf965a", "99422b"))
     # Project the covered counters into both forward cells. Raise the buyer's side.
     for s in (-1, 1):
         x = s*.481
-        canvas(x, .376, .862, .783, .894+.069*s, .227,
+        canvas(x, .455, .862, .668, .894+.069*s, .227,
                ("74372b", "8e4031", "c6ab7c") if s < 0 else ("305357", "416662", "b39a69"))
         table(x, .573, .691, .419, .337)
         lantern(.236*s, .702, .789, .068, "ffb253")
-        beam((s*.889, .8, .717), (s*.21, .848, .793), .032, wood)
+        beam((s*.889, .701+.069*s, .717), (s*.21, .749+.069*s, .793), .032, wood)
         for j in range(3):
             box(x, .087+.084*j, .774, .642, .082, .041, pick((timber, wood, post)))
         for t in (-1, 1):
@@ -249,14 +249,15 @@ def marketplace():
     # Counterpoised bronze scales over the market ridge.
     rod((0, .02, -.38), (0, 1.956, -.38), .055, post, 10)
     rod((0, 1.31, -.38), (0, 1.925, -.38), .069, brass, 10)
+    rod((0, 1.375, -.38), (0, 1.429, -.38), .099, brass, 10)
     beam((-.573, 1.812, -.38), (.573, 1.744, -.38), .051, brass)
     for s in (-1, 1):
         x = .473*s
-        y = 1.529-.028*s
+        y = 1.579-.028*s
         strip((x, y-.063, -.38), (x, y, -.38), "b48035", [(0, .058), (1, .159)], 12)
         for i in range(3):
             a = tau*i/3
-            rod((x+.15*cos(a), y, -.38+.15*sin(a)), (x, y+.251, -.38), .009, brass, 5)
+            rod((x+.15*cos(a), y, -.38+.15*sin(a)), (x, y+.201, -.38), .009, brass, 5)
         rod((x, y, -.38), (x, y+.018, -.38), .16, brass, 12)
         rod((x, y+.017, -.38), (x, y+.021, -.38), .135, "996431", 12)
 

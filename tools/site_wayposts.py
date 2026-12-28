@@ -535,17 +535,18 @@ def gate_jamb(x, pigment, n, quest):
                 m.strip((u, .148, z), (u, .876, z), m.pick(steel),
                         [(0, .025), (.147, .017), (.757, .017), (.819, .024), (.932, .021), (1, .002)], 6)
         # A rider sees the same lock from either approach, even on a turned gate.
-        face = panel(0, .482, .179, .365 if quest else .252, width=.646)
+        # Keep the entire tilted crown in front of the mounting plate.
+        face = panel(0, .448, .228, .128, width=.616)
         def mounted(u, v, d):
             dx, y, z = face(u, v, d)
             return x+s*dx, y, z*s
         # Overhanging stone brow and recessed mounts frame the emblem.
         for j in (-1, 1):
             for i in range(5):
-                m.box(x+.113*j, .149+.111*i, s*.184, .045, .109,
+                m.box(x+.113*j, .149+.111*i, s*.146, .045, .109,
                       .131-.012*i, m.pick(stone), .026)
         with finish("Alloy"):
-            m.box(x, .283, s*.151, .158, .358, .079, m.pick(steel))
+            m.box(x, .259, s*.158, .158, .372, .069, m.pick(steel))
             (writ if quest else escutcheon)(mounted, pigment, n)
         with finish("Earth"):
             for j in range(5):

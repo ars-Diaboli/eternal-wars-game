@@ -116,8 +116,10 @@ def ogive(x, z, top, half, palette=ashlar):
     strip((x, top-.114, z), (x, top+.039, z), palette[0], [(0, .037), (1, .073)], 5)
 
 
-def pinnacle(x, z, y, radius, height, tiles, jewel):
+def pinnacle(x, z, y, radius, height, tiles, jewel, level):
     # Steep, lapped slate courses with a flared skirt and gilt finial.
+    depth = .392 if level < 3 else radius
+
     def course(t):
         return (x, y+t*height, z), radius*(.035+.965*(1-t)**1.39)
 
@@ -125,13 +127,13 @@ def pinnacle(x, z, y, radius, height, tiles, jewel):
         a, r = course(i/6)
         b, q = course((i+1)/6)
         strip(a, b, tiles[i%len(tiles)], [(0, r), (.15, r*.926), (1, q*.883)],
-              8, tau/16, aspect=.376/radius)
+              8, tau/16, aspect=depth/radius)
     for i in range(8):
         angle = (i+.5)*tau/8
         path = []
         for t in (0, .28, .63, .94):
             point, r = course(t)
-            path.append((x+cos(angle)*r, point[1], z+sin(angle)*r*.376/radius))
+            path.append((x+cos(angle)*r, point[1], z+sin(angle)*r*depth/radius))
         for a, b in zip(path, path[1:]):
             rod(a, b, .014, bronzework, 4)
     turned(x, z, brass, [(y+height-.055, .045), (y+height+.052, .058)], 7)
@@ -213,7 +215,7 @@ def shrine(level):
         (("57465e", "423952", "685072"), "dc9efa")
     ][level-1]
     # One illuminated bay and one spire for every spell tier.
-    width = (1.076, 1.769, 1.811)[level-1]
+    width = (1.036, 1.684, 1.811)[level-1]
     span = (width-.231)/level
     cornice = 1.008+.082*level
     paving(.243 if level == 1 else .451, .454 if level == 1 else .641)
@@ -244,7 +246,9 @@ def shrine(level):
             box(u+(j-2)*span*.164, .223, -.453, span*.161, .026, .383,
                 choose(gothic.ashlar))
         height = .499+.051*level+(.247 if level == 3 and i == 1 else 0)
-        pinnacle(u, -.477, cornice+.101, span*.5+.058, height, tiles, jewel)
+        # Compensate for the shallower single-row fit and leave each skirt clear of its neighbour.
+        radius = min(.303, span*.46)
+        pinnacle(u, -.477, cornice+.101, radius, height, tiles, jewel, level)
         rod((u, cornice, -.423), (u, cornice-.338, -.423), .024, brass)
         gem(u, cornice-.417, -.423, .085, jewel)
         for s in (-1, 1):
@@ -553,8 +557,8 @@ def narthex():
             for i in range(7):
                 z=-.147+.106*i
                 a,b,c=(0,1.322,z),(s*.352,1.029,z),(s*.539,.966,z)
-                beam(a,b,.104,choose(copper),.37)
-                beam(b,c,.104,choose(copper),.37)
+                beam(a,b,.042,choose(copper),2.55)
+                beam(b,c,.042,choose(copper),2.55)
                 for u,v in ((a,b),(b,c)):
                     rod((u[0],u[1]+.022,z-.051),(v[0],v[1]+.022,z-.051),.012,bronzework,4)
         # Pale stone tympanum below the last bay, with a punched oculus.
@@ -578,13 +582,13 @@ def sanctuary():
     step(0, -.49, 0, 2.533, .88, .101, umber)
     step(0, -.49, .097, 2.417, .799, .114, ivory)
     # A ribbed beaten-gold cupola and matching side apses above the cloister.
-    for x, r, h in [(0, .681, 1.116), (-.91, .383, .846), (.91, .383, .846)]:
+    for x, r, h in [(0, .461, 1.272), (-.937, .363, .846), (.937, .363, .846)]:
         z = -.491
-        scale = .428/r
+        scale = .424/r if x == 0 else 1
         turned(x, z, "a79478", [(.2, .838*r), (h, .838*r)], 12, .87*scale)
         for i in range(-2, 3):
             a = i*tau/12
-            lancet(x+sin(a)*.821*r, .289, z+.366*cos(a), .129, h-.407, "ffe0a2", a)
+            lancet(x+sin(a)*.821*r, .289, z+.785*r*scale*cos(a), .129, h-.407, "ffe0a2", a)
         for j in range(3):
             y = h-.12+j*.077
             turned(x, z, choose(gothic.ashlar), [(y, .93*r), (y+.063, .941*r)], 12, scale)
@@ -690,12 +694,16 @@ def temple():
     for s in (-1, 1):
         face([(.81*s, .959, -.481-.389*s), (.81*s, 1.504, -.481), (.81*s, .959, -.481+.389*s)], "ae805d")
     # The rising sun has its own pediment above the portico.
-    face([(-.68, .976, -.072), (.68, .976, -.072), (0, 1.434, -.462)], "6c3426")
+    peak = (0, 1.462, -.294)
+    face([(-.68, 1.005, -.054), (.68, 1.005, -.054), peak], "6c3426")
+    beam((-.69, .994, -.054), (.69, .994, -.054), .042, ivory)
     for s in (-1, 1):
-        beam((s*.687, .947, -.071), (0, 1.441, -.459), .057, ivory)
+        corner = (s*.68, 1.005, -.054)
+        face([corner, (0, 1.455, -.474), peak][::s], "944637")
+        beam(corner, peak, .053, ivory)
     for i in range(11):
         a = i*tau/20
-        rod((0, .988, -.065), (.4*cos(a), .987+.216*sin(a), -.066-.183*sin(a)), .021, brass, 5)
+        rod((0, 1.021, -.042), (.4*cos(a), 1.021+.216*sin(a), -.042-.113*sin(a)), .021, brass, 5)
     # A rear prayer turret rises through the terracotta courses.
     x, z = -.471, -.534
     turned(x, z, "baac8f", [(1.116, .224), (1.761, .221)], 8)
@@ -736,8 +744,8 @@ def temple():
         # A slate hood projects over the entrance, resting on oak corbels.
         beam((.414+s*.225,.524,-.171),(.414+s*.225,.812,-.035),.058,oak)
         for i in range(5):
-            z = -.387+.086*i
-            beam((.414,1.116,z),(.414+s*.292,.854,z),.087,choose(copper),.63)
+            z = -.297+.081*i
+            beam((.414,.932,z),(.414+s*.292,.811,z),.081,choose(copper),.63)
     for i in range(4):
         step(.414,-.072+i*.093,0,.487-.032*i,.109,.137-.034*i,choose(gothic.ashlar))
 
