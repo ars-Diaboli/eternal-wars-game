@@ -710,11 +710,15 @@ def construct(m, spine):
     width = .244 if royal else .253
     gilded = m.name == 'golden-golem'
     if gilded:
-        metal, plate, trim, dark, width = 13, 'dc993e', 'ffd780', '5a3924', .266
+        metal, plate, trim, dark, width = 13, 'bb8032', 'efc871', '432919', .266
 
     def studs(joint, positions):
         for p in positions:
-            m.oval(joint, trim, p, (.013, .013, .013), 4, METAL)
+            if gilded:
+                # Shallow brass rivets, leaving the budget for articulated plates.
+                m.loft(joint, trim, [(p-.009*Y,.008,.008), (p+.009*Y,.008,.008)], 3, METAL)
+            else:
+                m.oval(joint, trim, p, (.013, .013, .013), 4, METAL)
 
     def shell(joint, center, rings, peak, n=12):
         # Tapered, raised lips with a shaped front, returning round the back.
@@ -724,7 +728,9 @@ def construct(m, spine):
             a = tau*(i-start)/n
             p = m.xyz[i]
             p[1] += peak * max(0, cos(a))**4
-            if royal:
+            if gilded:
+                p[0] += .009*max(0, cos(a))**4
+            elif royal:
                 p[0] += .017*max(0, cos(a))**10
 
     def escutcheon(joint, center, depth, width, length):
@@ -768,11 +774,11 @@ def construct(m, spine):
         -.054 if royal else .047, 16)
     if gilded:
         # Faceted blue compass rose set directly into the convex breast.
-        center = v(.218, .798)
-        peak = m.point(spine, center+.028*X, '476df0', METAL)
+        center = v(.225, .801)
+        peak = m.point(spine, center+.024*X, '517af9', METAL)
         for i in range(16):
             a = tau*i/16
-            r = (.091 if i%4 == 0 else .075) if i%2 == 0 else .03
+            r = (.079 if i%4 == 0 else .067) if i%2 == 0 else .029
             radial = Y*cos(a)+Z*sin(a)
             p = center + r*radial - 1.53*r*r*X
             m.point(spine, p, '1b365e' if i%2 else ROYAL, METAL)
@@ -789,7 +795,15 @@ def construct(m, spine):
     else:
         studs(spine, [v(.198*cos(t), .689+.047*max(0, cos(t))**4, .229*sin(t))
                       for t in (tau*i/18 for i in range(18))])
-    for i in range(2 if royal else 1):
+    if gilded:
+        # Curved nested plackart behind the breastplate, above a gilded belt.
+        shell(spine, v(0, .587), [(-.053,.183,.194,dark), (-.026,.196,.206,trim),
+              (-.015,.194,.204,plate), (.096,.189,.20,plate), (.137,.189,.196,dark)], -.005, 16)
+        shell(0, v(0, .559), [(-.024,.191,.209,trim), (-.013,.199,.219,plate),
+              (.019,.197,.212,plate), (.027,.196,.21,trim)], -.006, 14)
+        escutcheon(0, v(.091, .469), .123, .113, .167)
+        leaf(0, v(.228, .404), X, .088)
+    for i in range(0 if gilded else 2 if royal else 1):
         shell(spine, v(0, .594+.059*i), [
             (0, .178, .189, trim), (.012, .183, .192, plate),
             (.073, .164, .179, dark)], -.042 if royal else 0)
@@ -816,9 +830,10 @@ def construct(m, spine):
     # Recessed slit under a projecting brow. The sword carrier also has a
     # vertical vent in its lower visor.
     shell(head, c, [(-.1, .092, .105, dark), (.008, .091, .105, '0d0e13'),
-                    (.026, .112, .117, trim if royal else dark),
+                    (.026, .112, .117, trim if royal or gilded else dark),
                     (.049, .106, .115, plate), (.086, .093, .1, plate),
-                    (.116, .065, .069, plate), (.128, .027, .028, trim)], -.016 if royal else 0)
+                    (.116, .065, .069, plate), (.128, .027, .028, trim)], -.016 if royal else 0,
+          18 if gilded else 12)
     if gilded:
         # The eye slit stops at the temples. The bronze hood curls round it.
         m.loft(head, ICE, [(c+v(.085,.003),.027,.073), (c+v(.085,.016),.029,.073,FROST)],
@@ -875,8 +890,9 @@ def construct(m, spine):
         shin = m.bone('Shin', thigh, knee, s)
         foot = m.bone('Hoof', shin, ankle, s)
         if gilded:
-            m.loft(thigh, plate, [(knee, .081, .079, dark), (.58*knee+.42*hip, .097, .094),
-                                  (hip, .113, .102)], 9, metal)
+            m.loft(thigh, plate, [(knee-.023*Y, .091, .088, dark),
+                                  (knee+.028*Y,.106,.099,trim), (.58*knee+.42*hip, .114, .108),
+                                  (hip, .121, .111)], 11, metal)
         else:
             m.loft(thigh, plate, [(knee-.029*Y, .082, .084, dark), (knee+.028*Y, .09, .09, dark),
                                   (knee+.042*Y, .099, .098, trim), (.58*knee+.42*hip, .108, .104),
@@ -890,7 +906,14 @@ def construct(m, spine):
         shell(shin, knee+.018*X, [
             (-.042, .091, .107, trim), (-.018, .095, .115, plate), (.031, .095, .113, plate),
             (.053, .079, .104, trim)], -.029, 10)
-        if not gilded:
+        if gilded:
+            shell(shin, ankle, [(0,.106,.09,trim),(.024,.107,.094,plate),
+                  (.058,.098,.091,plate)], .009, 10)
+            escutcheon(shin, knee+v(.046,-.003), .089, .112, .092)
+            m.loft(shin, plate, [(knee+.105*X,.051,.068,dark),
+                  (knee+.125*X,.046,.062,trim),(knee+.135*X,.039,.056),
+                  (knee+.147*X,.017,.024)],8,metal,X,Y)
+        else:
             escutcheon(shin, knee+v(.049,-.003), .099, .099, .095)
             m.vane(shin, ankle+v(.092,.012), knee+v(.111,-.048),
                    .045, X, plate, trim, metal, .66)
@@ -904,7 +927,10 @@ def construct(m, spine):
                             (ankle+toe-.022*Y, .153, .098),
                             (ankle+.56*toe+.008*Y, .131, .093),
                             (ankle+.036*Y, .079, .076)], 10, metal)
-        for j in range(3 if royal or gilded else 2):
+        if gilded:
+            shell(foot, ankle+1.62*toe, [(-.074,.133,.107,trim),(-.058,.132,.107,plate),
+                  (-.019,.115,.104,plate),(.007,.082,.084,trim),(.017,.039,.043,plate)], 0)
+        for j in range(0 if gilded else 3 if royal else 2):
             p = ankle+(1.07+.5*j)*toe-.022*j*Y
             shell(foot, p, [(-.021, .085, .104, trim), (-.012, .084, .103, plate),
                             (.013, .067, .089, plate)], -.009, 8)
@@ -923,9 +949,18 @@ def construct(m, spine):
             shell(upper, shoulder+v(0, -.113-i*.052, s*(.052+.023*i)), [
                 (-.03, .124, .112, trim), (-.017, .128, .115, plate),
                 (.064, .109, .101, plate)], .021, 10)
-        shell(upper, shoulder+.036*side, [(-.078, .171, .148, trim), (-.057, .176, .152, plate),
-                                         (.041, .154, .143, plate), (.097, .113, .115, plate),
-                                         (.12, .055, .061, trim)], .022, 12)
+        if gilded:
+            shell(upper, shoulder+.036*side, [(-.093,.165,.158,dark),(-.081,.178,.166,trim),
+                  (-.045,.179,.165,plate),(.011,.172,.158,plate),(.074,.141,.129,plate),
+                  (.106,.102,.091,plate),(.127,.048,.045,trim)], .011, 14)
+            leaf(upper, shoulder+v(0,-.045,.199*s), side, .09)
+            for i in range(3):
+                p = shoulder+v(.172,-.056,.014*s+.038*s*i)
+                m.vane(upper,p,p+v(-.012,.076-.009*i,.031*s),.011,X,BRONZE,EDGE,METAL,.77)
+        else:
+            shell(upper, shoulder+.036*side, [(-.078, .171, .148, trim), (-.057, .176, .152, plate),
+                                              (.041, .154, .143, plate), (.097, .113, .115, plate),
+                                              (.12, .055, .061, trim)], .022, 12)
         if royal:
             leaf(upper, shoulder+v(0, -.054, s*.193), side, .133)
             # A rolled crescent stands above the collar to catch descending blows.
@@ -962,6 +997,11 @@ def construct(m, spine):
         if gilded:
             # Rows of shallow rivets follow the forged lip of the vambrace.
             tangent = unit(np.cross(axis, Z))
+            m.loft(fore, plate, [(elbow-.02*axis,.099,.098,dark),
+                    (elbow-.006*axis,.118,.112,trim), (elbow+.016*axis,.116,.113),
+                    (elbow+.046*axis,.111,.114,trim)], 12, metal, axis, Z)
+            m.loft(fore, plate, [(hand-.092*axis,.091,.092,dark),
+                 (hand-.078*axis,.103,.101,trim), (hand-.042*axis,.107,.099)], 11, metal, axis, Z)
             for offset, radius in ((.025,.112), (np.linalg.norm(hand-elbow)-.069,.093)):
                 studs(fore, [elbow+axis*offset+radius*(tangent*cos(t)+Z*sin(t))
                              for t in (tau*i/8 for i in range(8))])
@@ -970,13 +1010,17 @@ def construct(m, spine):
             studs(thigh, [hip+v(.029+.117*cos(t), -.067, .043*s+.108*sin(t))
                           for t in (tau*i/9 for i in range(9))])
         if gilded:
-            m.oval(grip, plate, hand, (.099, .107, .096), 8, metal)
+            m.loft(grip, plate, [(hand-.076*Y,.092,.063,dark), (hand-.038*Y,.104,.082),
+                                 (hand,.103,.08,trim), (hand-.067*axis,.078,.073)], 10, metal)
             for i in range(4):
-                q = hand+.039*(i-1.5)*blade
-                q += v(.014, -.052, .042) if carry else v(.069, -.031)
-                m.tube(grip, plate, q+.036*side, q-.062*Y, .034, .032, 6, metal)
-                m.tube(grip, dark, q-.063*Y, q-.052*Y-.067*side, .029, .023, 5, METAL)
-            m.tube(grip, plate, hand+.081*side, hand+.077*X-.009*Y+.021*side, .047, .035, 7, metal)
+                q = hand+.045*(i-1.5)*unit(v(1,.34,-.16*s))
+                m.loft(grip, plate, [(q+.068*side,.026,.024,trim),
+                      (q+.076*side-.05*Y,.029,.026), (q+.052*side-.087*Y,.027,.023),
+                      (q-.018*side-.09*Y,.024,.021,dark),(q-.047*side-.042*Y,.017,.017)],
+                      5, metal, unit(-Y-side), X)
+            m.loft(grip, plate, [(hand+v(.073,.021,-.039*s),.041,.033),
+                  (hand+v(.115,-.027,-.039*s),.037,.033),
+                  (hand+v(.061,-.078,.011*s),.033,.026,trim)],6,metal,-Y,X)
         else:
             # A gauntlet has a broad metacarpal plate above four separate,
             # curled fingers. The thumb overlaps the first two knuckles.
@@ -2029,7 +2073,7 @@ def thane_leg(m, s, storm):
     thigh = m.bone('Thigh', 0, hip, s)
     shin = m.bone('Shin', thigh, knee, s)
     foot = m.bone('Hoof', shin, ankle, s)
-    cloth, hide = '504755', '4b3935'
+    cloth, hide = '302933', '3b2b28'
     m.loft(thigh, cloth, [(knee-.036*Y, .067, .071, SHADOW),
                           (knee-.01*Y, .098, .089), (knee+.031*Y, .083, .076, DARK),
                           (.45*knee+.55*hip, .11, .113), (hip, .11, .109)],
@@ -2041,17 +2085,17 @@ def thane_leg(m, s, storm):
                          (ankle+toe-.051*Y, .139, .072), (ankle+toe-.018*Y, .124, .071),
                          (ankle+.041*Y, .067, .061)], 10, 7)
     # Cross-bound leather puttees or chased bronze greaves.
-    edge = GOLD if storm else '866951'
+    edge = 'baa06a' if storm else '716251'
     if storm:
         m.loft(shin, IRON, [(ankle+.01*Y, .072, .066, GOLD),
                              (.44*ankle+.56*knee, .081, .078), (knee, .092, .089, GOLD)], 9, 13)
-    for i in range(3):
+    for i in range(2 if storm else 3):
         for sign in SIDES:
             start = len(m.xyz)
             for j in range(10):
                 a = tau*j/10
                 for d in (-.026, .026):
-                    t = .18+.249*i+.121*sign*sin(a)+d
+                    t = (.25+.39*i if storm else .18+.249*i)+.121*sign*sin(a)+d
                     center = ankle*(1-t)+knee*t
                     r = (.076 if storm else .066)+.026*t
                     m.point(shin, center+v(r*cos(a),0,-r*sin(a)), edge, METAL if storm else 7)
@@ -2064,57 +2108,67 @@ def thane_leg(m, s, storm):
         for side in SIDES:
             m.tube(foot, '786653',center,center+v(0,-.037,.067*side),.012,n=5,finish=7)
     # Ragged split skirt, individually weighted to the moving thighs.
-    col = '867571' if not storm else '776050'
-    m.loft(thigh, col, [(.64*knee+.36*hip, .125, .126, 'b39772'),
+    col = '61504b' if not storm else '665345'
+    m.loft(thigh, col, [(.64*knee+.36*hip, .125, .126, '9c8464'),
                          (.36*knee+.64*hip, .124, .129),
                          (hip+.056*Y, .104, .104, hide, 0)], 12, 13 if storm else 7, folds=.07)
-    for i in range(7):
-        a = i*tau/10-.33
+    for i in range(5):
+        a = i*tau/7-.33
         p = .58*knee+.42*hip+v(.115*cos(a), .016, s*.12*sin(a))
-        m.vane(thigh, p, p+v(.015, -.067-.039*(i%2), .028*s), .046,
-               v(cos(a),0,s*sin(a)), col, 'c5b7a3' if storm else hide, FUR)
+        m.vane(thigh, p+.076*Y, p+v(.015, -.058-.041*(i%2), .033*s), .061,
+               v(cos(a),0,s*sin(a)), col, 'b9a489' if storm else hide, 7,.38)
 
 
 def thane_face(m, spine, skin, storm):
     c = v(.053, 1.155)
     head = m.bone('Skull', spine, v(.026,1.053))
-    m.loft(head, skin, [(c+v(.029,-.102), .054, .05),
-                        (c+v(.019,-.054), .078, .073),
-                        (c+v(.004,-.006), .084, .081),
-                        (c+v(-.007,.036), .096, .082),
-                        (c+v(-.013,.079), .078, .068),
-                        (c+v(-.013,.101), .046, .044)], 12, 10)
-    m.loft(head, skin, [(c+v(.102,-.039), .013,.02), (c+v(.106,-.027), .02,.017),
-                         (c+v(.085,.021), .012,.01)], 6, 10)
+    m.loft(head, skin, [(c+v(.031,-.102), .048, .043),
+                        (c+v(.017,-.071), .067, .062,'4b5066'),
+                        (c+v(.012,-.037), .074, .063),
+                        (c+v(.006,-.021), .081, .074,'94a2bb'),
+                        (c+v(.003,.008), .078, .071),
+                        (c+v(-.004,.029), .092, .074,'99abc6'),
+                        (c+v(-.013,.065), .082, .069),
+                        (c+v(-.018,.093), .059, .054),
+                        (c+v(-.025,.105), .027, .026,'b0bace')], 12, 10)
+    m.loft(head, skin, [(c+v(.091,-.04), .016,.017,'504b57'),
+                         (c+v(.103,-.03), .021,.016,'94a3bd'),
+                         (c+v(.085,.021), .013,.012)], 7, 10)
     beard = m.bone('Plume', head, c+v(.08,-.053), label='braid')
-    wool, white = 'b3b0a7', 'eee6d4'
+    wool, white = '8d8890', 'dedbd1'
     for s in SIDES:
         side = s*Z
         m.oval(head, skin, c+v(-.018,-.015,.08*s), (.016,.041,.013), 6, 10)
-        m.oval(head, '475273', c+v(.081,.001,.038*s), (.012,.016,.027), 5, 10)
+        m.oval(head, '272335', c+v(.078,.001,.037*s), (.011,.011,.024), 6, 10)
+        m.vane(head,c+v(.099,-.016,.016*s),c+v(.058,-.009,.067*s),.013,
+               X+.42*side,'96a2b3','625c70',10,.57)
         m.vane(head, c+v(.095,-.004,.012*s), c+v(.084,.004,.059*s), .007,
                X, ICE, FROST if storm else PALE, LIGHT)
         m.tube(head, skin, c+v(.095,.009,.009*s), c+v(.069,.025,.066*s), .014,.01,5,10)
-        m.vane(head, c+v(.102,.01,.004*s), c+v(.075,.023,.067*s), .009, X, wool, PALE, FUR)
+        m.vane(head, c+v(.104,.012,.004*s), c+v(.069,.024,.067*s), .012, X, wool, PALE, FUR,.42)
         m.vane(head, c+v(.118,-.048,.001*s), c+v(.101,-.111,.08*s),
                .022,X, white, wool, FUR, .94)
         m.vane(beard, c+v(-.011,-.017,.074*s), c+v(.124,-.183,.097*s),
                .031, side, wool, white, FUR, .46)
-    # Three lengths of rope braid, each wound through its own bronze clasp.
+    # A full beard under the chin breaks into three silver plaits.
+    m.loft(beard,wool,[(c+v(.136,-.261),.028,.034,white),
+         (c+v(.109,-.173),.049,.081), (c+v(.077,-.095),.051,.095,white),
+         (c+v(.052,-.041),.047,.07)],9,FUR,folds=.16)
     for s in (-1, 0, 1):
         a = c+v(.08-.033*abs(s), -.048, .057*s)
-        b = c+v(.171, -.282+.068*abs(s), .064*s)
-        r = .044-.015*abs(s)
+        b = c+v(.161, -.318+.09*abs(s), .057*s)
+        r = .031-.009*abs(s)
         for turn in SIDES:
-            points = [a+(b-a)*t + turn*r*.43*(Z*cos(tau*t*1.65)+X*sin(tau*t*1.65))
-                      for t in np.linspace(0,1,10)]
+            points = [a+(b-a)*t + (.029+.012*abs(s))*sin(tau*.5*t)*X
+                      + turn*r*.54*(Z*cos(tau*t*1.6)+X*sin(tau*t*1.6))
+                      for t in np.linspace(0,1,8)]
             axis = unit(points[-1]-points[0])
             across = Z if abs(axis[2]) < .8 else X
             m.loft(beard, wool, [(p, r*.82, .74*(r*.82), col)
-                                 for p, col in zip(points, [wool, white]*5)], 5, FUR, axis, across)
+                                 for p, col in zip(points, [wool, white]*4)], 4, FUR, axis, across)
         axis = unit(b-a)
-        m.tube(beard, GOLD, b-.013*axis, b+.02*axis, 1.16*r, 1.02*r, 7, 13)
-        m.vane(beard, b, b+v(.011,-.086,.011*s), r*.98, X, white, wool, FUR, .16)
+        m.tube(beard, 'a2834c', b-.01*axis, b+.014*axis, 1.16*r, 1.02*r, 6, 13)
+        m.vane(beard, b, b+v(.011,-.063,.011*s), r*.98, X, white, wool, FUR, .16)
     if storm:
         m.loft(head, '7d7981', [(c+.024*Y, .096,.089,GOLD),
                                  (c+.069*Y,.099,.085,GOLD)], 14, 13)
@@ -2146,7 +2200,13 @@ def thane_weapon(m, joint, p, axis, storm):
                                    (.118,.106,IRON),(.148,.111,GOLD),(.172,.092,STEEL)]],
                8, 13, edge, normal)
         for s in SIDES:
-            m.sun(joint, center+.109*s*normal, normal*s, .084, rays=6)
+            # A bright crossed knot on the dark steel face of the hammer.
+            m.sun(joint, center+.109*s*normal, normal*s, .064, rays=4)
+            for k in SIDES:
+                root = center+.105*s*normal+.127*k*edge
+                for t in SIDES:
+                    m.vane(joint, root, center+.105*s*normal+.044*k*edge+.056*t*axis,
+                           .009, s*normal, GOLD, EDGE, METAL,.28)
             tip = center+.143*s*edge+.092*normal
             arc(m, joint, tip-.134*axis, tip+.134*axis, .041*edge, .007)
         arc(m,joint,center+.14*edge-.106*axis,p+.155*axis+.059*Y,.059*normal,.006)
@@ -2172,6 +2232,12 @@ def thane_weapon(m, joint, p, axis, storm):
                 m.vane(joint, center+.051*s*edge+.042*i*normal,
                        center+.214*s*size*edge+.018*i*normal,.021,
                        normal*i,GOLD,EDGE,METAL,.16)
+                # Interlocked silver and brass kite inlay on both axe cheeks.
+                for k in SIDES:
+                    p = center+s*size*.14*edge+i*.028*normal
+                    for j in SIDES:
+                        m.vane(joint, p+.085*size*k*axis, p+.052*size*j*edge,
+                               .009, normal*i, '9f7345', EDGE, METAL,.21)
 
 
 def thane_arm(m, spine, s, skin, storm, weapon, pivot, axis):
@@ -2182,10 +2248,15 @@ def thane_arm(m, spine, s, skin, storm, weapon, pivot, axis):
     fore = m.bone('Forearm', upper, elbow, s)
     wrist = m.bone('Grip', weapon, hand, s)
     m.loft(upper, skin, [(elbow-.031*Y,.062,.066,skin,fore),
-                          (elbow+.047*Y,.073,.076),
-                          (.6*shoulder+.4*elbow+.018*X,.095,.089),
-                          (shoulder,.099,.098),(shoulder+.068*Y,.064,.071)], 10,10)
-    for i in range(2):
+                         (elbow+.047*Y,.073,.076),
+                         (.4*shoulder+.6*elbow+.023*X,.094,.084,'8593af'),
+                         (.6*shoulder+.4*elbow+.018*X,.098,.091),
+                         (shoulder,.102,.107),(shoulder+.068*Y,.064,.071)], 10,10)
+    if not storm:
+        for i in range(2):
+            root = .65*shoulder+.35*elbow+.089*s*Z
+            arc(m,upper,root,elbow+v(-.026+.054*i,.031,.067*s),.052*X,.004)
+    for i in range(2 if storm else 1):
         a = shoulder+v(.068,-.047*i,.073*s)
         b = .55*shoulder+.45*elbow+v(.105,-.038*i,.023*s)
         arc(m, upper, a, b, .021*Z, .007 if storm else .004)
@@ -2215,8 +2286,8 @@ def thane_arm(m, spine, s, skin, storm, weapon, pivot, axis):
 
 def thane(m, spine):
     storm = m.name == 'thunder-thane'
-    skin = '8294b7'
-    coat, hem = '243779', 'be9355'
+    skin = '697c9f'
+    coat, hem = '182d66', 'b09054'
     m.loft(spine, skin, [(v(0,.542),.148,.178,skin,0), (v(0,.701),.134,.148),
                           (v(.009,.878),.163,.223), (v(.008,.965),.146,.232),
                           (v(0,1.015),.095,.138), (v(.041,1.101),.077,.079)], 14,10)
@@ -2228,12 +2299,12 @@ def thane(m, spine):
         thane_leg(m, s, storm)
         thane_arm(m, spine, s, skin, storm, weapon, pivot, axis)
         m.oval(spine, skin, v(.116,.897,.097*s), (.079,.103,.119), 9,10)
-        m.oval(spine, '91847d',v(-.049,.996,.173*s), (.192,.097,.159), 9,FUR)
-        for i in range(11):
-            a = .31*i
-            root = v(-.043+.132*cos(a),1.054,.133*s+.096*s*sin(a))
-            tip = root+v(.078*cos(a),-.084-.032*(i%2),s*(.047+.066*sin(a)))
-            m.vane(spine,root,tip,.046,v(cos(a),0,s*sin(a)), 'bdb4a9','665a55',FUR,.43)
+        m.oval(spine, '746969',v(-.046,1.008,.167*s), (.181,.092,.154), 10,FUR)
+        for i in range(13):
+            a = .26*i
+            root = v(-.043+.139*cos(a),1.055+.013*cos(7*a),.137*s+.098*s*sin(a))
+            tip = root+v(.061*cos(a)-.031,-.08-.041*abs(sin(3*a)),s*(.044+.061*sin(a)))
+            m.vane(spine,root,tip,.039,v(cos(a),0,s*sin(a)), 'afa29b','48404a',FUR,.62)
         start = v(.145,.988,.142*s)
         m.tube(spine, hem, start-.022*X, start+.012*X,.041,n=9,finish=13)
         m.sun(spine,start+.014*X,X,.034,rays=6)
@@ -2247,17 +2318,20 @@ def thane(m, spine):
     m.tube(0,hem,v(.153,.604),v(.186,.604),.054,.051,12,13)
     m.sun(0,v(.187,.604),X,.046)
     sash = m.bone('Pennon', 0, v(.175,.559))
-    m.loft(sash, coat, [(v(.207,.211,-.014),.018,.046,hem),
+    m.loft(sash, coat, [(v(.209,.184,-.014),.013,.064,hem),
+                         (v(.219,.215,-.014),.021,.067),
                          (v(.226,.289,-.003),.028,.084),
                          (v(.177,.571),.018,.066)], 12,folds=.18)
     for s in SIDES:
         m.vane(sash,v(.198,.567,.042*s),v(.237,.226,.043*s),
                .012,X,hem,GOLD,METAL,.77)
     mantle = m.bone('Mantle', spine, v(-.113,.989))
-    base = v(-.383,.151) if storm else v(-.229,.688)
+    base = v(-.371,.17) if storm else v(-.231,.697)
     m.loft(mantle, coat if storm else '81746f',
-           [(base,.074,.318,hem if storm else '534b4a'),
-            (base+.049*Y,.079,.311),
-            (.55*base+v(-.073,.407),.077,.255),
-            (v(-.108,.983),.059,.208)],20,CLOTH if storm else FUR,folds=.22)
+           [(base,.071,.32,hem if storm else '534b4a'),
+            (base+.021*Y,.076,.316),
+            (base+.046*Y,.082,.313,hem if storm else '736664'),
+            (base+.058*Y,.082,.312),
+            (.55*base+v(-.073,.407),.082,.255),
+            (v(-.108,.983),.061,.208)],18,CLOTH if storm else FUR,folds=.26)
     m.vane(mantle,v(-.17,.958),base-.083*X+.034*Y,.071,-X,ROYAL,COBALT,TEAM,.37)

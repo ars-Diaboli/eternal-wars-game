@@ -3,7 +3,7 @@ from math import cos, sin, tau
 
 import numpy as np
 
-from beasts import barrel, horse_leg
+from beasts import barrel
 from skin import (BLUE, BRONZE, CLOTH, DARK, FUR, GOLD, IVORY, LIGHT, LINEN,
                   METAL, SHADOW, SIDES, STEEL, TEAM, X, Y, Z, Skin, blend, unit, v)
 
@@ -64,28 +64,71 @@ def cracks(m, b, anchor, scale, s):
         m.vane(b, a, p, .09*scale, s*Z, EMBER, FIRE, LIGHT)
 
 
+def charger_leg(m, coat, s, front, wild):
+    # Keep the original hoof and haunch centres but carry a single hide
+    # from the shoulder or stifle down the long cannon bone to the fetlock.
+    hip = v(.215 if front else -.322, .492, .121*s)
+    knee = v(.21-.041*s if front else -.384+.05*s, .255, .126*s)
+    ankle = knee + v(-.018*s if front else .042+.028*s, -.179)
+    leg = m.bone('Foreleg' if front else 'Haunch', 0, hip, s)
+    shank = m.bone('Hoof' if front else 'Hock', leg, knee, s)
+    flex = blend(leg, shank, .48)
+    bend = -.026 if front else .071
+    tendon = '483a3a' if wild else '493e40'
+    m.loft(leg, coat, [(ankle-.01*Y, .032, .036, coat, shank),
+                        (ankle+.021*Y, .039, .035, tendon, shank),
+                        (.28*knee+.72*ankle, .026, .024, coat, shank),
+                        (.82*knee+.18*ankle, .029, .028, coat, shank),
+                        (knee, .043, .039, tendon, flex),
+                        (.86*knee+.14*hip+.38*bend*X, .041, .039),
+                        (.57*knee+.43*hip+X*bend, .065 if front else .086, .058),
+                        (.3*knee+.7*hip+.81*bend*X, .086 if front else .123, .077),
+                        (hip+.013*Y, .098 if front else .133, .092),
+                        (hip+.101*Y, .106 if front else .124, .087, tendon),
+                        (hip+.173*Y-.016*X, .053, .042)], 9, FUR)
+    base = ankle+v(.037,-.073)
+    m.loft(shank, COAL, [(base, .059, .046), (base+.013*Y, .06, .048, '81331e'),
+                          (.52*base+.48*ankle, .05, .039, SLATE),
+                          (ankle+.011*Y, .039, .034, coat)], 8, HIDE)
+    m.tube(shank, FIRE if wild else EMBER, base, base+.008*Y, .06, .058, 9, LIGHT)
+    if wild:
+        flame(m, shank, base+v(-.046, .016, .016*s), .057)
+    else:
+        # Tendon highlight, continuing into a teardrop of shoulder muscle.
+        m.vane(leg, hip+v(.059, .093, .065*s), knee+v(.002, .041, .033*s),
+               .037, Z*s, tendon, coat, FUR, .58)
+        m.oval(leg, coat, hip+v(.012, .007, .063*s), (.079, .163, .032), 9, FUR)
+
+
 def horse(name):
     wild = name == 'nightmare'
     m = Skin(name, 2.15 if wild else 1.94)
-    coat = '292431' if wild else '36313c'
-    barrel(m, coat, [(-.45, .54, .073, .095), (-.36, .51, .195, .17),
-                     (-.20, .49, .157, .163), (.02, .47, .187, .181),
-                     (.20, .51, .19, .20), (.29, .51, .153, .15), (.35, .50, .116, .11)])
+    coat = '241f23' if wild else '31282a'
+    barrel(m, coat, [(-.469, .57, .057, .065), (-.422, .548, .133, .127),
+                     (-.351, .551, .17, .159), (-.268, .567, .136, .142),
+                     (-.16, .566, .122, .138), (-.059, .535, .154, .168),
+                     (.041, .523, .175, .181), (.17, .536, .19, .169),
+                     (.268, .523, .179, .16), (.338, .503, .13, .113), (.363, .501, .074, .075)])
     neck = m.bone('Neck', 0, v(.23, .55))
     m.loft(neck, coat, [(v(.20, .47), .135, .125, coat, 0),
-                        (v(.24, .65), .175, .152), (v(.28, .81), .16, .131),
-                        (v(.35, .94), .13, .11), (v(.42, 1.01), .087, .09)], 12, FUR)
+                        (v(.208, .634), .174, .148, coat, blend(0,neck,.58)),
+                        (v(.235, .733), .156, .125), (v(.261, .82), .138, .104),
+                        (v(.297, .911), .117, .096), (v(.351, .999), .109, .084),
+                        (v(.397, 1.043), .063, .059)], 13, FUR)
     skull = m.bone('Skull', neck, v(.407, .93))
     jaw = m.bone('Jaw', skull, v(.435, .872))
-    m.loft(skull, coat, [(v(.345, .975), .08, .069), (v(.433, .945), .129, .114),
-                         (v(.513, .934), .097, .092), (v(.573, .843), .067, .071),
-                         (v(.637, .77), .077, .081, SLATE), (v(.657, .738), .052, .061)],
-           10, FUR, X-Y, Z)
-    m.loft(jaw, coat, [(v(.424, .882), .091, .09), (v(.509, .783), .063, .055),
-                       (v(.589, .683), .043, .063, ASH)], 9, FUR, X-Y, Z)
+    m.loft(skull, coat, [(v(.353, 1.009), .053, .063), (v(.42, .976), .101, .099),
+                         (v(.461, .958), .103, .096), (v(.502, .935), .083, .091),
+                         (v(.541, .881), .062, .069), (v(.585, .825), .055, .061),
+                         (v(.622, .787), .062, .071, '433538'),
+                         (v(.64, .754), .05, .053), (v(.648, .74), .041, .039)],
+           12, FUR, X-Y, Z)
+    m.loft(jaw, coat, [(v(.424, .905), .084, .083), (v(.469, .851), .078, .058),
+                       (v(.537, .771), .054, .033), (v(.586, .721), .049, .029),
+                       (v(.61, .707), .033, .018)], 10, FUR, X-Y, Z)
     anchor = v(-.395, .632)
     tail = m.bone('Tail', 0, anchor)
-    for i in range(-6, 7):
+    for i in range(-5, 6):
         a = i*.016
         strand = (anchor+.32*a*Z, v(-.535, .571+.37*a, a),
                   v(-.627-.52*a, .432+.4*a, a), v(-.658-.76*a, .289+.43*a, a*.88),
@@ -97,16 +140,18 @@ def horse(name):
                EMBER if spark else SLATE], FUR, 5, .48)
     for s in SIDES:
         for front in (False, True):
-            horse_leg(m, coat, s, front, False)
-            hoof = len(m.joints)-1
-            base = m.joints[hoof][2]+v(.037-.018*s if front else .079+.028*s, -.252)
-            m.tube(hoof, EMBER, base, base+.035*Y, .059, .053, 8, LIGHT)
-            flame(m, hoof, base+v(-.04, .023, .025*s), .089 if wild else .042)
+            charger_leg(m, coat, s, front, wild)
         ear = v(.38, 1.004, .056*s)
         m.spike(skull, coat, ear, ear+v(-.06, .128, .039*s), .045, FUR)
-        hook(m, skull, v(.482, 1.006, .06*s), v(.47, 1.119, .101*s),
-             v(.194 if wild else .386, 1.269 if wild else 1.16, .13*s), .051,
-             COAL if wild else HORN, SLATE if wild else IVORY, 8)
+        horn = v(.461, 1.013, .055*s)
+        if wild:
+            path = [horn, v(.421, 1.104, .082*s), v(.336, 1.156, .119*s),
+                    v(.243, 1.195, .141*s), v(.139, 1.244, .158*s), v(.031, 1.239, .166*s)]
+        else:
+            path = [horn, v(.478, 1.077, .079*s), v(.472, 1.123, .096*s),
+                    v(.453, 1.159, .103*s), v(.425, 1.181, .116*s), v(.391, 1.186, .126*s)]
+        sweep(m, skull, path, [.044, .035, .029, .021, .011, .001],
+              [COAL, '473439', COAL, '604a42', '372c30', SLATE], HIDE, 8)
         if not wild:
             for i in range(7):
                 a = v(.313-.026*i, .987-.034*i, .059*s)
@@ -114,22 +159,23 @@ def horse(name):
                 sweep(m, neck, [a, a+v(-.119, .053, .074*s), a+v(-.224, -.032, .094*s),
                               a+v(-.253, -.156, .098*s), a+v(-.297, -.149+.036*q, .105*s)],
                       [.021, .031, .029, .017, .002], [COAL, SLATE, COAL, SLATE, COAL], FUR, 6, .71)
-        m.oval(skull, EMBER, v(.523, .947, .092*s), (.018, .013, .012), 8, LIGHT)
-        m.oval(skull, SHADOW, v(.669, .788, .059*s), (.027, .025, .02))
-        m.vane(skull, v(.449, 1.002, .092*s), v(.579, .946, .087*s), .029, Z*s,
-               SLATE, COAL, METAL)
+        m.oval(skull, SHADOW, v(.511, .948, .08*s), (.028, .021, .013), 7, HIDE)
+        m.oval(skull, EMBER, v(.514, .946, .089*s), (.013, .009, .008), 7, LIGHT)
+        m.oval(skull, SHADOW, v(.639, .799, .056*s), (.017, .014, .012))
+        m.vane(skull, v(.452, .998, .089*s), v(.553, .945, .076*s), .018, Z*s,
+               SLATE, COAL, FUR)
         if wild:
             m.spike(skull, IVORY, v(.593, .762, s*.052), v(.549, .66, s*.054), .021)
         m.vane(skull, v(.505, .969, .084*s), v(.665, .795, .068*s), .021, Z*s,
                '68555a', SLATE, HIDE, .5)
-        m.oval(skull, coat, v(.437, .91, .073*s), (.081, .101, .049), 9, FUR)
-        for i in range(9):
+        m.oval(skull, coat, v(.427, .917, .071*s), (.074, .098, .036), 9, FUR)
+        for i in range(8):
             root = v(.363-.026*i, .996-.031*i, (.038+.013*sin(i*1.39))*s)
             q = .039*sin(i*1.6)
             sweep(m, neck, [root, root+v(-.103, .066, s*.039),
-                            root+v(-.211, .031+q, .083*s), root+v(-.272, -.044+q, .119*s),
-                            root+v((-.343 if wild else -.313)+.04*sin(i*1.6), -.087+2*q, (.129-.024*cos(i))*s)],
-                  [.034, .057, .044, .027, .002], [coat, SLATE, COAL, coat, SLATE], FUR, 5, .68)
+                            root+v(-.205, .031+q, .083*s), root+v(-.253, -.054+q, .119*s),
+                            root+v((-.363 if wild else -.339)+.068*sin(i*1.6), -.115+2*q, (.129-.024*cos(i))*s)],
+                  [.034, .044, .039, .023, .002], [coat, '362c29', COAL, coat, SLATE], FUR, 5, .68)
             if wild and i%3 == 0:
                 m.vane(neck, root+v(-.078, .116, s*.056), root+v(-.28, .057+q, .11*s),
                        .013, s*Z, EMBER, FIRE, LIGHT, .45)
@@ -140,21 +186,30 @@ def horse(name):
         m.vane(0, v(.119, .642, .151*s), v(.084, .388, .202*s), .037,
                s*Z, BLUE, BLUE, TEAM, .72)
         if wild:
-            # Segmented bronze ridges and dark fluting wrap both shoulders and hips.
+            # Cupped tassets with an arched gold lip wrap the heavy muscles.
             for x in (-.31, .213):
                 p = v(x, .523, .152*s)
                 for j in range(3):
-                    a = p+v(.008*j, .087*j-.058, .009*j*s)
-                    w = .186-.014*j
-                    m.loft(0, COAL, [(a-.104*Y, w*.34, .042, GOLD),
-                           (a-.051*Y, w*.94, .109, COPPER), (a-.043*Y, w, .112, DARK),
-                           (a+.051*Y, w*.89, .091, COAL), (a+.111*Y, w*.39, .041, SLATE)],
-                           10, INLAY, folds=.07)
+                    a = p+v(-.011*j, .061*j-.029, .017*j*s)
+                    w = .153-.012*j
+                    start = len(m.xyz)
+                    for i in range(12):
+                        t = tau*i/22
+                        arch = w*cos(t)*X+.137*sin(t)*Y
+                        for k, colour in enumerate((GOLD, 'a66c36', COAL, '50433c', COAL)):
+                            pos = a + (1.-.071*k)*arch + (.075+.009*k)*Y*(k*.22)
+                            pos += (.016+.058*sin(t)+.009*sin(k*.67))*Z*s
+                            m.point(0,pos,colour,INLAY)
+                        if i:
+                            for l in range(4):
+                                q = start+i*5+l
+                                tris = [(q-5,q,q-4),(q-4,q,q+1)]
+                                m.tris.extend(tris if s < 0 else [t[::-1] for t in tris])
                 for i in range(-1, 2):
                     a = p+v(.091*i, .149, .055*s)
-                    hook(m, 0, a, a+v(-.029, .069, .037*s), a+v(-.087, .162-.033*abs(i), .08*s),
-                         .038, COPPER, GOLD)
-                m.vane(0, p+v(.092, .162, .11*s), p+v(-.031, -.155, .083*s),
+                    hook(m, 0, a, a+v(-.012, .045, .027*s), a+v(-.053, .101-.033*abs(i), .051*s),
+                         .023, '715038', GOLD)
+                m.vane(0, p+v(.092, .143, .075*s), p+v(.156, -.038, .046*s),
                        .013, s*Z, GOLD, COPPER, METAL, .34)
             for i in range(3):
                 p = v(.203+.047*i, .612-.043*i, .15*s)
@@ -175,46 +230,64 @@ def canine(name):
     wolf = name in ('wolf', 'dire-wolf')
     dire, triple = name == 'dire-wolf', name == 'cerberus'
     heavy = dire or triple
-    coat = {'wolf': '948d86', 'dire-wolf': '403b40', 'cerberus': '983d22',
-            'hell-hound': '713829'}[name]
-    ruff = (DARK if dire else 'e3daca') if wolf else COAL
+    coat = {'wolf': '776a5d', 'dire-wolf': '332b2c', 'cerberus': '912e14',
+            'hell-hound': '633529'}[name]
+    ruff = ('584944' if dire else 'c5b7a4') if wolf else '392728'
+    saddle = ('272327' if dire else '514844') if wolf else '3f2724'
     m = Skin(name, 1.55 if wolf else 2.25)
     lift = .055 if heavy else 0
-    barrel(m, coat, [(-.454, .456, .071, .078), (-.364, .45, .151, .146),
-                     (-.231, .47, .132, .13), (-.087, .473, .137, .134),
-                     (.098, .47+lift, .207+lift, .192+lift), (.246, .478+lift, .208+lift, .184+lift),
-                     (.36, .506, .11, .13)])
+    m.loft(0, coat, [(v(-.455,.46),.065,.069), (v(-.379,.46),.15,.149),
+                     (v(-.261,.471),.154,.151), (v(-.188,.493),.131,.126),
+                     (v(-.094,.496),.145,.144),
+                     (v(.026,.487+lift),.196+lift,.172+lift),
+                     (v(.148,.482+lift),.211+lift,.196+lift),
+                     (v(.25,.49+lift),.202+lift,.171+lift),
+                     (v(.344,.497),.116,.123,ruff)],10,FUR,X,Y)
     tail = m.bone('Tail', 0, v(-.397, .508))
-    tip = v(-.871 if triple else -.808, .448 if not wolf else .238)
-    m.loft(tail, coat, [(v(-.389, .525), .059, .05), (v(-.56, .421), .074, .059),
-                        (v(-.69, .313), .077 if wolf else .046, .044),
-                        (tip, .024, .023, FIRE if triple else ruff)], 7, FUR, -X, Z)
-    for i in range(6):
-        if wolf:
-            m.vane(tail, v(-.454, .498), tip+v(-.014*i, .041*i-.131, .043*sin(i)),
-                   .078, Z, coat, ruff, FUR, .58)
-        else:
-            m.spike(tail, COAL, v(-.465-.052*i, .475-.027*i),
-                    v(-.584-.055*i, .556-.028*i), .042)
+    if wolf:
+        tip = v(-.761, .154)
+        sweep(m, tail,[v(-.386,.518),v(-.512,.461),v(-.616,.342),v(-.69,.211),tip],
+              [.051,.069,.081,.054,.006],[saddle,saddle,coat,ruff,saddle],FUR,7,.82)
+        for i in range(5):
+            root=v(-.474-.035*i,.479-.048*i,.022*cos(i*2.7))
+            m.vane(tail, root, root+v(-.146,-.161+.023*sin(i),.031*cos(i)),
+                   .057, Z, saddle, coat, FUR, .46)
+    else:
+        tip = v(-.44, .848)
+        path = [v(-.381,.506),v(-.517,.478),v(-.643,.527),v(-.694,.628),
+                v(-.678,.723),v(-.596,.786),v(-.51,.807),tip]
+        sweep(m, tail,path,[.046,.029,.024,.021,.017,.014,.011,.002],
+              [coat,ruff,coat,COAL,coat,COAL,coat,COAL],HIDE,6)
+        for i,a in enumerate(path[1:-1]):
+            m.spike(tail, COAL, a, a+v(-.042, .057-.004*i), .019, HIDE)
     if triple:
         flame(m, tail, tip, .165)
     for s in SIDES:
         for front in (False, True):
             hip = v(.225 if front else -.33, .495 if front else .441, s*(.166+lift if front else .113))
             knee = v(.237-.071*s if front else -.451+.067*s, .201, hip[2]+s*.04)
-            ankle = knee+v(.095 if front else .041, -.146, s*.017)
+            ankle = knee+v((.055 if wolf else .167) if front else .035, -.146, s*.017)
             leg = m.bone('Foreleg' if front else 'Haunch', 0, hip, s)
             shank = m.bone('Hoof' if front else 'Hock', leg, knee, s)
-            m.loft(leg, coat, [(knee, .052, .048), ((hip+knee)/2+X*(-.038 if front else .077), .092, .081),
-                               (hip, .128, .097), (hip+.103*Y, .084, .068)], 8, FUR)
             paw = coat if wolf or triple else COAL
-            m.loft(shank, paw, [(ankle, .042, .044), (.54*knee+.46*ankle, .049, .043),
-                   (knee+.028*Y, .063, .059)], 8, FUR, knee-ankle, Z)
-            m.oval(shank, paw, ankle+.029*X, (.086, .066, .068), 7, FUR)
+            bend = -.036 if front else .096
+            width = 1.13 if heavy else 1
+            bone = blend(leg,shank,.51)
+            m.loft(leg, coat, [(ankle-.021*Y,.039,.037,paw,shank),
+                        (ankle+.027*Y,.046,.039,paw,shank),
+                        (.55*knee+.45*ankle,.042,.038,paw,shank),
+                        (knee,.055*width,.047*width,coat,bone),
+                        (.78*knee+.22*hip+.38*bend*X,.069,.052),
+                        (.52*knee+.48*hip+bend*X,.07 if front else .102,.069),
+                        (.28*knee+.72*hip+.62*bend*X,.098 if front else .127,.087),
+                        (hip,.119*width,.087*width),
+                        (hip+.081*Y-.017*X,.096,.073,saddle),
+                        (hip+.129*Y-.028*X,.047,.034,saddle)], 7 if wolf else 9,FUR)
+            m.oval(shank, paw, ankle+.038*X, (.092, .066, .079), 7, FUR)
             for i in range(-1, 2):
-                toe = ankle+v(.081-.018*abs(i), -.021, .04*i)
-                m.oval(shank, paw, toe, (.046, .041, .032), 5, FUR)
-                m.spike(shank, SHADOW, toe+.015*X, toe+v(.061, -.029), .019)
+                toe = ankle+v(.093-.018*abs(i), -.021, .046*i)
+                m.oval(shank, paw, toe, (.052, .041, .035), 5, FUR)
+                m.spike(shank, SHADOW, toe+.021*X, toe+v(.067, -.029), .017, HIDE,4)
             if not wolf:
                 m.loft(leg, COAL, [(hip+v(-.042, -.171, .051*s), .052, .049),
                        (hip+v(-.033, -.047, .048*s), .113, .086),
@@ -228,14 +301,14 @@ def canine(name):
                 cracks(m, leg, hip+v(.073, .013, .133*s), .11, s)
                 if front:
                     m.tube(shank, BLUE, knee, knee+.34*(ankle-knee), .062, .056, 8, TEAM)
-                for i in range(3):
+                for i in range(2):
                     a = hip+v(-.057*i, .083-.042*i, .086*s)
-                    hook(m, leg, a, a+v(-.048, .057, .044*s), a+v(-.163, .109, .058*s), .049)
+                    hook(m, leg, a, a+v(-.048, .04, .044*s), a+v(-.136, .082, .049*s), .037)
         if wolf:
-            for i in range(7):
-                root = v(.247-.051*i, .583+.028*sin(i)+lift, s*(.138+lift-.011*i))
-                m.vane(0, root, root+v(-.157, -.13-.068*cos(i), .046*s),
-                       .069, s*Z, coat, ruff if i<4 else coat, FUR, .61)
+            for i in range(6):
+                root = v(.247-.055*i, .581+.028*sin(i)+lift, s*(.145+lift-.011*i))
+                m.vane(0, root, root+v(-.121, -.191-.038*cos(i), .053*s),
+                       .058, s*Z, saddle, ruff if i<4 else coat, FUR, .51)
         else:
             for i in range(5 if not triple else 3):
                 root = v(.38-.123*i, .559+lift-.017*i, s*(.177+lift-.009*i))
@@ -245,13 +318,14 @@ def canine(name):
         m.vane(0, v(.146, .633, s*(.14+lift)), v(.022, .434, s*(.217+lift)), .031,
                s*Z, BLUE, BLUE, TEAM, .8)
     for i in range(8):
-        p = v(.31-.089*i, .622-.014*i+lift)
+        p = v(.31-.089*i, .655-.011*i+lift)
         h = (.209 if heavy else .155)-i*.012
         if wolf:
             for s in SIDES:
-                m.vane(0, p+.049*s*Z, p+v(-.188, h*.44, .093*s), .059, s*Z, ruff, coat, FUR, .37)
+                m.vane(0, p+.045*s*Z, p+v(-.113, h*.22+.024*cos(i*2), .095*s), .041,
+                       s*Z, coat, saddle, FUR, .37)
         else:
-            hook(m, 0, p, p+v(-.05, .079), p+v(-.143, h), .069)
+            hook(m, 0, p, p+v(-.047, .057), p+v(-.114, h*.75), .038)
     for side in ((-1, 0, 1) if triple else (0,)):
         dog_head(m, side, coat, ruff, wolf, dire, triple)
     return m
@@ -261,35 +335,42 @@ def dog_head(m, s, coat, ruff, wolf, dire, triple):
     base = v(.204, .535, .131*s)
     p = v(.475-.088*abs(s), (.779 if dire else .698) if wolf else .742-.186*abs(s) if triple else .508, .32*s)
     neck = m.bone('Bite', 0, base, s)
-    m.loft(neck, coat, [(base-.066*X, .192, .197), (.62*base+.38*p, .189 if dire else .172, .161),
-                        (p-.065*X, .154, .143), (p, .117, .127)], 10, FUR, p-base, Z)
+    m.loft(neck, coat, [(base-.066*X, .192, .197), (.68*base+.32*p, .197 if dire else .171, .18),
+                        (.38*base+.62*p, .184 if dire else .154,.169),
+                        (p-.046*X, .127, .138), (p, .112, .112)], 9, FUR, p-base, Z)
     if wolf or not triple:
         for t in SIDES:
-            for i in range(8):
-                a = p+v(-.12-.017*i, .114-.039*i, t*(.091+.039*sin(i*.42)))
-                m.vane(neck, a, a+v(-.194, -.042-.029*i, .081*t), .067, t*Z, coat, ruff, FUR, .67)
+            for i in range(7):
+                a = p+v(-.109-.014*i, .128-.043*i, t*(.098+.047*sin(i*.42)))
+                m.vane(neck, a, a+v(-.17+.015*i, -.075-.018*i, .067*t), .062, t*Z, coat, ruff, FUR, .48)
             if not wolf:
                 for i in range(4):
                     a = base+v(.233-.091*i, .123, .036*t)
-                    sweep(m, neck, [a, a+v(-.031, .088, .048*t), a+v(-.161, .182, .065*t)],
-                          [.053, .044, .002], [COAL, '703b33', SLATE], BASALT, 7)
+                    sweep(m, neck, [a, a+v(-.031, .076, .048*t), a+v(-.146, .132, .065*t)],
+                          [.043, .033, .002], [COAL, '572f2b', SLATE], BASALT, 7)
                 for i in range(3):
                     cracks(m, neck, base+v(.27-.095*i, .081-.043*i, .149*t), .104, t)
     if dire:
-        m.tube(neck, HORN, p-v(.14, .125), p-v(.094, .073), .182, .161, 11, METAL)
+        m.tube(neck, 'aa8757', p-v(.141, .141), p-v(.094, .069), .207, .188, 12, INLAY)
     skull = m.bone('Skull', neck, p-.044*X, s)
     jaw = m.bone('Jaw', skull, p-.052*Y, s)
+    if wolf:
+        p = p+v(.006,-.041)
     def at(x, y, z=0):
-        return p+v(x-.37*z*s, y, z+.37*x*s)
-    m.loft(skull, coat, [(at(-.119, .018), .111, .123), (at(0, .016), .144, .146),
-                         (at(.095, .023), .097, .118), (at(.169, -.01), .054, .081),
-                         (at(.273, -.033), .041, .067, ruff)], 9, FUR, X+.37*s*Z, Y)
-    m.oval(skull, SHADOW, at(.268, -.001), (.044, .034, .065))
-    m.tube(jaw, ruff if wolf else coat, at(.012, -.086), at(.242, -.148), .069, .046)
-    m.tube(jaw, WINE if wolf else EMBER, at(.073, -.076), at(.247, -.121), .053, .031,
+        return p+v(x-.37*z*s, y-(.34 if wolf else .27)*x, z+.37*x*s)
+    m.loft(skull, coat, [(at(-.119, .018), .111, .123), (at(-.038, .016), .144, .146),
+                         (at(.033, .023), .129, .139), (at(.091, .019), .09, .11),
+                         (at(.141, .003), .063, .079), (at(.212,-.014), .049,.073,ruff),
+                         (at(.267, -.029), .038, .056, ruff)], 9, FUR, X+.37*s*Z, Y)
+    m.oval(skull, SHADOW, at(.265, -.001), (.036, .029, .054))
+    m.loft(jaw, ruff if wolf else coat, [(at(-.005,-.073),.071,.106),
+                  (at(.099,-.104),.051,.075), (at(.215,-.139),.031,.057),
+                  (at(.247,-.14),.021,.038)], 7,FUR,X+.37*s*Z,Y)
+    m.tube(jaw, WINE if wolf else EMBER, at(.073, -.076), at(.231, -.121), .046, .021,
            6, CLOTH if wolf else LIGHT)
     for t in SIDES:
-        m.oval(skull, 'c9ef9a' if wolf else FIRE, at(.096, .044, .111*t), (.022, .012, .012), 6, LIGHT)
+        m.oval(skull, SHADOW, at(.104, .037, .103*t), (.029,.016,.011),5,HIDE)
+        m.oval(skull, 'd4c07c' if wolf else FIRE, at(.108, .037, .111*t), (.017, .009, .008), 6, LIGHT)
         m.vane(skull, at(.128, .049, .097*t), at(.256, -.038, .063*t), .022, t*Z,
                ruff, 'c7ada2' if wolf else SLATE, HIDE, .71)
         m.vane(skull, at(.138, .021, .108*t), at(-.11, -.071, .153*t), .035, t*Z,
@@ -297,13 +378,14 @@ def dog_head(m, s, coat, ruff, wolf, dire, triple):
         for i in range(3):
             a = at(.204-.036*i, -.125+i*.012, (.044+.009*i)*t)
             m.spike(jaw, 'dbbc8e', a, a+v(.014, .054 if i else .071), .013, HIDE, 4)
-        m.tube(skull, ruff, at(.126, .056, .084*t), at(.031, .108, .117*t), .023, .039)
+        m.tube(skull, coat, at(.126, .056, .084*t), at(.031, .108, .104*t), .017, .029,6,FUR)
         for i in range(4):
             a = at(.217-.038*i, -.062, (.051+i*.009)*t)
-            m.spike(skull, IVORY, a, a-v(.014, .102 if not i else .053), .019, METAL, 4)
+            length = (.045 if i else .065) if wolf else (.047 if i else .091)
+            m.spike(skull, IVORY, a, a-v(.014, length), .012 if wolf else .019, HIDE, 4)
         if wolf:
-            m.spike(skull, coat, at(-.041, .095, .078*t), at(-.108, .252, .126*t), .071, FUR)
-            m.vane(skull, at(.003, .101, .079*t), at(-.096, .239, .131*t), .041, X,
+            m.spike(skull, coat, at(-.041, .095, .078*t), at(-.072, .235, .113*t), .069, FUR)
+            m.vane(skull, at(.027, .101, .079*t), at(-.063, .231, .116*t), .041, X,
                    '463239', SHADOW, FUR, .39)
             for i in range(4 if dire else 3):
                 m.vane(skull, at(.029, .081-i*.034, .089*t),
@@ -320,12 +402,12 @@ def dog_head(m, s, coat, ruff, wolf, dire, triple):
                     m.vane(skull, a, a+v(-.164, .036-.03*i, .116*t), .044, Z*t,
                            '763527', COAL, BASALT, .44)
                 cracks(m, skull, at(.06, .099, .098*t), .078, t)
-            for i in range(3):
+            for i in range(2 if triple else 3):
                 a = at(.036-.075*i, .117-.021*i, .077*t)
                 hook(m, skull, a, a+v(-.041, .065, .033*t),
                      a+v(-.16, .16 if triple else .104, .076*t), .044)
             if triple:
-                for i in range(3):
+                for i in range(2):
                     link(m, jaw, at(.009-.019*i, -.114-.058*i, .094*t), .038, DARK, 5)
 
 
@@ -333,10 +415,9 @@ def bat(m, spine, root, s, span, burning, skeletal=False):
     """Five phalanges with separate arched webs, or a thorned bare skeleton."""
     imp = m.name in ('imp', 'familiar')
     devil = m.name in ('devil', 'arch-devil')
-    witch = m.name.startswith('succubus')
     wrist = root+span*v(-.156, .403 if imp else .344, .298*s)
     elbow = root+span*v(-.257, .122, .131*s)
-    rib = '591f22' if imp or devil else COAL
+    rib = '4e1917' if imp or devil else '311720'
     arm = m.bone('Wing', spine, root, s)
     hand = m.bone('Forewing', arm, wrist, s)
     scale = 1.4 if skeletal else 1
@@ -344,20 +425,20 @@ def bat(m, spine, root, s, span, burning, skeletal=False):
     m.tube(arm, rib, elbow, wrist, .027*scale, .022*scale, 5, HIDE)
     m.spike(arm, rib, elbow+.03*X, elbow+v(-.12, .04, .035*s), .029)
     if skeletal:
-        tips = [(-.239, .681, .553), (-.562, .393, .723), (-.702, .018, .692),
-                (-.613, -.249, .544), (-.486, -.337, .299)]
+        tips = [(-.265, .716, .499), (-.628, .448, .675), (-.822, .022, .616),
+                (-.725, -.251, .509), (-.486, -.337, .299)]
     elif imp:
-        tips = [(-.144, .693, .413), (-.418, .377, .595), (-.501, .061, .569),
-                (-.529, -.19, .458), (-.429, -.374, .262)]
+        tips = [(-.215, .72, .386), (-.525, .456, .512), (-.608, .177, .505),
+                (-.653, -.102, .438), (-.622, -.357, .342)]
     else:
-        tips = [(-.116, .533, .426), (-.231, .293, .732), (-.247, .019, .814),
-                (-.305, -.248, .661), (-.319, -.419, .409)]
+        tips = [(-.145, .533, .412), (-.318, .291, .642), (-.408, .044, .743),
+                (-.464, -.251, .695), (-.449, -.536, .493)]
     previous = None
     for i, coords in enumerate(tips):
         x, y, z = coords
         tip = root+span*v(x, y, s*z)
-        joint = wrist+.57*(tip-wrist)+span*v(.022, .078, .049*s)
-        radius = (.022-.002*i)*scale
+        joint = wrist+.57*(tip-wrist)+span*v(-.063 if imp else -.022, .085, .047*s)
+        radius = (.017-.002*i)*scale
         sweep(m, hand, [wrist, joint, tip], [radius*1.1, radius, .002],
               [rib, COAL if not imp else WINE, EMBER if burning and not imp else SLATE],
               HIDE, 4, across=X)
@@ -366,25 +447,38 @@ def bat(m, spine, root, s, span, burning, skeletal=False):
             hook(m, hand, tip-.12*(tip-joint), tip+span*v(.026, .046, .017*s), end, .018, rib, SLATE, 4)
         if skeletal:
             m.spike(hand, SLATE, joint, joint+v(-.066, .124, .071*s), .027)
-            if burning:
+            if burning and i%2 == 0:
                 flame(m, hand, joint, .133)
         if not skeletal and previous is not None:
             old, end = previous
             # A web with a hollow trailing edge and a raised central fold.
-            centre = (old+joint+wrist)/3+v(-.047, .019, -.027*s)
-            hollow = .33*end+.33*tip+.34*centre
-            edge = (wrist, old, end, hollow, tip, joint)
-            first = m.point(hand, centre, 'a92718' if burning or imp else '852333', WEB)
-            for j, p in enumerate(edge):
-                colour = 'f06018' if burning and not imp and j in (2, 3, 4) else '381822'
-                m.point(hand, p, colour, WEB)
-                m.tris.append((first, first+1+j, first+1+(j+1)%6))
-            if not witch:
-                a = .66*centre+.34*wrist
-                m.vane(hand, a, hollow, .009, X, 'c6503b', WINE, HIDE, .27)
-                if devil and burning:
-                    for side in (tip, end):
-                        m.tube(hand, EMBER, side, hollow, .011, .006, 4, LIGHT)
+            # Bow the web behind each pair of fingers. The folded edge
+            # catches the light while the root stays dark under the wrist.
+            hot = burning and not imp
+            hollow = .35*(end+tip)+.15*(old+joint)
+            central = .5*(old+joint)+v(-.031, .003, -.019*s)
+            first = m.point(hand, wrist, rib, WEB)
+            for t in (.42, 1.):
+                row = len(m.xyz)
+                for k in range(5):
+                    f = k*.25
+                    p = old+f*(joint-old)
+                    q = end+f*(tip-end)
+                    q += 4*f*(1-f)*(hollow-.5*(end+tip))
+                    p += 4*f*(1-f)*(central-.5*(old+joint))
+                    c = rib if k in (0, 4) else 'bb4522' if imp or hot else '85262a'
+                    if hot and t == 1.:
+                        c = EMBER if k == 2 else 'b52e16'
+                    m.point(hand, p+(t-.42)/.58*(q-p), c, WEB)
+                    if k:
+                        j = row+k
+                        if t < 1:
+                            m.tris.append((first,j-1,j))
+                        else:
+                            m.tris.extend([(j-6,j-1,j), (j,j-5,j-6)])
+            if devil and burning:
+                for side in (tip, end):
+                    m.tube(hand, EMBER, side, hollow, .011, .006, 4, LIGHT)
         if skeletal and previous is not None:
             m.tube(hand, COAL, previous[0], joint, .013, .011, 4, HIDE)
         previous = joint, tip
@@ -401,12 +495,19 @@ def bat(m, spine, root, s, span, burning, skeletal=False):
 
 def horns(m, skull, face, s, size, paint, tip, crowned=False):
     a = face+v(.028, .066, s*.053)
-    bend = a+size*v(-.068, .121, .069*s)
-    peak = bend+size*v(-.111, .071, .018*s)
-    m.loft(skull, paint, [(a, .047, .041), ((a+bend)/2, .042, .036),
-                           (bend, .031, .03), (peak, .015, .015, tip)],
-           7, METAL, peak-a, Z)
-    m.spike(skull, tip, peak, peak+size*v(.024, .077), .017)
+    if m.name in ('imp', 'familiar'):
+        p = [a, a+v(-.011, .047, .009*s), a+v(-.041, .092, .011*s)]
+        if m.name == 'familiar':
+            p += [a+v(-.134, .163, .031*s), a+v(-.281, .162, .064*s),
+                  a+v(-.355, .104, .053*s)]
+        sweep(m, skull, p, np.linspace(.029, .002, len(p)),
+              [COAL] + ['98503a']*(len(p)-2) + [HORN], HIDE, 5)
+        return
+    bend = a+size*v(-.052, .088, .067*s)
+    peak = bend+size*v(-.153, .031, .021*s)
+    sweep(m, skull, [a, bend, .46*bend+.54*peak+.019*Y, peak,
+                     peak+size*v(-.093,.052,.025*s), peak+size*v(-.101,.129,.011*s)],
+          [.041,.037,.032,.025,.014,.001], [SLATE,paint,SLATE,paint,tip,tip], HIDE, 6)
     if crowned:
         for i in (.32, .62, .92):
             p = a+i*(bend-a)
@@ -423,14 +524,16 @@ def greaves(m, s, skin, devil, elite):
     leg = m.bone('Shin', thigh, knee, s)
     foot = m.bone('Hoof', leg, hock, s)
     trim = GOLD if devil else 'a46742' if elite else SLATE
-    m.loft(thigh, COAL if devil else skin, [(knee, .054, .053),
-           (hip*.41+knee*.59, .073, .065), (hip, .088, .078), (hip+.041*Y, .067, .059)],
-           7, HIDE if devil else FLESH, hip-knee, Z)
-    m.loft(leg, COAL, [(hock-.018*Y, .04, .038), (hock+.042*Y, .034, .033),
-           (.61*knee+.39*hock, .061, .063), (knee, .063, .078, trim),
-           (knee+.058*Y, .059, .069, COAL)], 7, INLAY if devil else METAL, knee-hock, Z)
-    m.loft(foot, COAL, [(hock+v(.029, -.073), .083, .048, trim),
-           (hock+v(.045, -.052), .101, .054), (hock, .06, .044)], 7, METAL)
+    m.loft(thigh, COAL if devil else skin, [(knee-.016*Y, .043, .048),
+           (.74*knee+.26*hip, .052, .063), (.43*knee+.57*hip+.009*X, .07, .084),
+           (hip, .078, .083), (hip+.041*Y, .066, .053)],
+           8, HIDE if devil else FLESH, hip-knee, Z)
+    m.loft(leg, COAL, [(hock-.027*Y, .036, .037), (hock+.042*Y, .029, .032),
+           (.52*knee+.48*hock-.017*X, .051, .059), (knee, .053, .059, trim),
+           (knee+.067*Y, .052, .061, COAL)], 8, INLAY, knee-hock, Z)
+    m.loft(foot, COAL, [(hock+v(.049,-.073), .086, .039, trim),
+           (hock+v(.048,-.057), .098,.042), (hock+.019*X, .056,.036),
+           (hock+.036*Y,.03,.032)], 7, METAL)
     m.vane(leg, knee+v(.054, .075), hock+.042*X, .057, X, trim, COAL, METAL, .32)
     if devil:
         for i in range(3):
@@ -450,12 +553,12 @@ def tabard(m, thighs, elite):
                 angle = .18 + 2.98*f
                 d = v(cos(angle), 0, sin(angle)*side)
                 pleat = (i%2)*.034
-                hem = .268-.197*f+.023*sin(i*1.76)+.056*layer
+                hem = .319-.209*f+.029*sin(i*1.76)+.041*layer
                 for t, tone in ((0, COAL), (.23, COPPER), (.34, WINE), (.942, '842225'),
                                (.97, GOLD if elite else COPPER), (1, SHADOW)):
                     drop = (.594-hem)*t
-                    p = v(-.021-.43*drop*drop, .594-drop)
-                    r = .15+(.46+.156*layer)*drop+pleat
+                    p = v(-.021-.8*drop*drop, .594-drop)
+                    r = .14+(.241+.13*layer)*drop+pleat*.68
                     col = GOLD if i<1 and layer else tone
                     m.point(blend(0, thighs[side], t*.62), p+d*r, col, HIDE if layer else CLOTH)
                 if i:
@@ -475,23 +578,35 @@ def goat_legs(m, s, coat, spread, knee_y, bulky=False, rocky=False):
     thigh = m.bone('Thigh', 0, hip, s)
     leg = m.bone('Shin', thigh, knee, s)
     ankle = m.bone('Hoof', leg, hock, s)
-    size = 1.55 if bulky else 1
+    size = 1.4 if bulky else .84 if m.name in ('imp', 'familiar') else .98
     shin = COAL if rocky else coat
-    m.loft(thigh, coat, [(knee-.013*Y, .062*size, .058*size),
-                          ((knee+hip)*.5, .091*size, .078*size),
-                          (hip, .082*size, .081*size), (hip+.058*Y, .072*size, .047*size)],
-           7, CLOTH, hip-knee, Z)
-    m.loft(leg, shin, [(hock, .046*size, .04*size),
-                       (.69*knee+.31*hock, .085*size, .06*size),
-                       (knee, .063*size, .063*size)], 7, BASALT if rocky else FLESH,
-           knee-hock, Z)
-    m.oval(leg, shin, knee, (.071*size, .076*size, .062*size), 6)
-    m.tube(ankle, shin, hock+.016*Y, foot, .052*size, .04*size)
+    # One uninterrupted contour from the ankle through the folded knee.
+    # Keep a narrow tendon in the hollow below the calf.
+    rings = [(hock-.018*X,.042,.044,shin,ankle),
+             (hock*.72+knee*.28,.037,.039,shin,leg),
+             (.66*knee+.34*hock-.008*Y,.056,.06,shin,leg),
+             (knee-.026*Y,.048,.048,coat,blend(leg,thigh,.34)),
+             (knee+.024*Y,.055,.067,coat,blend(leg,thigh,.7)),
+             (knee*.57+hip*.43+.018*X,.081,.099,coat,thigh),
+             (hip,.089,.092,coat,thigh),(hip+.063*Y,.061,.053,coat,thigh)]
+    start = len(m.xyz)
+    m.loft(thigh, coat, [(p,rx*size,rz*size,c,b) for p,rx,rz,c,b in rings], 8, FLESH, Y, Z)
+    # Keep the shin thick in profile even when the hock sweeps far
+    # behind the knee. Rotate just the calf sections across the shin.
+    direction = unit(np.cross(knee-hock, Z))
+    for i, (p, *_) in enumerate(rings[:3]):
+        for j in range(start+8*i, start+8*(i+1)):
+            m.xyz[j] += (direction-X)*(m.xyz[j][0]-p[0])
+    m.tube(ankle, shin, hock+.02*Y, foot, .041*size, .033*size)
     if bulky:
         for i in SIDES:
             p = foot+v(.032, -.062, .046*i)
-            m.loft(ankle, COAL, [(p, .097, .046), (p+.029*Y, .099, .045, SLATE),
-                                 (foot+.019*Y+.021*i*Z, .064, .043)], 6, METAL)
+            if m.name.startswith('pit-'):
+                sweep(m,ankle,[p+.058*Y,p+.087*X+.04*Y,p+.132*X],
+                      [.052,.033,.003],[coat,SLATE,COAL],HIDE,6)
+            else:
+                m.loft(ankle, COAL, [(p, .097, .046), (p+.029*Y, .099, .045, SLATE),
+                                     (foot+.019*Y+.021*i*Z, .064, .043)], 6, METAL)
     else:
         m.oval(ankle, shin, foot+v(.031, -.019), (.084, .054, .061), 6)
         for i in (-1, 0, 1):
@@ -513,31 +628,32 @@ def maw(m, head, p, s, wide, length, skin, tusks=False, glow=False, eyes=True):
     """Wedge-shaped upper muzzle, separate hinged lower jaw and interleaving teeth."""
     if s == -1:
         jaw = m.bone('Jaw', head, p+v(.012, -.034))
-        m.loft(head, skin, [(p-.105*X, .108, wide*.68), (p, .137, wide),
-                            (p+v(.097, .012), .1, wide*.92),
-                            (p+v(length, -.009), .061, wide*.72)], 9, CLOTH, X, Y)
+        m.loft(head, skin, [(p-.122*X, .086, wide*.59), (p-.015*X, .136, wide),
+                            (p+v(.063, .021), .112, wide*.95),
+                            (p+v(.116, .005), .075, wide*.83),
+                            (p+v(length, -.019), .045, wide*.63)], 10, FLESH, X, Y)
         m.loft(jaw, skin, [(p+v(-.025, -.071), .061, wide*.63),
                            (p+v(length*.62, -.113), .047, wide*.9),
                            (p+v(length-.008, -.133), .028, wide*.61)],
-               7, CLOTH, X, Y)
+               7, FLESH, X, Y)
         m.tube(jaw, EMBER if glow else SHADOW, p+v(.049, -.063), p+v(length-.021, -.093),
                wide*.61, wide*.43, 7, LIGHT if glow else CLOTH)
     else:
         jaw = next(i for i, joint in enumerate(m.joints) if joint[0] == 'Jaw_C')
     if eyes:
-        eye = p+v(.102, .042, s*wide*.86)
+        eye = p+v(.099, .036, s*wide*.81)
         m.oval(head, HOT, eye, (.026, .014, .016), 6, LIGHT)
         m.tube(head, skin, eye+v(.03, .005, -.014*s), eye+v(-.072, .052, -.003*s), .021, .044)
-        m.oval(head, SHADOW, p+v(length, .006, s*wide*.36), (.011, .021, .016), 5)
+        m.oval(head, SHADOW, p+v(length, -.006, s*wide*.36), (.006, .01, .012), 5)
     m.vane(head, p+v(length-.021, .011, s*wide*.708),
            p+v(-.048, .116, s*wide*.81), .043, Z*s, skin, '602425', FLESH, .53)
     for i in range(4):
         a = p+v(length-.039-.036*i, -.125, wide*s*(.61+.048*i))
         m.spike(jaw,
-                'd8b27e', a, a+v(.011, .059), .011, HIDE, 4)
+                'ad7951', a, a+v(.011, .057), .009, HIDE, 4)
     for i in range(5):
         a = p+v(length-.017-i*length*.166, -.056, s*wide*(.62+.059*i))
-        m.spike(head, 'e2c99a', a, a+v(-.006, -.083 if i%2 else -.059, s*.009), .015, HIDE, 4)
+        m.spike(head, 'c9a477', a, a+v(-.006, -.078 if i%2 else -.054, s*.009), .012, HIDE, 4)
     for i in range(2):
         a = p+v(length, -.042, s*wide*(.11+.264*i))
         m.spike(head, IVORY, a, a+v(.008, -.056), .017, METAL, 4)
@@ -552,8 +668,8 @@ def brute(name):
     rock = name in ('juggernaut', 'ravager')
     big = name in ('horned-overseer', 'ravager')
     molten = name == 'ravager'
-    skin = {'juggernaut': 'a06037', 'ravager': 'b64122', 'horned-overseer': '81332b',
-            'horned-demon': 'ad5435'}[name]
+    skin = {'juggernaut': '945636', 'ravager': '76281c', 'horned-overseer': '713029',
+            'horned-demon': '9c4630'}[name]
     m = Skin(name, 2.92 if rock else 1.63)
     spine = m.bone('Spine', 0, v(-.04, .46))
     shoulder = v(.073 if rock else .111, .916 if rock else .751)
@@ -562,26 +678,28 @@ def brute(name):
     width = .32 if rock else .284
     m.loft(spine, skin, [(v(-.062, .368), .128, .15, skin, 0),
                          (v(-.088, .539), .18, .236, skin, blend(0, spine, .55)),
-                         (shoulder-.182*Y, .246, width*.86),
-                         (shoulder-.054*Y, .271, width), (shoulder+.085*Y, .222, width*.81),
-                         (shoulder+.181*Y, .141, width*.46)], 14, FLESH)
+                         (shoulder-.164*Y, .216, width*.86),
+                         (shoulder-.054*Y-.047*X, .286, width),
+                         (shoulder+.085*Y-.086*X, .264, width*.87),
+                         (shoulder+.189*Y-.115*X, .158, width*.61),
+                         (shoulder+.212*Y-.103*X, .071, width*.26)], 14, FLESH)
     m.loft(spine, skin, [(shoulder, .191, .204), (.5*shoulder+.5*head, .198, .188),
                           (head, .131, .123)], 10, FLESH, head-shoulder, Z)
     for s in SIDES:
         thigh, leg, knee = goat_legs(m, s, skin, .174, .312, True, rock)
-        maw(m, skull, head, s, .162 if rock else .151, .211 if rock else .171, skin, rock, molten)
+        maw(m, skull, head, s, .138 if rock else .136, .188 if rock else .164, skin, rock, molten)
         # A growing spiral sweeps from the temple past the cheek and back into the curl.
-        n = 22 if rock else 15
+        n = 19 if rock else 13
         pivot = head+v(.029, .069, s*.091)
         path, radii, tones = [pivot], [.072], ['715443']
         for i in range(n):
             t = i/(n-1)
-            angle = 1.07+t*(5.78 if rock else 3.64)
-            r = (.167 if big else .14)*(1-(.52 if rock else .11)*t)
-            path.append(pivot+v(r*cos(angle)+.091*t, r*sin(angle)-.069,
-                                s*(.056+.099*sin(t*2.7)+.106*t)))
-            radii.append((.082 if big else .069)*(1-.89*t**2)*(.91 if i%2 else 1))
-            tones.append('845c48' if i%2 else 'e6bf8c')
+            angle = 1.19+t*(5.41 if rock else 3.84)
+            r = (.185 if big else .153)*(1-(.47 if rock else .14)*t)
+            path.append(pivot+v(r*cos(angle)+.081*t-.024, r*sin(angle)-.073,
+                                s*(.036+.113*sin(t*2.7)+.099*t)))
+            radii.append((.079 if big else .067)*(1-.975*t**1.65)*(.89 if i%2 else 1))
+            tones.append('704230' if i%2 else 'c09363')
         sweep(m, skull, path, radii, tones, HIDE, 8 if rock else 6)
         if big:
             a = head+v(.032, -.042, .116*s)
@@ -594,7 +712,10 @@ def brute(name):
                 if not rock:
                     m.vane(leg, knee+v(-.048*i, -.02, .083*s), knee+v(-.082*i, -.178, .10*s),
                            .058, Z*s, ASH, SLATE, FUR)
-        m.oval(spine, skin, shoulder+v(.124, -.131, .134*s), (.161, .149, .161), 9, FLESH)
+        chest = shoulder+v(.107, -.137, .126*s)
+        sweep(m, spine, [chest+.081*s*Z+.071*Y,chest+.043*s*Z,
+              chest-.061*s*Z-.023*Y,chest-.122*s*Z], [.102,.134,.112,.061],
+              [skin,skin,skin,'5e3028'], FLESH, 8, .91, X)
         if rock:
             for i in range(3):
                 a = shoulder+v(.153-.043*i, -.268-.074*i, .067*s)
@@ -614,35 +735,36 @@ def brute(name):
         elbow = root+v(.006, -.342, .107*s)
         palm = v(.413-.051*s, .184 if rock else .115, elbow[2]-.03*s)
         arm = m.bone('Fist', spine, root, s)
-        m.loft(arm, skin, [(root-.125*Y, .142, .137), (root-.045*Y, .196, .185),
-               (root+.062*Y, .192, .176), (root+.144*Y, .137, .129),
-               (root+.17*Y, .051, .056)], 9, FLESH)
-        for i in range(2 if big else 3):
+        # Shoulder, biceps, elbow and wrist follow the arc of one load-bearing arm.
+        sweep(m, arm, [root+v(-.048,.159,-.028*s),root+v(-.023,.113),root,
+              .38*elbow+.62*root,.69*elbow+.31*root,elbow,elbow*.74+palm*.26,
+              elbow*.56+palm*.44,elbow*.24+palm*.76,palm],
+              [.051,.129,.19,.175,.16,.128,.145,.159,.112,.097],
+              [skin,skin,skin,skin,skin,skin,skin,skin,COAL if rock else skin,
+               COAL if rock else skin], FLESH, 10, .95, Z)
+        for i in range(1 if big else 3):
             a = root+v(.092-.071*i, .04-.02*i, .094*s)
             m.vane(arm, a, elbow+v(.097-.079*i, .027, .059*s), .077,
                    s*Z, skin, '6b3326', FLESH, .76)
-        m.loft(arm, skin, [(elbow, .117, .147), ((elbow+root)/2, .173, .157),
-                           (root, .148, .14)], 8, FLESH, root-elbow, X)
-        m.loft(arm, COAL if rock else skin, [(elbow+.059*Y, .109, .113),
-               (elbow, .154, .161), (elbow*.55+palm*.45, .178, .152),
-               (palm, .138, .126)], 10, BASALT if rock else FLESH, palm-elbow, Z)
         cuff = .35*elbow+.65*palm
-        m.tube(arm, BLUE, cuff, cuff+.059*(palm-elbow), .171, .161, 8, TEAM)
+        m.tube(arm, BLUE, cuff, cuff+.032*(palm-elbow), .146, .137, 8, TEAM)
         if not rock:
-            m.tube(arm, DARK, cuff-.127*(palm-elbow), cuff, .192, .173, 9, METAL)
+            m.tube(arm, '634037', cuff-.169*(palm-elbow), cuff, .169, .151, 9, METAL)
             if big:
-                link(m, arm, cuff+.178*s*Z, .063, sections=6)
+                link(m, arm, cuff+.149*s*Z, .052, '8e7363', sections=6)
         else:
-            for i in range(4):
-                a = elbow+(palm-elbow)*(.115+.185*i)
+            m.loft(arm, COAL, [(elbow,.132,.124),(.62*elbow+.38*palm,.157,.165),
+                   (cuff,.137,.144),(palm,.111,.126)],10,BASALT,palm-elbow,Z,folds=.08)
+            for i in range(3):
+                a = elbow+(palm-elbow)*(.118+.254*i)
                 for j in range(5):
-                    angle = -.87+j*.66
+                    angle = -.87+j*.66+.085*i
                     d = v(.67*sin(angle), .74*sin(angle), s*cos(angle))
-                    p = a+d*.147
-                    m.vane(arm, p-.132*(palm-elbow), p+.346*(palm-elbow),
-                           .072, d, SLATE, COAL, BASALT, .51)
-                    if j == 2:
-                        cracks(m, arm, p+.038*d, .113, s)
+                    p = a+d*(.144-.012*i)
+                    m.vane(arm, p-.205*(palm-elbow), p+.385*(palm-elbow),
+                           .087, d, '5f4139', COAL, BASALT, .43)
+                    if j == 2 or molten and j == 3:
+                        cracks(m, arm, p+.045*d, .083, s)
             for i in range(4):
                 a = elbow+(palm-elbow)*.25*i+s*.111*Z
                 hook(m, arm, a, a+v(-.063, .085, .093*s),
@@ -651,13 +773,16 @@ def brute(name):
             cracks(m, spine, shoulder+v(.097, .081, width*.792*s), .127, s)
         m.oval(arm, COAL if rock else skin, palm+v(.041, .032, -.122*s), (.103, .078, .062), 6)
         for i in range(4):
-            finger = palm+v(.076-.022*abs(i-1), 0, (i-1.5)*.069)
-            m.oval(arm, SLATE if rock else skin, finger, (.099, .144, .057), 5 if big else 6)
+            finger = palm+v(.074-.019*abs(i-1), 0, (i-1.5)*.057)
+            sweep(m, arm, [finger+v(-.099,.074),finger+.031*Y,
+                  finger+v(.028,-.047),finger+v(-.029,-.075)],
+                  [.049,.059,.054,.038], [COAL,SLATE,SLATE,COAL] if rock else [skin,skin,skin,'713025'],
+                  BASALT if rock else FLESH, 5, .61)
             if rock:
-                m.spike(arm, COAL, finger+.05*X, finger+v(.144, .075), .045)
+                m.spike(arm, COAL, finger+.037*X, finger+v(.112, .062), .033)
         for i in range(4 if molten else 3):
             p = root+v(.072-.086*i, .103, s*(.132-.05*i))
-            m.spike(arm, SLATE if rock else HORN, p, p+v(-.057, .219 if molten else .093, .057*s), .044)
+            m.spike(arm, SLATE if rock else HORN, p, p+v(-.057, .219 if molten else .078, .057*s), .039)
     for i in range(5):
         root = shoulder+v(-.072*i, .093-.014*i*i)
         m.spike(spine, COAL if rock else HORN, root, root+v(-.122, .132), .042)
@@ -676,11 +801,19 @@ def tail(m, s, colour, thick=False, burning=False):
     path = [root, v(-.247, .45, .083*s), v(-.421, .217, .13*s),
             v(-.602, .158, .239*s), v(-.716, .231, .383*s), v(-.69, .357, .424*s)]
     if not thick:
-        path[-2:] = [v(-.564, .223, .391*s), v(-.432, .317, .435*s)]
-        sweep(m, bone, path, [.034, .029, .022, .018, .014, .006],
-              [colour]*6, LIGHT if burning else FLESH, 5)
-        m.vane(bone, path[-1]-.009*unit(path[-1]-path[-2]), path[-1]+v(.113, .066, .054*s),
-               .039, s*Z, EMBER if burning else WINE, COAL, HIDE, .35)
+        if m.name.startswith('succubus'):
+            path = [root,v(-.26,.386,.034*s),v(-.31,.261,.119*s),
+                    v(-.227,.208,.245*s),v(.027,.222,.229*s),v(.158,.129,.135*s)]
+            diameters = [.014,.013,.012,.01,.007,.002]
+        else:
+            path[1:] = [v(-.24,.461,.097*s),v(-.364,.294,.15*s),
+                        v(-.523,.195,.214*s),v(-.627,.212,.274*s),
+                        v(-.658,.306,.336*s),v(-.59,.396,.382*s),v(-.514,.435,.39*s)]
+            diameters = [.027,.023,.02,.018,.016,.014,.011,.008]
+        sweep(m, bone, path, diameters, [colour]*len(path), LIGHT if burning else FLESH, 5)
+        if not m.name.startswith('succubus'):
+            m.vane(bone, path[-1]-.025*unit(path[-1]-path[-2]), path[-1]+v(.11,.04,.034*s),
+                   .034, s*Z, WINE, COAL, HIDE, .22)
         return
     radius = .122
     for i, (a, end) in enumerate(zip(path, path[1:])):
@@ -693,41 +826,45 @@ def tail(m, s, colour, thick=False, burning=False):
 
 def pole(m, hand, palm, scythe=False, little=False):
     haft = m.bone('Pike', hand, palm)
-    axis = Y+(.067 if little else .247)*X
+    axis = Y+(.096 if little else .259)*X
     butt, crown = palm-.691*axis, palm+(.586 if little else .682)*axis
     metal = '89502b' if little else COAL
-    m.tube(haft, metal, butt, crown, .024, .022, 8, METAL)
+    m.tube(haft, metal, butt, crown, .019, .016, 8, METAL)
     m.tube(haft, GOLD, crown-.111*axis, crown, .029, .042, 7, METAL)
     m.spike(haft, metal, butt+.024*Y, butt-.072*Y, .036)
     for i in (0, 1, 6, 7, 10, 11):
         a = butt+i*.102*axis
-        m.tube(haft, BRONZE if little else GOLD, a, a+.026*axis, .028, .029, 6, INLAY)
+        m.tube(haft, BRONZE if little else GOLD, a, a+.019*axis, .024, .025, 5, INLAY)
     if scythe:
-        blade = [(crown-.142*X, .041, .023), (crown, .121, .036),
-                 (crown+v(.159, .046), .117, .026),
-                 (crown+v(.32, .024), .085, .021),
-                 (crown+v(.505, -.056), .058, .014),
-                 (crown+v(.668, -.23), .006, .004, FIRE)]
-        m.loft(haft, SLATE, blade, 6, METAL, X-.24*Y, Y)
+        blade = [(crown-.142*X, .026, .016), (crown, .081, .033),
+                 (crown+v(.112, .054), .083, .027),
+                 (crown+v(.25, .079), .08, .024),
+                 (crown+v(.398, .059), .073, .021),
+                 (crown+v(.526, .001), .059, .017),
+                 (crown+v(.63,-.099), .036, .01),
+                 (crown+v(.696, -.239), .002, .002, FIRE)]
+        m.loft(haft, COAL, blade, 6, METAL, X, Y)
         for i in range(len(blade)-1):
             a, b = blade[i:i+2]
-            m.tube(haft, FIRE, a[0]-a[1]*Y, b[0]-b[1]*Y, .018, .013, 5, LIGHT)
+            m.tube(haft, FIRE, a[0]-a[1]*Y, b[0]-b[1]*Y, .013, .011, 5, LIGHT)
+            m.tube(haft, COPPER, a[0]+a[1]*Y, b[0]+b[1]*Y, .008, .006, 4, INLAY)
         for i in range(3):
             a = crown+v(.026*i, .066-.11*i)
             m.spike(haft, GOLD, a, a+v(-.182, -.036), .044)
         m.oval(haft, EMBER, crown, (.071, .072, .057), 9, LIGHT)
         for i in range(6):
-            a = crown+v(.093*i, .117-.004*i*i)
+            a = blade[i+1][0]+blade[i+1][1]*Y
             hook(m, haft, a-.054*Y, a+v(-.03, .024), a+v(-.106, .084), .028, COAL, GOLD, 5)
-            flame(m, haft, a-.177*Y, .048+.043*abs(sin(i)))
+            flame(m, haft, a-.133*Y, .063+.064*abs(sin(i)))
     else:
         for i in (-1, 0, 1):
-            x = i*(.093 if little else .142)
+            x = i*(.113 if little else .142)
             bend = crown+v(x, .068)
-            m.tube(haft, metal, crown-.041*Y, bend, .029, .023, 6, METAL)
-            m.loft(haft, metal, [(bend-.019*Y, .023, .023),
-                   (bend+.061*Y, .017, .017), (bend+.081*Y, .041, .018, COPPER),
-                   (bend+v(-.019*i, .174 if i else .253), .002, .002)], 5, INLAY)
+            sweep(m, haft, [crown-.041*Y,crown+.65*x*X,bend],
+                  [.022,.017,.014], [metal,BRONZE,metal], METAL, 5)
+            m.loft(haft, metal, [(bend-.014*Y, .016, .014),
+                   (bend+.078*Y, .012, .012), (bend+.093*Y, .028, .012, COPPER),
+                   (bend+v(-.014*i, .196 if i else .268), .002, .002)], 5, INLAY)
             if not little:
                 m.tube(haft, GOLD, bend-.013*Y, bend+.018*Y, .036, .031, 7, METAL)
                 m.spike(haft, GOLD, bend+.052*Y, bend+v(.052, -.033), .018)
@@ -742,15 +879,20 @@ def cleaver(m, hand, palm, burning):
     edge = v(.996, .087)
     link(m, blade, guard, .097, COPPER, 12)
     m.tube(blade, SLATE, guard-.198*edge, guard+.203*edge, .038, .046, 7, METAL)
-    m.loft(blade, COAL, [(guard+.057*d, .072, .028), (guard+.142*d, .133, .049),
-                         (guard+.174*d, .103, .049), (guard+.348*d, .102, .042),
-                         (guard+.445*d+.029*edge, .136, .043, SLATE),
-                         (guard+.546*d+.103*edge, .006, .005)], 6, METAL, d, edge)
+    m.loft(blade, COAL, [(guard+.057*d, .062, .028), (guard+.142*d, .112, .041),
+                         (guard+.174*d, .085, .038), (guard+.348*d, .078, .033),
+                         (guard+.445*d, .059, .027, SLATE),
+                         (guard+.573*d, .002, .002)], 6, METAL, d, edge)
+    for sign in SIDES:
+        for i in range(5):
+            point = guard+(.145+.065*i)*d+sign*(.082-.005*i)*edge
+            m.vane(blade,point-.017*sign*edge,point+.052*sign*edge-.065*d,.025,
+                   Z,COAL,EMBER if burning else ASH,METAL)
     for i in range(3):
         a = guard+(.171+.062*i)*d
         m.tube(blade, DARK if not burning else EMBER, a-.122*edge, a+.106*edge+.059*d,
                .019, .019, 6, LIGHT if burning else METAL)
-        link(m, blade, a-.117*edge, .046, STEEL, 6)
+        link(m, blade, a-.084*edge, .032, STEEL, 6)
     for s in SIDES:
         hook(m, blade, guard+.173*s*edge, guard+.237*s*edge, guard+.248*s*edge+.103*d, .045)
     if burning:
@@ -760,17 +902,17 @@ def cleaver(m, hand, palm, burning):
 def talons(m, b, hand, s, length, colour, bright=False):
     rake = length>.18
     for i in range(-1, 2):
-        root = hand+v(.015, -.01, .036*i)
-        end = root+v(.093-.017*abs(i), -.031, .047*i)
+        root = hand+v(.015, -.01, .032*i)
+        end = root+v(.093-.017*abs(i), -.031, (.072 if rake else .031)*i)
         m.tube(b, colour, root, end, .023, .017, 5)
         if rake:
             sweep(m, b, [end, end+length*v(.153, -.132, i*.076),
                        end+length*v(.19, -.336, i*.144),
                        end+length*v(.069, -.554, i*.204),
-                       end+length*v(-.143, -.761, i*.191)],
+                       end+length*v(-.176, -.761, i*.201)],
                   [.024, .022, .018, .011, .002],
                   [WINE, COAL, EMBER, FIRE, HOT] if bright else [WINE, HORN, LINEN, IVORY, IVORY],
-                  LIGHT if bright else HIDE, 6)
+                  LIGHT if bright else HIDE, 5)
         else:
             hook(m, b, end, end+length*v(.376, -.45, i*.12),
                  end+length*v(-.112, -.91, i*.21), .021, COAL, SLATE, 4)
@@ -780,30 +922,41 @@ def talons(m, b, hand, s, length, colour, bright=False):
 def humanoid_head(m, spine, face, skin, style, elite):
     devil, witch = style == 'devil', style == 'witch'
     head = m.bone('Skull', spine, face-.071*Y)
-    m.loft(head, skin, [(face+v(.033, -.108), .044, .044), (face+v(.024, -.052), .069, .067),
-                        (face, .091, .084), (face+.067*Y, .087, .077),
-                        (face+.102*Y, .046, .044)], 10, FLESH)
-    m.spike(head, skin, face+.082*X, face+v(.117, -.041), .023)
-    m.vane(head, face+v(.087, -.058, -.039), face+v(.087, -.057, .039),
-           .012, X, WINE, SHADOW)
+    m.loft(head, skin, [(face+v(.057, -.093), .026, .021), (face+v(.035,-.074), .054,.049),
+                        (face+v(.022,-.048),.068,.064),(face+v(.007,-.021),.081,.077),
+                        (face,.084,.074),(face+.034*Y,.091,.077),
+                        (face+.071*Y,.077,.068),(face+.093*Y,.052,.044)], 9, FLESH)
+    m.loft(head, skin, [(face+v(.091,-.039),.009,.014),
+                        (face+v(.095,-.031),.014 if witch else .023,.015),
+                        (face+v(.084,.022),.009,.011)], 5, FLESH)
+    m.vane(head, face+v(.084,-.057,-.033), face+v(.084,-.057,.033),
+           .007, X, WINE, SHADOW)
     for s in SIDES:
-        eye = face+v(.079, .007, .041*s)
-        m.oval(head, HOT if not witch else 'bd6a48', eye, (.009, .008, .016), 5, LIGHT)
-        m.vane(head, eye+v(.009, -.018, .021*s), face+v(.088, -.079, .024*s),
-               .021, X, skin, '8a3228' if not witch else 'cd855d', FLESH, .38)
-        m.vane(head, eye+v(.012, .011, -.029*s), eye+v(-.027, .031, .035*s),
-               .016, X, COAL, WINE)
-        m.spike(head, skin, face+v(-.005, -.014, .062*s), face+v(-.078, .058, .166*s), .037)
+        eye = face+v(.078,.002,.033*s)
+        m.vane(head,eye+v(.008,-.004,-.016*s),eye+v(-.016,.005,.021*s),
+               .006,X,HOT if not witch else '5d3025',FIRE if not witch else COAL,LIGHT if not witch else CLOTH)
+        m.vane(head,eye+v(-.009,-.018,.032*s),face+v(.081,-.062,.026*s),
+               .014,X+Z*s,skin,'8a3228' if not witch else 'b67755',FLESH,.38)
+        m.vane(head,eye+v(.009,.007,-.024*s),eye+v(-.031,.028,.034*s),
+               .009 if witch else .015,X,COAL if witch else WINE,skin)
+        m.spike(head, skin,face+v(-.005,-.014,.055*s),
+                face+v(-.114 if not witch else -.068,.067,.137*s),.026,FLESH)
+        if not witch:
+            for i in range(3):
+                p = face+v(.091-i*.005,-.051,(.009+i*.012)*s)
+                m.spike(head,HORN,p,p+v(.001,-.017 if i else -.012,.003*s),.005,HIDE,4)
         scale = (1.22 if elite else .91) if devil else (.76 if elite else .52)
         horns(m, head, face, s, scale, HORN if witch and not elite else COAL,
               GOLD if witch or devil and elite else SLATE, devil and elite)
         if witch:
-            for i in range(5):
-                p = face+v(-.024+.013*i, .092-.013*i, .027*s)
-                tip = p+v(-.365+.059*i, -.216-.037*i, (.071+.016*i)*s)
-                sweep(m, head, [p, p+v(-.101, -.025, .057*s), .43*p+.57*tip+.041*Y, tip],
-                      [.043, .061, .047, .003], ['86231b', 'b33221', '792014', EMBER if elite else WINE],
-                      FUR, 4, .63)
+            for i in range(4):
+                p = face+v(.018+.013*i, .083-.012*i, (.021+.009*i)*s)
+                tip = p+v(-.354+.063*i, -.146-.066*i, (.071+.018*i)*s)
+                sweep(m, head, [p,p+v(-.079,.012,.038*s),.36*p+.64*tip+.052*Y,
+                      .18*p+.82*tip-.026*Y,tip],
+                      [.033,.044,.049,.026,.003],
+                      ['721917','a03022','8d2015','4e1212', EMBER if elite else WINE],
+                      FUR,4,.63)
         elif devil:
             for i in range(3):
                 p = face+v(.079, -.068, .014*i*s)
@@ -814,7 +967,7 @@ def humanoid_head(m, spine, face, skin, style, elite):
     if devil and elite:
         m.tube(head, GOLD, face+.047*Y, face+.073*Y, .093, .089, 10, METAL)
     if witch:
-        m.oval(head, 'b82c14', face+v(-.017, .077), (.101, .064, .093), 7, FUR)
+        m.oval(head, '702922', face+v(-.021,.067),(.101,.062,.091),6,FUR)
     return head
 
 
@@ -826,11 +979,11 @@ def humanoid(name):
     witch, devil, imp = style == 'witch', style == 'devil', style == 'imp'
     rake, pit = style == 'rake', style == 'pit'
     base, upgrade, metres, height, lean, width = {
-        'imp': ('b34539', '8b3126', 1.01, .826, .127, .131),
-        'devil': ('b83d33', '9c352f', 2.45, 1.084, .013, .196),
-        'witch': ('d5926a', 'ce8159', 1.57, 1.007, -.006, .139),
-        'rake': ('af2924', '7d1e20', 1.85, .932, .147, .171),
-        'pit': ('8e4a32', 'a03522', 2.83, .904, .165, .261),
+        'imp': ('a43e2a', '883225', 1.01, .826, .127, .131),
+        'devil': ('9c3729', '932821', 2.45, 1.084, .013, .196),
+        'witch': ('c08b74', 'b6785e', 1.57, 1.007, -.006, .139),
+        'rake': ('842021', '691617', 1.85, .932, .147, .171),
+        'pit': ('77432e', '832921', 2.83, .904, .165, .261),
     }[style]
     skin = upgrade if elite else base
     m = Skin(name, metres)
@@ -838,29 +991,37 @@ def humanoid(name):
     shoulder = v(lean, height)
     belly = v(-.021, .645)
     chest = COAL if witch else skin
-    radius = width*.77
-    m.loft(spine, skin, [(v(-.041, .462), radius*.76, width*.49, skin, 0),
-                         (v(-.033, .544), radius*.96, .14 if witch else width*.84, chest, 0),
-                         (belly, radius*.77, width*.61, skin, blend(0, spine, .55)),
-                         (shoulder-.172*Y, radius*.96, width*.82, chest),
-                         (shoulder-.065*Y, radius*1.14, width*1.12, chest),
-                         (shoulder, radius, width, chest),
-                         (shoulder+.052*Y, radius*.74, width*.62, chest)], 12, FLESH)
+    radius = width*(.66 if imp or rake else .75)
+    # The lower ribs turn into a pinched waist. Tilt the rib cage forward
+    # over the pelvis on the smaller, crouched demons.
+    waist = belly+.13*(shoulder-belly)
+    chestline = .43*belly+.57*shoulder
+    m.loft(spine, skin, [(v(-.033, .459), radius*.67, width*.53, chest, 0),
+                         (v(-.027,.548),radius*.91,.123 if witch else width*.77,chest,0),
+                         (belly,radius*.73,width*.57,chest,blend(0,spine,.55)),
+                         (waist,radius*.72,width*.57,chest),
+                         (chestline,radius*.97,width*.77,chest),
+                         (shoulder-.051*Y-.017*X,radius*1.09,width*1.04,chest),
+                         (shoulder-.03*X,radius,width,chest),
+                         (shoulder+.052*Y-.022*X,radius*.77,width*.71,chest),
+                         (shoulder+.078*Y,radius*.51,width*.46,chest)], 10 if witch else 12, FLESH)
     face = shoulder+(v(.351, -.024) if pit else v(.182, .029) if rake else v(.113, .094) if imp else v(.037, .151))
-    m.tube(spine, skin, shoulder, face, radius*.84, radius*.56, 8)
+    m.loft(spine, skin, [(shoulder-.023*Y,radius*.72,radius*.79),
+                          (.43*shoulder+.57*face,radius*.46,radius*.52),
+                          (face,radius*.51,radius*.58)],8,FLESH,face-shoulder,Z)
     if witch:
         m.loft(spine, COAL, [(belly-.062*Y, .109, .109, COPPER, 0),
                (belly+.032*Y, .095, .092), (shoulder-.19*Y, .116, .124, SLATE),
                (shoulder-.069*Y, .139, .166), (shoulder+.012*Y, .105, .127, COPPER)],
-               10, INLAY)
+               8, INLAY)
         for side in SIDES:
-            for i in range(3):
+            for i in range(2):
                 a = shoulder+v(.044, -.061-.048*i, .14*side)
                 m.vane(spine, a, a+v(.104-.012*i, -.107, -.142*side), .038,
                        X+side*Z, SLATE, COPPER, INLAY, .64)
     if witch or devil:
-        m.tube(0, COAL, v(-.032, .535), v(-.022, .62), .148, .12, 10, METAL)
-        m.tube(0, GOLD if devil else COPPER, v(-.027, .592), v(-.023, .608), .139, .134, 9, METAL)
+        m.tube(0, COAL, v(-.032,.535),v(-.022,.62),.146 if devil else .121,.109,8,METAL)
+        m.tube(0, GOLD if devil else COPPER, v(-.027,.592),v(-.023,.608),.135 if devil else .117,.114,8,METAL)
         m.oval(0, FIRE if elite else GOLD, v(.124, .584), (.014, .05, .044), 6, METAL)
     if pit or rake:
         head = m.bone('Skull', spine, face-.087*X)
@@ -875,9 +1036,9 @@ def humanoid(name):
     thighs = {}
     for s in SIDES:
         if witch:
-            for i in range(3):
+            for i in range(2):
                 a = v(.036-.059*i, .614, s*.108)
-                m.vane(0, a, a+v(-.027-.046*i, -.199+.018*i, .075*s), .061,
+                m.vane(0, a, a+v(-.074-.046*i, -.236+.018*i, .056*s), .076,
                        Z*s, SLATE, COAL, INLAY, .51)
         if not rake:
             bat(m, spine, shoulder+v(-.07, -.043, .088*s), s,
@@ -912,11 +1073,15 @@ def humanoid(name):
                 hook(m, leg, knee, knee+v(.064, .065, .018*s),
                      knee+v(.098, .17 if elite else .116, .041*s), .03, HORN, HOT if elite else IVORY)
         if pit or devil or rake:
-            m.oval(spine, chest, shoulder+v(radius*.62, -.083, width*.47*s),
-                   (radius*.61, .095, width*.58), 8)
+            pec = shoulder+v(radius*.7,-.096,width*.46*s)
+            sweep(m,spine,[pec+v(.038,-.014,-.39*width*s),pec,
+                  pec+v(-.046,.058,width*.48*s)], [.042,.083,.05],
+                  [skin,skin,skin],FLESH,8,.81,X)
             for i in range(3):
-                p = shoulder+v(radius*.75-.029*i, -.181-.05*i, .042*s)
-                m.oval(spine, skin, p, (.047, .044, .059), 6)
+                u = .39+.181*i
+                p = (1-u)*shoulder+u*belly+v(radius*(.89-.092*i),0,.041*s)
+                m.loft(spine,skin,[(p-.032*Y,.021,.029),(p,.039,.049),
+                       (p+.029*Y,.034,.036)],6,FLESH)
             if devil:
                 # Articulated skirt lames over the hips, with a matching gold gorget.
                 for i in range(3):
@@ -964,16 +1129,20 @@ def humanoid(name):
             palm = elbow+v(.048, -.211, .027*s)
         arm = m.bone('Cast' if cast else 'UpperArm', spine, root, s)
         hand = m.bone('Grip' if cast else 'Elbow', arm, elbow, s)
-        r = .098 if pit else .076 if devil else .05
-        m.loft(arm, skin, [(elbow, r*.79, r*.78), (.59*elbow+.41*root, r*1.13, r),
-                           (root, r*1.19, r*1.17), (root+.057*Y, r*.91, r*.89)], 7,
-               CLOTH, root-elbow, X)
+        r = .114 if pit else .076 if devil else .042 if witch else .05
+        m.loft(arm, skin, [(elbow-.02*Y,r*.72,r*.71),
+               (.57*elbow+.43*root+.009*X,r*1.15,r),
+               (.28*elbow+.72*root,r,r*.94),
+               (root,r*1.32,r*1.29),(root+.063*Y,r*.66,r*.68)],
+               6 if witch else 8,FLESH,root-elbow,X)
         gauntlet = COAL if witch and s > 0 or devil and elite else skin
-        m.loft(hand, gauntlet, [(elbow-.02*X, r*.85, r*.84),
-                                (elbow*.67+palm*.33, r*1.13, r*1.13),
-                                (palm, r*.62, r*.61)], 7, CLOTH, palm-elbow, Z)
-        m.oval(hand, gauntlet, palm, (r*.97, r*1.16, r*1.02), 6)
-        m.tube(hand, BLUE, elbow*.41+palm*.59, elbow*.34+palm*.66, r*1.01, r*.966, 7, TEAM)
+        m.loft(hand,gauntlet,[(elbow-.017*X,r*.76,r*.77,skin,blend(arm,hand,.62)),
+                              (elbow*.67+palm*.33,r*1.056,r*1.127),
+                              (elbow*.31+palm*.69,r*.68,r*.75),
+                              (palm,r*.52,r*.58)],6 if witch else 7,
+               HIDE if gauntlet == COAL else FLESH,palm-elbow,Z)
+        m.oval(hand,gauntlet,palm,(r*.86,r,r*.81),5,HIDE if gauntlet == COAL else FLESH)
+        m.tube(hand,BLUE,elbow*.41+palm*.59,elbow*.381+palm*.619,r*.87,r*.84,6,TEAM)
         if devil:
             m.loft(hand, COAL, [(elbow, r*1.12, r*1.12, GOLD), (.69*elbow+.31*palm, r*1.23, r*1.23),
                    (.47*elbow+.53*palm, r*1.06, r*1.06, COPPER)], 9, INLAY, palm-elbow, Z)
@@ -989,10 +1158,10 @@ def humanoid(name):
                 a = shoulder+v(.086+i*.02, -.029-.039*i, (.176-.032*i)*s)
                 m.vane(spine, a, a+v(.02, -.074, -.056*s), .019, X, BRONZE, GOLD, INLAY, .44)
         if pit or rake or imp:
-            for i in range(3):
+            for i in range(2 if rake else 3):
                 a = elbow*.925+palm*.075+s*Z*r*(.62+.115*i)
-                m.vane(hand, a+.033*(i-1)*Y, palm+v(-.016, .031*i-.027, .51*r*s),
-                       r*.34, s*Z, skin, '692025', FLESH, .33)
+                m.vane(hand, a+.026*(i-1)*Y, palm+v(-.016, .022*i-.018, .46*r*s),
+                       r*.22, s*Z, skin, '611b16', FLESH, .27)
                 a = root+v(-.027*i, .028, .052*s)
                 m.vane(arm, a, elbow+v(-.016*i, .013, .043*s), r*.42,
                        Z*s, skin, '782a25', FLESH, .44)
@@ -1003,14 +1172,19 @@ def humanoid(name):
         if rake or witch or devil:
             armour = devil or witch
             if armour:
-                m.oval(arm, COPPER if devil else COAL, root, (r*1.77, r*1.92, r*1.67), 8, METAL)
+                m.loft(arm,COPPER if devil else COAL,
+                       [(root-.047*Y,1.58*r,1.61*r,BRONZE),
+                        (root+.016*Y,1.54*r,1.57*r),
+                        (root+.064*Y,.98*r,1.07*r)],7,INLAY)
                 if devil:
                     m.oval(arm, COAL, root+.022*Y, (r*1.74, r*1.9, r*1.58), 8, METAL)
             for i in range(3 if elite else 2):
                 a = root+v(.049-.043*i, r if armour else .036, .024*s*i)
-                hook(m, arm, a, a+v(-.033, .067, .055*s),
-                     a+v(-.099, .201 if elite else .121, .143*s), r*.51, COAL if armour else HORN,
-                     GOLD if devil else HOT if elite else SLATE if armour else IVORY, 5)
+                sweep(m,arm,[a,a+v(-.047,.061,.048*s),
+                      a+v(-.179 if rake else -.117,.147 if elite else .106,.081*s)],
+                      [r*.49,r*.32,.002],[COAL if armour else WINE,SLATE if armour else HORN,
+                      GOLD if devil else HOT if elite else SLATE if armour else IVORY],
+                      HIDE,4,across=X)
                 if rake:
                     a = elbow+.169*i*(palm-elbow)
                     m.spike(hand, HOT if elite else HORN, a, a+v(-.117, .089, .155*s), .033)

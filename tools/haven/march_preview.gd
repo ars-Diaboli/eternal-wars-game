@@ -1,4 +1,4 @@
-# Run from Game after importing. Pass an output directory and optionally a page (1–32).
+# Run from Game after importing. Pass an output directory and optionally a page (1–64).
 # Each page gives four seconds of frame%04d.jpg at 24 fps. Single pages start at frame 0.
 extends SceneTree
 
@@ -6,7 +6,9 @@ const SIZE := Vector2i(1600, 900)
 const STAGE := Vector2i(528, 548)
 const FRAMES := 96
 const FPS := 24
-const GROUPS := ["haven", "academy", "sylvan", "conflux", "dungeon", "dragon-utopia"]
+const GROUPS := ["haven", "academy", "sylvan", "conflux", "dungeon", "dragon-utopia",
+    "inferno", "necropolis", "stronghold", "swamp-bestiary", "neutral"]
+const PAGES := 64
 const GOLD := Color("e6c58e")
 const INK := Color("111923")
 const FLOOR := """
@@ -205,7 +207,7 @@ func record_page(ids: Array, page: int, start: int, destination: String, paint: 
     caption(sheet, "ETERNAL WARS", 14, 14, 196, 21, GOLD)
     var title := String(ids[0]).get_slice(".", 0).replace("-", " ").to_upper()
     caption(sheet, title, 600, 11, 400, 24, Color("f6ead3"))
-    caption(sheet, "%02d   /   32" % (page + 1), 1430, 14, 158, 20, GOLD)
+    caption(sheet, "%02d   /   %02d" % [page + 1, PAGES], 1430, 14, 158, 20, GOLD)
     var cast: Array[Marcher] = []
     for i in ids.size():
         var id: String = ids[i]
@@ -257,25 +259,27 @@ func record_page(ids: Array, page: int, start: int, destination: String, paint: 
 
 func render():
     var args := OS.get_cmdline_user_args()
-    if args.size() < 1 or args.size() > 2 or (args.size() == 2 and (args[1].to_int() < 1 or args[1].to_int() > 32)):
-        push_error("Pass an output directory and optionally a page from 1 to 32")
+    if args.size() < 1 or args.size() > 2 or (args.size() == 2 and (args[1].to_int() < 1 or args[1].to_int() > PAGES)):
+        push_error("Pass an output directory and optionally a page from 1 to %d" % PAGES)
         quit(1)
         return
     var file := FileAccess.open(get_script().resource_path.get_base_dir().path_join("../../src/Core/data/creatures.csv"), FileAccess.READ)
     var groups := {}
+    var count := 0
     for group in GROUPS:
         groups[group] = []
     while not file.eof_reached():
         var row := file.get_csv_line()
         if row.size() > 1 and groups.has(row[0].get_slice(".", 0)):
             groups[row[0].get_slice(".", 0)].append(row[0])
+            count += 1
     var sheets := []
     for group in GROUPS:
         var ids: Array = groups[group]
         for offset in range(0, ids.size(), 3):
             sheets.append(ids.slice(offset, offset + 3))
-    if sheets.size() != 32:
-        push_error("Expected 32 pages of creatures")
+    if sheets.size() != PAGES or count != 189:
+        push_error("Expected %d pages covering all 189 creatures" % PAGES)
         quit(1)
         return
     var paint := ShaderMaterial.new()

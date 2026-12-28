@@ -2,16 +2,17 @@
 extends SceneTree
 
 const SIDE := 128
-const ROWS := 15
+const COLUMNS := 16
+const ROWS := 14
 const ART := "res://shared/textures/ui/creatures/icon_creature_"
 const DEST := "res://shared/textures/creature_panels.png"
 
 func _initialize():
     var source := FileAccess.open(get_script().resource_path.get_base_dir().path_join("panels.csv"), FileAccess.READ)
-    var atlas := Image.create_empty(SIDE * 8, SIDE * ROWS, false, Image.FORMAT_RGBA8)
+    var atlas := Image.create_empty(SIDE * COLUMNS, SIDE * ROWS, false, Image.FORMAT_RGBA8)
     source.get_csv_line()
     var valid := true
-    for cell in 8 * ROWS:
+    for cell in COLUMNS * ROWS:
         var row := source.get_csv_line()
         if row.size() != 6 or int(row[0]) != cell:
             push_error("Missing or misplaced material in slot %d" % cell)
@@ -37,7 +38,7 @@ func _initialize():
         var wash := crop.duplicate() as Image
         wash.resize(9, 9, Image.INTERPOLATE_BILINEAR)
         wash.resize(SIDE, SIDE, Image.INTERPOLATE_CUBIC)
-        var corner := Vector2i(cell % 8, cell / 8) * SIDE
+        var corner := Vector2i(cell % COLUMNS, cell / COLUMNS) * SIDE
         for y in SIDE:
             for x in SIDE:
                 var c := crop.get_pixel(x, y)

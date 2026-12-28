@@ -192,23 +192,22 @@ def vortex(m, chest, paint, ridge, smoke=False):
                    [.011,.022,.011,.006,.001],4,LIGHT if smoke else CLOTH)
         return
     rings = []
-    for t in np.linspace(0,1,21):
-        p = v(-.079*(1-t)+.058*sin(6.7*t),.037+.677*t,.052*cos(7*t)*(1-t))
-        r = .004+.161*t**.92
+    for t in np.linspace(0,1,32):
+        p = v(-.03*(1-t)+.091*sin(15*t)*(1-.66*t),.023+.687*t,.071*cos(15*t)*(1-t))
+        r = .003+.164*t**.74*(.94+.14*cos(18*t))
         rings.append((p,r,r,paint,blend(tail,chest,t)))
-    m.loft(tail,paint,rings,13)
-    for i in range(6):
+    m.loft(tail,paint,rings,11)
+    for i in range(4):
         points, widths = [], []
         for j,(p,r,_,_,_) in enumerate(rings):
-            a = tau*i/6-j*.49
-            points.append(p+(1.12 if smoke and i%2 else .98)*r*(cos(a)*X+sin(a)*Z))
-            widths.append(r*(.12 if i%2 else .36)*(.88+.12*sin(j*1.83)))
-        strand(m,tail,ridge if i%2 else paint,points,widths,5,LIGHT if smoke and i%2 else CLOTH)
-    for i in range(6):
-        p,r,*_ = rings[4+i*3]
+            a = tau*i/4-j*.42+.3*sin(j*.81)
+            points.append(p+r*(cos(a)*X+sin(a)*Z))
+            widths.append(r*(.149 if i%2 else .39)*(.94+.26*sin(j*1.83)))
+        strand(m,tail,'ff6407' if i%2 else '4e363b',points,widths,5,LIGHT if i%2 else CLOTH)
+    for i in range(11):
+        p,r,*_ = rings[8+i*2]
         d = unit(v(-1,0,sin(i*3.94)))
-        strand(m,tail,ridge,[p,p+d*r,p+d*1.44*r-.055*Y,p+d*1.81*r-.092*Y,p+d*1.95*r-.068*Y],
-               [.016,.032,.019,.008,.001],5,LIGHT if smoke else CLOTH)
+        m.oval(tail,'57434a' if i%2 else '392938',p+.85*r*d,(.58*r,.57*r,.49*r),7)
 
 
 def wave(m, chest):
@@ -363,17 +362,8 @@ PALETTE = {
     'fire': ('e13d03', 'ff9708', 'fffad9'),
     'void': ('100e1d', '271d36', 'a377f7'),
     'energy': ('060e22', '0a1e54', 'e0ffff'),
-    'efreet': ('872820', 'd55231', 'ffa636'),
+    'efreet': ('8d2b1d', 'c84d28', 'ffa636'),
 }
-
-def claws(m, hand, c, s, paint, tip, reach=.1):
-    for i in range(-1,2):
-        a = c+v(.029,.006,.029*i)
-        b = a+v(reach*.56,-.014,.016*i)
-        strand(m,hand,paint,[a,b,b+v(reach*.36,-reach*.43)], [.021,.018,.012])
-        m.spike(hand,tip,b+v(reach*.36,-reach*.43),b+v(.015,-reach*.84),.013)
-    m.spike(hand,paint,c+.027*Y,c+v(.055,.058,-s*.052),.026)
-
 
 def palm(m, joint, c, side, paint, edge, finish, r):
     m.loft(joint,paint,[(c-.05*Y,r*.81,r*.39),(c,r,r*.49,edge),
@@ -522,10 +512,18 @@ def spirit(name):
         if energy or small or cloud or kind=='water':
             palm(m,hand,d,s,paint,edge,finish,min(.093,.95*t))
         else:
-            m.oval(hand,paint,d,(t*.88,t,t*.86),7,finish)
-            m.vane(arm,a+t*X,b+.071*X,.038,X,edge,paint,finish,.48)
-        if kind=='efreet':
-            claws(m,hand,d,s,paint,edge)
+            if kind=='efreet':
+                m.oval(hand,paint,d,(.079,.044,.069),6,finish)
+                for i in range(4):
+                    base = d+v(.054,-.008,(i-1.5)*.032*s)
+                    reach = .076-.007*abs(i-1)
+                    strand(m,hand,paint,[base,base+v(reach*.71,.018,.006*i*s),
+                           base+v(reach,.054,.008*i*s),base+v(reach*.79,.083-.007*i,.01*i*s)],
+                           [.019,.016,.014,.009],4,finish)
+                m.tube(hand,edge,d+.046*side,d+v(.014,.064,.104*s),.024,.015,5,finish)
+            else:
+                m.oval(hand,paint,d,(t*.88,t,t*.86),7,finish)
+                m.vane(arm,a+t*X,b+.071*X,.038,X,edge,paint,finish,.48)
         if cast and s>0:
             m.bone('Grip',hand,d+t*X,label='muzzle')
         if earth:
@@ -570,14 +568,18 @@ def spirit(name):
             if cast:
                 sphere(m,hand,d,t*.97,'ffed88',sides=8)
         if kind=='efreet':
-            stream(m,chest,v(-.04,.616),a,t*.91,'5d3b39','ae4627',4,CLOTH,True)
+            m.loft(arm,paint,[(a-.098*Y,.063,.078),(a-.008*Y,.113,.11,edge),
+                   (a+.067*Y,.092,.081),(a+.1*Y,.046,.039)],9,10)
         if kind in ('storm','energy'):
             for joint,start,end in ((arm,a,b),(hand,b,d),(chest,v(r*1.22,h-.07),a)):
                 off = (side+.84*X)*.65*t
                 lightning(m,joint,start+off,end+off,light)
                 lightning(m,joint,start+off,(start+end)/2+1.6*off,light,.008)
         if kind=='efreet':
-            m.oval(chest,edge,v(r*.67,h-.082,s*.093),(.073,.086,.103),10,finish)
+            m.loft(chest,paint,[(v(.092,h-.153,s*.092),.051,.074),
+                   (v(.111,h-.121,s*.097),.073,.089,edge),
+                   (v(.099,h-.062,s*.091),.081,.109,edge),
+                   (v(.081,h+.002,s*.097),.049,.081)],10,10)
             for i in range(3):
                 p = v(.104-.012*i,h-.189-i*.063,.044*s)
                 m.oval(chest,edge,p,(.048,.042,.05),7,finish)
@@ -602,11 +604,14 @@ def spirit(name):
                     lightning(m,joint,start+side*.067,end+side*.094,'8855c4',.006)
         if kind=='efreet':
             p = .34*b+.66*d
-            m.tube(hand,GOLD,p-.041*X,p+.058*X,.093,n=12,finish=METAL)
-            m.tube(hand,'3dd6ff',p,p+.024*X,.095,n=12,finish=LIGHT)
+            along = unit(d-b)
+            m.loft(hand,BRONZE,[(p-.062*along,.084,.084),(p-.052*along,.093,.093,GOLD),
+                   (p-.044*along,.084,.084,GOLD),(p+.023*along,.081,.081),
+                   (p+.026*along,.091,.091,GOLD),(p+.036*along,.088,.088,GOLD)],10,METAL,along,Z)
+            m.tube(hand,'21828e',p-.044*along,p+.026*along,.087,n=10,finish=METAL)
             chain = m.bone('Censer',hand,p,s)
             for i in range(4):
-                arc(m,chain,p-Y*(.098+.047*i),Y,X if i%2 else Z,.035,.01,BRONZE,steps=8)
+                arc(m,chain,p-Y*(.098+.047*i),Y,X if i%2 else Z,.035,.01,BRONZE,steps=7)
             m.vane(chest,a-side*.059,v(.15,.55,s*.046),.042,X,edge,paint,TEAM)
     return m
 
@@ -668,6 +673,48 @@ def velvet(m, chest, cloth):
         m.tris.extend([(start,start+i+1,start+i),(end,end+i,end+i+1)])
 
 
+def winding_sheet(m,chest,cape,cloth,trim,wail):
+    # The hem pools beneath the joined hands. The outer cloth is pulled
+    # backwards from the shoulders and breaks into pointed streamers.
+    rings = [(.012,-.07,.293,.276),(.047,-.053,.237,.241),(.134,-.036,.203,.219),
+             (.309,-.029,.146,.181),(.576,-.009,.112,.127),(.771,.016,.147,.162),
+             (.888,-.012,.121,.189),(.963,0,.076,.083)]
+    start = len(m.xyz)
+    m.loft(chest,cloth,[(v(x,y),r,w,trim if y<.03 else cloth,
+          blend(0,chest,min(1,y/.52)) if y<.52 else chest) for y,x,r,w in rings],32)
+    for i,p in enumerate(m.xyz[start:]):
+        j,k = divmod(i,32)
+        y,x,_,_ = rings[j]
+        a = k*tau/32
+        fold = .137*sin(11*a+y*4)+.065*sin(5*a+2*y)+.024*cos(3*a)
+        p += (p-v(x,y))*fold
+        p[1] += .053*(1-y)**3*sin(13*a+.72*j)**2
+        m.colours[start+i] *= .83+2.25*fold
+    n = 35
+    start = len(m.xyz)
+    for j,(y,x,r,w) in enumerate(((.042,-.251,.344,.302),(.179,-.171,.286,.274),
+            (.361,-.113,.261,.232),(.619,-.065,.194,.207),(.808,-.042,.16,.238),
+            (.925,-.012,.143,.213),(.977,0,.082,.107))):
+        for i in range(n):
+            a = .71+(tau-1.42)*i/(n-1)
+            fold = .081*sin(i*2.35+2*y)+.077*sin(i*1.35+4*y)
+            p = v(x,y)+v(r*cos(a),0,w*sin(a))*(1-fold)
+            p[1] += (.209 if j==0 else .058 if j==1 else .018)*sin(2.08*i)**2
+            p[0] -= .121*(1-y)*sin(i*.67)**2
+            m.point(cape,p,trim if (i==0 or i==n-1 or j==0) else cloth,CLOTH)
+            m.colours[-1] *= .87-2.86*fold
+            if j and i:
+                prev = start+(j-1)*n+i-1
+                m.tris.extend([(prev,prev+n,prev+1),(prev+1,prev+n,prev+n+1)])
+    for i in range(2,n-1,3):
+        h = m.xyz[start+i]
+        d = unit(h-v(-.142,h[1]))
+        m.vane(cape,m.xyz[start+i+n*5],h+v(-.101,.031)+.054*d,.069,d,
+               trim,cloth,CLOTH,.65)
+    drape(m,cape,'5c302d' if wail else cloth,trim,[(.681,-.024,.22,.314,.56),
+        (.804,-.019,.19,.276,.37),(.924,0,.174,.196,.24),(.96,0,.129,.124,.21)],23,True)
+
+
 def shroud(name):
     ghost = name in ('specter','banshee')
     wail = name=='banshee'
@@ -676,33 +723,18 @@ def shroud(name):
     chest = m.bone('Spine',0,v(0,.57))
     cape = m.bone('Mantle',chest,v(-.06,.86))
     head = m.bone('Gaze' if ghost else 'Skull',chest,v(.017,.952))
-    cloth = ('48363c' if wail else '676668') if ghost else ('30374a' if magic else '2b252b')
-    trim = ('8d735e' if wail else '959193') if ghost else ('810c1b' if magic else '651522')
+    cloth = ('352932' if wail else '565459') if ghost else ('30374a' if magic else '2b252b')
+    trim = ('927560' if wail else '928e8c') if ghost else ('810c1b' if magic else '651522')
     border = 'b28255' if magic or wail else '907c76' if ghost else '763437'
     if ghost:
-        m.loft(chest,cloth,[(v(-.046,.009),.311,.308,cloth,0),(v(-.045,.049),.272,.294,cloth,0),
-              (v(-.018,.33),.169,.207,cloth,blend(chest,0,.62)),(v(0,.582),.116,.153),
-              (v(0,.813),.139,.173),(v(0,.911),.119,.174),(v(0,.974),.077,.081)],24,folds=.25)
+        winding_sheet(m,chest,cape,cloth,trim,wail)
     else:
         velvet(m,chest,cloth)
     if magic:
         drape(m,cape,trim,border,[(.008,-.124,.43,.439,.764),(.068,-.101,.363,.389,.72),
               (.29,-.06,.253,.313,.68),(.62,-.037,.21,.274,.65),(.83,-.014,.193,.249,.42),
               (.936,0,.173,.206,.24),(.982,0,.113,.125,.19)],57)
-    if ghost:
-        for i in range(10):
-            a = (i-4.5)*.51
-            d = v(-cos(a),0,sin(a))
-            hem = v(-.18,.025+.163*sin(i)**2)+.303*d
-            p = v(-.036,.91)+.134*d
-            mid = v(-.066,.524)+.204*d
-            m.loft(cape,cloth,[(hem,.011,.004),(hem*.79+.21*mid,.093,.028),
-                (mid,.067,.034),(p,.065,.037)],6,across=np.cross(d,Y))
-            m.vane(cape,p+.018*d,hem+.026*d,.044,d,trim,cloth,CLOTH,-.67)
-            m.vane(cape,p,hem+v(-.101,.064),.058,d,trim,'868688',FUR,.91)
-        drape(m,cape,cloth,trim,[(.701,-.024,.22,.314,.56),(.804,-.019,.19,.276,.37),
-              (.924,0,.174,.196,.24),(.96,0,.129,.124,.21)],23,True)
-    else:
+    if not ghost:
         for j in range(2):
             drape(m,cape,trim,border,[(.641+j*.097,-.031,.221,.313+j*.018,.8-.19*j),
                   (.738+j*.063,-.027,.192,.28,.62-.18*j),(.824+j*.037,-.01,.185,.25,.43),
@@ -731,20 +763,47 @@ def shroud(name):
                 points.append(face+v(.061-.024*j+.015*cos(a),(.094+.011*j)*cos(a),w*sin(a)))
             strand(m,head,BRONZE if magic else trim,points,[.008 if magic else .015]*24,5,13 if magic else CLOTH)
     elif not wail:
-        arc(m,head,face+.033*X,Y,Z,.091,.012 if magic else .019,
-            GOLD if magic else trim,steps=17,finish=METAL if magic else CLOTH)
+        # A long open cowl whose sides fall well below the shadowed face.
+        n = 27
+        start = len(m.xyz)
+        for j,(y,x,w,r,slit) in enumerate(((.743,-.017,.252,.21,.78),(.893,-.022,.215,.169,.55),
+             (1.013,.018,.131,.148,.49),(1.112,.045,.112,.156,.54),
+             (1.161,.067,.091,.128,.21),(1.188,.079,.049,.079,0))):
+            for i in range(n):
+                a = slit+(tau-2*slit)*i/(n-1)
+                k = 1+.079*cos(i*2.31+2*y)
+                p = v(x+r*k*cos(a),y+.031*(1-y)*cos(8*a),w*k*sin(a))
+                m.point(head,p,trim if i in (0,n-1) else cloth,CLOTH)
+                if i and j:
+                    u = start+(j-1)*n+i-1
+                    m.tris.extend([(u,u+n,u+1),(u+1,u+n,u+n+1)])
+        # Close the crown beneath the veil.
+        top = m.point(head,c+v(.029,.133),trim,CLOTH)
+        for i in range(n-1):
+            m.tris.append((top,start+5*n+i+1,start+5*n+i))
+        for edge in (0,n-1):
+            path = [m.xyz[start+n*i+edge] for i in range(6)]
+            strand(m,head,trim,path,[.004,.009,.011,.008,.006,.003],5)
+        for i in range(2,n-2,3):
+            a = m.xyz[start+n+i]
+            b = m.xyz[start+i]
+            m.vane(head,a,b+v(-.049,-.129-.082*sin(6.7*i),.018*sin(i)),.047,
+                   unit(v(-.66,0,sin(i))),cloth,trim,CLOTH,.49)
     for s in SIDES:
         side = Z*s
         m.vane(chest,v(.096,.96,s*.112),v(.153,.824,s*.031),.016,X,trim,cloth,TEAM)
         if ghost:
             eye = face+v(.072,.014,s*.031)
-            m.oval(head,'6be7ff',eye,(.009,.008,.009),5,LIGHT)
+            m.oval(head,'192132' if wail else '6be7ff',eye,(.009,.008,.009),5,CLOTH if wail else LIGHT)
             p = v(.012,.833,s*.164)
             b = v(.048,.643,s*.186)
             d = v(.201,.65+s*.032,s*.021)
             arm = m.bone('Prayer',chest,v(.063,.833),s)
-            m.tube(arm,cloth,p,b,.078,.073)
-            m.tube(arm,trim,b,d,.114,.052)
+            m.loft(arm,cloth,[(p,.081,.086),(.5*(p+b),.093,.082),(b,.076,.067)],8,
+                   axis=b-p,across=X,folds=.16)
+            m.loft(arm,cloth,[(b,.095,.086),(.64*b+.36*d,.111,.114),
+                   (d-.027*X,.074,.076,trim),(d-.014*X,.076,.082,trim)],9,
+                   axis=d-b,across=Y,folds=.14)
             m.oval(arm,'abb5bd',d,(.042,.045,.059))
             for j in range(4):
                 a = d+v(.022,.016-j*.014,.031*s)
@@ -753,6 +812,10 @@ def shroud(name):
                        .055,side,trim,cloth)
             if wail:
                 m.tube(head,'766969',eye+.011*Y,eye+v(-.021,.024,s*.032),.009,.016)
+                a = v(.015,.913,s*.177)
+                m.loft(cape,'4b3329',[(a-.031*Y,.131,.079,BRONZE),
+                       (a+.027*Y,.106,.064),(a+.054*Y,.057,.046)],8,13)
+                m.oval(cape,BRONZE,v(.154,.886,.054*s),(.017,.027,.022),6,METAL)
         elif magic:
             for j in range(7):
                 path = []
@@ -770,18 +833,16 @@ def shroud(name):
             m.oval(jaw,'190f19',face+v(.068,-.056),(.017,.045,.026),9)
             m.oval(head,'b9b3b0',face+v(.078,-.009),(.014,.028,.011),6)
             m.tube(head,BRONZE,c+.036*Y,c+.064*Y,.107,.099,14,METAL)
-            for i in range(10):
+            for i in range(7):
                 p = c+v(.069*cos(i*4),.065,.104*sin(i*4))
-                m.spike(head,'885735',p,p+v(-.025,.046+.032*sin(i)**2),.017)
+                m.spike(head,'6d3d2c',p,p+v(-.025,.067+.029*sin(i)**2),.019)
                 flow = sin(4*i)
-                strand(m,head,PALE,[p,p+v(-.074,.042*flow,.022*flow),
-                       p+v(-.148,.091*flow,.052*flow),p+v(-.24,.09*flow-.042,.083*sin(i)),
-                       p+v(-.34,.116*flow-.119,.081*sin(i)),
-                       p+v(-.44-.069*sin(i*7),.184*flow-.113,.084*sin(i))],
-                       [.038,.041,.035,.024,.012,.002],5,FUR)
-        else:
-            for s in SIDES:
-                m.vane(head,c+.109*Y,v(.154,.65,s*.176),.104,Z*s,trim,cloth,CLOTH,.75)
+                strand(m,head,'cbc6bd' if i%2 else '918e8d',[p-.036*Y,p+v(-.074,.042*flow,.022*flow),
+                       p+v(-.146,.049*flow-.024,.052*flow),p+v(-.214,.076*flow-.084,.063*sin(i)),
+                       p+v(-.281,.104*flow-.137,.077*sin(i)),p+v(-.341,.124*flow-.146,.081*sin(i)),
+                       p+v(-.424,.164*flow-.138,.085*sin(i)),p+v(-.493,.192*flow-.156,.086*sin(i)),
+                       p+v(-.56-.079*sin(i*7),.244*flow-.228,.084*sin(i))],
+                       [.036,.037,.031,.028,.022,.017,.011,.007,.001],4,FUR)
     else:
         heart(m,chest,v(.145,.858),'96ddff' if magic else 'ac61ef',magic)
     return m
@@ -816,15 +877,27 @@ def demon_head(m, chest, c, paint, upgrade, queen=False):
             m.oval(head,'411723',c+v(.173,-.014,s*.031),(.009,.009,.009),5)
         for i in range(3 if queen and upgrade else 1):
             p = c+v(.025-.027*i,.057,r*.67*s)
-            height = (.256 if upgrade else .151)-.04*i
-            strand(m,head,'603428',[p,p+v(-.049,.063,.041*s),p+v(-.126,height*.45,.072*s),
-                   p+v(-.171,height*.68,(.09+.021*i)*s),p+v(-.123-.072*i if queen else -.23,height,.098*s)],
-                   [.037,.034,.026,.016,.002],7,7)
+            height = (.28 if upgrade else .147)-.053*i
+            if queen:
+                # The horns fork outwards and then sweep in over the crown.
+                strand(m,head,'4c3025',[p,p+v(-.042,.046,.023*s),
+                       p+v(-.089,height*.51,(.042+.013*i)*s),
+                       p+v(-.168,height*.64,(.068+.014*i)*s),
+                       p+v(-.208,height*.83,.089*s),p+v(-.196,height,.106*s),
+                       p+v(-.141,height*1.17,.084*s)],
+                       [.021,.024,.021,.016,.011,.007,.001],5,7)
+            else:
+                height *= .63
+                strand(m,head,'5b3026',[p,p+v(-.032,.052,.049*s),p+v(-.105,height*.57,.082*s),
+                       p+v(-.181,height*.48,.102*s),p+v(-.251,height*.79,.104*s),
+                       p+v(-.268,height,.092*s)],[.034,.037,.031,.022,.012,.001],6,7)
         if queen:
-            for i in range(5):
-                p = c+v(-.043,.038,s*i*.018)
-                strand(m,head,'392020',[p,p+v(-.102,-.106,.054*s),p+v(-.189,-.25,.04*s),
-                       p+v(-.243-.017*i,-.449,.062*sin(i))],[.04,.042,.034,.004],6,FUR)
+            for i in range(4):
+                p = c+v(-.044,.021,s*i*.019)
+                strand(m,head,'281617' if i%2 else '4a2824',
+                       [p,p+v(-.087,-.085,.024*s),p+v(-.196,-.177,.039*s),
+                        p+v(-.229,-.283,.083*sin(3*i)),p+v(-.341-.034*i,-.373,.07*sin(i))],
+                       [.033,.036,.027,.018,.001],5,FUR)
             m.spike(head,paint,c+side*.06,c+v(-.062,.025,.146*s),.026,10)
         else:
             m.spike(head,paint,c+side*.093,c+v(-.062,-.074,.183*s),.043,10)
@@ -834,21 +907,24 @@ def demon_head(m, chest, c, paint, upgrade, queen=False):
 def firethrower(name):
     large = name=='magog'
     m = Skin(name,1.43 if large else 1.24)
-    paint = '7d1e1b' if large else 'ad4428'
+    paint = '772b26' if large else '993f2e'
     chest = m.bone('Spine',0,v(-.097,.47))
-    m.loft(chest,paint,[(v(-.107,.351),.119,.122),(v(-.135,.478),.082,.083),
-         (v(-.104,.647),.112,.131),(v(-.013,.775),.148,.174),(v(.079,.858),.127,.106)],10)
-    m.loft(0,'654432',[(v(-.096,.32),.157,.179),(v(-.096,.436),.128,.134)],16,7,folds=.19)
+    m.loft(chest,paint,[(v(-.107,.351),.119,.122,paint,0),
+         (v(-.145,.462),.086,.096,paint,blend(0,chest,.53)),
+         (v(-.129,.532),.088,.097),(v(-.124,.633),.119,.129),
+         (v(-.081,.747),.161,.179),(v(-.048,.815),.172,.153),
+         (v(.038,.906),.141,.112),(v(.104,.935),.089,.069)],10,10)
+    m.loft(0,'443023',[(v(-.096,.32),.147,.169),(v(-.096,.436),.128,.134)],10,7,folds=.19)
     for i in range(11):
         d = X*cos(tau*i/11)+Z*sin(tau*i/11)
-        m.vane(0,v(-.096,.44)+.12*d,v(-.096,.196+.072*sin(i*4))+.206*d,.071,d,
-               '775137','3f2a22',TEAM if i==5 else 7,.29)
-    m.tube(0,'67412d',v(-.096,.392),v(-.096,.431),.152,.147,16,7)
+        m.vane(0,v(-.096,.44)+.12*d,v(-.096,.213+.072*sin(i*4))+.178*d,.063,d,
+               '62442b','36241c',TEAM if i==5 else 7,.29)
+    m.tube(0,'56402a',v(-.096,.392),v(-.096,.431),.152,.147,10,7)
     head = demon_head(m,chest,v(.191,.883),paint,large)
     for i,(x,y) in enumerate(((.184,.951),(.128,.937),(.078,.91),(.026,.848),
                               (-.036,.825),(-.084,.797),(-.13,.755),(-.167,.705),(-.196,.647))):
         a = v(x,y)
-        m.spike(head if i<2 else chest,'64372a',a,a+v(-.089,.152 if large else .102),.036)
+        m.spike(head if i<2 else chest,'693427',a,a+v(-.114,.117 if large else .086),.029,10)
     if large:
         m.tube(chest,BRONZE,v(.075,.802),v(.117,.858),.155,.157,10,METAL)
     ball = v(.441,.591) if large else v(-.081,.949,.344)
@@ -860,30 +936,40 @@ def firethrower(name):
         ankle = v(-.086+s*.146,.096,s*.181)
         thigh = m.bone('Thigh',0,hip,s)
         shin = m.bone('Shin',thigh,knee,s)
-        muscle(m,thigh,hip,knee,.081,paint,'ae422a',10)
+        muscle(m,thigh,hip,knee,.084,paint,'ad4732',10)
         hock = .3*knee+.7*ankle-.069*X
-        muscle(m,shin,knee,hock,.058,paint,'af412d',10)
-        m.tube(shin,paint,hock,ankle,.033,.031,7,10)
-        m.oval(shin,paint,ankle+v(.058,-.044),(.124,.056,.067),7)
+        m.loft(shin,paint,[(knee+.028*Y,.041,.045),(knee,.055,.052),
+               (.57*knee+.43*hock,.061,.048,'ad4633'),(hock,.032,.033),
+               (ankle,.031,.029),(ankle+v(.026,-.036),.047,.048),
+               (ankle+v(.063,-.064),.087,.058),(ankle+v(.081,-.089),.078,.057)],
+               7,10,-Y,X)
         for j in (-1,0,1):
             p = ankle+v(.139,-.041,.033*j)
-            m.spike(shin,IVORY,p,p+v(.069,-.041,.017*j),.022)
+            strand(m,shin,'b09475',[p-.035*X,p+.003*Y,p+v(.028,-.013,.009*j),p+v(.052,-.049,.016*j)],
+                   [.026,.022,.015,.001],4,7)
         a = v(.012,.758,s*.146)
         b = v(.151,.553,s*.241) if large or s<0 else v(-.218,.693,.267)
         d = ball+v(-.026,-.059,s*(.113 if large else 0)) if large or s>0 else v(.356,.434,-.296)
         arm = throw if large or s>0 else m.bone('UpperArm',chest,a,s)
-        m.oval(chest,paint,a,(.077,.104,.082))
+        m.oval(arm,paint,a,(.091,.102,.088),7,10)
         muscle(m,arm,a,b,.061,paint,'ad402c',10)
         muscle(m,arm,b,d,.046,paint,'ab4328',10)
         for i in range(3):
             p = v(-.037+.036*i,.589+.049*i,.108*s)
             m.vane(chest,p,p+v(-.147,.082,.043*s),.037,s*Z,paint,'c66848',10,.48)
-        m.oval(arm,paint,d,(.053,.058,.071))
-        claws(m,arm,d,s,paint,IVORY)
+        m.oval(arm,paint,d,(.051,.042,.053),6,10)
+        for i in range(4):
+            root = d+v(.018,.021*i-.027,(.014+.009*i)*s)
+            towards = v(.078,.039*i-.031,.018*s)
+            if not large and s<0:
+                towards = v(.102+.021*sin(i),.046*i-.071,.016*s)
+            end = root+towards
+            strand(m,arm,paint,[root,.5*(root+end)+.019*Y,end,end+v(.029,-.039,-.021*s)],
+                   [.017,.015,.011,.002],4,10)
         if large:
             m.tube(arm,BRONZE,.67*b+.33*d,.21*b+.79*d,.061,.055,8,METAL)
-    sphere(m,throw,ball,.143 if large else .091,'ffb413',sides=10)
-    fireball(m,throw,ball,1.32 if large else .81,7)
+    sphere(m,throw,ball,.123 if large else .083,'ff8c09',sides=9)
+    fireball(m,throw,ball,1.16 if large else .76,6)
     m.bone('Grip',throw,ball,label='muzzle')
     return m
 
@@ -891,26 +977,34 @@ def firethrower(name):
 def queen(name):
     fel = name=='fel-breeder'
     m = Skin(name,2.25 if fel else 1.99)
-    shell = '70281e' if fel else '855139'
-    paint = 'a96048' if fel else 'bb876c'
-    abdomen = 'b13a22' if fel else 'be8b79'
+    shell = '5c2d23' if fel else '604131'
+    paint = 'a16653' if fel else 'b1856c'
+    abdomen = 'ab3928' if fel else '99665e'
     chest = m.bone('Spine',0,v(.196,.526))
     sac = m.bone('Tail',0,v(.114,.351))
-    m.loft(chest,paint,[(v(.187,.376),.18,.179),(v(.235,.583),.144,.124),
-                (v(.239,.724),.074,.089),(v(.261,.851),.118,.148),
-                (v(.259,.929),.086,.127),(v(.282,1.005),.059,.063)],10)
+    m.loft(chest,paint,[(v(.16,.263),.141,.163,shell,sac),
+                (v(.2,.372),.184,.174,shell,blend(sac,chest,.45)),
+                (v(.224,.493),.168,.155,shell),(v(.234,.596),.13,.131,shell),
+                (v(.231,.697),.087,.093),(v(.251,.804),.093,.118),
+                (v(.268,.863),.121,.129),(v(.259,.926),.091,.134),
+                (v(.267,.967),.05,.058),(v(.298,1.024),.042,.046)],10,10)
     demon_head(m,chest,v(.326,1.057),paint,fel,True)
     # The underside drags while the crown of the egg sac arches up behind the waist.
     rings = []
-    for i in range(13):
-        t = i/12
-        h = .037+(.323 if fel else .272)*sin(t*2.85)
-        p = v(-.76+1.01*t,.009+.92*h+.192*t)
-        rings.append((p,h*.9,h,shell if i%2 else abdomen))
-    m.loft(sac,abdomen,rings,18,14,axis=X,across=Z,folds=.053)
-    for i in range(2,12,2):
-        c,r,_,_ = rings[i]
-        arc(m,sac,c,Y,Z,r*1.003,.012,shell,steps=13,finish=7)
+    for i in range(25):
+        t = i/24
+        h = .019+(.336 if fel else .267)*sin(t*2.83)**.85
+        p = v(-.779+1.016*t,.048+.92*h+.19*t)
+        k = (.95,1.03,1.05,1.)[i%4]
+        rings.append((p,h*.9*k,h*k,shell if i%4==0 else abdomen))
+    # Deep creases divide the segmented hide. The darker undersides taper
+    # towards the sternum underneath the softer, domed abdominal plates.
+    start = len(m.xyz)
+    m.loft(sac,abdomen,rings,16,14,axis=X,across=Z)
+    for i,p in enumerate(m.xyz[start:]):
+        j,k = divmod(i,16)
+        p[0] += .066*sin(k*tau/16)*sin(j*tau/48)
+        m.colours[start+i] *= .78-.39*sin(k*tau/16)
     for s in SIDES:
         side = Z*s
         # The opposing legs of each successive pair alternate with the stride.
@@ -921,47 +1015,65 @@ def queen(name):
             tip = d+v(.086-.056*i,-.102,.044*s)
             joint = m.bone('Haunch',0,a,-s if i==1 else s,str(i))
             shin = m.bone('Hock',joint,b,-s if i==1 else s,str(i))
-            m.tube(joint,shell,a,b,.052,.046,7,16)
-            m.oval(shin,paint,b,(.048,.052,.049),7,7)
-            m.tube(shin,shell,b,d,.041,.016,7,16)
-            m.vane(shin,b+side*.036,d,.035,side,paint,BRONZE,METAL,.64)
-            m.spike(shin,BRONZE,d,tip,.034)
-            m.spike(joint,shell,b,b+v(.076,.097,s*.036),.041)
+            m.loft(joint,shell,[(a,.057,.052),(.4*a+.6*b+.013*Y,.048,.045,paint),
+                   (b,.038,.033)],6,16,b-a,X)
+            m.loft(shin,shell,[(b+.027*Y,.021,.027),(b,.056,.046,paint),
+                   (.71*b+.29*d,.047,.034),(.33*b+.67*d,.019,.016,paint),
+                   (d,.024,.021),(tip,.008,.009)],6,16,d-b,X)
+            for k in SIDES:
+                m.spike(shin,'42251c',tip+.024*Y,tip+v(.036,.001,.036*k),.013)
+            m.spike(joint,shell,b,b+v(.026,.061,s*.036),.025)
         p = v(.261,.887,.129*s)
         b = p+v(-.026,-.197,.084*s)
         d = b+v(.201,-.112,.031*s)
         arm = m.bone('UpperArm',chest,p,s)
         hand = m.bone('Elbow',arm,b,s)
-        m.oval(arm,shell,p,(.068,.089,.073),7,METAL)
-        muscle(m,arm,p,b,.04,paint,'bd775b',10)
-        muscle(m,hand,b,d,.035,paint,'b07554',10)
-        m.oval(hand,paint,d,(.039,.034,.041),7,10)
-        claws(m,hand,d,s,paint,'422218',.135)
-        for i in range(6):
-            p = v(.357+.022*cos(i),.893-.066*i)
-            q = p+v(-.13,.052,s*(.168-.013*i+.003*i*i))
-            m.vane(chest,p,q,.049,side,BRONZE if fel else shell,paint,METAL,.68)
-            if fel:
-                lightning(m,chest,p,q,'f84115',.006)
+        m.oval(arm,shell,p,(.058,.061,.061),7,16)
+        muscle(m,arm,p,b,.043,paint,'bd775b',10)
+        muscle(m,hand,b,d,.038,paint,'b07554',10)
+        m.oval(hand,paint,d,(.037,.028,.034),7,10)
+        for i in range(4):
+            root = d+v(.023,0,(i-1.5)*.017)
+            strand(m,hand,'59372c',[root,root+v(.048,-.039,.011*i*s),
+                   root+v(.064,-.096,.013*i*s),root+v(.048,-.154+.013*i,.014*i*s)],
+                   [.011,.009,.007,.001],4,10)
+        for i,(x,y,r) in enumerate(((.379,.879,.123),(.367,.829,.111),(.341,.776,.108),
+               (.323,.72,.091),(.34,.659,.099),(.363,.597,.127),(.375,.536,.154),(.399,.469,.165))):
+            front = v(x,y)
+            m.loft(chest,shell,[(front-.012*X,.026,.008),
+                   (front+v(-.025,.028,s*r*.56),.031,.016),
+                   (front+v(-.103,.073,s*r),.022,.017,paint),
+                   (front+v(-.159,.088,s*r*.89),.004,.003)],
+                   5,16,side,Y)
+            if fel and i%2==0:
+                m.vane(chest,front,front+v(-.081,.059,s*r),.009,X,'ef4312','821904',LIGHT,.18)
         m.vane(chest,v(.348,.923,s*.086),v(.344,.734),.017,X,paint,shell,TEAM,.58)
         for i in range(3):
-            c,r,_,_ = rings[4+i*2]
-            p = c+side*r
+            c,r,_,_ = rings[7+i*5]
+            p = c+side*r*.996
             if fel:
-                arc(m,sac,p,X,Y,.077,.009,BRONZE,steps=9)
-                m.oval(sac,'ff671a',p,(.067,.084,.023),7,LIGHT)
+                arc(m,sac,p,X,Y,.052,.009,'98602d',steps=8)
+                m.oval(sac,'ff5415',p,(.042,.049,.016),7,LIGHT)
             else:
-                for k in range(5):
-                    a = p+v(-.037*k,.027*k,.011*s)
-                    m.vane(sac,a,a+v(.113,.079,-.019*s),.048,side,abdomen,shell,14,.32)
+                for k in range(4):
+                    a = p+v(.013*k,.035*k,-.004*k*k*s)
+                    m.vane(sac,a,a+v(-.107,.046,-.024*s),.034,side,abdomen,shell,14,.33)
             # Tiny horned imps cradle the ridges of the abdomen.
             if i==1:
                 continue
-            q = p+v(-.017,.086 if i%2 else .158,-.03*s)
+            q = p+v(-.017,.141,-.035*s)
             m.oval(sac,shell,q,(.048,.077,.046),6)
             m.oval(sac,paint,q+.065*Y,(.044,.053,.041),7)
             for k in SIDES:
                 m.spike(sac,shell,q+v(.025*k,.091),q+v(.055*k,.141),.016)
                 m.oval(sac,'ffba42',q+v(.016*k,.065,s*.032),(.011,.013,.012),5,LIGHT)
                 m.tube(sac,paint,q+.041*Y,q+v(.071*k,-.045,.009*s),.021,.009)
+        if not fel:
+            for i in range(3):
+                p = v(-.273+.153*i,.641-.021*abs(i-1),s*.055)
+                m.oval(sac,'7b3325',p,(.051,.039,.037),6,10)
+                m.oval(sac,'aa432a',p+v(.047,.036),(.031,.041,.027),6,10)
+                m.spike(sac,shell,p+v(.039,.062),p+v(.016,.095),.012)
+                strand(m,sac,shell,[p,p+v(-.089,.024),p+v(-.126,.083),
+                       p+v(-.083,.112),p+v(-.061,.079)],[.012,.01,.007,.006,.001],4,10)
     return m

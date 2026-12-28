@@ -75,6 +75,10 @@ def export(m, actor):
         raise ValueError(f'{m.name} has an invalid joint index')
     if weights.min() < 0 or not np.allclose(weights.sum(axis=1), 1):
         raise ValueError(f'{m.name} has invalid skin weights')
+    if weights[:, 2:].any():
+        raise ValueError(f'{m.name} exceeds the two influences supported by map guards')
+    if not np.any(np.abs(m.finish[:, 0]) % 32 == 3):
+        raise ValueError(f'{m.name} has no team colour')
     for i in range(1, 4):
         duplicated = (bones[:, :i] == bones[:, i:i+1]) & (weights[:, :i] > 0)
         if np.any(duplicated.any(axis=1) & (weights[:, i] > 0)):

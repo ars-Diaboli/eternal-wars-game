@@ -49,14 +49,23 @@ def winding(m, joint, path, paint, belly, n=10, finish=SCALE):
 
 
 def clawed(m, joint, p, paint, span=1, web=False):
-    m.oval(joint, paint, p+.03*X, (.101*span, .055, .074*span), 7, SCALE)
+    m.oval(joint, paint, p+.036*X, (.097*span, .059, .082*span), 7, SCALE)
+    if web:
+        # The three long fingers share a scalloped web against the ground.
+        center = p+.014*X-.018*Y
+        start = m.point(joint, center, paint, SCALE)
+        for i in range(-2, 3):
+            tip = p+span*v((.095 if i%2 else .153)-.013*abs(i), -.028, .053*i)
+            j = m.point(joint, tip, 'a18a55', SCALE)
+            if i > -2:
+                m.tris.append((start, j, j-1))
     for i in (-1, 0, 1):
-        toe = p+span*v(.14-.027*abs(i), -.015, .068*i)
-        m.tube(joint, paint, p+.02*X, toe, .034*span, .025*span, 5)
+        toe = p+span*v(.149-.021*abs(i), -.012, (.106 if web else .076)*i)
+        m.tube(joint, paint, p+.023*X+.024*i*Z, toe, .036*span, .022*span, 5, SCALE)
         if web:
-            m.oval(joint, paint, toe, (.038, .031, .031), 5)
+            m.spike(joint, '968461', toe, toe+v(.054, -.027, .031*i), .025, SCALE)
         else:
-            m.spike(joint, LINEN, toe, toe+v(.054, -.027, .019*i), .024)
+            m.spike(joint, 'b09e74', toe+.007*Y, toe+v(.062, -.031, .017*i), .023)
 
 
 def legs(m, paint, ranks, height=.42, width=.145, bulk=.111):
@@ -68,10 +77,15 @@ def legs(m, paint, ranks, height=.42, width=.145, bulk=.111):
             foot = knee+v(.058*s-.033 if front else .044-.043*s, -.156, .04*s)
             leg = m.bone('Foreleg' if front else 'Haunch', 0, hip, s, str(i))
             shin = m.bone('Hock', leg, knee, s if front else -s, str(i))
-            m.loft(leg, paint, [(knee, bulk*.53, bulk*.52), ((hip+knee)/2, bulk, bulk*.82),
-                               (hip, bulk*1.22, bulk), (hip+.086*Y, bulk*.57, bulk*.61)], 9, SCALE)
-            m.oval(shin, paint, knee, (.07, .083, .071), 7, SCALE)
-            m.tube(shin, paint, knee, foot, .071, .044, 7, SCALE)
+            # A single taper bridges the knee and the hock.
+            m.loft(leg, paint, [(foot-.018*Y, .056, .046, paint, shin),
+                        (foot+.047*Y-.017*X, .046, .044, paint, shin),
+                        (knee-.044*Y, .064, .061, paint, shin),
+                        (knee, .072, .065, paint, blend(leg, shin, .57)),
+                        (knee+.036*Y, .073, .077),
+                        (.32*knee+.68*hip+.031*s*Z, bulk*1.13, bulk),
+                        (hip+.013*Y, bulk*1.31, bulk*.93),
+                        (hip+.122*Y, bulk*.69, bulk*.64)], 9, SCALE)
             clawed(m, shin, foot, paint, .9)
 
 
@@ -92,13 +106,13 @@ def tail(m, paint, belly, base, whip=False):
         count = 13 if m.name == 'chaos-hydra' else 18 if m.name == 'greater-basilisk' else 24
         for i in range(1, count+1):
             t = i/count
-            a = 1.16*tau*t+.21
-            r = .326-.203*t
-            end = base+v(-.334+r*cos(a), .058-r*sin(a), .071-.403*t)
-            path.append((end, .011+.088*(1-t)**2))
-        m.vane(joint, end+.007*Y, end+v(-.022, -.097), .024, Z, paint, belly)
+            a = 1.02*tau*t+.21
+            r = .34-.207*t
+            end = base+v(-.357+r*cos(a)-.11*t, .069-r*sin(a)+.082*t, .071-.383*t)
+            path.append((end, .006+.101*(1-t)**1.39))
+        m.vane(joint, end+.007*Y, end+v(-.055, -.097), .018, Z, paint, belly)
         if m.name == 'wyvern-monarch':
-            m.spike(joint, 'aabd63', end+v(-.016, -.071), end+v(-.01, -.131), .008, LIGHT)
+            m.spike(joint, 'aabd63', end+v(-.043, -.071), end+v(-.061, -.131), .008, LIGHT)
     else:
         for i in range(1, 12):
             t = i/11
@@ -119,6 +133,7 @@ def reptile(m, parent, p, k, paint, throat, iris, crest, s=0, label=''):
 
     h = m.bone('Skull', parent, p, s, label)
     jaw = m.bone('Jaw', h, at(.023, -.034), s, label)
+    head_start = len(m.xyz)
     m.loft(h, paint, [(at(x, y), ry*k, rz*k) for x, y, ry, rz in (
         (-.093, .014, .071, .089), (-.015, .026, .097, .142), (.062, .036, .088, .146),
         (.13, .028, .068, .115), (.203, .016, .045, .086), (.265, .009, .042, .075),
@@ -137,8 +152,8 @@ def reptile(m, parent, p, k, paint, throat, iris, crest, s=0, label=''):
         m.oval(h, INK, eye, (.042*k, .032*k, .017*k), 6)
         m.oval(h, iris, eye+k*v(.006, 0, .011*side), (.025*k, .018*k, .012*k), 6, LIGHT)
         m.oval(h, INK, eye+k*v(.011, 0, .022*side), (.005*k, .017*k, .005*k), 4)
-        m.vane(h, at(.17, .044, .083*side), at(-.123, .133, .137*side), .042*k,
-               Y+side*Z, paint, throat if hunter else paint, SCALE, .65)
+        m.vane(h, at(.195, .031, .085*side), at(-.138, .144, .147*side), .034*k,
+               Y+side*Z, paint, throat if hunter else paint, SCALE, .46)
         m.oval(h, SHADOW, at(.249, .033, .059*side), (.016*k, .009*k, .013*k), 5)
         if not hunter:
             for i in range(4):
@@ -148,8 +163,8 @@ def reptile(m, parent, p, k, paint, throat, iris, crest, s=0, label=''):
         if crest:
             for i in range(4):
                 q = at(.023, .087-.038*i, .093*side)
-                tip = q+k*v(-.288+.015*i, .126-.054*i, .078*side)
-                m.vane(h, q, tip, .047*k, side*Z, paint, crest, TEAM if i == 2 else SCALE, .3)
+                tip = q+k*v(-.301+.022*i, .094-.043*i+.038*cos(2*i), .081*side)
+                m.vane(h, q, tip, .033*k, side*Z, paint, crest, TEAM if i == 2 else SCALE, .25)
                 if hydra and i and i < 3:
                     # Small swept fins bridge the spines without filling in the scallops.
                     m.vane(h, q+.051*k*Y, tip+.064*k*Y+.046*k*X, .07*k, side*Z,
@@ -159,10 +174,17 @@ def reptile(m, parent, p, k, paint, throat, iris, crest, s=0, label=''):
                 q = at(.114-.04*i, .008, .119*side)
                 m.vane(h, q, q+k*v(-.115, -.047, .031*side), .024*k, side*Z, paint, throat, SCALE, .45)
     if not (hunter or hydra):
-        t = at(.383, -.101)
+        t = at(.347, -.134)
         m.tube(jaw, BLOOD, at(.152, -.065), t, .01*k, .006*k, 5)
         for side in SIDES:
-            m.spike(jaw, RUST, t, at(.47, -.177, .049*side), .008*k)
+            m.spike(jaw, RUST, t, at(.396, -.24, .041*side), .008*k)
+    # Keep both articulated pivots and draw the jaws forward to a narrow point.
+    # The long-necked fliers carry their heads dipped towards the ground.
+    for i in range(head_start, len(m.xyz)):
+        x, y, z = m.xyz[i]-p
+        slope = .37 if dragon else .102 if not hunter else .02
+        m.xyz[i] = p+v(x*(1.07 if dragon else .97), y*(.78 if dragon else .91)-slope*x,
+                       z*(.72 if dragon else .84 if hydra else .93))
     return h
 
 
@@ -190,17 +212,21 @@ def hood(m, neck, p, k, paint, lining):
                         for tri in ((a-1, a, b), (b, b-1, a-1)):
                             m.tris.append(tri if s*face<0 else tri[::-1])
                 starts[face] = start
-                a = p+k*v(-.068, height-.128, .076*s)
-                m.vane(flap, a, row[-1]+v(.013, .041, .018*s), .079*k, X, paint, lining, SCALE, .59)
-                m.tube(flap, lining, row[-2], row[-1], .021*k, .013*k, 5)
+                if face > 0:
+                    a = p+k*v(-.068, height-.128, .076*s)
+                    m.vane(flap, a, row[-1]+v(.013, .041, .018*s), .049*k, X, paint, lining, SCALE, .36)
+                    m.tube(flap, lining, row[-2], row[-1], .014*k, .008*k, 5)
             if i in (0, len(rings)-1):
                 for j in range(7):
                     a, b = starts[-1]+j, starts[1]+j
                     for tri in ((a, b, b+1), (b+1, a+1, a)):
                         m.tris.append(tri if (i==0)==(s>0) else tri[::-1])
             if i:
-                m.tube(flap, paint, previous, row[-1], .038*k, .038*k, 6, SCALE)
-            previous = row[-1]
+                # Stitch the two faces at their rolled outer edges.
+                a, b = starts[-1]+7, starts[1]+7
+                for tri in ((prev_a, prev_b, b), (b, a, prev_a)):
+                    m.tris.append(tri if s>0 else tri[::-1])
+            prev_a, prev_b = starts[-1]+7, starts[1]+7
         m.vane(flap, p+k*v(-.24, -.31, .172*s), p+k*v(-.285, .089, .273*s),
                .041*k, -X, paint, lining, TEAM)
 
@@ -397,26 +423,31 @@ def haspid(name):
 def basilisk(name):
     m = Skin(name, 2.12)
     greater = name == 'greater-basilisk'
-    paint, belly = ('39605b', '7bab89') if greater else ('545c4b', '999776')
+    paint, belly = ('32504c', '8a9e71') if greater else ('454939', '81825c')
     torso(m, paint, (.468, .226, .211), .356, SCALE)
     legs(m, paint, (.28, -.006, -.295), .353, .16, .099)
     tail(m, paint, belly, v(-.387, .364), greater)
     p = v(.469, .913 if greater else .704)
     neck = m.bone('Neck', 0, v(.269, .417))
-    winding(m, neck, [(v(.213, .352), .167, 0), (v(.351, .54), .153),
-                      (v(.364, .701), .135), (p, .133)], paint, belly)
+    winding(m, neck, [(v(.213, .352), .182, 0), (v(.278, .429), .184, blend(0, neck, .47)),
+                      (v(.321, .543), .175), (p-v(.103, .093), .157), (p, .135)], paint, belly, 14)
     reptile(m, neck, p, 1.12, paint, belly, 'd7ff32' if greater else '74ff99', None if greater else belly)
     if greater:
         hood(m, neck, p, .872, paint, belly)
     for i in range(11):
-        a = v(.363-.079*i, .57-.009*i)
-        m.vane(0, a-.043*Y, a+v(-.103, (.17 if not greater else .093)-.007*i), .041,
-               Z, paint, '978759', SCALE, .16)
+        a = v(.363-.079*i, .567-.005*i-.0019*(i-4)**2)
+        m.vane(0, a-.043*Y, a+v(-.113, (.173 if not greater else .091)-.009*i), .036,
+               Z, paint, '978759', SCALE, .31)
         for s in SIDES:
             q = a+v(0, -.063, s*.132)
             m.vane(0, q+.058*X, q+v(-.097, .049, .043*s), .071, Y+s*Z, paint, paint, SCALE, .48)
             if greater and i in (0, 3, 6, 9):
                 carapace(m, 0, q, Y+s*Z, X, .069, .061, BRONZE, REED)
+            if not greater:
+                for j in range(2):
+                    scute = q + v(-.023*j, -.051*j, s*(.023+.039*j))
+                    carapace(m, 0, scute, Y*(1-j)+s*Z, X, .071, .039, paint, '5f6149', SCALE)
+                    m.spike(0, '827844', scute, scute+v(-.11, .049, .04*s), .018, SCALE)
     for s in SIDES:
         z = s*Z
         if greater:
@@ -430,7 +461,9 @@ def basilisk(name):
                       name.endswith(('_R_' if s>0 else '_L_')+str(j)) and not name.startswith('Hock'))
             knee = m.joints[bone+1][2]
             hip = m.joints[bone][2]
-            m.vane(bone, hip+.081*z+.108*Y, knee+.044*z, .078, z, paint, paint, SCALE, .56)
+            for k in (-1, 0, 1):
+                a = hip+.089*z+.108*Y+k*.038*X
+                m.vane(bone, a, knee+.055*z+k*.022*X, .047, z, paint, belly, SCALE, .56)
             if greater:
                 t = unit(knee-hip)
                 m.tube(bone, BELT, knee-.069*t, knee-.002*t, .094, .084, 10)
@@ -444,7 +477,7 @@ def basilisk(name):
 def hydra(name):
     m = Skin(name, 3.25)
     chaos = name == 'chaos-hydra'
-    paint, belly = ('363b34', '832d3d') if chaos else ('344c3a', '77a99a')
+    paint, belly = ('322f29', '702631') if chaos else ('284236', '609078')
     torso(m, paint, (.398, .198, .261), .357, SCALE)
     legs(m, paint, (.216, -.269), .345, .182)
     tail(m, paint, belly, v(-.318, .365), True)
@@ -454,16 +487,24 @@ def hydra(name):
         root = v(.074-.055*spread, .402, i*.076)
         p = v(.381-.057*spread, 1.324-.161*spread, i*(.262 if chaos else .187))
         neck = m.bone('Neck', 0, root, s, str(spread))
-        bend = p+v(-.142, -.219, -.041*i)
-        winding(m, neck, [(root, .112, 0), (root+v(.013, .174, .072*i), .103, blend(0, neck, .68)),
-                          (bend, .087), (p+v(-.109, -.054), .083), (p, .076)], paint, belly, 8)
+        bend = p+v(-.215, -.213, -.025*i)
+        path = [(root, .114, 0), (root+v(.015, .177, .072*i), .102, blend(0, neck, .68)),
+                (.4*root+.6*bend+v(.071, .074, .031*i), .09),
+                (bend, .073), (p+v(-.142, -.059), .072), (p, .076)]
+        winding(m, neck, path, paint, belly, 7 if chaos else 12)
         k = (.84 if chaos else .971)-.048*spread
         h = reptile(m, neck, p, k, paint, belly, 'dfbe58', belly, s, str(spread))
         if chaos:
             m.spike(h, 'a4d652', p+k*v(.222, -.093, .074), p+k*v(.236, -.219, .074), .014, LIGHT)
-        for j in range(3):
-            a = bend+v(-.053, j*.052)
-            m.spike(neck, belly, a, a+v(-.124, .064), .037)
+        for j in range(3 if chaos else 8):
+            f = j/7
+            a = bend+v(-.059+.061*f*f, .158*f)
+            m.spike(neck, belly, a, a+v(-.093, .074), .026, SCALE)
+        if not chaos:
+            for j in range(6):
+                t = (j+.5)/6
+                q = (1-t)*path[2][0]+t*bend+.064*X
+                m.vane(neck, q+.074*Y, q-.033*Y, .076, X, paint, belly, SCALE, .54)
     for i in range(6):
         for s in SIDES:
             p = v(.028-.075*i, .528-.007*i, s*.116)
@@ -474,46 +515,62 @@ def hydra(name):
 def wyvern(name):
     m = Skin(name, 2.64)
     king = name == 'wyvern-monarch'
-    paint, lining = ('33524d', '736059') if king else ('6b7039', 'a7875a')
-    torso(m, paint, (.338, .149, .15), .479, SCALE)
+    paint, lining = ('264846', '574434') if king else ('565935', '906e3e')
+    torso(m, paint, (.351, .144, .122), .479, SCALE)
     legs(m, paint, (-.193,), .426, .105)
     tail(m, paint, lining, v(-.263, .486), True)
     p = v(.519, .902)
     neck = m.bone('Neck', 0, v(.226, .534))
-    winding(m, neck, [(v(.166, .481), .135, 0), (v(.324, .53), .092),
-                      (v(.356, .653), .073), (v(.271, .871), .068), (v(.308, .99), .079), (v(.39, .997), .081),
-                      (p, .081)], paint, lining)
+    path = [(v(.166, .481), .131, 0), (v(.296, .517), .108, blend(0, neck, .59)),
+            (v(.369, .595), .079), (v(.357, .671), .07), (v(.284, .792), .067),
+            (v(.252, .88), .063), (v(.259, .972), .061), (v(.296, 1.019), .059),
+            (v(.368, 1.036), .063), (v(.441, .987), .069), (p, .074)]
+    winding(m, neck, path, paint, lining, 15)
     h = reptile(m, neck, p, .863, paint, lining, 'f8bf37', lining)
     if king:
         for i in range(-2, 3):
             a = p+v(.025, .078, i*.052)
             m.vane(h, a, a+v(-.195, .216-.026*abs(i), .047*i), .032, Z, paint, REED, METAL, .34)
-    for i in range(5):
-        a = v(.249+.025*cos(i), .82-.051*i)
-        m.spike(neck, lining, a, a+v(-.121, .061), .023)
+    for i in range(2, 10):
+        tangent = unit(path[i+1][0]-path[i-1][0])
+        ridge = np.cross(Z, tangent)
+        a = path[i][0]+.046*ridge
+        m.vane(neck, a-.015*ridge, a+.057*ridge-.058*tangent, .017, Z, paint, lining, SCALE)
+        for side in SIDES:
+            scale = path[i][0]+.054*side*Z
+            m.vane(neck, scale+.062*tangent, scale-.091*tangent, .041,
+                   side*Z, paint, lining, SCALE, .41)
     for s in SIDES:
         root = v(.165, .512, .107*s)
         elbow = v(-.041, .399, .283*s)
         wrist = v(.316, .057, .383*s)
         wing = m.bone('Shoulder', 0, root, s)
         fan = m.bone('Wrist', wing, wrist, s)
-        m.tube(wing, paint, root, elbow, .096, .055, 9)
-        m.oval(wing, paint, elbow, (.071, .108, .074))
-        m.tube(wing, paint, elbow, wrist, .065, .049, 9)
+        winding(m, wing, [(root, .093, blend(0, wing, .68)), (.6*root+.4*elbow, .084),
+                          (elbow, .059), (.8*elbow+.2*wrist, .071),
+                          (.44*elbow+.56*wrist, .056), (wrist, .044, blend(wing, fan, .48))],
+                paint, lining, 10)
         clawed(m, fan, wrist, paint)
         # Scallops between five raised metacarpals. Bow each panel between its stiff ribs.
-        tips = [v(x, y, z*s) for x, y, z in ((-.134, 1.546, .411), (-.471, 1.408, .514),
-                 (-.662, 1.176, .48), (-.783, .96, .461), (-.752, .738, .426), (-.611, .585, .342), (-.324, .45, .197))]
+        tips = [v(x, y, z*s) for x, y, z in ((-.233, 1.58, .379), (-.564, 1.476, .504),
+                 (-.788, 1.279, .498), (-.871, 1.016, .469), (-.798, .762, .429),
+                 (-.633, .589, .324), (-.324, .45, .197))]
         z = s*Z
         knuckle = v(.016, .874, .413*s)
         m.oval(fan, paint, knuckle, (.059, .063, .065), 9, SCALE)
-        m.tube(fan, paint, wrist, knuckle, .047, .029, 9, SCALE)
+        m.loft(fan, paint, [(wrist, .044, .049), (.71*wrist+.29*knuckle, .058, .047),
+                            (.37*wrist+.63*knuckle, .039, .035),
+                            (knuckle, .036, .031)], 11, SCALE, knuckle-wrist, Z)
         m.spike(fan, REED, knuckle, knuckle+v(.05, .084), .024)
         for i, tip in enumerate(tips):
             # A common wrist carries the fan. The trailing edge returns to the planted talon.
             if i==0:
                 m.vane(fan, wrist, tip, .072, z, paint, lining, VEIN, .18)
-            m.tube(fan, '917c57', knuckle, tip, .023, .008, 7, SCALE)
+            m.tube(fan, paint, knuckle, tip, .028, .009, 7, SCALE)
+            for t in (.23, .47, .71):
+                q = (1-t)*knuckle+t*tip
+                m.vane(fan, q-.084*(tip-knuckle), q+.133*(tip-knuckle), .019,
+                       z, paint, '8e7951', SCALE, .87)
             m.spike(fan, REED, tip-.034*Y, tip+v(-.042, .066), .021)
             if not i:
                 continue
@@ -522,9 +579,9 @@ def wyvern(name):
                 t = j/6
                 edge = (1-t)*tips[i-1]+t*tip
                 for a in range(6):
-                    r = (.018+.1964*a)*(1-.158*sin(t*tau/2))
-                    q = knuckle+r*(edge-knuckle)+sin(tau*r/2)*v(-.025, .014, -.06*s*sin(t*tau/2))
-                    m.point(fan, q, lining if a in (2, 3) else ('423836' if king else '776042'), VEIN)
+                    r = (.018+.1964*a)*(1-.133*sin(t*tau/2))
+                    q = knuckle+r*(edge-knuckle)+sin(tau*r/2)*v(-.011, .012, -.075*s*sin(t*tau/2))
+                    m.point(fan, q, lining if j in (2, 3, 4) else ('362821' if king else '674723'), VEIN)
                     m.finish[-1] = (VEIN, t, r)
                     if a and j:
                         b = start+j*6+a
@@ -553,10 +610,12 @@ def wyvern(name):
 def insect(name):
     m = Skin(name, 1.33)
     fly = name == 'serpent-fly'
-    paint, trim = ('754328', 'c99b56') if fly else ('646128', 'b2a963')
+    paint, trim = ('61351f', 'bf894a') if fly else ('555323', 'a7914b')
     spine = m.bone('Spine', 0, v(0, .56))
-    m.loft(spine, paint, [(v(-.118, .424), .098, .093), (v(-.023, .635), .089, .117, trim),
-                          (v(.074, .818), .052, .061), (v(.136, .991), .074, .072, trim)], 10, SCALE)
+    m.loft(spine, paint, [(v(-.118, .424), .098, .093), (v(-.079, .54), .095, .081),
+                          (v(-.031, .609), .081, .112, trim), (v(.013, .691), .055, .074),
+                          (v(.064, .817), .048, .052), (v(.082, .883), .073, .082, trim),
+                          (v(.116, .958), .054, .061)], 10, SCALE)
     if fly:
         coil = m.bone('Tail', 0, v(-.114, .487))
         path = [(v(-.076, .535), .106, 0), (v(-.199, .485), .115),
@@ -575,31 +634,36 @@ def insect(name):
         winding(m, coil, refined+[path[-1]], paint, 'd5a35b', 12)
     else:
         abdomen = m.bone('Tail', 0, v(-.115, .495))
-        m.loft(abdomen, paint, [(v(-.655, .344), .012, .012), (v(-.479, .459), .114, .12),
-                    (v(-.261, .473), .119, .132), (v(-.072, .496), .084, .089, trim)], 10, CLOTH, X, Y)
+        m.loft(abdomen, paint, [(v(-.678, .212), .012, .012), (v(-.566, .319), .07, .081),
+                    (v(-.447, .416), .114, .115), (v(-.261, .473), .112, .128),
+                    (v(-.072, .496), .078, .074, trim)], 12, SCALE, X, Y)
         for i in range(5):
-            a = v(-.11-.083*i, .486-.008*i)
-            m.tube(abdomen, trim, a, a-.022*X, .108, .121, 9)
+            a = v(-.133-.076*i, .491-.005*i*i)
+            m.tube(abdomen, '796a28', a, a-v(.027, .011), .102, .116, 9, SCALE)
         for s in SIDES:
             for i in range(5):
                 a = v(-.11, .562+.013*i, .023*s*i)
-                b = v(-.659+.028*i, .484-.026*i, .032*s*i)
+                b = v(-.681+.032*i, .307-.019*i, .032*s*i)
                 m.vane(abdomen, a, b, .053, Y+s*Z, paint, trim, METAL, .6)
     h = m.bone('Skull', spine, v(.12, .954))
-    m.loft(h, trim, [(v(.269, .924), .032, .027), (v(.205, .991), .083, .087),
-                     (v(.17, 1.041), .092, .124), (v(.098, 1.09), .051, .071, paint)], 9, METAL)
+    m.loft(h, trim, [(v(.274, .911), .021, .023), (v(.236, .955), .056, .064),
+                     (v(.205, .991), .066, .097), (v(.17, 1.041), .087, .122, paint),
+                     (v(.098, 1.083), .051, .071, paint)], 10, METAL)
     jaw = m.bone('Jaw', h, v(.207, .96))
     for s in SIDES:
         z = s*Z
         eye = v(.213, 1.022)+.094*z
-        m.oval(h, '232621', eye, (.051, .051, .039), 9, METAL)
-        m.vane(h, eye-.041*X+.034*z+.014*Y, eye+.051*X+.034*z-.023*Y, .021, z,
+        m.oval(h, '273a26', eye, (.054, .064, .042), 9, METAL)
+        m.oval(h, '4f8456', eye+.016*X+.014*z, (.043, .048, .032), 7, METAL)
+        m.vane(h, eye-.022*X+.044*z+.022*Y, eye+.038*X+.044*z-.012*Y, .013, z,
                '54b580', 'b9fff0', LIGHT)
-        m.vane(h, eye+.062*X-.014*Y, eye-.211*X+.114*Y+.091*z, .06, z, paint, trim, METAL, .4)
+        m.vane(h, eye+.062*X-.014*Y, eye-.213*X+.134*Y+.079*z, .039, z, paint, trim, METAL, .4)
         for j in range(3):
             a = v(-.042+.044*j, .614+.079*j)+(.092-.016*j)*z
             m.vane(spine, a+.056*X, a+v(-.129, .105), .078, z, trim, paint, METAL, .27)
-        m.spike(jaw, SHADOW, v(.239, .958)+.035*z, v(.308, .891)-.009*z, .028)
+        winding(m, jaw, [(v(.232, .965)+.044*z, .031), (v(.288, .948)+.031*z, .022),
+                         (v(.306, .917)+.019*z, .014), (v(.299, .887)-.011*z, .002)],
+                '744021', SHADOW, 5, METAL)
         a = v(.164, 1.069)+.044*z
         winding(m, h, [(a, .012), (a+v(-.052, .144)+.059*z, .008), (a+v(-.138, .218)+.157*z, .006),
                      (a+v(-.24, .235)+.243*z, .004), (a+v(-.394, .199)+.286*z, .002)], trim, paint, 5)
@@ -609,41 +673,48 @@ def insect(name):
         tip = v(.582, .546)+.266*z
         limb = m.bone('UpperArm', spine, root, s)
         blade = m.bone('Sword', limb, hinge, s)
-        m.tube(limb, paint, root, bend, .062, .043)
-        m.vane(limb, bend-.043*Y, hinge+.035*Y, .091, z, paint, trim, METAL)
-        m.tube(limb, paint, bend, hinge, .044, .034)
+        m.loft(limb, paint, [(root, .052, .036), (.52*root+.48*bend, .039, .035),
+                             (bend, .047, .042, trim)], 7, SCALE, bend-root, Z)
+        m.loft(limb, paint, [(bend-.026*Y, .024, .027),
+                             (.8*bend+.2*hinge, .056, .042, trim),
+                             (.47*bend+.53*hinge, .072, .046),
+                             (.18*bend+.82*hinge, .061, .041),
+                             (hinge, .035, .031, trim)], 6, METAL, hinge-bend, X)
+        m.vane(limb, bend-.025*Y, hinge+.031*Y, .087, z, paint, trim, METAL, .63)
         for i in range(6):
             q = bend+(.17+i*.117)*(hinge-bend)
             m.spike(limb, trim, q, q+v(.085, -.052), .019)
         m.oval(limb, trim, hinge, (.044, .059, .042), 7, METAL)
         m.vane(spine, root, root+v(-.113, .081)+.036*z, .026, z, paint, trim, TEAM)
-        arc = [(hinge+v(0, .039), .021), (hinge+v(.054, -.057), .048),
-               (hinge+v(.123, -.171), .041), (hinge+v(.145, -.311), .022),
-               (tip+v(-.034, -.094), .002)]
-        winding(m, blade, arc, trim, '823c1b', 7, METAL)
-        for i in range(6):
+        # A sickle with a raised keel, broad heel and recurved, serrated edge.
+        arc = [(hinge+v(x, y), w, d, colour) for x, y, w, d, colour in (
+               (.0, .044, .012, .014, trim), (.058, -.033, .041, .023, trim),
+               (.114, -.121, .051, .021, 'a66b2b'), (.151, -.209, .044, .017, '99612d'),
+               (.16, -.308, .031, .012, '734224'), (.146, -.392, .019, .008, '68291a'))]
+        m.loft(blade, trim, arc+[(tip+v(-.047, -.103), .002, .002, 'b4723a')], 6, METAL, -Y, X)
+        for i in range(8):
             a = arc[1+i//2][0]
             if i%2:
                 a = .5*(a+arc[2+i//2][0])
-            m.spike(blade, 'c18742', a, a+v(-.102+.009*i, -.063), .021)
+            m.spike(blade, 'ae692c', a, a+v(-.12+.011*i, -.07), .021)
         for i in range(2):
             a = v(-.024-.12*i, .613-.131*i)+.092*z
             if fly:
-                b = v(-.345-.37*i, 1.253-.454*i)+(.961-.235*i)*z
+                b = v(-.479-.37*i, 1.287-.56*i)+(.783-.24*i)*z
                 wing = m.bone('Wing', spine, a, s, str(i))
-                normal = Y+.75*z
+                normal = X*.62+.06*Y+z
                 t = unit(np.cross(normal, b-a))
                 start = len(m.xyz)
-                m.loft(wing, 'a68149', [(a+u*(b-a), w, .013, c)
-                       for u, w, c in ((0, .019, 'ae7641'), (.33, .096, 'c09957'),
-                                     (.66, .151, 'd6b376'), (.87, .111, 'd8bc82'), (1, .026, '946940'))],
+                m.loft(wing, 'a68149', [(a+u*(b-a), w, .009, c)
+                       for u, w, c in ((0, .019, '88572c'), (.33, .085, '926e37'),
+                                     (.66, .138, 'ae884b'), (.87, .118, 'c89d60'), (1, .026, '87582a'))],
                        9, VEIN, b-a, t)
                 for j, q in enumerate(m.xyz[start:]):
                     m.finish[start+j]=(VEIN, .5+np.dot(q-a, t)*3.2, .25*(j//9))
                 m.tube(wing, paint, a, b, .019, .008, 6)
                 for j in range(3):
                     q = a+(.24+.183*j)*(b-a)
-                    edge = unit(np.cross(z+Y, b-a))
+                    edge = t
                     for side in SIDES:
                         m.tube(wing, BRONZE, q, q+.099*side*edge+.09*(b-a), .009, .004, 4)
             else:
@@ -651,10 +722,14 @@ def insect(name):
                 c = v(.268-.791*i, .031)+.367*z
                 leg = m.bone('Thigh', 0, a, s if i else -s, str(i))
                 lower = m.bone('Shin', leg, b, s if i else -s, str(i))
-                m.tube(leg, paint, a, b, .044, .057)
-                m.oval(leg, trim, b, (.063, .081, .058))
-                m.tube(lower, paint, b, c, .039, .023)
-                m.spike(lower, trim, c, c+.136*X, .03)
+                m.loft(leg, paint, [(a, .036, .038), (.51*a+.49*b, .053, .046),
+                                    (b, .032, .034)], 8, SCALE, b-a, Y)
+                m.oval(leg, trim, b, (.044, .055, .041))
+                c = c+v(.074-.138*i, 0, .079*s)
+                m.loft(lower, paint, [(b, .03, .028), (.87*b+.13*c, .048, .033, trim),
+                                      (.37*b+.63*c, .026, .019), (c, .014, .012, '563522')],
+                       6, SCALE, c-b, X)
+                m.spike(lower, trim, c, c+v(.113, -.026), .023)
                 for j in range(3):
                     q = (.18+.23*j)*(b-a)+a
                     m.vane(leg, q-.024*Y, q+.34*(b-a)+.079*Y, .034, z, paint, trim, METAL, .4)
@@ -669,48 +744,54 @@ def insect(name):
 def owlbear(name):
     m = Skin(name, 2.15)
     elder = name == 'elder-owlbear'
-    coat, disc, edge = ('422926', '83512e', 'b8703a') if elder else ('69442f', 'c7ab85', '503025')
+    coat, disc, edge = ('362322', '905530', 'ac5929') if elder else ('543529', 'c0a986', '603925')
     torso(m, coat, (.446, .332, .311), .566, FUR)
     neck = m.bone('Bite', 0, v(.188, .594))
-    m.oval(neck, coat, v(.213, .733), (.264, .386, .305), 13, FUR)
+    m.loft(neck, coat, [(v(.219,.323), .146, .135), (v(.24,.493), .253, .259),
+                        (v(.207,.708), .281, .298), (v(.178,.872), .248, .296),
+                        (v(.12,.976), .157, .241), (v(.089,1.016), .086, .125)], 12, FUR)
     h = m.bone('Skull', neck, v(.328, .801))
     jaw = m.bone('Jaw', h, v(.498, .766))
     m.loft(h, coat, [(v(.393, .614), .109, .104), (v(.369, .727), .187, .218),
                    (v(.368, .842), .203, .258), (v(.339, .979), .183, .219),
                    (v(.286, 1.062), .107, .145), (v(.229, 1.098), .051, .072)], 14, FUR)
-    m.loft(h, '665c4d', [(v(.524, .825), .062, .073), (v(.653, .788), .054, .05),
-                         (v(.666, .719), .011, .012, BOOT)], 9, METAL, X-Y, Z)
-    m.vane(jaw, v(.492, .816), v(.591, .557), .079, X, INK, BLOOD)
-    m.spike(jaw, '886656', v(.491, .663), v(.614, .567), .061)
+    m.loft(h, '574635', [(v(.505, .82), .071, .078), (v(.574, .812), .069, .066, '8e8267'),
+                         (v(.625, .785), .052, .044), (v(.653, .739), .029, .034, BOOT),
+                         (v(.644, .673), .003, .005, INK)], 9, METAL, X-Y, Z)
+    m.loft(jaw, INK, [(v(.474, .762), .082, .041), (v(.536, .708), .066, .027, BLOOD),
+                       (v(.587, .617), .017, .014, '9f4233')], 7, CLOTH, X-Y, Z)
+    m.spike(jaw, '775744', v(.488, .667), v(.61, .589), .066)
     for s in SIDES:
         z = s*Z
-        eye = v(.527, .849)+.104*z
+        eye = v(.534, .854)+.119*z
         for i in range(15):
             a = i*tau/15
             d = sin(a)*z+cos(a)*Y
             q = eye+.061*d
-            b = eye+.171*d-.086*X-.082*Y-.024*z+.012*sin(i*7)*d
-            quill(m, h, q+.017*X, b, .042, X+z, coat, disc)
-            quill(m, h, q-.037*X, b+.064*d-.028*X, .051, X+z, disc, edge)
+            b = eye+.156*d-.037*X-.058*Y-.018*z+.012*sin(i*7)*d
+            quill(m, h, q+.034*X, b, .046, X+z, coat, disc)
+            quill(m, h, q+.012*X, b+.072*d-.028*X, .059, X+z, disc, edge)
         for j, colour in enumerate((INK, 'e29a21' if elder else 'c0611a', INK)):
-            r = (.063, .034, .019)[j]
+            r = (.058, .036, .018)[j]
             m.oval(h, colour, eye+(.023+.017*j)*X, (.034-j*.007, r, r*1.14),
                    9, LIGHT if j==1 else CLOTH)
         for i in range(4):
-            q = eye+v(.096, .002+.016*i)-.095*z
-            quill(m, h, q, q+v(-.217, .127+.028*i)+.264*z, .044, X+z, disc, coat)
+            q = eye+v(.067, -.017+.015*i)-.083*z
+            quill(m, h, q, q+v(-.131, .117+.028*i)+.259*z, .034, X+z, disc, coat)
             a = v(.382-.029*i, .939)+.171*z
-            quill(m, h, a, a+v(-.088, .218-i*.025)+.105*z, .051, z, coat, edge)
+            quill(m, h, a, a+v(-.077, .277-i*.032)+.097*z, .052, z, coat, edge)
         for j in range(3):
             for i in range(6):
-                a = v(.428-.029*i-.033*j, .706-.074*j)+(.03+.043*i)*z
-                quill(m, neck, a, a+v(.058, -.197+.014*i)+.052*z, .054, X+z,
-                      coat, IVORY if elder else '946849')
+                a = v(.46-.021*i-.027*j, .702-.072*j)+(.024+.041*i)*z
+                quill(m, neck, a, a+v(.051, -.177+.012*i)+.042*z, .064, X+z,
+                      coat, ('d6c1a6' if i < 3 else '774431') if elder else '8b5a3f')
         for i in range(7):
             for j in range(5):
-                a = v(.22-i*.079, 1.01-.067*j-.028*i)+(.071+.061*j)*z
-                quill(m, 0, a, a+v(-.235, .041-.042*j-.012*i)+.069*z, .089, Y+z,
-                      coat, RUST if (i+j)%3==0 else '815334', .42)
+                wave = sin(4.17*i+2.03*j)
+                a = v(.232-i*.084+.02*wave, .987-.061*j-.014*i*i/4)+(.062+.053*j)*z
+                b = a+v(-.17+.037*wave, -.012-.038*j-.016*i+.029*wave)+.093*z
+                quill(m, 0, a, b, .084+.011*wave, Y+z, coat,
+                      '5d3626' if (i+j)%3==0 else '9b552a' if elder else '875234', .56)
         for front in (False, True):
             root = v(.197 if front else -.245, .526)+.183*z
             lifted = front and s > 0
@@ -718,28 +799,32 @@ def owlbear(name):
             foot = v(.545, .339, .346) if lifted else bend+v(.096, -.241)
             limb = m.bone('Foreleg' if front else 'Haunch', 0, root, s)
             leg = m.bone('Hock', limb, bend, s if front else -s, 'fore' if front else 'rear')
-            fur = IVORY if elder and front else coat
-            m.tube(limb, coat, root, bend, .172, .114, 9, FUR)
-            m.oval(limb, coat, root, (.198, .258, .169), 9, FUR)
-            m.tube(leg, fur, bend+.043*Y, foot, .148, .11, 9, FUR)
-            m.oval(leg, fur, foot, (.143, .081, .128), 9, FUR)
-            for j in range(5):
-                a = bend+.109*z+.034*(j-2)*X
-                m.vane(leg, a+.071*Y, a-.168*Y+.044*z, .053, z, coat, fur, FUR)
+            fur = 'c0aa8f' if elder and front else coat
+            m.loft(limb, coat, [(root+.181*Y, .146, .126), (root, .207, .171),
+                                (.52*root+.48*bend, .171, .132), (bend, .127, .116, coat, leg)],
+                   11, FUR, -Y, X)
+            m.loft(leg, fur, [(bend-.13*(foot-bend), .106, .11, coat),
+                              (.77*bend+.23*foot, .153, .133), (.23*bend+.77*foot, .129, .115),
+                              (foot, .091, .114)], 11, FUR, foot-bend, z)
+            m.oval(leg, fur, foot+.022*X, (.151, .087, .134), 9, FUR)
+            for j in range(8):
+                a = bend+.123*z+.034*(j-3)*X
+                quill(m, leg, a+.075*Y, a+.75*(foot-bend)+.031*z-.036*sin(j*4)*Y,
+                      .043, z, coat, fur)
             if front:
                 m.tube(leg, RUST, bend, bend+.178*(foot-bend), .136, .134, 9, TEAM)
             for j in range(4):
-                a = foot+.076*X+.061*(j-1.5)*Z
-                b = a+(.098 if elder else .064)*X
-                m.tube(leg, SHADOW, a, b, .036, .028)
-                m.spike(leg, INK, b, b+v(.031, -.063), .029)
+                a = foot+.084*X+.063*(j-1.5)*Z
+                b = a+v((.106 if elder else .077)-abs(j-1.5)*.021, .009, .011*(j-1.5))
+                winding(m, leg, [(a, .037), (b, .031), (b+v(.034,-.026), .023),
+                                 (b+v(.044, -.074), .002)], '564136', INK, 5, METAL)
     return m
 
 
 def gorgon(name):
     m = Skin(name, 2.43)
     mighty = name == 'mighty-gorgon'
-    coat, plate, rump = ('192b2d', '43504b', '6b3639') if mighty else ('423925', '77704d', '736746')
+    coat, plate, rump = ('162424', '364442', '57242e') if mighty else ('383121', '615935', '615237')
     torso(m, coat, (.483, .316, .286), .535, SCALE)
     # Stagger the armour over the shoulder and tuck its edges toward the haunch.
     for i in range(7):
@@ -748,10 +833,12 @@ def gorgon(name):
         for j in range(-4, 5):
             a = .427*(j+.45*(i%2))
             d = cos(a)*Y + sin(a)*Z
-            q = v(x, .553+.059*cos(i*.68+1.93)) + (.302-.057*(i in (0, 6)))*d
+            q = v(x, .561+.069*cos(i*.68+1.93)) + (.307-.049*(i in (0, 6)))*d
             if mighty:
-                m.vane(0, q+.099*X, q-.189*X+.09*d-.092*Y, .119, d,
-                       shade, '88978b' if i>3 else '92504a', METAL, .49)
+                tip = q-.173*X+.087*d-(.043+.109*abs(sin(a)))*Y
+                ridge = '758577' if i>3 else '834047'
+                m.vane(0, q+.102*X, tip, .116, d, shade, ridge, METAL, .57)
+                m.vane(0, q+.078*X+.021*d, tip+.014*d, .021, d, coat, shade, METAL, 1.53)
             else:
                 carapace(m, 0, q, d, X, .105, .099, shade, '998557')
     base = v(-.431, .581)
@@ -767,20 +854,31 @@ def gorgon(name):
     m.loft(h, plate, [(v(.398, .831), .134, .149), (v(.519, .817), .191, .201),
                       (v(.642, .717), .162, .162), (v(.735, .601), .126, .136)],
            11, METAL, X-Y, Z)
-    m.oval(h, DARK, v(.737, .601), (.108, .106, .144), 10)
+    m.loft(h, '362c29', [(v(.683,.625), .127,.112), (v(.749,.594), .152,.109),
+                         (v(.803,.586), .139,.095), (v(.838,.597), .097,.063, '574439')],
+           11, CLOTH, X, Z)
+    m.loft(h, plate, [(v(.497,.986), .094, .046), (v(.621,.893), .086,.053),
+                      (v(.723,.773), .066,.039), (v(.794,.68), .033,.021, '988363')],
+           8, METAL, X-Y, Z)
     jaw = m.bone('Jaw', h, v(.564, .574))
     m.oval(jaw, coat, v(.672, .529), (.13, .065, .127), 8)
     for s in SIDES:
         z = s*Z
-        m.oval(h, SHADOW, v(.832, .626)+.08*z, (.035, .043, .033), 7)
+        m.oval(h, INK, v(.832, .612)+.079*z, (.024, .031, .026), 7)
         m.oval(h, INK, v(.616, .787)+.174*z, (.044, .029, .031), 8)
         m.oval(h, '81af95', v(.636, .797)+.189*z, (.019, .014, .014), 7, LIGHT)
         m.vane(h, v(.698, .785)+.106*z, v(.434, .911)+.219*z, .052, z, coat, plate, METAL)
         m.vane(h, v(.445, .796)+.14*z, v(.331, .715)+.347*z, .078, z, plate, coat)
         horn = v(.492, .896)+.13*z
-        winding(m, h, [(horn, .083), (horn+v(.006, .009)+.115*z, .086),
-                      (horn+v(.042, .056)+.201*z, .061), (horn+v(.105, .142)+.224*z, .032),
-                      (horn+v(.129, .222)+.193*z, .005)], '685743', 'b59d73', 10, METAL)
+        winding(m, h, [(horn, .089), (horn+v(-.016, .006)+.104*z, .084),
+                      (horn+v(-.021, .021)+.192*z, .069), (horn+v(-.017, .056)+.247*z, .058),
+                      (horn+v(.008,.113)+.282*z,.042), (horn+v(.038,.169)+.293*z,.029),
+                      (horn+v(.094, .229)+.281*z, .014), (horn+v(.142,.259)+.246*z,.002)],
+                '524331', 'b59d73', 11, METAL)
+        for i in range(4):
+            p = v(.568-.021*i, .785-.066*i)+.148*z
+            m.vane(h, p+.076*Y, p+v(-.087,-.112)+.032*z, .079, z,
+                   coat, plate, METAL, .49)
         m.tube(h, BRONZE, horn+.077*z, horn+.117*z, .099, .095, 9, TEAM)
         for front in (False, True):
             root = v(.275 if front else -.282, .559)+.168*z
@@ -791,7 +889,9 @@ def gorgon(name):
             colour = plate if front else rump
             m.loft(leg, colour, [(knee, .071, .074), (.6*knee+.4*root, .106, .107),
                                 (root, .161, .148), (root+.116*Y, .108, .107)], 10, SCALE)
-            m.tube(shin, colour, knee+.053*Y, ankle, .082, .054, 9)
+            m.loft(shin, colour, [(knee+.053*Y,.079,.077), (knee,.096,.083),
+                   (.58*knee+.42*ankle, .072,.066), (ankle,.063,.068)], 9, METAL, -Y)
+            m.tube(shin, coat, .58*knee+.42*ankle, .44*knee+.56*ankle, .083,.077,8,METAL)
             for i in range(3):
                 a = root-(.027+.083*i)*Y
                 m.tube(leg, coat, a, a-.026*Y, .149-.016*i, .147-.016*i, 9, METAL)
@@ -801,8 +901,8 @@ def gorgon(name):
                         m.vane(leg, b+.085*Y, b-.139*Y, .104, d, colour, plate, METAL, .57)
             for j in SIDES:
                 p = ankle+.036*j*Z
-                m.loft(shin, INK, [(p+v(.035, -.097), .09, .04), (p+v(.027, -.043), .085, .039),
-                                   (p, .06, .029, DARK)], 7)
+                m.loft(shin, '241e19', [(p+v(.051, -.097), .112, .046), (p+v(.04, -.043), .098, .043),
+                                   (p, .068, .034, '544737')], 8)
     for s in SIDES:
         for i in range(7):
             a = v(.39-.043*i, .799+.028*sin(i), s*(.116+.018*i))
@@ -819,10 +919,13 @@ def gorgon(name):
 def kappa(name):
     m = Skin(name, 1.15)
     elder = name == 'kappa-shaman'
-    paint, shell = ('535338', '34382a') if elder else ('74613c', '534736')
+    paint, shell = ('464938', '2b3021') if elder else ('695039', '443b31')
     spine = m.bone('Spine', 0, v(0, .385))
-    m.oval(spine, paint, v(.007, .531), (.277, .414, .259), 11, SCALE)
-    m.oval(spine, '968461', v(.148, .553), (.191, .361, .207), 9, SCALE)
+    m.loft(spine, paint, [(v(.041,.183),.171,.177), (v(.007,.34),.263,.267),
+                          (v(.011,.511),.279,.289), (v(.047,.732),.216,.256),
+                          (v(.074,.813),.167,.193)], 12, SCALE)
+    m.loft(spine, 'a6926c', [(v(.099,.205), .119,.133), (v(.144,.404),.183,.214),
+                        (v(.177,.605),.182,.23), (v(.218,.76),.151,.179)], 10, SCALE)
     base = v(-.167, .674)
     k = 1.13 if elder else .93
     m.loft(spine, shell, [(base+k*v(x, y), ry*k, rz*k, col)
@@ -833,14 +936,17 @@ def kappa(name):
         a = i*tau/10
         d = cos(a)*Y+sin(a)*Z
         q = base+k*v(-.218, .272*cos(a), .239*sin(a))
-        carapace(m, spine, q, -X+.74*d, d, .188*k, .101*k, shell, '8b7959', SCALE)
+        carapace(m, spine, q, -X+.74*d, d, .189*k, .131*k, shell, '766545', SCALE)
         if elder:
-            m.vane(spine, q+.046*d, q+.143*d-(.224-.16*max(0, -d[1]))*Y, .029, -X+Z, MOSS, '726a31', FUR)
+            m.vane(spine, q+.046*d, q+.143*d-(.251+.058*cos(i*4)-.16*max(0, -d[1]))*Y,
+                   .05, -X+Z, MOSS, '555024', FUR)
     carapace(m, spine, base-.29*k*X, -X, Y, .205, .168, shell, '867c54', SCALE)
     neck = m.bone('Gaze' if elder else 'Neck', spine, v(.139, .699))
     h = m.bone('Skull', neck, v(.225, .835))
     m.tube(neck, '847555', v(.126, .572), v(.229, .882), .189, .154, 9, SCALE)
-    m.oval(h, paint, v(.263, .897), (.249, .21, .261), 10, SCALE)
+    m.loft(h, paint, [(v(.064,.882),.099,.159), (v(.171,.896),.157,.25),
+                      (v(.313,.902),.168,.257), (v(.438,.898),.105,.171),
+                      (v(.51,.89),.055,.083)], 10, SCALE, X, Y)
     jaw = m.bone('Jaw', h, v(.246, .838))
     m.oval(jaw, '9d865a', v(.326, .771), (.199, .086, .213), 9, SCALE)
     m.oval(h, SHADOW, v(.357, .823), (.165, .042 if elder else .016, .197), 9)
@@ -853,10 +959,11 @@ def kappa(name):
         m.oval(h, paint, v(.361, .867), (.156, .064, .221), 9, SCALE)
     for s in SIDES:
         z = s*Z
-        eye = v(.377, .992)+.157*z
+        eye = v(.354, 1.016)+.171*z
         m.oval(h, paint, eye-.032*X, (.088, .103, .077), 8, SCALE)
-        m.oval(h, GOLD, eye+.028*X, (.048, .051, .048), 9, METAL)
-        m.oval(h, INK, eye+.069*X+.019*z, (.014, .032, .011 if not elder else .029), 6)
+        m.oval(h, 'be8b36', eye+.032*X+.008*z, (.051, .062, .046), 9, METAL)
+        m.oval(h, INK, eye+.071*X+.026*z, (.015, .034, .012 if not elder else .027), 6)
+        m.vane(h, eye+.076*X+.013*Y, eye-.141*X+.067*Y+.053*z, .034, z, REED, paint, SCALE, .48)
         m.oval(h, INK, v(.476, .922)+.087*z, (.016, .013, .012), 5)
         for j in range(4):
             q = eye+v(-.065*j, -.109+.023*sin(j))+.046*z
@@ -866,9 +973,11 @@ def kappa(name):
         heel = v(-.196, .103)+.276*z
         leg = m.bone('Thigh', 0, hip, s)
         shin = m.bone('Shin', leg, knee, s)
-        m.tube(leg, paint, hip, knee, .147, .124, 9)
-        m.oval(leg, paint, knee, (.152, .158, .127), 9)
-        m.tube(shin, paint, knee, heel, .104, .071, 8)
+        m.loft(leg, paint, [(hip-.059*X,.101,.126), (hip,.143,.128),
+                           (.48*hip+.52*knee+.031*Y,.177,.169), (knee,.148,.123),
+                           (knee+.087*X,.083,.073)], 9, SCALE, X, Y)
+        m.loft(shin, paint, [(knee,.109,.098), (.63*knee+.37*heel-.031*Y,.132,.125),
+                            (heel,.071,.066)], 8, SCALE, heel-knee, Z)
         m.tube(shin, paint, heel, heel+v(.131, -.051), .069, .058)
         clawed(m, shin, heel+v(.131, -.051), paint, 1.29, not elder)
         root = v(.076, .619)+.211*z
@@ -876,9 +985,14 @@ def kappa(name):
         foot = v(.329, .062)+.351*z
         limb = m.bone('Foreleg', spine, root, s)
         hand = m.bone('Hock', limb, elbow, s)
-        m.tube(limb, paint, root, elbow, .103, .081, 8, SCALE)
-        m.oval(limb, paint, elbow, (.086, .097, .08))
-        m.tube(hand, paint, elbow, foot, .118 if elder else .081, .074, 8, SCALE)
+        m.loft(limb, paint, [(root,.11,.105), (.4*root+.6*elbow,.139,.116),
+                             (elbow,.105,.094), (elbow-.054*Y,.068,.071)], 8, SCALE, elbow-root, Z)
+        m.loft(hand, paint, [(elbow,.094,.084), (.64*elbow+.36*foot,.136 if elder else .103,.123),
+                             (foot,.075,.061)], 8, SCALE, foot-elbow, Z)
+        if not elder:
+            for j in range(3):
+                q = elbow+(.26+j*.175)*(foot-elbow)+.091*z
+                m.oval(hand, shell, q, (.037,.042,.042), 5, SCALE)
         for i in range(5):
             q = elbow+(.21+i*.126)*(foot-elbow)+.063*z
             m.vane(hand, q-.049*X+.067*Y, q+v(.069, -.066, .034*s), .052, z, paint, shell, SCALE, .45)
@@ -888,16 +1002,18 @@ def kappa(name):
     def squat(q):
         x, y, z = q
         return v(x*1.12-.14*y+.39*y*x, y*(.784 if elder else .697)+.142*x*y, z*1.11)
-    m.xyz = [squat(q) for q in m.xyz]
+    # Lift the blunt nose above the belly and compress the shell's rear.
+    m.xyz = [squat(q)+Y*.29*np.clip(q[0]+.12,0,.61)*np.clip((q[1]-.29)*2.,0,1)
+             for q in m.xyz]
     m.joints = [(n, b, squat(q) if b is not None else q) for n, b, q in m.joints]
     return m
 
 
 def javelin(m, joint, base, end, barbed):
     axis = unit(end-base)
-    m.tube(joint, WOOD, base, end, .016, .014, 6)
-    m.tube(joint, BELT, end-.092*axis, end, .023, .019, 6)
-    m.vane(joint, end-.029*axis, end+.169*axis, .038, Z, LINEN, IVORY, METAL)
+    m.tube(joint, '664228', base, end, .013, .011, 5)
+    m.tube(joint, BELT, end-.092*axis, end, .02, .017, 5)
+    m.vane(joint, end-.031*axis, end+.169*axis, .029, Z, '796f56', 'd4c591', METAL)
     if barbed:
         for i in SIDES:
             m.spike(joint, IVORY, end+.061*axis, end-.036*axis+.059*i*np.cross(Z, axis), .019)
@@ -907,25 +1023,25 @@ def javelin(m, joint, base, end, barbed):
 def shell_shield(m, arm, fist):
     p = fist+v(.072, .023, .068)
     axis = unit(X+Z)
-    m.loft(arm, LINEN, [(p-.076*axis, .136, .111), (p, .274, .213, 'bb664b'),
-                         (p+.029*axis, .282, .215, IVORY), (p+.106*axis, .167, .118),
-                         (p+.126*axis, .064, .048, REED)], 16, CLOTH, axis, Y, .09)
+    m.loft(arm, '998e68', [(p-.076*axis, .136, .111), (p, .254, .221, '857444'),
+                         (p+.029*axis, .259, .229, 'dad2ae'), (p+.106*axis, .167, .128),
+                         (p+.126*axis, .064, .048, REED)], 16, CLOTH, axis, Y, .14)
     # A spiral ridge follows the convex surface of the ammonite shield.
-    for i in range(24):
-        r = .01+.0081*i
-        a = i*.49
+    coil = []
+    for i in range(27):
+        r = .009+.0076*i
+        a = i*.42
         q = p+axis*(.131-.077*(r/.201)**2)+r*(1.16*cos(a)*Y+sin(a)*unit(X-Z))
-        if i:
-            m.tube(arm, 'c7b68a', previous, q, .009+.0007*i, .01+.0007*i, 4)
-        previous = q
+        coil.append((q, .01+.00079*i))
+    winding(m, arm, coil, 'b3966e', '695744', 4, CLOTH)
 
 
 def staff(m, arm, hand, doctor):
     joint = m.bone('Relic', arm, hand)
     fork = hand+v(.115, .439 if doctor else .321)
     head = fork+v(.044, .111)
-    m.loft(joint, WOOD, [(v(.166, .044, hand[2]), .019, .022), (hand-.21*Y, .032, .027),
-                       (hand, .022, .027), (fork-.066*Y, .028, .03), (fork, .046, .044)], 7)
+    m.loft(joint, '714325', [(v(.166, .044, hand[2]), .014, .016), (hand-.21*Y, .027, .022),
+                       (hand, .019, .023), (fork-.066*Y, .027, .026), (fork, .036, .037)], 7)
     for side in SIDES:
         bend = head+v(.104*side, -.029)
         m.tube(joint, BELT, fork, bend, .037, .025)
@@ -934,37 +1050,44 @@ def staff(m, arm, hand, doctor):
         m.tube(joint, BOOT, bend, pendant, .009, n=4)
         m.oval(joint, RUST if doctor else LINEN, pendant, (.037, .061, .031), 6)
         m.spike(joint, IVORY, pendant, pendant-.094*Y, .024)
-    m.oval(joint, IVORY, head, (.113, .132, .075), 9)
-    for j in range(12):
-        a = j*.677
-        q = head+v((.088-.006*j)*cos(a), (.088-.006*j)*sin(a), .076)
-        if j:
-            m.tube(joint, BRONZE, prev, q, .011, n=4)
-        prev = q
+    m.oval(joint, 'b9a97e', head, (.104, .124, .071), 9)
+    coil = []
+    for j in range(16):
+        a = j*.561
+        q = head+v((.096-.005*j)*cos(a), (.096-.005*j)*sin(a), .043+.002*j)
+        coil.append((q, .015-.0004*j))
+    winding(m, joint, coil, '694528', REED, 4, CLOTH)
     m.bone('Grip', joint, head+.097*X, label='muzzle')
 
 
 def cowl(m, spine, doctor):
     h = m.bone('Skull', spine, v(.083, .916))
     m.loft(h, '48472b', [(v(.016, .817), .183, .218), (v(.101, .977), .181, .175),
-                          (v(.102, 1.137), .15, .142), (v(-.028, 1.193), .054, .061)], 12, folds=.15)
+                          (v(.077, 1.106), .164, .153), (v(-.028, 1.193), .054, .061)], 12, folds=.15)
     if doctor:
-        m.loft(h, IVORY, [(v(.251, .819), .04, .058), (v(.254, .911), .049, .103, BLOOD),
-                          (v(.267, 1.061), .062, .159), (v(.233, 1.23), .051, .132, BLOOD)], 8, METAL)
-        m.vane(h, v(.316, 1.198), v(.328, .921), .048, X, LINEN, BLOOD)
+        m.loft(h, 'b59368', [(v(.27, .802), .022, .027), (v(.254, .911), .049, .103, BLOOD),
+                          (v(.267, 1.061), .062, .142), (v(.233, 1.213), .051, .114, BLOOD)], 8, CLOTH)
+        m.vane(h, v(.296, 1.201), v(.334, .862), .041, X, LINEN, BLOOD, CLOTH, .59)
         for i in range(-3, 4):
             q = v(.229, 1.184, .039*i)
             m.spike(h, IVORY, q, q+v(-.036, .168-.014*abs(i), .02*i), .028)
     else:
-        m.loft(h, INK, [(v(.176, 1.005), .162, .154, REED), (v(.298, 1.01), .145, .131, MOSS),
-                         (v(.306, 1.01), .114, .107)], 10, CLOTH, X, Y)
+        m.loft(h, INK, [(v(-.027, 1.049), .121, .128, '43432a'), (v(.162, 1.005), .164, .152, '624d29'),
+                         (v(.281, .984), .146, .131, MOSS), (v(.307, .971), .128, .116, REED),
+                         (v(.311, .969), .114, .105)], 12, CLOTH, X, Y, .09)
     for s in SIDES:
         z = s*Z
         if doctor:
-            m.oval(h, '64ede0', v(.312, 1.035)+.081*z, (.022, .019, .042), 5, CLOTH)
+            m.oval(h, INK, v(.319, 1.035)+.069*z, (.019, .025, .043), 6, CLOTH)
+            m.vane(h, v(.34, 1.025)+.044*z, v(.339, 1.044)+.094*z, .008, X, SEA, IVORY, LIGHT)
             for i in range(6):
                 a = v(.21, 1.14-.045*i)+.105*z
-                m.vane(h, a, a+v(-.376, .232-i*.065)+.216*z, .06, X, BLOOD, INK, FUR, .68)
+                quill(m, h, a, a+v(-.346-.03*sin(i), .232-i*.079)+.23*z, .049, X, BLOOD, INK, .74)
+        else:
+            for i in range(5):
+                q = v(.211-.061*i, 1.108-.041*i)+.092*z
+                winding(m, h, [(q,.014), (q+.061*z-.104*Y,.018),
+                        (q+.084*z-(.187+.037*cos(i))*Y,.005)], MOSS, REED, 4, FUR)
         for j in range(6):
             a = v(.09-.043*j, .938)+.119*z
             quill(m, spine, a, a+v(-.157, -.296+.058*sin(j))+.143*z, .064, z, DARK, 'b8ad96')
@@ -981,7 +1104,7 @@ def lizardfolk(name):
     doctor = name == 'witch-doctor'
     warrior = name == 'lizard-warrior'
     m = Skin(name, 1.69 if warrior or doctor else 1.51)
-    paint = '766547' if caster else ('4c5342' if warrior else '575d39')
+    paint = '665136' if caster else ('414935' if warrior else '455337')
     spine = m.bone('Spine', 0, v(0, .447))
     m.loft(spine, paint, [(v(-.071, .342), .106, .129, paint, 0), (v(-.033, .529), .113, .114),
                           (v(.009, .708), .146, .187), (v(.038, .816), .152, .214 if warrior else .19),
@@ -994,8 +1117,9 @@ def lizardfolk(name):
     if caster:
         cowl(m, spine, doctor)
         mantle = m.bone('Mantle', spine, v(0, .829))
-        m.loft(mantle, '5d3833' if doctor else '5a492e', [(v(-.148, .206), .171, .273, MOSS), (v(-.081, .559), .151, .188),
-                                  (v(-.022, .812), .192, .243), (v(.041, .908), .132, .156)], 14, folds=.16)
+        m.loft(mantle, '542b27' if doctor else '5a492e', [(v(-.148, .174), .168, .254, MOSS),
+                  (v(-.126, .342), .17, .237), (v(-.081, .559), .157, .182),
+                  (v(-.022, .812), .192, .243), (v(.041, .908), .132, .156)], 14, folds=.21)
     else:
         reptile(m, spine, v(.086, 1.003), .697, paint, '857453', LINEN, '817347')
         m.tube(spine, paint, v(.033, .817), v(.093, .992), .105, .068, 8, SCALE)
@@ -1022,9 +1146,11 @@ def lizardfolk(name):
         foot = v(-.041+.099*s, .045)+.174*z
         thigh = m.bone('Thigh', 0, hip, s)
         shin = m.bone('Shin', thigh, knee, s)
-        m.tube(thigh, paint, hip, knee, .103, .066, 7, SCALE)
-        m.oval(thigh, paint, knee, (.087, .108, .077), 6)
-        m.tube(shin, paint, knee, foot, .07, .039, 7, SCALE)
+        m.loft(thigh, paint, [(foot,.051,.041,paint,shin),
+                (.68*foot+.32*knee-.049*X,.048,.045,paint,shin),
+                (.34*foot+.66*knee-.029*X,.072,.062,paint,shin),
+                (knee,.071,.074,paint,blend(thigh,shin,.43)),
+                (.6*knee+.4*hip+.031*X,.104,.092), (hip,.109,.094)], 7, SCALE)
         clawed(m, shin, foot, paint, .79)
         shoulder = v(.025, .796)+.161*z
         elbow = shoulder+v(-.029, -.215)+.118*z
@@ -1045,9 +1171,16 @@ def lizardfolk(name):
         else:
             arm = throw
             fist = v(.158, .611, -.232) if s < 0 else v(.381, .806, -.112)
-        m.tube(spine, paint, shoulder, elbow, .089, .059, 7, tip=arm)
-        m.oval(arm, paint, elbow, (.071, .08, .069), 6)
-        m.tube(arm, paint, elbow, fist, .059, .037, 7, SCALE)
+        m.loft(spine, paint, [(shoulder+.047*Y,.068,.071), (shoulder,.093,.091),
+                      (.44*shoulder+.56*elbow,.079,.077,paint,blend(spine,arm,.54)),
+                      (elbow,.057,.055,paint,arm)], 7, SCALE, elbow-shoulder, X)
+        m.loft(arm, paint, [(elbow-.02*X,.059,.054), (.66*elbow+.34*fist,.074,.061),
+                             (fist,.036,.039)], 6, SCALE, fist-elbow, Y)
+        if not (warrior or doctor):
+            for i in range(4):
+                q = hip+v(.054-.051*i,.079,.057*s)
+                m.vane(thigh, q, q+v(.032-.043*i,-.192+.023*cos(i),.046*s),
+                       .043, z, BELT, REED, CLOTH, .55)
         m.tube(arm, BELT, .41*elbow+.59*fist, .143*elbow+.857*fist, .064, .054)
         m.oval(arm, paint, fist, (.055, .061, .051), 6, SCALE)
         for j in range(3):

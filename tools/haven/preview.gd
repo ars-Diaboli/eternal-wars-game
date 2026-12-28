@@ -13,8 +13,8 @@ func _initialize():
         var row := source.get_csv_line()
         if row.size() == 6:
             var slot := int(row[0])
-            if slot < 36 or (slot >= 56 and slot < 115):
-                palettes[row[1]] = slot + 4 if slot < 36 else 55 - slot
+            if slot < 36 or (slot >= 56 and slot < 115) or (slot >= 120 and slot < 214):
+                palettes[row[1]] = slot
     call_deferred("render")
 
 func check(model: Node3D, id: String, limit: int, ranged: bool) -> bool:
@@ -49,15 +49,16 @@ func check(model: Node3D, id: String, limit: int, ranged: bool) -> bool:
     # across a face. Check the attributes as Godot imported them.
     var paint: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
     var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-    var palette := int(roundf(paint[0].x) / 32.)
-    if palettes.has(id) and palettes[id] != palette:
+    if not palettes.has(id):
         return false
-    if not palettes.has(id) and (palette < 0 or palette >= 4):
-        return false
+    var slot: int = palettes[id]
     for uv in paint:
-        if not uv.is_finite() or uv.y >= -1.0 or int(roundf(uv.x) / 32.) != palette:
+        if not uv.is_finite() or absf(uv.y) <= 1.0 or absf(uv.y) >= 5.0:
             return false
-        if fmod(absf(roundf(uv.x)), 32) > (22 if id.begins_with("haven.") else 19):
+        var offset := (155 if uv.x < 0 else 116) if uv.y > 0 else (55 if uv.x < 0 else -4)
+        if floori((absf(uv.x)+.5)/32.) + offset != slot:
+            return false
+        if abs(roundi(uv.x)) % 32 > (22 if id.begins_with("haven.") else 19):
             return false
     for i in range(0, indices.size(), 3):
         var field := roundi(paint[indices[i]].x)

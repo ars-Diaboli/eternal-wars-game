@@ -991,32 +991,108 @@ def scorpion(m, elite):
             m.spike(barb, BLOOD, tip+v(.167, -.128), tip+v(.143, -.03, .09*s), .032)
 
 
+def jungle_hide(m, elite, fur, mane, bib):
+    # Stripe colour is part of the continuous hide. Offset each band down
+    # the side of the ribs and break it up above the cream underside.
+    cross = [(-.464,.417,.047,.049),(-.406,.439,.132,.136),
+             (-.323,.457,.172,.158),(-.226,.46,.146,.119),
+             (-.133,.463,.121,.113),(-.047,.451,.133,.125),
+             (.043,.44,.177,.169),(.129,.481,.204,.186),
+             (.212,.51,.216,.188),(.295,.534,.183,.141),(.35,.541,.102,.107)]
+    start = len(m.xyz)
+    n = 16
+    for k in range(len(cross)-1):
+        x,y,h,w = cross[k]
+        nx,ny,nh,nw = cross[k+1]
+        for offset in (0, .35, .59, .7):
+            for i in range(n):
+                angle = i*tau/n
+                up, side = cos(angle), sin(angle)
+                wave = .112*sin(4*angle+1.26*k)+.058*cos(angle+2.7*k)
+                t = offset + wave*(1 if k else .06)
+                light = offset in (.35,.59)
+                colour = ('98a44a' if elite else 'b2a34e') if light else fur
+                if up < -.62:
+                    colour = bib
+                elif not light and up > -.34+.26*sin(k*1.6):
+                    colour = mane
+                p = v(x+t*(nx-x), y+t*(ny-y)+(h+t*(nh-h))*up,
+                      (w+t*(nw-w))*side)
+                m.point(0,p,colour,FUR)
+            if len(m.xyz)>start+n:
+                m.join(len(m.xyz)-2*n,n)
+    end = len(m.xyz)-n
+    for i in range(1,n-1):
+        m.tris.extend([(start,start+i+1,start+i),(end,end+i,end+i+1)])
+
+
+def jungle_foreleg(m, s, root, elbow, ankle, arm, fore, fur, mane, bib):
+    # The long wrist is almost horizontal when the cat crouches. Transition
+    # through the elbow with the two skin weights available to a guard.
+    start = len(m.xyz)
+    m.loft(arm, fur, [(ankle-.026*Y,.049,.043,bib,fore),
+                       (ankle+.025*Y,.054,.047,fur,fore),
+                       (.76*ankle+.24*elbow,.063,.051,mane,fore),
+                       (.68*ankle+.32*elbow,.065,.052,fur,fore),
+                       (.44*ankle+.56*elbow,.077,.059,fur,fore),
+                       (.3*ankle+.7*elbow,.085,.067,mane,fore),
+                       (.21*ankle+.79*elbow,.082,.064,fur,fore),
+                       (elbow,.078,.067,fur,blend(arm,fore,.5)),
+                       (.79*elbow+.21*root,.086,.073),
+                       (.54*elbow+.46*root,.099,.085,mane),
+                       (.39*elbow+.61*root,.103,.087),
+                       (root,.127,.097),(root+.047*Y,.123,.082,mane),
+                       (root+.083*Y,.107,.079),(root+.146*Y,.059,.039)], 10, FUR)
+    for i in range(start,len(m.xyz)):
+        ring, sector = divmod(i-start,10)
+        if 2 <= ring <= 12:
+            m.xyz[i] += .017*cos(.62*sector+.23*ring)*Y
+    m.vane(arm, root+.089*Z*s, elbow+.059*Z*s, .03, Z*s, fur, mane, FUR, .53)
+
+
 def cat(m, elite):
     jungle = m.name.startswith('jungle')
     if jungle:
-        fur, mane, bib = ('6f8a38', '18241b', 'cebf8e') if elite else ('9f9e3f', '4c4a26', 'd4c195')
+        fur, mane, bib = ('56672e', '19201d', 'b9a67c') if elite else ('878235', '342b1e', 'ceb688')
+        jungle_hide(m, elite, fur, mane, bib)
     else:
         fur, mane, bib = ('62292e', '381d25', 'b79a83') if elite else ('79402b', '4d271b', 'bd9877')
-    barrel(m, fur, [(-.432, .451, .093, .083), (-.324, .436, .182, .175), (-.154, .46, .141, .135),
-                     (.036, .458, .195, .191), (.183, .491, .227, .204), (.315, .531, .159, .143)])
+        barrel(m, fur, [(-.432, .451, .093, .083), (-.324, .436, .182, .175), (-.154, .46, .141, .135),
+                         (.036, .458, .195, .191), (.183, .491, .227, .204), (.315, .531, .159, .143)])
     neck = m.bone('Bite', 0, v(.164, .548))
     p = v(.521, .547) if jungle else v(.454, .819)
     m.loft(neck, fur, [(v(.151, .478), .187, .17), (.49*v(.176, .511)+.51*p,
            .213 if jungle else .237, .184), (p-.061*X, .148, .162)], 13, FUR, p-v(.161, .485), Y)
     head = m.bone('Skull', neck, p-.069*X)
     jaw = m.bone('Jaw', head, p+v(.058, -.077))
-    m.loft(head, fur, [(p-.161*X, .121, .128), (p-.061*X, .171, .183),
-                        (p+.064*X, .147, .162), (p+v(.143, -.014), .079, .099),
-                        (p+v(.221, -.059), .058, .07, bib)], 11, FUR, X, Y)
+    if jungle:
+        p = p+v(.014,-.037)
+        m.loft(head,fur,[(p-.175*X,.133,.141),(p-.111*X,.158,.173,mane),
+                         (p-.069*X,.172,.182),(p-.018*X,.158,.177),
+                         (p+.004*X,.149,.16,mane),(p+.035*X,.143,.152),
+                         (p+v(.084,-.012),.112,.125),(p+v(.131,-.023),.082,.095),
+                         (p+v(.173,-.042),.073,.089),(p+v(.216,-.062),.056,.064,bib)],
+               13,FUR,X,Y)
+    else:
+        m.loft(head, fur, [(p-.161*X, .121, .128), (p-.061*X, .171, .183),
+                            (p+.064*X, .147, .162), (p+v(.143, -.014), .079, .099),
+                            (p+v(.221, -.059), .058, .07, bib)], 11, FUR, X, Y)
     m.tube(jaw, MOUTH, p+v(.011, -.08), p+v(.194, -.149), .093, .046, 8)
     m.oval(jaw, bib, p+v(.137, -.164), (.098, .051, .093), 8, FUR)
     m.oval(head, INK, p+v(.221, -.029), (.047, .039, .069), 7)
     for s in SIDES:
-        ear = p+v(-.063, .121, s*.116)
+        ear = p+v(-.063, .086 if jungle else .121, s*.116)
         m.loft(head, mane, [(ear-.051*Y, .051, .067), (ear+.028*Y, .055, .058, fur),
                      (ear+v(-.023, .11, .047*s), .01, .019, mane)], 8, FUR)
         m.oval(head, bib, ear+.038*X, (.025, .062, .038), 6, FUR)
         eye = p+v(.111, .032, s*.1)
+        if jungle:
+            for i in range(4):
+                a = p+v(.127-.012*i, .002-.017*i, .099*s)
+                sweep = a+v(-.115,.021-.015*i,.081*s)
+                m.vane(head,a,sweep,.018,Z*s,mane,mane,FUR,1.14)
+            m.vane(head,p+v(.202,-.056,.027*s),p+v(.024,.121,.081*s),
+                   .013,Z*s,mane,mane,FUR,.78)
         m.oval(head, INK, eye, (.041, .023, .029), 7)
         m.oval(head, 'ffcb47' if jungle else 'd89b55', eye+v(.019, .001, s*.016),
                (.022, .017, .017) if jungle else (.018, .011, .015), 7,
@@ -1052,14 +1128,20 @@ def cat(m, elite):
         arm = m.bone('Foreleg', 0, root, s)
         fore = m.bone('Hock', arm, elbow, s, 'front')
         paw = m.bone('Toe', fore, ankle, s)
-        m.oval(arm, fur, root, (.122, .16, .104), 9, FUR)
-        m.tube(arm, fur, root, elbow, .093, .068, 8, FUR)
-        curve(m, fore, fur, [elbow, .5*(elbow+ankle)+.029*X, ankle], [.073, .058, .048], 8, FUR)
+        if jungle:
+            jungle_foreleg(m, s, root, elbow, ankle, arm, fore, fur, mane, bib)
+        else:
+            m.oval(arm, fur, root, (.122, .16, .104), 9, FUR)
+            m.tube(arm, fur, root, elbow, .093, .068, 8, FUR)
+            curve(m, fore, fur, [elbow, .5*(elbow+ankle)+.029*X, ankle], [.073, .058, .048], 8, FUR)
         m.oval(paw, bib, ankle+v(.035, -.021), (.086, .065, .064), 7, FUR)
         for i in range(-1, 2):
             toe = ankle+v(.103-.017*abs(i), -.038, .044*i)
             m.oval(paw, fur, toe, (.056, .046, .029), 6, FUR)
             m.spike(paw, BONE, toe+.019*X, toe+v(.079, -.026), .018)
+        if jungle:
+            m.vane(arm,root+.095*Z*s,elbow+.065*Z*s,.013,Z*s,VIOLET,PLATE,TEAM,.42)
+            continue
         m.vane(arm, root+.098*Z*s, elbow+.075*Z*s, .019, Z*s, VIOLET, PLATE, TEAM, .57)
         m.loft(arm, fur, [(elbow, .067, .066), (.58*elbow+.42*root+.03*X, .092, .081),
                            (root+.024*Y, .1, .087)], 9, FUR, root-elbow, Z)
@@ -1067,37 +1149,35 @@ def cat(m, elite):
             a = (.16*i+.13)*root+(.87-.16*i)*elbow
             m.vane(arm, a+v(-.061, .044, .046*s), a+v(-.133, -.061, .049*s),
                    .036, Z*s, mane if jungle else fur, mane, FUR, .5)
-            if jungle:
-                m.vane(arm, a-.059*X+.048*s*Z, a+v(.118, -.02, .031*s), .02, Z*s,
-                       mane, mane, FUR, 2.85)
-                m.vane(fore, elbow+.17*i*(ankle-elbow)-.04*X+.041*s*Z,
-                       elbow+.17*i*(ankle-elbow)+v(.107, -.046, .041*s), .012, Z*s,
-                       mane, mane, FUR, 2.16)
     if jungle:
         tail = m.bone('Tail', 0, v(-.332, .481))
-        points = [v(-.327, .48), v(-.514, .491), v(-.625, .585), v(-.636, .719), v(-.589, .84),
-                  v(-.461, .929), v(-.337, .931), v(-.247, .857)]
-        curve(m, tail, fur, points, [.061, .047, .039, .035, .031, .028, .028, .022], 10, FUR, mane)
-        for a,b in zip(points[1:], points[2:]):
-            m.tube(tail, mane, a, .65*a+.35*b, .043, .039, 9, FUR)
+        points = [v(-.327,.48),v(-.468,.492),v(-.566,.545),v(-.627,.618),v(-.642,.712),
+                  v(-.629,.791),v(-.586,.871),v(-.498,.922),v(-.395,.941),v(-.302,.932),
+                  v(-.231,.884),v(-.189,.814)]
+        radii = [.053,.042,.037,.036,.035,.034,.033,.031,.029,.026,.023,.014]
+        curve(m,tail,fur,points,radii,10,FUR,mane)
+        for i in range(1,len(points)-1):
+            a, b = points[i:i+2]
+            m.tube(tail,mane,a,.64*a+.36*b,radii[i]+.002,radii[i]+.001,8,FUR)
         for i in range(-2,3):
             m.vane(tail, points[-1]+v(-.053, .059), points[-1]+v(.038, -.053, .016*i),
                    .021, Z, fur, mane, FUR, .76)
-        for i in range(8):
-            x = -.337+.082*i
-            y = .615+.084*(i/7)
-            for s in SIDES:
-                a = v(x, y, .031*s)
-                b = v(x+.051, .486, s*(.188 if i > 3 else .15))
-                curve(m, 0, mane, [a, .5*(a+b)+v(-.024, .051, .061*s), b, b+v(-.061, -.122)],
-                      [.022, .032, .025, .002], 5, FUR)
-                if i % 2:
-                    m.vane(0, a-.054*Y, a+v(-.119, .119, .112*s), .023, s*Z, '607539', LINEN)
+        for s in SIDES:
             if elite:
-                m.spike(0, BONE, v(x, y-.055), v(x-.071, y+.091+.01*i), .053, CLOTH, 7)
+                for i in range(3):
+                    a = v(-.229+.091*i,.583+.012*i,.051*s)
+                    m.vane(0,a,a+v(-.121,.064,.029*s),.026,s*Z,fur,mane,FUR,.52)
+            else:
+                # Ragged dried vines trail behind the hips of the unarmoured cat.
+                for i in range(4):
+                    a = v(-.21+.047*i,.579,.018*s)
+                    curve(m,0,'92733a',[a,a+v(-.141,-.023,.102*s),
+                          a+v(-.172,-.116,.165*s),a+v(-.182,-.233,.194*s),
+                          a+v(-.181,-.286-.054*sin(i*2),.221*s)],
+                          [.015,.013,.012,.008,.001],5,FUR,'cfab60')
         for i in range(-3, 4):
             a = p+v(-.023, .12, i*.039)
-            m.vane(head, a, a+v(-.199, .14, i*.023), .028, Y, mane, 'e2cb79', FUR, .59)
+            m.vane(head, a, a+v(-.199, .061+.014*cos(i), i*.024), .027, Y, mane, fur, FUR, .59)
     else:
         # A continuous mane lies beneath the locks. The longer strands wrap
         # under the jaw and drape down the throat to the brisket.

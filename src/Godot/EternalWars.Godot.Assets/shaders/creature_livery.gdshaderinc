@@ -9,22 +9,12 @@ vec3 swatch(float field, vec2 st, float lod) {
     return textureLod(creature_livery, (cell + clamp(st, edge, 1.0-edge)) / 8.0, lod).rgb;
 }
 
-vec3 weave(float field, vec3 p) {
-    vec3 du = dFdx(p);
-    vec3 dv = dFdy(p);
-    vec3 axis = abs(cross(du,dv));
-    vec2 square = axis.y > max(axis.x,axis.z) ? p.xz : (axis.x > axis.z ? p.zy : p.xy);
-    float footprint = max(length(du), length(dv));
-    float level = clamp(log2(max(.01, 68.0*footprint)), 0.0, 5.0);
-    return swatch(field, fract(square), level) - .5;
-}
-
-// Primary panels 0–35 and 56–114 follow the individual paintings. The
-// remaining panels supply faces, fittings and wing membranes.
+// Each 128 px panel stores a painted colour sample and surface relief.
 vec4 panel(float index, vec2 st, float lod) {
-    vec2 cell = vec2(mod(index,8.), floor(index/8.));
+    vec2 grid = vec2(textureSize(creature_panels, 0) / 128);
+    vec2 cell = vec2(mod(index,grid.x), floor(index/grid.x));
     float edge = exp2(ceil(lod)) / 256.;
-    vec2 coords = (cell + clamp(st, vec2(edge), vec2(1.-edge))) / vec2(textureSize(creature_panels, 0) / 128);
+    vec2 coords = (cell + clamp(st, vec2(edge), vec2(1.-edge))) / grid;
     return textureLod(creature_panels, coords, lod) - .5;
 }
 
@@ -41,6 +31,10 @@ void portrait_surface(float id, int field, vec3 p, vec3 paint, vec3 n, vec3 view
     bool shield = haven && (field == 8 || field == 9);
     bool wild = id >= 56.;
     bool conflux = id >= 74. && id < 88.;
+    bool infernal = id >= 120. && id < 138.;
+    bool undead = id >= 138. && id < 156.;
+    bool marsh = id >= 174. && id < 192.;
+    bool spectral = id == 155. || id == 196. || id == 197.;
     bool tree = id == 70. || id == 71.;
     bool crystal = wild && field == 15;
     bool membrane = wild && field == 9;
@@ -57,7 +51,18 @@ void portrait_surface(float id, int field, vec3 p, vec3 paint, vec3 n, vec3 view
     // Two oblique samples cross at a shallow angle. Keep the large folds
     // vertical on hanging cloth and follow the shaft on a feather.
     float tile = id;
-    if (wild) {
+    if (id >= 120.) {
+        if (membrane && infernal) tile = 214.;
+        else if (membrane && marsh) tile = id == 181. ? 222. : 221.;
+        else if (field == 6) tile = 42.;
+        else if (iron && id != 213.) tile = gilded ? 50. : (undead ? 216. : 48.);
+        else if (leather && !infernal) tile = 217.;
+        else if (hair && id >= 156. && id < 168.) tile = 219.;
+        else if (plume && marsh) tile = 220.;
+        else if (plume && id < 168.) tile = 218.;
+        else if (flesh && (id == 140. || id == 141.)) tile = 215.;
+        else if (flesh && id == 204.) tile = 223.;
+    } else if (wild) {
         if (membrane && id < 58.) tile = 115. + id - 56.;
         else if (membrane) tile = id == 110. ? 118. : 117.;
         else if (field == 6 && !tree) tile = 42.;
@@ -81,7 +86,9 @@ void portrait_surface(float id, int field, vec3 p, vec3 paint, vec3 n, vec3 view
     st += .078*sin(14.*fine+vec2(1.,.2)) + .035*sin(29.*plane.yx);
     if (snake && field == 17) st = p.xy*vec2(2.,6.);
     if (shirt || face || plume || shield) st = p.xy;
-    if (membrane) st = id < 58. ? p.xy : vec2(.93*p.x+.47*p.z, -p.y+.26*p.z)*1.6;
+    if (membrane) st = (id < 58. || marsh) ? p.xy : vec2(.93*p.x+.47*p.z, -p.y+.26*p.z)*1.6;
+    if (hair && id >= 120.) st = vec2(plane.x*4.3+.16*sin(17.*p.y),plane.y*1.7);
+    if (spectral) st += .17*sin(plane.yx*12.+.8*sin(19.*fine));
     if (tree && field == 6) st = vec2(5.*plane.x+.23*sin(8.*p.y+plane.x*4.),-1.6*p.y);
     if (conflux && !iron) st += .24*sin(9.*plane.yx+4.*fine);
     float footprint = max(length(dFdx(st)),length(dFdy(st)));
@@ -94,6 +101,11 @@ void portrait_surface(float id, int field, vec3 p, vec3 paint, vec3 n, vec3 view
     float tooth = pigment.a + .5*wear.a;
     float strength = face ? 2.25 : (flesh ? 1.28 : (shirt ? 2.18 : (iron ? 2.42 : 2.58)));
     vec3 dye = pigment.rgb * strength + wear.rgb * (flesh ? .53 : 1.54);
+    if (flesh && id >= 120.) {
+        // Broken pigmentation across the broad shoulders and forearms.
+        dye += pigment.rgb*.88 + wear.rgb*.49;
+        paint *= vec3(.91,.86,.82);
+    }
     rough = iron ? .39 : (mail ? .54 : (flesh ? .72 : .85));
     metalness = iron ? .68 : (mail ? .48 : .0);
     reflected = vec3(0.);
@@ -135,6 +147,12 @@ void portrait_surface(float id, int field, vec3 p, vec3 paint, vec3 n, vec3 view
         float thin = clamp(.4 + .46*sin(st.y*4.+st.x*1.6)+pigment.g,0.,1.);
         paint *= (.76+.47*thin)*(1.-.39*rib);
         reflected = sqrt(paint)*(.026+.14*rim+.07*thin)*(id == 110. ? 1.65 : .64);
+        if (infernal) {
+            paint *= vec3(1.11,.82,.76);
+            reflected += vec3(.34,.056,.008)*thin*(rim+.14)*glow;
+        } else if (id == 181.) {
+            reflected += vec3(.43,.32,.13)*(.22+rim);
+        }
         if (id < 58.) {
             float margin = abs(st.x-.5);
             float filigree = st.y*8.-.98*margin+sin(7.*st.x)*.18;
@@ -146,6 +164,33 @@ void portrait_surface(float id, int field, vec3 p, vec3 paint, vec3 n, vec3 view
         }
         rough = .49;
         height = .36*tooth+.2*rib;
+    } else if (id == 212. && field == 0) {
+        // The Efreet's smoke curls around two hot strands on the tail joint.
+        float twist = p.y*36. + 2.4*sin(12.*plane.x+4.*p.y) + 4.*tooth;
+        float heat = pow(.5+.5*cos(twist),4.)*(1.-smoothstep(.42,.79,p.y));
+        reflected = vec3(.92,.186,.012)*heat*glow;
+        height += .34*heat;
+    } else if (spectral && !iron && !aura && field != 3) {
+        // Let light catch the torn edges of the shrouds and spectral ribs.
+        float curl = .5+.5*sin(16.*p.y+4.*sin(7.*plane.x)+5.*pigment.g);
+        vec3 moonlight = id == 155. ? vec3(.24,.62,.65) : vec3(.39,.46,.54);
+        paint *= .8+.24*curl;
+        reflected = moonlight*(.045+rim*(.25+.34*curl))*glow;
+        rough = .56;
+    } else if (infernal && (stone || flesh)) {
+        // A broken seam through the basalt, a soft warm rim on the hide.
+        float fissure = abs(sin(29.*plane.x+4.*sin(13.*p.y)+3.*pigment.g));
+        float coal = (1.-smoothstep(.0,.13,fissure))*(1.-smoothstep(.2,.72,fwidth(fissure)));
+        float heat = stone ? coal*.59 + rim*.2 : rim*.12;
+        reflected = vec3(.9,.123,.009)*heat*glow;
+        height -= stone ? .34*coal : 0.;
+        rough = stone ? .83 : .57;
+    } else if ((undead && stone) || ((id == 154. || id == 199.) && field == 8)) {
+        float grain_line = plane.x*46.+.83*sin(12.*plane.y);
+        float stria = sin(grain_line*6.28)*(1.-smoothstep(.12,.48,fwidth(grain_line)));
+        paint *= vec3(1.06,1.,.92)*(.94+.11*stria);
+        height += .08*stria;
+        rough = .69;
     } else if (crystal) {
         // Cold reflected light along the water crests and cut ice planes.
         float crest = smoothstep(.02,.31,tooth+.16*rim);
@@ -201,6 +246,12 @@ void portrait_surface(float id, int field, vec3 p, vec3 paint, vec3 n, vec3 view
         rough = clamp(.49-.36*tooth,.31,.74);
         metalness = id == 107. || id == 113. ? .42 : .12;
         reflected = sqrt(paint)*(.16*rim+.22*max(0.,ridge));
+        if (marsh) {
+            // Blue-green sky reflections over the raised wet scales.
+            float glint = pow(max(0.,1.-abs(reflect(-view,n).y-.43+.18*tooth)),14.);
+            reflected += sqrt(paint)*vec3(.21,.32,.37)*(glint+.37*rim);
+            rough = clamp(rough-.09,.26,.56);
+        }
     } else if (snake) {
         vec2 mesh = field == 17 ? p.xy*vec2(2.,6.5) : plane*vec2(1.6,1.2);
         float facets = scales(mesh);
@@ -215,6 +266,11 @@ void portrait_surface(float id, int field, vec3 p, vec3 paint, vec3 n, vec3 view
         float strand = plume ? st.y*32.-d*11. : plane.x*46.+.8*sin(41.*p.y+13.*p.x);
         float visible = 1.-smoothstep(.2,.52,fwidth(strand));
         float rib = .165*sin(6.28318*strand)*visible;
+        if (hair && id >= 120.) {
+            float locks = plane.x*23.+.39*sin(24.*p.y+13.*p.x)+.31*tooth;
+            rib += .19*sin(6.28318*locks)*(1.-smoothstep(.22,.54,fwidth(locks)));
+            dye += .51*wear.rgb;
+        }
         if (plume) rib += .32*(1.-smoothstep(.01,.055,d))-.27*(1.-smoothstep(.035,.38,d));
         paint *= 1.+rib;
         height += .22*rib;
@@ -251,9 +307,9 @@ void portrait_surface(float id, int field, vec3 p, vec3 paint, vec3 n, vec3 view
         rough = .28;
     }
     if ((id == 30. || id == 31.) && flesh) {
-        vec3 mist = id == 31. ? vec3(.04,.18,.84) : vec3(.32,.43,.65);
+        vec3 vapour = id == 31. ? vec3(.04,.18,.84) : vec3(.32,.43,.65);
         paint *= .66+.31*sin(32.*p.y+3.*sin(13.*p.x)+16.*p.z+pigment.g*4.)+.56*pigment.g;
-        reflected = rim*mist*.38;
+        reflected = rim*vapour*.38;
         rough = .53;
     }
     if ((id == 28. || id == 29.) && field == 0) {
@@ -264,108 +320,4 @@ void portrait_surface(float id, int field, vec3 p, vec3 paint, vec3 n, vec3 view
         reflected = vec3(.061,.053,.106)*rim;
     }
     base = paint * clamp(1.+dye,vec3(.19),vec3(2.18));
-}
-
-void livery_surface(vec2 uv, vec2 cloth, vec3 paint, vec3 n, vec3 view, out vec3 base,
-                   out vec3 reflected, out float rough, out float metalness) {
-    float row = floor((uv.x+.5)/32.0) * 16.0;
-    bool haven = row == 0.0;
-    int field = int(mod(uv.x+.5,32.0));
-    bool armour = field == 1 || field == 13;
-    bool mail = field == 5;
-    bool skin = field == 10 || (haven && field == 16);
-    bool gold = armour && paint.r > 1.28*paint.b;
-    vec3 p = vec3(cloth, uv.y+3.0);
-    vec3 tooth_position = haven ? p : vec3(.8*p.x+.6*p.y, .8*p.y-.6*p.x, p.z+.3*p.x);
-    vec3 fleck = weave(row + 1.0, tooth_position*vec3(11.0, 15.0, 11.0));
-    if (!haven) fleck *= .46;
-    float dye = gold ? (haven ? 12.0 : 13.0) : min(float(field),15.0);
-    vec3 detail = weave(row + dye, p*(mail ? vec3(4.5,2.5,4.5) : vec3(4.3,2.7,4.3)));
-    rough = armour ? .39 : (mail ? .52 : (skin ? .65 : .82));
-    metalness = armour ? .62 : (mail ? .48 : .0);
-    reflected = vec3(0.0);
-    if (!haven && field == 4) {
-        // Let long hair and manes follow the fall of the coat.
-        float strand = dot(p,vec3(41.,-4.,29.)) + sin(15.*p.y)*.45;
-        detail = .27*detail + vec3(.075*sin(6.28318*strand)*(1.-smoothstep(.2,.52,fwidth(strand))));
-    }
-    if (field == 18 || field == 19) {
-        // Flame and lightning stay on the skin during the strike.
-        float grazing = 1.0-clamp(dot(n,view),0.,1.);
-        vec3 flow = weave(row+2.,p*vec3(3.2,1.9,3.2));
-        float falloff = .18 + .86*grazing*grazing + .8*max(0.,flow.g);
-        if (field == 18) {
-            detail = flow*.62;
-            reflected = vec3(1.,.32,.014)*falloff*glow;
-        } else {
-            detail *= .45;
-            reflected = sqrt(paint)*falloff*glow;
-        }
-    } else if (!haven && (field == 16 || field == 17)) {
-        vec2 coil = field == 17 ? cloth*vec2(1.7,5.6) : vec2(p.x+.68*p.z,p.y);
-        float facets = scales(coil);
-        detail = weave(row+8., vec3(coil,0.)*vec3(4.5,3.,1.)) + vec3(facets*.85);
-        rough = .42;
-        metalness = .33;
-        reflected = sqrt(paint)*max(0.,facets)*.42;
-    } else if (!haven && field == 9) {
-        // Membrane veins fan out from the hinge. Keep sparks muted at a distance.
-        float vein = cloth.x*8.0+sin(7.0*cloth.y+cloth.x*3.0)*.46;
-        float edge = 1.0-smoothstep(.01,.08,abs(fract(vein)-.5));
-        float rim = pow(1.0-clamp(dot(n,view),0.,1.),2.);
-        paint *= 1.0-.54*edge*(1.-smoothstep(.15,.55,fwidth(vein)));
-        reflected = (.06 + .34*rim)*paint.bgr;
-        rough = .34;
-    } else if (!haven && field == 15) {
-        reflected = vec3(.24,.42,.55) * pow(1.-clamp(dot(n,view),0.,1.),3.);
-        rough = .23;
-        metalness = .18;
-    } else if (!haven && field == 6) {
-        detail = weave(row+6.,p*vec3(6.,1.6,6.));
-    } else if (field == 16 || field == 17) {
-        float lod = clamp(log2(78.0*max(length(dFdx(cloth)),length(dFdy(cloth)))),.0,5.0);
-        detail = (swatch(skin ? 10.0 : 2.0,cloth,lod) - .5)*(skin ? 1.65 : 1.4);
-        fleck *= .65;
-    } else if (haven && (field == 8 || field == 9)) {
-        float lod = clamp(log2(105.0*max(length(dFdx(cloth)),length(dFdy(cloth)))),.0,5.0);
-        vec3 crest = swatch(float(field), cloth, lod);
-        paint *= pow(crest, vec3(2.2));
-        detail = vec3(0.0);
-    } else if (field == 11) {
-        // Direction changes across the rachis. The fine barbs disappear at travel zoom.
-        float d = abs(cloth.x-.5);
-        float vane = cloth.y*27.0 - d*8.0;
-        float visible = 1.0-smoothstep(.15,.55,fwidth(vane));
-        float highlight = .22 * (1.0-smoothstep(.008,.05,d));
-        float flute = .78 + highlight + .34*smoothstep(.02,.4,d);
-        paint *= flute + .13 * visible * sin(6.28318*vane);
-        detail = vec3(0.0);
-    } else if (armour || mail) {
-        vec2 face = vec2(p.x + p.z*.83, p.y - .28*p.z);
-        if (mail) {
-            vec2 ring = face*vec2(62.0, 46.0);
-            float visibility = 1.0-smoothstep(.22,.58,max(fwidth(ring.x),fwidth(ring.y)));
-            paint *= 1.0+visibility*1.35*(link(ring)+link(ring+.5)-.26);
-        } else if (field == 13) {
-            // Narrow chased scrolls on the steel, worn where the metal is abraded.
-            vec2 scroll = face*vec2(16.0,11.0);
-            vec2 q = fract(scroll)-.5;
-            float curve = length(q*vec2(1.0,1.3));
-            float curl = abs(curve-.28-.08*cos(atan(q.y,q.x)*3.0));
-            float chasing = (1.0-smoothstep(.018,.075,curl))*(1.0-smoothstep(.11,.24,length(fwidth(scroll))));
-            paint = mix(paint, vec3(.72,.36,.088), chasing * smoothstep(.1,.36,paint.g) * .78);
-        }
-        // Narrow reflected sky and dark ground break up rounded steel highlights.
-        vec3 dir = reflect(-view, n);
-        float sky = smoothstep(-.32,.42,dir.y);
-        float band = pow(max(0.0,1.0-abs(dir.y-.34)),9.0);
-        paint *= mix(.51,1.16,sky) + .36*band;
-        vec3 glint = gold ? vec3(1.0,.73,.36) : vec3(.9,.95,1.0);
-        reflected = glint * (.07*sky+.34*band) * (mail ? .26 : .78) * sqrt(paint);
-        rough = clamp(rough-.5*fleck.g,.26,.74);
-    }
-    float strength = mail ? 3.6 : (skin ? (row == 32. ? 1.85 : .9) : (armour ? 2.4 : 2.15));
-    vec3 tooth = detail*strength + fleck*(skin ? .52 : 1.66);
-    base = paint * clamp(1.0+tooth,vec3(.30),vec3(1.78));
-    if (field == 2) reflected += base*(haven ? 1.35 : .93)*glow;
 }

@@ -15,9 +15,9 @@ PAINT = {
     'black':  ('23222a', '423b41', '393445', '191821', 'df47ed', '585563'),
     'dragonyte': ('545156', '93806a', '806d5d', '363539', 'ffad38', 'ab9580'),
     'faerie': ('471c52', '784d6e', '9255a9', '431548', 'ffabff', '854c90'),
-    'bone':   ('b09676', '756451', 'd4c0a3', '564747', '25eadf', 'e0d1b3'),
-    'ghost':  ('87a6aa', '517786', 'c7e1df', '63989b', '6dfbff', 'b2dbd8'),
-    'lich':   ('74635a', '43343c', 'b4a48a', '3b1725', '20eae7', 'ab977f'),
+    'bone':   ('ad9275', '503d33', '6c5142', '564747', '45fff1', 'e0ceb3'),
+    'ghost':  ('759297', '466372', 'afada4', '537880', '82ffff', 'c5dad8'),
+    'lich':   ('5f5855', '231c23', '938470', '271b22', '1bffef', 'b0a28e'),
 }
 DEAD = ('bone', 'ghost', 'lich')
 MEDIUM = ('faerie', 'dragonyte')
@@ -66,6 +66,10 @@ def model(name):
         if kind == 'dragonyte':
             sweep(m, 0, hide, [(a-.039*Y, .068), (a+v(-.037, .047), .057),
                   (a+v(-.089, .094), .034, edge), (a+v(-h, .12), .002, horn)], SCALES, 5)
+        elif kind in DEAD:
+            p = v(x,.682+.34*x)
+            sweep(m, 0, hide, [(p,.042), (p+v(-.048,.084),.026,edge),
+                  (p+v(-.137,.128+.027*cos(i*.7)),.002,horn)], BONE, 4)
         else:
             m.vane(0, a-.041*Y, a+v(-h, h*.86+.036*cos(i*.7)), .044, Z,
                    hide, edge, BONE if kind in DEAD else SCALES, bend=.2)
@@ -83,37 +87,66 @@ def model(name):
 
 def ribcage(m, kind):
     hide, belly, horn, web, eye, edge = PAINT[kind]
-    m.tube(0, hide, v(-.425, .523), v(.24, .768), .06, .08, 8, BONE)
-    m.tube(0, belly, v(-.15, .41), v(.302, .434), .039, .05, 7, BONE)
-    m.oval(0, hide, v(-.33, .50), (.116, .085, .20), 8, BONE)
+    m.tube(0, belly, v(-.425, .523), v(.24, .768), .046, .063, 8, BONE)
+    sweep(m, 0, hide, [(v(-.14,.406),.016), (v(.025,.357),.031),
+          (v(.262,.416),.051,edge), (v(.324,.605),.042)], BONE, 7)
+    m.oval(0, hide, v(-.33, .50), (.122, .089, .192), 8, BONE)
     for i in range(9):
         x = -.256+i*.066
         spine = v(x, .682+.34*x)
-        m.oval(0, edge, spine, (.042, .077, .081), 6, BONE)
+        m.oval(0, hide, spine, (.041, .073, .082), 6, BONE)
         for s in SIDES:
-            width = (.149-.112*cos(pi*i/8))*s
-            sweep(m, 0, hide, [(spine, .031), (spine+v(-.043, -.059, width*.76), .024, edge),
-                               (v(x-.048, .546+.16*x, width), .019),
-                               (v(x-.009, .414+.06*x, width*.77), .017, horn),
-                               (v(x+.11, .41+.09*x, width*.054), .013, belly)], BONE, 4 if kind == 'lich' else 5, X)
+            width = (.091+.147*sin(.294*i))*s
+            # Floating caudal ribs flare into a vaulted breast. Sweep each
+            # rib back under the spine then forward to the curved sternum.
+            low = .419-.053*sin(.45*i)
+            sweep(m, 0, hide, [(spine, .029,belly), (spine+v(-.049,-.037,width*.68),.022,edge),
+                   (v(x-.066,.567+.32*x,width),.017), (v(x-.053,low+.09,width*.97),.016,edge),
+                   (v(x+.009,low+.016,width*.66),.014),
+                   (v(x+.091,low+.009,width*(.38 if i < 2 else .046)),.011,belly)],
+                  BONE, 4 if kind == 'lich' else 6, X)
+    for s in SIDES:
+        # Clavicles and sternal ribs bridge the hollow between the neck
+        # and the forelimbs. Keep the lich's crystal visible in the centre.
+        for i in range(4):
+            y = .483+.058*i
+            w = .216-.014*i
+            sweep(m,0,hide,[(v(.166,y+.082,w*s),.024,belly),
+                  (v(.235,y+.024,w*s),.018,edge),
+                  (v(.302,y-.022,w*.77*s),.016),
+                  (v(.329,y-.038,w*.41*s),.014,edge),
+                  (v(.328,y-.017,0),.017)],BONE,5,X)
+        # Blade of the scapula arches around the wing root.
+        sweep(m, 0, hide, [(v(-.061,.741,.16*s),.029),
+              (v(.067,.765,.187*s),.051,edge),(v(.153,.694,.235*s),.046),
+              (v(.188,.607,.198*s),.031,belly)],BONE,6)
+        sweep(m, 0, hide, [(v(-.425,.522,.031*s),.036),
+              (v(-.378,.604,.157*s),.069,edge),(v(-.297,.536,.193*s),.053),
+              (v(-.248,.433,.117*s),.024)],BONE,5)
     if kind == 'ghost':
         # Trailing wisps around the ribs leave the skeleton legible.
         for s in SIDES:
-            for i in range(7):
-                a = v(.228-.094*i, .782-.031*i, .094*s)
-                m.vane(0, a, a+v(-.333, -.092-.08*(i%3), s*.196),
-                       .069, Z*s, belly, 'bce4eb', ICE, .74)
+            for i in range(5):
+                a = v(.228-.102*i, .782-.031*i, .109*s)
+                sweep(m,0,belly,[(a,.034),(a+v(-.103,-.041,.083*s),.063,web),
+                     (a+v(-.196,-.125,.132*s),.044),
+                     (a+v(-.286,-.127,.124*s),.027,edge),
+                     (a+v(-.419,-.161-.04*(i%3),.149*s),.001)],ICE,4)
     if kind == 'lich':
         # The phylactery hangs between open ribs, in front of the tattered stole.
-        p = v(.324, .494)
-        m.loft(0, eye, [(p-Y*.122, .007, .007), (p, .06, .072), (p+Y*.093, .032, .046)],
-               6, LIGHT)
+        p = v(.369, .518)
+        m.loft(0, eye, [(p-Y*.115, .002, .002,belly), (p, .049, .064),
+                        (p+Y*.058, .042, .049,'afffff'), (p+Y*.101,.004,.004,web)], 6, LIGHT)
         for s in SIDES:
             for i in range(7):
-                a = v(.245-.082*i, .75-.025*i, .105*s)
-                m.vane(0, a, a+v(-.314, -.538+.103*(i%3), s*.215), .102, Z*s,
-                       '27212b', web, bend=.59)
-            m.tube(0, 'ad8345', p+v(0, .107), p+v(-.11, .18, s*.138), .009, n=5, finish=METAL)
+                a = v(.245-.082*i, .75-.025*i, .151*s)
+                m.vane(0, a, a+v(-.307-.019*i, -.548+.131*(i%3), s*.195), .119, Z*s,
+                       '33252c', '814038' if i%2 else web, bend=.5)
+                if i%2 == 0:
+                    m.vane(0,a+.031*s*Z,a+v(-.476,-.587+.075*(i%3),s*.246),
+                           .037,Z*s,'514447','58312d',bend=.57)
+            sweep(m,0,'906e44',[(p-.107*Y,.009),(p+v(.025,0,.068*s),.012),
+                   (p+v(0,.098),.016),(p+v(-.119,.182,s*.136),.009)], METAL,4)
 
 
 def tail(m, kind):
@@ -126,11 +159,11 @@ def tail(m, kind):
             v(-.284, .258, .497)]
     base = m.bone('Tail', 0, path[0], 0, 'base')
     tip = m.bone('Train', base, path[4], 1, 'tip')
-    wide = .07 if dead else .103 if kind == 'faerie' else .166
+    wide = .059 if dead else .103 if kind == 'faerie' else .166
     rings = [(p, wide*(1-i*.104)) for i, p in enumerate(path)]
     if dead:
         for b, segment in [(base, rings[:5]), (tip, rings[4:])]:
-            sweep(m, b, hide, segment, BONE, 9, Y)
+            sweep(m, b, belly, segment, BONE, 6, Y)
     else:
         # A continuous skin across the two tail joints keeps the hook smooth in motion.
         height = .068 if kind in ('black', 'azure', 'gold') else .035
@@ -147,7 +180,14 @@ def tail(m, kind):
     for i, ((p, r), (q, _)) in enumerate(zip(rings, rings[1:])):
         bone = base if i < 4 else tip
         if dead:
-            m.oval(bone, horn, p, (1.36*r, 1.47*r, 1.34*r), 6, BONE)
+            m.oval(bone, hide, p, (1.42*r, 1.47*r, 1.34*r), 5, BONE)
+            if kind != 'lich':
+                d = unit(q-p)
+                sweep(m,bone,hide,[(p+.28*(q-p),r), (p+.44*(q-p),1.37*r,edge),
+                      (p+.57*(q-p),.78*r)],BONE,5,Y)
+                for s in SIDES:
+                    u = unit(np.cross(d, Y))*s
+                    m.spike(bone,hide,p+.35*r*u,p+1.93*r*u+1.6*r*d,.47*r,BONE,4)
         for t in ((.33,) if kind == 'faerie' else (.11, .56)):
             a = (1-t)*p+t*q
             h = (.98 if kind == 'dragonyte' else .68)*r+.024
@@ -182,10 +222,14 @@ def legs(m, kind, s):
         paw = m.bone('Hoof', shin, ankle, s, 'fore' if front else 'rear')
         if dead:
             for a, end, joint in [(hip, knee, leg), (knee, ankle, shin)]:
-                sweep(m, joint, hide, [(a, .065, horn), (.74*a+.26*end, .039),
-                                       (.28*a+.72*end, .029), (end, .052, edge)], BONE, 7)
-                sweep(m, joint, horn, [(a+.026*s*Z, .028), ((a+end)*.5+.058*s*Z, .019),
-                                       (end+.021*s*Z, .018)], BONE, 5)
+                sweep(m, joint, hide, [(a, .063, edge), (.74*a+.26*end, .035),
+                                       (.28*a+.72*end, .026), (end, .052, horn)], BONE, 6)
+                sweep(m, joint, hide, [(a+.026*s*Z, .023), ((a+end)*.5+.061*s*Z, .015,edge),
+                                       (end+.021*s*Z, .019)], BONE, 4)
+                if kind == 'ghost':
+                    sweep(m,joint,web,[(a,.021),(a+v(-.071,-.081,.065*s),.039,edge),
+                          (end+v(-.082,.051,.056*s),.021),(end+v(-.153,-.074,.091*s),.001,edge)],
+                          ICE,5)
             if front:
                 m.vane(leg, hip+.13*Y, knee+.12*Y+s*.037*Z, .097, s*Z, hide, edge, BONE, .48)
         else:
@@ -211,12 +255,19 @@ def legs(m, kind, s):
                     p = hip+v(.098-.038*i, -.073, s*.087)
                     m.vane(leg, p, p+v(-.105, .173, s*.033), .064, Z*s, hide, edge, coat, .33)
         if dead:
-            m.oval(shin, hide, knee, (.088*bulk, .089*bulk, .083*bulk), 5, coat)
+            m.oval(shin, hide, knee, (.071*bulk, .077*bulk, .064*bulk), 6, coat)
         m.spike(shin, horn, knee-.048*X, knee+v(-.146, .071), .049 if dead else .035*bulk, BONE)
-        m.oval(paw, hide, ankle+v(.026, -.021), (.108*bulk, .076, .096*bulk), 6, coat)
+        if dead:
+            m.oval(paw, hide, ankle+v(.019,-.018), (.066,.064,.071), 6, coat)
+        else:
+            m.oval(paw, hide, ankle+v(.026, -.021), (.108*bulk, .076, .096*bulk), 6, coat)
         for i in (-1, 0, 1):
             toe = ankle+v(.111-.018*abs(i), -.033, .063*i*bulk)
-            m.tube(paw, hide, ankle+.033*i*Z, toe, .042*bulk, .036*bulk, 5, coat)
+            if dead and kind != 'lich':
+                sweep(m,paw,hide,[(ankle+.033*i*Z,.023),(toe-.046*X+.022*Y,.021),
+                      (toe-.012*X,.031,edge),(toe,.026)],BONE,5)
+            else:
+                m.tube(paw, hide, ankle+.033*i*Z, toe, .042*bulk, .036*bulk, 5, coat)
             sweep(m, paw, edge, [(toe-.023*X, .032*bulk), (toe+v(.033, .003, .009*i), .028*bulk, horn),
                                  (toe+v(.086, -.048, .022*i), .002, horn)], BONE, 5)
         if not dead and kind != 'faerie':
@@ -254,11 +305,18 @@ def neck(m, kind, side):
         for i in range(10):
             a = centre(i*.1)
             c = centre((i+1)*.1)
-            m.tube(n, hide, a, c, .058, .042, 6, BONE)
-            m.oval(n, hide, a, (.083, .061, .082), 5, BONE)
-            m.vane(n, a-.028*X, a+v(-.155, .084), .038, Z, hide, horn, BONE)
-            if kind != 'bone':
-                m.vane(n, a, c+v(.084, .013, .023*side), .032, Z, belly, eye, LIGHT)
+            d = unit(c-a)
+            r = .059+.023*(1-i*.1)
+            m.loft(n,hide,[(a-.01*d,r*.79,r*.78,belly),
+                   (a+.014*d,r*1.07,r,edge),(a+.039*d,r*.72,r*.74),
+                   (c+.007*d,r*.57,r*.62,belly)],5 if kind=='lich' else 7,BONE,d,Z)
+            sweep(m,n,hide,[(a-.018*X,.033), (a+v(-.091,.064),.024,edge),
+                  (a+v(-.151,.072+.018*cos(i)),.002,horn)],BONE,4)
+            if kind == 'bone':
+                for s in SIDES:
+                    m.vane(n, a+.043*Z*s, a+v(-.089,-.046,.107*s), .021, Z*s,hide,edge,BONE,.44)
+            elif kind == 'lich' and i%2 == 0:
+                m.vane(n, a, c+v(.067, .009, .029*side), .018, Z, belly, eye, LIGHT)
     else:
         thin = .65 if kind == 'faerie' else 1.
         def radius(t):
@@ -332,23 +390,28 @@ def head(m, kind, side):
     m.loft(jaw, hide, [(p+v(.004, -.074), .067, .092), (p+v(.093, -.119), .041, .088),
                        (p+v(.206, -.186), .033, .059), (p+v(.287, -.227), .021, .041)],
            8, coat, axis=X, across=Y)
-    m.vane(jaw, p+v(.03, -.049), p+v(.276, -.198), .071, Y, '200e16', '71232c')
+    if not dead:
+        m.vane(jaw, p+v(.03, -.049), p+v(.276, -.198), .071, Y, '200e16', '71232c')
     if closed:
         fire = {'red': 'ec6020', 'green': '809f32', 'azure': 'addaf9', 'gold': 'ebc659'}[kind]
         m.vane(jaw, p+v(.042, -.051), p+v(.219, -.163), .049, Y, fire, '553137', LIGHT)
     m.spike(jaw, horn, p+v(.25, -.206), p+v(.219, -.295), .031, BONE)
     m.vane(skull, p+v(.276, -.018), p+v(-.068, .155), .047, Y, hide, edge, coat, .45)
     if kind == 'lich':
-        m.tube(skull, 'b38744', p+.077*Y, p+.135*Y, .126, .142, 10, METAL)
+        m.tube(skull, '795735', p+.077*Y, p+.121*Y, .123, .134, 10, METAL)
         for i in range(7):
             a = p+v(.12*cos(i*2*pi/7), .126, .12*sin(i*2*pi/7))
-            m.spike(skull, 'e1b160', a, a+v(-.042, .087+.044*(i%2)), .026)
+            m.spike(skull, 'af8754', a, a+v(-.064, .073+.063*(i%2)), .023)
         m.oval(skull, eye, p+v(.139, .114), (.022, .041, .022), 6, LIGHT)
     for s in SIDES:
         pupil = p+v(.091, .009, s*.11)
-        m.oval(skull, '151218', pupil, (.066, .04, .023), 7)
+        if dead:
+            m.oval(skull, '0f1218', pupil, (.071,.054,.029), 6)
+            m.oval(skull,'292022',p+v(.195,-.031,s*.068),(.042,.025,.013),5)
+        else:
+            m.oval(skull, '151218', pupil, (.066, .04, .023), 7)
         m.vane(skull, pupil+v(-.039, .017, .024*s), pupil+v(.051, -.009, .009*s),
-               .019 if dead else .013, v(.4, 0, s), eye, eye, LIGHT, .24)
+               .026 if dead else .013, v(.4, 0, s), eye, eye, LIGHT, .44 if dead else .24)
         m.vane(skull, p+v(-.107, .125, s*.177), p+v(.204, -.001, s*.074), .048,
                v(.35, .91, s), hide, edge, coat, .48)
         m.vane(skull, pupil+v(.093, -.056, -.039*s), p+v(-.135, -.034, s*.204),
@@ -430,7 +493,11 @@ def headdress(m, skull, p, kind, s):
     for i in range(count):
         start = p+v(-.042, .058-.031*i, s*.094)
         d = v(-.211+.014*i, .093-.069*i, s*(.098+.019*i))
-        if kind == 'green':
+        if kind in DEAD:
+            if i%2==0:
+                sweep(m,skull,hide,[(start,.034),(start+.68*d,.022,edge),
+                      (start+1.23*d-.029*Y,.002,horn)],BONE,4)
+        elif kind == 'green':
             if i:
                 # Stretch a recessed sail between the green dragon's cheek spines.
                 a = start+.031*Y
@@ -555,11 +622,27 @@ def wing(m, kind, s):
                   (p+v(-.142, -.011, s*.061), .001)], BONE, 5)
     for i, (end, joint) in enumerate(zip(ribs, fingers)):
         breadth = 1.26 if not i else 1 if dead else .64
-        sweep(m, joint, hide, [(curve(end, k/6), (.036-.0038*k)*breadth,
-                                edge if k in (3, 5) else hide) for k in range(7)], coat, 6)
-        m.spike(joint, horn, end, end+unit(end-curve(end, .84))*.102, .017, BONE)
         if dead:
-            m.oval(joint, horn, curve(end, .5), (.034, .043, .033), 5, BONE)
+            # Phalanx shafts widen into paired knuckles under the torn skin.
+            shaft = [(curve(end,t),r*breadth,col) for t,r,col in
+                     [(0,.043,edge),(.26,.021,hide),(.37,.032,edge),(.44,.019,belly),
+                      (.65,.014,hide),(.71,.024,edge),(.79,.013,hide),(1,.007,horn)]]
+            sweep(m,joint,hide,shaft,BONE,4 if kind=='lich' else 6)
+        else:
+            sweep(m, joint, hide, [(curve(end, k/6), (.036-.0038*k)*breadth,
+                                    edge if k in (3, 5) else hide) for k in range(7)], coat, 6)
+        m.spike(joint, horn, end, end+unit(end-curve(end, .84))*.102, .017, BONE)
+        if kind == 'bone':
+            for t in (.37,.71):
+                q = curve(end,t)
+                m.oval(joint,hide,q,(.037,.033,.031),5,BONE)
+                m.spike(joint,edge,q,q+v(-.04,-.048,-.062*s),.024,BONE,5)
+            # Shredded remnants cling only to the starved finger bones.
+            if i:
+                for u in (.24,.48,.73):
+                    a = curve(end,u)
+                    m.vane(joint,a,a+v(-.044,-.086-.053*sin(i*3+u),.022*s),
+                           .024,Z*s,'745b49','392f2b',BONE,.4)
         if i == 0 or kind == 'bone':
             continue
         torn = kind in ('ghost', 'lich')
@@ -584,8 +667,10 @@ def wing(m, kind, s):
                         paint = hide
                     elif l == 1 or k in (0, 8):
                         paint = '221820'
-                if kind == 'ghost' and l == 6:
-                    paint = '94dddd'
+                if kind == 'ghost':
+                    paint = 'aedddb' if l == 6 or k in (0,8) else '73999e' if l == 5 else web
+                elif kind == 'lich':
+                    paint = '67483c' if l == 6 else '482329' if k in (1,7) else web
                 u = m.point(j, p, paint, VEINS)
                 if k:
                     m.tris.append((u-6, apex if l == 1 else u-1, u))
