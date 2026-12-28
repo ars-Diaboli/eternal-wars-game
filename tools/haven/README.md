@@ -1,6 +1,11 @@
-# Haven combat models
+# Combat models
 
-## Generation brief
+The [catalogue](../../src/Core/data/creatures.csv) has 189 creatures across 11 groups.
+Use the [roster brief](roster/README.md) for all 171 outside Haven. The builders in
+`roster/` group related bodies together, including neutral relatives. The dispatcher
+in [generate.py](generate.py) maps each ID to its builder.
+
+## Haven generation brief
 
 Author nine pairs from the [approved portraits](../../docs/content/prompts/creature-icons/haven.md).
 Each actor needs a closed, three-dimensional body, its own equipment, a skeletal skin, one opaque surface,
@@ -28,9 +33,11 @@ Apply the [geometry limits](../../docs/technical/geometry.md#authoring-limits) t
 
 From the repository root, use Python 3 with NumPy and the project's .NET 10 SDK. The first
 command samples [CreaturePose](../../src/Core/EternalWars.Core.Domain/Presentation/CreatureRig.cs)
-for the Haven catalogue, checks indices, skin weights and size budgets, then writes the
-[combat scenes](../../src/Godot/EternalWars.Godot.Assets/scenes/battle/haven). Edit the Python
+for the entire catalogue, checks joints, skin weights and size budgets, then writes the
+[combat scenes](../../src/Godot/EternalWars.Godot.Assets/scenes/battle). Edit the Python
 geometry and pose source before regenerating. Rebuilding replaces edits made directly to the GLBs.
+Use `--faction academy --faction neutral` to limit the export to specific ID prefixes.
+Use `--out .shots/rebuilt` to compare files before installing them.
 
 ```powershell
 python -B tools/haven/generate.py
@@ -40,14 +47,15 @@ foreach ($app in 'Game','MapEditor','Harness2D') {
     & $env:GODOT --headless --path "src/Apps/EternalWars.$app" --import
 }
 $preview = (Resolve-Path tools/haven/preview.gd).Path
-$out = New-Item -ItemType Directory -Force artifacts/haven-combat
+$out = New-Item -ItemType Directory -Force artifacts/creature-combat
 & $env:GODOT --path src/Apps/EternalWars.Game --script $preview -- $out.FullName
-./tools/smoke-godot.ps1 -NoBuild -Only 'game-roster-*-01,game-roster-*-02,game-actor-pursuit-seraph,game-actor-counter-sacred-warrior,game-actor-return-fire,game-actor-crossbow'
+./tools/smoke-godot.ps1 -NoBuild -Only 'game-roster-high-*,game-roster-low-*,game-actor-pursuit-seraph,game-actor-counter-sacred-warrior,game-actor-return-fire,game-actor-crossbow'
 ```
 
 The travel audit covers static assets. The exporter and Godot preview enforce the caps on
 the whole combat skin. Omit the output directory and use `--headless` for the preview's
-checks alone. A rendered run writes standing, action and reverse sheets. The sheets fit
+checks alone. A rendered run writes standing, action and reverse sheets for each group
+(e.g. `academy-standing.png`). To render a subset, append group IDs after the directory. The sheets fit
 each figure and its equipment in the cell. Judge relative size and overlap from the game
 camera on High and Low.
 
@@ -60,9 +68,11 @@ shows the base colours. Keep the root `Body_C` 0.39 battle units above the floor
 aligned with the model, and joint names in the form `Motion_L`, `Motion_R` or `Motion_C`
 with optional suffixes. The runtime derives the conversion from metres from the root height.
 
-Each GLB carries `idle`, `travel`, `strike`, `hit` and `defeat`. The two archers and two
-clerics also carry `shot`. These clips let artists preview the poses independently.
+Each GLB carries `idle`, `travel`, `strike`, `hit` and `defeat`. All 43 ranged creatures
+also carry `shot`. Outside Haven, give shooters a joint ending in `_muzzle` at the release
+point. Its ancestors determine the fitted launch position at full aim. The clips let
+artists preview the poses independently.
 In play, the [battle actor](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleCreature.cs)
 samples the joints on the combat clock so hit flashes, projectile release, movement and
 cancelled playback stay in sync. The [battle scene plan](../../docs/papers/battle-scene-plan.md#articulated-creatures)
-lists the joint and triangle counts and camera checks for each pair.
+lists camera checks for representative families. The preview logs joint, triangle and clip counts per ID.

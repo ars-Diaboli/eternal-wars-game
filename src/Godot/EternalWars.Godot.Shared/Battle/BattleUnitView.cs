@@ -119,7 +119,7 @@ public partial class BattleUnitView : Node3D
         if (Rig != CreatureRig.None)
         {
             BaseColor = Colors.White;
-            _rig = new BattleCreature(Body, creature.Id.Value, Rig, extent, Spacing, sideColor);
+            _rig = new BattleCreature(Body, creature.Id.Value, Rig, extent, Spacing, sideColor, creature.IsFlying);
             FaceGuard(facing);
             bodyHeight = _rig.Height / 2;
         }
@@ -248,14 +248,13 @@ public partial class BattleUnitView : Node3D
     internal Vector3 Launch(Vector3 direction)
     {
         if (_engine is not null) return _rest + (Body.Basis * _engine.Muzzle);
-        if (_rig is not null && Rig is CreatureRig.Bow or CreatureRig.Crossbow or CreatureRig.Cleric)
-            return _rest + _rig.Muzzle(direction, Rig);
+        if (_rig is not null) return _rest + _rig.Muzzle(direction, _standing.X.X);
         return CenterOffset + (Vector3.Up * BodyHeight * 0.28f) + (direction * Width * 0.16f);
     }
 
     internal void AimShot(Vector3 direction, float brace, float draw, bool releasing)
     {
-        if (_rig is not null && Rig is CreatureRig.Bow or CreatureRig.Crossbow or CreatureRig.Fiend or CreatureRig.Cleric)
+        if (_rig is not null)
         {
             FaceTravel(direction, draw);
             Body.Position = _rest + direction * (0.055f * brace);

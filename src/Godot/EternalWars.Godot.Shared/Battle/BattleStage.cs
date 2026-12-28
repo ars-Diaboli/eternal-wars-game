@@ -360,7 +360,7 @@ public sealed class BattleStage(
                 if (e.Kind is BattleAttackKind.Ranged or BattleAttackKind.RangedRetaliation)
                 {
                     var launch = from + attacker.Launch(direction);
-                    Animations.Shot(t, launch, to + target.CenterOffset, Mathf.Clamp(from.DistanceTo(to) * 0.05f, 0.15f, 0.45f), attacker);
+                    Animations.Shot(t, launch, to + target.CenterOffset, Mathf.Clamp(from.DistanceTo(to) * 0.05f, 0.15f, 0.45f), attacker, direction);
                 }
 
                 var striker = e.Kind is BattleAttackKind.Melee or BattleAttackKind.Retaliation ? attacker : null;

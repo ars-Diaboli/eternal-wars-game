@@ -8,15 +8,16 @@ using EternalWars.Core.Domain.Presentation;
 // Sample the live joint functions for portable clips. The battle still drives these joints
 // directly, so the timing can follow distance, facing and the exact instant of impact.
 if (args.Length != 1) throw new ArgumentException("Expected a destination path for the pose library.");
-var actors = CreatureCatalog.Default.All.Where(c => c.Id.Value.StartsWith("haven.", StringComparison.Ordinal));
-var library = actors.ToDictionary(c => c.Id.Value["haven.".Length..],
-    c => new { size = c.Size.ToString(), clips = Clips(c) });
-File.WriteAllBytes(args[0], JsonSerializer.SerializeToUtf8Bytes(library));
+var library = CreatureCatalog.Default.All.ToDictionary(c => c.Id.Value,
+    c => new { size = c.Size.ToString(), c.IsRanged, c.IsFlying, clips = Clips(c) });
+var joints = Enum.GetNames<CreatureJoint>();
+File.WriteAllBytes(args[0], JsonSerializer.SerializeToUtf8Bytes(new { joints, library }));
 
 static IEnumerable<object> Clips(CreatureDefinition actor)
 {
     var strike = BattleMotion.Strike(actor);
-    yield return Clip("idle", 2.4f, 24, u => new(default, Breath: Wave(u)));
+    yield return Clip("idle", 2.4f, 24, u => new(default,
+        Lift: actor.Id.Value.StartsWith("haven.", StringComparison.Ordinal) ? 0 : .012f * Wave(u), Breath: Wave(u)));
     yield return Clip("travel", .60f, 24, u =>
     {
         var fly = actor.IsFlying;

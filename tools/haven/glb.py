@@ -64,7 +64,7 @@ def animation(buf, m, nodes, clip):
 
 
 def export(m, actor):
-    limit = {'Small': 3000, 'Medium': 6000}[actor['size']]
+    limit = {'Small': 3000, 'Medium': 6000, 'Large': 10000}[actor['size']]
     if not 0 < len(m.tris) <= limit:
         raise ValueError(f'{m.name} has {len(m.tris)} triangles, limit {limit}')
     indices = np.asarray(m.tris).ravel()
@@ -75,6 +75,10 @@ def export(m, actor):
         raise ValueError(f'{m.name} has an invalid joint index')
     if weights.min() < 0 or not np.allclose(weights.sum(axis=1), 1):
         raise ValueError(f'{m.name} has invalid skin weights')
+    for i in range(1, 4):
+        duplicated = (bones[:, :i] == bones[:, i:i+1]) & (weights[:, :i] > 0)
+        if np.any(duplicated.any(axis=1) & (weights[:, i] > 0)):
+            raise ValueError(f'{m.name} has repeated skin influences')
 
     buf = Buffer()
     xyz = np.asarray(m.xyz)

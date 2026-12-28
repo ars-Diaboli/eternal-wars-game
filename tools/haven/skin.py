@@ -1,4 +1,4 @@
-"""Indexed bind-space shapes for the Haven actors. +X forward, +Y up, +Z near."""
+"""Indexed bind-space shapes for combat actors. +X forward, +Y up, +Z near."""
 from math import cos, sin, tau
 
 import numpy as np
@@ -28,7 +28,8 @@ def colour(hex_code):
 
 
 def blend(a, b, t):
-    return (a, b, t)
+    # A vertex has one weight per bone. Repeating an index can drop one influence on import.
+    return a if a == b else (a, b, t)
 
 
 class Skin:

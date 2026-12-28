@@ -54,10 +54,11 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Articulate [weapons on foot](../docs/papers/battle-scene-plan.md#weapons-on-foot)
       for Haven troops, constructs, Pit Fiends, Pit Lords and Sylvan archers (ADR-749).
 - [x] Rig all [18 Haven combat models](../tools/haven/README.md) and check them on both graphics presets (ADR-815).
+- [x] Extend the [skinned combat models](../tools/haven/roster/README.md) and motion clips to the remaining 171 creatures (ADR-749, ADR-815).
 - [x] Articulate [four-legged creatures](../docs/papers/battle-scene-plan.md#four-legged-creatures)
       and check their gait, takeoff and attacks from the battle camera (ADR-749).
-- [ ] Continue the [battle scene plan](../docs/papers/battle-scene-plan.md) with other creature families,
-      entry latency and export checks. Battle music remains separate.
+- [ ] Check entry latency and exports in the [battle scene plan](../docs/papers/battle-scene-plan.md).
+      Battle music remains separate.
 - [x] Ground [battle scenery](../docs/papers/battle-landscape-plan.md) in all 19 terrains and carry
       the treatment through Haven's gate and street (ADR-814).
 - [x] Give the other seven playable towns [distinct siege streets and defences](../docs/papers/battle-landscape-plan.md#faction-siege-comparison)

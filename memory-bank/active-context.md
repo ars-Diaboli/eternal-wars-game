@@ -5,7 +5,7 @@
 
 ## Current work
 
-- [Haven combat models](../tools/haven/README.md) (ADR-815). Check all nine pairs on roster pages 01 and 02. Retain the separate painted guards on the adventure map.
+- [Combat models](../tools/haven/README.md) (ADR-749, ADR-815). Check all 189 skinned creatures on roster pages 01–14 and inspect the action sheets when adjusting joints or release points. The painted guards remain on the adventure map.
 
 - [Haven creature portraits](../docs/content/prompts/creature-icons/haven.md) (ADR-805, ADR-806). All nine pairs are installed. Keep the guard outlines and both world paint sizes aligned with the [approved set](../docs/content/art/creature-portrait-review-2026-12-28-haven.csv).
 

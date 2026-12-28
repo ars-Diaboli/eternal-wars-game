@@ -11,7 +11,7 @@ internal static class BattleMissile
     private enum Shape { Arrow, Bolt, Shot, Stone, Glaive }
     private static readonly Dictionary<Shape, Mesh> Meshes = [];
 
-    public static void Shoot(Tween tween, Node3D effects, Vector3 start, Vector3 end, float seconds, BattleUnitView? shooter)
+    public static void Shoot(Tween tween, Node3D effects, Vector3 start, Vector3 end, float seconds, BattleUnitView? shooter, Vector3 aim)
     {
         var kind = shooter?.Machine;
         var shape = kind switch
@@ -25,7 +25,7 @@ internal static class BattleMissile
         var missile = Create(shape);
         effects.AddChild(missile);
         var delta = end - start;
-        var aim = (delta with { Y = 0 }).Normalized();
+        // Keep the bearing used by Launch. A hand or shoulder can sit off the missile's line of travel.
         var rise = BattleMotion.ShotRise(kind, delta.Length());
         var delay = seconds * 0.18f;
         tween.TweenMethod(Callable.From<float>(u =>

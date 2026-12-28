@@ -44,15 +44,19 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   the last rank and the ground two metres beyond it before fading, within the preset's range.
   Return to the strategy camera's shadow distance on exit.
 - **Cover and stacks**. Fit each obstacle to its blocked cells. A cliff with an odd number of rows
-  ends in a half-length section so both gaps stay open. Use jointed bodies for the
-  [selected creatures](../../papers/battle-scene-plan.md#articulated-creatures) and map guard art
-  for the rest. Mirror both with the side plate, health bar and count. Keep simple figures as fallbacks.
+  ends in a half-length section so both gaps stay open. Give each of the
+  [189 creatures](../../papers/battle-scene-plan.md#articulated-creatures) its own skinned combat model.
+  Mirror the body with the side plate, health bar and count. Reserve painted guards for the map.
   Only combat footprints affect picking, movement or sight.
 - **Jointed bodies** (ADR-749). A dragon folds its wings at the shoulder and wrist, draws
   back with its jaw open and bites at contact. Mounted troops settle into the saddle and
   lower their weapon as the horse extends its neck. The Hydra's centre head leads the
   outer heads. Match contact to the target flash and return every joint to rest on recovery
   or cancelled playback. Keep counts clear of folded wings and raised weapons.
+- **Combat models**. Share geometry between copies of the same creature. Give each stack
+  independent joint motion and team colour. Make upgrades recognisable from either side
+  through changes to equipment, anatomy or stance. On ranged attacks, launch the projectile
+  from the raised weapon, hand or head at release, even after the stack changes sides.
 - **Haven combat models** (ADR-815). Give all [nine pairs](../../../tools/haven/README.md)
   full bodies. Distinguish the two forms from either side of the battlefield by equipment,
   stance or plumage. Keep the Footman, Pikeman and Archer in mail and cloth. The Lancer
@@ -80,7 +84,7 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   rises on an arc while its base follows the ground. Teleport briefly marks both ends. A fallen stack
   leaves the field until revived. Rebirth brings the Phoenix back above its original footprint.
   When ranks in an army's opening formation have at most one clear row between them, fit its
-  guards more tightly and lower hovering bodies. Touching ranks also limit body height.
+  models more tightly and lower hovering bodies. Touching ranks also limit body height.
   Keep the original proportions and seat tall figures toward the front of their own plates.
   Keep this scale through movement, control changes and loading. In close ranks, put the count
   and health bar toward the field, over the stack's own plate when another stack occupies

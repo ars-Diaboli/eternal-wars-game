@@ -4,7 +4,7 @@
 
 **Playable scenes** · [Fields and controls](../design/presentation.md#battle-screen) · [Fortifications](../design/combat.md#sieges) · [ADR-736](../../memory-bank/decisions/presentation.md#adr-736-grass-battles-and-the-haven-siege-2026-12-21) · [ADR-737](../../memory-bank/decisions/presentation.md#adr-737-battlefield-terrain-and-town-identity-2026-12-21) · [ADR-739](../../memory-bank/decisions/presentation.md#adr-739-battle-actors-and-spell-effects-2026-12-21)
 
-The camera evidence below records the starting point. Shared framing, grid, [articulated creatures](#articulated-creatures), posed guards, six war machines and five lasting spell zones work across the 19 walkable terrains. [BattleBiome](../../src/Core/EternalWars.Core.Domain/Presentation/BattleBiome.cs) lists the surface pairing and scenery assets for each ground. The eight playable towns use [individual defences](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleFortification.cs) and a [street with regional buildings](#siege-camera-checks). Conflux and Dragon Utopia have special layout support only. The flat picking plane and combat events remain unchanged. The [perimeter](#6-dress-the-perimeter-in-layers) rises beyond the level apron. Bespoke skyline art, further creature families, entry latency, controller and export checks remain open.
+The camera evidence below records the starting point. Shared framing, grid, [articulated creatures](#articulated-creatures), six war machines and five lasting spell zones work across the 19 walkable terrains. [BattleBiome](../../src/Core/EternalWars.Core.Domain/Presentation/BattleBiome.cs) lists the surface pairing and scenery assets for each ground. The eight playable towns use [individual defences](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleFortification.cs) and a [street with regional buildings](#siege-camera-checks). Conflux and Dragon Utopia have special layout support only. The flat picking plane and combat events remain unchanged. The [perimeter](#6-dress-the-perimeter-in-layers) rises beyond the level apron. Bespoke skyline art, entry latency, controller and export checks remain open.
 
 Scope covers field battles, the playable grid and the town seen during a siege. The separate town screen supplies visual references and potential shared parts. The plan leaves combat rules, saves, LAN messages and HUD commands intact. The remaining art and performance targets are proposals.
 
@@ -313,7 +313,7 @@ The High Inferno gate shot at 2560 × 1440 reached 404,924 triangles, 270 draws,
 
 #### Actor and effect checks
 
-The battle camera uses [jointed models](#articulated-creatures) for 51 creatures and the painted guards for the other 138. The guard shader poses each instance independently. Compare the [feathered flyers](#feathered-flyers) with the remaining guards. Check wing edges, overlap with the next rank and the gap between the flyer and its ground marker. Record any family that needs an articulated model during the full roster review. Missing guard art still uses the procedural figure.
+The battle camera uses [jointed models](#articulated-creatures) for all 189 creatures. Check wing edges, overlap with the next rank and the gap between each flyer and its ground marker. The [painted guards](../../tools/guards/README.md) remain on the adventure map.
 
 The [six machines](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleMachine.cs) use procedural parts. At 1440p the authoring targets were about 3,200 triangles for a 95 px engine and 1,600 for a 63 px support piece. The static model audit covers the imported library. Use whole-frame counters to include moving parts, missiles and spell geometry.
 
@@ -474,8 +474,8 @@ The [smoke suite](../../tools/smoke-godot.ps1) reads [creatures.csv](../../src/C
 in catalog order. Each page puts up to seven stacks on each side of an unfortified Stonewatch.
 Basic Tactics holds the view at deployment. Counts start at 100 on each page and increase in
 catalog order. The log checks the width, fort level, requested texture tier and every mounted
-model against the page, including duplicates. A missing rig or guard fails the check even if a
-procedural replacement looks plausible. The asset tests check the source paint files.
+model against the page, including duplicates. Each expected stack must log its rig.
+The [preview](../../tools/haven/README.md#rebuild-and-review) checks each skin and its clips.
 
 The painted baseline covers all 189 IDs on High and Low across 14 pages per tier.
 The observations in the table compare deployment at frame 24 with the original eleven `game-actor-counter-*` encounters at 1600 × 900. Each uses
@@ -504,10 +504,11 @@ weighted surfaces and shared geometry. They have no independent joints.
 
 [ADR-749](../../memory-bank/decisions/presentation-battle.md#adr-749-articulated-battle-creatures-2026-12-22)
 and [ADR-815](../../memory-bank/decisions/presentation-battle.md#adr-815-skinned-haven-combat-models-2026-12-28)
-cover 57 battle models. [CreaturePose](../../src/Core/EternalWars.Core.Domain/Presentation/CreatureRig.cs)
-selects the exact IDs and samples local joint angles. [HavenActor](../../src/Godot/EternalWars.Godot.Shared/Battle/HavenActor.cs)
-loads the [18 skinned GLBs](../../tools/haven/README.md) for Haven. [CreatureMesh](../../src/Godot/EternalWars.Godot.Shared/Battle/CreatureMesh.cs)
-builds the other 39. Each uses one opaque surface. [BattleCreature](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleCreature.cs)
+provide the joint motion and skin format used for the entire catalogue. The
+[builders](../../tools/haven/roster/README.md) export 189 GLBs with 988 clips. Each has
+one opaque surface. [CreatureMesh](../../src/Godot/EternalWars.Godot.Shared/Battle/CreatureMesh.cs)
+reads the binds and projects the release socket at full aim. [CreaturePose](../../src/Core/EternalWars.Core.Domain/Presentation/CreatureRig.cs)
+samples local joint angles. [BattleCreature](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleCreature.cs)
 shares the skin binds and creates a skeleton per stack. Travel turns the body into its path.
 A melee swing aims during wind-up and holds that bearing until recovery. The existing hit,
 movement and death cues drive the joints. The shader adds breathing and colours the surface
@@ -515,11 +516,11 @@ in bind space so markings follow the bones. The adventure guards remain availabl
 
 | Models | Roster page | Bones | Triangles per body | Camera check |
 |---|---|---:|---:|---|
-| Bone Dragon, Ghost Dragon | 06 | 17 | 2,124–2,154 | Check the open ribs and separate wing fingers. Watch the Bone Dragon turn back over the wall in `game-siege-threshold` at 118, 128 and 158. |
-| Red, Green, Azure, Gold and Black Dragons | 12 | 17 | 1,986 | Compare the membrane with the bare wing. Keep the four-digit count below the downstroke. |
+| Bone Dragon, Ghost Dragon | 06 | 30 | 4,708, 4,828 | Check the open ribs and separate wing fingers. Watch the Bone Dragon turn back over the wall in `game-siege-threshold` at 118, 128 and 158. |
+| Red, Green, Azure, Gold and Black Dragons | 12 | 30 | 4,878, 5,006, 4,926, 5,262, 4,926 | Compare the membrane with the bare wing. Keep the four-digit count below the downstroke. |
 | Lancer, Champion | 01 | 18 | 3,852, 4,486 | Follow the upright and couched lances into contact. Check the riders against mail and cloth barding. |
-| Dark Knight, Death Knight | 05 | 14 | 1,751–1,801 | Check the weapon clears the adjacent body at rest, lowers into contact and rises again. The bridle and the seat move separately. |
-| Hydra, Chaos Hydra | 11 | 19, 25 | 1,934, 2,746 | Follow the centre head, then the outer pair or pairs. Compare the three and five distinct necks at rest and during recovery. |
+| Dark Knight, Death Knight | 05 | 18, 17 | 3,002, 3,600 | Check the weapon clears the adjacent body at rest, lowers into contact and rises again. The bridle and the seat move separately. |
+| Hydra, Chaos Hydra | 11 | 19, 25 | 3,358, 4,690 | Follow the centre head, then the outer pair or pairs. Compare the three and five distinct necks at rest and during recovery. |
 
 Use the [capture commands](#reproduction) on both tiers. Filter the counters to
 `bone-dragon`, `green-dragon`, `champion`, `death-knight`, `hydra` and `chaos-hydra`.
@@ -532,9 +533,8 @@ reaches the Phoenix. The small heads sit closer together on the Chaos Hydra at d
 At 2560 × 1440, budget a packed dragon around 94 × 78 px and a medium body around
 68 × 57 px. Keep the [geometry limits](../technical/geometry.md#authoring-limits) of
 10,000 and 6,000 triangles respectively. Check the actual runtime counts in the
-`Battle rig` log. The imported asset audit cannot count an in-memory mesh.
-Preserve the painted models for other silhouettes until matching frames show that a
-new body reads at both zoom limits.
+`Battle rig` log. The exporter checks each complete skin against its size cap.
+The table counts are in model order. The performance figures below record earlier checkpoints.
 
 The initial 22 rendered checks cover the six counters, flight, control, mirroring, missing art,
 gate crossing, crowded deployment and five roster pages on both tiers. The flight click
@@ -552,8 +552,8 @@ include scene creation and loading. They do not isolate the cost of the skeleton
 
 #### Feathered flyers
 
-The [wing builder](../../src/Godot/EternalWars.Godot.Shared/Battle/CreatureMesh.Feathers.cs)
-layers shorter feathers on both faces. The secondaries move with the forearm.
+The [Griffin](../../tools/haven/beasts.py), [Pegasus and Fire Bird](../../tools/haven/roster/sylvan.py)
+and [Roc](../../tools/haven/roster/stronghold.py) builders give the wings separate joints.
 Three groups of primary feathers follow the wrist, closing on the upstroke and
 spreading on the downstroke. A short move uses one beat and a longer move uses two.
 The same flight arc tucks the legs and spreads the tail. Each model retains one opaque
@@ -564,9 +564,9 @@ Thunderbird. It leaves the silhouette opaque.
 |---|---|---:|---:|---|
 | Griffin, Royal Griffin | 01 | 29, 27 | 4,330, 4,398 | Check the folded and raised wings, the forward rake of the talons and the Royal Griffin’s collar. |
 | Radiant Spirit, Seraph | 02 | 30, 29 | 4,258, 4,044 | Compare amber and white flight feathers. Follow the blade through contact in `game-actor-pursuit-seraph`. |
-| Pegasus, Silver Pegasus | 03 | 24 | 2,791 | Follow the rider and weapon as the forelegs reach and the hind legs trail. Check the rider between the wings. |
-| Fire Bird, Phoenix | 03 | 21 | 2,076 | Check the red and gold plumage side by side, the tail streamers in flight and the Phoenix’s rise. |
-| Roc, Thunderbird | 09 | 21 | 2,004 | Follow the beak and talons into contact. Look for pale blue tips on the Thunderbird. |
+| Pegasus, Silver Pegasus | 03 | 30 | 4,778, 4,648 | Follow the rider and weapon as the forelegs reach and the hind legs trail. Check the rider between the wings. |
+| Fire Bird, Phoenix | 03 | 23 | 5,160 | Check the red and gold plumage side by side, the tail streamers in flight and the Phoenix’s rise. |
+| Roc, Thunderbird | 09 | 21 | 3,226, 3,442 | Follow the beak and talons into contact. Look for pale blue tips on the Thunderbird. |
 
 Run `game-actor-flight`, `game-actor-rebirth` and `game-actor-counter-*` using the
 [fixture commands](#reproduction). Compare the Roc and Pegasus at frames 34, 37,
@@ -583,8 +583,8 @@ Use these counts to check geometry. Movie capture includes encoding time.
 
 #### Weapons on foot
 
-The [infantry builder](../../src/Godot/EternalWars.Godot.Shared/Battle/CreatureMesh.Infantry.cs)
-shares the leg joints and varies the torso, armour and head. The [weapon builder](../../src/Godot/EternalWars.Godot.Shared/Battle/CreatureMesh.Weapons.cs)
+The [Haven infantry builder](../../tools/haven/people.py) shares the leg joints and
+varies the torso, armour and head. The weapon builder
 anchors the blade to the wrist. The pike owns both grips and the forearms follow them.
 An archer pulls a single joint shared by the string and rear hand. The string returns
 during the first quarter of the arm's recovery. The Marksman raises a rigid stock.
@@ -598,10 +598,10 @@ Both launch from the fitted weapon at full aim. Keep the existing projectile dur
 | Archer, Marksman | 01 | 18, 17 | 2,194, 2,314 | Follow the string hand and the crossbow's second shot at frames 36–42. |
 | Monk, Priest | 01 | 16, 17 | 1,588, 2,172 | Check the open palm in `game-actor-return-fire` and the Priest’s upright censer. |
 | Paladin, Sacred Warrior | 02 | 17, 18 | 1,904, 2,236 | Check both hands on the hilt at contact in `game-actor-counter-sacred-warrior`. |
-| Hunter, Arcane Archer | 02 | 9 | 552–586 | Compare the quivers, green hoods and illuminated tips. Follow the Hunter's string hand. |
-| Iron Golem, Golden Golem | 04, 14 | 8 | 1,092 | The forward fist clears the plate at contact. Check the visor and stepped chest plates. |
-| Animated Armor | 04 | 10 | 1,040 | The grip turns the sword into the strike after the long brace. |
-| Pit Fiend, Pit Lord | 07 | 17 | 1,424, 1,440 | Watch the serrated blade rise past the folded wings and the bright edge on the Pit Lord. |
+| Hunter, Arcane Archer | 02 | 20 | 2,004, 1,964 | Compare the quivers, green hoods and illuminated tips. Follow the Hunter's string hand. |
+| Iron Golem, Golden Golem | 04, 14 | 15 | 2,500, 2,668 | The forward fist clears the plate at contact. Check the visor and stepped chest plates. |
+| Animated Armor | 04 | 15 | 2,988 | The grip turns the sword into the strike after the long brace. |
+| Pit Fiend, Pit Lord | 07 | 20, 21 | 3,248, 4,246 | Watch the serrated blade rise past the folded wings and the bright edge on the Pit Lord. |
 
 Compare the [counter scenes](#reproduction) at frames 34, 37, 40 and 44. For the Guardian
 use 21, 23, 26 and 30 because of first strike. Compare roster pages on High and Low.
@@ -612,21 +612,21 @@ covers the whole scene. Use the logged mesh counts above for individual bodies.
 
 #### Four-legged creatures
 
-[BeastMesh](../../src/Godot/EternalWars.Godot.Shared/Battle/BeastMesh.cs) attaches each leg,
-neck and tail to the same skin as the body. The forelegs and opposite haunches step together.
+The [family builders](../../tools/haven/roster/) attach legs, neck and tail to the same
+skin as the body. The forelegs and opposite haunches step together.
 The paws tuck during the flight arc and reach forward at contact. Fur uses the existing
 bind-space coordinates. Its fine streaks fade with distance. Gorgons use the scale pattern.
 
 | Models | Roster page | Bones | Triangles per body | Camera check |
 |---|---|---:|---:|---|
-| Timber Wolf, Dire Wolf | 12, 13 | 13 | 680 | Look for the pale muzzle, opening jaw and brush tail on both coats. |
-| Hell Hound, Cerberus | 06 | 13, 19 | 804, 1,440 | Follow the separate jaws. The outer heads spread before turning towards the target. |
-| Wolf Rider, Wolf Raider | 09 | 16 | 1,032, 1,052 | Watch the sword lower as the mount bites. The rider remains seated through the stride. |
-| Manticore, Scorpicore | 08 | 18 | 1,348 | Follow the hooked tail over the wing and the point past the shoulder. The Scorpicore has a luminous barb. |
-| Moon Doe, Unicorn | 03 | 11 | 770, 702 | Separate the paired antlers from the single horn. Watch the neck lower into a charge. |
-| Hell Charger, Nightmare | 06 | 11 | 750, 1,078 | Keep the glowing hooves visible below the Nightmare's bronze plates. |
-| Gorgon, Mighty Gorgon | 10 | 10 | 940, 820 | Compare the blunt and pointed scales. Both heads dip before the hit. |
-| Mammoth | 13 | 12 | 1,106 | Watch the trunk curl between the tusks as the head lifts. |
+| Timber Wolf, Dire Wolf | 12, 13 | 13 | 1,960, 2,064 | Look for the pale muzzle, opening jaw and brush tail on both coats. |
+| Hell Hound, Cerberus | 06 | 13, 19 | 2,786, 4,838 | Follow the separate jaws. The outer heads spread before turning towards the target. |
+| Wolf Rider, Wolf Raider | 09 | 25 | 2,898, 3,316 | Watch the sword lower as the mount bites. The rider remains seated through the stride. |
+| Manticore, Scorpicore | 08 | 25 | 4,206, 4,222 | Follow the hooked tail over the wing and the point past the shoulder. The Scorpicore has a luminous barb. |
+| Moon Doe, Unicorn | 03 | 13 | 2,392, 2,516 | Separate the paired antlers from the single horn. Watch the neck lower into a charge. |
+| Hell Charger, Nightmare | 06 | 13 | 2,918, 4,126 | Keep the glowing hooves visible below the Nightmare's bronze plates. |
+| Gorgon, Mighty Gorgon | 10 | 13 | 4,794, 3,386 | Compare the blunt and pointed scales. Both heads dip before the hit. |
+| Mammoth | 13 | 16 | 3,560 | Watch the trunk curl between the tusks as the head lifts. |
 
 Use the [capture commands](#reproduction) on both tiers. For the counter scenes compare
 frames 34, 37, 40 and 44 with the same seed on the painted baseline. On the pursuit
@@ -894,6 +894,7 @@ Inspect the following frames in the captures. Keep the fixture seeds for outcome
 - [ ] Reduce entry and summoned guard loading costs, then recheck the High frame outliers and repeat 1440p High timing without competing renders.
 - [x] Capture the 30 battle HUD layouts at the requested sizes, exercise grid and reach separately, check Instant combat and camera return, and inspect the hot-seat tournament deployment.
 - [x] Review standing silhouettes on both texture tiers, packed wings and one counterattack per family. Identify candidates for articulated models.
+- [x] Give all 189 catalogue creatures full skinned bodies and portable animation clips.
 - [x] Compare jointed dragons, mounted troops and Hydras at rest, wind-up, contact and recovery.
 - [x] Review the four feathered pairs, their counterattacks, Phoenix rebirth and Pegasus summoning.
 - [x] Check [weapons on foot](#weapons-on-foot) during first strike, retaliation, aimed release and crowded deployment.

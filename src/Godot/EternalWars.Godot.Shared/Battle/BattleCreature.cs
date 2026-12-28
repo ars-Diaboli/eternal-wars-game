@@ -13,14 +13,16 @@ internal sealed class BattleCreature
     private readonly CreatureMesh.Joint[] _bones;
     private readonly float _metresPerUnit;
     private readonly float _scale;
+    private readonly Vector3 _muzzle;
     private CreaturePose _pose;
 
-    public BattleCreature(Node3D body, string id, CreatureRig rig, float extent, RankSpacing spacing, Color side)
+    public BattleCreature(Node3D body, string id, CreatureRig rig, float extent, RankSpacing spacing, Color side, bool flying)
     {
         if (!Models.TryGetValue(id, out var model))
-            Models[id] = model = id.StartsWith(HavenActor.CreatureIdPrefix, StringComparison.Ordinal)
-                ? HavenActor.Load(id)
-                : new CreatureMesh().Build(id, rig);
+            Models[id] = model = CreatureMesh.Load(id);
+        // The original Haven weapons have a fixed full-draw height.
+        var reach = rig switch { CreatureRig.Crossbow => 0.61f, CreatureRig.Cleric => 0.48f, _ => 0.54f };
+        _muzzle = model.Muzzle ?? new Vector3(reach, 0.88f, 0);
         _metresPerUnit = model.MetresPerUnit;
         _bones = model.Bones;
         for (var i = 0; i < _bones.Length; i++)
@@ -36,7 +38,6 @@ internal sealed class BattleCreature
             _skeleton.SetBoneRest(i, new Transform3D(Basis.Identity, position));
         }
         _skeleton.ResetBonePoses();
-        var flying = rig is CreatureRig.Dragon or CreatureRig.Manticore || CreaturePose.Feathered(rig);
         _scale = extent * (spacing switch
         {
             RankSpacing.Packed => 0.53f,
@@ -68,11 +69,12 @@ internal sealed class BattleCreature
 
     public float Height { get; }
 
-    // Full draw is level with the shoulder. Include the rearward shift at the release frame.
-    public Vector3 Muzzle(Vector3 direction, CreatureRig rig)
+    // Mirror the socket with the defender. Include the rearward shift at release.
+    public Vector3 Muzzle(Vector3 direction, float facing)
     {
-        var reach = rig switch { CreatureRig.Crossbow => 0.61f, CreatureRig.Cleric => 0.48f, _ => 0.54f };
-        return _skeleton.Position + Vector3.Up * (0.88f * _scale) + direction * (reach * _scale - 0.055f);
+        var flank = direction.Cross(Vector3.Up) * facing;
+        return _skeleton.Position + (_muzzle.X * direction + _muzzle.Y * Vector3.Up + _muzzle.Z * flank) * _scale
+            - direction * 0.055f;
     }
 
     public void SetSide(Color colour)

@@ -1752,26 +1752,10 @@ $run = {
         if (($gates -join ',') -ne 'standing,breached') { $errors += "Expected intact then reloaded broken gate. Found: $gates" }
     }
     if ($scenario.Roster -or $scenario.Phoenix -or $scenario.Pursuit) {
-        $rigs = @(
-            'haven.champion','haven.lancer','haven.griffin','haven.royal-griffin',
-            'necropolis.dark-knight','necropolis.death-knight','necropolis.bone-dragon','necropolis.ghost-dragon',
-            'swamp-bestiary.hydra','swamp-bestiary.chaos-hydra','stronghold.roc','stronghold.thunderbird',
-            'sylvan.pegasus','sylvan.silver-pegasus','sylvan.fire-bird','sylvan.phoenix',
-            'dragon-utopia.red-dragon','dragon-utopia.green-dragon','dragon-utopia.azure-dragon',
-            'dragon-utopia.gold-dragon','dragon-utopia.black-dragon',
-            'haven.footman','haven.crusader','haven.pikeman','haven.guardian','haven.zealot','haven.inquisitor',
-            'haven.monk','haven.priest','haven.paladin','haven.sacred-warrior','haven.radiant-spirit','haven.seraph',
-            'academy.iron-golem','academy.animated-armor','neutral.golden-golem','inferno.pit-fiend','inferno.pit-lord',
-            'haven.archer','haven.marksman','sylvan.hunter','sylvan.arcane-archer',
-            'neutral.wolf','neutral.dire-wolf','inferno.hell-hound','inferno.cerberus',
-            'stronghold.wolf-rider','stronghold.wolf-raider','dungeon.manticore','dungeon.scorpicore',
-            'sylvan.moon-doe','sylvan.unicorn','inferno.hell-charger','inferno.nightmare',
-            'swamp-bestiary.gorgon','swamp-bestiary.mighty-gorgon','neutral.mammoth'
-        )
         $rosterIds = if ($scenario.Phoenix) { @('sylvan.phoenix', ($scenario.Counter ?? 'haven.footman')) }
             elseif ($scenario.Pursuit) { @('academy.iron-golem', $scenario.Pursuit) }
             else { $scenario.Roster }
-        $expected = @(foreach ($id in $rosterIds) { if ($id -cin $rigs) { "$id rig" } else { "$id guard" } })
+        $expected = @(foreach ($id in $rosterIds) { "$id rig" })
         $actors = @([regex]::Matches($log, '(?m)^Battle actor: (\S+ (?:guard|rig|fallback))\r?$') | ForEach-Object { $_.Groups[1].Value })
         if (Compare-Object $expected $actors -CaseSensitive) {
             $errors += "Expected battle models: $expected. Found: $actors"

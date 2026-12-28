@@ -1,0 +1,21 @@
+# Combat model brief
+
+Cover all 171 creatures outside Haven, keyed by [catalogue ID](../../../src/Core/data/creatures.csv).
+Use the [portrait briefs](../../../docs/content/prompts/creature-icons/) and the existing battle
+silhouettes as references. Reuse the [Haven](../README.md) shape library, bone naming, clip sampler,
+shader and exporter. Model the entire body from all angles. Give upgrades distinct equipment,
+anatomy or stance, keep weapons attached and support team colour. Adventure guards remain separate.
+
+Budget the complete skinned actor with weapons and wings at 2560 × 1440 High, 15 m travel reference,
+63 px/m. Keep the 2 px² review threshold and [authoring limits](../../../docs/technical/geometry.md#authoring-limits).
+Use 1.5–2× the visible detail of comparable scenery. Check battle fit on the actual formation plates.
+
+| Catalogue size | Estimated fitted pixels | Target triangles | Cap |
+|---|---:|---:|---:|
+| Small | 36 × 48 | 2,100 | 3,000 |
+| Medium | 68 × 64 | 4,000 | 6,000 |
+| Large | 100 × 88 | 6,500 | 10,000 |
+
+Use local +X forward, +Y up, +Z near camera. Keep feet around y=0, head at 1.1–1.35,
+the Body_C pivot at 0.39 battle units. Scale to metres for export. The game fits the
+figure to its catalogue footprint. Add clearly visible limb, jaw, wing and weapon movement.

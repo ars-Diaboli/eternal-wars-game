@@ -1,12 +1,14 @@
+using EternalWars.Core.Domain.Creatures;
+
 namespace EternalWars.Core.Domain.Presentation;
 
-/// <summary>Only silhouettes with authored geometry opt out of the painted battle guard (ADR-749).</summary>
+/// <summary>Every shipped creature has a skin. Additional content can still use a painted guard.</summary>
 public enum CreatureRig
 {
     None, Dragon, Steed, Hydra, Griffin, Firebird, Raptor, Pegasus,
     Swordsman, Pikeman, Hammer, Construct, Fiend, Bow, Crossbow,
     Wolf, WolfMount, Hound, Manticore, Courser, Gorgon, Mammoth,
-    Cleric, Greatsword, Celestial,
+    Cleric, Greatsword, Celestial, Articulated,
 }
 
 public enum CreatureJoint
@@ -16,7 +18,7 @@ public enum CreatureJoint
     UpperArm, Elbow, Sword, Shield, Pike, Fist, Cleaver, Bow, DrawArm, Nock, Stock,
     Foreleg, Haunch, Hock, Bite, Ram, Tusk, Trunk, TrunkTip, Sting, Barb,
     Spine, Mantle, Plume, Prayer, Relic, Censer, Greatsword, Polearm, HaloWing, Pennon, Hoof, Joust, Couch,
-    Support, Forearm, Grip, Unfurl,
+    Support, Forearm, Grip, Unfurl, Cast, Throw, Gaze, Pulse,
 }
 
 /// <summary>Angles in local radians. A positive pitch lifts the +X muzzle. The two sides share a rest pose.</summary>
@@ -29,7 +31,7 @@ public readonly record struct CreaturePose(float Turn = 0, float Stride = 0, flo
     {
         "necropolis.bone-dragon" or "necropolis.ghost-dragon" or "dragon-utopia.green-dragon"
             or "dragon-utopia.red-dragon" or "dragon-utopia.azure-dragon" or "dragon-utopia.gold-dragon"
-            or "dragon-utopia.black-dragon" => CreatureRig.Dragon,
+            or "dragon-utopia.black-dragon" or "neutral.lich-dragon" or "dragon-utopia.faerie-dragon" => CreatureRig.Dragon,
         "haven.lancer" or "haven.champion" or "necropolis.dark-knight" or "necropolis.death-knight" => CreatureRig.Steed,
         "swamp-bestiary.hydra" or "swamp-bestiary.chaos-hydra" => CreatureRig.Hydra,
         "haven.griffin" or "haven.royal-griffin" => CreatureRig.Griffin,
@@ -53,6 +55,7 @@ public readonly record struct CreaturePose(float Turn = 0, float Stride = 0, flo
         "sylvan.moon-doe" or "sylvan.unicorn" or "inferno.hell-charger" or "inferno.nightmare" => CreatureRig.Courser,
         "swamp-bestiary.gorgon" or "swamp-bestiary.mighty-gorgon" => CreatureRig.Gorgon,
         "neutral.mammoth" => CreatureRig.Mammoth,
+        _ when CreatureCatalog.Default.Contains(new(id)) => CreatureRig.Articulated,
         _ => CreatureRig.None,
     };
 
@@ -90,6 +93,11 @@ public readonly record struct CreaturePose(float Turn = 0, float Stride = 0, flo
             CreatureJoint.Plume => new(Yaw: -0.32f * Turn, Pitch: 0.14f * Stride + 0.19f * drive - 0.26f * recoil),
             // The cleric opens the casting hand and raises the staff without tipping the censer.
             CreatureJoint.Prayer => new(Pitch: 0.42f * Draw - 0.25f * draw + 0.42f * drive - 0.52f * recoil),
+            CreatureJoint.Cast => new(Pitch: 0.50f * Draw + 0.48f * drive - 0.34f * draw - 0.52f * recoil),
+            CreatureJoint.Throw => new(Pitch: 1.35f * Draw + 0.90f * drive - 0.47f * draw - 0.42f * recoil),
+            CreatureJoint.Gaze => new(Yaw: -0.22f * Turn, Pitch: 0.22f * Draw - 0.37f * drive + 0.24f * draw - 0.46f * Fall),
+            CreatureJoint.Pulse => new(side * (0.38f * Draw + 0.29f * Beat - 0.42f * Fall),
+                side * (0.36f * drive - 0.34f * draw), 0.17f * Draw + 0.11f * Stride - 0.38f * recoil),
             CreatureJoint.Relic => new(Pitch: 0.13f * Draw + 0.34f * draw - 0.65f * drive + 0.08f * Stride - Fall),
             CreatureJoint.Censer => new(Pitch: -0.42f * Draw + 0.16f * Stride - 0.26f * drive + 0.19f * draw),
             // Both grips travel on the same haft. The elbows follow the rear and leading hands.

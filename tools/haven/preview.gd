@@ -1,19 +1,14 @@
-# Run from Game after importing. Check each bind and clip, then render the three-quarter views.
+# Run from Game after importing. Check the entire catalogue, then render the three-quarter views.
 extends SceneTree
 
-const ACTORS := [
-    "footman", "crusader", "pikeman", "guardian", "archer", "marksman",
-    "zealot", "inquisitor", "monk", "priest", "griffin", "royal-griffin",
-    "lancer", "champion", "paladin", "sacred-warrior", "radiant-spirit", "seraph",
-]
-const SHOOTERS := ["archer", "marksman", "monk", "priest"]
-const CELL := Vector2i(440, 460)
+const CAPS := {"Small": 3000, "Medium": 6000, "Large": 10000}
+const CELL := Vector2i(380, 404)
 const HEIGHT := 2.12
 
 func _initialize():
     call_deferred("render")
 
-func check(model: Node3D, id: String) -> bool:
+func check(model: Node3D, id: String, limit: int, ranged: bool) -> bool:
     var parts := model.find_children("*", "MeshInstance3D", true, false)
     if parts.size() != 1:
         return false
@@ -22,7 +17,7 @@ func check(model: Node3D, id: String) -> bool:
     if not rig or not part.skin or part.mesh.get_surface_count() != 1:
         return false
     var count := rig.get_bone_count()
-    if rig.find_bone("Body_C") != 0 or count < 10 or part.skin.get_bind_count() != count:
+    if rig.find_bone("Body_C") != 0 or count < 4 or part.skin.get_bind_count() != count:
         return false
     for i in count:
         var rest := rig.get_bone_global_rest(i)
@@ -35,7 +30,6 @@ func check(model: Node3D, id: String) -> bool:
             return false
     var mesh: ArrayMesh = part.mesh
     var triangles := mesh.surface_get_array_index_len(0) / 3
-    var limit := 3000 if ACTORS.find(id) < 10 else 6000
     var arrays := mesh.surface_get_arrays(0)
     for attribute in [Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2]:
         if not arrays[attribute]:
@@ -47,7 +41,9 @@ func check(model: Node3D, id: String) -> bool:
         return false
     var player: AnimationPlayer = players[0]
     var clips := ["idle", "travel", "strike", "hit", "defeat"]
-    if id in SHOOTERS:
+    if ranged:
+        if not id.begins_with("haven.") and not range(count).any(func(i): return rig.get_bone_name(i).ends_with("_muzzle")):
+            return false
         clips.append("shot")
     for clip in clips:
         if not player.has_animation(clip):
@@ -62,26 +58,87 @@ func check(model: Node3D, id: String) -> bool:
     print(id, "   ", count, " bones   ", triangles, " triangles   ", clips.size(), " clips")
     return true
 
+
+# Project the actual posed vertices. Long weapons, tall crowns and extended wings
+# otherwise spill into neighbouring cells, especially during the contact frame.
+func fit(model: Node3D, camera: Camera3D, center: Vector2):
+    var part: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
+    var rig: Skeleton3D = part.get_node(part.skeleton)
+    var arrays := part.mesh.surface_get_arrays(0)
+    var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+    var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+    var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+    var transforms: Array[Transform3D] = []
+    for i in part.skin.get_bind_count():
+        var bind := part.skin.get_bind_bone(i)
+        if bind == -1:
+            bind = rig.find_bone(part.skin.get_bind_name(i))
+        transforms.append(rig.get_bone_global_pose(bind) * part.skin.get_bind_pose(i))
+    var view := camera.basis.inverse() * model.basis.orthonormalized()
+    var bounds := Rect2()
+    for i in points.size():
+        var p := Vector3.ZERO
+        for j in range(4*i, 4*i+4):
+            if weights[j] > 0:
+                p += (transforms[bones[j]] * points[i]) * weights[j]
+        p = view * p
+        var q := Vector2(p.x, p.y)
+        bounds = Rect2(q, Vector2.ZERO) if i == 0 else bounds.expand(q)
+    var scale_factor := minf(1.75 / bounds.size.x, 1.65 / bounds.size.y)
+    model.scale = Vector3.ONE * scale_factor
+    var offset := center - bounds.get_center() * scale_factor
+    model.position = camera.basis * Vector3(offset.x, offset.y + .1, 0)
+
 func render():
     var args := OS.get_cmdline_user_args()
-    var actors := []
-    for id in ACTORS:
-        var scene = load("res://shared/scenes/battle/haven/" + id + ".glb")
-        if not scene:
-            quit(1)
-            return
-        var model: Node3D = scene.instantiate()
-        root.add_child(model)
-        if not check(model, id):
-            push_error("Haven skin or clip check failed for " + id)
-            quit(1)
-            return
-        actors.append(model)
-    if args.is_empty():
-        quit(0)
+    var file := FileAccess.open(get_script().resource_path.get_base_dir().path_join("../../src/Core/data/creatures.csv"), FileAccess.READ)
+    if not file:
+        push_error("Could not read the creature catalogue")
+        quit(1)
         return
+    var groups := {}
+    var header := file.get_csv_line()
+    while not file.eof_reached():
+        var row := file.get_csv_line()
+        if row.size() < header.size():
+            continue
+        var faction = row[0].get_slice(".", 0)
+        if args.size() > 1 and not args.has(faction):
+            continue
+        if not groups.has(faction):
+            groups[faction] = {}
+        groups[faction][row[0]] = [row[1], CAPS[row[header.find("size")]], int(row[header.find("shots")]) > 0]
+    var count := 0
+    for faction in groups:
+        var group: Dictionary = groups[faction]
+        var actors := []
+        for id in group:
+            var scene = load("res://shared/scenes/battle/" + id.replace(".", "/") + ".glb")
+            if not scene:
+                quit(1)
+                return
+            var model: Node3D = scene.instantiate()
+            root.add_child(model)
+            if not check(model, id, group[id][1], group[id][2]):
+                push_error("Skin or clip check failed for " + id)
+                quit(1)
+                return
+            actors.append(model)
+            count += 1
+        if args.is_empty():
+            for actor in actors:
+                actor.free()
+        elif not await gallery(actors, group.values(), args[0].path_join(faction + "-")):
+            quit(1)
+            return
+    print("Validated ", count, " combat models")
+    quit(0 if count > 0 and (args.size() > 1 or count == 189) else 1)
+
+func gallery(actors: Array, info: Array, destination: String) -> bool:
+    var columns := 3 if actors.size() == 9 else 6
+    var rows := ceili(float(actors.size()) / columns)
     var sheet := SubViewport.new()
-    sheet.size = CELL * Vector2i(6, 3)
+    sheet.size = CELL * Vector2i(columns, rows)
     sheet.msaa_3d = Viewport.MSAA_4X
     sheet.render_target_update_mode = SubViewport.UPDATE_ALWAYS
     root.add_child(sheet)
@@ -97,7 +154,7 @@ func render():
     sheet.add_child(world)
     var camera := Camera3D.new()
     camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-    camera.size = 3 * HEIGHT
+    camera.size = rows * HEIGHT
     sheet.add_child(camera)
     camera.position = Vector3(10, 4.1, 9.5)
     camera.look_at(Vector3.ZERO)
@@ -119,44 +176,43 @@ func render():
         part.set_instance_shader_parameter("metres_per_unit", metres)
         part.set_instance_shader_parameter("heraldry", Vector3(.032, .21, .53))
         var label := Label.new()
-        label.text = ACTORS[i].capitalize()
+        label.text = info[i][0]
         label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
         label.add_theme_font_size_override("font_size", 25)
         label.add_theme_color_override("font_color", Color("f5d490") if i%2 else Color("dde5ef"))
         sheet.add_child(label)
         label.size = Vector2(CELL.x, 40)
-        label.position = Vector2(i%6*CELL.x, (i/6+1)*CELL.y-49)
-        var sizes := {"pikeman": .81, "lancer": .70, "priest": .91, "guardian": .94, "seraph": .69}
-        var scale_factor: float = sizes.get(ACTORS[i], .79 if i >= 10 else 1.02)
-        model.scale = Vector3.ONE / metres * scale_factor
-        var yaw := {"crusader": -12, "inquisitor": -28, "lancer": 9, "champion": 7, "seraph": -40,
-                    "radiant-spirit": -32, "royal-griffin": 7}
-        model.rotation_degrees.y = yaw.get(ACTORS[i], 16)
-        var center := -.22 if i == 13 else .04 if i >= 16 else -.08
-        model.position = camera.basis * Vector3((i%6-2.5)*HEIGHT*CELL.x/CELL.y+center, (1-i/6)*HEIGHT-.66, 0)
+        label.position = Vector2(i%columns*CELL.x, (i/columns+1)*CELL.y-49)
     for mode in ["standing", "action", "reverse"]:
         for i in actors.size():
             var model: Node3D = actors[i]
             var player: AnimationPlayer = model.find_children("*", "AnimationPlayer", true, false)[0]
-            var firing = ACTORS[i] in SHOOTERS
+            var firing: bool = info[i][2]
+            var yaw := {"Crusader": -12, "Inquisitor": -28, "Lancer": 9, "Champion": 7, "Seraph": -40,
+                        "Radiant Spirit": -32, "Royal Griffin": 7, "Lich": -18, "Arch Lich": -18,
+                        "Skeleton": -16, "Skeleton Warrior": -12, "Troglodyte": -16, "Deep Troglodyte": -16,
+                        "Minotaur": -24, "Minotaur Guard": -24, "Halfling": -21, "Magog": -18,
+                        "Druid": -16, "Druid Elder": -16, "Dwarf": -22, "Naga": -22, "Naga Queen": -22,
+                        "Pegasus": -18, "Silver Pegasus": -18, "Faerie Dragon": -11}
+            model.rotation_degrees.y = yaw.get(info[i][0], 10)
             match mode:
                 "action":
-                    model.rotation_degrees.y = 5 if i >= 16 else 7
+                    model.rotation_degrees.y = 7
                     player.play("shot" if firing else "strike")
                     player.seek(.12 if firing else .24, true)
                     player.pause()
-                    model.position -= camera.basis.x * (.0 if firing or i >= 16 else .27)
                 "reverse":
                     player.play("idle")
                     player.seek(.0, true)
                     player.pause()
-                    model.position += camera.basis.x * (.12 if firing else .0 if i >= 16 else .4)
                     model.rotation_degrees.y = 170
-        for tick in 5:
+            var center := Vector2((i%columns-(columns-1)*.5)*CELL.x/CELL.y, (rows-1)*.5-i/columns)
+            fit(model, camera, center * HEIGHT)
+        for tick in 3:
             await process_frame
         await RenderingServer.frame_post_draw
         var frame := sheet.get_texture().get_image()
-        if frame.save_png(args[0].path_join(mode + ".png")) != OK:
-            quit(1)
-            return
-    quit(0)
+        if frame.save_png(destination + mode + ".png") != OK:
+            return false
+    sheet.free()
+    return true

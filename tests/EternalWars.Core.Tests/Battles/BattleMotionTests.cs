@@ -84,16 +84,30 @@ public class BattleMotionTests
     }
 
     [Fact]
-    public void OnlyAuthoredSilhouettesUseJointedModels()
+    public void EveryShippedCreatureUsesASkeletonAndExternalIdsCanStillUseGuards()
     {
         var rigs = CreatureCatalog.Default.All.Select(c => CreaturePose.RigFor(c.Id.Value)).ToArray();
-        Assert.Equal(7, rigs.Count(r => r == CreatureRig.Dragon));
+        Assert.Equal(9, rigs.Count(r => r == CreatureRig.Dragon));
         Assert.Equal(4, rigs.Count(r => r == CreatureRig.Steed));
         Assert.Equal(2, rigs.Count(r => r == CreatureRig.Hydra));
         Assert.Equal(10, rigs.Count(CreaturePose.Feathered));
-        Assert.Equal(57, rigs.Count(r => r != CreatureRig.None));
-        Assert.Equal(CreatureRig.None, CreaturePose.RigFor("swamp-bestiary.wyvern"));
-        Assert.Equal(CreatureRig.None, CreaturePose.RigFor("dragon-utopia.faerie-dragon"));
+        Assert.Equal(189, rigs.Length);
+        Assert.DoesNotContain(CreatureRig.None, rigs);
+        Assert.Equal(CreatureRig.None, CreaturePose.RigFor("custom.wyvern"));
+        Assert.Equal(CreatureRig.None, CreaturePose.RigFor("haven.unknown"));
+    }
+
+    [Theory]
+    [InlineData(CreatureJoint.Cast)]
+    [InlineData(CreatureJoint.Throw)]
+    [InlineData(CreatureJoint.Gaze)]
+    [InlineData(CreatureJoint.Pulse)]
+    public void RangedJointsReturnFromTheReleasePose(CreatureJoint channel)
+    {
+        var aim = CreaturePose.Shot(1, releasing: false);
+        Assert.True(aim.Rotation(channel, 1).Pitch > 0);
+        Assert.Equal(aim.Rotation(channel, 1), CreaturePose.Shot(1, releasing: true).Rotation(channel, 1));
+        Assert.Equal(default, CreaturePose.Shot(0, releasing: true).Rotation(channel, 1));
     }
 
     [Theory]

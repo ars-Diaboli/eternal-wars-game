@@ -1,6 +1,8 @@
 # Combat delivery history
 
 ## Phase 2: Armies and combat ✅
+- [x] [Skinned combat models](../../tools/haven/roster/README.md) for all 171 creatures outside Haven.
+      The full roster has 189 skeletons and 988 clips, including 43 ranged actions (ADR-749, ADR-815).
 - [x] [Skinned Haven models](../../tools/haven/README.md) for all nine pairs, with editable
       skeletons and motion clips driven by the combat pose functions (ADR-815).
 - [x] [Four-legged creatures](../../docs/papers/battle-scene-plan.md#four-legged-creatures) with
