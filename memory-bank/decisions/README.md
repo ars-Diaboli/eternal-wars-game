@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-811**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-815**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -18,11 +18,11 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [combat.md](combat.md) | The battlefield, turn order, damage and cover, morale and luck, capabilities, war machines, deployment, sieges, the 3D battle scene. | 25 |
 | [ai.md](ai.md) | The adventure AI and the battle AI: targets, cost maps, estimates, spells, trading, arenas, faction balance runs. | 17 |
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 29 |
-| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 81 |
+| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 82 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 22 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
-| [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 57 |
-| [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 11 |
+| [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 59 |
+| [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 12 |
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 93 |
@@ -844,3 +844,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [808](presentation-assets.md#adr-808-model-every-town-building-level-and-join-the-streets-to-the-painted-skyline-2026-12-28) | presentation-assets | Model every town building level and join the streets to the painted skyline (2026-12-28) | implemented, superseded in part by ADR-809 |
 | [809](presentation-assets.md#adr-809-open-the-edges-of-every-town-screen-to-the-landscape-2026-12-28) | presentation-assets | Open the edges of every town screen to the landscape (2026-12-28) | implemented |
 | [810](presentation-assets.md#adr-810-ground-adventure-sites-and-wear-their-approaches-2026-12-28) | presentation-assets | Ground adventure sites and wear their approaches (2026-12-28) | implemented |
+| [811](presentation-assets.md#adr-811-scale-hamlet-scenery-against-the-tree-canopy-2026-12-28) | presentation-assets | Scale hamlet scenery against the tree canopy (2026-12-28) | proposed |
+| [812](presentation-assets.md#adr-812-fit-living-trees-and-rural-scenery-against-towns-2026-12-28) | presentation-assets | Fit living trees and rural scenery against towns (2026-12-28) | proposed |
+| [813](random-maps-and-editor.md#adr-813-place-working-scenery-beside-its-settlement-2026-12-28) | random-maps-and-editor | Place working scenery beside its settlement (2026-12-28) | proposed |
+| [814](presentation-battle.md#adr-814-ground-contact-and-atmosphere-in-battle-2026-12-28) | presentation-battle | Ground contact and atmosphere in battle (2026-12-28) | proposed |

@@ -17,6 +17,7 @@
 | [747](#adr-747-controller-focus-and-cancellation-in-battle-2026-12-21) | Controller focus and cancellation in battle (2026-12-21) | implemented |
 | [749](#adr-749-articulated-battle-creatures-2026-12-22) | Articulated battle creatures (2026-12-22) | implemented |
 | [760](#adr-760-on-one-computer-a-battle-between-computers-opens-only-where-the-player-sees-it-2026-12-25) | On one computer a battle between computers opens only where the player sees it (2026-12-25) | implemented. Extends ADR-195, ADR-366 and ADR-452. |
+| [814](#adr-814-ground-contact-and-atmosphere-in-battle-2026-12-28) | Ground contact and atmosphere in battle (2026-12-28) | proposed |
 
 ### ADR-314: The battle HUD restyle: side plates, a bottom row of the stack panel, the timeline and a 4 × 2 action grid; spells and warcries in a battle spell book; an attack estimate with kills and the return blow (ADR-110, ADR-156, ADR-195, ADR-309, owner, 2026-11-26)
 
@@ -163,3 +164,9 @@ first and shows no such battle (ADR-366). A LAN game never did (ADR-195).
 
 The [current rule](../../docs/design/presentation/battle.md#battle-screen) lives with the battle screen. `BattleSeats.Shows` takes the viewer,
 so the rule is tested without the engine. `TournamentRules.Shown` went into it.
+
+### ADR-814: Ground contact and atmosphere in battle (2026-12-28)
+
+**Status**: proposed
+
+Keep terrain visible beneath the battle grid at close zoom without changing combat rules.

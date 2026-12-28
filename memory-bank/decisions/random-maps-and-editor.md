@@ -87,6 +87,7 @@
 | [693](#adr-693-smaller-editor-terrain-chunks-and-dock-culling-2026-12-20) | Smaller editor terrain chunks and dock culling (2026-12-20) | implemented, rollout on hold |
 | [795](#adr-795-local-variation-in-natural-scenery-and-generator-version-41-2026-12-27) | Local variation in natural scenery and generator version 41 (2026-12-27) | implemented |
 | [796](#adr-796-natural-scenery-details-on-repeated-footprints-and-generator-version-42-2026-12-27) | Natural scenery details on repeated footprints and generator version 42 (2026-12-27) | implemented |
+| [813](#adr-813-place-working-scenery-beside-its-settlement-2026-12-28) | Place working scenery beside its settlement (2026-12-28) | proposed |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -2182,3 +2183,9 @@ The [review](../../docs/papers/wild-scenery/README.md) compares repeated model
 combinations and occupied tiles across both map sources. It also checks the
 [two distance switches](../../docs/technical/geometry.md) and the placement of
 eight previously unused pieces in shipped scenarios.
+
+### ADR-813: Place working scenery beside its settlement (2026-12-28)
+
+**Status**: proposed
+
+Keep ovens and straw near the farms and village buildings they serve.

@@ -63,6 +63,8 @@
 | [808](#adr-808-model-every-town-building-level-and-join-the-streets-to-the-painted-skyline-2026-12-28) | Model every town building level and join the streets to the painted skyline (2026-12-28) | implemented, superseded in part by ADR-809 |
 | [809](#adr-809-open-the-edges-of-every-town-screen-to-the-landscape-2026-12-28) | Open the edges of every town screen to the landscape (2026-12-28) | implemented |
 | [810](#adr-810-ground-adventure-sites-and-wear-their-approaches-2026-12-28) | Ground adventure sites and wear their approaches (2026-12-28) | implemented |
+| [811](#adr-811-scale-hamlet-scenery-against-the-tree-canopy-2026-12-28) | Scale hamlet scenery against the tree canopy (2026-12-28) | proposed |
+| [812](#adr-812-fit-living-trees-and-rural-scenery-against-towns-2026-12-28) | Fit living trees and rural scenery against towns (2026-12-28) | proposed |
 
 ### ADR-208: Map objects are drawn in batches; captions show nearby or under the pointer (ADR-031, ADR-207, 2026-11-18)
 **Status**: implemented. Rendering only: no rule, save or map format changes.
@@ -1019,3 +1021,15 @@ Reuse the relief and deposit samples, road curves and batched ground cover. Keep
 loose items small and tied to the viewer's memory. This preserves recognisable treasures
 and lets gates, guards and the surrounding terrain determine where an approach can appear.
 Footprints, travel rules and authored maps stay unchanged.
+
+### ADR-811: Scale hamlet scenery against the tree canopy (2026-12-28)
+
+**Status**: proposed
+
+Compare hamlet roofs with the tree canopy so cottages leave nearby props visible.
+
+### ADR-812: Fit living trees and rural scenery against towns (2026-12-28)
+
+**Status**: proposed
+
+Use town walls as a second reference for the scale of living trees and rural buildings.
