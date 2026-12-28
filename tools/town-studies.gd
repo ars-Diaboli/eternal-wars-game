@@ -109,10 +109,12 @@ func run():
     for town in TOWNS.keys() + ["conflux", "dragon-utopia"]:
         var fort := Node3D.new()
         var beacon := Node3D.new()
+        var capitol := Node3D.new()
         studio.add_child(fort)
         studio.add_child(beacon)
+        studio.add_child(capitol)
         if town in TOWNS:
-            # Preserve the hall's position inside its fort. Show the separate landmark alongside.
+            # Compare the three silhouettes at their relative in-game sizes, on one baseline.
             var layout: Node3D = load("res://shared/scenes/towns/%s.tscn" % town).instantiate()
             var ward: Node3D = layout.get_node("Town/plot_fort")
             var hall: Node3D = layout.get_node("Town/plot_town-hall")
@@ -130,7 +132,9 @@ func run():
                 "offset": [view.origin.x, view.origin.y, view.origin.z],
             }
             model(fort, town, "fort", 3)
-            model(fort, town, "town-hall", 4).transform = ward.transform.affine_inverse() * hall.transform
+            model(capitol, town, "town-hall", 4).scale = hall.scale / ward.scale
+            var landmark: Node3D = plots.get_node("plot_" + TOWNS[town])
+            beacon.scale = landmark.scale / ward.scale
             layout.free()
             var level := int({"haven": 4, "swamp-bestiary": 3}.get(town, 1))
             model(beacon, town, TOWNS[town], level)
@@ -142,11 +146,11 @@ func run():
         var wide: bool = town in ["sylvan", "stronghold", "inferno"]
         var high: bool = town in ["sylvan", "dungeon", "inferno"]
         var center := Vector3(0, 11.0 if high else 8.3, 0)
-        var distance := 104.0 if high else 94.0
+        var distance := 143.0 if wide else 132.0
         camera.position = center + Vector3(0, .28, 1).normalized() * distance
         camera.look_at(center)
-        fort.position.x = 7.7 if wide else 5.3
-        beacon.position = Vector3(-13 if wide else -15, 0, 3)
+        beacon.position.x = -23 if wide else -21
+        capitol.position.x = 22
         if town not in TOWNS:
             fort.position.x = 0
             camera.position = center + Vector3(0, .56, 1).normalized() * 105
@@ -154,6 +158,7 @@ func run():
         for angle in [-25, 0, 25]:
             fort.rotation_degrees.y = angle
             beacon.rotation_degrees.y = angle
+            capitol.rotation_degrees.y = angle
             for frame in 4:
                 await RenderingServer.frame_post_draw
             var plate := studio.get_texture().get_image()
@@ -165,6 +170,7 @@ func run():
                 return
         fort.free()
         beacon.free()
+        capitol.free()
     studio.size = Vector2i(1024, 768)
     camera.projection = Camera3D.PROJECTION_ORTHOGONAL
     read_labels()

@@ -1,5 +1,6 @@
 """Rebuild every town model and its shared material bindings in isolation."""
 import contextlib
+import csv
 import importlib
 import io
 import json
@@ -68,15 +69,15 @@ class TownModels(unittest.TestCase):
                     self.assertEqual((target / name).read_text(), (source / name).read_text())
 
     def test_distinct_views_and_street_fronts(self):
-        shots = set()
         positions = {}
         for scene in sorted(workshop.LAYOUTS.glob("*.tscn")):
             text = scene.read_text(encoding="utf-8")
             camera = re.search(r'\[node name="Camera" type="Camera3D" parent="\."\]\n'
                                r'transform = Transform3D\(([^)]+)\)', text)[1]
-            shot = tuple(np.fromstring(camera, sep=","))
-            self.assertNotIn(shot, shots, scene.stem)
-            shots.add(shot)
+            c, s = np.cos(np.radians(6)), np.sin(np.radians(6))
+            np.testing.assert_allclose(np.fromstring(camera, sep=","),
+                                       [1, 0, 0, 0, c, s, 0, -s, c, 3, 45, 171], atol=1e-6)
+            self.assertEqual(float(re.search(r'^fov = (.+)$', text, re.M)[1]), 30)
             plots = re.findall(r'\[node name="plot_([^"]+)" type="Marker3D" parent="Town"\]\n'
                                r'transform = Transform3D\(([^)]+)\)\nmetadata/size = Vector3\(([^)]+)\)', text)
             self.assertEqual(len(workshop.catalogue(scene.stem)), len(plots))
@@ -84,9 +85,12 @@ class TownModels(unittest.TestCase):
             for name, pose, size in plots:
                 marker = np.fromstring(pose, sep=",")
                 basis = marker[:9].reshape(3, 3)
-                scale = basis[1, 1]
-                self.assertGreater(scale, 0)
-                np.testing.assert_allclose(basis.T @ basis, np.eye(3)*scale**2, atol=3e-6)
+                scale = np.linalg.norm(basis, axis=0)
+                self.assertGreater(basis[1, 1], 0)
+                self.assertTrue(np.all(scale > 0))
+                np.testing.assert_allclose(basis.T @ basis, np.diag(scale**2), atol=3e-6)
+                if name != "town-hall":
+                    np.testing.assert_allclose(scale, scale[1], atol=1e-6)
                 self.assertTrue(np.all(np.fromstring(size, sep=",") > 0))
                 facings.append(np.degrees(np.arctan2(basis[0, 2], basis[2, 2])))
                 if name in ("fort", "marketplace", "tavern", "blacksmith", "caravan"):
@@ -94,6 +98,43 @@ class TownModels(unittest.TestCase):
                     self.assertNotIn(site, positions.setdefault(name, set()), (scene.stem, name))
                     positions[name].add(site)
             self.assertGreater(np.ptp(facings), 45, scene.stem)
+
+    def test_deep_town_layout_and_castle_scale(self):
+        # Include the rotated eaves at each plot. The harbour pier projects over water.
+        with (workshop.DATA / "creatures.csv").open(encoding="utf-8-sig", newline="") as src:
+            fifth = {row["town"]: "dwelling-" + row["id"].replace(".", "_")
+                     for row in csv.DictReader(src) if row["tier"] == "5" and row["upgrade"]}
+        for scene in sorted(workshop.LAYOUTS.glob("*.tscn")):
+            with self.subTest(town=scene.stem):
+                plots = re.findall(r'\[node name="plot_([^"]+)" type="Marker3D" parent="Town"\]\n'
+                                   r'transform = Transform3D\(([^)]+)\)\nmetadata/size = Vector3\(([^)]+)\)', scene.read_text())
+                corners = []
+                spans, indices = {}, {}
+                for name, pose, size in plots:
+                    marker = np.fromstring(pose, sep=",")
+                    basis = marker[:9].reshape(3, 3)
+                    span = np.fromstring(size, sep=",")
+                    spans[name] = span * np.linalg.norm(basis, axis=0)
+                    indices[name] = slice(len(corners), len(corners) + 4)
+                    for x, z in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+                        corners.append(marker[9:] + basis @ (span * [x, 0, z] / 2))
+                x, _, z = np.array(corners).T
+                depth = np.sqrt(500**2 - 175**2)
+                rear = 36 - depth - 50 * (1 - ((x - 3) / 250) ** 2)
+                self.assertTrue(np.all(z >= rear))
+                self.assertLessEqual((z - rear)[indices["fort"]].min(), 5)
+                self.assertLessEqual((z - rear)[indices[fifth[scene.stem]]].min(), 15)
+                hall = indices["town-hall"]
+                self.assertLessEqual(z[hall].max(), 36 - (depth + 50) * 2 / 3)
+                self.assertGreater(abs(x[hall].mean() - x[indices["fort"]].mean()),
+                                   (spans["fort"][0] + spans["town-hall"][0]) / 2)
+                ratio = spans["town-hall"] / spans["fort"]
+                self.assertTrue(np.all((ratio >= .55) & (ratio <= .70)), ratio)
+                self.assertLessEqual(z.max(), 36)
+                self.assertGreaterEqual(np.ptp(z), 450)
+                self.assertGreaterEqual(np.ptp(x), 350)
+                self.assertTrue(np.all(np.abs(x - 3) <= 75 + 175 * (36 - z) / depth))
+                self.assertGreater(spans["fort"][0], 5 * spans["tavern"][0])
 
     def test_reserves_leave_all_plot_centres_clear(self):
         for scene in sorted(workshop.LAYOUTS.glob("*.tscn")):

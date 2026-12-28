@@ -35,7 +35,7 @@ fog_mode = 0
 fog_light_color = Color(0.236, 0.192, 0.181, 1)
 fog_light_energy = 1.0
 fog_sun_scatter = 0.1
-fog_density = 0.00248
+fog_density = 0.000546
 fog_aerial_perspective = 0.35
 fog_sky_affect = 0.15
 adjustment_enabled = true
@@ -811,8 +811,8 @@ size = Vector3(6.8, 2.8, 6.8)
 size = Vector3(6.1, 3, 5.3)
 
 [node name="Inferno" type="Node3D"]
-metadata/verges = PackedVector3Array(-21, 1.57, 13, -21.18, 0.91, 14.31, -17, 1.54, 7, -15.69, 0.89, 6.84, -9, 2.12, 6, -10.12, 1.23, 6.7, -3, 1.49, 6, -3.7, 0.86, 4.88, 4, 1.89, -12, 5.14, 1.09, -11.33, 11, 2.23, -10, 11.98, 1.29, -9.12, 10, 1.76, 2, 8.84, 1.02, 1.38, 24, 2.34, 13, 25.09, 1.36, 12.25, 31, 1.7, 6, 30.33, 0.99, 7.14)
-metadata/sky_horizon = 0.879
+metadata/verges = PackedVector3Array(-46.724, 2.7, 14, -47.1084, 1.57, 14, -39.098, 2.65, 14, -36.4444, 1.53, 14, -22.544, 3.65, 14, -24.5156, 2.12, 14, 30.218, 3.84, -110.125, 32.7972, 2.22, -101.925, 21.3396, 3.03, -3, 18.7604, 1.75, -7.3375, 48.136, 4.02, 14, 50.43, 2.34, 14, 65.8432, 2.92, 14, 62.4332, 1.7, 14, -51.56, 4.74, 13, -48.708, 2.33, 11.75, -54.164, 1.69, 14, -37.92, 3.32, 14, -35.068, 2.19, 14, -40.524, 1.96, 14, -19.32, 4.05, 14, -16.468, 2.2, 14, -21.924, 1.59, 14, 9.2, 4.01, 14, 12.052, 2.82, 14, 6.596, 1.96, 14, 38.96, 4.52, 14, 41.812, 2.77, 14, 36.356, 1.94, 14, 55.08, 4.22, 14, 57.932, 2.27, 14, 52.476, 1.53, 14, 68.72, 3.82, 1.75, 71.572, 2.1, 0.5, 66.116, 1.44, 3.625)
+metadata/sky_horizon = 0.705149
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("environment")
@@ -822,29 +822,29 @@ transform = Transform3D(0.71934, 0.40831, -0.56199, 0, 0.80902, 0.58779, 0.69466
 light_color = Color(1, 0.798, 0.708, 1)
 light_energy = 1.72
 shadow_enabled = true
-directional_shadow_max_distance = 144.0
+directional_shadow_max_distance = 740.0
 shadow_blur = 1.35
 shadow_normal_bias = 1.1
 directional_shadow_blend_splits = true
 
 [node name="Camera" type="Camera3D" parent="."]
-transform = Transform3D(0.996637, -0.02423, 0.078274, 0, 0.955278, 0.295708, -0.081939, -0.294714, 0.952066, 8, 29, 68)
+transform = Transform3D(1, 0, 0, 0, 0.9945219, 0.10452846, 0, -0.10452846, 0.9945219, 3, 45, 171)
 current = true
-fov = 40.0
+fov = 30.0
 far = 1500.0
 
 [node name="Town" type="Node3D" parent="."]
 
 [node name="ReserveA" type="Marker3D" parent="Town"]
-position = Vector3(-11, 0, 13)
+position = Vector3(-29, 0, -4)
 metadata/size = Vector3(5, 6, 5)
 
 [node name="ReserveB" type="Marker3D" parent="Town"]
-position = Vector3(13, 0, 12)
+position = Vector3(26, 0, -5)
 metadata/size = Vector3(5, 6, 5)
 
 [node name="plot_altar-of-brimstone" type="Marker3D" parent="Town"]
-transform = Transform3D(1.04561, 0, 0.401372, 0, 1.12, 0, -0.401372, 0, 1.04561, -9, 5, -19)
+transform = Transform3D(3.62789354, 0, -1.39261785, 0, 3.886, 0, 1.39261785, 0, 3.62789354, 115, 12, -242)
 metadata/size = Vector3(11.4, 12, 11.3)
 
 [node name="Model" type="Node3D" parent="Town/plot_altar-of-brimstone"]
@@ -906,7 +906,7 @@ shape = SubResource("hover_altar_of_brimstone_11")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 0)
 
 [node name="plot_town-hall" type="Marker3D" parent="Town"]
-transform = Transform3D(0.980487, 0, -0.28115, 0, 1.02, 0, 0.28115, 0, 0.980487, 13.523274, 7, -36.398674)
+transform = Transform3D(6.33848734, 0, 1.5707581, 0, 2.74423, 0, -2.05949938, 0, 4.83429636, -52, 18, -372)
 metadata/size = Vector3(11.8, 22.4, 10.4)
 
 [node name="Model" type="Node3D" parent="Town/plot_town-hall"]
@@ -924,9 +924,9 @@ shape = SubResource("hover_town_hall_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.3, 0)
 
 [node name="plot_fort" type="Marker3D" parent="Town"]
-transform = Transform3D(0.980487, 0, -0.28115, 0, 1.02, 0, 0.28115, 0, 0.980487, 11, 7, -35)
+transform = Transform3D(4.98877473, 0, -1.1517494, 0, 5.12, 0, 1.1517494, 0, 4.98877473, 55, 29, -421.898)
 metadata/size = Vector3(24, 17.4, 17.5)
-metadata/stair_foot = Vector2(7, -11)
+metadata/stair_foot = Vector2(12, -255)
 
 [node name="Model" type="Node3D" parent="Town/plot_fort"]
 
@@ -1003,7 +1003,7 @@ shape = SubResource("hover_fort_15")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.878, 0)
 
 [node name="plot_mage-guild" type="Marker3D" parent="Town"]
-transform = Transform3D(0.739615, 0, 0.642938, 0, 0.98, 0, -0.642938, 0, 0.739615, -22, 4, -7)
+transform = Transform3D(2.85874986, 0, 1.6505, 0, 3.301, 0, -1.6505, 0, 2.85874986, -91, 9, -216)
 metadata/size = Vector3(4.8, 21.8, 4.4)
 
 [node name="Model" type="Node3D" parent="Town/plot_mage-guild"]
@@ -1021,7 +1021,7 @@ shape = SubResource("hover_mage_guild_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.1, 0)
 
 [node name="plot_blacksmith" type="Marker3D" parent="Town"]
-transform = Transform3D(0.878499, 0, -0.661997, 0, 1.1, 0, 0.661997, 0, 0.878499, 23, 2, -5)
+transform = Transform3D(1.54456108, 0, -1.16391025, 0, 1.934, 0, 1.16391025, 0, 1.54456108, 77, 3, -85)
 metadata/size = Vector3(6, 10.7, 5.2)
 
 [node name="Model" type="Node3D" parent="Town/plot_blacksmith"]
@@ -1039,7 +1039,7 @@ shape = SubResource("hover_blacksmith_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 6.05, 0.8)
 
 [node name="plot_growth-1" type="Marker3D" parent="Town"]
-transform = Transform3D(1.163127, 0, 0.333521, 0, 1.21, 0, -0.333521, 0, 1.163127, -4, 0, 11)
+transform = Transform3D(2.39738667, 0, 0.68743957, 0, 2.494, 0, -0.68743957, 0, 2.39738667, -13, 0, -13)
 metadata/size = Vector3(6.1, 0.8, 5.3)
 
 [node name="Model" type="Node3D" parent="Town/plot_growth-1"]
@@ -1057,7 +1057,7 @@ shape = SubResource("hover_growth_1_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4125, -0.6)
 
 [node name="plot_dwelling-inferno_pit-fiend" type="Marker3D" parent="Town"]
-transform = Transform3D(0.988901, 0, 0.525808, 0, 1.12, 0, -0.525808, 0, 0.988901, 14, 0, -1)
+transform = Transform3D(2.27530918, 0, 0.91928458, 0, 2.454, 0, -0.91928458, 0, 2.27530918, 33, 0, -64)
 metadata/size = Vector3(5.8, 2.7, 5.5)
 
 [node name="Model" type="Node3D" parent="Town/plot_dwelling-inferno_pit-fiend"]
@@ -1075,7 +1075,7 @@ shape = SubResource("hover_dwelling_inferno_pit_fiend_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.54, 0)
 
 [node name="plot_dwelling-inferno_hell-hound" type="Marker3D" parent="Town"]
-transform = Transform3D(0.900666, 0, 0.52, 0, 1.04, 0, -0.52, 0, 0.900666, -13, 0, 4)
+transform = Transform3D(1.9260405, 0, 1.112, 0, 2.224, 0, -1.112, 0, 1.9260405, -33, 0, -28)
 metadata/size = Vector3(5.3, 3, 5.1)
 
 [node name="Model" type="Node3D" parent="Town/plot_dwelling-inferno_hell-hound"]
@@ -1093,98 +1093,98 @@ shape = SubResource("hover_dwelling_inferno_hell_hound_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
 
 [node name="plot_dwelling-inferno_horned-demon" type="Marker3D" parent="Town"]
-transform = Transform3D(0.891007, 0, -0.45399, 0, 1, 0, 0.45399, 0, 0.891007, 4, 0, -5)
+transform = Transform3D(2.52243947, 0, -1.2852471, 0, 2.831, 0, 1.2852471, 0, 2.52243947, 5, 0, -121)
 metadata/size = Vector3(5.8, 6.6, 5.6)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-inferno_horned-demon"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-inferno_imp" type="Marker3D" parent="Town"]
-transform = Transform3D(0.944589, 0, 0.523594, 0, 1.08, 0, -0.523594, 0, 0.944589, -23, 0, 8)
+transform = Transform3D(2.06410251, 0, 1.1441507, 0, 2.36, 0, -1.1441507, 0, 2.06410251, -50, 0, -18)
 metadata/size = Vector3(5.8, 6.2, 5.6)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-inferno_imp"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-inferno_tormentor" type="Marker3D" parent="Town"]
-transform = Transform3D(0.991174, 0, -0.694027, 0, 1.21, 0, 0.694027, 0, 0.991174, 31, 6, -16)
+transform = Transform3D(3.00160196, 0, -1.94926311, 0, 3.579, 0, 1.94926311, 0, 3.00160196, 123, 4, -190)
 metadata/size = Vector3(5.9, 7.1, 5.5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-inferno_tormentor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-inferno_hell-charger" type="Marker3D" parent="Town"]
-transform = Transform3D(0.938915, 0, 0.398546, 0, 1.02, 0, -0.398546, 0, 0.938915, -20, 4, -21)
+transform = Transform3D(3.16723318, 0, 1.90306569, 0, 3.695, 0, -1.90306569, 0, 3.16723318, -149, 6, -260)
 metadata/size = Vector3(5.7, 7.5, 5.5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-inferno_hell-charger"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-inferno_succubus" type="Marker3D" parent="Town"]
-transform = Transform3D(0.978264, 0, -0.659848, 0, 1.18, 0, 0.659848, 0, 0.978264, 30, 9, -32)
+transform = Transform3D(4.30436308, 0, -2.90332955, 0, 5.192, 0, 2.90332955, 0, 4.30436308, 191, 34, -398)
 metadata/size = Vector3(5.8, 8.9, 5.7)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-inferno_succubus"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-inferno_juggernaut" type="Marker3D" parent="Town"]
-transform = Transform3D(0.941546, 0, -0.305927, 0, 0.99, 0, 0.305927, 0, 0.941546, 27, 0, 5)
+transform = Transform3D(1.9772465, 0, -0.64244633, 0, 2.079, 0, 0.64244633, 0, 1.9772465, 62, 0, -37)
 metadata/size = Vector3(5.7, 7.6, 5.5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-inferno_juggernaut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-inferno_devil" type="Marker3D" parent="Town"]
-transform = Transform3D(1.087028, 0, 0.553868, 0, 1.22, 0, -0.553868, 0, 1.087028, -15, 10, -35)
+transform = Transform3D(4.7383727, 0, 2.41432148, 0, 5.318, 0, -2.41432148, 0, 4.7383727, -192, 30, -426.322)
 metadata/size = Vector3(5.9, 8.8, 5.4)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-inferno_devil"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_tavern" type="Marker3D" parent="Town"]
-transform = Transform3D(0.821897, 0, 0.533746, 0, 0.98, 0, -0.533746, 0, 0.821897, -4, 0, -2)
+transform = Transform3D(1.53537758, 0, 1.03562526, 0, 1.852, 0, -1.03562526, 0, 1.53537758, -29, 0, -68)
 metadata/size = Vector3(7.8, 8.2, 5.9)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_tavern"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_marketplace" type="Marker3D" parent="Town"]
-transform = Transform3D(0.907698, 0, -0.312545, 0, 0.96, 0, 0.312545, 0, 0.907698, 6, 0, 7)
+transform = Transform3D(1.45475147, 0, -0.58775775, 0, 1.569, 0, 0.58775775, 0, 1.45475147, 8, 0, -29)
 metadata/size = Vector3(7.6, 7.3, 5.5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_marketplace"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_caravan" type="Marker3D" parent="Town"]
-transform = Transform3D(0.835291, 0, -0.652601, 0, 1.06, 0, 0.652601, 0, 0.835291, 20, 0, 9)
+transform = Transform3D(1.35547643, 0, -0.9142804, 0, 1.635, 0, 0.9142804, 0, 1.35547643, 40, 0, -17)
 metadata/size = Vector3(6.2, 5.9, 5.3)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_caravan"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_grail" type="Marker3D" parent="Town"]
-transform = Transform3D(1.01539, 0, -0.539892, 0, 1.15, 0, 0.539892, 0, 1.01539, 18, 3, -17)
+transform = Transform3D(2.47137031, 0, -1.3140509, 0, 2.799, 0, 1.3140509, 0, 2.47137031, 65, 3, -155)
 metadata/size = Vector3(5.6, 10.3, 5.6)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_grail"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_school-necropolis" type="Marker3D" parent="Town"]
-transform = Transform3D(1.036652, 0, 0.336829, 0, 1.09, 0, -0.336829, 0, 1.036652, -13, 0, -6)
+transform = Transform3D(2.81748577, 0, 1.49808376, 0, 3.191, 0, -1.49808376, 0, 2.81748577, -84, 0, -148)
 metadata/size = Vector3(4.6, 6.6, 4.4)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_school-necropolis"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_school-sylvan" type="Marker3D" parent="Town"]
-transform = Transform3D(0.882948, 0, 0.469472, 0, 1, 0, -0.469472, 0, 0.882948, 1, 2, -21)
+transform = Transform3D(2.6899487, 0, 1.37059732, 0, 3.019, 0, -1.37059732, 0, 2.6899487, -38, 6, -202)
 metadata/size = Vector3(4.9, 7.2, 4.5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_school-sylvan"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_growth-2" type="Marker3D" parent="Town"]
-transform = Transform3D(0.902458, 0, 0.680051, 0, 1.13, 0, -0.680051, 0, 0.902458, -23, 6, -30)
+transform = Transform3D(2.13789918, 0, 0.8206626, 0, 2.29, 0, -0.8206626, 0, 2.13789918, -74, 3, -96)
 metadata/size = Vector3(5.4, 6, 5.3)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_growth-2"]
@@ -1264,127 +1264,127 @@ mesh = SubResource("cyl_15")
 transform = Transform3D(-0.42159, 0.02948, 0.90631, 0.06976, 0.99756, 0, -0.9041, 0.06322, -0.42262, 120, 115, -360)
 mesh = SubResource("cyl_16")
 
-[node name="Sphere19" type="MeshInstance3D" parent="Land"]
+[node name="Sphere19" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(-0.13228, 0, 0.99121, 0, 1, 0, -0.99121, 0, -0.13228, -46.11229, 0, -4.12076)
 mesh = SubResource("sphere_17")
 
-[node name="Sphere20" type="MeshInstance3D" parent="Land"]
+[node name="Sphere20" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(0.17203, 0, -0.98509, 0, 1, 0, 0.98509, 0, 0.17203, 25.5985, 0, -47.2773)
 mesh = SubResource("sphere_18")
 
-[node name="Sphere21" type="MeshInstance3D" parent="Land"]
+[node name="Sphere21" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(-0.06531, 0, 0.99786, 0, 1, 0, -0.99786, 0, -0.06531, -44.60806, 0, -55.88726)
 mesh = SubResource("sphere_19")
 
-[node name="Sphere22" type="MeshInstance3D" parent="Land"]
+[node name="Sphere22" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(-0.51444, 0, -0.85752, 0, 1, 0, 0.85752, 0, -0.51444, 44.55657, 0, -11.7803)
 mesh = SubResource("sphere_20")
 
-[node name="Sphere23" type="MeshInstance3D" parent="Land"]
+[node name="Sphere23" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(0.86642, 0, 0.49932, 0, 1, 0, -0.49932, 0, 0.86642, -38.55673, 0, -9.61658)
 mesh = SubResource("sphere_21")
 
-[node name="Sphere24" type="MeshInstance3D" parent="Land"]
+[node name="Sphere24" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(-0.92662, 0, 0.37601, 0, 1, 0, -0.37601, 0, -0.92662, -33.42518, 0, 25.62395)
 mesh = SubResource("sphere_22")
 
-[node name="Sphere25" type="MeshInstance3D" parent="Land"]
+[node name="Sphere25" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(0.41896, 0, 0.90801, 0, 1, 0, -0.90801, 0, 0.41896, 29.29486, 0, -67.9546)
 mesh = SubResource("sphere_23")
 
-[node name="Sphere26" type="MeshInstance3D" parent="Land"]
+[node name="Sphere26" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(-0.95598, 0, 0.29343, 0, 1, 0, -0.29343, 0, -0.95598, -47.69258, 0, 14.47774)
 mesh = SubResource("sphere_24")
 
-[node name="Sphere27" type="MeshInstance3D" parent="Land"]
+[node name="Sphere27" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(0.41511, 0, -0.90977, 0, 1, 0, 0.90977, 0, 0.41511, -31.63557, 0, 6.21013)
 mesh = SubResource("sphere_25")
 
-[node name="Sphere28" type="MeshInstance3D" parent="Land"]
+[node name="Sphere28" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(0.75477, 0, 0.65599, 0, 1, 0, -0.65599, 0, 0.75477, -48.36042, 0, -49.68777)
 mesh = SubResource("sphere_26")
 
-[node name="Sphere29" type="MeshInstance3D" parent="Land"]
+[node name="Sphere29" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(-0.97612, 0, -0.21723, 0, 1, 0, 0.21723, 0, -0.97612, 8.34939, 0, -69.95776)
 mesh = SubResource("sphere_27")
 
-[node name="Sphere30" type="MeshInstance3D" parent="Land"]
+[node name="Sphere30" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(0.92749, 0, -0.37384, 0, 1, 0, 0.37384, 0, 0.92749, -47.66895, 0, -28.75204)
 mesh = SubResource("sphere_28")
 
-[node name="Sphere31" type="MeshInstance3D" parent="Land"]
+[node name="Sphere31" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(0.9928, 0, 0.11976, 0, 1, 0, -0.11976, 0, 0.9928, -51.36166, 0, -64.52393)
 mesh = SubResource("sphere_29")
 
-[node name="Sphere32" type="MeshInstance3D" parent="Land"]
+[node name="Sphere32" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(-0.90642, 0, -0.42237, 0, 1, 0, 0.42237, 0, -0.90642, 31.63618, 0, 21.94469)
 mesh = SubResource("sphere_30")
 
-[node name="Sphere33" type="MeshInstance3D" parent="Land"]
+[node name="Sphere33" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(-0.69176, 0, -0.72213, 0, 1, 0, 0.72213, 0, -0.69176, 62.08767, 0, -51.53783)
 mesh = SubResource("sphere_31")
 
-[node name="Sphere34" type="MeshInstance3D" parent="Land"]
+[node name="Sphere34" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(-0.38239, 0, 0.924, 0, 1, 0, -0.924, 0, -0.38239, 1.00349, 0, -52.34405)
 mesh = SubResource("sphere_32")
 
-[node name="Sphere35" type="MeshInstance3D" parent="Land"]
+[node name="Sphere35" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(-0.62904, 0, 0.77737, 0, 1, 0, -0.77737, 0, -0.62904, 67.77775, 0, -16.70727)
 mesh = SubResource("sphere_33")
 
-[node name="Sphere36" type="MeshInstance3D" parent="Land"]
+[node name="Sphere36" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(0.12511, 0, 0.99214, 0, 1, 0, -0.99214, 0, 0.12511, -27.30049, 0, -76.20491)
 mesh = SubResource("sphere_34")
 
-[node name="Sphere37" type="MeshInstance3D" parent="Land"]
+[node name="Sphere37" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(0.86751, 0, -0.49743, 0, 1, 0, 0.49743, 0, 0.86751, 53.48753, 0, -51.42899)
 mesh = SubResource("sphere_35")
 
-[node name="Sphere38" type="MeshInstance3D" parent="Land"]
+[node name="Sphere38" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(0.54322, 0, -0.83959, 0, 1, 0, 0.83959, 0, 0.54322, 17.45895, 0, 21.76962)
 mesh = SubResource("sphere_36")
 
-[node name="Sphere39" type="MeshInstance3D" parent="Land"]
+[node name="Sphere39" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(0.14675, 0, -0.98917, 0, 1, 0, 0.98917, 0, 0.14675, -12.35891, 0, -38.5161)
 mesh = SubResource("sphere_37")
 
-[node name="Sphere40" type="MeshInstance3D" parent="Land"]
+[node name="Sphere40" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(0.91432, 0, -0.40499, 0, 1, 0, 0.40499, 0, 0.91432, -19.12169, 0, 18.85141)
 mesh = SubResource("sphere_38")
 
-[node name="Sphere41" type="MeshInstance3D" parent="Land"]
+[node name="Sphere41" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(0.30517, 0, 0.9523, 0, 1, 0, -0.9523, 0, 0.30517, 0.96007, 0, -43.3412)
 mesh = SubResource("sphere_39")
 
-[node name="Sphere42" type="MeshInstance3D" parent="Land"]
+[node name="Sphere42" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(-0.96083, 0, -0.27712, 0, 1, 0, 0.27712, 0, -0.96083, 29.99155, 0, -64.81082)
 mesh = SubResource("sphere_40")
 
-[node name="Sphere43" type="MeshInstance3D" parent="Land"]
+[node name="Sphere43" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(0.17308, 0, 0.98491, 0, 1, 0, -0.98491, 0, 0.17308, -26.61845, 0, -40.1912)
 mesh = SubResource("sphere_41")
 
-[node name="Sphere44" type="MeshInstance3D" parent="Land"]
+[node name="Sphere44" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(0.17479, 0, 0.98461, 0, 1, 0, -0.98461, 0, 0.17479, -40.95688, 0, -1.65709)
 mesh = SubResource("sphere_42")
 
 [node name="Light0" type="OmniLight3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 2, -36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -119.54, 3.8, -268.2)
 light_color = Color(1, 0.25, 0.05, 1)
-light_energy = 2
-omni_range = 12
+light_energy = 4.8
+omni_range = 22.8
 
 [node name="Light1" type="OmniLight3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 2, -26)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154.63, 3.8, -193.7)
 light_color = Color(1, 0.25, 0.05, 1)
-light_energy = 2
-omni_range = 10.5
+light_energy = 4.8
+omni_range = 19.95
 
 [node name="Light2" type="OmniLight3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 2, 12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -83, 3.8, 67.2)
 light_color = Color(1, 0.25, 0.05, 1)
-light_energy = 2
-omni_range = 15
+light_energy = 4.8
+omni_range = 28.5
 
 [node name="Cyl1" type="MeshInstance3D" parent="Town/plot_altar-of-brimstone/Model"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
@@ -1437,8 +1437,8 @@ mesh = SubResource("sphere_60")
 [node name="Light0" type="OmniLight3D" parent="Town/plot_altar-of-brimstone/Model"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11, 1.5)
 light_color = Color(1, 0.5, 0.12, 1)
-light_energy = 5.5
-omni_range = 7.5
+light_energy = 13.2
+omni_range = 14.25
 shadow_enabled = true
 
 [node name="Citadel" type="MeshInstance3D" parent="Town/plot_town-hall/Model"]
@@ -1600,8 +1600,8 @@ mesh = SubResource("box_83")
 [node name="Light0" type="OmniLight3D" parent="Town/plot_blacksmith/Model"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 3.6)
 light_color = Color(1, 0.5, 0.12, 1)
-light_energy = 2.5
-omni_range = 7
+light_energy = 6
+omni_range = 13.3
 
 [node name="Cyl1" type="MeshInstance3D" parent="Town/plot_growth-1/Model"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.35, 0)
@@ -1630,8 +1630,8 @@ mesh = SubResource("cyl_85")
 [node name="Light0" type="OmniLight3D" parent="Town/plot_growth-1/Model"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 light_color = Color(1, 0.25, 0.05, 1)
-light_energy = 1.8
-omni_range = 7
+light_energy = 4.32
+omni_range = 13.3
 
 [node name="Cyl1" type="MeshInstance3D" parent="Town/plot_dwelling-inferno_pit-fiend/Model"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
@@ -1676,8 +1676,8 @@ mesh = SubResource("cyl_89")
 [node name="Light0" type="OmniLight3D" parent="Town/plot_dwelling-inferno_pit-fiend/Model"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 light_color = Color(1, 0.25, 0.05, 1)
-light_energy = 2.5
-omni_range = 8
+light_energy = 6
+omni_range = 15.2
 
 [node name="Box1" type="MeshInstance3D" parent="Town/plot_dwelling-inferno_hell-hound/Model"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 2.6)
@@ -1710,74 +1710,74 @@ mesh = SubResource("prism_93")
 [node name="Village" type="Node3D" parent="Scenery/Streets"]
 
 [node name="House0" type="Marker3D" parent="Scenery/Streets/Village"]
-transform = Transform3D(0.518287, 0, -0.596221, 0, 0.79, 0, 0.596221, 0, 0.518287, 25, 0, -21.5)
+transform = Transform3D(1.30676244, 0, -0.69481791, 0, 1.48, 0, 0.69481791, 0, 1.30676244, 15, 0, -37)
 metadata/size = Vector3(3.2, 3.2, 3.3)
 
 [node name="House1" type="Marker3D" parent="Scenery/Streets/Village"]
-transform = Transform3D(0.74696, 0, -0.257199, 0, 0.79, 0, 0.257199, 0, 0.74696, 28, 0, -24.5)
+transform = Transform3D(1.19394874, 0, -0.60834727, 0, 1.34, 0, 0.60834727, 0, 1.19394874, 21, 0, -23)
 metadata/size = Vector3(3, 2.5, 3.3)
 
 [node name="House2" type="Marker3D" parent="Scenery/Streets/Village"]
-transform = Transform3D(0.64713, 0, 0.453125, 0, 0.79, 0, -0.453125, 0, 0.64713, 32.5, 0, -24.5)
+transform = Transform3D(1.02809439, 0, -1.0646229, 0, 1.48, 0, 1.0646229, 0, 1.02809439, 33, 0, -27)
 metadata/size = Vector3(3.8, 3.1, 2.8)
 
 [node name="House3" type="Marker3D" parent="Scenery/Streets/Village"]
-transform = Transform3D(0.710047, 0, 0.346313, 0, 0.79, 0, -0.346313, 0, 0.710047, 35.5, 0, -27.5)
+transform = Transform3D(1.2334765, 0, -0.52357971, 0, 1.34, 0, 0.52357971, 0, 1.2334765, 23, 0, -13)
 metadata/size = Vector3(3, 2.5, 3)
 
 [node name="Banner0" type="Marker3D" parent="Scenery/Streets/Village"]
-transform = Transform3D(0.898794, 0, 0.438371, 0, 1, 0, -0.438371, 0, 0.898794, 35.5, 2.4, -27.5)
+transform = Transform3D(1.08619573, 0, -0.46106273, 0, 1.18, 0, 0.46106273, 0, 1.08619573, 23, 4.2, -13)
 
 [node name="Town" type="Node3D" parent="Scenery/Streets"]
 
 [node name="House0" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(0.751335, 0, -0.244123, 0, 0.79, 0, 0.244123, 0, 0.751335, -20, 0, -0.5)
+transform = Transform3D(1.21234503, 0, 0.84889313, 0, 1.48, 0, -0.84889313, 0, 1.21234503, -15, 0, -25)
 metadata/size = Vector3(3.9, 2.5, 3.3)
 
 [node name="House1" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(0.727199, 0, -0.308678, 0, 0.79, 0, 0.308678, 0, 0.727199, 26.5, 0, -11)
+transform = Transform3D(1.26860761, 0, -0.76225635, 0, 1.48, 0, 0.76225635, 0, 1.26860761, 35, 0, -3)
 metadata/size = Vector3(3, 2.5, 3.6)
 
 [node name="House2" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(0.737529, 0, 0.283111, 0, 0.79, 0, -0.283111, 0, 0.737529, 32.5, 0, -8)
+transform = Transform3D(1.22697561, 0, -0.8276055, 0, 1.48, 0, 0.8276055, 0, 1.22697561, 43, 0, -33)
 metadata/size = Vector3(3.8, 3.1, 3.2)
 
 [node name="House3" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(0.558614, 0, 0.558614, 0, 0.79, 0, -0.558614, 0, 0.558614, 31, 0, -3.5)
+transform = Transform3D(0.93139418, 0, -1.15017602, 0, 1.48, 0, 1.15017602, 0, 0.93139418, 57, 0, -27)
 metadata/size = Vector3(3, 2.5, 3.5)
 
 [node name="House4" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(0.639123, 0, 0.46435, 0, 0.79, 0, -0.46435, 0, 0.639123, -18.5, 0, -14)
+transform = Transform3D(1.33021519, 0, 0.6487893, 0, 1.48, 0, -0.6487893, 0, 1.33021519, -61, 0, -13)
 metadata/size = Vector3(3.1, 2.9, 3.5)
 
 [node name="Banner0" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(0.809017, 0, 0.587785, 0, 1, 0, -0.587785, 0, 0.809017, -18.5, 2.4, -14)
+transform = Transform3D(1.06057697, 0, 0.51727795, 0, 1.18, 0, -0.51727795, 0, 1.06057697, -61, 4.2, -13)
 
 [node name="City" type="Node3D" parent="Scenery/Streets"]
 
 [node name="House0" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.622528, 0, -0.486373, 0, 0.79, 0, 0.486373, 0, 0.622528, 17.5, 0, -9.5)
+transform = Transform3D(0.8791191, 0, 1.01131084, 0, 1.34, 0, -1.01131084, 0, 0.8791191, -55, 0, -29)
 metadata/size = Vector3(3.7, 2.9, 3.6)
 
 [node name="House1" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.727199, 0, -0.308678, 0, 0.79, 0, 0.308678, 0, 0.727199, 13, 0, -9.5)
+transform = Transform3D(1.36234718, 0, -0.57828207, 0, 1.48, 0, 0.57828207, 0, 1.36234718, 49, 0, -45)
 metadata/size = Vector3(3, 3.1, 3.1)
 
 [node name="House2" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.677162, 0, -0.40688, 0, 0.79, 0, 0.40688, 0, 0.677162, 25, 0, -27.5)
+transform = Transform3D(1.28870679, 0, -0.54702358, 0, 1.4, 0, 0.54702358, 0, 1.28870679, 43, 0, -55)
 metadata/size = Vector3(3.7, 2.6, 2.9)
 
 [node name="House3" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.66255, 0, 0.430265, 0, 0.79, 0, -0.430265, 0, 0.66255, -5, 0, -9.5)
+transform = Transform3D(0.91848264, 0, 1.05659341, 0, 1.4, 0, -1.05659341, 0, 0.91848264, -47, 0, -85)
 metadata/size = Vector3(4, 2.6, 3.3)
 
 [node name="House4" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.710047, 0, 0.346313, 0, 0.79, 0, -0.346313, 0, 0.710047, -0.5, 0, -11)
+transform = Transform3D(0.99581407, 0, -0.89663501, 0, 1.34, 0, 0.89663501, 0, 0.99581407, 45, 0, -69)
 metadata/size = Vector3(3.7, 2.5, 3.2)
 
 [node name="House5" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.727199, 0, 0.308678, 0, 0.79, 0, -0.308678, 0, 0.727199, 35.5, 0, -21.5)
+transform = Transform3D(1.22697561, 0, 0.8276055, 0, 1.48, 0, -0.8276055, 0, 1.22697561, -3, 0, -3)
 metadata/size = Vector3(3.3, 2.5, 2.9)
 
 [node name="Banner0" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.920505, 0, 0.390731, 0, 1, 0, -0.390731, 0, 0.920505, 35.5, 2.4, -21.5)
+transform = Transform3D(0.97826434, 0, 0.65984763, 0, 1.18, 0, -0.65984763, 0, 0.97826434, -3, 4.2, -3)

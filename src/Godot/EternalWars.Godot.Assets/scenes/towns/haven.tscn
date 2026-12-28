@@ -34,7 +34,7 @@ fog_mode = 0
 fog_light_color = Color(0.62, 0.74, 0.88, 1)
 fog_light_energy = 1.0
 fog_sun_scatter = 0.1
-fog_density = 0.00091
+fog_density = 0.0002
 fog_aerial_perspective = 0.35
 fog_sky_affect = 0.15
 adjustment_enabled = true
@@ -189,8 +189,8 @@ size = Vector3(5.6, 5, 1)
 size = Vector3(5, 4.4, 1.8)
 
 [node name="Haven" type="Node3D"]
-metadata/verges = PackedVector3Array(-15, 2.14, 13, -14.64, 1.24, 11.73, -12, 1.79, 10, -11.42, 1.04, 8.81, -1, 1.86, 6, -0.1, 1.08, 6.97, 4, 1.7, -4, 2.88, 0.98, -3.31, 11, 2.3, -3, 11.55, 1.33, -4.2, 15, 2.18, 5, 14.98, 1.26, 6.32, 21, 2.03, 8, 20.48, 1.18, 9.21, 30, 1.57, 14, 28.74, 0.91, 14.4, 33, 2.25, 4, 31.98, 1.3, 4.84)
-metadata/sky_horizon = 0.8745
+metadata/verges = PackedVector3Array(-42.747, 3.68, 14, -41.8137, 2.13, 14, -34.944, 3.08, 14, -33.4293, 1.79, 14, -6.6543, 3.2, 14, -4.0992, 1.86, 14, 7.76238, 2.92, -54.25, 4.30764, 1.69, -47.825, 28.8672, 3.96, -44.9375, 30.93576, 2.29, -56.1125, 36.49782, 2.17, 14, 50.889, 3.49, 14, 49.5426, 2.03, 14, 74.298, 2.7, 14, 71.0238, 1.57, 14, 83.90436, 2.24, 14, -39.075, 4.69, 14, -35.52438, 2.51, 14, -42.39918, 1.71, 14, -30.4815, 3.98, 14, -26.90334, 2.31, 14, -33.82302, 1.56, 14, -19.95, 4.18, 14, -16.431, 2.96, 14, -23.163, 1.94, 14, 13.71, 3.42, 14, 10.497, 1.89, 14, 42.78, 4.63, 14, 46.299, 2.87, 14, 39.567, 1.98, 14, 73.80024, 4.5, 14, 77.08158, 2.1, 14, 70.89222, 1.73, 14, 85.9617, 4.39, 11.75, 83.12712, 1.94, 13.625, 85.65672, 4.37, -12, 88.77894, 2.65, -13.25, 82.88436, 1.96, -10.125, 89.01456, 4.34, -19.5, 92.10618, 2.24, -20.75, 86.26872, 1.41, -17.625)
+metadata/sky_horizon = 0.711
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("environment")
@@ -200,29 +200,29 @@ transform = Transform3D(0.74807, 0.36694, -0.55294, -0, 0.83322, 0.55294, 0.6636
 light_color = Color(1, 0.946, 0.825, 1)
 light_energy = 1.67
 shadow_enabled = true
-directional_shadow_max_distance = 144.0
+directional_shadow_max_distance = 740.0
 shadow_blur = 1.35
 shadow_normal_bias = 1.1
 directional_shadow_blend_splits = true
 
 [node name="Camera" type="Camera3D" parent="."]
-transform = Transform3D(0.99945, -0.009638, 0.031723, 0, 0.956814, 0.290702, -0.033155, -0.290542, 0.956288, 6, 26, 66)
+transform = Transform3D(1, 0, 0, 0, 0.9945219, 0.10452846, 0, -0.10452846, 0.9945219, 3, 45, 171)
 current = true
-fov = 40.0
+fov = 30.0
 far = 1500.0
 
 [node name="Town" type="Node3D" parent="."]
 
 [node name="ReserveA" type="Marker3D" parent="Town"]
-position = Vector3(-8, 0, 14)
+position = Vector3(-20, 0, -5)
 metadata/size = Vector3(5, 6, 5)
 
 [node name="ReserveB" type="Marker3D" parent="Town"]
-position = Vector3(17, 0, 13)
+position = Vector3(40, 0, -2)
 metadata/size = Vector3(5, 6, 5)
 
 [node name="plot_town-hall" type="Marker3D" parent="Town"]
-transform = Transform3D(0.927184, 0, -0.374607, 0, 1, 0, 0.374607, 0, 0.927184, 22.603581, 8, -25.105155)
+transform = Transform3D(6.80371201, 0, 3.13952694, 0, 3.21147, 0, -3.02920776, 0, 7.05149295, -109, 21, -371)
 metadata/size = Vector3(9.9, 17.9, 7.3)
 
 [node name="Model" type="Node3D" parent="Town/plot_town-hall"]
@@ -240,9 +240,9 @@ shape = SubResource("hover_town_hall_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
 
 [node name="plot_fort" type="Marker3D" parent="Town"]
-transform = Transform3D(0.927184, 0, -0.374607, 0, 1, 0, 0.374607, 0, 0.927184, 20, 8, -24)
+transform = Transform3D(4.8313671, 0, -1.56980633, 0, 5.08, 0, 1.56980633, 0, 4.8313671, 121, 32, -410.35)
 metadata/size = Vector3(24.6, 16.4, 18.8)
-metadata/stair_foot = Vector2(8, -3)
+metadata/stair_foot = Vector2(56, -242)
 
 [node name="Model" type="Node3D" parent="Town/plot_fort"]
 
@@ -291,7 +291,7 @@ shape = SubResource("hover_fort_8")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 7)
 
 [node name="plot_mage-guild" type="Marker3D" parent="Town"]
-transform = Transform3D(0.909436, 0, 0.483556, 0, 1.03, 0, -0.483556, 0, 0.909436, -1, 4, -26)
+transform = Transform3D(3.45125298, 0, 0.92476045, 0, 3.573, 0, -0.92476045, 0, 3.45125298, 25, 11, -286)
 metadata/size = Vector3(5.1, 19.5, 4.8)
 
 [node name="Model" type="Node3D" parent="Town/plot_mage-guild"]
@@ -309,7 +309,7 @@ shape = SubResource("hover_mage_guild_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
 
 [node name="plot_tavern" type="Marker3D" parent="Town"]
-transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, -4.5, 0, 4)
+transform = Transform3D(1.47222465, 0, 0.71805194, 0, 1.638, 0, -0.71805194, 0, 1.47222465, -15, 0, -36)
 metadata/size = Vector3(7.6, 8.1, 5.8)
 
 [node name="Model" type="Node3D" parent="Town/plot_tavern"]
@@ -327,7 +327,7 @@ shape = SubResource("hover_tavern_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_blacksmith" type="Marker3D" parent="Town"]
-transform = Transform3D(0.962082, 0, -0.533291, 0, 1.1, 0, 0.533291, 0, 0.962082, 8, 0, 5)
+transform = Transform3D(1.4955997, 0, -0.82902445, 0, 1.71, 0, 0.82902445, 0, 1.4955997, 18, 0, -34)
 metadata/size = Vector3(6.2, 7.4, 5.2)
 
 [node name="Model" type="Node3D" parent="Town/plot_blacksmith"]
@@ -345,7 +345,7 @@ shape = SubResource("hover_blacksmith_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
 
 [node name="plot_stables" type="Marker3D" parent="Town"]
-transform = Transform3D(0.898926, 0, -0.274829, 0, 0.94, 0, 0.274829, 0, 0.898926, 23, 0, 0)
+transform = Transform3D(2.11924126, 0, -0.56784898, 0, 2.194, 0, 0.56784898, 0, 2.11924126, 77, 0, -132)
 metadata/size = Vector3(14.8, 6.2, 9.3)
 
 [node name="Model" type="Node3D" parent="Town/plot_stables"]
@@ -363,7 +363,7 @@ shape = SubResource("hover_stables_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="plot_dwelling-haven_archer" type="Marker3D" parent="Town"]
-transform = Transform3D(0.958585, 0, -0.203753, 0, 0.98, 0, 0.203753, 0, 0.958585, 23, 0, 13)
+transform = Transform3D(2.56839677, 0, -0.68819984, 0, 2.659, 0, 0.68819984, 0, 2.56839677, 54, 0, -13)
 metadata/size = Vector3(6.5, 2.6, 1.8)
 
 [node name="Model" type="Node3D" parent="Town/plot_dwelling-haven_archer"]
@@ -381,7 +381,7 @@ shape = SubResource("hover_dwelling_haven_archer_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 
 [node name="plot_dwelling-haven_monk" type="Marker3D" parent="Town"]
-transform = Transform3D(0.835535, 0, 0.585048, 0, 1.02, 0, -0.585048, 0, 0.835535, -14, 3, -17)
+transform = Transform3D(2.36806544, 0, 1.25912273, 0, 2.682, 0, -1.25912273, 0, 2.36806544, -95, 5, -154)
 metadata/size = Vector3(7.3, 14.8, 13.9)
 
 [node name="Model" type="Node3D" parent="Town/plot_dwelling-haven_monk"]
@@ -403,7 +403,7 @@ shape = SubResource("hover_dwelling_haven_monk_1")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
 
 [node name="plot_marketplace" type="Marker3D" parent="Town"]
-transform = Transform3D(0.997564, 0, 0.069756, 0, 1, 0, -0.069756, 0, 0.997564, -17, 0, 8)
+transform = Transform3D(1.64598068, 0, 0.11509818, 0, 1.65, 0, -0.11509818, 0, 1.64598068, -58, 0, -17)
 metadata/size = Vector3(7.2, 10.2, 5.6)
 
 [node name="Model" type="Node3D" parent="Town/plot_marketplace"]
@@ -437,91 +437,91 @@ shape = SubResource("hover_marketplace_4")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2, 0)
 
 [node name="plot_caravan" type="Marker3D" parent="Town"]
-transform = Transform3D(0.754424, 0, -0.508866, 0, 0.91, 0, 0.508866, 0, 0.754424, 2, 0, 12)
+transform = Transform3D(1.57606145, 0, -0.83800674, 0, 1.785, 0, 0.83800674, 0, 1.57606145, 2, 0, -12)
 metadata/size = Vector3(6.1, 4.8, 5.3)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_caravan"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="plot_grail" type="Marker3D" parent="Town"]
-transform = Transform3D(0.970296, 0, -0.241922, 0, 1, 0, 0.241922, 0, 0.970296, 6, 6, -37)
+transform = Transform3D(4.38210125, 0, -0.93144437, 0, 4.48, 0, 0.93144437, 0, 4.38210125, 171, 27, -327)
 metadata/size = Vector3(5.4, 11.2, 5.4)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_grail"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_school-sylvan" type="Marker3D" parent="Town"]
-transform = Transform3D(0.75649, 0, 0.591035, 0, 0.96, 0, -0.591035, 0, 0.75649, -1, 0, -7)
+transform = Transform3D(1.84620071, 0, 1.15363424, 0, 2.177, 0, -1.15363424, 0, 1.84620071, 6, 0, -119)
 metadata/size = Vector3(4.7, 7.2, 4.4)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_school-sylvan"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
 
 [node name="plot_school-academy" type="Marker3D" parent="Town"]
-transform = Transform3D(0.769375, 0, -0.623027, 0, 0.99, 0, 0.623027, 0, 0.769375, 32, 1.8, -9)
+transform = Transform3D(3.1153954, 0, -1.72689187, 0, 3.562, 0, 1.72689187, 0, 3.1153954, 121, 6, -191)
 metadata/size = Vector3(4.2, 8, 4.5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_school-academy"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
 
 [node name="plot_growth-1" type="Marker3D" parent="Town"]
-transform = Transform3D(0.789342, 0, -0.287297, 0, 0.84, 0, 0.287297, 0, 0.789342, 11, 0, 13)
+transform = Transform3D(1.83897846, 0, -0.66933342, 0, 1.957, 0, 0.66933342, 0, 1.83897846, 27, 0, -12)
 metadata/size = Vector3(5.4, 4.2, 5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_growth-1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="plot_growth-2" type="Marker3D" parent="Town"]
-transform = Transform3D(0.956305, 0, 0.292372, 0, 1, 0, -0.292372, 0, 0.956305, -17.9, 4.4, -4)
+transform = Transform3D(2.10209239, 0, 0.76509906, 0, 2.237, 0, -0.76509906, 0, 2.10209239, -67, 5, -76)
 metadata/size = Vector3(5.6, 6.5, 4.9)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_growth-2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="plot_dwelling-haven_footman" type="Marker3D" parent="Town"]
-transform = Transform3D(0.877566, 0, -0.336866, 0, 0.94, 0, 0.336866, 0, 0.877566, -10, 1.5, -4)
+transform = Transform3D(2.39278798, 0, 1.27226794, 0, 2.71, 0, -1.27226794, 0, 2.39278798, -41, 3, -105)
 metadata/size = Vector3(4.3, 8, 5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-haven_footman"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="plot_dwelling-haven_pikeman" type="Marker3D" parent="Town"]
-transform = Transform3D(0.895361, 0, 0.603928, 0, 1.08, 0, -0.603928, 0, 0.895361, -24.5, 1.7, -11.8)
+transform = Transform3D(2.96747434, 0, 2.15599631, 0, 3.668, 0, -2.15599631, 0, 2.96747434, -123, 6, -192)
 metadata/size = Vector3(4.3, 7.2, 4.6)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-haven_pikeman"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="plot_dwelling-haven_zealot" type="Marker3D" parent="Town"]
-transform = Transform3D(0.925741, 0, 0.556241, 0, 1.08, 0, -0.556241, 0, 0.925741, -26, 2.6, -20)
+transform = Transform3D(3.46844622, 0, 1.69167426, 0, 3.859, 0, -1.69167426, 0, 3.46844622, -15, 5, -198)
 metadata/size = Vector3(5.2, 8.1, 5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-haven_zealot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="plot_dwelling-haven_griffin" type="Marker3D" parent="Town"]
-transform = Transform3D(1.01539, 0, 0.539892, 0, 1.15, 0, -0.539892, 0, 1.01539, -27, 7, -33)
+transform = Transform3D(4.32379436, 0, 2.29900224, 0, 4.897, 0, -2.29900224, 0, 4.32379436, -190, 29, -401)
 metadata/size = Vector3(4.8, 8.6, 5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-haven_griffin"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="plot_dwelling-haven_lancer" type="Marker3D" parent="Town"]
-transform = Transform3D(0.746282, 0, -0.466329, 0, 0.88, 0, 0.466329, 0, 0.746282, 28, 0, 9)
+transform = Transform3D(2.14034675, 0, -1.28605007, 0, 2.497, 0, 1.28605007, 0, 2.14034675, 76, 0, -52)
 metadata/size = Vector3(5.2, 7, 5.2)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-haven_lancer"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="plot_dwelling-haven_paladin" type="Marker3D" parent="Town"]
-transform = Transform3D(0.928522, 0, -0.626296, 0, 1.12, 0, 0.626296, 0, 0.928522, 36, 5, -20)
+transform = Transform3D(4.10583137, 0, 2.46703238, 0, 4.79, 0, -2.46703238, 0, 4.10583137, -34, 20, -247)
 metadata/size = Vector3(5.2, 9.1, 5.2)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-haven_paladin"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="plot_dwelling-haven_radiant-spirit" type="Marker3D" parent="Town"]
-transform = Transform3D(1.064282, 0, 0.408539, 0, 1.14, 0, -0.408539, 0, 1.064282, -7, 6, -34)
+transform = Transform3D(5.10107272, 0, 1.75644019, 0, 5.395, 0, -1.75644019, 0, 5.10107272, -17, 34, -455.34)
 metadata/size = Vector3(5.6, 8.1, 5.5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-haven_radiant-spirit"]
@@ -784,8 +784,8 @@ material = SubResource("orb")
 [node name="OrbLight" type="OmniLight3D" parent="Town/plot_mage-guild/Model"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18.4, 0)
 light_color = Color(0.3, 0.5, 1, 1)
-light_energy = 2.0
-omni_range = 9.0
+light_energy = 4.8
+omni_range = 17.1
 
 [node name="Tavern" type="CSGBox3D" parent="Town/plot_tavern/Model"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
@@ -834,8 +834,8 @@ material = SubResource("forge")
 [node name="ForgeLight" type="OmniLight3D" parent="Town/plot_blacksmith/Model"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 3.4)
 light_color = Color(1, 0.5, 0.15, 1)
-light_energy = 2.5
-omni_range = 5.0
+light_energy = 6
+omni_range = 9.5
 
 [node name="Stables" type="CSGBox3D" parent="Town/plot_stables/Model"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
@@ -959,7 +959,7 @@ depth = 0.05
 material = SubResource("banner")
 
 [node name="Pine0" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.62, 5.13, -55.78)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -48.345, 8.4645, -415.56)
 radius = 2.87
 height = 10.25
 sides = 7
@@ -967,7 +967,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine2" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.43, 4.77, -58.38)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -26.475, 7.8705, -434.93)
 radius = 2.67
 height = 9.54
 sides = 7
@@ -975,7 +975,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine3" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.25, 3.67, -47.86)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -186.056, 6.0555, -356.56)
 radius = 2.06
 height = 7.35
 sides = 7
@@ -983,7 +983,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine4" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.93, 5.57, -48.11)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -160.361, 9.1905, -358.42)
 radius = 3.12
 height = 11.13
 sides = 7
@@ -991,7 +991,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine5" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.62, 5.07, -53.75)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -152.745, 8.3655, -400.44)
 radius = 2.84
 height = 10.14
 sides = 7
@@ -999,7 +999,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine6" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.77, 4.49, -43.84)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 250.152, 7.4085, -326.61)
 radius = 2.52
 height = 8.98
 sides = 7
@@ -1007,7 +1007,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine7" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.63, 5.65, -58.7)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 292.26, 9.3225, -437.32)
 radius = 3.16
 height = 11.29
 sides = 7
@@ -1015,7 +1015,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine8" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.04, 3.79, -55.96)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -66.199, 6.2535, -416.9)
 radius = 2.12
 height = 7.59
 sides = 7
@@ -1023,7 +1023,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine9" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.15, 3.95, -37.15)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -47.186, 6.5175, -276.77)
 radius = 2.21
 height = 7.9
 sides = 7
@@ -1031,7 +1031,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine10" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.16, 4.43, -42.11)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 76.623, 7.3095, -313.72)
 radius = 2.48
 height = 8.86
 sides = 7
@@ -1039,7 +1039,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine11" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.77, 3.65, -58.24)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 68.531, 6.0225, -433.89)
 radius = 2.04
 height = 7.3
 sides = 7
@@ -1047,7 +1047,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine13" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.76, 4.96, -51.2)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 5.745, 8.184, -381.44)
 radius = 2.78
 height = 9.93
 sides = 7
@@ -1055,7 +1055,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine14" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.32, 5.49, -51.61)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 18.863, 9.0585, -384.49)
 radius = 3.07
 height = 10.97
 sides = 7
@@ -1063,7 +1063,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine15" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.9, 4.94, -53.17)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 146.955, 8.151, -396.12)
 radius = 2.76
 height = 9.87
 sides = 7
@@ -1071,7 +1071,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine16" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.52, 5.32, -35.5)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 47.34, 8.778, -264.48)
 radius = 2.98
 height = 10.65
 sides = 7
@@ -1079,7 +1079,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine17" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.21, 3.8, -32.56)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -53.518, 6.27, -242.57)
 radius = 2.13
 height = 7.59
 sides = 7
@@ -1087,7 +1087,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine18" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.81, 3.88, -38.8)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 1.009, 6.402, -289.06)
 radius = 2.17
 height = 7.76
 sides = 7
@@ -1095,7 +1095,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine19" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.9, 5.17, -58.9)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 37.898, 8.5305, -438.8)
 radius = 2.9
 height = 10.34
 sides = 7
@@ -1103,7 +1103,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine20" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.46, 5.69, -43.96)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 164.2, 9.3885, -327.5)
 radius = 3.19
 height = 11.38
 sides = 7
@@ -1111,7 +1111,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine21" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.63, 4.99, -40.53)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -46.529, 8.2335, -301.95)
 radius = 2.79
 height = 9.97
 sides = 7
@@ -1119,7 +1119,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine22" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.99, 5.6, -47.23)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 79.894, 9.24, -351.86)
 radius = 3.14
 height = 11.2
 sides = 7
@@ -1127,7 +1127,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine23" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.47, 5.16, -46.73)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 256.474, 8.514, -348.14)
 radius = 2.89
 height = 10.32
 sides = 7
@@ -1135,7 +1135,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine25" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.71, 5.55, -32.19)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 96.648, 9.1575, -239.82)
 radius = 3.11
 height = 11.11
 sides = 7
@@ -1143,7 +1143,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine26" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.54, 5.17, -49.2)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -65.625, 8.5305, -366.54)
 radius = 2.9
 height = 10.34
 sides = 7
@@ -1151,7 +1151,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine27" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.74, 3.92, -47.07)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -191.681, 6.468, -350.67)
 radius = 2.2
 height = 7.84
 sides = 7
@@ -1159,7 +1159,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine28" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.29, 5.42, -58.35)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -156.244, 8.943, -434.71)
 radius = 3.04
 height = 10.84
 sides = 7
@@ -1167,7 +1167,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine29" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.07, 4.48, -53.07)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -149.134, 7.392, -395.37)
 radius = 2.51
 height = 8.95
 sides = 7
@@ -1175,7 +1175,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine30" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.14, 4.62, -57.74)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 237.506, 7.623, -430.16)
 radius = 2.59
 height = 9.25
 sides = 7
@@ -1183,7 +1183,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine31" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.94, 5.55, -35.27)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 57.668, 9.1575, -262.76)
 radius = 3.11
 height = 11.1
 sides = 7
@@ -1191,7 +1191,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine32" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.4, 4.54, -52.2)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 230.43, 7.491, -388.89)
 radius = 2.54
 height = 9.08
 sides = 7
@@ -1199,7 +1199,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine33" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.12, 5.89, -35.24)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -24.537, 9.7185, -262.54)
 radius = 3.3
 height = 11.79
 sides = 7
@@ -1207,7 +1207,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine34" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.91, 4.08, -55.07)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -138.592, 6.732, -410.27)
 radius = 2.28
 height = 8.16
 sides = 7
@@ -1215,7 +1215,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine35" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.67, 4.97, -46.42)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -88.406, 8.2005, -345.83)
 radius = 2.78
 height = 9.95
 sides = 7
@@ -1223,7 +1223,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine36" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.73, 4.55, -59.89)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -80.239, 7.5075, -446.18)
 radius = 2.55
 height = 9.09
 sides = 7
@@ -1231,7 +1231,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine37" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.07, 5.88, -44.14)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -22.054, 9.702, -328.84)
 radius = 3.29
 height = 11.77
 sides = 7
@@ -1239,7 +1239,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine38" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.05, 5.04, -45.57)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 131.43, 8.316, -339.5)
 radius = 2.82
 height = 10.09
 sides = 7
@@ -1247,7 +1247,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine39" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.62, 5.75, -58.49)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 135.615, 9.4875, -435.75)
 radius = 3.22
 height = 11.5
 sides = 7
@@ -1255,7 +1255,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine40" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 5.49, -35.51)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 157.533, 9.0585, -264.55)
 radius = 3.08
 height = 10.99
 sides = 7
@@ -1263,7 +1263,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine41" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.76, 3.76, -48.83)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -11.828, 6.204, -363.78)
 radius = 2.1
 height = 7.52
 sides = 7
@@ -1271,7 +1271,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine42" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.43, 3.67, -58.26)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 113.745, 6.0555, -434.04)
 radius = 2.05
 height = 7.34
 sides = 7
@@ -1279,7 +1279,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine43" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.12, 4.35, -55.46)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -108.375, 7.1775, -413.18)
 radius = 2.44
 height = 8.7
 sides = 7
@@ -1287,7 +1287,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine44" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.74, 3.88, -59.99)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -189.904, 6.402, -446.93)
 radius = 2.17
 height = 7.76
 sides = 7
@@ -1295,7 +1295,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine45" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.85, 3.56, -49.82)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -157.976, 5.874, -371.16)
 radius = 2.0
 height = 7.13
 sides = 7
@@ -1303,7 +1303,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine46" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.43, 3.87, -42.81)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 213.462, 6.3855, -318.93)
 radius = 2.17
 height = 7.74
 sides = 7
@@ -1311,7 +1311,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine47" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.77, 4.41, -50.27)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -82.702, 7.2765, -374.51)
 radius = 2.47
 height = 8.82
 sides = 7
@@ -1319,7 +1319,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine49" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.31, 4.71, -46.95)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 280.639, 7.7715, -349.78)
 radius = 2.64
 height = 9.42
 sides = 7
@@ -1327,7 +1327,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine50" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.41, 4.36, -57.14)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -172.522, 7.194, -425.69)
 radius = 2.44
 height = 8.71
 sides = 7
@@ -1335,7 +1335,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine51" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.52, 3.9, -36.79)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -66.156, 6.435, -274.09)
 radius = 2.19
 height = 7.81
 sides = 7
@@ -1343,7 +1343,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine53" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.83, 4.86, -55.9)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 58.406, 8.019, -416.46)
 radius = 2.72
 height = 9.72
 sides = 7
@@ -1351,7 +1351,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine54" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.3, 5.95, -45.21)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -185.595, 9.8175, -336.81)
 radius = 3.33
 height = 11.89
 sides = 7
@@ -1359,7 +1359,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine55" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.33, 4.15, -40.51)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 203.663, 6.8475, -301.8)
 radius = 2.33
 height = 8.31
 sides = 7
@@ -1367,7 +1367,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine56" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.33, 5.43, -55.32)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -25.946, 8.9595, -412.13)
 radius = 3.04
 height = 10.86
 sides = 7
@@ -1375,7 +1375,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine57" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.26, 4.32, -38.19)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 51.927, 7.128, -284.52)
 radius = 2.42
 height = 8.65
 sides = 7
@@ -1383,7 +1383,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine58" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.7, 5.96, -37.28)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -84.915, 9.834, -277.74)
 radius = 3.34
 height = 11.92
 sides = 7
@@ -1391,7 +1391,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="Pine59" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.26, 5.55, -37.43)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 192.706, 9.1575, -278.85)
 radius = 3.11
 height = 11.09
 sides = 7
@@ -1399,7 +1399,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="PineRight0" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.76, 4.54, -20.93)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 161.14, 7.491, -155.93)
 radius = 2.54
 height = 9.07
 sides = 7
@@ -1407,7 +1407,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="PineRight1" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.53, 3.56, -28.84)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 148.91, 5.874, -214.86)
 radius = 1.99
 height = 7.11
 sides = 7
@@ -1415,7 +1415,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="PineRight2" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.71, 4.89, -19.63)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 124.63, 8.0685, -146.24)
 radius = 2.74
 height = 9.77
 sides = 7
@@ -1423,7 +1423,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="PineRight3" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.96, 5.37, -12.11)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 153.02, 8.8605, -90.22)
 radius = 3.01
 height = 10.75
 sides = 7
@@ -1431,7 +1431,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="PineRight4" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.71, 4.23, 8.2)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 100.11, 6.9795, 45.92)
 radius = 2.37
 height = 8.46
 sides = 7
@@ -1439,7 +1439,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="PineRight5" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.29, 3.89, -20.93)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 122.8, 6.4185, -155.93)
 radius = 2.18
 height = 7.79
 sides = 7
@@ -1447,7 +1447,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="PineRight6" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.9, 5.3, -5.04)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 91.93, 8.745, -37.55)
 radius = 2.97
 height = 10.6
 sides = 7
@@ -1455,7 +1455,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="PineRight7" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.17, 4.81, -10.82)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 142.27, 7.9365, -80.61)
 radius = 2.69
 height = 9.61
 sides = 7
@@ -1463,7 +1463,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="PineRight8" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.19, 4.82, -26.61)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 180.04, 7.953, -198.24)
 radius = 2.7
 height = 9.64
 sides = 7
@@ -1471,7 +1471,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="PineRight9" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.83, 5, 1.29)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 114.11, 8.25, 7.22)
 radius = 2.8
 height = 10.0
 sides = 7
@@ -1479,7 +1479,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="PineRight10" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.47, 5.08, -22.86)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 146.02, 8.382, -170.31)
 radius = 2.84
 height = 10.16
 sides = 7
@@ -1487,7 +1487,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="PineRight11" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.98, 5.44, 2.03)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 84.81, 8.976, 11.37)
 radius = 3.05
 height = 10.89
 sides = 7
@@ -1495,7 +1495,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="PineRight12" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.5, 5.39, -13.94)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 121.15, 8.8935, -103.85)
 radius = 3.02
 height = 10.79
 sides = 7
@@ -1503,7 +1503,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="PineRight13" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4, 3.75, -23.2)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 165.64, 6.1875, -172.84)
 radius = 2.1
 height = 7.51
 sides = 7
@@ -1511,7 +1511,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="PineRight14" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.63, 5.11, 6.19)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 68.71, 8.4315, 34.66)
 radius = 2.86
 height = 10.23
 sides = 7
@@ -1519,7 +1519,7 @@ material = SubResource("pine")
 cone = true
 
 [node name="PineRight15" type="CSGCylinder3D" parent="Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.51, 5.46, 3.06)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 74.14, 9.009, 17.14)
 radius = 3.06
 height = 10.92
 sides = 7
@@ -1636,21 +1636,21 @@ radial_segments = 10
 rings = 5
 material = SubResource("pine")
 
-[node name="RockFront1" type="CSGSphere3D" parent="Town"]
+[node name="RockFront1" type="CSGSphere3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.3, 24)
 radius = 2.4
 radial_segments = 8
 rings = 4
 material = SubResource("rock")
 
-[node name="RockFront2" type="CSGSphere3D" parent="Town"]
+[node name="RockFront2" type="CSGSphere3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.2, 22)
 radius = 1.6
 radial_segments = 8
 rings = 4
 material = SubResource("rock")
 
-[node name="RockFront3" type="CSGSphere3D" parent="Town"]
+[node name="RockFront3" type="CSGSphere3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.1, 21)
 radius = 1.2
 radial_segments = 8
@@ -1664,74 +1664,74 @@ material = SubResource("rock")
 [node name="Village" type="Node3D" parent="Scenery/Streets"]
 
 [node name="House0" type="Marker3D" parent="Scenery/Streets/Village"]
-transform = Transform3D(0.64713, 0, -0.453125, 0, 0.79, 0, 0.453125, 0, 0.64713, -6.5, 0, -20)
+transform = Transform3D(1.18314977, 0, -0.62909189, 0, 1.34, 0, 0.62909189, 0, 1.18314977, 85, 0, -61)
 metadata/size = Vector3(3, 2.8, 3.5)
 
 [node name="House1" type="Marker3D" parent="Scenery/Streets/Village"]
-transform = Transform3D(0.65494, 0, -0.441762, 0, 0.79, 0, 0.441762, 0, 0.65494, -11, 0, -26)
+transform = Transform3D(0.9903133, 0, -1.09985434, 0, 1.48, 0, 1.09985434, 0, 0.9903133, 87, 0, -47)
 metadata/size = Vector3(3.9, 2.4, 3.3)
 
 [node name="House2" type="Marker3D" parent="Scenery/Streets/Village"]
-transform = Transform3D(0.68416, 0, 0.395, 0, 0.79, 0, -0.395, 0, 0.68416, -14, 0, -30.5)
+transform = Transform3D(1.22697561, 0, -0.8276055, 0, 1.48, 0, 0.8276055, 0, 1.22697561, 75, 0, -39)
 metadata/size = Vector3(3, 2.9, 3)
 
 [node name="House3" type="Marker3D" parent="Scenery/Streets/Village"]
-transform = Transform3D(0.669958, 0, 0.418636, 0, 0.79, 0, -0.418636, 0, 0.669958, -15.5, 0, -35)
+transform = Transform3D(1.23612663, 0, -0.65726019, 0, 1.4, 0, 0.65726019, 0, 1.23612663, 73, 0, -27)
 metadata/size = Vector3(3.2, 2.4, 3.4)
 
 [node name="Banner0" type="Marker3D" parent="Scenery/Streets/Village"]
-transform = Transform3D(0.848048, 0, 0.529919, 0, 1, 0, -0.529919, 0, 0.848048, -15.5, 2.4, -35)
+transform = Transform3D(1.04187816, 0, -0.55397644, 0, 1.18, 0, 0.55397644, 0, 1.04187816, 73, 4.2, -27)
 
 [node name="Town" type="Node3D" parent="Scenery/Streets"]
 
 [node name="House0" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(0.558614, 0, -0.558614, 0, 0.79, 0, 0.558614, 0, 0.558614, 1, 0, -14)
+transform = Transform3D(1.09766374, 0, 0.76859242, 0, 1.34, 0, -0.76859242, 0, 1.09766374, -33, 0, -39)
 metadata/size = Vector3(3.2, 3.1, 3)
 
 [node name="House1" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(0.710047, 0, 0.346313, 0, 0.79, 0, -0.346313, 0, 0.710047, 4, 0, -9.5)
+transform = Transform3D(1.20438402, 0, 0.58741734, 0, 1.34, 0, -0.58741734, 0, 1.20438402, -47, 0, -35)
 metadata/size = Vector3(3.1, 3.4, 3)
 
 [node name="House2" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(0.64713, 0, 0.453125, 0, 0.79, 0, -0.453125, 0, 0.64713, 7, 0, -12.5)
+transform = Transform3D(1.01131084, 0, 0.8791191, 0, 1.34, 0, -0.8791191, 0, 1.01131084, -19, 0, -53)
 metadata/size = Vector3(3.7, 3.4, 3.3)
 
 [node name="House3" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(0.727199, 0, 0.308678, 0, 0.79, 0, -0.308678, 0, 0.727199, -3.5, 0, -15.5)
+transform = Transform3D(1.39658967, 0, 0.09765906, 0, 1.4, 0, -0.09765906, 0, 1.39658967, -1, 0, -41)
 metadata/size = Vector3(3.4, 2.5, 2.9)
 
 [node name="House4" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(0.710047, 0, 0.346313, 0, 0.79, 0, -0.346313, 0, 0.710047, 28, 0, -35)
+transform = Transform3D(0.8791191, 0, 1.01131084, 0, 1.34, 0, -1.01131084, 0, 0.8791191, -29, 0, -1)
 metadata/size = Vector3(3.7, 2.6, 3.5)
 
 [node name="Banner0" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(0.898794, 0, 0.438371, 0, 1, 0, -0.438371, 0, 0.898794, 28, 2.4, -35)
+transform = Transform3D(0.77414965, 0, 0.8905573, 0, 1.18, 0, -0.8905573, 0, 0.77414965, -29, 4.2, -1)
 
 [node name="City" type="Node3D" parent="Scenery/Streets"]
 
 [node name="House0" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.630922, 0, -0.475434, 0, 0.79, 0, 0.475434, 0, 0.630922, 32.5, 0, -33.5)
+transform = Transform3D(1.18314977, 0, 0.62909189, 0, 1.34, 0, -0.62909189, 0, 1.18314977, -9, 0, -1)
 metadata/size = Vector3(3, 2.5, 3.2)
 
 [node name="House1" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.64713, 0, -0.453125, 0, 0.79, 0, 0.453125, 0, 0.64713, -0.5, 0, -18.5)
+transform = Transform3D(1.25918811, 0, -0.45830699, 0, 1.34, 0, 0.45830699, 0, 1.25918811, 5, 0, -29)
 metadata/size = Vector3(3.6, 2.9, 3.2)
 
 [node name="House2" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.710047, 0, 0.346313, 0, 0.79, 0, -0.346313, 0, 0.710047, 2.5, 0, -21.5)
+transform = Transform3D(1.19734515, 0, -0.86992217, 0, 1.48, 0, 0.86992217, 0, 1.19734515, 9, 0, -1)
 metadata/size = Vector3(3.7, 2.5, 2.9)
 
 [node name="House3" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.759397, 0, 0.217754, 0, 0.79, 0, -0.217754, 0, 0.759397, 17.5, 0, 7)
+transform = Transform3D(1.25831166, 0, 0.61371961, 0, 1.4, 0, -0.61371961, 0, 1.25831166, -25, 0, -97)
 metadata/size = Vector3(2.9, 2.5, 3.3)
 
 [node name="House4" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.64713, 0, 0.453125, 0, 0.79, 0, -0.453125, 0, 0.64713, -20, 0, -26)
+transform = Transform3D(1.31868966, 0, -0.67190594, 0, 1.48, 0, 0.67190594, 0, 1.31868966, 11, 0, -19)
 metadata/size = Vector3(2.9, 3, 3.4)
 
 [node name="House5" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.727199, 0, -0.308678, 0, 0.79, 0, 0.308678, 0, 0.727199, -24.5, 0, -27.5)
+transform = Transform3D(1.17199041, 0, 0.64964489, 0, 1.34, 0, -0.64964489, 0, 1.17199041, -19, 0, -13)
 metadata/size = Vector3(3.6, 3.3, 3.1)
 
 [node name="Banner0" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.920505, 0, -0.390731, 0, 1, 0, 0.390731, 0, 0.920505, -24.5, 2.4, -27.5)
+transform = Transform3D(1.03205125, 0, 0.57207535, 0, 1.18, 0, -0.57207535, 0, 1.03205125, -19, 4.2, -13)

@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dungeon · Town camera</title>
+<style>
+:root{color-scheme:dark;--bg:#0e151e;--panel:#131e2a;--rule:#304153;--ink:#f4ede0;--soft:#aabed2;--aqua:#63e5d3;--gold:#ffcf83;--bad:#ff9b85}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.35 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header,.row,.tools,.legend,.stat{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{padding:13px 22px;background:#121b26;border-bottom:1px solid var(--rule)}
+h1,h2,p{margin:0;font-weight:400}
+h1,h2{font-family:Georgia,serif}
+h1{font-size:clamp(20px,2vw,29px);white-space:nowrap}
+h1 span{color:var(--soft);font-size:.77em}
+h2{font-size:21px}
+small,.hint,.legend,.stat{color:var(--soft);font-size:13px}
+button,input,select{font:inherit;color:inherit;accent-color:var(--accent,var(--aqua))}
+button,select,.field{border:1px solid #3b5064;background:#1a2939;border-radius:6px}
+button,select{padding:7px 12px;cursor:pointer}
+button:hover,select:hover{border-color:var(--aqua);background:#213449}
+button:disabled{opacity:.42;cursor:default}
+.primary{background:#ffcf83;color:#1c2330;border-color:transparent;font-weight:600}
+.primary:hover{background:#ffdb9e}
+:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
+.tools{gap:7px}
+main{display:grid;grid-template-columns: minmax(0,1.14fr) minmax(480px,1fr);height:calc(100dvh - var(--header,67px));min-height:685px}
+section,aside{min-width:0}
+#workbench{display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 40%,#142436,#0d151e 75%);padding:17px 20px 14px;gap:8px;position:relative}
+#stage{min-height:0;flex:1;position:relative}
+#plan{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;cursor:grab}
+#plan [data-drag]{cursor:move}
+#plan [data-drag]:hover .knob{filter:brightness(1.45)}
+#plan [data-drag=front],#plan [data-drag=rear]{cursor:ew-resize}
+#plan [data-drag=length]{cursor:ns-resize}
+#plan:active{cursor:grabbing}
+.legend{gap:8px 18px;font-size:12px}
+.key{display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--k)}
+#coverage{font-size:13px;color:var(--aqua)}
+#coverage.bad,.bad{color:var(--bad)}
+#zoom button{font-size:14px;padding:4px 10px}
+#zoom{margin-left:auto;gap:4px}
+aside{background:var(--panel);border-left:1px solid var(--rule);padding:16px 21px;display:flex;flex-direction:column;justify-content:safe center;gap:14px;overflow:auto}
+aside>*{flex-shrink:0}
+#frame{display:block;width:100%;aspect-ratio:16/9;max-height:calc(100dvh - 510px);min-height:210px;margin:auto}
+#preview{max-width:100%;margin:auto;width:min(100%,max(374px,calc((100dvh - 510px)*16/9)))}
+#readout{border-block:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 0}
+#readout strong{font-weight:500;font-size:16px}
+#readout small{display:block;font-size:12px}
+#groups{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+#site{--accent:var(--gold)}
+h2{color:var(--accent,var(--aqua))}
+.param{margin-top:7px}
+.param label{font-size:13px;color:#dbe5ed;cursor:pointer}
+.toggle{display:flex;align-items:center;gap:4px;cursor:pointer;font-size:12px;color:var(--soft);margin-top:8px}
+.param .row{gap:2px}
+.field{display:flex;align-items:center;background:#0e1823;font-size:13px}
+.field:focus-within{border-color:var(--accent,var(--aqua))}
+input[type=number]{background:none;border:none;width:62px;padding:3px 4px;appearance:textfield;text-align:right}
+input[type=number]::-webkit-inner-spin-button{appearance:none}
+.field span{padding:0 4px;color:var(--soft);min-width:19px}
+input[type=range]{margin:0;display:block;width:100%;height:17px;cursor:pointer}
+#site h2{color:var(--gold)}
+#status{font-size:12px;line-height:1.45}
+.hint{font-size:12px}
+#summary{font-size:13px;color:var(--soft)}
+#status:empty{display:none}
+#workbench .row:first-child{min-height:28px}
+@media(min-height:910px){.param{margin-top:12px}#preview{width:min(100%,calc((100dvh - 570px)*16/9))}#frame{max-height:unset}aside{gap:18px}}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr) 436px}#groups{gap:16px}aside,#workbench{padding:12px}.param label{font-size:12px}.field input[type=number]{width:49px}.legend{gap:6px 10px}}
+@media(max-width:800px){main{display:flex;flex-direction:column;height:auto}header{padding:12px;gap:8px}#workbench{height:max(520px,72dvh)}aside{border-left:none;border-top:1px solid var(--rule);overflow:visible}#frame{max-height:none;min-height:0}#preview{width:100%}#groups{gap:24px}.param label{font-size:14px}input[type=range]{height:28px}#readout strong{font-size:14px}}
+@media(max-width:515px){#groups{grid-template-columns:1fr}#readout{flex-wrap:wrap}button,select{font-size:13px;padding:6px 9px}#workbench{height:620px}.field input[type=number]{width:80px;font-size:16px}#summary{font-size:12px}.param label{font-size:15px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="tools"><h1><b id="townName" style="font-weight:400">Dungeon</b> <span> / Town camera</span></h1></div>
+  <div class="tools">
+    <select id="preset" aria-label="Starting layout">
+      <optgroup label="In game">
+        <option value="haven">Haven</option>
+        <option value="sylvan">Sylvan</option>
+        <option value="academy">Academy</option>
+        <option value="necropolis">Necropolis</option>
+        <option value="inferno">Inferno</option>
+        <option value="dungeon" selected>Dungeon</option>
+        <option value="stronghold">Stronghold</option>
+        <option value="swamp-bestiary">Bestiary</option>
+      </optgroup>
+      <optgroup label="Dungeon studies">
+      <option value="100">100 m · Narrow streets</option>
+      <option value="150">150 m · Original</option>
+      <option value="150-back">150 m · Pulled back</option>
+      <option value="175">175 m · Market crescent</option>
+      <option value="200">200 m · Twin courts</option>
+      </optgroup>
+    </select>
+    <button id="undo" disabled>Undo</button><button id="reset">Reset</button>
+    <button id="copy">Copy settings</button><button id="export" class="primary">Save plan</button>
+  </div>
+</header>
+<main>
+<section id="workbench" aria-label="Interactive town plan">
+  <div class="row"><div class="stat"><strong id="coverage"></strong><span id="summary"></span></div>
+    <div class="tools" id="zoom"><button id="out" aria-label="Zoom out">−</button><button id="fit">Fit plan</button><button id="in" aria-label="Zoom in">+</button></div>
+  </div>
+  <div id="stage"><svg id="plan" xmlns="http://www.w3.org/2000/svg" aria-label="Top view. Drag camera, target, field edges or site handles."></svg></div>
+  <div class="legend">
+    <span><i class="key" style="--k:#63e5d3"></i>Frame</span><span><i class="key" style="--k:#ffcf83"></i>Castle</span>
+    <span><i class="key" style="--k:#de8a48"></i>Town hall</span><span><i class="key" style="--k:#baa1ee"></i>Tier 5</span>
+    <span><i class="key" style="--k:#87c7d2"></i>Building</span>
+    <span><i class="key" style="border:1px solid #fff"></i>Reserved</span><span><i class="key" style="--k:#ff9b85"></i>Outside</span>
+  </div>
+  <p class="hint">Drag the camera or target to aim. Drag the gold handles to resize the town and the mint diamonds to change FoV. Scroll to zoom.</p>
+</section>
+<aside>
+  <div class="row"><strong>Camera view <small> · 16:9</small></strong><small id="angles"></small></div>
+  <div id="preview"><svg id="frame" viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" aria-label="Perspective diagram of building volumes"></svg></div>
+  <div id="readout"></div>
+  <div id="groups">
+    <section id="camera"><h2>Camera</h2></section>
+    <section id="site"><h2>Town area</h2></section>
+  </div>
+  <div id="status" role="status"></div>
+  <p class="hint">Plots move with the site and keep their size. The preview uses building heights and footprints. It excludes scenery and game controls.</p>
+</aside>
+</main>
+<script>
+"use strict";
+// Town plans and older Dungeon study snapshots in Godot coordinates. Plot rows are X, Z, elevation, yaw, width, height, depth.
+const layouts =
+{"haven":{"town":"Haven","camera":[3,45,171,6,0,30],
+"foot":[56.0,-242.0],
+"scale":5.08,"sites":[[-20,-5],[40,-2]],
+"plots":{"town-hall":[-109,-371,21,24,73.73114,57.48531,56.34739],
+"fort":[121,-410.35,32,-18,124.968,83.312,95.504],
+"mage-guild":[25,-286,11,15,18.2223,69.6735,17.1504],
+"tavern":[-15,-36,0,26,12.4488,13.2678,9.5004],
+"blacksmith":[18,-34,0,-29,10.602,12.654,8.892],
+"stables":[77,-132,0,-15,32.4712,13.6028,20.4042],
+"archer":[54,-13,0,-15,17.2835,6.9134,4.7862],
+"monk":[-95,-154,5,28,19.5786,39.6936,37.2798],
+"marketplace":[-58,-17,0,4,11.88,16.83,9.24],
+"caravan":[2,-12,0,-28,10.8885,8.568,9.4605],
+"grail":[171,-327,27,-12,24.192,50.176,24.192],
+"school-sylvan":[6,-119,0,32,10.2319,15.6744,9.5788],
+"school-academy":[121,-191,6,-29,14.9604,28.496,16.029],
+"growth-1":[27,-12,0,-20,10.5678,8.2194,9.785],
+"growth-2":[-67,-76,5,20,12.5272,14.5405,10.9613],
+"footman":[-41,-105,3,28,11.653,21.68,13.55],
+"pikeman":[-123,-192,6,36,15.7724,26.4096,16.8728],
+"zealot":[-15,-198,5,26,20.0668,31.2579,19.295],
+"griffin":[-190,-401,29,28,23.5056,42.1142,24.485],
+"lancer":[76,-52,0,-31,12.9844,17.479,12.9844],
+"paladin":[-34,-247,20,31,24.908,43.589,24.908],
+"radiant-spirit":[-17,-455.34,34,19,30.212,43.6995,29.6725]}},
+"sylvan":{"town":"Sylvan","camera":[3,45,171,6,0,30],
+"foot":[8.0,-241.0],
+"scale":5.15,"sites":[[-31,-5],[31,-5]],
+"plots":{"elder-grove":[-122,-301,0,24,59.1394,93.2007,43.0445],
+"town-hall":[-76,-378,17,21,83.68755,52.94719,55.60456],
+"fort":[81,-408.966,29,-24,128.75,76.735,94.245],
+"mage-guild":[97,-168,9,-32,17.7349,53.4694,15.3526],
+"hunter":[-16,-86,2,29,20.2202,11.7766,9.5546],
+"druid":[-35,-162,6,22,21.3525,8.8695,20.367],
+"blade-dancer":[29,-41,0,-35,12.606,6.5131,11.9757],
+"pegasus":[194,-397,38,-31,29.5972,19.8932,15.0412],
+"treant":[80,-218,3,-32,25.6641,33.33,20.9979],
+"pixie":[-45,-19,0,37,11.8293,15.4056,11.2791],
+"satyr":[68,-124,3,-32,13.833,14.355,12.789],
+"moon-doe":[-13,-12,0,28,11.0808,9.8496,11.286],
+"fire-bird":[-20,-455.128,33,26,30.192,46.7976,27.676],
+"tavern":[63,-39,0,-28,12.6464,14.4768,10.1504],
+"marketplace":[7,-14,0,24,12.4173,11.1909,8.8914],
+"blacksmith":[-51,-103,3,37,15.8015,14.8291,13.1274],
+"caravan":[-25,-35,0,-35,11.7495,12.1225,10.444],
+"grail":[43,-177,5,-32,21.276,44.916,20.094],
+"school-inferno":[-69,-138,4,29,15.504,20.349,14.858],
+"school-haven":[-16,-208,5,-24,13.8048,19.5568,14.0924],
+"growth-1":[48,-13,0,-25,8.0304,7.0266,8.0304],
+"growth-2":[17,-98,2,38,15.167,15.9515,13.075]}},
+"academy":{"town":"Academy","camera":[3,45,171,6,0,30],
+"foot":[-27.0,-253.0],
+"scale":5.28,"sites":[[-26,-2],[41,-5]],
+"plots":{"town-hall":[94,-383,15,-26,78.24959,53.91935,55.45056],
+"fort":[-80,-414.426,32,17,130.416,78.144,93.984],
+"observatory":[184,-382,27,-25,35.0196,69.5844,35.0196],
+"mage-guild":[6,-268,10,19,17.8805,79.9746,17.5554],
+"hall-of-records":[65,-122,5,-19,22.662,16.367,12.3382],
+"colossus":[-189,-420.886,32,27,39.5424,30.206,39.5424],
+"djinn":[-82,-143,0,36,15.8032,12.1346,15.8032],
+"iron-golem":[59,-62,0,11,13.7788,16.5718,8.379],
+"dwarf":[-123,-225,5,35,21.3356,24.2077,20.515],
+"gremlin":[5,-51,0,29,11.7208,18.032,11.7208],
+"gargoyle":[97,-162,4,-31,16.7128,27.6404,16.3914],
+"snow-maiden":[50,-441,34,-31,25.2772,37.9158,25.2772],
+"sorcerer":[-39,-172,4,21,15.9462,26.577,14.765],
+"naga":[60,-14,0,-27,10.918,13.802,10.506],
+"tavern":[22,-26,0,-26,11.581,12.9895,9.39],
+"marketplace":[-15,-14,0,-16,11.805,12.7494,8.657],
+"blacksmith":[-44,-36,0,32,10.1432,12.7608,8.5072],
+"caravan":[-21,-65,0,24,12.261,13.065,10.653],
+"grail":[33,-256,9,29,19.1862,35.1747,18.4756],
+"school-haven":[123,-195,4,-34,15.3455,27.426,13.713],
+"school-dungeon":[34,-180,4,27,13.0046,16.9856,12.2084],
+"growth-1":[4,-12,0,-35,11.515,9.6726,10.5938],
+"growth-2":[-74,-86,1,26,9.3492,11.8296,9.9216]}},
+"necropolis":{"town":"Necropolis","camera":[3,45,171,6,0,30],
+"foot":[17.0,-254.0],
+"scale":5.25,"sites":[[-29,-5],[30,-5]],
+"plots":{"necromancy-amplifier":[56,-226,0,-32,16.8636,82.524,17.94],
+"town-hall":[135,-364,14,-30,78.44551,55.78656,54.8257],
+"fort":[-11,-425.957,33,5,126.525,80.85,92.925],
+"mage-guild":[-72,-299,16,31,28.9692,73.5372,22.6554],
+"vampire":[-61,-155,1,25,35.4044,37.1456,15.6708],
+"lich":[-121,-221,4,28,25.1394,24.7585,27.0439],
+"skeleton":[-6,-13,0,19,18.6714,3.7884,15.6948],
+"ghoul":[51,-13,0,-32,12.7368,7.9056,12.078],
+"bone-dragon":[-168,-392.919,43,39,50.7,17.94,99.84],
+"zombie":[-50,-15,0,25,10.105,13.7428,10.3071],
+"wight":[-122,-189,0,37,16.9981,27.0582,17.345],
+"death-weaver":[-204,-358,27,25,24.7158,32.9544,24.7158],
+"dark-knight":[92,-121,0,-34,15.5343,18.7584,15.8274],
+"undead-transformer":[18,-30,0,-20,9.175,13.946,8.9915],
+"tavern":[62,-57,0,-33,12.062,15.974,9.617],
+"marketplace":[-5,-65,0,26,13.7475,14.2974,10.0815],
+"blacksmith":[-66,-56,0,29,11.3026,15.4955,9.4796],
+"caravan":[-25,-31,0,29,10.4798,10.9952,9.1054],
+"grail":[190,-389,28,-24,23.1088,47.5508,23.5532],
+"school-dungeon":[123,-192,4,-28,18.6438,34.0452,17.8332],
+"school-inferno":[-77,-115,2,-19,12.8892,19.614,12.3288],
+"growth-1":[-32,-166,4,27,17.2596,9.3868,14.8372],
+"growth-2":[52,-183,4,-23,15.3945,14.5548,15.3945]}},
+"inferno":{"town":"Inferno","camera":[3,45,171,6,0,30],
+"foot":[12.0,-255.0],
+"scale":5.12,"sites":[[-29,-4],[26,-5]],
+"plots":{"altar-of-brimstone":[115,-242,12,-21,44.3004,46.632,43.9118],
+"town-hall":[-52,-372,18,18,78.64322,61.47075,52.86403],
+"fort":[55,-421.898,29,-13,122.88,89.088,89.6],
+"mage-guild":[-91,-216,9,30,15.8448,71.9618,14.5244],
+"blacksmith":[77,-85,3,-37,11.604,20.6938,10.0568],
+"growth-1":[-13,-13,0,16,15.2134,1.9952,13.2182],
+"pit-fiend":[33,-64,0,22,14.2332,6.6258,13.497],
+"hell-hound":[-33,-28,0,30,11.7872,6.672,11.3424],
+"horned-demon":[5,-121,0,-27,16.4198,18.6846,15.8536],
+"imp":[-50,-18,0,29,13.688,14.632,13.216],
+"tormentor":[123,-190,4,-33,21.1161,25.4109,19.6845],
+"hell-charger":[-149,-260,6,31,21.0615,27.7125,20.3225],
+"succubus":[191,-398,34,-34,30.1136,46.2088,29.5944],
+"juggernaut":[62,-37,0,-18,11.8503,15.8004,11.4345],
+"devil":[-192,-426.322,30,27,31.3762,46.7984,28.7172],
+"tavern":[-29,-68,0,34,14.4456,15.1864,10.9268],
+"marketplace":[8,-29,0,-22,11.9244,11.4537,8.6295],
+"caravan":[40,-17,0,-34,10.137,9.6465,8.6655],
+"grail":[65,-155,3,-28,15.6744,28.8297,15.6744],
+"school-necropolis":[-84,-148,0,28,14.6786,21.0606,14.0404],
+"school-sylvan":[-38,-202,6,27,14.7931,21.7368,13.5855],
+"growth-2":[-74,-96,3,21,12.366,13.74,12.137]}},
+"dungeon":{"town":"Dungeon","camera":[3,45,171,6,0,30],
+"foot":[-69.0,-229.0],
+"scale":5.07,"sites":[[-41,-5],[11,-4]],
+"plots":{"mana-spring":[-19,-184,7,27,22.7964,58.3726,22.1056],
+"town-hall":[39,-370,18,-16,69.98628,59.4711,49.65555],
+"fort":[-147,-409.005,28,21,120.666,86.19,84.162],
+"mage-guild":[172,-315,13,-25,13.8816,87.1456,11.9536],
+"medusa":[-82,-117,3,38,17.3972,15.433,13.1882],
+"growth-2":[3,-32,0,-34,14.1574,6.979,13.3598],
+"manticore":[82,-142,8,-33,26.2043,9.6193,26.8677],
+"scout":[-40,-37,0,26,10.633,16.058,11.067],
+"troglodyte":[-21,-12,0,32,14.7019,12.6548,10.2355],
+"minotaur":[-137,-184,6,31,21.4347,19.6182,20.7081],
+"dark-raider":[31,-100,0,-28,14.6931,18.1503,15.5574],
+"shadow-mistress":[87,-272,20,26,21.546,33.516,21.147],
+"spectator":[85,-73,0,-30,11.17,18.7656,11.3934],
+"shadow-horror":[157,-436.639,32,-34,29.4646,45.9448,27.9664],
+"tavern":[42,-35,0,-29,12.4564,15.4066,9.6701],
+"marketplace":[-65,-48,0,36,11.7525,13.3195,8.4618],
+"blacksmith":[-18,-64,0,28,12.1338,14.445,10.0152],
+"caravan":[22,-15,0,-31,9.6624,10.7712,8.3952],
+"grail":[-61,-432,31,17,25.8336,52.1456,25.3552],
+"school-academy":[54,-172,3,-31,15.072,27.004,14.758],
+"school-necropolis":[-56,-254,4,26,17.4,24.2875,16.3125],
+"growth-1":[56,-16,0,-17,12.7244,9.2986,12.4797]}},
+"stronghold":{"town":"Stronghold","camera":[3,45,171,6,0,30],
+"foot":[-33.0,-221.0],
+"scale":5.43,"sites":[[-26,-5],[22,-5]],
+"plots":{"town-hall":[117,-368,19,-28,86.89087,39.34042,58.62766],
+"fort":[-105,-404.333,36,22,137.922,57.015,99.369],
+"proving-ring":[36,-186,3,-27,40.959,11.988,39.627],
+"war-lodge":[-131,-192,6,35,18.7443,26.3691,15.5673],
+"goblin":[-3,-12,0,-28,14.607,9.4675,14.607],
+"orc":[54,-14,0,-23,12.8952,8.358,12.8952],
+"roc":[159,-302,24,-32,24.9747,58.8387,25.8213],
+"behemoth":[14,-434.886,41,-31,58.7388,20.8428,56.844],
+"blacksmith":[-52,-88,0,21,15.3536,12.9546,12.4748],
+"harpy":[-82,-104,2,26,18.1089,21.6036,14.9319],
+"wolf-rider":[1,-47,0,36,13.0587,13.5169,12.6005],
+"centaur":[4,-265,9,16,20.0982,20.4508,19.393],
+"ogre":[105,-176,4,-39,27.4108,32.6094,26.4656],
+"cyclops":[75,-429,29,25,31.3142,41.0324,30.2344],
+"tavern":[9,-87,0,-34,15.69,17.1544,12.552],
+"marketplace":[25,-36,0,-29,13.6734,11.5698,9.4662],
+"caravan":[-25,-44,0,19,12.0838,11.1093,10.3297],
+"grail":[-11,-240,5,-28,22.6946,43.6764,20.9818],
+"growth-1":[-53,-13,0,16,8.1447,6.5477,8.1447],
+"growth-2":[78,-98,5,-29,15.8946,15.0864,14.2782]}},
+"swamp-bestiary":{"town":"Bestiary","camera":[3,45,171,6,0,30],
+"foot":[-9.0,-241.0],
+"scale":5.22,"sites":[[-31,-1],[31,-5]],
+"plots":{"war-lodge":[31,-169,4,-34,18.4965,51.4539,18.8328],
+"town-hall":[119,-383,18,-18,78.64973,50.78539,51.12468],
+"fort":[-71,-421.355,32,14,128.934,73.602,86.652],
+"hydra":[-186,-414.597,31,27,53.52,22.746,50.844],
+"wyvern":[189,-383,19,-27,27.702,64.1763,27.2403],
+"lizardman":[-58,-181,3,20,31.1762,23.1715,31.1762],
+"kappa":[7,-24,0,35,13.362,11.2005,14.934],
+"growth-1":[49,-12,0,-19,12.042,2.1408,13.38],
+"shaman":[19,-447,28,25,29.9808,41.64,26.0944],
+"mantis":[-19,-12,0,-28,11.6017,10.945,9.6316],
+"basilisk":[107,-168,5,-31,19.86,19.86,17.874],
+"owlbear":[86,-126,0,-29,19.8012,16.0458,17.07],
+"gorgon":[-167,-291,8,24,20.405,23.002,19.292],
+"tavern":[-49,-22,0,25,11.9427,13.959,9.1509],
+"marketplace":[21,-49,0,-18,13.6422,12.0681,9.6195],
+"blacksmith":[-57,-74,0,34,14.6404,13.9945,11.1956],
+"caravan":[58,-46,0,-31,12.1792,11.418,10.0859],
+"grail":[132,-251,17,-24,23.221,40.109,21.9544],
+"growth-2":[8,-121,0,29,17.2908,16.6504,17.2908]}},
+"100":{"camera":[-4,30,175,4.65717,-2.5,27],
+"foot":[-52,-212],
+"sites":[[-33,23],[9,29]],
+"plots":{"mana-spring":[-5,-146,7,27,19.536,50.024,18.944],
+"town-hall":[-108.93134,-327.22029,17,23,27.4176,73.1136,23.8272],
+"fort":[-113,-317.15,17,23,91.392,65.28,63.744],
+"mage-guild":[145,-309,13,-25,11.052,69.382,9.517],
+"medusa":[-59,-86,3,38,14.4336,12.804,10.9416],
+"growth-2":[2,7,0,-34,13.064,6.44,12.328],
+"manticore":[71,-94,8,-33,21.1957,7.7807,21.7323],
+"scout":[-26,-7,0,26,8.33,12.58,8.67],
+"troglodyte":[-14,28.64,0,32,12.956,11.152,9.02],
+"minotaur":[-94,-136,6,31,17.3519,15.8814,16.7637],
+"dark-raider":[26,-58,0,-28,11.5413,14.2569,12.2202],
+"shadow-mistress":[74,-315,20,26,17.55,27.3,17.225],
+"spectator":[62,-23,0,-30,8.85,14.868,9.027],
+"shadow-horror":[109,-176,18,-34,17.464,27.232,16.576],
+"tavern":[34,-4,0,-29,11.704,14.476,9.086],
+"marketplace":[-44,-4,0,36,10.95,12.41,7.884],
+"blacksmith":[-12,-23,0,28,9.891,11.775,8.164],
+"caravan":[22,24,0,-31,8.357,9.316,7.261],
+"grail":[37,-353,31,-17,19.7208,39.8068,19.3556],
+"school-academy":[51,-193,9,-31,13.008,23.306,12.737],
+"school-necropolis":[-22,-250,12,26,14.352,20.033,13.455],
+"growth-1":[41,20,0,-17,9.776,7.144,9.588]}},"150":{"camera":[-3,46,227,6.58923,-1.7,25],
+"foot":[-57,-212],
+"sites":[[-26,22],[46,28]],
+"plots":{"mana-spring":[-4,-140,7,26,20.1366,51.5619,19.5264],
+"town-hall":[-108.93134,-336.38029,17,23,27.4176,73.1136,23.8272],
+"fort":[-113,-326.31,17,23,91.392,65.28,63.744],
+"mage-guild":[158,-316,13,-31,11.1384,69.9244,9.5914],
+"medusa":[-64,-91,3,32,16.1014,14.2835,12.2059],
+"growth-2":[-3,8,0,-32,14.0722,6.937,13.2794],
+"manticore":[64,-114,8,-30,24.3004,8.9204,24.9156],
+"scout":[-77,-28,0,32,10.5791,15.9766,11.0109],
+"troglodyte":[-49,-53,0,19,18.1542,15.6264,12.639],
+"minotaur":[-110,-148,6,33,19.0747,17.4582,18.4281],
+"dark-raider":[15,-66,0,24,13.4028,16.5564,14.1912],
+"shadow-mistress":[84,-322,20,22,17.685,27.51,17.3575],
+"spectator":[79,-45,0,-37,10.53,17.6904,10.7406],
+"shadow-horror":[119,-189,18,-27,17.6705,27.554,16.772],
+"tavern":[48,-5,0,-31,12.6008,15.5852,9.7822],
+"marketplace":[-51,21,0,24,11.79,13.362,8.4888],
+"blacksmith":[-32,-27,0,32,10.899,12.975,8.996],
+"caravan":[23,30.85,0,-17,8.9975,10.03,7.8175],
+"grail":[36,-361,31,-16,20.2554,40.8859,19.8803],
+"school-academy":[52,-198,9,-28,13.1184,23.5038,12.8451],
+"school-necropolis":[-26,-259,12,21,14.4624,20.1871,13.5585],
+"growth-1":[67,21,0,-20,11.752,8.588,11.526]}},"175":{"camera":[0,57,271,6.96601,-1,24],
+"foot":[-52,-208],
+"sites":[[-67,23],[59,23]],
+"plots":{"mana-spring":[4,-157,7,23,20.2488,51.8492,19.6352],
+"town-hall":[-108.93134,-340.26029,17,23,27.4176,73.1136,23.8272],
+"fort":[-113,-330.19,17,23,91.392,65.28,63.744],
+"mage-guild":[161,-306,13,-22,11.178,70.173,9.6255],
+"medusa":[-65,-65,3,34,16.3804,14.531,12.4174],
+"growth-2":[17,-18,0,-27,15.9963,7.8855,15.0951],
+"manticore":[80,-152,8,-37,28.4479,10.4429,29.1681],
+"scout":[-87,-14,0,37,11.3533,17.1458,11.8167],
+"troglodyte":[-53,-12,0,23,17.6328,15.1776,12.276],
+"minotaur":[-123,-155,6,27,20.7149,18.9594,20.0127],
+"dark-raider":[-23,-74,0,32,14.9838,18.5094,15.8652],
+"shadow-mistress":[97,-313,20,18,17.7498,27.6108,17.4211],
+"spectator":[102,-66,0,-29,12.4,20.832,12.648],
+"shadow-horror":[131,-192,18,-35,18.5437,28.9156,17.6008],
+"tavern":[39,22,0,-21,13.0568,16.1492,10.1362],
+"marketplace":[-46,29.76,0,19,12.21,13.838,8.7912],
+"blacksmith":[70,-20,0,-34,11.8818,14.145,9.8072],
+"caravan":[-14,9,0,23,10.736,11.968,9.328],
+"grail":[48,-363,31,-21,20.925,42.2375,20.5375],
+"school-academy":[42,-119,9,-28,13.7664,24.6648,13.4796],
+"school-necropolis":[-28,-288,12,28,14.52,20.2675,13.6125],
+"growth-1":[80,20,0,-29,13.6032,9.9408,13.3416]}},"200":{"camera":[5,71,325,7.7005,0.3,22],
+"foot":[-42,-205],
+"sites":[[-39,27],[34,22]],
+"plots":{"mana-spring":[-10,-143,7,19,20.691,52.9815,20.064],
+"town-hall":[-108.93134,-343.71029,17,23,27.4176,73.1136,23.8272],
+"fort":[-113,-333.64,17,23,91.392,65.28,63.744],
+"mage-guild":[167,-315,13,-29,11.4084,71.6194,9.8239],
+"medusa":[-72,-101,3,31,18.972,16.83,14.382],
+"growth-2":[20,-49,0,22,18.9286,9.331,17.8622],
+"manticore":[65,-81,8,-26,24.6401,9.0451,25.2639],
+"scout":[-98,-27,0,31,12.9556,19.5656,13.4844],
+"troglodyte":[-68,-39,0,31,20.7691,17.8772,14.4595],
+"minotaur":[-132,-159,6,34,21.5999,19.7694,20.8677],
+"dark-raider":[-37,-46,0,34,14.7237,18.1881,15.5898],
+"shadow-mistress":[87,-329,20,21,17.82,27.72,17.49],
+"spectator":[110,-114,0,-32,14.66,24.6288,14.9532],
+"shadow-horror":[126,-232,18,-30,20.3491,31.7308,19.3144],
+"tavern":[-70,19,0,24,13.4596,16.6474,10.4489],
+"marketplace":[71,20,0,-23,12.5925,14.2715,9.0666],
+"blacksmith":[93,-26,0,-35,12.9528,15.42,10.6912],
+"caravan":[48,-3,0,-20,12.2,13.6,10.6],
+"grail":[36,-370,31,-18,21.0276,42.4446,20.6382],
+"school-academy":[45,-203,9,-29,13.2096,23.6672,12.9344],
+"school-necropolis":[-33,-277,12,19,14.5728,20.3412,13.662],
+"growth-1":[11,26.43,0,-19,15.1216,11.0504,14.8308]}},"150-back":{"camera":[-3,47.5,252,6.04,-1.6,25],
+"foot":[-57,-212],
+"sites":[[-26,22],[46,28]]}}
+;
+const $ = id => document.getElementById(id);
+const rad = Math.PI/180, {sin,cos,tan,atan,atan2,hypot,sqrt,min,max,abs} = Math;
+const clamp = (x,lo,hi) => min(hi,max(lo,x));
+const round = x => Math.round(x*100)/100;
+const fixed = x => x.toFixed(1);
+const ratio = 16/9, mint='#63e5d3', gold='#ffcf83', coral='#ff9b85', white='#f3eee1', muted='#b5c8dc';
+const controls = {
+  distance:['Distance',20,550,'m'], offset:['Lateral offset',-220,220,'m'],
+  height:['Height',3,180,'m'], pitch:['Tilt down',0,65,'°'],
+  yaw:['Aim right',-55,55,'°'], vf:['Vertical FoV',8,85,'°'],
+  front:['Front width',40,450,'m'], rear:['Rear width',80,800,'m'],
+  depth:['Total depth',80,900,'m'], side:['Side length',0,1000,'m'],
+  rise:['Rear curve',0,140,'m'], hf:['Horizontal FoV',0,130,'°']
+};
+function initial(id) {
+  const [x,height,z,pitch,yaw,vf]=layouts[id].camera,front=parseInt(id,10);
+  const view={id,distance:z-36,offset:x-3,height,pitch,yaw:-yaw,vf,lock:true};
+  if(layouts[id].town)return {...view,front:150,rear:500,depth:sqrt(500**2-175**2)+50,rise:50};
+  return {...view,front,rear:400,depth:sqrt(400**2-((400-front)/2)**2)+40,rise:40};
+}
+const townName=id=>layouts[id].town||'Dungeon';
+let state=initial('dungeon');
+const historyStack=[];
+function derived(q) {
+  return {...q,side:hypot((q.rear-q.front)/2,q.depth-q.rise),hf:2*atan(ratio*tan(q.vf*rad/2))/rad};
+}
+function limits(key,q){
+  const [,low,high]=controls[key];
+  if(q.lock && (key==='front'||key==='rear')){
+    const other=key==='front'?q.rear:q.front,side=derived(q).side;
+    const delta=2*sqrt(max(0,side**2-max(50,80-q.rise)**2));
+    const gap=2*sqrt(max(0,side**2-(900-q.rise)**2));
+    if(gap>0 && q[key]<other)return [max(low,other-delta),min(high,other-gap)];
+    return [max(low,gap>0?other+gap:other-delta),min(high,other+delta)];
+  }
+  if(key==='side'){
+    const run=(q.rear-q.front)/2;
+    return [hypot(run,max(50,80-q.rise)),hypot(run,900-q.rise)];
+  }
+  if(key==='depth')return [max(low,q.rise+50),high];
+  if(key==='rise')return [0,min(high,q.depth-50)];
+  if(key==='hf')return [derived({vf:8}).hf,derived({vf:85}).hf];
+  return [low,high];
+}
+function change(q,k,value) {
+  if(!Number.isFinite(value))return;
+  const n=clamp(value,...limits(k,q));
+  if(q.lock && (k==='front'||k==='rear')){
+    const side=derived(q).side;
+    q[k]=n;
+    change(q,'side',side);
+  } else if(k==='side')q.depth=sqrt(max(0,n*n-((q.rear-q.front)/2)**2))+q.rise;
+  else if(k==='hf')q.vf=2*atan(tan(n*rad/2)/ratio)/rad;
+  else q[k]=n;
+}
+// Local plan coordinates are metres right and back from the middle of the frontage.
+function camera(q) {
+  const a=q.yaw*rad,p=q.pitch*rad,C=cos(a),S=sin(a),c=cos(p),s=sin(p);
+  const ty=tan(q.vf*rad/2),tx=ty*ratio;
+  const position=(f,x=0)=>[q.offset+f*S+x*C,-q.distance+f*C-x*S];
+  function view([x,y,z=0]){
+    const f=(x-q.offset)*S+(y+q.distance)*C;
+    return [(x-q.offset)*C-(y+q.distance)*S,f*s+(z-q.height)*c,f*c+(q.height-z)*s];
+  }
+  const tests=[v=>v[2]-.01,v=>1500-v[2],v=>tx*v[2]+v[0],v=>tx*v[2]-v[0],v=>ty*v[2]+v[1],v=>ty*v[2]-v[1]];
+  const planes=tests.map(test=>point=>test(view(point)));
+  const screen=point=>{const [x,y,d]=view(point);return [320+320*x/(tx*d),180-180*y/(ty*d)]};
+  return {view,position,screen,planes,tx,c,s,C,S};
+}
+function clip(poly,planes){
+  for(const dist of planes){
+    if(!poly.length)break;
+    const next=[];
+    let a=poly[poly.length-1],da=dist(a);
+    for(const b of poly){
+      const db=dist(b);
+      if((da<0)!==(db<0))next.push(a.map((x,i)=>x+(b[i]-x)*da/(da-db)));
+      if(db>=0)next.push(b);
+      a=b; da=db;
+    }
+    poly=next;
+  }
+  return poly;
+}
+function area(poly){
+  return abs(poly.reduce((sum,[x,y],i)=>{
+    const [u,v]=poly[(i+1)%poly.length];
+    return sum+x*v-y*u;
+  },0)/2);
+}
+function span(planes,y){
+  let lo=-Infinity,hi=Infinity;
+  for(const dist of planes){
+    const v=dist([0,y]),slope=dist([1,y])-v;
+    if(abs(slope)<1e-10){if(v<0)return 0}
+    else if(slope>0)lo=max(lo,-v/slope);
+    else hi=min(hi,-v/slope);
+  }
+  return max(0,hi-lo);
+}
+function footprint(q){
+  const chord=q.depth-q.rise, base=initial(q.id);
+  const arc=x=>q.depth-q.rise*(2*x/q.rear)**2;
+  const outline=[[-q.front/2,0],[q.front/2,0]];
+  for(let i=0;i<=128;i++){
+    const x=(.5-i/128)*q.rear;
+    outline.push([x,arc(x)]);
+  }
+  const inside=([x,y])=>y>=-.001 && (y<=chord?
+    abs(x)<=(q.front+(q.rear-q.front)*y/chord)/2+.001:abs(x)<=q.rear/2+.001 && y<=arc(x)+.001);
+  const template=layouts[q.id], raw=template.plots||layouts['150'].plots;
+  function relocate(x,z) {
+    const t=(36-z)/(base.depth-base.rise);
+    const u=min(1,t);
+    return [(x-3)*(q.front+(q.rear-q.front)*u)/(base.front+(base.rear-base.front)*u),
+      t<=1?t*chord:chord+(36-z-base.depth+base.rise)*q.rise/base.rise];
+  }
+  const keep=relocate(...raw.fort);
+  const plots=[];
+  function plot(name,center,yaw,w,h,l,elevation){
+    const [x,y]=center,A=yaw*rad;
+    const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>
+      [x+(w*u*cos(A)-l*v*sin(A))/2,y+(w*u*sin(A)+l*v*cos(A))/2]);
+    const reserve=name.startsWith('Reserve'),landmark=['grail','mage-guild','mana-spring'].includes(name);
+    const fifth=['radiant-spirit','fire-bird','colossus','bone-dragon','devil','shadow-horror','behemoth','hydra'].includes(name);
+    const color=reserve?'#e4f0ff':name==='fort'?gold:name==='town-hall'?'#de8a48':fifth?'#baa1ee':'#87c7d2';
+    plots.push({name,center,corners,elevation,h,reserve,landmark,color,outside:!corners.every(inside)});
+  }
+  for(const [name,[x,z,elev,yaw,w,h,l]] of Object.entries(raw)){
+    const pos=!template.town&&name==='town-hall'?[keep[0]+x-raw.fort[0],keep[1]-z+raw.fort[1]]:relocate(x,z);
+    plot(name,pos,yaw,w,h,l,elev);
+  }
+  template.sites.forEach(([x,z],i)=>plot('Reserve '+(i?'B':'A'),relocate(x,z),0,5,0,5,0));
+  const yaw=raw.fort[3]*rad,scale=template.scale||raw.fort[4]/23.8;
+  const gateX=q.id==='sylvan' ? .37 : 2;
+  const foot=relocate(...template.foot);
+  const gate=[keep[0]+scale*(gateX*cos(yaw)+10*sin(yaw)),keep[1]+scale*(gateX*sin(yaw)-10*cos(yaw))];
+  return {outline,plots,chord,foot,gate,area:chord*(q.front+q.rear)/2+q.rear*q.rise*2/3};
+}
+function overlap(a,b) {
+  return [a,b].every(box=>[0,1].every(i=>{
+    const [x,y]=box.corners[i], [u,v]=box.corners[i+1];
+    const project=p=>p.corners.map(([a,b])=>(u-x)*a+(v-y)*b);
+    const A=project(a),B=project(b);
+    return min(...A)<max(...B)-.001 && min(...B)<max(...A)-.001;
+  }));
+}
+function evaluate(q){
+  const cam=camera(q),land=footprint(q);
+  const visible=clip(land.outline,cam.planes);
+  const coverage=100*area(visible)/area(land.outline);
+  const cropped=land.outline.some(pt=>cam.planes.some(test=>test(pt)<-1e-6));
+  let conflicts=0;
+  land.plots.forEach((p,i)=>{
+    p.clipped=p.corners.some(([x,y])=>cam.planes.some(test=>test([x,y])<0||test([x,y,p.h+p.elevation])<0));
+    for(const b of land.plots.slice(0,i)){
+      if(!layouts[q.id].town&&((p.name==='fort'&&b.name==='town-hall')||(b.name==='fort'&&p.name==='town-hall')))continue;
+      if(overlap(p,b)){p.conflict=b.conflict=true;conflicts++}
+    }
+  });
+  return {cam,land,visible,coverage,cropped,conflicts};
+}
+
+const svgPoly=(ps,fill,stroke='none',w=1,attr='')=>ps.length<3?'':'<polygon points="'+ps.map(p=>p.map(round).join(',')).join(' ')+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'" '+attr+'/>';
+const line=([x,y],[u,v],stroke,w=1,dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+stroke+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+const textAt=([x,y],str,color=white,size=13,anchor='middle')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+color+'" text-anchor="'+anchor+'">'+str+'</text>';
+const circle=([x,y],r,fill,stroke='none',w=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>';
+function titleFor(p){return p.name.replaceAll('-',' ').replace(/\b[a-z]/g,m=>m.toUpperCase())+(p.clipped?' · Outside frame':'')+(p.outside?' · Outside site':'')+(p.conflict?' · Overlap':'')}
+let zoom=1,pan=[0,0],drag=null,viewport;
+function makeViewport(q,W,H){
+  const k=min((H-96)/(q.depth+q.distance),(W-54)/max(q.rear*1.27,q.front*1.19,2*abs(q.offset)+70))*zoom;
+  return {k,x:W/2+pan[0],y:H/2+(q.depth-q.distance)*k/2+pan[1]};
+}
+function drawPlan(q,{cam,land,visible}){
+  const svg=$('plan'),W=svg.clientWidth,H=svg.clientHeight;
+  if(!W||!H)return;
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  viewport=drag?.viewport||makeViewport(q,W,H);
+  const {k,x,y}=viewport,map=([a,b])=>[x+a*k,y-b*k];
+  const eye=map([q.offset,-q.distance]);
+  const world=[[-x/k,(y-H)/k],[(W-x)/k,(y-H)/k],[(W-x)/k,y/k],[-x/k,y/k]];
+  const step=k<.55?50:k>2.5?10:20,grid=k*step;
+  const front=map([0,0]),rear=map([0,land.chord]);
+  let body='<defs><pattern id="grid" patternUnits="userSpaceOnUse" x="'+x+'" y="'+y+'" width="'+grid+'" height="'+grid+'"><path d="M 0 '+grid+' V 0 H '+grid+'" stroke="#54718a" stroke-width="1" opacity=".58" fill="none"/></pattern></defs>';
+  body+='<rect width="100%" height="100%" fill="#101a26"/>';
+  body+=svgPoly(clip(world,cam.planes).map(map),'#123536',mint,2.1);
+  const hull=land.outline.map(map);
+  body+=svgPoly(hull,'#563539')+svgPoly(visible.map(map),'#233446')+svgPoly(hull,'url(#grid)','#99aabc',1.45);
+  body+=line(map(land.foot),map(land.gate),'#c5a26e',max(2,8*k));
+  for(const p of land.plots){
+    const color=p.outside||p.conflict||p.clipped?coral:p.color;
+    body+='<g><title>'+titleFor(p)+'</title>'+svgPoly(p.corners.map(map),p.reserve?'none':color,p.reserve?color:'#142334',p.reserve?1.7:.6)+'</g>';
+  }
+  const handles=[];
+  function handle(pt,type,color,description,shape='circle'){
+    const [u,v]=pt;
+    const icon=shape==='circle'?circle([0,0],5.4,'#101a26',color,2.4):
+      shape==='aim'?circle([0,0],9,'#122637',color,1.8)+circle([0,0],3,color):
+      shape==='camera'?'<g transform="rotate('+q.yaw+')"><path d="M0 -16L11 9L0 5L-11 9Z" fill="'+mint+'"/>'+circle([0,0],5.5,'#132431',mint,1.6)+'</g>':
+      svgPoly([[0,-7],[7,0],[0,7],[-7,0]],'#0f2132',color,2);
+    handles.push('<g transform="translate('+u+' '+v+')" data-drag="'+type+'"><title>'+description+'</title><g class="knob">'+icon+'</g>'+circle([0,0],13,'transparent')+'</g>');
+  }
+  const reach=min(q.height/max(.0001,tan(q.pitch*rad)),q.distance+q.depth);
+  const target=map(cam.position(reach));
+  body+=line(eye,target,mint,1.45,'6 5');
+  for(const side of [-1,1]){
+    const f=q.height/tan((q.pitch+q.vf/2)*rad);
+    const bottom=map(cam.position(f,side*(cam.c*f+cam.s*q.height)*cam.tx));
+    if(f>0)body+=line(eye,bottom,'#58a69f',1.4,'5 5');
+    const d=min(q.distance+land.chord*.45,max(q.distance*.8,min(f+40,q.distance+land.chord*.35)));
+    const edge=map(cam.position(d,side*cam.tx*(cam.c*d+cam.s*q.height)));
+    handle(edge,'fov',mint,'Drag to adjust field of view','diamond');
+  }
+  body+=line(map([-q.front/2,0]),map([q.front/2,0]),gold,2.5);
+  for(const sign of [-1,1]){
+    handle(map([sign*q.front/2,0]),'front',gold,'Drag to set the front width');
+    handle(map([sign*q.rear/2,land.chord]),'rear',gold,'Drag to set the rear width');
+  }
+  handle(map([0,q.depth]),'length',gold,'Drag to set the total depth');
+  handle(target,'target',mint,'Drag to aim and tilt the camera','aim');
+  handle(eye,'camera',mint,'Drag to move the camera','camera');
+  const tag=(a,b,t,col)=>{
+    const width=t.length*7+16;
+    return '<rect x="'+(a-width/2)+'" y="'+(b-15)+'" width="'+width+'" height="21" rx="4" fill="#101a26" opacity=".94"/>'+textAt([a,b],t,col,12);
+  };
+  body+=tag(x,y-q.depth*k-16,round(q.rear)+' m rear',gold);
+  body+=tag(x,front[1]+24,round(q.front)+' m front',gold);
+  body+=tag(eye[0],eye[1]+30,round(q.distance)+' m back',mint);
+  if(W>390){
+    const rightX=x+q.rear*k/2+28;
+    if(rightX<W-47 && land.chord*k>100){
+      body+=line([rightX,rear[1]],[rightX,front[1]],'#7691a6',1,'3 4');
+      for(const v of [front[1],rear[1]])body+=line([rightX-5,v],[rightX+5,v],muted);
+      body+=tag(rightX,(rear[1]+front[1])/2,fixed(land.chord)+' m',muted);
+    }
+    const bar=grid*max(1,Math.floor(85/grid));
+    body+=line([12,H-12],[12+bar,H-12],muted,2)+textAt([12,H-21],Math.round(bar/k)+' m',muted,11,'start');
+    body+=textAt([W-11,H-14],step+' m grid',muted,11,'end');
+  }
+  svg.innerHTML='<g font-family="Segoe UI, sans-serif">'+body+handles.join('')+'</g>';
+}
+// Render the plot volumes with the same six clip planes as the plan.
+function drawFrame(q,{cam,land}){
+  const face=(ps,color,stroke,w)=>svgPoly(clip(ps,cam.planes).map(cam.screen),color,stroke,w);
+  const floor=land.outline.map(([x,y])=>[x,y,0]);
+  let body='<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#111a2b"/><stop offset="1" stop-color="#35445a"/></linearGradient></defs><rect width="640" height="360" fill="url(#sky)"/>';
+  const horizon=180*(1-tan(q.pitch*rad)/tan(q.vf*rad/2));
+  if(horizon<360)body+='<rect y="'+max(horizon,0)+'" width="640" height="360" fill="#192c36"/>';
+  body+=face(floor,'#31475a','#829db3',1.5);
+  const [a,b]=floor;
+  body+=face([a,b,[b[0],1,0],[a[0],1,0]],gold,gold,2);
+  const plots=land.plots.slice().sort((a,b)=>cam.view(b.center)[2]-cam.view(a.center)[2]);
+  for(const p of plots){
+    const color=p.outside||p.conflict||p.clipped?coral:p.color;
+    const ring=(scale,h)=>p.corners.map(([x,y])=>[p.center[0]+(x-p.center[0])*scale,p.center[1]+(y-p.center[1])*scale,h]);
+    body+='<g><title>'+titleFor(p)+'</title>';
+    function tier(low,high,shade){
+      for(let i=0;i<4;i++){
+        const j=(i+1)%4,[x,y]=low[i],[u,v]=low[j];
+        if((u-x)*(-q.distance-y)-(v-y)*(q.offset-x)>0)continue;
+        const wall=[low[i],low[j],high[j],high[i]];
+        body+=face(wall,shade,'#152335',.7)+face(wall,i%2?'#0c182d69':'#14253922');
+      }
+      body+=face(high,shade,'#152335',.7);
+    }
+    if(p.reserve)body+=face(ring(1,0),'none',color,1.4);
+    else{
+      const h=p.elevation;
+      if(h>0)tier(ring(1.05,0),ring(1,h),'#596777');
+      const top=h+p.h,shoulder=top-p.h*(p.landmark ? .36 : .24);
+      tier(ring(1,h),ring(1,shoulder),color);
+      if(p.name==='fort'){
+        const roof=ring(.98,shoulder);
+        for(let i=0;i<4;i++){
+          const tower=(s,z)=>roof.map(([x,y])=>[roof[i][0]+(x-roof[i][0])*s,roof[i][1]+(y-roof[i][1])*s,z]);
+          tier(tower(.18,shoulder),tower(.18,top-5),gold);
+          tier(tower(.18,top-5),tower(.11,top),gold);
+        }
+      } else tier(ring(1,shoulder),ring(p.landmark ? .12 : .61,top),color);
+    }
+    body+='</g>';
+  }
+  $('frame').innerHTML=body+'<rect x=".75" y=".75" width="638.5" height="358.5" fill="none" stroke="#53697c" stroke-width="1.5"/>';
+}
+
+const fieldKeys=Object.keys(controls);
+let horizontal=false;
+function buildControls(){
+  for(const key of fieldKeys){
+    const [label,,,unit]=controls[key],isFov=key==='vf'||key==='hf';
+    const increment=unit==='°' ? .1 : 1;
+    const group=document.createElement('div');
+    group.className='param';
+    group.id='group-'+key;
+    group.innerHTML='<div class="row"><label for="'+key+'">'+label+'</label>'+
+      '<div class="field"><input id="'+key+'" type="number" step="any"><span>'+unit+'</span></div></div>'+
+      '<input type="range" id="range-'+key+'" step="any" aria-label="'+label+' slider">';
+    $(fieldKeys.indexOf(key)<6||isFov?'camera':'site').append(group);
+    const number=$(key),slider=$('range-'+key);
+    let edited=false;
+    number.addEventListener('focus',()=>{edited=false;beginEdit()});
+    number.addEventListener('input',()=>{
+      edited=true;
+      if(number.value!==''&&number.validity.valid){change(state,key,number.valueAsNumber); render()}
+    });
+    number.addEventListener('keydown',e=>{
+      if(e.key==='Enter')number.blur();
+      if(e.key==='Escape'){edited=false;if(before)state={...before};number.blur()}
+      if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+        e.preventDefault();
+        change(state,key,round(derived(state)[key]+(e.key==='ArrowUp'?1:-1)*increment));
+        number.value=round(derived(state)[key]);render();
+      }
+    });
+    number.addEventListener('blur',()=>{
+      if(edited && number.value!=='')change(state,key,number.valueAsNumber);
+      finishEdit();
+    });
+    slider.addEventListener('pointerdown',beginEdit);
+    slider.addEventListener('keydown',e=>{
+      beginEdit();
+      if(e.key.startsWith('Arrow')){
+        e.preventDefault();
+        const sign=['ArrowUp','ArrowRight'].includes(e.key)?1:-1;
+        change(state,key,round(derived(state)[key]+sign*increment));render();
+      }
+    });
+    slider.addEventListener('input',()=>{
+      change(state,key,round(slider.valueAsNumber));render();
+    });
+    for(const event of ['change','keyup','blur','pointerup','pointercancel'])slider.addEventListener(event,finishEdit);
+  }
+  $('camera').insertAdjacentHTML('beforeend','<label class="toggle"><input id="horizontal" type="checkbox"> Edit horizontal FoV</label>');
+  $('site').insertAdjacentHTML('beforeend','<label class="toggle"><input id="lock" type="checkbox"> Keep side length on resize</label>');
+  $('lock').onchange=e=>{beginEdit();state.lock=e.target.checked;finishEdit()};
+  $('horizontal').onchange=e=>{horizontal=e.target.checked; render()};
+}
+function render(){
+  const q=derived(state),d=evaluate(q);
+  for(const key of fieldKeys){
+    const [lo,hi]=limits(key,q);
+    for(const input of [$(key),$('range-'+key)]){
+      input.min=lo;input.max=hi;
+      if(input.type==='range')input.value=q[key];
+      else if(input!==document.activeElement&&input.valueAsNumber!==round(q[key])) input.value=round(q[key]);
+    }
+  }
+  $('group-hf').hidden=!horizontal;$('group-vf').hidden=horizontal;
+  $('lock').checked=q.lock;
+  $('preset').value=q.id;
+  $('townName').textContent=townName(q.id);
+  document.title=townName(q.id)+' · Town camera';
+  $('undo').disabled=!historyStack.length;
+  $('coverage').textContent=(d.cropped?min(99.9,d.coverage).toFixed(1):'100')+'% of site in frame';
+  $('coverage').classList.toggle('bad',d.cropped);
+  $('summary').textContent=Math.round(d.land.area).toLocaleString('en-US')+' m²';
+  $('angles').textContent=fixed(q.hf)+'° horizontal  ·  '+fixed(q.vf)+'° vertical';
+  const measure=(k,v)=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>';
+  $('readout').innerHTML=measure('Front in frame',fixed(span(d.cam.planes,0))+' m')+
+    measure('Rear in frame',fixed(span(d.cam.planes,d.land.chord))+' m')+
+    measure('Camera to front',round(q.distance)+' m');
+  const issues=[];
+  const outside=d.land.plots.filter(p=>p.outside),cut=d.land.plots.filter(p=>p.clipped);
+  if(d.cropped)issues.push('Site cropped');
+  if(cut.length)issues.push(cut.length+(cut.length===1?' plot clipped':' plots clipped'));
+  if(outside.length)issues.push(outside.length+(outside.length===1?' plot beyond site':' plots beyond site'));
+  if(d.conflicts)issues.push(d.conflicts+(d.conflicts===1?' overlapping pair':' overlapping pairs'));
+  $('status').classList.toggle('bad',issues.length>0);
+  $('status').textContent=issues.join('  ·  ');
+  drawPlan(q,d);
+  drawFrame(q,d);
+}
+let before=null;
+function beginEdit(){before??={...state}}
+function finishEdit(){
+  if(before && JSON.stringify(before)!==JSON.stringify(state)){
+    historyStack.push(before);
+    if(historyStack.length>80)historyStack.shift();
+  }
+  before=null;
+  render();
+  const hash='#'+new URLSearchParams(state);
+  try{history.replaceState(null,'',hash)}catch{location.hash=hash}
+}
+function fit(){zoom=1;pan=[0,0];render()}
+function reset(id){beginEdit();state=initial(id);fit();finishEdit()}
+$('preset').onchange=e=>reset(e.target.value);
+$('reset').onclick=()=>reset(state.id);
+$('undo').onclick=()=>{
+  if(historyStack.length){state=historyStack.pop();before=null;finishEdit()}
+};
+function magnify(factor,pt){
+  const z=clamp(zoom*factor,.45,6);
+  pan=pan.map((value,i)=>value*z/zoom+(pt?.[i]||0)*(1-z/zoom));
+  zoom=z;render();
+}
+$('fit').onclick=fit;$('in').onclick=()=>magnify(1.2);$('out').onclick=()=>magnify(1/1.2);
+const plan=$('plan');
+plan.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const box=plan.getBoundingClientRect();
+  magnify(Math.exp(-clamp(e.deltaY,-150,150)*.0018),[e.clientX-box.left-box.width/2,e.clientY-box.top-box.height/2]);
+},{passive:false});
+plan.addEventListener('pointerdown',e=>{
+  if(e.button!==0||drag)return;
+  e.preventDefault();
+  document.activeElement?.blur();
+  const handle=e.target.closest('[data-drag]');
+  const kind=handle?.dataset.drag||'pan';
+  const box=plan.getBoundingClientRect();
+  const pos=handle?.transform.baseVal.getItem(0).matrix;
+  beginEdit();
+  drag={kind,viewport,pan:[...pan],id:e.pointerId,x:e.clientX,y:e.clientY,
+    startX:pos?.e??e.clientX-box.left,startY:pos?.f??e.clientY-box.top};
+  plan.setPointerCapture(e.pointerId);
+});
+plan.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const {kind,viewport:v}=drag,dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  const x=(drag.startX+dx-v.x)/v.k,y=(v.y-drag.startY-dy)/v.k;
+  const set=(key,n)=>change(state,key,round(n));
+  if(kind==='pan')pan=[drag.pan[0]+dx,drag.pan[1]+dy];
+  if(kind==='camera'){set('offset',x);set('distance',-y)}
+  if(kind==='front'||kind==='rear')set(kind,abs(x)*2);
+  if(kind==='length')set('depth',y);
+  if(kind==='target'){
+    const a=x-state.offset,b=y+state.distance;
+    set('yaw',atan2(a,b)/rad);
+    set('pitch',atan2(state.height,hypot(a,b))/rad);
+  }
+  if(kind==='fov'){
+    const [u,,d]=camera(state).view([x,y]);
+    set('hf',2*atan2(abs(u),d)/rad);
+  }
+  render();
+});
+plan.addEventListener('lostpointercapture',e=>{
+  if(drag?.id===e.pointerId){drag=null;finishEdit()}
+});
+$('export').onclick=()=>{
+  const svg=plan.cloneNode(true),w=plan.clientWidth,h=plan.clientHeight;
+  svg.setAttribute('width',w);svg.setAttribute('height',h+68);
+  svg.setAttribute('viewBox','0 0 '+w+' '+(h+68));
+  const q=derived(state);
+  const metadata=document.createElementNS('http://www.w3.org/2000/svg','metadata');
+  metadata.textContent=JSON.stringify({town:townName(q.id),aspect:'16:9',...q});
+  svg.prepend(metadata);
+  svg.insertAdjacentHTML('beforeend','<rect width="'+w+'" height="68" y="'+h+'" fill="#101a26"/><g font-family="Segoe UI, sans-serif">'+
+    textAt([12,h+18],townName(q.id)+'  ·  '+round(q.front)+' × '+round(q.rear)+' m widths  ·  '+round(q.depth)+' m deep',gold,12,'start')+
+    textAt([12,h+37],'16:9  ·  '+fixed(q.hf)+'° H  /  '+fixed(q.vf)+'° V  ·  '+round(q.height)+' m high',mint,12,'start')+
+    textAt([12,h+55],'Tilt '+round(q.pitch)+'°  ·  Aim '+round(q.yaw)+'°  ·  Offset '+round(q.offset)+' m',muted,12,'start')+'</g>');
+  const a=document.createElement('a');
+  a.download=townName(q.id).toLowerCase()+'-'+round(q.front)+'m.svg';
+  a.href=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('copy').onclick=async()=>{
+  const q=derived(state);
+  const values=JSON.stringify({town:townName(q.id),preset:q.id,aspect:'16:9',
+    camera:{x:round(q.offset+3),y:q.height,z:round(q.distance+36),pitchDown:q.pitch,yawRight:q.yaw,verticalFoV:round(q.vf),horizontalFoV:round(q.hf)},
+    site:{front:q.front,rear:q.rear,depth:round(q.depth),side:round(q.side),rearCurve:q.rise},url:location.href},null,2);
+  try{
+    await navigator.clipboard.writeText(values);$('copy').textContent='Copied';
+    setTimeout(()=>$('copy').textContent='Copy settings',1600);
+  }catch{window.prompt('Copy the camera and site settings',values)}
+};
+function restore(){
+  const params=new URLSearchParams(location.hash.slice(1)),id=params.get('id');
+  if(!Object.hasOwn(layouts,id))return;
+  state=initial(id);
+  state.lock=false;
+  for(const k of ['front','rear','distance','height','offset','vf','yaw','pitch','depth','rise']){
+    if(params.has(k))change(state,k,Number(params.get(k)));
+  }
+  state.lock=params.get('lock')!=='false';
+}
+buildControls();restore();
+new ResizeObserver(()=>{
+  document.documentElement.style.setProperty('--header',document.querySelector('header').offsetHeight+'px');
+  render();
+}).observe($('stage'));
+new ResizeObserver(()=>document.documentElement.style.setProperty('--header',document.querySelector('header').offsetHeight+'px')).observe(document.querySelector('header'));
+render();
+</script>
+</body>
+</html>

@@ -65,7 +65,7 @@
 | [810](#adr-810-ground-adventure-sites-and-wear-their-approaches-2026-12-28) | Ground adventure sites and wear their approaches (2026-12-28) | implemented |
 | [811](#adr-811-scale-hamlet-scenery-against-the-tree-canopy-2026-12-28) | Scale hamlet scenery against the tree canopy (2026-12-28) | proposed |
 | [812](#adr-812-fit-living-trees-and-rural-scenery-against-towns-2026-12-28) | Fit living trees and rural scenery against towns (2026-12-28) | proposed |
-| [817](#adr-817-shape-each-town-around-its-terrain-and-turn-buildings-towards-their-streets-2026-12-28) | Shape each town around its terrain and turn buildings towards their streets (2026-12-28) | implemented |
+| [817](#adr-817-shape-each-town-around-its-terrain-and-turn-buildings-towards-their-streets-2026-12-28) | Shape each town around its terrain and turn buildings towards their streets (2026-12-28) | partly superseded by ADR-826 |
 
 ### ADR-208: Map objects are drawn in batches; captions show nearby or under the pointer (ADR-031, ADR-207, 2026-11-18)
 **Status**: implemented. Rendering only: no rule, save or map format changes.
@@ -1037,7 +1037,7 @@ Use town walls as a second reference for the scale of living trees and rural bui
 
 ### ADR-817: Shape each town around its terrain and turn buildings towards their streets (2026-12-28)
 
-**Status**: implemented
+**Status**: partly superseded by ADR-826 for the opening camera
 
 A repeated plot grid and straight-on shop fronts made different towns hard to tell apart.
 Give every faction its own [camera, skyline and street plan](../../docs/technical/content-authoring.md#town-layouts).

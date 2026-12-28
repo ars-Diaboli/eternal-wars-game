@@ -186,9 +186,28 @@ Without the painting the layout's own sky shows.
 When a painting is in use, `TownGround` blends the ground into the same panorama beyond
 the buildings. Keep fallback scenery under the land node in the `TownBackdrop` group so that
 the editor landscape gives way to the finished scene in play.
-Align the horizon to the distant hills above the roofs. Compose each layout in its own
-`Camera` and leave space above the recruitment bar and beside the town list (ADR-817).
-Turn each plot about Y so its local +Z faces the street. Use uniform scale. Set
+Centre each [town plan](../papers/town-models/layouts.svg) on X = 3 m with its front
+at Z = 36 m (ADR-826). The front spans 150 m. Both 500 m sides run 175 m out and
+468.37 m back. A parabola spans the 500 m rear and extends 50 m beyond the corners,
+giving a depth of 518.37 m and an area of 168,888 m².
+
+Check all four rotated corners against the front and sides
+(`Z ≤ 36`, `|X − 3| ≤ 75 + 175 × (36 − Z) / √219375`) and the rear arc
+(`Z ≥ 36 − √219375 − 50 × (1 − ((X − 3) / 250)²)`).
+Spread the outer plots over at least 450 m in depth and 350 m in width.
+Bring the nearest rear corner of the fort within 5 m of the arc at that X and
+the tier-five dwelling within 15 m. Keep the fort more than five tavern widths
+across. Give the hall its own terrace entirely within the rear third of the plan.
+Fit its width, height and depth independently to 55–70% of the corresponding
+fort dimensions. The [layout tests](../../tools/test_town_models.py) measure
+the largest model on each plot, excluding the height of its terrace.
+
+Set the opening `Camera` at (3, 45, 171) m, facing −Z with 6° downward tilt and
+30° vertical field of view. Leave space above the recruitment bar and beside the
+town list (ADR-817). Use the outer front corners for scenery. At 16:9 the camera
+sees 132.4 m of the front edge. Align the horizon to the hills above the roofs.
+Turn each plot about Y so its local +Z faces the street. Use uniform scale
+on all plots except the hall. Set
 `metadata/size` to the unscaled width, height and depth of the largest building on the
 plot in metres, excluding projections over water. `TownLanes` uses that footprint and
 the approach direction to paint the roads once when the layout loads.
@@ -198,8 +217,8 @@ The layout root's optional `metadata/verges` is a PackedVector3Array. Each entry
 the X coordinate, spread in metres and Z coordinate of one shrub or outcrop. Leave
 the two reserved sites clear. The layout's town type determines the species or stone.
 
-Move the fort, hall and Bestiary's Shell Wall together. Place the hall at (2, 0, −2)
-in fort space and the Shell Wall at (0, 0, 8.6). Supply the lower end of the approach in
+Keep Bestiary’s Shell Wall at (0, 0, 8.6) in fort space. `TownHallSteps` connects
+the separate hall to its street. Supply the lower end of the castle approach in
 `metadata/stair_foot` on the fort as a Vector2 in town X, Z. Leave a path wide enough
 for the stairs and a clear landing. `TownApproach` fits the hillside below the keep and
 supports other raised plots with outcrops. Inspect the hills, doorways and rooflines

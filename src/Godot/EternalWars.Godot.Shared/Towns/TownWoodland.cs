@@ -51,7 +51,8 @@ internal static class TownWoodland
                 pine.Visible = false;
                 if (retained.Contains(name))
                 {
-                    places.Add(Fit(trees, pine.Position, pine.Height, pine.Height, pine.Radius * 2));
+                    var height = pine.Height * pine.Scale.Y;
+                    places.Add(Fit(trees, pine.Position, height, height, pine.Radius * 2 * pine.Scale.X));
                 }
             }
         }
@@ -70,7 +71,7 @@ internal static class TownWoodland
     }
 
     // Break the line of the front plots, and anchor the bottom of the stair. Each batch
-    // reuses one existing shrub or outcrop, up to 18 × 1,500 triangles with no shadow pass.
+    // reuses one existing shrub or outcrop, with no shadow pass.
     private static void Verges(Node3D land, string town, SceneryModels models, Vector3[] beds)
     {
         var source = town switch
@@ -94,6 +95,27 @@ internal static class TownWoodland
             places.Add(Fit(model, new Vector3(bed.X, 0, bed.Z), 0, bed.Y * ratio, bed.Y));
         }
 
+        // Continue the beds below the front plots, leaving a gap where each road enters.
+        ReadOnlySpan<Vector2> corners = town switch
+        {
+            TownIds.Haven => [new(-23, 42), new(16, 44), new(32, 40)],
+            TownIds.Academy => [new(-25, 41), new(-13, 46), new(42, 40)],
+            TownIds.Sylvan => [new(-21, 41), new(18, 45), new(36, 39)],
+            TownIds.Necropolis => [new(-40, 42), new(-21, 46), new(34, 41)],
+            TownIds.Inferno => [new(-29, 42), new(-16, 45), new(40, 44)],
+            TownIds.Dungeon => [new(-36, 40), new(18, 43), new(33, 46)],
+            TownIds.Stronghold => [new(-20, 44), new(13, 46), new(29, 41)],
+            TownIds.SwampBestiary => [new(-17, 43), new(8, 39), new(36, 42)],
+            _ => [],
+        };
+        foreach (var corner in corners)
+        {
+            var centre = new Vector3(corner.X, 0, corner.Y);
+            places.Add(Fit(model, centre, 0, 3.8f * ratio, 5));
+            places.Add(Fit(model, centre + new Vector3(3, 0, -1), 0, 2.4f * ratio, 3.2f));
+            places.Add(Fit(model, centre + new Vector3(-2, 0, 1.8f), 0, 1.6f * ratio, 2.5f));
+        }
+
         Plant(land, model, places);
     }
 
@@ -110,8 +132,10 @@ internal static class TownWoodland
             var trunk = group.MinBy(p => p.Position.Y)!;
             if (!bare && !retained.Contains(trunk.Name.ToString())) continue;
             var stem = (CylinderMesh)trunk.Mesh;
-            var height = group.Max(p => p.Position.Y + ((CylinderMesh)p.Mesh).Height * .5f);
-            places.Add(Fit(model, trunk.Position, stem.Height, height, height * (bare ? .82f : .45f)));
+            var stemHeight = stem.Height * trunk.Scale.Y;
+            var top = group.Max(p => p.Position.Y + ((CylinderMesh)p.Mesh).Height * p.Scale.Y * .5f);
+            var height = top - trunk.Position.Y + stemHeight * .5f;
+            places.Add(Fit(model, trunk.Position, stemHeight, height, height * (bare ? .82f : .45f)));
         }
     }
 
@@ -125,7 +149,8 @@ internal static class TownWoodland
             if (!giant.Name.ToString().StartsWith("Giant", StringComparison.Ordinal) || giant.Mesh is not CylinderMesh trunk ||
                 parts[i + 1].Mesh is not SphereMesh crown || parts[i + 2].Mesh is not SphereMesh) continue;
             giant.Visible = parts[i + 1].Visible = parts[i + 2].Visible = false;
-            places.Add(Fit(model, giant.Position, trunk.Height, trunk.Height, crown.Radius * 2));
+            var height = trunk.Height * giant.Scale.Y;
+            places.Add(Fit(model, giant.Position, height, height, crown.Radius * 2 * parts[i + 1].Scale.X));
         }
 
         Plant(land, model, places);
@@ -142,7 +167,7 @@ internal static class TownWoodland
         return new Transform3D(basis, foot - basis * new Vector3(0, bounds.Position.Y, 0));
     }
 
-    /// <summary>Seat the centre of the model's footprint, including meshes with an offset origin.</summary>
+    /// <summary>Fit a clump in metres at its world-space foot, even for models with offset origins.</summary>
     internal static Transform3D Place(SceneryModel model, Vector3 foot, float width, float height, float yaw = 0)
     {
         var bounds = model.Bounds;

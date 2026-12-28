@@ -12,7 +12,7 @@
 | [296](#adr-296-town-screen-step-2-the-windows-over-the-key-painting-the-overview-and-plans-in-core-recruit-all-upgrade-all-dismissing-renaming-the-rumour-table-resource-for-resource-sending-to-an-ally-town-17-adr-246-adr-292-2026-11-22) | Town screen step 2: the windows over the key painting, the overview and plans in core, Recruit all, Upgrade all, dismissing, renaming, the rumour table, resource for resource, sending to an ally (TOWN-17, ADR-246, ADR-292, 2026-11-22) | implemented |
 | [297](#adr-297-town-screen-step-3-task-1-the-3d-town-scene-behind-the-bars-plots-read-from-layout-scenes-greybox-blocks-hover-and-pick-adr-246-adr-292-2026-11-22) | Town screen step 3, task 1: the 3D town scene behind the bars, plots read from layout scenes, greybox blocks, hover and pick (ADR-246, ADR-292, 2026-11-22) | implemented |
 | [300](#adr-300-town-screen-step-3-task-2-greybox-layouts-for-the-eight-towns-after-their-key-paintings-the-layout-check-in-the-game-the-towns-painting-as-the-sky-adr-246-adr-292-adr-297-2026-11-22) | Town screen step 3, task 2: greybox layouts for the eight towns after their key paintings, the layout check in the game, the town's painting as the sky (ADR-246, ADR-292, ADR-297, 2026-11-22) | implemented |
-| [301](#adr-301-town-screen-step-3-task-3-plot-states-walls-as-the-siege-has-them-streets-by-the-town-hall-banners-and-the-garrison-heros-banner-town-15-town-19-town-22-adr-291-2026-11-22) | Town screen step 3, task 3: plot states, walls as the siege has them, streets by the town hall, banners and the garrison hero's banner (TOWN-15, TOWN-19, TOWN-22, ADR-291, 2026-11-22) | implemented, superseded in part by ADR-809 |
+| [301](#adr-301-town-screen-step-3-task-3-plot-states-walls-as-the-siege-has-them-streets-by-the-town-hall-banners-and-the-garrison-heros-banner-town-15-town-19-town-22-adr-291-2026-11-22) | Town screen step 3, task 3: plot states, walls as the siege has them, streets by the town hall, banners and the garrison hero's banner (TOWN-15, TOWN-19, TOWN-22, ADR-291, 2026-11-22) | implemented, superseded in part by ADR-809 and ADR-826 |
 | [302](#adr-302-town-screen-step-3-task-4-the-town-camera-turned-25-round-the-town-and-zoomed-in-two-steps-by-the-lens-easing-toward-a-building-behind-its-window-town-14-adr-292-2026-11-22) | Town screen step 3, task 4: the town camera, turned ±25° round the town and zoomed in two steps by the lens, easing toward a building behind its window (TOWN-14, ADR-292, 2026-11-22) | implemented |
 | [304](#adr-304-town-screen-step-3-tasks-5-and-6-the-bronze-outline-picking-unused-land-the-ring-of-plots-show-in-town-and-the-construction-scene-town-14-town-15-adr-090-adr-292-2026-11-23) | Town screen step 3, tasks 5 and 6: the bronze outline, picking unused land, the ring of plots, "Show in town" and the construction scene (TOWN-14, TOWN-15, ADR-090, ADR-292, 2026-11-23) | implemented |
 | [306](#adr-306-town-screen-step-3-task-7-the-fade-through-black-into-the-hero-shot-and-the-layout-loaded-ahead-town-23-adr-090-adr-292-2026-11-23) | Town screen step 3, task 7: the fade through black into the hero shot and the layout loaded ahead (TOWN-23, ADR-090, ADR-292, 2026-11-23) | implemented; partly superseded by ADR-558 |
@@ -28,6 +28,7 @@
 | [688](#adr-688-town-service-previews-2026-12-20) | Town service previews (2026-12-20) | implemented |
 | [695](#adr-695-town-recruitment-and-bulk-action-buttons-2026-12-20) | Town recruitment and bulk action buttons (2026-12-20) | implemented |
 | [784](#adr-784-keep-tavern-hiring-visible-at-720p-2026-12-27) | Keep Tavern hiring visible at 720p (2026-12-27) | implemented |
+| [826](#adr-826-widen-the-far-side-of-the-town-and-scale-the-castle-to-its-streets-2026-12-28) | Widen the far side of the town and scale the castle to its streets (2026-12-28) | implemented |
 
 ### ADR-246: Town screen overhaul: a 3D town scene with full town windows, planned in six steps (owner, ADR-050, ADR-114, ADR-223, 2026-11-20)
 **Status**: accepted (the direction and the plan); nothing built. Supersedes ADR-050's "the town screen is 2D, also in the 3D game"
@@ -200,7 +201,7 @@ TOWN-15 is ADR-291. The plan's step-by-step implementation is in its [roadmap](.
   are made; Dungeon's cavern has no sky and keeps none.
 
 ### ADR-301: Town screen step 3, task 3: plot states, walls as the siege has them, streets by the town hall, banners and the garrison hero's banner (TOWN-15, TOWN-19, TOWN-22, ADR-291, 2026-11-22)
-**Status**: implemented, superseded in part by ADR-809. The [town screen plan](../../docs/papers/town-screen-plan.md#implementation-plan)'s step 3, task 3.
+**Status**: implemented, superseded in part by ADR-809 and ADR-826. The [town screen plan](../../docs/papers/town-screen-plan.md#implementation-plan)'s step 3, task 3.
 
 - **Plot states** (`TownPlot`, as `TownOverview.PlotsOf` has them): a plot not built, or a closed line, is unused land (its `Land` child
   when the layout has one, else the layout's ground) with nothing to pick; a building built today stands in scaffolding round its model
@@ -527,3 +528,16 @@ Use two rows of seven shortcuts in total so towns with nine built dwellings reta
 Keep tier order stable as stock changes and leave the complete list in Recruitment.
 This preserves the portrait and army slot sizes at 1280 × 720. See the
 [town screen](../../docs/design/presentation/towns.md#town-screen).
+
+### ADR-826: Widen the far side of the town and scale the castle to its streets (2026-12-28)
+
+**Status**: implemented
+
+Give the castle room along the curved rear of a [fan-shaped town layout](../../docs/technical/content-authoring.md#town-layouts).
+Use a shared, centred opening camera. Let the street patterns, terraces and
+landmark positions distinguish the factions. Keep the castle and tier-five
+dwelling near the rear edge. Give the smaller hall a separate plot and approach
+in the rear third so players can see and select it independently of the castle.
+Keep each faction's street plan, two future sites, open perimeter and adventure map footprint.
+Check the full layout, camera turns and building picks in the [game views](../../docs/papers/town-models/README.md).
+This supersedes the hall placement in ADR-301 and the faction-specific opening cameras in ADR-817.

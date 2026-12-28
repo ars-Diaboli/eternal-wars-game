@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-826**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-827**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -27,7 +27,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 93 |
 | [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 60 |
-| [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 22 |
+| [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 23 |
 | [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 84 |
 
 ## All decisions
@@ -334,7 +334,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [298](heroes.md#adr-298-campaign-heroes-more-varied-portraits-about-a-third-women-owner-2026-11-22) | heroes | Campaign heroes, more varied portraits, about a third women (owner, 2026-11-22) | implemented |
 | [299](presentation-portraits.md#adr-299-hero-portraits-womens-hair-medium-to-long-a-pose-of-each-kind-on-every-sheet-owner-adr-298-2026-11-22) | presentation-portraits | Hero portraits: women's hair medium to long, a pose of each kind on every sheet (owner, ADR-298, 2026-11-22) | accepted |
 | [300](presentation-towns.md#adr-300-town-screen-step-3-task-2-greybox-layouts-for-the-eight-towns-after-their-key-paintings-the-layout-check-in-the-game-the-towns-painting-as-the-sky-adr-246-adr-292-adr-297-2026-11-22) | presentation-towns | Town screen step 3, task 2: greybox layouts for the eight towns after their key paintings, the layout check in the game, the town's painting as the sky (ADR-246, ADR-292, ADR-297, 2026-11-22) | implemented |
-| [301](presentation-towns.md#adr-301-town-screen-step-3-task-3-plot-states-walls-as-the-siege-has-them-streets-by-the-town-hall-banners-and-the-garrison-heros-banner-town-15-town-19-town-22-adr-291-2026-11-22) | presentation-towns | Town screen step 3, task 3: plot states, walls as the siege has them, streets by the town hall, banners and the garrison hero's banner (TOWN-15, TOWN-19, TOWN-22, ADR-291, 2026-11-22) | implemented, superseded in part by ADR-809 |
+| [301](presentation-towns.md#adr-301-town-screen-step-3-task-3-plot-states-walls-as-the-siege-has-them-streets-by-the-town-hall-banners-and-the-garrison-heros-banner-town-15-town-19-town-22-adr-291-2026-11-22) | presentation-towns | Town screen step 3, task 3: plot states, walls as the siege has them, streets by the town hall, banners and the garrison hero's banner (TOWN-15, TOWN-19, TOWN-22, ADR-291, 2026-11-22) | implemented, superseded in part by ADR-809 and ADR-826 |
 | [302](presentation-towns.md#adr-302-town-screen-step-3-task-4-the-town-camera-turned-25-round-the-town-and-zoomed-in-two-steps-by-the-lens-easing-toward-a-building-behind-its-window-town-14-adr-292-2026-11-22) | presentation-towns | Town screen step 3, task 4: the town camera, turned ±25° round the town and zoomed in two steps by the lens, easing toward a building behind its window (TOWN-14, ADR-292, 2026-11-22) | implemented |
 | [303](heroes.md#adr-303-academy-heroes-three-dwarves-five-djinn-a-naga-and-a-golem-owner-adr-298-2026-11-22) | heroes | Academy heroes: three dwarves, five djinn, a naga and a golem (owner, ADR-298, 2026-11-22) | implemented |
 | [304](presentation-towns.md#adr-304-town-screen-step-3-tasks-5-and-6-the-bronze-outline-picking-unused-land-the-ring-of-plots-show-in-town-and-the-construction-scene-town-14-town-15-adr-090-adr-292-2026-11-23) | presentation-towns | Town screen step 3, tasks 5 and 6: the bronze outline, picking unused land, the ring of plots, "Show in town" and the construction scene (TOWN-14, TOWN-15, ADR-090, ADR-292, 2026-11-23) | implemented |
@@ -850,7 +850,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [814](presentation-battle.md#adr-814-ground-contact-and-atmosphere-in-battle-2026-12-28) | presentation-battle | Ground contact and atmosphere in battle (2026-12-28) | implemented |
 | [815](presentation-battle.md#adr-815-skinned-haven-combat-models-2026-12-28) | presentation-battle | Skinned Haven combat models (2026-12-28) | partly superseded by ADR-819 |
 | [816](presentation-battle.md#adr-816-faction-streets-and-defenses-in-sieges-2026-12-28) | presentation-battle | Faction streets and defenses in sieges (2026-12-28) | implemented |
-| [817](presentation-assets.md#adr-817-shape-each-town-around-its-terrain-and-turn-buildings-towards-their-streets-2026-12-28) | presentation-assets | Shape each town around its terrain and turn buildings towards their streets (2026-12-28) | implemented |
+| [817](presentation-assets.md#adr-817-shape-each-town-around-its-terrain-and-turn-buildings-towards-their-streets-2026-12-28) | presentation-assets | Shape each town around its terrain and turn buildings towards their streets (2026-12-28) | partly superseded by ADR-826 |
 | [818](random-maps-and-editor.md#adr-818-place-optional-routes-and-challenges-on-settled-scenario-layouts-2026-12-28) | random-maps-and-editor | Place optional routes and challenges on settled scenario layouts (2026-12-28) | implemented |
 | [819](presentation-world.md#adr-819-skinned-adventure-guards-with-shared-idle-motion-2026-12-28) | presentation-world | Skinned adventure guards with shared idle motion (2026-12-28) | implemented |
 | [820](presentation-battle.md#adr-820-portrait-materials-for-haven-sylvan-and-academy-creatures-2026-12-28) | presentation-battle | Portrait materials for Haven, Sylvan and Academy creatures (2026-12-28) | implemented |
@@ -859,3 +859,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [823](presentation-world.md#adr-823-one-cell-towers-for-removable-guards-2026-12-28) | presentation-world | One-cell towers for removable guards (2026-12-28) | implemented |
 | [824](presentation-battle.md#adr-824-separate-close-combat-meshes-from-the-travel-budget-2026-12-28) | presentation-battle | Separate close combat meshes from the travel budget (2026-12-28) | implemented |
 | [825](magic.md#adr-825-school-shrines-and-warcry-sites-on-the-adventure-map-2026-12-28) | magic | School shrines and warcry sites on the adventure map (2026-12-28) | implemented |
+| [826](presentation-towns.md#adr-826-widen-the-far-side-of-the-town-and-scale-the-castle-to-its-streets-2026-12-28) | presentation-towns | Widen the far side of the town and scale the castle to its streets (2026-12-28) | implemented |

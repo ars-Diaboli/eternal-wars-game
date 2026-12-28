@@ -10,8 +10,8 @@ the town stays fully developed in all three views.
 
 Choose **All buildings** for the 324 models. Select a building to compare its levels at
 the same scale. Dwelling labels name the creature you can recruit at each level.
-**Skyline** isolates the Capitol inside its Castle next to the faction
-landmark. Use the left and right arrows to turn this group. Use up and down to switch
+**Skyline** shows the faction landmark, Castle and Capitol side by side at their
+relative sizes. Use the left and right arrows to turn this group. Use up and down to switch
 towns. Open an image to inspect the full-size view.
 
 [Inspect the Haven shoreline at Capitol level](haven-capitol.webp),
@@ -20,8 +20,22 @@ towns. Open an image to inspect the full-size view.
 
 ## Streets and skyline
 
+Open the [town camera tool](camera.html) and choose a faction under **In game**.
+The eight plans share a 150 m frontage with the camera 135 m back. The separate
+Dungeon studies let you compare other street layouts. The plan measures ground coverage and the 16:9 diagram
+projects building volumes. The controls change the study only. Bookmark the current
+URL to keep a setup, or save the plan as an SVG with the camera settings embedded.
+
+Compare [all eight plans at the same scale](layouts.svg). Hover over a plot to see
+its name and dimensions, including the roof overhang. Each [town](../../technical/content-authoring.md#town-layouts)
+fans out from the market streets to a curved line of rear terraces. The taverns
+stand along the lower streets. The forts span roughly 121–138 m. Follow the separate
+stairs up to the fort and town hall, then
+switch to **Skyline** to compare the keep and landmark at the same distance.
+
 Each opening view follows a different route through town. In Haven the street climbs
-from the docks to the keep on the right. Academy steps up to a temple on the left
+from the docks to the keep on the right. The Capitol rises above the harbour to the left.
+Academy steps up to a temple on the left
 with the observatory across the valley. In Sylvan the road forks beneath the giant
 tree. Dungeon wraps around the Mana Spring. Switch between towns with the arrow
 keys to compare the same trades. Look at the roofline, width, entrance and the way
@@ -70,14 +84,14 @@ sightlines and picking again when a new building takes a site.
 
 | In game | All buildings | Plots | Models | Triangles | Site A | Site B |
 |---|---|---:|---:|---:|---|---|
-| [Haven](haven-game.webp) | [Catalogue](haven-catalogue.webp) | 22 | 41 | 373,400 | −8, 14 | 17, 13 |
-| [Sylvan](sylvan-game.webp) | [Catalogue](sylvan-catalogue.webp) | 22 | 41 | 355,820 | −14, 12 | 15, 12 |
-| [Academy](academy-game.webp) | [Catalogue](academy-catalogue.webp) | 23 | 42 | 379,576 | −11, 11 | 22, 9 |
-| [Necropolis](necropolis-game.webp) | [Catalogue](necropolis-catalogue.webp) | 23 | 42 | 399,037 | −12, 10 | 13, 12 |
-| [Inferno](inferno-game.webp) | [Catalogue](inferno-catalogue.webp) | 22 | 41 | 368,028 | −11, 13 | 13, 12 |
-| [Dungeon](dungeon-game.webp) | [Catalogue](dungeon-catalogue.webp) | 22 | 41 | 375,820 | −18, 10 | 5, 13 |
-| [Stronghold](stronghold-game.webp) | [Catalogue](stronghold-catalogue.webp) | 20 | 38 | 338,481 | −12, 10 | 10, 14 |
-| [Bestiary](swamp-bestiary-game.webp) | [Catalogue](swamp-bestiary-catalogue.webp) | 20 | 38 | 350,339 | −15, 12 | 14, 10 |
+| [Haven](haven-game.webp) | [Catalogue](haven-catalogue.webp) | 22 | 41 | 373,400 | −20, −5 | 40, −2 |
+| [Sylvan](sylvan-game.webp) | [Catalogue](sylvan-catalogue.webp) | 22 | 41 | 355,820 | −31, −5 | 31, −5 |
+| [Academy](academy-game.webp) | [Catalogue](academy-catalogue.webp) | 23 | 42 | 379,576 | −26, −2 | 41, −5 |
+| [Necropolis](necropolis-game.webp) | [Catalogue](necropolis-catalogue.webp) | 23 | 42 | 399,037 | −29, −5 | 30, −5 |
+| [Inferno](inferno-game.webp) | [Catalogue](inferno-catalogue.webp) | 22 | 41 | 368,028 | −29, −4 | 26, −5 |
+| [Dungeon](dungeon-game.webp) | [Catalogue](dungeon-catalogue.webp) | 22 | 41 | 375,820 | −41, −5 | 11, −4 |
+| [Stronghold](stronghold-game.webp) | [Catalogue](stronghold-catalogue.webp) | 20 | 38 | 338,481 | −26, −5 | 22, −5 |
+| [Bestiary](swamp-bestiary-game.webp) | [Catalogue](swamp-bestiary-catalogue.webp) | 20 | 38 | 350,339 | −31, −1 | 31, −5 |
 
 [Conflux](conflux-left.webp) and [Dragon Utopia](dragon-utopia-left.webp) show enlarged adventure
 exteriors. Their town screens remain proposals. At Conflux, vary the height of the elemental
@@ -88,11 +102,11 @@ diagonal fault above the rib gate and allow for ledges by the watchtower and spr
 
 The 174 plots have 150 additional levels, including an upgrade for each of the 72
 dwelling lines. Each model has 8,066–19,759 triangles. The average share below 2 px²
-at the three 2560 × 1440 camera angles ranges from 18.28% to 66.59% per model. Keep
+at the three 2560 × 1440 camera angles ranges from 21.49% to 76.98% per model. Keep
 fine details that help the close view. Check whether a change to the roof, silhouette
 or entrance would read better at normal zoom before spending more of the two million
 source triangles available per town. The size limits on individual buildings allow
-388,000–442,000 triangles across the existing plots, depending on the town.
+388,000–448,000 triangles across the existing plots, depending on the town.
 
 Follow [town authoring](../../technical/content-authoring.md#town-layouts) to regenerate the meshes
 and [geometry](../../technical/geometry.md#town-screen-models) for source and frame limits.
@@ -111,10 +125,14 @@ For the full-size upgraded views, set `Resolution = '2560x1440'` on the
 The frame probe counts the whole scene including the ground, houses, trees, outcrops,
 depth and shadow passes. It has a separate limit of 1.5 million submitted triangles.
 
-On a Radeon RX 7900 XT at High with Direct3D 12, both 1440p runs passed the count
+The following baseline used a 100 m front for all eight towns. On a Radeon RX 7900 XT
+at High with Direct3D 12, both 1440p runs passed the count
 and memory checks. Across the 56 samples, including transitions, the separate peaks
-were 1,445,267 submitted triangles, 656 draws and 2,097 MB. One switch to
-Necropolis took 1,026.6 ms, exceeding the one-second target.
-GPU time reached 5.6 ms. During recording, 40 of the 56 CPU frames exceeded
-16.7 ms. Measure frame pacing outside movie capture before drawing conclusions
-about 60 fps.
+were 1,262,403 submitted triangles, 552 draws and 2,165 MB. GPU time reached
+5.5 ms. All 56 recorded CPU frames exceeded 16.7 ms. Measure frame pacing
+outside movie capture before drawing conclusions about 60 fps.
+
+With **Keep less**, the first switches to Sylvan (1.39 s) and Necropolis (1.15 s)
+exceeded one second. The second circuit took 370–421 ms per town.
+With **Auto** keeping all eight layouts, no switch took longer than 754 ms
+and the second circuit took 2.0–3.2 ms per town.

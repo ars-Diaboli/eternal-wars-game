@@ -34,7 +34,7 @@ fog_mode = 0
 fog_light_color = Color(0.65, 0.735, 0.87, 1)
 fog_light_energy = 1.0
 fog_sun_scatter = 0.1
-fog_density = 0.00172
+fog_density = 0.000378
 fog_aerial_perspective = 0.35
 fog_sky_affect = 0.15
 adjustment_enabled = true
@@ -1550,8 +1550,8 @@ size = Vector3(5.6, 4.3, 5.6)
 size = Vector3(7.55, 9, 4.6)
 
 [node name="Academy" type="Node3D"]
-metadata/verges = PackedVector3Array(-17, 2.09, 11, -17.52, 1.21, 12.21, -12, 2.09, 0, -10.68, 1.21, -0.05, -7, 1.64, 6, -6.16, 0.95, 4.98, 2, 1.71, 9, 0.82, 0.99, 9.6, 0, 2.3, -5, 1.32, 1.33, -5.1, 7, 2, -4, 6.24, 1.16, -2.92, 14, 1.53, 15, 12.91, 0.89, 15.75, 19, 1.53, 4, 20.32, 0.89, 3.89, 27, 1.98, 10, 27.96, 1.15, 10.9)
-metadata/sky_horizon = 0.9125
+metadata/verges = PackedVector3Array(-38.292, 3.59, 14, -39.3832, 2.08, 14, -34.1752, 3.59, -17, -30.8272, 2.08, -17.4625, -18.1296, 2.82, 14, -16.7656, 1.63, 14, 1.76, 2.94, 14, -0.7324, 1.7, 14, -3.9688, 3.96, -63.5625, -0.1868, 2.29, -64.4875, 15.7844, 3.44, -54.25, 13.3788, 2, -44.1875, 27.056, 2.63, 14, 24.762, 1.53, 14, 44.54, 1.53, 10.225, 54.46, 3.41, 14, 56.4812, 1.98, 14, -34.2, 4.13, 5.5, -31.348, 2.14, 4.25, -36.804, 1.66, 7.375, -26.76, 4.43, 14, -23.908, 2.38, 14, -29.364, 1.64, 14, -19.32, 3.6, 14, -16.468, 2.06, 14, -21.924, 1.86, 14, 23.212, 2.18, 14, 17.756, 1.77, 14, 60.04, 4.7, 14, 62.892, 2.31, 14, 57.436, 2.03, 14, 68.72, 4.09, 9.25, 71.572, 2.6, 8, 66.116, 1.53, 11.125, 76.16, 3.78, -7, 79.012, 3, -8.25, 73.556, 1.56, -5.125, 88.56, 3.37, -19.5, 91.412, 2.51, -20.75, 85.956, 1.82, -17.625)
+metadata/sky_horizon = 0.730165
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("environment")
@@ -1561,29 +1561,29 @@ transform = Transform3D(0.84805, 0.32625, -0.41758, 0, 0.78801, 0.61566, 0.52992
 light_color = Color(1, 0.867, 0.69, 1)
 light_energy = 1.42
 shadow_enabled = true
-directional_shadow_max_distance = 144.0
+directional_shadow_max_distance = 740.0
 shadow_blur = 1.35
 shadow_normal_bias = 1.1
 directional_shadow_blend_splits = true
 
 [node name="Camera" type="Camera3D" parent="."]
-transform = Transform3D(0.997564, 0.021672, -0.066305, 0, 0.950516, 0.310676, 0.069756, -0.30992, 0.9482, -2, 29, 69)
+transform = Transform3D(1, 0, 0, 0, 0.9945219, 0.10452846, 0, -0.10452846, 0.9945219, 3, 45, 171)
 current = true
-fov = 40.0
+fov = 30.0
 far = 1500.0
 
 [node name="Town" type="Node3D" parent="."]
 
 [node name="ReserveA" type="Marker3D" parent="Town"]
-position = Vector3(-11, 0, 11)
+position = Vector3(-26, 0, -2)
 metadata/size = Vector3(5, 6, 5)
 
 [node name="ReserveB" type="Marker3D" parent="Town"]
-position = Vector3(22, 0, 9)
+position = Vector3(41, 0, -5)
 metadata/size = Vector3(5, 6, 5)
 
 [node name="plot_town-hall" type="Marker3D" parent="Town"]
-transform = Transform3D(0.889806, 0, 0.433987, 0, 0.99, 0, -0.433987, 0, 0.889806, -9.088363, 9, -31.647587)
+transform = Transform3D(7.64459389, 0, -2.73122759, 0, 2.89889, 0, 3.72851757, 0, 5.59984643, 94, 15, -383)
 metadata/size = Vector3(9.2, 18.6, 8.9)
 
 [node name="Model" type="Node3D" parent="Town/plot_town-hall"]
@@ -1601,9 +1601,9 @@ shape = SubResource("hover_town_hall_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 10.34, 0.35)
 
 [node name="plot_fort" type="Marker3D" parent="Town"]
-transform = Transform3D(0.889806, 0, 0.433987, 0, 0.99, 0, -0.433987, 0, 0.889806, -10, 9, -29)
+transform = Transform3D(5.04928911, 0, 1.5437226, 0, 5.28, 0, -1.5437226, 0, 5.04928911, -80, 32, -414.426)
 metadata/size = Vector3(24.7, 14.8, 17.8)
-metadata/stair_foot = Vector2(3, -7)
+metadata/stair_foot = Vector2(-27, -253)
 
 [node name="Model" type="Node3D" parent="Town/plot_fort"]
 
@@ -1664,7 +1664,7 @@ shape = SubResource("hover_fort_11")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.503, 0)
 
 [node name="plot_observatory" type="Marker3D" parent="Town"]
-transform = Transform3D(0.88197, 0, -0.551116, 0, 1.04, 0, 0.551116, 0, 0.88197, 30, 10, -23)
+transform = Transform3D(4.12188782, 0, -1.92206785, 0, 4.548, 0, 1.92206785, 0, 4.12188782, 184, 27, -382)
 metadata/size = Vector3(7.7, 15.3, 7.7)
 
 [node name="Model" type="Node3D" parent="Town/plot_observatory"]
@@ -1682,7 +1682,7 @@ shape = SubResource("hover_observatory_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.4975, 0)
 
 [node name="plot_mage-guild" type="Marker3D" parent="Town"]
-transform = Transform3D(0.954974, 0, -0.328824, 0, 1.01, 0, 0.328824, 0, 0.954974, 11, 2, -28)
+transform = Transform3D(3.07388089, 0, 1.05842207, 0, 3.251, 0, -1.05842207, 0, 3.07388089, 6, 10, -268)
 metadata/size = Vector3(5.5, 24.6, 5.4)
 
 [node name="Model" type="Node3D" parent="Town/plot_mage-guild"]
@@ -1700,7 +1700,7 @@ shape = SubResource("hover_mage_guild_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.75, 0)
 
 [node name="plot_hall-of-records" type="Marker3D" parent="Town"]
-transform = Transform3D(0.978609, 0, -0.565, 0, 1.13, 0, 0.565, 0, 0.978609, 16, 2.5, -5)
+transform = Transform3D(2.38081577, 0, -0.81978061, 0, 2.518, 0, 0.81978061, 0, 2.38081577, 65, 5, -122)
 metadata/size = Vector3(9, 6.5, 4.9)
 
 [node name="Model" type="Node3D" parent="Town/plot_hall-of-records"]
@@ -1718,7 +1718,7 @@ shape = SubResource("hover_hall_of_records_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.63, 0.025)
 
 [node name="plot_dwelling-academy_colossus" type="Marker3D" parent="Town"]
-transform = Transform3D(1.103684, 0, 0.586839, 0, 1.25, 0, -0.586839, 0, 1.103684, -32, 16, -36)
+transform = Transform3D(4.89340783, 0, 2.49331582, 0, 5.492, 0, -2.49331582, 0, 4.89340783, -189, 32, -420.886)
 metadata/size = Vector3(7.2, 5.5, 7.2)
 
 [node name="Model" type="Node3D" parent="Town/plot_dwelling-academy_colossus"]
@@ -1736,7 +1736,7 @@ shape = SubResource("hover_dwelling_academy_colossus_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-academy_djinn" type="Marker3D" parent="Town"]
-transform = Transform3D(0.903651, 0, 0.60952, 0, 1.09, 0, -0.60952, 0, 0.903651, -14, 0, -3)
+transform = Transform3D(2.28304596, 0, 1.65872998, 0, 2.822, 0, -1.65872998, 0, 2.28304596, -82, 0, -143)
 metadata/size = Vector3(5.6, 4.3, 5.6)
 
 [node name="Model" type="Node3D" parent="Town/plot_dwelling-academy_djinn"]
@@ -1754,7 +1754,7 @@ shape = SubResource("hover_dwelling_academy_djinn_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.365, 0)
 
 [node name="plot_dwelling-academy_iron-golem" type="Marker3D" parent="Town"]
-transform = Transform3D(0.932424, 0, 0.267368, 0, 0.97, 0, -0.267368, 0, 0.932424, 24, 0, 0)
+transform = Transform3D(1.82778982, 0, 0.35528635, 0, 1.862, 0, -0.35528635, 0, 1.82778982, 59, 0, -62)
 metadata/size = Vector3(7.4, 8.9, 4.5)
 
 [node name="Model" type="Node3D" parent="Town/plot_dwelling-academy_iron-golem"]
@@ -1772,105 +1772,105 @@ shape = SubResource("hover_dwelling_academy_iron_golem_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, 4.95, 0)
 
 [node name="plot_dwelling-academy_dwarf" type="Marker3D" parent="Town"]
-transform = Transform3D(0.841378, 0, 0.611297, 0, 1.04, 0, -0.611297, 0, 0.841378, -22, 1, -11)
+transform = Transform3D(3.36098084, 0, 2.35338412, 0, 4.103, 0, -2.35338412, 0, 3.36098084, -123, 5, -225)
 metadata/size = Vector3(5.2, 5.9, 5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-academy_dwarf"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-academy_gremlin" type="Marker3D" parent="Town"]
-transform = Transform3D(0.722746, 0, 0.585268, 0, 0.93, 0, -0.585268, 0, 0.722746, 4, 0, 4)
+transform = Transform3D(1.97139282, 0, 1.09276088, 0, 2.254, 0, -1.09276088, 0, 1.97139282, 5, 0, -51)
 metadata/size = Vector3(5.2, 8, 5.2)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-academy_gremlin"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-academy_gargoyle" type="Marker3D" parent="Town"]
-transform = Transform3D(0.997731, 0, -0.530503, 0, 1.13, 0, 0.530503, 0, 0.997731, -26, 2.4, -18)
+transform = Transform3D(2.7549357, 0, -1.65533237, 0, 3.214, 0, 1.65533237, 0, 2.7549357, 97, 4, -162)
 metadata/size = Vector3(5.2, 8.6, 5.1)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-academy_gargoyle"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-academy_snow-maiden" type="Marker3D" parent="Town"]
-transform = Transform3D(0.823775, 0, -0.66708, 0, 1.06, 0, 0.66708, 0, 0.823775, 21, 7, -34)
+transform = Transform3D(4.16669025, 0, -2.50360008, 0, 4.861, 0, 2.50360008, 0, 4.16669025, 50, 34, -441)
 metadata/size = Vector3(5.2, 7.8, 5.2)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-academy_snow-maiden"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-academy_sorcerer" type="Marker3D" parent="Town"]
-transform = Transform3D(0.932035, 0, 0.302837, 0, 0.98, 0, -0.302837, 0, 0.932035, -7, 3, -10)
+transform = Transform3D(2.756863, 0, 1.05826056, 0, 2.953, 0, -1.05826056, 0, 2.756863, -39, 4, -172)
 metadata/size = Vector3(5.4, 9, 5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-academy_sorcerer"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-academy_naga" type="Marker3D" parent="Town"]
-transform = Transform3D(0.747162, 0, -0.649498, 0, 0.99, 0, 0.649498, 0, 0.747162, 30, 0, 5)
+transform = Transform3D(1.83547344, 0, -0.93522043, 0, 2.06, 0, 0.93522043, 0, 1.83547344, 60, 0, -14)
 metadata/size = Vector3(5.3, 6.7, 5.1)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-academy_naga"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_tavern" type="Marker3D" parent="Town"]
-transform = Transform3D(0.795876, 0, -0.536825, 0, 0.96, 0, 0.536825, 0, 0.795876, 14, 0, 9)
+transform = Transform3D(1.40661268, 0, -0.68605084, 0, 1.565, 0, 0.68605084, 0, 1.40661268, 22, 0, -26)
 metadata/size = Vector3(7.4, 8.3, 6)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_tavern"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_marketplace" type="Marker3D" parent="Town"]
-transform = Transform3D(0.999712, 0, -0.286663, 0, 1.04, 0, 0.286663, 0, 0.999712, -3, 0, 12)
+transform = Transform3D(1.51302591, 0, -0.4338532, 0, 1.574, 0, 0.4338532, 0, 1.51302591, -15, 0, -14)
 metadata/size = Vector3(7.5, 8.1, 5.5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_marketplace"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_blacksmith" type="Marker3D" parent="Town"]
-transform = Transform3D(0.729321, 0, 0.455731, 0, 0.86, 0, -0.455731, 0, 0.729321, -14, 0, 5)
+transform = Transform3D(1.38740669, 0, 0.86694792, 0, 1.636, 0, -0.86694792, 0, 1.38740669, -44, 0, -36)
 metadata/size = Vector3(6.2, 7.8, 5.2)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_blacksmith"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_caravan" type="Marker3D" parent="Town"]
-transform = Transform3D(0.84644, 0, 0.275025, 0, 0.89, 0, -0.275025, 0, 0.84644, -6, 0, -1)
+transform = Transform3D(1.83622637, 0, 0.81754065, 0, 2.01, 0, -0.81754065, 0, 1.83622637, -21, 0, -65)
 metadata/size = Vector3(6.1, 6.5, 5.3)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_caravan"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_grail" type="Marker3D" parent="Town"]
-transform = Transform3D(0.908597, 0, 0.54594, 0, 1.06, 0, -0.54594, 0, 0.908597, 19, 5, -17)
+transform = Transform3D(3.10752382, 0, 1.72252858, 0, 3.553, 0, -1.72252858, 0, 3.10752382, 33, 9, -256)
 metadata/size = Vector3(5.4, 9.9, 5.2)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_grail"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_school-haven" type="Marker3D" parent="Town"]
-transform = Transform3D(0.812457, 0, -0.548009, 0, 0.98, 0, 0.548009, 0, 0.812457, 34, 2, -10)
+transform = Transform3D(2.70680767, 0, -1.82576483, 0, 3.265, 0, 1.82576483, 0, 2.70680767, 123, 4, -195)
 metadata/size = Vector3(4.7, 8.4, 4.2)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_school-haven"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_school-dungeon" type="Marker3D" parent="Town"]
-transform = Transform3D(0.913545, 0, 0.406737, 0, 1, 0, -0.406737, 0, 0.913545, 6, 1.7, -14)
+transform = Transform3D(2.36473132, 0, 1.20489079, 0, 2.654, 0, -1.20489079, 0, 2.36473132, 34, 4, -180)
 metadata/size = Vector3(4.9, 6.4, 4.6)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_school-dungeon"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_growth-1" type="Marker3D" parent="Town"]
-transform = Transform3D(0.880604, 0, -0.571871, 0, 1.05, 0, 0.571871, 0, 0.880604, 7, 0, 13)
+transform = Transform3D(1.88650716, 0, -1.32094653, 0, 2.303, 0, 1.32094653, 0, 1.88650716, 4, 0, -12)
 metadata/size = Vector3(5, 4.2, 4.6)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_growth-1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_growth-2" type="Marker3D" parent="Town"]
-transform = Transform3D(0.70188, 0, 0.610135, 0, 0.93, 0, -0.610135, 0, 0.70188, -22, 0, -4)
+transform = Transform3D(1.71489904, 0, 0.83641215, 0, 1.908, 0, -0.83641215, 0, 1.71489904, -74, 1, -86)
 metadata/size = Vector3(4.9, 6.2, 5.2)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_growth-2"]
@@ -1975,483 +1975,483 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 4.5, -20)
 mesh = SubResource("cyl_22")
 
 [node name="Cyl25" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.6372, 0.70652, -72.88796)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 162.72, 1.16576, -543.02)
 mesh = SubResource("cyl_23")
 
 [node name="Cyl26" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.6372, 3.17932, -72.88796)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 162.72, 5.24588, -543.02)
 mesh = SubResource("cyl_24")
 
 [node name="Cyl27" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.6372, 5.29887, -72.88796)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 162.72, 8.74314, -543.02)
 mesh = SubResource("cyl_25")
 
 [node name="Cyl28" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.09677, 1.18621, -57.11422)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 7.09, 1.95725, -425.5)
 mesh = SubResource("cyl_26")
 
 [node name="Cyl29" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.09677, 5.33794, -57.11422)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 7.09, 8.8076, -425.5)
 mesh = SubResource("cyl_27")
 
 [node name="Cyl30" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.09677, 8.89657, -57.11422)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 7.09, 14.67934, -425.5)
 mesh = SubResource("cyl_28")
 
 [node name="Cyl31" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.29018, 0.79736, -37.19342)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -95.5, 1.31564, -277.09)
 mesh = SubResource("cyl_29")
 
 [node name="Cyl32" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.29018, 3.58812, -37.19342)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -95.5, 5.9204, -277.09)
 mesh = SubResource("cyl_30")
 
 [node name="Cyl33" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.29018, 5.9802, -37.19342)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -95.5, 9.86733, -277.09)
 mesh = SubResource("cyl_31")
 
 [node name="Cyl34" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.18689, 1.19129, -82.94108)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 290.55, 1.96563, -617.91)
 mesh = SubResource("cyl_32")
 
 [node name="Cyl35" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.18689, 5.36081, -82.94108)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 290.55, 8.84534, -617.91)
 mesh = SubResource("cyl_33")
 
 [node name="Cyl36" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.18689, 8.93469, -82.94108)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 290.55, 14.74224, -617.91)
 mesh = SubResource("cyl_34")
 
 [node name="Cyl37" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.41989, 0.9022, -7.56654)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -79.32, 1.48863, -56.37)
 mesh = SubResource("cyl_35")
 
 [node name="Cyl38" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.41989, 4.0599, -7.56654)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -79.32, 6.69883, -56.37)
 mesh = SubResource("cyl_36")
 
 [node name="Cyl39" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.41989, 6.7665, -7.56654)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -79.32, 11.16472, -56.37)
 mesh = SubResource("cyl_37")
 
 [node name="Cyl40" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.86051, 1.24902, -82.70584)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -182.95, 2.06088, -616.16)
 mesh = SubResource("cyl_38")
 
 [node name="Cyl41" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.86051, 5.62059, -82.70584)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -182.95, 9.27397, -616.16)
 mesh = SubResource("cyl_39")
 
 [node name="Cyl42" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.86051, 9.36765, -82.70584)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -182.95, 15.45662, -616.16)
 mesh = SubResource("cyl_40")
 
 [node name="Cyl43" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.52648, 1.29228, -79.08264)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 78.68, 2.13226, -589.17)
 mesh = SubResource("cyl_41")
 
 [node name="Cyl44" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.52648, 5.81526, -79.08264)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 78.68, 9.59518, -589.17)
 mesh = SubResource("cyl_42")
 
 [node name="Cyl45" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.52648, 9.6921, -79.08264)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 78.68, 15.99196, -589.17)
 mesh = SubResource("cyl_43")
 
 [node name="Cyl46" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.872, 0.95392, -76.49668)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 312.29, 1.57397, -569.9)
 mesh = SubResource("cyl_44")
 
 [node name="Cyl47" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.872, 4.29266, -76.49668)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 312.29, 7.08289, -569.9)
 mesh = SubResource("cyl_45")
 
 [node name="Cyl48" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.872, 7.15443, -76.49668)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 312.29, 11.80481, -569.9)
 mesh = SubResource("cyl_46")
 
 [node name="Cyl49" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.46701, 1.07287, -52.49512)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -119.48, 1.77024, -391.09)
 mesh = SubResource("cyl_47")
 
 [node name="Cyl50" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.46701, 4.82792, -52.49512)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -119.48, 7.96607, -391.09)
 mesh = SubResource("cyl_48")
 
 [node name="Cyl51" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.46701, 8.04653, -52.49512)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -119.48, 13.27677, -391.09)
 mesh = SubResource("cyl_49")
 
 [node name="Cyl52" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.09437, 1.18942, -69.45431)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -165.48, 1.96254, -517.43)
 mesh = SubResource("cyl_50")
 
 [node name="Cyl53" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.09437, 5.35238, -69.45431)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -165.48, 8.83143, -517.43)
 mesh = SubResource("cyl_51")
 
 [node name="Cyl54" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.09437, 8.92064, -69.45431)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -165.48, 14.71906, -517.43)
 mesh = SubResource("cyl_52")
 
 [node name="Cyl55" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.05965, 1.05758, -39.73917)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 18.15, 1.74501, -296.06)
 mesh = SubResource("cyl_53")
 
 [node name="Cyl56" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.05965, 4.75912, -39.73917)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 18.15, 7.85255, -296.06)
 mesh = SubResource("cyl_54")
 
 [node name="Cyl57" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.05965, 7.93187, -39.73917)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 18.15, 13.08759, -296.06)
 mesh = SubResource("cyl_55")
 
 [node name="Cyl58" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.82835, 0.7183, -43.85023)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 55.56, 1.1852, -326.68)
 mesh = SubResource("cyl_56")
 
 [node name="Cyl59" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.82835, 3.23233, -43.85023)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 55.56, 5.33334, -326.68)
 mesh = SubResource("cyl_57")
 
 [node name="Cyl60" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.82835, 5.38722, -43.85023)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 55.56, 8.88891, -326.68)
 mesh = SubResource("cyl_58")
 
 [node name="Cyl61" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.52765, 1.28578, 26.09507)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 72.6, 2.12154, 146.13)
 mesh = SubResource("cyl_59")
 
 [node name="Cyl62" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.52765, 5.78602, 26.09507)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 72.6, 9.54693, 146.13)
 mesh = SubResource("cyl_60")
 
 [node name="Cyl63" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.52765, 9.64337, 26.09507)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 72.6, 15.91156, 146.13)
 mesh = SubResource("cyl_61")
 
 [node name="Cyl64" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.31354, 0.91788, -47.23858)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 150.83, 1.5145, -351.93)
 mesh = SubResource("cyl_62")
 
 [node name="Cyl65" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.31354, 4.13045, -47.23858)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 150.83, 6.81524, -351.93)
 mesh = SubResource("cyl_63")
 
 [node name="Cyl66" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.31354, 6.88408, -47.23858)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 150.83, 11.35873, -351.93)
 mesh = SubResource("cyl_64")
 
 [node name="Cyl67" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.90927, 0.91799, -61.80331)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -132.14, 1.51468, -460.43)
 mesh = SubResource("cyl_65")
 
 [node name="Cyl68" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.90927, 4.13097, -61.80331)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -132.14, 6.8161, -460.43)
 mesh = SubResource("cyl_66")
 
 [node name="Cyl69" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.90927, 6.88495, -61.80331)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -132.14, 11.36017, -460.43)
 mesh = SubResource("cyl_67")
 
 [node name="Cyl70" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.50139, 1.19354, -86.62281)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 73.93, 1.96934, -645.34)
 mesh = SubResource("cyl_68")
 
 [node name="Cyl71" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.50139, 5.37093, -86.62281)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 73.93, 8.86203, -645.34)
 mesh = SubResource("cyl_69")
 
 [node name="Cyl72" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.50139, 8.95155, -86.62281)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 73.93, 14.77006, -645.34)
 mesh = SubResource("cyl_70")
 
 [node name="Cyl73" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.45069, 0.93295, -38.73083)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -62.64, 1.53937, -288.54)
 mesh = SubResource("cyl_71")
 
 [node name="Cyl74" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.45069, 4.19826, -38.73083)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -62.64, 6.92713, -288.54)
 mesh = SubResource("cyl_72")
 
 [node name="Cyl75" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.45069, 6.99711, -38.73083)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -62.64, 11.54523, -288.54)
 mesh = SubResource("cyl_73")
 
 [node name="Cyl76" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.77064, 1.02998, -77.68642)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 219.02, 1.69947, -578.76)
 mesh = SubResource("cyl_74")
 
 [node name="Cyl77" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.77064, 4.63492, -77.68642)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 219.02, 7.64762, -578.76)
 mesh = SubResource("cyl_75")
 
 [node name="Cyl78" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.77064, 7.72487, -77.68642)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 219.02, 12.74604, -578.76)
 mesh = SubResource("cyl_76")
 
 [node name="Cyl79" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.7627, 0.90651, -56.81428)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -173.22, 1.49574, -423.27)
 mesh = SubResource("cyl_77")
 
 [node name="Cyl80" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.7627, 4.07928, -56.81428)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -173.22, 6.73081, -423.27)
 mesh = SubResource("cyl_78")
 
 [node name="Cyl81" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.7627, 6.7988, -56.81428)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -173.22, 11.21802, -423.27)
 mesh = SubResource("cyl_79")
 
 [node name="Cyl82" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.24691, 0.97556, -83.75294)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 146.99, 1.60967, -623.96)
 mesh = SubResource("cyl_80")
 
 [node name="Cyl83" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.24691, 4.39001, -83.75294)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 146.99, 7.24352, -623.96)
 mesh = SubResource("cyl_81")
 
 [node name="Cyl84" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.24691, 7.31668, -83.75294)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 146.99, 12.07252, -623.96)
 mesh = SubResource("cyl_82")
 
 [node name="Cyl85" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.98876, 0.98576, -56.1725)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -81.47, 1.6265, -418.49)
 mesh = SubResource("cyl_83")
 
 [node name="Cyl86" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.98876, 4.43591, -56.1725)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -81.47, 7.31925, -418.49)
 mesh = SubResource("cyl_84")
 
 [node name="Cyl87" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.98876, 7.39318, -56.1725)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -81.47, 12.19875, -418.49)
 mesh = SubResource("cyl_85")
 
 [node name="Cyl88" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.25603, 1.27354, -32.27706)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 249.04, 2.10134, -240.46)
 mesh = SubResource("cyl_86")
 
 [node name="Cyl89" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.25603, 5.73091, -32.27706)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 249.04, 9.456, -240.46)
 mesh = SubResource("cyl_87")
 
 [node name="Cyl90" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.25603, 9.55151, -32.27706)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 249.04, 15.75999, -240.46)
 mesh = SubResource("cyl_88")
 
 [node name="Cyl91" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.73025, 0.91852, 20.90997)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -36.64, 1.51556, 117.1)
 mesh = SubResource("cyl_89")
 
 [node name="Cyl92" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.73025, 4.13332, 20.90997)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -36.64, 6.81998, 117.1)
 mesh = SubResource("cyl_90")
 
 [node name="Cyl93" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.73025, 6.88887, 20.90997)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -36.64, 11.36664, 117.1)
 mesh = SubResource("cyl_91")
 
 [node name="Cyl94" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.88482, 0.86095, -89.19909)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 293.79, 1.42057, -664.53)
 mesh = SubResource("cyl_92")
 
 [node name="Cyl95" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.88482, 3.87429, -89.19909)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 293.79, 6.39258, -664.53)
 mesh = SubResource("cyl_93")
 
 [node name="Cyl96" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.88482, 6.45714, -89.19909)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 293.79, 10.65428, -664.53)
 mesh = SubResource("cyl_94")
 
 [node name="Cyl97" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.62737, 0.84495, -48.98523)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 208.15, 1.39417, -364.94)
 mesh = SubResource("cyl_95")
 
 [node name="Cyl98" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.62737, 3.80228, -48.98523)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 208.15, 6.27376, -364.94)
 mesh = SubResource("cyl_96")
 
 [node name="Cyl99" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.62737, 6.33714, -48.98523)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 208.15, 10.45628, -364.94)
 mesh = SubResource("cyl_97")
 
 [node name="Cyl100" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.00757, 1.07145, -85.19725)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -188.28, 1.76789, -634.72)
 mesh = SubResource("cyl_98")
 
 [node name="Cyl101" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.00757, 4.82151, -85.19725)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -188.28, 7.95549, -634.72)
 mesh = SubResource("cyl_99")
 
 [node name="Cyl102" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.00757, 8.03585, -85.19725)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -188.28, 13.25915, -634.72)
 mesh = SubResource("cyl_100")
 
 [node name="Cyl103" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73.13873, 1.00216, 29.81942)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 122.94, 1.65356, 166.99)
 mesh = SubResource("cyl_101")
 
 [node name="Cyl104" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73.13873, 4.50972, 29.81942)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 122.94, 7.44104, 166.99)
 mesh = SubResource("cyl_102")
 
 [node name="Cyl105" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73.13873, 7.5162, 29.81942)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 122.94, 12.40173, 166.99)
 mesh = SubResource("cyl_103")
 
 [node name="Cyl106" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.2504, 1.17244, -51.30523)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -175.91, 1.93453, -382.22)
 mesh = SubResource("cyl_104")
 
 [node name="Cyl107" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.2504, 5.27599, -51.30523)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -175.91, 8.70538, -382.22)
 mesh = SubResource("cyl_105")
 
 [node name="Cyl108" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.2504, 8.79331, -51.30523)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -175.91, 14.50896, -382.22)
 mesh = SubResource("cyl_106")
 
 [node name="Cyl109" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.67474, 0.83771, -13.27067)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 147.3, 1.38222, -98.87)
 mesh = SubResource("cyl_107")
 
 [node name="Cyl110" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.67474, 3.76969, -13.27067)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 147.3, 6.21999, -98.87)
 mesh = SubResource("cyl_108")
 
 [node name="Cyl111" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.67474, 6.28281, -13.27067)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 147.3, 10.36664, -98.87)
 mesh = SubResource("cyl_109")
 
 [node name="Cyl112" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.1055, 1.26801, -58.47863)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 141.69, 2.09222, -435.67)
 mesh = SubResource("cyl_110")
 
 [node name="Cyl113" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.1055, 5.70603, -58.47863)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 141.69, 9.41495, -435.67)
 mesh = SubResource("cyl_111")
 
 [node name="Cyl114" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.1055, 9.51005, -58.47863)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 141.69, 15.69158, -435.67)
 mesh = SubResource("cyl_112")
 
 [node name="Cyl115" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.84662, 0.87479, -70.54228)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 284.33, 1.4434, -525.54)
 mesh = SubResource("cyl_113")
 
 [node name="Cyl116" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.84662, 3.93657, -70.54228)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 284.33, 6.49534, -525.54)
 mesh = SubResource("cyl_114")
 
 [node name="Cyl117" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.84662, 6.56095, -70.54228)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 284.33, 10.82557, -525.54)
 mesh = SubResource("cyl_115")
 
 [node name="Cyl118" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.4145, 1.26634, -56.6034)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 273.04, 2.08946, -421.7)
 mesh = SubResource("cyl_116")
 
 [node name="Cyl119" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.4145, 5.69854, -56.6034)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 273.04, 9.40259, -421.7)
 mesh = SubResource("cyl_117")
 
 [node name="Cyl120" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.4145, 9.49757, -56.6034)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 273.04, 15.67099, -421.7)
 mesh = SubResource("cyl_118")
 
 [node name="Cyl121" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.04002, 0.87101, -64.31166)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 183.15, 1.43717, -479.12)
 mesh = SubResource("cyl_119")
 
 [node name="Cyl122" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.04002, 3.91956, -64.31166)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 183.15, 6.46727, -479.12)
 mesh = SubResource("cyl_120")
 
 [node name="Cyl123" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.04002, 6.53259, -64.31166)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 183.15, 10.77877, -479.12)
 mesh = SubResource("cyl_121")
 
 [node name="Cyl124" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.82204, 1.23186, -74.19218)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 177.49, 2.03257, -552.73)
 mesh = SubResource("cyl_122")
 
 [node name="Cyl125" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.82204, 5.54338, -74.19218)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 177.49, 9.14658, -552.73)
 mesh = SubResource("cyl_123")
 
 [node name="Cyl126" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.82204, 9.23897, -74.19218)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 177.49, 15.2443, -552.73)
 mesh = SubResource("cyl_124")
 
 [node name="Cyl127" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.33713, 0.96117, -61.05227)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 31.4, 1.58593, -454.84)
 mesh = SubResource("cyl_125")
 
 [node name="Cyl128" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.33713, 4.32525, -61.05227)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 31.4, 7.13666, -454.84)
 mesh = SubResource("cyl_126")
 
 [node name="Cyl129" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.33713, 7.20876, -61.05227)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 31.4, 11.89445, -454.84)
 mesh = SubResource("cyl_127")
 
 [node name="Cyl130" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.63992, 1.07484, -22.80819)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 225.56, 1.77349, -169.92)
 mesh = SubResource("cyl_128")
 
 [node name="Cyl131" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.63992, 4.83679, -22.80819)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 225.56, 7.9807, -169.92)
 mesh = SubResource("cyl_129")
 
 [node name="Cyl132" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.63992, 8.06132, -22.80819)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 225.56, 13.30118, -169.92)
 mesh = SubResource("cyl_130")
 
 [node name="Cyl133" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.79242, 1.15626, 25.43852)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 110.45, 1.90783, 142.46)
 mesh = SubResource("cyl_131")
 
 [node name="Cyl134" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.79242, 5.20317, 25.43852)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 110.45, 8.58523, 142.46)
 mesh = SubResource("cyl_132")
 
 [node name="Cyl135" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.79242, 8.67195, 25.43852)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 110.45, 14.30872, 142.46)
 mesh = SubResource("cyl_133")
 
 [node name="Cyl136" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.61058, 1.0481, 4.70794)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 115.61, 1.72936, 26.36)
 mesh = SubResource("cyl_134")
 
 [node name="Cyl137" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.61058, 4.71644, 4.70794)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 115.61, 7.78213, 26.36)
 mesh = SubResource("cyl_135")
 
 [node name="Cyl138" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.61058, 7.86074, 4.70794)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 115.61, 12.97022, 26.36)
 mesh = SubResource("cyl_136")
 
 [node name="Cyl139" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04002, 1.1415, -45.78359)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -6.71, 1.88347, -341.09)
 mesh = SubResource("cyl_137")
 
 [node name="Cyl140" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04002, 5.13676, -45.78359)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -6.71, 8.47565, -341.09)
 mesh = SubResource("cyl_138")
 
 [node name="Cyl141" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04002, 8.56126, -45.78359)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -6.71, 14.12608, -341.09)
 mesh = SubResource("cyl_139")
 
 [node name="Cyl142" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.78263, 1.12608, -87.94656)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 107.71, 1.85803, -655.2)
 mesh = SubResource("cyl_140")
 
 [node name="Cyl143" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.78263, 5.06735, -87.94656)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 107.71, 8.36113, -655.2)
 mesh = SubResource("cyl_141")
 
 [node name="Cyl144" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.78263, 8.44559, -87.94656)
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 107.71, 13.93522, -655.2)
 mesh = SubResource("cyl_142")
 
 [node name="Keep" type="MeshInstance3D" parent="Town/plot_town-hall/Model"]
@@ -2629,8 +2629,8 @@ mesh = SubResource("cyl_165")
 [node name="Light0" type="OmniLight3D" parent="Town/plot_mage-guild/Model"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, 3)
 light_color = Color(0.3, 0.55, 1, 1)
-light_energy = 2
-omni_range = 10
+light_energy = 4.8
+omni_range = 19
 
 [node name="Box1" type="MeshInstance3D" parent="Town/plot_hall-of-records/Model"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
@@ -2739,8 +2739,8 @@ mesh = SubResource("cyl_177")
 [node name="Light0" type="OmniLight3D" parent="Town/plot_dwelling-academy_djinn/Model"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
 light_color = Color(0.45, 0.7, 1, 1)
-light_energy = 1.8
-omni_range = 7
+light_energy = 4.32
+omni_range = 13.3
 
 [node name="Box1" type="MeshInstance3D" parent="Town/plot_dwelling-academy_iron-golem/Model"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.5, 0)
@@ -2773,110 +2773,110 @@ mesh = SubResource("box_183")
 [node name="Village" type="Node3D" parent="Scenery/Streets"]
 
 [node name="House0" type="Marker3D" parent="Scenery/Streets/Village"]
-transform = Transform3D(0.639123, 0, -0.46435, 0, 0.79, 0, 0.46435, 0, 0.639123, 28, 0, -12.5)
+transform = Transform3D(1.17199041, 0, 0.64964489, 0, 1.34, 0, -0.64964489, 0, 1.17199041, -31, 0, -35)
 metadata/size = Vector3(3.2, 2.7, 3.1)
 
 [node name="House1" type="Marker3D" parent="Scenery/Streets/Village"]
-transform = Transform3D(0.737529, 0, 0.283111, 0, 0.79, 0, -0.283111, 0, 0.737529, 25, 0, -8)
+transform = Transform3D(1.02389518, 0, 0.9547977, 0, 1.4, 0, -0.9547977, 0, 1.02389518, -25, 0, -25)
 metadata/size = Vector3(2.9, 3.2, 3)
 
 [node name="House2" type="Marker3D" parent="Scenery/Streets/Village"]
-transform = Transform3D(0.558614, 0, -0.558614, 0, 0.79, 0, 0.558614, 0, 0.558614, 22, 0, -11)
+transform = Transform3D(1.23612663, 0, 0.65726019, 0, 1.4, 0, -0.65726019, 0, 1.23612663, -15, 0, -25)
 metadata/size = Vector3(2.9, 2.6, 3.2)
 
 [node name="House3" type="Marker3D" parent="Scenery/Streets/Village"]
-transform = Transform3D(0.568278, 0, -0.54878, 0, 0.79, 0, 0.54878, 0, 0.568278, 31, 0, -5)
+transform = Transform3D(1.09766374, 0, 0.76859242, 0, 1.34, 0, -0.76859242, 0, 1.09766374, -7, 0, -27)
 metadata/size = Vector3(3.7, 2.9, 2.9)
 
 [node name="House4" type="Marker3D" parent="Scenery/Streets/Village"]
-transform = Transform3D(0.64713, 0, 0.453125, 0, 0.79, 0, -0.453125, 0, 0.64713, 17.5, 0, -24.5)
+transform = Transform3D(1.01131084, 0, -0.8791191, 0, 1.34, 0, 0.8791191, 0, 1.01131084, 41, 0, -17)
 metadata/size = Vector3(3.3, 2.7, 3.1)
 
 [node name="House5" type="Marker3D" parent="Scenery/Streets/Village"]
-transform = Transform3D(0.577769, 0, 0.538779, 0, 0.79, 0, -0.538779, 0, 0.577769, 32.5, 0, -0.5)
+transform = Transform3D(0.89663501, 0, 0.99581407, 0, 1.34, 0, -0.99581407, 0, 0.89663501, -3, 0, -39)
 metadata/size = Vector3(3.1, 2.8, 3.5)
 
 [node name="Banner0" type="Marker3D" parent="Scenery/Streets/Village"]
-transform = Transform3D(0.731354, 0, 0.681998, 0, 1, 0, -0.681998, 0, 0.731354, 32.5, 2.4, -0.5)
+transform = Transform3D(0.78957412, 0, 0.87691089, 0, 1.18, 0, -0.87691089, 0, 0.78957412, -3, 4.2, -39)
 
 [node name="Town" type="Node3D" parent="Scenery/Streets"]
 
 [node name="House0" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(0.727199, 0, 0.308678, 0, 0.79, 0, -0.308678, 0, 0.727199, 11.5, 0, -21.5)
+transform = Transform3D(1.18314977, 0, -0.62909189, 0, 1.34, 0, 0.62909189, 0, 1.18314977, 33, 0, -9)
 metadata/size = Vector3(3.9, 3.4, 2.9)
 
 [node name="House1" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(0.622528, 0, 0.486373, 0, 0.79, 0, -0.486373, 0, 0.622528, 7, 0, -23)
+transform = Transform3D(1.02389518, 0, -0.9547977, 0, 1.4, 0, 0.9547977, 0, 1.02389518, 49, 0, -3)
 metadata/size = Vector3(3, 3.2, 3.1)
 
 [node name="House2" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(0.732475, 0, 0.295939, 0, 0.79, 0, -0.295939, 0, 0.732475, 4, 0, -20)
+transform = Transform3D(1.08240348, 0, 1.00935757, 0, 1.48, 0, -1.00935757, 0, 1.08240348, -35, 0, -79)
 metadata/size = Vector3(3.4, 2.4, 2.9)
 
 [node name="House3" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(0.622528, 0, -0.486373, 0, 0.79, 0, 0.486373, 0, 0.622528, 22, 0, -26)
+transform = Transform3D(1.31868966, 0, -0.67190594, 0, 1.48, 0, 0.67190594, 0, 1.31868966, 31, 0, -19)
 metadata/size = Vector3(3.7, 3, 3.1)
 
 [node name="House4" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(0.732475, 0, -0.295939, 0, 0.79, 0, 0.295939, 0, 0.732475, 13, 0, -15.5)
+transform = Transform3D(1.26860761, 0, -0.76225635, 0, 1.48, 0, 0.76225635, 0, 1.26860761, 17, 0, -11)
 metadata/size = Vector3(2.9, 3.1, 3.2)
 
 [node name="House5" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(0.742357, 0, 0.270196, 0, 0.79, 0, -0.270196, 0, 0.742357, 28, 0, -32)
+transform = Transform3D(1.25918811, 0, 0.45830699, 0, 1.34, 0, -0.45830699, 0, 1.25918811, -15, 0, -35)
 metadata/size = Vector3(3.2, 2.9, 2.9)
 
 [node name="House6" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(0.64713, 0, 0.453125, 0, 0.79, 0, -0.453125, 0, 0.64713, 13, 0, -33.5)
+transform = Transform3D(1.08408277, 0, -0.78763224, 0, 1.34, 0, 0.78763224, 0, 1.08408277, 71, 0, -35)
 metadata/size = Vector3(2.9, 3.2, 3.3)
 
 [node name="House7" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(0.727199, 0, -0.308678, 0, 0.79, 0, 0.308678, 0, 0.727199, 8.5, 0, -35)
+transform = Transform3D(1.3070126, 0, -0.50171513, 0, 1.4, 0, 0.50171513, 0, 1.3070126, 61, 0, -45)
 metadata/size = Vector3(3.4, 3, 3.2)
 
 [node name="Banner0" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(0.920505, 0, -0.390731, 0, 1, 0, 0.390731, 0, 0.920505, 8.5, 2.4, -35)
+transform = Transform3D(1.1016249, 0, -0.42287418, 0, 1.18, 0, 0.42287418, 0, 1.1016249, 61, 4.2, -45)
 
 [node name="City" type="Node3D" parent="Scenery/Streets"]
 
 [node name="House0" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.68416, 0, -0.395, 0, 0.79, 0, 0.395, 0, 0.68416, 5.5, 0, -32)
+transform = Transform3D(1.0646229, 0, -1.02809439, 0, 1.48, 0, 1.02809439, 0, 1.0646229, 11, 0, -3)
 metadata/size = Vector3(3.4, 3.1, 3.4)
 
 [node name="House1" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.630922, 0, 0.475434, 0, 0.79, 0, -0.475434, 0, 0.630922, 34, 0, -30.5)
+transform = Transform3D(1.34, 0, 0, 0, 1.34, 0, 0, 0, 1.34, -1, 0, -1)
 metadata/size = Vector3(3.4, 3.2, 3.4)
 
 [node name="House2" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.587084, 0, 0.528613, 0, 0.79, 0, -0.528613, 0, 0.587084, -14, 0, -12.5)
+transform = Transform3D(0.96391533, 0, -0.93084222, 0, 1.34, 0, 0.93084222, 0, 0.96391533, 35, 0, -99)
 metadata/size = Vector3(3.9, 2.8, 3.5)
 
 [node name="House3" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.703895, 0, 0.358652, 0, 0.79, 0, -0.358652, 0, 0.703895, 25, 0, -29)
+transform = Transform3D(1.13638445, 0, 0.71009181, 0, 1.34, 0, -0.71009181, 0, 1.13638445, -11, 0, -3)
 metadata/size = Vector3(3.4, 3, 2.9)
 
 [node name="House4" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.727199, 0, 0.308678, 0, 0.79, 0, -0.308678, 0, 0.727199, 31, 0, -35)
+transform = Transform3D(1.31556967, 0, -0.4788282, 0, 1.4, 0, 0.4788282, 0, 1.31556967, 27, 0, -35)
 metadata/size = Vector3(4, 2.8, 3.4)
 
 [node name="House5" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.721701, 0, 0.321322, 0, 0.79, 0, -0.321322, 0, 0.721701, -8, 0, -15.5)
+transform = Transform3D(1.25918811, 0, -0.45830699, 0, 1.34, 0, 0.45830699, 0, 1.25918811, 17, 0, -41)
 metadata/size = Vector3(3.5, 2.5, 3.2)
 
 [node name="House6" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.65494, 0, 0.441762, 0, 0.79, 0, -0.441762, 0, 0.65494, 34, 0, 10)
+transform = Transform3D(1.0646229, 0, -1.02809439, 0, 1.48, 0, 1.02809439, 0, 1.0646229, 79, 0, -101)
 metadata/size = Vector3(3.4, 2.9, 3.4)
 
 [node name="House7" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.721701, 0, 0.321322, 0, 0.79, 0, -0.321322, 0, 0.721701, 29.5, 0, 13)
+transform = Transform3D(1.24740913, 0, -0.6355867, 0, 1.4, 0, 0.6355867, 0, 1.24740913, 17, 0, -53)
 metadata/size = Vector3(3.8, 3.1, 3.4)
 
 [node name="House8" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.613945, 0, -0.497163, 0, 0.79, 0, 0.497163, 0, 0.613945, 35.5, 0, 2.5)
+transform = Transform3D(1.21445243, 0, 0.56630847, 0, 1.34, 0, -0.56630847, 0, 1.21445243, -35, 0, -17)
 metadata/size = Vector3(3.6, 3.3, 3.3)
 
 [node name="House9" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.737529, 0, -0.283111, 0, 0.79, 0, 0.283111, 0, 0.737529, 35.5, 0, -17)
+transform = Transform3D(1.31868966, 0, 0.67190594, 0, 1.48, 0, -0.67190594, 0, 1.31868966, -7, 0, -49)
 metadata/size = Vector3(3.2, 3.3, 3.4)
 
 [node name="Banner0" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.93358, 0, -0.358368, 0, 1, 0, 0.358368, 0, 0.93358, 35.5, 2.4, -17)
+transform = Transform3D(1.0513877, 0, 0.53570879, 0, 1.18, 0, -0.53570879, 0, 1.0513877, -7, 4.2, -49)

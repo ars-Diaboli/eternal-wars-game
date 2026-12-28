@@ -36,6 +36,7 @@ internal static class TownGround
         mat.SetShaderParameter("soil", new Color(soil));
         mat.SetShaderParameter("track", new Color(track));
         mat.SetShaderParameter("coast", town is TownIds.Haven or TownIds.Academy);
+        mat.SetShaderParameter("river", town == TownIds.Sylvan);
         mat.SetShaderParameter("frozen", town == TownIds.Academy);
         mat.SetShaderParameter("marsh", town == TownIds.SwampBestiary);
         mat.SetShaderParameter("lava", town == TownIds.Inferno);

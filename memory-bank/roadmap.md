@@ -251,6 +251,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Model all 174 plots and their upgrades, dress the cottages and approaches, and check [both dwelling choices](../docs/papers/town-models/README.md) in all eight towns (ADR-808).
 - [x] Open the town perimeter to faction scenery at every fort level and keep the siege defences in battle (ADR-809).
 - [x] Give each town its own street plan, camera and terrain, with different silhouettes for equivalent buildings (ADR-817).
+- [x] Recompose all eight [town layouts](../docs/technical/content-authoring.md#town-layouts) around a shared camera, rear castles and tier-five dwellings, and separate town hall terraces (ADR-826).
 - [ ] Refine local paths and foreground gates, add street life and check the new scenery at both turn limits on the Deck.
 - [ ] The budget measured with `game-town-budget` or F3 on the reference PC at 1440p and on the Deck (ADR-308)
 - [ ] Step 4: Haven and Inferno in full art, light, life, sound and music; Hall pictures; the Deck preset

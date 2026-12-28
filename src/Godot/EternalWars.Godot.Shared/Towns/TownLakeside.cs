@@ -7,7 +7,7 @@ namespace EternalWars.Godot.Shared.Towns;
 /// <summary>
 /// At 1440p the outer ridges cover about 900 × 170 px, the rocky shore 400 × 320
 /// (20k ceiling apiece), the ice or landing about 200 × 100 (14k ceiling).
-/// The two rock groups share a surface. Allow up to 48k for sixteen spruces.
+/// The two rock groups share a surface. Allow up to 126k for 42 spruces.
 /// </summary>
 internal static class TownLakeside
 {
@@ -37,36 +37,75 @@ internal static class TownLakeside
         var places = new List<Transform3D>();
         void Pine(float x, float z, float height)
         {
-            places.Add(TownWoodland.Place(trees, new(x, -.08f, z), height * .48f, height, x + z));
+            if (!winter && x >= 40 && z > -300) x += 25;
+            var foot = new Vector3(x, -.14f, z);
+            foot.X = Mathf.Max(foot.X, Bank(foot.Z, winter) + 1.5f);
+            places.Add(TownWoodland.Place(trees, foot, height * .48f, height, x + z));
         }
 
-        Pine(-14, -43, 9.2f);
-        Pine(-11.6f, -44, 7.4f);
-        Pine(-16, -41, 5.5f);
-        Pine(6, -41, 8.5f);
-        Pine(8.7f, -42, 10.1f);
-        Pine(10.8f, -40, 6);
+        // Two sheltered groves in the hollows between the rear ridges.
+        Pine(-61, -382, 24);
+        Pine(-51, -386, 31);
+        Pine(-73, -379, 17);
+        Pine(-49, -375, 19);
+        Pine(29, -395, 21);
+        Pine(39, -389, 32);
+        Pine(47, -390, 26);
+        Pine(44, -381, 15);
+        // Keep the near stands low where they frame the foot of the approach.
+        Pine(43, 42, 4);
+        Pine(47, 39, 6);
+        Pine(40, 45, 3);
+        Pine(52, 34, 5);
+        Pine(61, 25, 6);
+        Pine(66, 24, 9);
+        Pine(60, 30, 4);
+        Pine(71, 3, 10);
+        Pine(78, 1, 17);
+        Pine(72, 10, 7);
+        Pine(67, 13, 5);
+        Pine(92, -54, 18);
+        Pine(97, -62, 24);
+        Pine(87, -46, 11);
+        Pine(122, -114, 22);
+        Pine(128, -126, 28);
+        Pine(130, -137, 16);
+        Pine(164, -203, 30);
+        Pine(156, -193, 21);
+        Pine(189, -268, 27);
+        Pine(198, -282, 32);
+
+        // Place the coastal stands inland from the same bank used for roads.
+        void ShorePine(float z, float inland, float height) => Pine(Bank(z, winter) + inland, z, height);
         if (winter)
         {
-            Pine(-33, -24, 6);
-            Pine(-31, -25, 8);
-            Pine(-35, -27, 8.8f);
-            Pine(-31, -16, 5.7f);
-            Pine(-28.5f, -16.9f, 6.7f);
-            Pine(-25.8f, -17.7f, 4.9f);
+            ShorePine(-260, 5, 19);
+            ShorePine(-252, 8, 24);
+            ShorePine(-246, 4, 13);
+            // Keep the Dwarf entrance visible from the far side of the ice.
+            ShorePine(-141, 5, 9);
+            ShorePine(-132, 6, 6);
+            ShorePine(-124, 4, 8);
+            ShorePine(-68, 4, 12);
+            ShorePine(-61, 5, 10);
+            ShorePine(-55, 3, 7);
+            ShorePine(-29, 7, 9);
+            ShorePine(-24, 3, 6);
         }
         else
         {
-            Pine(-38, -40, 6.9f);
-            Pine(-35, -39, 8.3f);
-            Pine(-32.8f, -39.5f, 5.1f);
-            Pine(-30, -36, 7.2f);
-            Pine(-25.5f, -26, 8.6f);
-            Pine(-22.8f, -25, 7.1f);
-            Pine(-26.2f, -23.6f, 5.7f);
-            Pine(-21.7f, -9, 6.2f);
-            Pine(-24.4f, -10, 7.7f);
-            Pine(-24, -7, 4.5f);
+            ShorePine(-349, 5, 21);
+            ShorePine(-355, 5, 32);
+            ShorePine(-283, 5, 19);
+            ShorePine(-272, 8, 14);
+            ShorePine(-244, 4, 25);
+            ShorePine(-252, 8, 19);
+            ShorePine(-170, 5, 13);
+            ShorePine(-163, 3, 9);
+            ShorePine(-72, 4, 12);
+            ShorePine(-65, 8, 15);
+            ShorePine(-59, 5, 9);
+            ShorePine(-45, 4, 5);
         }
 
         TownWoodland.Plant(layout, trees, places);
@@ -77,9 +116,9 @@ internal static class TownLakeside
     {
         ReadOnlySpan<(float X, float Z, float Width, float Height)> spurs =
         [
-            (-44, -44, 8, 6), (-35, -48, 10, 11), (-26, -51, 9, 7),
-            (-15, -54, 14, 7), (-6, -56, 9, 4), (5, -52, 12, 6),
-            (15, -53, 12, 10), (23, -58, 11, 12), (34, -56, 15, 6),
+            (-194, -369, 45, 27), (-148, -381, 46, 46), (-113, -393, 40, 31),
+            (-68, -404, 58, 38), (-29, -412, 41, 22), (21, -402, 50, 29),
+            (77, -398, 51, 42), (125, -389, 58, 54), (182, -374, 66, 38),
         ];
         var rock = new Color(winter ? "74879c" : "515e56");
         var cap = new Color(winter ? "dfeaf2" : "617041");
@@ -92,7 +131,7 @@ internal static class TownLakeside
                 var step = i / 7;
                 var radius = width * (.23f + .19f * Noise(seed)) * (1 - .2f * step);
                 var crest = height * (1 - .53f * Mathf.Abs(along) - .2f * step);
-                var centre = new Vector2(x + width * along + Noise(seed), z + 2.8f * step + Noise(seed + 1));
+                var centre = new Vector2(x + width * along + 3 * Noise(seed), z + 8 * step + 3 * Noise(seed + 1));
                 var summit = crest * (.78f + .42f * Noise(seed + 2)) * (winter ? 1 : .64f);
                 var top = cap.Lerp(rock, .38f * Noise(seed + 3));
                 Crag(surface, centre, radius, summit, rock, top, seed);
@@ -102,21 +141,22 @@ internal static class TownLakeside
 
     // Follow the smooth component of the bank in town_ground.gdshader. Scatter either
     // side of its gravel and wave displacement, leaving stretches of clear shallows.
-    private static float Bank(float z) =>
-        -19.55f - 13 * (1 - Mathf.SmoothStep(-11, 6, z)) - 15 * (1 - Mathf.SmoothStep(-45, -28, z))
-        - 1.7f * Mathf.Sin(z * .32f) - 1.25f * Mathf.Sin(z * .11f) - .39f * Mathf.Sin(z * .83f);
+    // The lanes stop two metres inland.
+    private static float Bank(float z, bool winter) => TownLanes.BanksAt(winter ? TownIds.Academy : TownIds.Haven, z).Left - 2;
 
     private static void Shore(SurfaceTool surface, bool winter)
     {
         var rock = new Color(winter ? "7494ab" : "756e5e");
         var top = new Color(winter ? "dceef4" : "939557");
-        for (var i = 0; i < 25; i++)
+        // Keep the landing clear, then pick up the shore again at the foreground bend.
+        for (var i = -7; i < 60; i++)
         {
-            var z = 2 - i * 1.47f;
-            if (!winter && z > -3.4f && z < .1f) continue;
-            var size = .32f + 1.5f * Noise(i) * Noise(i + 8);
-            if (winter && z > -14) size *= .37f;
-            var centre = new Vector2(Bank(z) + .36f, z);
+            var z = i < 0 ? 31 - i * 2.5f : 4 - i * (3.3f + .043f * i);
+            if (!winter && z > -7 && z < .1f) continue;
+            var size = .61f + (2.87f + .034f * i) * Noise(i) * Noise(i + 8);
+            if (i < 0) size *= .72f;
+            else if (winter && z > -30) size *= .37f;
+            var centre = new Vector2(Bank(z, winter) - .6f, z);
             for (var j = 0; j < 8; j++)
             {
                 var seed = 12 * i + j;
@@ -133,25 +173,25 @@ internal static class TownLakeside
     {
         var ice = new Color("6ab0cc");
         var crust = new Color("d7f5ff");
-        // A low shelf of ice under the winter cottages on the lake.
+        // A low shelf of ice extending from the winter shore.
         for (var i = 0; i < 12; i++)
         {
-            var p = new Vector2(-31.5f + 3.1f * (i % 4), -2 + 3 * (i / 4));
-            Crag(surface, p, 3.3f, .12f + .07f * Noise(i), ice, crust, i);
+            var p = new Vector2(-63 + 6.2f * (i % 4), -4 + 6 * (i / 4));
+            Crag(surface, p, 6.6f, .19f + .12f * Noise(i), ice, crust, i);
         }
 
         // Split the frozen cascade into vertical ribs, then a fan of broken ice.
         for (var i = 0; i < 16; i++)
         {
-            var x = -44 + .56f * i;
-            var z = -31 + Noise(i);
-            var high = 3.8f + 3 * Noise(i - 6) - .12f * i;
-            Crag(surface, new(x, z), .91f, high, ice, crust, i);
+            var x = Bank(-213, true) - 34 + 2.45f * i;
+            var z = -213 + 2 * Noise(i);
+            var high = 16 + 9 * Noise(i - 6) - .52f * i;
+            Crag(surface, new(x, z), 3.3f, high, ice, crust, i);
             for (var j = 1; j <= 4; j++)
             {
                 var seed = i * 7 + j;
-                var p = new Vector2(x + Noise(seed) * j, z + j * 1.4f + Noise(seed - 1));
-                Crag(surface, p, 1 + .6f * Noise(seed), high / (1 + j * j), ice, crust, seed);
+                var p = new Vector2(x + 2 * Noise(seed) * j, z + j * 3 + 2 * Noise(seed - 1));
+                Crag(surface, p, 2 + 1.2f * Noise(seed), high / (1 + j * j), ice, crust, seed);
             }
         }
     }
@@ -163,13 +203,13 @@ internal static class TownLakeside
         var post = new Color("55412e");
         for (var i = 0; i < 27; i++)
         {
-            var x = -22.1f - .29f * i;
+            var x = -.29f * i;
             var width = i < 20 ? 1.78f : 4.23f;
-            pier.Block(new(x, .31f, -1.6f), new(.273f, .14f, width), wood.Darkened(.23f * Noise(i)), taper: 1);
+            pier.Block(new(x, .31f, 0), new(.273f, .14f, width), wood.Darkened(.23f * Noise(i)), taper: 1);
             if (i % 5 != 0) continue;
             for (var side = -1; side <= 1; side += 2)
             {
-                var z = -1.6f + side * width * .5f;
+                var z = side * width * .5f;
                 var h = .95f + .34f * Noise(x + side);
                 pier.Block(new(x, h * .5f - .1f, z), new(.21f, h, .21f), post, x);
                 pier.Block(new(x, h - .24f, z), new(.255f, .12f, .255f), wood, x);
@@ -178,10 +218,16 @@ internal static class TownLakeside
 
         for (var side = -1; side <= 1; side += 2)
         {
-            pier.Block(new(-25.9f, .18f, -1.6f + side * .7f), new(7.84f, .19f, .16f), post, taper: 1);
+            pier.Block(new(-3.8f, .18f, side * .7f), new(7.84f, .19f, .16f), post, taper: 1);
         }
 
-        layout.AddChild(new MeshInstance3D { Name = "FishingPier", Mesh = pier.Finish() });
+        const float PierZ = -3.4f;
+        // The pier begins two metres inland. Keep its planks level across the curving bank.
+        layout.AddChild(new MeshInstance3D
+        {
+            Name = "FishingPier", Mesh = pier.Finish(), Scale = new Vector3(1.9f, 1.55f, 1.72f),
+            Position = new Vector3(Bank(PierZ, false) + 2, 0, PierZ),
+        });
     }
 
     private static float Noise(float seed) => .5f + .5f * Mathf.Sin(seed * 32.43f + 1.4f);

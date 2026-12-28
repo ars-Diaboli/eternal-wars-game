@@ -15,8 +15,8 @@ internal static class TownBadlands
             return;
         }
 
-        // Existing scenery, batched without shadows. Positions are metres at the foot, yaw in radians.
-        // At 1440p the 24 m mesa covers about 400 × 200 px (13,207 triangles, cap 20k).
+        // Existing scenery, batched without shadows. Positions and sizes in metres, yaw in radians.
+        // At 1440p the far mesa covers about 400 × 200 px (13,207 triangles, cap 20k).
         // The small vent mouths and thorn bushes stay below 1,500 triangles apiece.
         void Scatter(string art, ReadOnlySpan<(float X, float Z, float Width, float Height, float Yaw)> sites)
         {
@@ -24,7 +24,7 @@ internal static class TownBadlands
             var places = new List<Transform3D>(sites.Length);
             foreach (var (x, z, width, height, yaw) in sites)
             {
-                var foot = new Vector3(x, -Mathf.Max(.04f, height * .047f), z);
+                var foot = new Vector3(x, -Mathf.Max(.07f, height * .05f), z);
                 places.Add(TownWoodland.Place(model, foot, width, height, yaw));
             }
 
@@ -33,63 +33,86 @@ internal static class TownBadlands
 
         if (townType == TownIds.Stronghold)
         {
-            // 63,852 source triangles. A high bluff to the west falls away into an open saddle.
-            Scatter("obstacle_fortress_mesa", [(-39, -43, 24, 13, -.34f)]);
+            // A high bluff to the west falls away into an open saddle.
+            Scatter("obstacle_fortress_mesa", [(-198, -331, 81, 50, -.34f)]);
             Scatter("obstacle_sandstone_wave",
             [
-                (-19, -50, 23, 8, .21f), (8, -49, 18, 5, 2.82f), (-40, -8, 15, 7, 1.07f),
+                (-97, -404, 77, 32, .21f), (53, -394, 65, 19, 2.82f), (-106, -73, 35, 15, 1.07f),
+                (144, -176, 35, 15, -.7f),
             ]);
             Scatter("obstacle_ochre_hoodoos",
             [
-                (-34, -26, 10, 10, -.37f), (-43, -30, 7, 6, 1.74f), (-32, -4, 6, 5, .61f),
+                (-144, -186, 28, 31, -.37f), (-157, -220, 19, 18, 1.74f), (-80, -28, 11, 9, .61f),
+                (125, -118, 18, 17, .8f),
             ]);
             Scatter("obstacle_sandstone_steps",
             [
-                (-30, -22, 9, 3, 1.36f), (-32, 2, 8, 2, .53f),
-                (-26, 9, 5, 1.4f, -.64f), (-6, -43, 13, 3, 2.7f),
+                (73, 1, 18, 8, -.38f), (67, 11, 12, 5, .5f), (-127, -132, 21, 6, 1.36f), (-67, 5, 16, 4, .53f),
+                (-57, 18, 9, 3, -.64f), (-33, -399, 41, 11, 2.7f), (98, -59, 15, 5, 1.8f), (-68, 23, 15, 4, 1.32f),
+                (-49, 40, 10, 2.2f, .51f), (39, 42, 11, 2.3f, -.24f),
             ]);
             // The buried columns stand apart from the pole-and-hide dwellings.
-            Scatter("dryland_pillars", [(-31, -10, 7, 4, .71f)]);
+            Scatter("dryland_pillars", [(-91, -64, 15, 8, .71f)]);
             Scatter("obstacle_desert_sage",
             [
-                (-28, -24, 4, 2.2f, .8f), (-29, 1, 3, 1.7f, 4), (-24, 10, 2.7f, 1.6f, 1.2f),
+                (64, 15, 10, 4, -.5f), (60, 25, 6, 3, .1f), (-101, -81, 7, 4, .8f), (-63, 3, 6, 3, 4),
+                (-54, 25, 5, 3, 1.2f), (84, -33, 7, 4, .8f), (-62, 11, 8, 4, .54f), (56, 31, 7, 3, .2f),
+                (-44, 41, 5, 2, .61f), (32, 43, 6, 2.2f, .86f), (47, 39, 5, 1.9f, -1.4f),
             ]);
-            Scatter("obstacle_yucca_bells", [(-28, 6, 2, 3, .46f), (-29, -7, 2.4f, 4, 2)]);
+            Scatter("obstacle_yucca_bells",
+            [
+                (-56, 16, 4, 6, .46f), (-73, -20, 5, 7, 2), (67, 9, 5, 6, 1), (-64, 16, 5, 6, -.73f),
+                (58, 27, 4, 4, .3f), (43, 41, 3, 3, .43f), (-49, 34, 4, 3.8f, .4f),
+            ]);
             Scatter("dryland_plum",
             [
-                (-23, 9, 2, 1.4f, .31f), (-29, -4, 2.6f, 2, 2), (-28, -11, 3, 2, 1),
-                (-24, -23, 2.7f, 2.2f, 4),
+                (-41, 14, 4, 3, .31f), (-69, -13, 5, 4, 2), (-91, -67, 6, 4, 1), (-127, -158, 6, 5, 4),
+                (62, 20, 5, 3, 2), (26, 44, 5, 1.8f, .11f), (37, 46, 5, 2, 1.04f), (16, 49, 6, 2, .31f),
             ]);
             return;
         }
 
-        // 58,761 source triangles. Keep the two bends of town_ground's glowing channel exposed.
+        // Keep the two bends of town_ground's glowing channel exposed.
         // Tall blades stand on the far bank. Scattered clinker overlaps the edge of the lava.
         Scatter("obstacle_basalt_fangs",
         [
-            (-41, -38, 21, 13, -.56f), (-36, -8, 13, 8, 2.42f), (-12, -51, 15, 7, 1.24f),
+            (-180, -255, 69, 44, -.56f), (-104, -71, 31, 21, 2.42f), (-49, -410, 47, 25, 1.24f),
+            (86, -13, 22, 16, -.6f),
         ]);
         Scatter("obstacle_basalt_pipes",
         [
-            (-34, -24, 8, 8, .91f), (-31, -31, 6, 5, 2), (-8, -47, 7, 5, .32f),
-            (-32, 1, 6, 4, 1.7f),
+            (-142, -168, 23, 23, .91f), (-156, -206, 17, 16, 2), (-36, -398, 24, 14, .32f),
+            (-72, 3, 12, 9, 1.7f), (71, 4, 11, 8, 1.74f),
         ]);
-        Scatter("tor_caldera", [(-28, -54, 18, 8, .72f), (7, -50, 15, 5, 2.34f)]);
+        Scatter("tor_caldera",
+        [
+            (-122, -411, 66, 28, .72f), (21, -402, 58, 19, 2.34f),
+        ]);
         Scatter("obstacle_volcanic_teeth",
         [
-            (-34, -17, 7, 4, 1.63f), (-22, -9, 4, 3, 2.36f), (-24, 4, 5, 3.6f, -.72f),
+            (97, -41, 19, 13, -.52f), (83, -15, 12, 6, .18f), (-126, -130, 16, 10, 1.63f),
+            (-89, -59, 8, 6, 2.36f), (-64, 9, 10, 7, -.72f),
         ]);
-        Scatter("regional_lava_flow", [(-31, -12, 8, 1.8f, -.31f), (-23, -44, 11, 2, 1.36f)]);
+        Scatter("regional_lava_flow",
+        [
+            (-99, -64, 17, 4, -.31f), (-83, -374, 37, 5, 1.36f),
+        ]);
         Scatter("obstacle_obsidian_scree",
         [
-            (-26, -20, 5, 1.3f, .2f), (-31, -16, 5, 1, 2), (-28, -5, 4, 1.3f, -.82f),
-            (-24, 0, 4, 1, 1.74f), (-27, 8, 4, 1.2f, 2), (-26, 13, 3, .93f, .79f),
+            (63, 20, 14, 4, -.4f), (59, 28, 8, 2, -.65f), (-40, 34, 11, 3, .5f), (-117, -123, 13, 3, .2f),
+            (-113, -104, 12, 2, 2), (-76, -17, 8, 3, -.82f), (-68, -3, 8, 2, 1.74f), (-66, 12, 8, 2, 2),
+            (-58, 21, 6, 2, .79f), (-66, 23, 10, 3, -.98f), (56, 31, 6, 2, .48f), (-39, 44, 12, 2, -.53f),
+            (-29, 45, 6, 1.6f, .41f), (45, 39, 12, 2.8f, -1.4f),
         ]);
         Scatter("cinder_vent",
         [
-            (-24, -21, 4, 2.5f, 1), (-22, -5, 3, 1.8f, 2.61f), (-25, 6, 3.6f, 2, .52f),
-            (-29, -29, 4, 3, 1.2f),
+            (-103, -90, 10, 5, 1), (-76, -31, 6, 3, 2.61f), (-64, 3, 7, 4, .52f), (-138, -183, 11, 6, 1.2f),
+            (60, 26, 6, 4, .32f), (-58, 29, 6, 4, .88f), (-43, 41, 6, 2.4f, .75f), (38, 40, 6, 2.2f, -1),
         ]);
-        Scatter("wild_lava_skylight", [(-22, 2, 3, 1.4f, .9f), (-24, 11, 2.4f, 1.1f, 2)]);
+        Scatter("wild_lava_skylight",
+        [
+            (-63, 2, 6, 3, .9f), (-56, 19, 5, 2, 2), (64, 15, 5, 2, 1), (-35, 41, 6, 1.5f, -.69f),
+            (43, 45, 5, 1.2f, .3f),
+        ]);
     }
 }

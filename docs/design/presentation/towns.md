@@ -10,7 +10,7 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504;
   has a layout (every playable town type has one), else the faction's key painting; a layout the memory setting did not keep (ADR-558) is
   built when its town opens. During a switch the former town remains dimmed until the next town dissolves into view. The waiting panel names the destination after 0.3 seconds of rendered waiting.
   The hall, fort and a [landmark](../../papers/town-models/README.md) give each town its skyline (ADR-807).
-  Give each faction its own view across the settlement (ADR-817). Turn buildings towards the paths and
+  Use the same opening camera for all eight street plans (ADR-826). Turn buildings towards the paths and
   use changes of height to separate roofs. Even where two towns offer the same service, the shape of the
   building, the way into it and the materials should belong to the place.
   Every building and dwelling line has a distinct model at each level (ADR-808). Scaffolding surrounds a building on the day
