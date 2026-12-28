@@ -1701,8 +1701,8 @@ def mine(kind, stage, faction=None):
 
 def obelisk():
     rng.seed("wayfinding")
-    # Broken fan of ashlar steps. Keep the entire southern half low for the old walk-on approach.
-    z0 = -.49
+    # A compact eight-point wayfinder, with the sight centred above the compass plinth.
+    z0 = 0
     masonry = ("7b786e", "969087", "777078", "a0917a")
     for j in range(3):
         radius = .401-j*.064
@@ -1712,21 +1712,23 @@ def obelisk():
                 return radius*cos(a), .047+j*.091, z0+radius*sin(a)
             beam(pos(t-.258), pos(t+.258), rand(.084, .103), rng.choice(masonry), 1.53)
     rod((0, .01, z0), (0, .265, z0), .258, shale, 12)
-    for i in range(6):
-        cut = rand(-.158, .124)
-        for left, right in ((-.28, cut), (cut, .28)):
-            box((left+right)*.5, 0, .061+i*.157, right-left, rand(.044, .073), .161,
-                rng.choice(masonry), .026)
-    for i in range(20):
-        t = i*tau/20
-        x, z = .406*cos(t), z0+.389*sin(t)
-        if z < -.156:
-            rubble(x, 0, z, rand(.055, .074), rand(.103, .226), rng.choice(masonry))
-            stone(x*.94, .082, z, .053, .067, rng.choice(("616137", "514f32")), n=5)
-    for s in (-1, 1):
-        for j in range(7):
-            rubble(rand(.271, .345)*s, 0, .046+j*.136, rand(.035, .083), rand(.042, .088),
-                   rng.choice(("5c623c", "666444", "6e685a")))
+    for i in range(8):
+        t = tau*i/8
+        x, z = cos(t), sin(t)
+        if i%2:
+            # Low, fractured corner buttresses and moss at the drip line.
+            for j in range(3):
+                w = .197-.022*j
+                box(.347*x, j*.099, .347*z, w, .102, w, rng.choice(masonry), .026)
+            for j in range(6):
+                a = t+rand(-.34,.34)
+                u, v = .443*cos(a), .443*sin(a)
+                rubble(u, 0, v, rand(.034,.059), rand(.057,.145), rng.choice(masonry))
+                stone(u*.96, .081, v*.96, .041, .049, rng.choice(("64683c","51562d")), n=5)
+        # A bronze radial index laid over each worn step.
+        for j in range(3):
+            r, y = .4-.064*j, .105+.091*j
+            beam(((r-.039)*x,y,(r-.039)*z),((r+.042)*x,y,(r+.042)*z),.015,brass,2.1)
 
     # Chamfers on the taper catch narrow highlights along the dark shaft.
     def ring(y, r):
@@ -1806,12 +1808,9 @@ def export(folder, name, faction=None):
     monument = name == "object_obelisk"
     if not monument:
         span[1] = p[:, :, 1].max()  # height above the work floor, excluding the buried footing
-    if np.any(span > ([1, 2.1, 2] if monument else [3, 1.6, 2])):
+    if np.any(span > ([1, 2.1, 1] if monument else [3, 1.6, 2])):
         raise ValueError(f"{name}: footprint exceeded {span}")
     mid = p.min(axis=(0, 1)) + span / 2
-    centre = p[np.abs(p[:, :, 0] - mid[0]) < .5]
-    if monument and centre[centre[:, 2] > mid[2], 1].max(initial=0) > .15:
-        raise ValueError(f"{name}: entrance obstructed")
     if (monument and len(p) > 6000) or (not monument and not 4000 <= len(p) <= 10000):
         raise ValueError(f"{name}: triangle budget exceeded ({len(p)})")
     ns /= np.linalg.norm(ns, axis=1, keepdims=True)

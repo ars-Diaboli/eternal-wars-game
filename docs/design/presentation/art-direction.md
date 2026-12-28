@@ -48,6 +48,11 @@ creatures and buildings, heraldic player colours, iconic map objects).
   design across all regions. A shield between towers marks a dwelling.
   Dwellings take their style from the recruits, including Conflux and Dragon Utopia. Independent
   creatures share the neutral dwelling.
+  At a [blocked interaction cell](../../technical/asset-pipeline.md#site-entrances) the building meets
+  the visitor at the edge of the site (ADR-803). Extend the crypt vault, set the mill's hoist over a
+  loading stage or project the shopfront. Give the visitor a clear destination at travel zoom. Show
+  the door, winch, basin or counter below the eaves. Keep low steps and worn surfaces at the
+  approach. Reserve room for the rider on walkable visits, including older maps.
   Buildings, dwellings and hamlets turn up to 15 degrees to either side of their placed direction by tile.
   Towns, corner approaches and narrow crossings take smaller angles. A recessed gate stays
   centred on the approach. Smoke and the flagpole follow the model. Tile occupancy and paths stay fixed.

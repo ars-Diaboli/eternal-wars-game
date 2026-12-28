@@ -1,0 +1,82 @@
+definition,model,family,shipped_placements,legacy_mask,current_mask,legacy_blocked,current_blocked,mirror,previous_triangles,full,medium,low,intake_limit,quarter_cell_trial,under_2px_percent
+buff.magic-well,object_buff_magic-well,Blessings,69,BB/BV,A,3,1,0,4096,5664,5530,4662,10000,7500,53.51
+training.tree-of-knowledge,object_training_tree-of-knowledge,Learning,68,BB/BV,B/A,3,2,0,5915,7009,6411,4639,10000,24000,49.03
+training.learning-stone,object_training_learning-stone,Learning,67,BB/BV,A,3,1,0,2144,2524,2512,2298,6000,7500,40.62
+buff.mineral-spring,object_buff_mineral-spring,Blessings,64,BB/BV,B/A,3,2,0,5558,7954,7700,6982,10000,15000,52.80
+training.garden-of-revelation,object_training_garden-of-revelation,Learning,62,BB/BV,BB/AB,3,4,1,9090,10858,10118,8566,12000,48000,48.66
+training.star-axis,object_training_star-axis,Learning,60,BB/BV,B/A,3,2,0,2016,3670,3588,2846,10000,21000,37.89
+buff.rally-flag,object_buff_rally-flag,Blessings,59,BB/BV,A,3,1,0,3102,3932,3906,3714,10000,7500,57.86
+training.training-grounds,object_training_training-grounds,Learning,56,BB/BV,BB/BA,3,4,1,4358,6626,6332,5640,12000,36000,44.91
+training.marletto-tower,object_training_marletto-tower,Learning,54,BB/BV,BB/AB,3,4,1,7026,8518,7992,5276,12000,51000,37.40
+observatory,object_observatory,Information,47,BB/BV,BB/BA,3,4,1,6274,7470,7184,5952,12000,51000,36.77
+bank.hideout,object_bank_hideout,Creature banks,40,BBB/BVB,BBB/BAB,5,6,0,8768,10080,8245,6393,12000,54000,48.77
+provider.water-wheel,object_provider_water-wheel,Production,40,BB/BV,BB/BA,3,4,1,8734,9710,9325,8042,12000,36000,41.84
+obelisk,object_obelisk,Information,38,B/V,A,1,1,0,2724,2912,2812,2202,6000,12750,48.67
+loot.lean-to,object_loot_lean-to,Persistent loot,35,BV,A,1,1,0,1652,2468,2419,2389,6000,6000,39.57
+buff.stables,object_buff_stables,Blessings,34,BB/BV,BB/BA,3,4,1,6392,7632,7008,5316,12000,36000,44.67
+refugee-camp,object_refugee-camp,Services & quests,34,BB/BV,BB/BA,3,4,1,7742,8550,7581,6924,12000,30000,47.36
+loot.warriors-tomb,object_loot_warriors-tomb,Persistent loot,31,BB/BV,B/A,3,2,0,3356,4028,3932,3514,10000,21000,43.32
+provider.mystical-garden,object_provider_mystical-garden,Production,31,BB/BV,BB/BA,3,4,1,11589,11673,10603,7297,12000,48000,57.11
+sign,object_sign,Information,30,BV,A,1,1,0,1714,2096,2014,1958,6000,7500,43.45
+training.arena,object_training_arena,Learning,30,BB/BV,BBB/BAB,3,6,0,6048,8356,7174,6372,12000,45000,42.24
+bank.lair,object_bank_lair,Creature banks,29,BBB/BVB,BBB/BAB,5,6,0,9791,10847,9435,7789,12000,72000,32.99
+buff.fountain-of-youth,object_buff_fountain-of-youth,Blessings,28,BB/BV,A,3,1,0,4268,5660,5550,5152,6000,7500,56.37
+war-machine-factory,object_war-machine-factory,Services & quests,28,BBB/BVB,BBB/BAB,5,6,0,10436,10858,9368,6968,12000,72000,45.17
+sacrificial-altar,object_sacrificial-altar,Services & quests,27,BB/BV,BB/BA,3,4,1,7618,9136,8836,8034,12000,42000,34.82
+provider.windmill,object_provider_windmill,Production,26,BB/BV,BB/BA,3,4,1,6874,8214,7794,6529,12000,48000,35.07
+witch-hut,object_witch-hut,Learning,25,BB/BV,BB/BA,3,4,1,6720,8112,7504,6321,12000,48000,44.65
+bank.dwarven-treasury,object_bank_dwarven-treasury,Creature banks,24,BBB/BVB,BBB/BAB,5,6,0,7212,8116,7102,6142,12000,72000,26.55
+warehouse.ore,object_warehouse_ore,Production,23,BB/BV,BBB/BA.,3,5,1,5140,8623,7314,5662,12000,45000,40.28
+warehouse.lumber,object_warehouse_lumber,Production,21,BB/BV,BBB/BA.,3,5,1,5896,9107,7845,5962,12000,37500,41.59
+bank.keep,object_bank_keep,Creature banks,20,BBB/BVB,BBB/BAB,5,6,0,9986,11262,9488,7803,12000,63000,42.01
+bank.orc-ruins,object_bank_orc-ruins,Creature banks,20,BBB/BVB,BBB/BAB,5,6,0,7623,9067,8121,6791,12000,54000,32.20
+buff.faerie-ring,object_buff_faerie-ring,Blessings,18,BB/BV,BB/BA,3,4,1,9980,11285,7501,4519,12000,18000,64.44
+buff.rainbow,object_buff_rainbow,Blessings,18,BB/BV,BB/BA,3,4,1,8422,9984,9780,8518,12000,30000,44.00
+seer-hut,object_seer-hut,Services & quests,18,BB/BV,BB/BA,3,4,1,6488,7826,7159,6103,12000,48000,40.04
+bank.churchyard,object_bank_churchyard,Creature banks,16,BBB/BVB,BBB/BAB,5,6,0,10073,11049,8476,7206,12000,76500,45.37
+bank.medusa-stores,object_bank_medusa-stores,Creature banks,16,BBB/BVB,BBB/BAB,5,6,0,8064,8764,7208,5146,12000,72000,26.01
+buff.clover-field,object_buff_clover-field,Blessings,16,BB/BV,BB/BA,3,4,1,6924,8844,7750,5336,10000,18000,50.11
+sanctuary,object_sanctuary,Services & quests,16,BBB/BVB,BBB/BAB,5,6,0,8332,10462,9870,8199,12000,72000,31.57
+bank.naga-bank,object_bank_naga-bank,Creature banks,15,BBB/BVB,BBB/BAB,5,6,0,9018,10732,9218,6962,12000,76500,29.67
+training.dream-teacher,object_training_dream-teacher,Learning,15,BB/BV,BB/BA,3,4,1,6100,6680,6518,5728,12000,48000,40.94
+training.library,object_training_library,Learning,15,BB/BV,BBB/BAB,3,6,0,6586,10995,9071,6612,12000,76500,48.84
+bank.crypt,object_bank_crypt,Creature banks,13,BBB/BVB,BBB/BAB,5,6,0,8220,9284,8261,6829,12000,45000,25.30
+bank.forest-glen,object_bank_forest-glen,Creature banks,13,BBB/BVB,BBB/BAB,5,6,0,11632,11520,10612,8548,12000,76500,31.90
+buff.fountain-of-magic,object_buff_fountain-of-magic,Blessings,13,BB/BV,A,3,1,0,4120,5512,5390,4948,6000,7500,57.52
+training.gazebo,object_training_gazebo,Learning,13,BB/BV,BB/BA,3,4,1,5612,6988,6706,5438,12000,48000,43.76
+bank.imp-cache,object_bank_imp-cache,Creature banks,12,BBB/BVB,BB/BA,5,4,1,9899,11007,10039,8331,12000,42000,28.53
+bank.mansion,object_bank_mansion,Creature banks,11,BBB/BVB,BBB/BAB,5,6,0,10211,11027,10040,8194,12000,76500,41.43
+marketplace,object_marketplace,Services & quests,11,BBB/BVB,BB/BA,5,4,1,6084,7250,7144,5466,12000,48000,33.39
+prison,object_prison,Guards & prisons,10,BV,A,1,1,0,3092,3148,2878,2572,6000,10500,44.64
+warehouse.sulfur,object_warehouse_sulfur,Production,10,BB/BV,BBB/BA.,3,5,1,5710,9219,7779,5541,12000,37500,43.57
+artifact-merchant,object_artifact-merchant,Services & quests,9,BBB/BVB,BBB/BAB,5,6,0,10602,11266,9090,6553,12000,72000,44.04
+buff.mana-vortex,object_buff_mana-vortex,Blessings,8,BB/BV,B/A,3,2,0,3954,5266,4984,4498,10000,15000,46.70
+den-of-thieves,object_den-of-thieves,Information,8,BB/BV,BB/BA,3,4,1,6964,8102,7601,5944,12000,42000,40.82
+hill-fort,object_hill-fort,Services & quests,6,BBB/BVB,BBB/BAB,5,6,0,8614,9282,8664,6871,12000,72000,24.31
+training.colosseum,object_training_colosseum,Learning,6,BB/BV,BBB/BAB,3,6,0,5200,7268,6534,5696,12000,45000,33.19
+warehouse.crystal,object_warehouse_crystal,Production,6,BB/BV,BBB/BA.,3,5,1,5472,9217,7652,5693,12000,60000,41.03
+university,object_university,Learning,5,BBB/BVB,BBB/BAB,5,6,0,11668,11516,9827,7243,12000,76500,44.24
+warehouse.gold,object_warehouse_gold,Production,5,BB/BV,BBB/BA.,3,5,1,5718,9473,7592,5687,12000,60000,39.28
+warehouse.mercury,object_warehouse_mercury,Production,5,BB/BV,BBB/BA.,3,5,1,6594,10171,8120,6028,12000,52500,45.79
+bank.dragon-city,object_bank_dragon-city,Creature banks,4,BBB/BVB,BBB/BBB/BAB,5,9,0,11055,11419,9651,7595,12000,121500,21.34
+sphinx,object_sphinx,Services & quests,4,BBB/BVB,BBB/BAB,5,6,0,5712,8442,7466,5740,12000,72000,31.13
+tavern,object_tavern,Services & quests,4,BBB/BVB,BB/BA,5,4,1,7901,8861,8124,5903,12000,48000,42.37
+war-academy,object_war-academy,Learning,3,BBB/BVB,BBB/BAB,5,6,0,10302,9982,7769,6346,12000,76500,33.32
+cartographer.surface,object_cartographer_surface,Information,1,BB/BV,BB/BA,3,4,1,7665,7885,7192,5522,12000,48000,37.79
+cartographer.underground,object_cartographer_underground,Information,1,BB/BV,BB/BA,3,4,1,7705,8133,7413,5707,12000,48000,38.17
+astrologers-tower,object_astrologers-tower,Information,0,BB/BV,BB/BA,3,4,1,6230,7426,6997,5920,12000,54000,28.63
+border.guard.black,object_border_guard_black,Guards & prisons,0,V,A,0,1,0,1640,2524,2384,2170,6000,6000,48.75
+border.guard.blue,object_border_guard_blue,Guards & prisons,0,V,A,0,1,0,1544,2428,2264,2088,6000,6000,48.53
+border.guard.green,object_border_guard_green,Guards & prisons,0,V,A,0,1,0,1576,2460,2310,1526,6000,6000,48.31
+border.guard.red,object_border_guard_red,Guards & prisons,0,V,A,0,1,0,1528,2412,2260,1488,6000,6000,48.33
+combat-place,object_combat-place,Gates & passages,0,BV,A,1,1,0,2818,2730,2676,2486,10000,9000,35.79
+keymaster.black,object_keymaster_black,Gates & passages,0,BB/BV,BB/BA,3,4,1,7158,8964,8805,6481,12000,48000,46.80
+keymaster.blue,object_keymaster_blue,Gates & passages,0,BB/BV,BB/BA,3,4,1,6990,8826,8667,6377,12000,48000,45.69
+keymaster.green,object_keymaster_green,Gates & passages,0,BB/BV,BB/BA,3,4,1,7046,8882,8737,6447,12000,48000,45.83
+keymaster.red,object_keymaster_red,Gates & passages,0,BB/BV,BB/BA,3,4,1,6962,8798,8623,6347,12000,48000,45.89
+magi.window.black,object_magi_window_black,Information,0,BB/BV,B/A,3,2,0,2970,4774,4518,4006,10000,21000,43.71
+magi.window.blue,object_magi_window_blue,Information,0,BB/BV,B/A,3,2,0,2754,4422,4178,3688,10000,21000,39.83
+magi.window.green,object_magi_window_green,Information,0,BB/BV,B/A,3,2,0,2826,4586,4316,3776,10000,21000,41.83
+magi.window.red,object_magi_window_red,Information,0,BB/BV,B/A,3,2,0,2718,4430,4180,3654,10000,21000,40.14
+monolith.entrance,object_monolith_entrance,Gates & passages,0,B/V,A,1,1,0,4032,4276,4178,3806,10000,10500,34.86
+quest.guard,object_quest_guard,Guards & prisons,0,V,A,0,1,0,1672,2556,2318,1646,6000,6000,46.26

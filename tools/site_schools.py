@@ -8,9 +8,9 @@ from site_art import (
 )
 from site_arenas import stadium
 from site_prison import prison
-from site_village import (
-    approach, bone, clay, crow, door, hall, lime, spire,
-)
+from site_school_fronts import (annex, cloister, dream_seat, gatehouse, garden_steps,
+                                instrument, quintain)
+from site_village import bone, clay, crow, door, hall, lime, spire
 
 
 def ring(x, y, z, r, h, pigment, n=12):
@@ -57,12 +57,9 @@ def library():
     from site_gothic import creeper
 
     slate = ("384355", "53627a", "475565", "394859")
-    hall(.179, -.489, 1.317, .639, .939, .433, slate, "a69b88", bays=2)
-    door(.505, -.165, .195, .394)
-    for i in range(7):
-        box(.09+i*.121, 1.334, -.487, .115, .072, .112, pick(slate), .01)
+    hall(.143, -.489, 2.134, .639, 1.026, .433, slate, "a69b88", bays=3)
     # A corbelled gallery of lancet windows above the older, battered drum.
-    x, z = -.441, -.402
+    x, z = -.927, -.402
     footing(x, z, .428)
     strip((x, 0, z), (x, 1.457, z), "908677",
           [(0, .397), (.186, .353), (.58, .353), (.667, .422), (.71, .416),
@@ -78,7 +75,8 @@ def library():
         lancet(x+.334*sin(a), 1.035, z+.334*cos(a), .142, .376, "e3af67", a)
     spire(x, z, .447, 1.456, .672, slate)
     creeper(x-.102, .831, z+.351, .511)
-    creeper(.782, .868, -.108, .683)
+    gatehouse(.007, slate, library=True)
+    annex(slate)
     # A brass-bound cabinet with a gilt folio spread across its sloping desk.
     footing(x, .419, .392)
     box(x, .091, .418, .691, .454, .431, bark)
@@ -143,8 +141,6 @@ def watch_drum(x, z, h, palette, glass):
 def marletto():
     tiles = ("76382d", "874535", "8b4e39", "6e392f")
     hall(.362, -.489, .958, .629, .683, .217, tiles, "918171", 1)
-    box(.493, .014, -.145, .467, .443, .082, "67584b")
-    door(.493, -.11, .183, .318)
     x, z = -.405, -.361
     watch_drum(x, z, 1.382, m.granite, "ffbd64")
     # Stagger the overlapping courses on the guardhouse's conical roof.
@@ -183,10 +179,10 @@ def marletto():
         beam(panel(1, .548), panel(1, 1), .032, brass)
         beam(panel(0, .64), panel(.55, .64), .056, brass)
     bead(x, .522, .664, .079, brass)
+    gatehouse(.464, tiles)
 
 
 def training_grounds():
-    approach(.507)
     # Mud worn bare beneath the targets, planked retaining fence and a rack of spears.
     for u, v, r in ((-.36, -.42, .441), (.46, -.422, .411), (-.446, .404, .414)):
         footing(u, v, r, 8)
@@ -245,13 +241,14 @@ def training_grounds():
             a = x+rand(-.139, .149)
             rod((a, .719, -.306), (a+.051, .629, -.056), .012, post, 5)
             rod((a+.04, .647, -.126), (a+.051, .629, -.056), .021, bone, 5)
+    footing(.497, .462, .405)
+    quintain(.497, .462)
 
 
 
 def gazebo():
     from site_gothic import creeper
 
-    approach(.497)
     # Eight fluted pillars and a verdigris roof. The lower garden gates lead inside.
     x, z = -.381, -.382
     footing(x, z, .487)
@@ -304,10 +301,10 @@ def gazebo():
         for i in range(4):
             a = i*tau/4
             ring(u+.079*cos(a), .475, v+.079*sin(a), .014, .181, iron, 5)
+    cloister()
 
 
 def garden():
-    approach(.497)
     grove.conifer(-.524, -.483, 1.96, .41)
     grove.conifer(-.148, -.615, 1.419, .276)
     grove.conifer(.618, -.69, 1.283, .257)
@@ -339,28 +336,37 @@ def garden():
         strip((x, .252, z), (x+.258*cos(t), .42+(.143 if i%2 else 0), z+.258*sin(t)),
               pick(("d5a246", "f7cf71", "ffe5aa")), [(0, .041), (.53, .082), (1, .007)], 6, aspect=.52)
     bead(x, .451, z, .104, "fff4b1")
+    garden_steps()
 
 
 def knowledge_tree():
-    # Keep the trunk and crown in the rear cell, the illuminated manuscript in front.
-    approach(.109)
-    grove.elder(-.006, -.473, 2.204, .421)
+    # Roots have grown up through the old arc of stone steps around the lectern.
+    grove.elder(-.006, -.397, 2.204, .438)
     for i in range(7):
         a = i*tau/7
         grove.tuft(.261*cos(a), .066, -.466+.291*sin(a), .136)
-    x, z = -.22, .192
-    for y, r, h in ((0, .196, .103), (.099, .127, .252), (.343, .171, .061)):
+    x, z = .012, .453
+    for y, r, h in ((0, .33, .123), (.119, .205, .279), (.391, .245, .075)):
         ring(x, y, z, r, h, pick(m.limestone), 8)
-    ring(x, .297, z, .143, .024, brass, 8)
-    book(x, .397, z, .205)
+    ring(x, .345, z, .221, .028, brass, 8)
+    book(x, .467, z, .324)
+    for i in range(13):
+        a = i*tau/18-.515
+        x1, z1 = .393*cos(a), z+.393*sin(a)
+        stone(x1, .011, z1, .107, rand(.122,.196), pick(m.granite))
+        if i not in (4,5,6):
+            grove.tuft(x1, .118, z1, rand(.084,.137), count=5)
     for side in (-1, 1):
-        box(.109+side*.095, 0, .775, .178, .023, .149, pick(m.limestone), .021)
+        with finish("Bark"):
+            for i in range(3):
+                grove.limb([(0,.51,-.387,.074),(.186*side,.168,-.094,.068),
+                            ((.217+.066*i)*side,.142,.186,.056),
+                            ((.381-.023*i)*side,.063,.425+.136*i,.022)], pick((wood,oak,bark)), 6)
 
 
 def learning_stone():
-    approach(.505)
-    x, z = -.402, -.332
-    footing(x, z, .446)
+    x, z = -.109, -.225
+    footing(x, z, .481)
     # Flaking slabs shelter the dressed face of the inscribed stele.
     strip((x, 0, z), (x-.077, 1.579, z-.084), "575450",
           [(0, .389), (.451, .356), (.859, .398), (1, .221)], 7, .254, .119, .642)
@@ -369,18 +375,19 @@ def learning_stone():
             u, v = x+.315*s, z+.222-.146*i
             strip((u, .046, v), (u-.097, rand(.757, 1.721), v-.112), pick(m.granite),
                   [(0, .143), (.69, .106), (1, .052)], 5, rand(0, 1), .125)
-    strip((x, .182, -.116), (x-.092, 1.486, -.21), "484644",
+    strip((x, .182, -.009), (x-.092, 1.486, -.103), "484644",
           [(0, .313), (.821, .32), (1, .25)], 4, tau/8, aspect=.44)
     # Bronze pointing follows the face's rake. The dark recess under the glyph
     # separates it from the weathered stone even in direct sun.
     for i in range(3):
-        y, u, v = .476+.304*i, x-.021-.022*i, -.036-.022*i
+        y, u, v = .476+.304*i, x-.021-.022*i, .071-.022*i
         for s in (-1, 1):
             for h in (-.152, .152):
                 for d, w, c in ((0, .088, coal), (.034, .054, brass)):
                     beam((u-.073*h, y+h, v+d-.073*h), (u+.141*s, y, v+d), w, c)
-    # Smaller tablets line the path to the tall one.
-    for u, v, h in [(.313, -.521, .913), (.709, -.398, .612), (-.562, .564, .602), (-.223, .588, .419)]:
+    # Leaning tablets and broken paving in an irregular ring around the stele.
+    for u, v, h in [(.438, -.285, .982), (.517, .134, .607), (-.541, .163, .702),
+                    (-.338, .441, .48), (.306, .465, .392)]:
         strip((u, 0, v), (u-.042, h, v), pick(m.granite),
               [(0, .183), (.755, .136), (1, .094)], 6, rough=.048)
         beam((u-.128, h*.61, v+.111), (u+.046, h*.668, v+.111), .046, brass)
@@ -389,10 +396,12 @@ def learning_stone():
             for i in range(3):
                 a = tau*i/3
                 stone(u+.141*cos(a), .047, v+.137*sin(a), .097, rand(.121, .183), pick(m.moss), n=5)
+        grove.tuft(u+.032,.078,v+.133,.139,count=6)
+    for i in range(3):
+        box(-.028,.018,.193+.155*i,.36-.034*i,.164-.048*i,.17,pick(m.granite),.036)
 
 
 def dream_teacher():
-    approach(.477)
     x, z = -.374, -.372
     footing(x, z, .517)
     # The ivory and plum dais is open towards the path. Brass weights scallop the valance.
@@ -441,6 +450,7 @@ def dream_teacher():
                   pick(("664467", "795663", "443245")), [(0, .061), (.524, .087), (1, .007)], 6)
         with finish("Glow"):
             bead(u, .497, v, .109, "baa2d3")
+    dream_seat(.397, .405)
 
 
 
@@ -451,8 +461,11 @@ def astronomy(astrologer):
     # Annex faces the road, clear of the main instrument's line of sight.
     hall(.411, -.496, .869, .632, .661, .236, crow if astrologer else m.slate,
          "867e8c" if astrologer else "ada08a", 1)
-    box(.498, .014, -.149, .431, .411, .082, "68594b")
-    door(.498, -.115, .168, .301)
+    if astrologer:
+        gatehouse(.461, crow, arcane=True)
+    else:
+        door(.498, -.146, .168, .301)
+        instrument(.464, .439)
     h = 1.24 if astrologer else 1.057
     watch_drum(x, z, h, crow if astrologer else m.limestone, "c1d9ff" if astrologer else "ffc468")
     if astrologer:

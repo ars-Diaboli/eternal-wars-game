@@ -1,4 +1,4 @@
-"""Two-cell prison. Keep the ironwork west of the visit square, with its lock facing east."""
+"""One-cell prison. Swing the lock towards the south-east corner of the cage."""
 from math import cos, sin, tau
 
 import numpy as np
@@ -48,12 +48,17 @@ def course(a, b, inner, outer, y, h, pigment, chamfer=0):
 
 
 def footing():
-    # Cracked approach slabs fall away to the east. No cell-high doorstep on the visit tile.
-    for i in range(4):
-        split = m.rand(-.082, .082)
+    # Three worn granite steps under the iron door, contained by the two jambs.
+    for i in range(3):
+        x = centre+.56-i*.073
+        h = .056+i*.057
+        split = m.rand(-.079, .079)
         for s in (-1, 1):
-            d = m.rand(.193, .236)-split*s
-            m.box(.05+.229*i, 0, split+s*d/2, .224, .056-i*.009, d, m.pick(stone), .031)
+            d = .19-i*.016-s*split
+            m.box(x, 0, split+s*d/2, .094, h, d-.004, m.pick(stone), .018)
+    for s in (-1, 1):
+        for i in range(3):
+            m.rubble(centre+.372+i*.058, 0, s*(.217-i*.024), .044, .079, m.pick(stone))
     m.rod((centre, 0, 0), (centre, .174, 0), .373, "665953", 12)
     for row in range(2):
         for i in range(bays):
@@ -144,3 +149,8 @@ def prison():
         m.rod((centre, 1.414, 0), (centre, 1.444, 0), .135, m.pick(steel), 10)
         loop = [(centre+.12*cos(a), 1.554+.116*sin(a), -.042*cos(a)) for a in np.linspace(-tau/4, 3*tau/4, 15)]
         forging(loop, m.unit(np.array([.042, 0, .12])), .032, edge, 5)
+    for i, (points, tint, material) in enumerate(m.faces):
+        x, y, z = np.asarray(points).T
+        x = x-centre
+        # A diagonal landing makes use of the otherwise empty front corner.
+        m.faces[i] = (np.column_stack(((x-z)*.68, y, (z+x)*.68)), tint, material)

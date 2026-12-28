@@ -82,6 +82,25 @@ def site_uv(name, p, ns, slots, uv):
                                   for triangle in (quad[[0, 1, 2]], quad[[0, 2, 3]])]
 
 
+def weather_frontage(p, ns, colors, slots):
+    """Connected damp courses, rain channels and lichen across masonry joints."""
+    for finish in ("Weathered", "Timber"):
+        mask = slots == finish
+        x, y, z = np.moveaxis(p[mask], 2, 0)
+        rain = .5 + .25*np.sin(29*x+17*z+.9*np.sin(6*x-3*y)) + .25*np.cos(21*z-11*x+2*y)
+        face = 1 - abs(ns[mask, 1, None])
+        wet = np.clip(1 - y*2.9 + .36*np.sin(8*x-5*z) + .28*(rain-.5), 0, 1)
+        paint = colors[mask]
+        # Preserve heraldic cloth, water, lamps and moving mill fittings.
+        grey = paint.mean(axis=2, keepdims=True)
+        paint = .91*paint+.09*grey
+        paint *= (1.055 - .14*rain*face - .19*wet)[:, :, None]
+        if finish == "Weathered":
+            moss = wet * np.clip(2*rain-.72, 0, 1)
+            paint *= 1 + moss[:, :, None]*np.array([-.12, .062, -.22])
+        colors[mask] = paint
+
+
 def export(folder, name, town):
     p, ns, colors, slots, uv = surfaces()
     site_uv(name, p, ns, slots, uv)
@@ -95,6 +114,12 @@ def export(folder, name, town):
         paint = colors[mask]
         colors[mask] = (.88*paint + .12*paint.mean(axis=2, keepdims=True))*patina[:, :, None]
         colors[~mask] *= .79
+    elif (name.startswith(("object_bank_", "object_warehouse_", "object_provider_", "object_training_",
+                           "object_keymaster_", "object_magi_window_"))
+          or name in object_finishes.IRONWORK
+          or name in object_finishes.LANDMARKS and not name.startswith(("object_shrine_", "object_buff_temple"))
+          or name in {"object_combat-place", "object_monolith_entrance"}):
+        weather_frontage(p, ns, colors, slots)
     span = np.ptp(p, axis=(0, 1))
     if not np.isfinite(p).all() or np.max(span) > (7 if town else 3) or len(p) > (20000 if town else 12000):
         raise ValueError(f"{name}: check geometry ({len(p)} triangles)")

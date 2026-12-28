@@ -1,6 +1,8 @@
 """Original roadside halls, workshops, schools and camps. South is +Z."""
 from math import cos, sin, tau
 
+import site_village_fronts as fronts
+
 from site_art import (
     arch, bark, barrel, beam, box, brass, coal, face, finish, iron, m, oak, pick,
     post, rand, rod, roof, stone, strip, table, timber, wall, wheel, wood,
@@ -31,8 +33,9 @@ def lamp(x, y, z, w=.145, h=.25):
     box(x, y-.038, z+.04, w+.094, .039, .077, timber)
 
 
-def door(x, z, r=.211, h=.36):
-    approach(x)
+def door(x, z, r=.211, h=.36, *, pave=True):
+    if pave:
+        approach(x)
     box(x, 0, z, r*2, h, .067, coal)
     rod((x, h, z), (x, h, z+.034), r, coal, 18)
     for i in range(-3, 4):
@@ -127,7 +130,7 @@ def dwelling():
 
 
 def service_court(wide=True):
-    """Eroded earth banks, scattered footing stones and a low inset path for the rider."""
+    """Eroded earth banks and scattered footing stones at the edges of the service yard."""
     radius = 1.443 if wide else .954
     with finish("Earth"):
         strip((0, 0, -.454), (0, .068, -.454), "554b37",
@@ -145,7 +148,7 @@ def service_court(wide=True):
                     face([(a-.018,.065,v), (a+.018,.065,v),
                           (a+rand(-.056,.056),rand(.12,.22),v+.043)], pick(m.moss))
     for side in (-1, 1) if wide else (-1,):
-        for i in range(18):
+        for i in range(13):
             m.rubble(side*(radius-rand(.143,.766)),.046,rand(-.256,.804),
                      rand(.044,.111),rand(.063,.15),pick(m.granite))
     for i in range(3):
@@ -220,6 +223,7 @@ def artifact_merchant():
             for i in range(6):
                 beam(vault(i/6),vault((i+1)/6),.055,pick(("4e6864","485b5b","54726d")),15.8)
         rod((x,1.265,-.107),(x,1.265,.81),.037,brass)
+    fronts.exchange()
 
 
 def war_machine_factory():
@@ -281,6 +285,7 @@ def war_machine_factory():
     for i in range(6):
         x = -1.31+i*.041
         rod((x,.094,.194),(x+.029,.783+.038*i,-.041),.018,timber,5)
+    fronts.siege_bench()
 
 
 def hill_fort():
@@ -289,7 +294,6 @@ def hill_fort():
     box(0,.01,-.489,1.128,1.665,.65,"776c61")
     for y in (.16,.858,1.351,1.624):
         box(0,y,-.489,1.25,.1,.753,"a69986")
-    door(0,-.157,.298,.435)
     for x in (-.272,0,.272):
         lancet(x,1.004,-.163,.095,.297,"9e744f")
         box(x,.963,-.113,.169,.054,.116,pick(m.granite))
@@ -340,6 +344,7 @@ def hill_fort():
                 p = [cloth(t,j),cloth(t,j+1),cloth(v,j+1),cloth(v,j)]
                 face(p,"793c35")
                 face(p[::-1],"6a322d")
+    fronts.barbican()
 
 
 def stables():
@@ -397,6 +402,7 @@ def stables():
             strip((x,.046,z),(x+rand(-.062,.062),rand(.29,.393),z),pick(("a68851","927440","bc9659")),
                   [(0,.035),(.61,.022),(1,.032)],5)
     rod((-.69,.193,.273),(-.69,.219,.273),.113,bark,11)
+    fronts.farrier()
 
 
 def den():
@@ -449,6 +455,7 @@ def den():
     for i in range(4):
         beam((-.842,.249,.528+.084*i),(-.681,.478,-.011+.084*i),.062,post)
     wheel(-.754,.342,.111,.223,12,1,6)
+    fronts.smuggler()
 
 
 def cartographer(deep):
@@ -542,6 +549,7 @@ def cartographer(deep):
                       pick(("796786","70556a","5c5566")),[(0,.073),(.754,.056),(1,.004)],6)
     else:
         barrel(-.767,.117,.127,.04)
+    fronts.survey(deep)
 
 
 def study_yard(*centres):
@@ -550,12 +558,12 @@ def study_yard(*centres):
         for j in range(5):
             for i in (-1,1):
                 box(x+i*.196,.002,.088+.171*j,.383,rand(.043,.074),.168,pick(m.granite),.037)
-        for i in range(18):
-            a = tau*i/18
+        for i in range(11):
+            a = tau*i/11
             u, v = x+.347*cos(a), .416+.382*sin(a)
             with finish("Earth"):
                 stone(u,.01,v,rand(.059,.117),rand(.073,.151),pick(("64603d","60543d","52512f")), n=6)
-        for i in range(12):
+        for i in range(6):
             stone(x+rand(-.31,.31),.027,rand(.016,.786),rand(.046,.09),rand(.041,.107),pick(m.granite),n=5)
 
 
@@ -578,7 +586,7 @@ def university():
     tiles = ("324356","475261","536479","445467")
     ashlar = ("80796c","9a8b76","aba18a","9d9281")
     hall(0,-.498,2.489,.618,1.137,.416,tiles,"a59781",bays=5)
-    door(0,-.167,.253,.428)
+    door(0,.542,.26,.467,pave=False)
     for s in (-1,1):
         # Buttressed quadrangle with a pair of vaulted arcades and reading desks.
         x = .97*s
@@ -625,6 +633,7 @@ def university():
         rod((.122*cos(a),1.941,z+.122*sin(a)),(.122*cos(a),2.139,z+.122*sin(a)),.022,ashlar[2],6)
     with finish("Glow"):
         rod((0,1.943,z),(0,2.125,z),.108,"e4b575",10)
+    fronts.reading_porch()
 
 
 def war_academy():
@@ -689,6 +698,7 @@ def war_academy():
         x = -1.057+.089*i
         rod((x,.59+.041*i,.527),(x+.034,.397,.846),.009,oak,5)
         rod((x+.028,.433,.783),(x+.034,.397,.846),.024,bone,4)
+    fronts.training_post()
 
 
 def iron_pot(x, y, z, r):
@@ -702,7 +712,7 @@ def iron_pot(x, y, z, r):
 
 
 def clearing(camp=False):
-    """Disturbed soil and vegetation give way to the old front-right walk-on lane."""
+    """Disturbed soil and vegetation around the hut and working yard."""
     with finish("Earth"):
         for x, z in ((-.465, .433), (-.465, -.442), (.456, -.442)):
             strip((x, 0, z), (x, .056, z), pick(("625341", "685742", "584d3f")),
@@ -812,6 +822,7 @@ def hut(seer):
             a = tau*i/13
             stone(x+.293*cos(a), 0, .508+.294*sin(a), .071, rand(.073, .154), pick(m.granite))
             stone(x+rand(-.136, .136), .47, .508+rand(-.128, .128), .032, .046, "cee69a", n=4)
+    fronts.herb_shed(seer)
 
 
 def refugee_camp():
@@ -878,6 +889,7 @@ def refugee_camp():
         a = i*tau/3
         rod((-.413+.318*cos(a), 0, .61+.321*sin(a)), (-.417, .649, .612), .026, oak)
     rod((-.416, .329, .614), (-.416, .662, .611), .016, iron)
+    fronts.makeshift_shelter()
 
 
 MODELS = {

@@ -48,6 +48,25 @@ beside the mine pack's shared textures. Import all three apps and check `game-ma
 `game-object-services`, `game-placeholders`, `game-siege-citadel` and `editor-towns`. The guard checks the fitted approach
 and material slots for each variant. `RegionalArchitectureTests` checks style selection and viewer changes.
 
+### Site entrances
+
+Design against the current mask in the [site planner](#site-footprint-planner). A blocked
+interaction cell (`A`) belongs to the model. Put the point of service in that cell and keep the
+approaching hero on neighbouring ground visible. A walk-on cell (`V`) needs space for a rider.
+Keep outer corners marked `.` empty, including eaves, sails and stock. See the
+[81-site comparison](../papers/site-entrances/README.md) for examples and the review inventory.
+
+[BuildingLayout](../../src/Core/EternalWars.Core.Domain/Presentation/BuildingLayout.cs)
+fits the same art to both generations of a site (ADR-803). For a multi-cell walk-in predecessor
+of an adjacent site, fit the model on the back row or west column, without a decorative turn.
+Check the result after orientation and reflection. A one-cell walk-in guard needs a clear centre
+in the mesh itself. Permanent gates keep a through lane. Mines and deposits use their own yard fit.
+
+Run `BuildingLayoutTests` and `ModelTextureFilesTests` on the fitted models. Check both extremes
+of the decorative turn and the straight view. Inspect the door from above and from the game
+camera, the hero on the old visit, and the mirrored assembly in the editor. Verify lights, motion
+and ownership flags at the installed position. Compare both [geometry levels](geometry.md).
+
 ### Site footprint planner
 
 Use the [offline planner](../../tools/site-footprints.cs) to compare persistent and removable
@@ -140,7 +159,7 @@ the schools group. Forest Glen uses the organic surfaces above. The other fourte
 Map Weathered, Earth, Timber and Alloy to the four quadrants in reading order. Route bark
 to Timber and leaves to Earth before projection. Keep lights and the court crystal on Glow.
 
-Keep the southern approaches clear. Older maps use a central walk-on cell for banks,
+Bring the threshold into the southern interaction cell. Older maps use a central walk-on cell for banks,
 including Dragon City and Imp Cache, and a southeast walk-on cell for both training courts.
 Check the entrances against both sets of footprints with `ModelTextureFilesTests`.
 Run `test_banks_and_training_courts` in [test_model_parts.py](../../tools/test_model_parts.py)
@@ -156,15 +175,16 @@ Run `test_service_and_training_landmarks` to check the meshes and texture coordi
 
 The three spell shrines have one, two and three roof peaks. Keep their books and paths
 visible and leave the empty corners of the second shrine clear. Test the Sphinx paws
-at both extremes of building rotation on the legacy layout. Check the single-cell
-markers at travel zoom as the old walk-on approaches affect their fitted size.
+at both extremes of building rotation on the current layout and check the legacy approach.
+Frame the single-cell markers around their bases at travel zoom.
 
 ### Warehouses, mills and mines
 
 Build the six warehouses, windmill and water wheel from [site_providers.py](../../tools/site_providers.py).
 Use the banks’ `sepulchre` quadrants for the buildings and yards. Leave the Sails, Paddles,
-Water and Glow surfaces on their own shaders. Keep the southeast approach clear on the
-legacy footprint. Check the stock and the door from above in both mirrored orientations.
+Water and Glow surfaces on their own shaders. Build all three rear bays of a warehouse
+and stop the loading platform short of the free corner. Keep the southeast approach clear
+on the legacy footprint. Check the stock and the door from above in both mirrored orientations.
 
 Build the gold mines, alchemist’s labs, ore pits and sawmills with
 [mine-models.py](../../tools/mine-models.py). Each state has one gold mine and one lab,
@@ -213,8 +233,8 @@ and inspect `game-pickups`, `editor-pickups` and `game-pickup-arrival`.
 
 Run `python tools/site-models.py .shots/sites --group wayposts --group schools`.
 The four removable border guards and the quest guard use [paired posts](../../tools/site_ironwork.py).
-The [prison](../../tools/site_prison.py) fits a single blocked interaction cell. Preserve the
-east paving on the source mesh for legacy maps with a walk-on entrance.
+The [prison](../../tools/site_prison.py) fits a single blocked interaction cell. Face the lock and
+short landing outwards. The legacy layout seats the cage west of the walk-on visit.
 
 The six models in `object_finishes.IRONWORK` use the shared site imports. On the prepared
 map mesh, `ObjectMaterials` selects `rural_timber_wagon_fields` for Timber (upper left),

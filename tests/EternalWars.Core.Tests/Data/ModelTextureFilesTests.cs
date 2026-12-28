@@ -94,7 +94,9 @@ public class ModelTextureFilesTests
             using var model = Json(path);
             if (model is null) continue; // Git LFS pointer
             var glb = model.RootElement;
-            if (glb.GetProperty("asset").GetProperty("generator").GetString() != "Eternal Wars site-models") continue;
+            // The obelisk uses the mine workshop but shares the same visit and vertex layout.
+            if (site.Id != BuiltInMapObjects.Obelisk &&
+                glb.GetProperty("asset").GetProperty("generator").GetString() != "Eternal Wars site-models") continue;
             Assert.Equal(name, glb.GetProperty("nodes")[0].GetProperty("name").GetString());
             var slots = glb.GetProperty("materials").EnumerateArray().Select(m => m.GetProperty("name").GetString()).ToArray();
             Assert.InRange(slots.Length, 1, 5);
@@ -112,9 +114,10 @@ public class ModelTextureFilesTests
             var points = SitePositions(glb, File.ReadAllBytes(path));
             var min = points.Aggregate(Vector3.Min);
             var max = points.Aggregate(Vector3.Max);
-            // These source meshes are also used by legacy maps with the original footprint.
-            var source = BuiltInMapObjects.Legacy(site);
-            var footprint = source.Footprint;
+            // Art can be authored against either generation of the footprint.
+            // Both placements below must fit their actual tiles after seating.
+            var legacy = BuiltInMapObjects.Legacy(site);
+            var footprint = legacy.Footprint;
             // Keep the settlement hierarchy legible even when a variant has a very different roof.
             if (site.Town.HasValue && max.Y < 3f)
             {
@@ -128,7 +131,8 @@ public class ModelTextureFilesTests
                 Assert.InRange(max.Y, 1.5f, 2.5f);
             }
 
-            if (max.X - min.X > footprint.Width || max.Z - min.Z > footprint.Height || max.Y > (site.Town.HasValue ? 4.25f : 2.5f))
+            if (max.X - min.X > Math.Max(footprint.Width, site.Footprint.Width) ||
+                max.Z - min.Z > Math.Max(footprint.Height, site.Footprint.Height) || max.Y > (site.Town.HasValue ? 4.25f : 2.5f))
             {
                 issues.Add($"{name} exceeds its footprint or skyline ({max - min})");
             }
@@ -139,13 +143,14 @@ public class ModelTextureFilesTests
             var x = centre.X + dx - ((footprint.Width - 1) * .5f);
             var z = centre.Z + dy - ((footprint.Height - 1) * .5f);
             var clearance = footprint.Width * footprint.Height == 1 ? .19f : .45f;
-            if (!footprint.IsAdjacent && points.Any(p => p.Y > .11f && Math.Abs(p.X - x) < clearance && Math.Abs(p.Z - z) < clearance))
+            if (!site.Footprint.IsAdjacent && !footprint.IsAdjacent &&
+                points.Any(p => p.Y > .11f && Math.Abs(p.X - x) < clearance && Math.Abs(p.Z - z) < clearance))
             {
                 issues.Add(name + " obstructs its entrance");
             }
 
             CheckFit(site);
-            if (source != site) CheckFit(source);
+            if (legacy != site) CheckFit(legacy);
 
             void CheckFit(MapObjectDefinition placed)
             {
@@ -162,7 +167,8 @@ public class ModelTextureFilesTests
                     var fit = turns ? BuildingLayout.Fit(placed, across, along, turn)
                         : new BuildingLayout(0, Math.Min(1, Math.Min(fp.Width / across, fp.Height / along)), 0);
                     var (sin, cos) = MathF.SinCos(fit.Degrees * MathF.PI / 180);
-                    var pass = placed.CanRotate ? .48f : fp.Width * fp.Height == 1 ? .19f : .29f;
+                    var pass = placed.CanRotate ? .48f : fp.Width * fp.Height == 1 ? .19f : site.Footprint.IsAdjacent ? .5f : .29f;
+                    var occupied = false;
                     if (placed.CanRotate) Assert.InRange(across * fit.Scale * fit.StretchX, 2.5f, 3f);
                     foreach (var point in points)
                     {
@@ -171,6 +177,10 @@ public class ModelTextureFilesTests
                         p.Z *= fit.StretchZ;
                         var u = (p.X * cos) - (p.Z * sin) + fit.OffsetX + halfX;
                         var v = (p.X * sin) + (p.Z * cos) + fit.OffsetZ + halfZ;
+                        if (point.Y * fit.Scale > .11f && Math.Abs(u - vx - .5f) < .45f && Math.Abs(v - vy - .5f) < .45f)
+                        {
+                            occupied = true;
+                        }
                         var cell = fp.Rows[Math.Clamp((int)v, 0, fp.Height - 1)][Math.Clamp((int)u, 0, fp.Width - 1)];
                         if (Math.Abs(u - halfX) > halfX + .0001f || Math.Abs(v - halfZ) > halfZ + .0001f || cell == '.' ||
                             (!fp.IsAdjacent && point.Y * fit.Scale > .11f && Math.Abs(u - vx - .5f) < pass && Math.Abs(v - vy - .5f) < pass))
@@ -178,6 +188,11 @@ public class ModelTextureFilesTests
                             issues.Add($"{name} ({string.Join('/', fp.Rows)}) at {fit.Degrees} degrees obstructs a free cell at {u:F2}, {v:F2}");
                             return;
                         }
+                    }
+                    if (fp.IsAdjacent && !occupied)
+                    {
+                        issues.Add($"{name} leaves its blocked interaction cell empty at {fit.Degrees} degrees");
+                        return;
                     }
                 }
             }

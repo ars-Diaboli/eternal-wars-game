@@ -9,7 +9,7 @@
 
 - [Roadside services and ten town exteriors](../docs/technical/asset-pipeline.md#roadside-services-and-town-exteriors) (ADR-804). Check courtyard additions and forge smoke in developed towns. Conflux and Dragon Utopia have exterior art only.
 
-- [Permanent site art](../docs/technical/asset-pipeline.md#enchanted-sites-water-and-deposits), [banks and courts](../docs/technical/asset-pipeline.md#creature-banks-and-training-courts), [service landmarks](../docs/technical/asset-pipeline.md#shrines-training-and-service-landmarks), [gates and magical markers](../docs/technical/asset-pipeline.md#permanent-gates-and-magical-markers) and [warehouses, mills and mines](../docs/technical/asset-pipeline.md#warehouses-mills-and-mines) (ADR-639, ADR-743, ADR-803). Check legacy and current entrances with `ModelTextureFilesTests` and verify each affected geometry family in all three apps.
+- [Site entrances](../docs/technical/asset-pipeline.md#site-entrances) and [81-model review](../docs/papers/site-entrances/README.md) (ADR-802, ADR-803). Check current and walk-in layouts with `BuildingLayoutTests` and `ModelTextureFilesTests`, inspect mirrored corners in the editor and verify the site geometry in all three apps. Creature dwellings remain deferred.
 
 - [Adjacent pickups](../docs/design/adventure-map.md#map-objects) (ADR-801, ADR-802). Check `game-pickup-arrival`, `game-artifact-arrival` and `editor-overlays`. Use a new game for the revised movement rule. The footprint planner supports both `A` and `V`.
 

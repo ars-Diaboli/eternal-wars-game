@@ -9,6 +9,11 @@ public readonly record struct BuildingLayout(float Degrees, float Scale, float O
 {
     public const float MaxDegrees = 15f;
 
+    // Older maps can use the same model with a walk-on visit. Resolve this by
+    // catalogue identity, since a BVB layout can also be a real through-passage.
+    private static readonly HashSet<string> AdjacentSites = BuiltInMapObjects.All
+        .Where(d => d.Footprint.IsAdjacent && !d.IsMineSite).Select(d => d.Id).ToHashSet(StringComparer.Ordinal);
+
     public static bool Applies(MapObjectDefinition site)
     {
         ArgumentNullException.ThrowIfNull(site);
@@ -39,10 +44,22 @@ public readonly record struct BuildingLayout(float Degrees, float Scale, float O
             return new(0, size, 0, StretchX: 2.76f / (width * size));
         }
 
-        var shrine = site.Id.StartsWith("shrine.", StringComparison.Ordinal);
-        if (footprint.Rows is ["BBB", "BA."] || (shrine && footprint.Rows is ["BBB", "BVB"]))
+        if (!footprint.IsAdjacent && AdjacentSites.Contains(site.Id) && (footprint.Width > 1 || footprint.Height > 1))
         {
-            // Keep the warehouse's stock or the shrine's lectern on the left of the entrance.
+            return WalkIn(footprint, width, depth);
+        }
+
+        if (footprint.Rows is ["BBB", "BA."])
+        {
+            // Three rear bays and a two-bay loading platform. A turn would
+            // sweep the stock or eaves across the open corner.
+            return new(0, Math.Min(1, Math.Min(3 / width, 2 / depth)), 0);
+        }
+
+        var shrine = site.Id.StartsWith("shrine.", StringComparison.Ordinal);
+        if (shrine && footprint.Rows is ["BBB", "BVB"])
+        {
+            // Keep the shrine's lectern on the left of the entrance.
             return new(0, Math.Min(1, 2 / Math.Max(width, depth)), -.5f);
         }
 
@@ -78,7 +95,7 @@ public readonly record struct BuildingLayout(float Degrees, float Scale, float O
         }
 
         var (sin, cos) = MathF.SinCos(degrees * (MathF.PI / 180));
-        var shift = (2 * dx) == footprint.Width - 1 ? gate * sin : 0f;
+        var shift = !footprint.IsAdjacent && (2 * dx) == footprint.Width - 1 ? gate * sin : 0f;
         var across = (width * cos) + (depth * MathF.Abs(sin)) + (2 * MathF.Abs(shift));
         var along = (depth * cos) + (width * MathF.Abs(sin));
         // Even a nearly straight town needs a little room where its diagonal curtain meets the free corners.
@@ -86,5 +103,19 @@ public readonly record struct BuildingLayout(float Degrees, float Scale, float O
         // The source two-column sites have their door on the right. Match the default
         // footprint first, then let the instance reflect the entire assembly.
         return new BuildingLayout(degrees, scale, shift * scale, MirrorArt: footprint.Rows is ["BB", "VB" or "AB"]);
+    }
+
+    // Before format 53 the last cell of these sites held the rider (ADR-803).
+    // Seat the building on the larger uninterrupted strip of blocked cells.
+    // Keep a full tile clear, sharing compression between size and depth.
+    private static BuildingLayout WalkIn(Footprint fp, float width, float depth)
+    {
+        if (fp.Height == 1 || (fp.Width == 2 && depth > width * 1.25f))
+        {
+            return new(0, Math.Min(1, Math.Min(1 / width, fp.Height / depth)), -.5f);
+        }
+
+        var size = Math.Min(1, Math.Min(fp.Width / width, MathF.Sqrt(1 / depth)));
+        return new(0, size, 0, -.5f, StretchZ: Math.Min(1, 1 / (size * depth)));
     }
 }

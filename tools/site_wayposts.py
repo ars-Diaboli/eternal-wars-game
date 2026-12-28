@@ -39,8 +39,69 @@ def key(x, y, z, r, n):
         m.rod((x-.312*r, y-h*r, z), (x+.78*r, y-h*r, z), .136*r, gold, 6)
 
 
+def key_counter(pigment):
+    """Waxed rain fly over the lock keeper's desk, pulled down at the front stays."""
+    for s in (-1, 1):
+        x = .37+.361*s
+        # A braced ridge against the pavilion takes the pull from the guy ropes.
+        m.rod((x, .044, -.308), (x, 1.078, -.316), .033, m.bark, 7)
+        m.beam((x, .783, -.308), (x-.148*s, 1.004, -.316), .045, m.post)
+        m.box(x, .012, .578, .131, .109, .134, m.pick(m.granite), .046)
+        m.rod((x, .071, .578), (x+.019*s, .881, .614), .036, m.post, 7)
+        m.rod((x+.019*s, .764, .614), (x+.019*s, .809, .614), .043, m.iron)
+        m.beam((x, .57, .586), (x-.163*s, .756, .607), .037, m.timber)
+        peg = (x+.144*s, .067, .877)
+        m.rod((peg[0], .006, peg[2]), (peg[0]+s*.021, .147, peg[2]+.021), .023, m.wood, 5)
+        m.cords((x+.019*s, .808, .614), peg)
+    m.rod((-.062, .746, .604), (.799, .746, .604), .033, m.bark)
+    m.rod((-.074, .993, -.31), (.803, .993, -.31), .037, m.post)
+
+    def canvas(u, v, hem=0):
+        sag = sin(tau*.5*v)
+        seam = sin(tau*2.5*u)**2
+        x = .37+(u-.5)*(.823-.041*sag)
+        y = 1.029-.24*v-.109*sag-.036*seam-.019*sin(u*tau*.5)
+        return x, y-hem*(.062+.048*seam), -.322+.967*v+.032*hem
+
+    for i in range(25):
+        a, b = i/25, (i+1)/25
+        linen = m.pick(("ccac76", "cba976", "c7a576"))
+        for j in range(6):
+            u, v = j/6, (j+1)/6
+            panel = [canvas(a, u), canvas(a, v), canvas(b, v), canvas(b, u)]
+            # Narrow woven selvedge on the outside panels.
+            tint = pigment if i in (1, 23) else linen
+            m.face(panel, tint, .91 if i%5 else .77)
+            m.face(panel[::-1], tint, .55)
+        for top, bottom, tint in ((0, .72, pigment), (.72, 1, "b99054")):
+            hem = [canvas(a, 1, top), canvas(a, 1, bottom), canvas(b, 1, bottom), canvas(b, 1, top)]
+            m.face(hem, tint, .69)
+    # Heavy oak strongbox, riveted straps, stylus and a hide-bound ledger.
+    m.table(.357, .655, .704, .387, .316)
+    for i in range(6):
+        m.box(.079+.111*i, .066, .813, .106, .247, .04, m.pick((m.timber, m.post, m.wood)))
+    for y in (.072, .264):
+        m.box(.364, y, .833, .685, .039, .035, m.bark)
+    m.box(.206, .347, .64, .273, .158, .205, m.bark)
+    m.box(.206, .507, .641, .289, .043, .222, m.wood)
+    for x in (.109, .302):
+        m.box(x, .351, .749, .032, .195, .02, m.iron)
+        m.box(x, .538, .641, .033, .02, .235, m.iron)
+        disc(x, .479, .756, .013, .013, m.brass, 5)
+    m.box(.206, .411, .754, .049, .099, .022, m.brass)
+    disc(.206, .449, .766, .013, .009, m.iron, 6)
+    m.box(.527, .349, .677, .24, .055, .26, "5c3329")
+    for side in (-1, 1):
+        m.box(.527+side*.059, .402, .68, .109, .016, .234, ivory)
+    m.rod((.459, .428, .706), (.674, .432, .571), .011, m.brass, 5)
+    with finish("Earth"):
+        for i in range(16):
+            m.rubble(.831, .006, .012+.052*i, m.rand(.053, .102), m.rand(.041, .107),
+                     m.pick(m.moss+("66553f", "827266")))
+
+
 def tent(pigment, n):
-    """A keymaster's travelling pavilion. Keep the south-east approach open."""
+    """The tent faces its outdoor counter on the south-east service square."""
     x, z = -.033, -.467
     linen, leather = "c9ae80", "674635"
     dye = 1.07 if pigment == families["black"][0] else .61
@@ -99,7 +160,7 @@ def tent(pigment, n):
             for k in range(7):
                 lo, hi = k/7, (k+1)/7
                 m.face([canopy(a, lo), canopy(b, lo), canopy(b, hi), canopy(a, hi)],
-                       pigment, dye*m.rand(.87, 1.04)*(.68 if k == 0 else 1))
+                       pigment, dye*m.rand(.82, 1.03)*(.63 if k == 0 else .9))
             for top, bottom, tint in ((0, .61, pigment), (.61, .78, leather), (.78, 1, linen)):
                 m.face([valance(a, bottom), valance(b, bottom), valance(b, top), valance(a, top)],
                        tint, dye if tint == pigment else .87)
@@ -183,6 +244,7 @@ def tent(pigment, n):
         a = i*tau/4+tau/8
         m.box(.759+.074*cos(a), .313, -.151+.074*sin(a), .018, .192, .022, m.iron)
     m.rod((.759, .289, -.151), (.759, .329, -.151), .089, m.iron, 6)
+    key_counter(pigment)
 
 
 def eye_inlay(x, y, z, radius, tilt, pigment, n):
@@ -303,18 +365,53 @@ def window_cradle(pigment, n):
     return point(0, 0, .076) + (.322, tilt)
 
 
-def instrument_table(pigment, n):
-    # A rolled chart held open by a faceted lens on a trestle beside the approach.
-    m.table(-.276, .39, .361, .397, .301)
-    m.box(-.276, .333, .39, .322, .014, .331, ivory)
+def viewing_dial(pigment, n):
+    """A pivoted sight points to the engraved brass scale on a ring of twelve stones."""
+    z = .462
     for s in (-1, 1):
-        x = -.276+s*.144
-        m.rod((x, .375, .204), (x, .375, .576), .039, ivory)
-        m.beam((x, .068, .201), (x, .294, .587), .037, m.timber)
-    for i in range(6):
-        t = tau*i/6
-        m.beam((-.276, .349, .39), (-.276+.118*cos(t), .349, .39+.118*sin(t)), .012, ink)
-    jewel(-.276, .39, .348, .048, pigment, n)
+        x = .331*s
+        for i in range(3):
+            m.box(x, .061+i*.097, .082, .156, .099, .412-.047*i, m.pick(m.granite), .049)
+        m.beam((x, .283, .159), (x, .483, -.223), .137, m.pick(m.limestone))
+        m.strip((x, .283, .147), (x, .545, .147), m.brass,
+                [(0, .068), (.28, .071), (.5, .034), (.87, .037), (1, .062)], 8)
+        jewel(x, .147, .531, .067, pigment, n)
+    # Each stone is a wedge with its own battered outer edge and recessed joint.
+    for i in range(12):
+        def segment(v, r, y):
+            a = (i+v)*tau/12
+            return (r*sin(a), y, z+r*cos(a))
+        layers = [(.23, .403, .043), (.19, m.rand(.401, .431), .123), (.177, .384, m.rand(.157, .193))]
+        for j in range(2):
+            a, b, y = layers[j]
+            c, d, h = layers[j+1]
+            tint = m.pick(m.granite)
+            m.face([segment(.017, b, y), segment(.98, b, y), segment(.98, d, h), segment(.017, d, h)], tint)
+            for u, order in ((.017, 1), (.98, -1)):
+                m.face([segment(u, a, y), segment(u, b, y), segment(u, d, h), segment(u, c, h)][::order], tint, .71)
+        m.face([segment(.017, c, h), segment(.017, d, h), segment(.98, d, h), segment(.98, c, h)], tint)
+    m.strip((0, .091, z), (0, .421, z), "736957",
+            [(0, .298), (.24, .316), (.39, .244), (.82, .208), (1, .354)], 12)
+    m.strip((0, .389, z), (0, .468, z), m.iron,
+            [(0, .348), (.59, .388), (.8, .373), (1, .318)], 24)
+    m.rod((0, .457, z), (0, .479, z), .291, "395450", 24)
+    with finish("Alloy"):
+        for i in range(24):
+            a = tau*i/24
+            r = .268 if i%3 else .221
+            m.beam((r*sin(a), .479, z+r*cos(a)), (.314*sin(a), .479, z+.314*cos(a)),
+                   .016 if i%3 else .032, bronze if i%3 else gold)
+        a = n*.293
+        x, v = .266*cos(a), .266*sin(a)
+        m.beam((-x, .506, z-v), (x, .506, z+v), .042, m.brass)
+        for s in (-1, 1):
+            m.strip((s*x, .481, z+s*v), (s*x, .591, z+s*v), bronze,[(0, .049), (.43, .025), (1, .039)], 7)
+    m.rod((0, .476, z), (0, .539, z), .086, m.brass, 10)
+    jewel(0, z, .525, .068, pigment, n)
+    with finish("Earth"):
+        for i in range(30):
+            a = i*tau/30
+            m.rubble(.404*cos(a), .031, z+.401*sin(a), m.rand(.047, .079), m.rand(.031, .093), m.pick(m.moss))
 
 
 def eye(pigment, n):
@@ -323,7 +420,7 @@ def eye(pigment, n):
 
 def window(pigment, n):
     eye_inlay(*window_cradle(pigment, n), pigment, n)
-    instrument_table(pigment, n)
+    viewing_dial(pigment, n)
 
 
 def gate_roof(x, pigment, quest):
@@ -419,10 +516,7 @@ def gate(pigment, n, quest=False):
 
 
 def verge():
-    """Grass and trampled earth taper to low stepping stones on the old BV lane."""
-    for i in range(4):
-        m.box(.134+i*.215, 0, m.rand(-.033, .045), .209, .044-i*.007,
-              m.rand(.242, .387), m.pick(m.granite), .071)
+    """Broken turf at the edge of a one-cell footprint."""
     with finish("Earth"):
         m.strip((-.501, 0, 0), (-.501, .057, 0), "75634b",
                 [(0, .446), (1, .412)], 13, rough=.079, aspect=.928)
@@ -441,6 +535,18 @@ def verge():
 
 def sign():
     verge()
+    # Irregular flagstones bedded into the verge. The iron shoes on the stays
+    # are anchored below the paving and the oak decays at the water line.
+    for s in (-1, 1):
+        x = -.5+s*.299
+        for z in (-.269, .283):
+            m.box(x, .018, z, .197, m.rand(.12, .16), .186, m.pick(m.granite), .085)
+            m.box(x, .117, z, .088, .088, .092, m.iron, .028)
+        m.rod((x, .177, .284), (x, .177, .335), .022, m.brass, 6)
+        for y in (.22, .774):
+            disc(x, y+.031, .028, .021, .015, m.brass, 6)
+    for j in range(3):
+        m.box(-.504, .01, .083+.141*j, .377-.021*j, .079-j*.009, .138, m.pick(m.granite), .064)
     # Roofed notice board with a folded parchment, wax seal and a shaded lamp.
     for s in (-1, 1):
         x = -.5+s*.299
@@ -453,7 +559,22 @@ def sign():
     for j in range(4):
         m.box(-.5, .316+j*.132, -.016, .761, .129, .059, m.pick((m.oak, m.timber, m.wood)))
     m.box(-.5, .851, -.036, .827, .082, .133, m.bark)
-    m.roof(-.5, -.029, .886, .393, .94, .139, ("655343", "6e5f50", "56473e", "896c52"))
+    m.roof(-.5, -.029, .886, .433, .94, .203, ("655343", "6e5f50", "56473e", "896c52"))
+    for s in (-1, 1):
+        x = -.5+s*.299
+        m.box(x, .89, -.03, .081, .211, .107, m.post)
+        for v in (-1, 1):
+            m.beam((x, .824, -.03), (x, .936, -.03+.18*v), .048, m.bark)
+        # A pair of broken ivy runners spreading up the damp struts.
+        with finish("Earth"):
+            for j in range(10):
+                y = .126+.029*j
+                u = x+.046*sin(j*.91)
+                z = .31-j*.032
+                reach = .067*(-1)**j
+                m.face([(u, y, z), (u+.68*reach, y+.022, z-.024),
+                        (u+reach, y+.009, z+.011), (u+.39*reach, y-.019, z+.024)][::(-1)**j],
+                       m.pick(m.moss))
     # A curled decree with a broken wax seal.
     fold = []
     for i in range(7):
@@ -516,6 +637,23 @@ def lean_to():
             [(0, .113), (.44, .101), (1, .108)], 8, rough=.084)
     for x in (-.719, -.501):
         m.rod((x, .182, .237), (x+.041, .182, .237), .114, m.bark, 8)
+    # Stacked firewood behind the roll and brushwood woven between two stakes.
+    for i in range(6):
+        y = .137+.084*(i//3)
+        u = -.694+.103*(i%3)+.053*(i//3)
+        end = m.rand(.027, .071)
+        m.strip((u, y, -.248), (u+.014, y, end), m.bark,[(0, .048), (1, .054)], 6, rough=.113)
+        m.rod((u+.014, y, end), (u+.014, y, end+.013), .044, m.heart, 6)
+    for x in (-.856, -.163):
+        for z in (-.124, .016):
+            m.rod((x, .021, z), (x, .471+z*.91, z), .026, m.bark, 6)
+        for j in range(6):
+            y = .112+.046*j
+            start = (x, y, -.324)
+            for i, z in enumerate((-.124, .016, .149)):
+                next_point = (x+.029*(-1)**(j+i), y+.009*sin(j*4+i), z)
+                m.rod(start, next_point, .024, m.pick((m.oak, m.wood, m.timber)), 5)
+                start = next_point
 
 
 MODELS = {

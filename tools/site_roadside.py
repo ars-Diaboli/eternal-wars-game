@@ -1,5 +1,7 @@
-"""Shared roadside services. Keep the centre of the forecourt open for the old walk-on approach."""
+"""Two roadside trades. The customer's counter or tavern stoop faces the south-east cell."""
 from math import cos, sin, tau
+
+import numpy as np
 
 from site_art import (
     bark, barrel, beam, box, brass, coal, face, finish, iron, m, oak, pick,
@@ -9,23 +11,26 @@ from site_village import ashlar_stack, door, hall, lamp
 
 
 def apron():
+    """Split deck on a battered foundation, with a damp broken edge against the road."""
     with finish("Earth"):
-        for x, z, radius, length in [(0, -.485, 1.21, .456), (-.866, .366, .365, .536),
-                                      (.87, .353, .347, .523)]:
-            strip((x, 0, z), (x, .056, z), "544638", [(0, radius), (1, .918*radius)],
-                  14, tau/28, .024, length/radius)
-        for side in (-1, 1):
-            for i in range(20):
-                x = side*rand(.614, 1.168)
-                z = rand(.788, .862) if i < 9 else rand(-.795, .73)
-                if i >= 9:
-                    x = side*rand(1.09, 1.173)
-                m.rubble(x, .014, z, rand(.044, .079), rand(.073, .147), pick(m.moss+m.granite))
-    for side in (-1, 1):
-        for j in range(7):
-            box(side*.845, .037, .016+j*.113, .633, .051, .109, pick((oak, post, timber)), .023)
-    for i in range(5):
-        box(rand(-.036, .036), .001, .021+.186*i, .632, .069-.006*i, .176, pick(m.granite), .023)
+        for s in (-1, 1):
+            strip((s*.415, 0, 0), (s*.415, .056, 0), "544638",
+                  [(0, .557), (1, .515)], 16, tau/32, .018, 1.755)
+            for i in range(14):
+                x = s*rand(.786, .882)
+                z = rand(-.814, .803)
+                if i < 6:
+                    x = rand(-.82, -.1) if s < 0 else rand(.746, .855)
+                    z = rand(.779, .866)
+                m.rubble(x, 0, z, rand(.044, .079), rand(.073, .147), pick(m.moss+m.granite))
+    for j in range(8):
+        for s in (-1, 1):
+            box(s*.423, .034, .02+j*.112, .838, .045, .106, pick((oak, post, timber)), .023)
+    for j in range(2):
+        for i in range(3):
+            box(.171+i*.205, 0, .745+j*.144, .201, .137-j*.058, .143,
+                pick(m.granite), .028)
+
 
 
 def tun(x):
@@ -51,57 +56,89 @@ def tun(x):
     rod((x, .307, .788), (x, .415, .788), .019, brass)
 
 
-def tavern():
+def taproom(tiles):
+    """Jettied cross wing. Its lower stone porch fills the projecting half of the inn."""
     from site_gothic import creeper
+
+    x = .362
+    box(x, .063, .282, .757, .701, .647, "988168")
+    m.wall(-.016, .593, .75, 2)
+    door(x, .614, .197, .445)
+    # Thick projecting sill with knee braces under the upstairs window.
+    box(x, .711, .335, .879, .101, .755, bark)
+    box(x, .803, .342, .819, .377, .72, "b69b76")
+    for s in (-1, 1):
+        a = x+s*.377
+        box(a, .153, .59, .079, .567, .105, post)
+        beam((a, .496, .598), (a, .728, .725), .071, timber)
+        box(x+s*.405, .731, .687, .073, .475, .087, bark)
+        box(a, .199, .309, .044, .074, .601, post)
+        beam((a, .216, .09), (a, .702, .57), .058, wood)
+        for i in range(5):
+            box(x+s*.413, .795+.078*i, .329, .053, .074, .701, pick((post, timber, wood)))
+        beam((x+s*.419, 1.157, .704), (x, 1.705, .704), .078, bark)
+        beam((x+s*.322, 1.166, .712), (x, 1.398, .712), .047, post)
+    face([(x-.416, 1.155, .681), (x+.416, 1.155, .681), (x, 1.699, .681)], "b09c7f")
+    for i in range(-1, 2):
+        lamp(x+.206*i, .855, .698, .162, .236)
+    box(x, 1.129, .694, .905, .063, .09, post)
+    box(x, 1.145, .71, .052, .552, .059, bark)
+    # Lay the courses perpendicular to those of the long hall.
+    start = len(m.faces)
+    m.roof(0, 0, 1.013, .987, 1.142, .61, tiles)
+    turn = np.array([[0, 0, 1], [0, 1, 0], [-1, 0, 0]])
+    for vertices, _, _ in m.faces[start:]:
+        vertices[:] = vertices @ turn + (x, 0, .266)
+    # Lead valleys where the two roof slopes meet.
+    for s in (-1, 1):
+        beam((x+.25*s, 1.443, -.204), (x+.478*s, 1.163, .042), .048, iron)
+        for i in range(3):
+            a = x+s*(.097+.081*i)
+            box(a, 1.174, .688, .027, .422-.106*i, .044, post)
+        for z in (.115, .499):
+            rod((x+s*.399, .745, z), (x+s*.456, .745, z), .025, iron, 6)
+    creeper(.78, 1.109, .713, .616)
+    creeper(-.837, 1.013, .033, .52)
+
+
+def tavern():
+    from site_architecture import lancet
 
     apron()
     tiles = ("333d40", "394548", "4c5654", "465053", "575854")
-    hall(0, -.505, 2.213, .663, 1.054, .607, tiles, "97836c", 5)
-    door(.136, -.16, .205, .415)
-    ashlar_stack(-.817, -.535, 1.919, .227)
-    # Jettied upper room with a steep tiled gable facing the road.
+    hall(0, -.426, 1.666, .85, 1.096, .602, tiles, "97836c", 5)
+    ashlar_stack(-.595, -.462, 1.947, .22)
+    taproom(tiles)
+    # Small leaded side windows above a weathered stone footing.
     for side in (-1, 1):
-        x = .17+side*.37
-        beam((x, .38, -.158), (x, .731, -.044), .068, post)
-        beam((x, .718, -.037), (x, .718, -.524), .077, wood)
-        for i in range(5):
-            box(x, .712+.092*i, -.283, .056, .087, .453, pick((wood, timber, post)))
-        beam((x, 1.112, -.042), (.17, 1.629, -.042), .081, bark)
-        for j in range(5):
-            z = -.132-j*.119
-            beam((x+.056*side, 1.062, z), (.17, 1.651, z), .062, pick(tiles), 2.01)
-        box(x, .681, -.042, .066, .448, .086, bark)
-    face([(-.2, 1.086, -.065), (.54, 1.086, -.065), (.17, 1.622, -.065)], "b09c7f")
-    box(.17, .699, -.097, .728, .412, .067, "94745b")
-    box(.17, 1.073, -.028, .763, .05, .065, post)
-    for i in range(-1, 2):
-        lamp(.17+.195*i, .787, -.062, .153, .243)
-    beam((.17, 1.106, -.031), (.17, 1.607, -.031), .062, post)
-    for x in (-1.107, 1.107):
-        creeper(x, .998, -.148, .427)
+        x = side*.834
+        m.wall(x, -.825, .784, 2, along_z=True)
+        for z in (-.712, -.14):
+            lancet(x, .368, z, .164, .295, "efb66a", side*tau/4)
+            box(x, .345, z, .107, .042, .202, wood)
+            box(x+side*.022, .399, z, .024, .224, .019, iron)
+    # A narrow brewers' bench between the great cask and the porch.
+    table(-.172, .448, .239, .534, .299)
+    for z in (.325, .548):
+        rod((-.181, .332, z), (-.181, .452, z), .055, oak)
+        rod((-.181, .445, z), (-.181, .459, z), .055, "d4be91")
     # Wrought bracket and a tankard cut from copper, visible over the yard.
-    x = -.876
+    x = -.596
     tun(x)
-    box(-1.143, .088, .487, .066, 1.379, .078, bark)
-    beam((-1.143, 1.39, .487), (-.603, 1.39, .487), .058, timber)
-    beam((-1.143, 1.093, .487), (-.918, 1.391, .487), .041, wood)
+    box(-.885, .066, .487, .066, 1.379, .078, bark)
+    beam((-.885, 1.39, .487), (-.32, 1.39, .487), .058, timber)
+    beam((-.885, 1.093, .487), (-.662, 1.391, .487), .041, wood)
     for s in (-1, 1):
         rod((x+s*.093, 1.19, .487), (x+s*.093, 1.391, .487), .012, iron, 6)
     strip((x, .907, .487), (x, 1.216, .487), "af6632",
           [(0, .138), (.16, .142), (1, .117)], 12)
     for y, r in ((.923, .148), (1.157, .13)):
         rod((x, y, .487), (x, y+.029, .487), r, brass, 12)
+    rod((x, 1.214, .487), (x, 1.222, .487), .101, coal, 12)
     def handle(t):
         return x+.111+.11*sin(t), 1.051+.095*cos(t), .487
     for i in range(8):
         rod(handle(i*tau/16), handle((i+1)*tau/16), .021, brass, 6)
-    table(.867, .518, .596, .302, .306)
-    for a in (.744, 1.016):
-        rod((a, .339, .514), (a, .449, .514), .044, oak)
-        rod((a, .444, .514), (a, .457, .514), .045, "cfb27a")
-        box(a, .087, .746, .076, .124, .082, bark)
-    box(.874, .208, .746, .544, .052, .123, wood)
-    barrel(.96, .164, .122, .089)
 
 
 def canvas(x, z, w, d, y, rise, palette):
@@ -128,42 +165,88 @@ def canvas(x, z, w, d, y, rise, palette):
         beam((x+s*(w*.5-.045), y, z+d*.46), (x+s*(w*.5-.045), y+rise, z), .041, wood)
 
 
+def counting_house():
+    """Timber counting desk with shuttered stalls and a rack of dyed cloth."""
+    for s in (-1, 1):
+        for j in range(6):
+            box(s*.437, .081+j*.148, -.805, .86, .145, .058, pick((bark, post, wood, timber)))
+        for x in (.035, .851):
+            box(x*s, .047, -.758, .065, 1.116, .072, bark)
+        beam((s*.062, .233, -.763), (s*.821, .979, -.763), .043, timber)
+        beam((s*.858, .928, -.76), (s*.858, 1.401, -.375), .049, post)
+        for j in range(5):
+            box(s*.843, .09+j*.12, -.424, .058, .111, .676, pick((post, timber, wood)))
+        beam((s*.851, .079, -.074), (s*.851, .61, -.729), .047, bark)
+    # A sagging array of merchant's wares along the rear beam.
+    beam((-.811, .988, -.633), (.813, .988, -.633), .036, brass)
+    for i, tint in enumerate(("9b4635", "c79c63", "475553", "905034", "42615f", "b3936a", "776477")):
+        x = -.637+.212*i
+        drop = rand(.29, .484)
+        for j in range(5):
+            a = x+(j-2.5)*.039
+            b = -.635+.034*(j%2)
+            c = -.635+.034*((j+1)%2)
+            face([(a, .987-drop, b+.061), (a+.039, .987-drop, c+.061),
+                  (a+.039, .987, c), (a, .987, b)], tint, rand(.78, 1.19))
+    table(0, -.289, 1.422, .411, .389)
+    for s in (-1, 1):
+        for j in range(3):
+            x = s*(.166+j*.201)
+            z = rand(-.312, -.243)
+            y = rand(.585, .73)
+            strip((x, .41, z), (x, y, z), pick(("af7952", "6e4937", "82786a")),
+                  [(0, .057), (.16, .076), (.66, .087), (.83, .052), (1, .049)], 9)
+            rod((x, y-.014, z), (x, y+.014, z), .055, brass, 9)
+            rod((x, y+.011, z), (x, y+.015, z), .041, coal, 9)
+
+
 def marketplace():
     from site_architecture import lantern
 
     apron()
-    # Broad cloth hall, smaller lean stalls and a balance on the ridge.
-    canvas(0, -.481, 2.368, .856, 1.041, .34, ("a66032", "bf965a", "99422b"))
+    counting_house()
+    canvas(0, -.377, 1.844, 1.021, 1.063, .39, ("a66032", "bf965a", "99422b"))
+    # Project the covered counters into both forward cells. Raise the buyer's side.
     for s in (-1, 1):
-        x = s*.858
-        canvas(x, .261, .681, .632, .859, .227,
+        x = s*.481
+        canvas(x, .376, .862, .783, .894+.069*s, .227,
                ("74372b", "8e4031", "c6ab7c") if s < 0 else ("305357", "416662", "b39a69"))
-        table(x, .562, .626, .419, .319)
-        lantern(.683*s, .746, .612, .068, "ffb253")
-        beam((s*1.152, .831, .523), (s*.683, .831, .612), .032, wood)
-        for i in range(3):
-            barrel(s*(.446+i*.264), -.39, .124, .071)
-        box(x, .352, .562, .592, .048, .331, bark)
+        table(x, .573, .691, .419, .337)
+        lantern(.236*s, .702, .789, .068, "ffb253")
+        beam((s*.889, .8, .717), (s*.21, .848, .793), .032, wood)
+        for j in range(3):
+            box(x, .087+.084*j, .774, .642, .082, .041, pick((timber, wood, post)))
         for t in (-1, 1):
-            box(x, .383, .562+.15*t, .601, .103, .023, wood)
-            box(x+.287*t, .383, .562, .028, .109, .325, wood)
+            a = x+.251*t
+            box(a, .081, .795, .036, .273, .033, bark)
+            for h in (.128, .284):
+                rod((a, h, .804), (a, h, .824), .013, iron, 5)
+        box(x, .361, .569, .681, .048, .331, bark)
+        for t in (-1, 1):
+            box(x, .393, .569+.15*t, .68, .103, .023, wood)
+            box(x+.324*t, .393, .569, .028, .109, .325, wood)
         if s < 0:
             for j in range(3):
                 for i in range(6):
-                    a, b = x+(i-2.5)*.084, .562+(j-1)*.087
-                    stone(a, .394, b, .053, rand(.104, .138), pick(("a84929", "cd7029", "8d3926", "ac8b38")), n=6)
+                    a, b = x+(i-2.5)*.097, .57+(j-1)*.087
+                    stone(a, .399, b, .053, rand(.104, .138), pick(("a84929", "cd7029", "8d3926", "ac8b38")), n=6)
         else:
             for i in range(5):
-                a = x+(i-2)*.103
-                rod((a, .476, .432), (a, .476, .698), .058, pick(("426569", "9e6937", "784045")), 9)
-                rod((a, .476, .552), (a, .476, .584), .061, "c4a982", 9)
-        barrel(s*.953, -.735, .147, .062)
-    for j in range(4):
-        box(0, .302+.176*j, -.841, 2.226, .162, .068, pick((bark, post, wood)))
-    for i in range(5):
-        a = (i-2)*.417
-        box(a, .047, -.763, .065, 1.116, .072, bark)
-        beam((a, .928, -.76), (a, 1.324, -.456), .042, timber)
+                a = x+(i-2)*.119
+                rod((a, .484, .432), (a, .484, .698), .058, pick(("426569", "9e6937", "784045")), 9)
+                rod((a, .484, .552), (a, .484, .584), .061, "c4a982", 9)
+            for i in range(3):
+                rod((x-.133+.133*i, .583, .432), (x-.133+.133*i, .583, .698),
+                    .057, pick(("a29170", "775355", "80744b")), 9)
+        barrel(x, .172, .142, .073)
+        barrel(x+s*.233, .213, .097, .073)
+        # Ropes securing the projecting stall roofs to iron rings on the posts.
+        for t in (-1, 1):
+            a = x+.388*t
+            rod((a, .45, .714), (a, .485, .714), .048, iron)
+            for i in range(2):
+                rod((a+.013*i, .485, .728), (a, .883+.069*s, .765), .008, "b59362", 5)
+    # Counterpoised bronze scales over the market ridge.
     rod((0, .02, -.38), (0, 1.956, -.38), .055, post, 10)
     rod((0, 1.31, -.38), (0, 1.925, -.38), .069, brass, 10)
     beam((-.573, 1.812, -.38), (.573, 1.744, -.38), .051, brass)
@@ -175,6 +258,7 @@ def marketplace():
             a = tau*i/3
             rod((x+.15*cos(a), y, -.38+.15*sin(a)), (x, y+.251, -.38), .009, brass, 5)
         rod((x, y, -.38), (x, y+.018, -.38), .16, brass, 12)
+        rod((x, y+.017, -.38), (x, y+.021, -.38), .135, "996431", 12)
 
 
 MODELS = {"tavern": tavern, "marketplace": marketplace}

@@ -1,7 +1,7 @@
 """Gothic water sites. Y up, south (+Z) is the hero's approach.
 
-A wells and fountains fit ~70 px. B/A spring and vortex fit 62–67 px across
-at normal 1440p travel zoom. Limit 6,000 triangles per site. Keep the low
+Wells and fountains fit one cell (6,000 triangles). The two-cell
+spring and vortex have 10,000 triangles each. Keep the low
 pool or well mouth open towards the viewer. Reuse the workshop's stone,
 rope and metal profiles, with separate still, falling and enchanted water.
 """
@@ -143,27 +143,50 @@ def footing(x, z, r, depth=1):
         fringe(x+.81*r*sin(a), z+.81*r*cos(a)*depth, .03, rand(.10, .145))
 
 
-def forecourt():
-    """Broken paving on the south-east side of the cistern, also the old mounted approach."""
-    for i in range(5):
-        for j in range(5):
-            x, z = .039+i*.234, .037+j*.234
-            if x*x+z*z < .18 or abs(i-j) > 1 or (i == j == 4):
-                continue
-            box(x, 0, z, rand(.191, .232), rand(.023, .056), rand(.188, .229),
-                rng.choice(("96866f", "827660", "847863", "a99b84")), .073)
+def waterline(colors, y):
+    """Lime deposits along the waterline and dark algae in the splash zone."""
+    for i, (poly, tint, pigment) in enumerate(faces):
+        if pigment not in colors:
+            continue
+        x,h,z = np.mean(poly,axis=0)
+        above = h-y+.021*sin(x*26+z*13)+.008*cos(z*29)
+        wet = max(0, min(1, .63-4*above))
+        lime = max(0, 1-abs(above)*21)
+        stained = tint * (1-wet*np.array([.37,.23,.26])) + lime*np.array([.067,.064,.046])
+        faces[i] = poly,stained,pigment
 
 
-def lower_shelf(start):
-    """Seat stones and ferns at the southern edge of the shallow ford."""
-    for index in range(start, len(faces)):
-        poly, tint, pigment = faces[index]
-        points = np.array(poly, dtype=float)
-        t = np.clip((points[:, 2]+.32)/.31, 0, 1)
-        y = points[:, 1]
-        shallow = y * (.103 / (.103+y))
-        points[:, 1] = y + t*(shallow-y)
-        faces[index] = points, tint, pigment
+def wet_masonry(colors, radius):
+    """Broken tufa laid beneath the circular rim. Wet moss follows the lower joints."""
+    for i in range(13):
+        a = i*tau/13
+        x,z = sin(a)*radius,cos(a)*radius
+        stone(x,.003,z,.087,rand(.075,.131),rng.choice(colors),1.04,6)
+        with finish("Earth"):
+            stone(x+.024,.037,z+.021,.067,rand(.047,.093),
+                  rng.choice(("505233","51542a","646843")),1.16,6)
+    for a in (.67, 2.67, 4.81, 5.57):
+        fringe(radius*sin(a),radius*cos(a),.048,rand(.123,.193))
+
+
+def draw_shelf():
+    """Iron staples support the oak bucket rest on the south face of the well."""
+    for s in (-1, 1):
+        x = .216*s
+        beam((x,.115,.288),(x,.311,.488),.032,iron)
+        beam((x,.311,.243),(x,.311,.487),.033,iron)
+    for j in range(3):
+        box(0,.327,.323+j*.059,rand(.602,.64),.034,.058,bark,.031)
+    # Wet stave bucket with an open, bound rim and a folded iron bail.
+    x,z = -.152,.379
+    course(x,z,.359,.176,.112,.021,(bark,"745134","8b6746","95764a"),12)
+    for y in (.378,.49):
+        drum(x,z,iron,[(y,.113),(y+.019,.113)],12)
+    water(x,z,.516,.095,clear)
+    for i in range(7):
+        def link(t):
+            return x+.114*cos(t), .487+.103*sin(t), z+.034*sin(t)
+        rod(link(i*tau/14),link((i+1)*tau/14),.008,iron,4)
 
 
 def magic_well():
@@ -213,7 +236,9 @@ def magic_well():
                      [::s*end], "446563")
         lancet(0,-.12+s*.327)
     rod((-.475,1.14,-.12), (.475,1.14,-.12), .025, bronze, 7)
-    forecourt()
+    wet_masonry(limestone,.411)
+    draw_shelf()
+    waterline(limestone,.265)
 
 
 def fountain(magic):
@@ -270,12 +295,23 @@ def fountain(magic):
             flow(upper,.015,"aed3c4",count=6)
         with finish("Alloy"):
             drum(0,z,bronze,[(.939,.043),(1.023,.053),(1.138,.004)],8)
-    forecourt()
+    wet_masonry(colors,.439)
+    # Buttresses support short stone chutes on the four diagonals.
+    for i in range(4):
+        a = (i+.5)*tau/4
+        x,z = sin(a),cos(a)
+        strip((x*.511,0,z*.511),(x*.446,.253,z*.446),rng.choice(colors),
+              [(0,.106),(.35,.099),(.81,.057),(1,.076)],6,.128,.057)
+        with finish("Alloy"):
+            strip((x*.487,.229,z*.487),(x*.341,.201,z*.341),bronze,
+                  [(0,.047),(.43,.055),(.68,.036),(1,.043)],7)
+        flow(lambda t: point(0,0,a,.344-.062*t,.205-.049*t*t),.018,
+             "7778ac" if magic else "88afa8",flow_slot,5)
+    waterline(colors,.161)
 
 
 def vortex():
     """Fractured tracery around a dark sink, rising sheets curling towards its heart."""
-    start = len(faces)
     footing(0,.015,.442,2.025)
     for s,y in ((-1,1.02),(1,.722)):
         x,z = .302*s,-.451
@@ -291,7 +327,6 @@ def vortex():
             drum(x,z,"9582a1",[(y-.16,.015),(y-.036,.052),(y+.244,.003)],6)
     for x,z,h in ((-.341,.45,.297),(.325,.406,.408),(-.21,-.717,.659)):
         strip((x,0,z),(x*.95,h,z+.065),rng.choice(slate),[(0,.109),(.67,.084),(1,.043)],6,.12,.19)
-    lower_shelf(start)
     course(0,.08,.01,.046,.414,.061,slate,20,.5,1.86)
     course(0,.08,.054,.047,.435,.081,slate,22,depth=1.86)
     water(0,.08,.083,.374,deep,1.96,"Mana",.027)
@@ -317,10 +352,36 @@ def vortex():
             x,z = sin(a)*.32,-.37+cos(a)*.384
             drum(x,z,"a998ba",[(t,.002),(t+.026,.014),(t+.072,.001)],5)
 
+    # A broken lancet has fallen across the lip. Tilted ribs and the inset
+    # bronze rails carry the eye to the submerged end of the spiral.
+    for s in (-1,1):
+        x,z = s*.322,.433
+        top = .479 if s == 1 else .365
+        drum(x,z,slate[1],[(.039,.098),(.192,.128),(.225,.093),(top,.079)],7)
+        for y in (.175,top-.036):
+            with finish("Alloy"):
+                drum(x,z,bronze,[(y,.114),(y+.033,.103)],7)
+        for d in (-1,1):
+            a = (x+d*.033,top,z)
+            b = (s*.218+d*.021,top+.139,z+.051)
+            c = (s*.079+d*.028,top+.204,z+.093)
+            beam(a,b,.055,rng.choice(slate))
+            beam(b,c,.045,iron if d == s else rng.choice(slate))
+        for j in range(6):
+            t = s*(.091+j*.132)
+            u,v = .411*sin(t),.082+.79*cos(t)
+            stone(u,.031,v,rand(.051,.092),rand(.124,.22),rng.choice(slate),1.12)
+            with finish("Earth"):
+                stone(u,.022,v+.054,.065,rand(.078,.132),"464336",1.3,5)
+        fringe(s*.276,.723,.062,.141)
+        def runnel(t):
+            return s*(.299-.243*t),.088+.301*(1-t)**2,.422-.486*t
+        flow(runnel,.032,"7e83c3","Mana")
+    waterline(slate,.083)
+
 
 def mineral_spring():
     """A mineral-rich seep in a moss-lined limestone cleft with three travertine shelves."""
-    start = len(faces)
     footing(0,0,.446,2.035)
     for i in range(11):
         x,z = rand(-.33,.33),rand(-.823,-.623)
@@ -337,7 +398,6 @@ def mineral_spring():
                 fringe(x,z,h*.74,rand(.109,.192))
     for x,z in ((.271,-.54),(-.382,-.306),(-.244,.727),(.394,.183)):
         fringe(x,z,.087,.169)
-    lower_shelf(start)
     for j,(x,z,y,r) in enumerate(((0,.305,.078,.406),(.013,-.269,.354,.222),(-.046,-.633,.599,.279))):
         drum(x,z,rng.choice(calcite),[(.012,r*.978),(y*.66,r*.907),(y-.012,r)],19,.944)
         water(x,z,y,r*.944,clear,.927)
@@ -350,3 +410,30 @@ def mineral_spring():
         if j:
             spill(x,z+r*.732,y+.014,.153,.106 if j == 1 else .166,.29 if j == 1 else .259)
     spill(-.063,-.76,.824,.119,.162,.225)
+    # Lime terraces at the foot of the seep. The low edge is breached at
+    # centre, where a rivulet drains through a shallow gravel fan.
+    for i in range(21):
+        a = (i-10)*.143
+        if abs(a)<.252:
+            continue
+        x,z = .391*sin(a), .322+.38*cos(a)
+        h = rand(.135,.243)*(.87+.4*abs(a))
+        drum(x,z,rng.choice(calcite),
+             [(0,.072),(.38*h,.083),(.56*h,.06),(.93*h,.071),(h,.047)],6)
+        with finish("Earth"):
+            stone(x,.018,z+.079,.094,rand(.051,.119),"545037",1.47,6)
+        if i%4 == 1:
+            fringe(x,z+.075,.069,.156)
+    with finish("Earth"):
+        drum(0,.753,"534839",[(0,.178),(.027,.162)],9,1.35)
+    water(0,.785,.033,.095,clear,1.65)
+    spill(0,.623,.086,.093,.132,.052)
+    # Two exposed roots crossing the cleft split into finer, dipping ends.
+    for s in (-1,1):
+        nodes = [(s*.317,.419,-.179),(s*.232,.311,-.017),
+                 (s*.273,.253,.227),(s*.21,.156,.329)]
+        for i,(a,b) in enumerate(zip(nodes,nodes[1:])):
+            with finish("Bark"):
+                strip(a,b,bark,[(0,.046-i*.01),(.65,.041-i*.01),(1,.039-i*.01)],6,rough=.11)
+                strip(b,(b[0]-.094*s,.072,b[2]+.117),bark,[(0,.021),(1,.004)],5)
+    waterline(calcite,.132)

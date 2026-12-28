@@ -147,9 +147,31 @@ def standard(x, tint, sides, quest):
 
 
 def guard(tint, sides, quest=False):
-    """Removable standards flank a passable lane. Only the worn flags span it."""
+    """A barred toll stop. Set the crosspiece behind the legacy rider position."""
     for s in (-1, 1):
         standard(.35*s, tint, sides, quest)
-    for i in range(3):
+    for i in range(4):
+        for j in range(3):
+            m.box(.146*(j-1), 0, .188*(i-1.5), .143, m.rand(.035, .053), .183, m.pick(stone), .046)
+    for s in (-1, 1):
+        m.box(s*.35, 0, .318, .219, .103, .203, m.pick(stone), .04)
+        m.box(s*.35, 0, -.314, .22, .116, .202, m.pick(stone), .04)
+    with finish("Timber"):
+        for y in (.22, .45):
+            m.box(0, y, -.335, .848, .074, .063, m.pick(m.roof_oak), .011)
         for s in (-1, 1):
-            m.box(.146*(i-1), 0, s*.09, .143, m.rand(.035, .053), .173, m.pick(stone), .046)
+            m.beam((s*.35, .29, -.323), (s*.35, .57, -.085), .074, "724e34")
+            m.beam((s*.35, .124, .338), (s*.35, .305, .083), .065, "765036")
+    with finish("Alloy"):
+        for i in range(-4, 5):
+            x = i*.09
+            top = .66-.11*abs(i)/4
+            m.strip((x,.098,-.307), (x,top,-.307), m.pick(steel),
+                    [(0,.018),(.76,.021),(.84,.039),(1,.002)], 4)
+            for h in (.25, .48):
+                m.rod((x, h, -.291), (x, h, -.269), .021, m.pick(rust), 5)
+        # Riveted brass lock case at the break between the two leaves.
+        at = panel(0, .384, -.294, .36)
+        plate(at, [(-.077,.093),(-.077,-.076),(0,-.116),(.077,-.076),(.077,.093)],
+              -.022, .021, bronze, .91)
+        keyhole(at, 8, .023, .55, "281f1b")

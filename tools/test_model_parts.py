@@ -168,13 +168,14 @@ class ModelPartsTests(unittest.TestCase):
                         faces = sites["art"].faces
                         points = np.vstack([face for face, _, _ in faces])
                         centre = (points[:, 0].min() + points[:, 0].max()) / 2
-                        for face, _, _ in faces:
-                            x, y, _ = np.asarray(face).T
-                            if y.max() > .07:  # Only the paving may enter the lane or east visit tile.
-                                if key == "prison":
-                                    self.assertLessEqual(x.max(), min(0, centre + .05))
-                                else:
-                                    self.assertTrue(x.min() > centre + .19 or x.max() < centre - .19)
+                        self.assertLessEqual(np.ptp(points[:, [0, 2]], axis=0).max(), 1)
+                        if key != "prison":
+                            # The new barrier crosses behind the old rider position.
+                            mid = (points[:, 2].min() + points[:, 2].max()) / 2
+                            for face, _, _ in faces:
+                                x, y, z = np.asarray(face).T
+                                if y.max() > .07 and x.min() <= centre+.19 and x.max() >= centre-.19:
+                                    self.assertTrue(z.max() < mid-.19 or z.min() > mid+.19)
                         sites["export"](out, name, False)
                         doc, data = scenery_parts.glb["read_glb"]((out / (name + ".glb")).read_bytes())
                         seen = set()

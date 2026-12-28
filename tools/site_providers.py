@@ -1,8 +1,11 @@
-"""Mills, alchemist's garden and the six weekly stores. The southeast quarter stays walkable."""
+"""Mills, alchemist's garden and six L-shaped weekly stores, with south at +Z."""
 from functools import partial
 from math import cos, sin, tau
 
+import numpy as np
+
 import site_groves as grove
+from site_store_fronts import delivery_bay, eastern_wing, grain_stage
 from site_art import (
     bark, barrel, beam, box, brass, coal, finish, iron, m, oak, pick, post,
     rand, rod, roof, rubble, stone, strip, timber, wood,
@@ -11,17 +14,10 @@ from site_art import (
 russet = "92392c"
 
 
-def paving():
-    for i in range(5):
-        for j in range(2):
-            box(.35+.277*j, 0, .079+i*.191, .274, rand(.023, .045), .183, pick(m.limestone), .045)
-
-
 def mill_house(x, width, eave, tiles):
     """Limewashed timber frame on wet, worn courses with a hoist gable above the door."""
     from site_gothic import creeper
 
-    paving()
     left, right = x-width/2, x+width/2
     box(x, .031, -.493, width, eave-.031, .711, "bda88d")
     roof(x, -.503, width+.123, .883, eave, .412, tiles)
@@ -155,6 +151,7 @@ def windmill():
         strip((x, 1.373, -.105), (x, 1.373, .021), iron,
               [(0, .088), (.671, .119), (1, .082)], 12)
         rod((x, 1.373, .015), (x, 1.373, .042), .051, brass)
+    grain_stage(.701, water=False)
 
 
 def water_wheel():
@@ -231,17 +228,17 @@ def water_wheel():
                 beam(rim(-.749, y, i-.277+j*.091), rim(-.231, y, i-.277+j*.091),
                      .043, pick((wood, timber, post)), .91)
             beam(rim(-.758, .42, i-.089), rim(-.222, .42, i-.089), .026, "51463c", 1.24)
+    grain_stage(.88, water=True)
 
 
 def garden():
-    paving()
     for x, z in ((-.468, -.47), (-.468, .479), (.48, -.47)):
         for side in (-1, 1):
             box(x, 0, z+.374*side, .845, .154, .095, pick(m.limestone), .044)
             box(x+.368*side, 0, z, .088, .149, .686, pick(m.limestone), .049)
         with finish("Earth"):
             box(x, 0, z, .71, .107, .71, "614633")
-        for i in range(15):
+        for i in range(10):
             a, b = x+rand(-.274, .274), z+rand(-.265, .265)
             size = rand(.117, .196)
             grove.tuft(a, .097, b, size, grove.fern if i%3 else grove.oak)
@@ -249,7 +246,7 @@ def garden():
                 with finish("Glow"):
                     stone(a, size+.043, b, .046, .078, pick(("c899b8", "ec9789", "f7cc63")), n=5)
     grove.elder(-.447, -.461, 1.908, .423, enchanted=True)
-    # A flowering timber trellis over the east bed. Leave the paving to its south clear.
+    # A flowering timber trellis over the east bed.
     with finish("Bark"):
         for z in (-.726, -.206):
             arch = [(.48+.354*cos(i*tau/20), .591+.373*sin(i*tau/20), z) for i in range(11)]
@@ -264,10 +261,38 @@ def garden():
             for z in (-.72, -.45, -.19):
                 grove.tuft(x, y, z, .143, count=5)
             grove.ivy(x, y, -.181, rand(.186, .492))
+    # A stone-paved potting shed, with seedlings and hanging bunches of
+    # herbs drying on the open frame. Keep the fruiting beds in view.
+    for i in range(4):
+        for j in range(3):
+            box(.198+.277*j, 0, .154+i*.216, .269, rand(.038,.062), .21, pick(m.limestone), .037)
+    with finish("Bark"):
+        m.table(.481, .444, .769, .352, .369)
+        for x in (.184,.773):
+            box(x, .054, .184, .067, .817, .071, post)
+            beam((x,.609,.18),(x,.873,-.163),.047,timber)
+            beam((x,.366,.557),(x,.179,.209),.041,wood)
+        box(.473,.776,.171,.804,.065,.067,timber)
+    for i in range(5):
+        x = .238+i*.124
+        h = rand(.115,.184)
+        rod((x,.791,.208),(x,.708,.208),.013,bark,5)
+        for j in range(4):
+            a = tau*j/4
+            strip((x,.733,.214),(x+.035*cos(a),.728-h,.214+.04*sin(a)),
+                  pick(("786046","a29559","818048","72744f")),
+                  [(0,.011),(.72,.029),(1,.013)],4)
+    for x,z,y,r in ((.233,.463,.402,.096),(.547,.414,.402,.114),(.754,.514,.402,.065),
+                    (.165,.783,.047,.145),(.769,.768,.047,.119)):
+        top = y+1.79*r
+        strip((x,y,z),(x,top,z),pick(("a4563f","bd7154","87493a")),
+              [(0,r*.58),(.79,r),(.86,r*1.1),(1,r*1.09)],9,rough=.037)
+        with finish("Earth"):
+            rod((x,top,z),(x,top+.011,z),r*.879,"483f34",9)
+        grove.tuft(x,top,z,r*1.46,grove.fern,count=5)
 
 
-# A secure gatehouse, an open yard and a ventilated store use the same entrance
-# position. Keep the delivery bay west of the old walk-on cell.
+# The receiving yard lies west of the projecting delivery bay.
 slate = ("505769", "4b535d", "626675", "444653")
 patina = ("406866", "407775", "527b72", "40645f")
 ochre = ("9b633e", "956140", "71422d", "915139")
@@ -391,9 +416,10 @@ def store_stock(resource):
 
 
 def warehouse(resource):
-    from site_village import door, flue, lamp, turret
+    from site_village import flue, turret
     from site_gothic import creeper
 
+    west = len(m.faces)
     store_yard()
     # Split the hoist and open seasoning yard from the enclosed stores.
     open_bay = resource in ("ore", "lumber")
@@ -404,9 +430,6 @@ def warehouse(resource):
              "sulfur": ochre, "crystal": ("474057","5f495d","674662","584355")}[resource]
     store_wall(x, width, eave, fortified)
     roof(x, -.509, width+.151, .841, eave, .341, tiles)
-    door(.444, -.123, .194, .42)
-    lamp(.712, .338, -.136, .085, .144)
-    creeper(.837, eave, -.107, .455)
     if open_bay:
         if resource == "ore":
             store_hoist()
@@ -451,6 +474,15 @@ def warehouse(resource):
         for s in (-1,1):
             box(-.463+.351*s, .081, .263, .061, .547, .069, bark)
     store_stock(resource)
+
+    # Translate the yard and its backing hall as one assembly. Keep the
+    # eastern wing entirely behind the missing corner of the footprint.
+    for i in range(west, len(m.faces)):
+        polygon, tint, pigment = m.faces[i]
+        m.faces[i] = (np.asarray(polygon) - (.486, 0, 0), tint, pigment)
+    eastern_wing(resource, eave, tiles)
+    delivery_bay(resource, eave, tiles, fortified)
+    creeper(-.385, eave-.091, .235, .342)
 
 
 MODELS = {

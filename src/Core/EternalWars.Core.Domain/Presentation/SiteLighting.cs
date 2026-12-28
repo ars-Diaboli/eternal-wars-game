@@ -45,8 +45,8 @@ public static class SiteLighting
         Town(TownIds.SwampBestiary, 0x51e6c8, .698f, 1.116f, 1.903f);
 
         // Common roadside buildings in site_roadside.py, including the chimney mouth.
-        sites[(BuiltInMapObjects.MapTavern, null)] = [new(.17f, .9f, -.037f, 1.31f, Amber), Smoke(-.817f, 1.97f, -.535f)];
-        sites[(BuiltInMapObjects.Marketplace, null)] = Pair(.683f, .834f, .612f, 1.13f, Amber);
+        sites[(BuiltInMapObjects.MapTavern, null)] = [new(.362f, .973f, .746f, 1.31f, Amber), Smoke(-.595f, 2.004f, -.462f)];
+        sites[(BuiltInMapObjects.Marketplace, null)] = Pair(.236f, .77f, .789f, 1.13f, Amber);
         sites[(BuiltInMapObjects.WarMachineFactory, null)] =
             [new(-.54f, .46f, -.11f, 1.12f, Coal, SiteMotion.Furnace), Smoke(-1.167f, 1.98f, -.503f)];
 

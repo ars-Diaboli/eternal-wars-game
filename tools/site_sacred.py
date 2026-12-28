@@ -221,9 +221,29 @@ def threshold(width, dark=False):
                              rand(.039, .074), choose(("645848", "6b7042", "7b7c42")))
 
 
-def portal_frame(tint):
+def inward_sill():
+    """The one-way receiver has a bronze channel let into its footstones."""
+    foundation(0, -.507, .792, .755, True)
+    for i in range(3):
+        joint = rand(-.115,.115)
+        for s in (-1,1):
+            w = .311-.031*i-s*joint
+            step(joint+s*w/2,-.214+.082*i,0,w,.087,.174-.042*i,choose(basalt))
+    for s in (-1,1):
+        beam((0,.176,-.229),(s*.184,.174,-.169),.032,brass)
+        for i in range(4):
+            x = s*rand(.294,.393)
+            stone(x,.003,rand(-.173,-.109),rand(.056,.097),rand(.12,.249),choose(basalt))
+            with finish("Earth"):
+                m.rubble(x,0,-.077,.083,rand(.042,.114),choose(m.moss))
+
+
+def portal_frame(tint, inward=False):
     """The animated face stays in shader coordinates. The stone rim is separate."""
-    threshold(.53, True)
+    if inward:
+        inward_sill()
+    else:
+        threshold(.53, True)
     step(0, -.5, .127, .823, .702, .068, "716965")
 
     def ring(t, extra=0, depth=0):
@@ -300,7 +320,7 @@ def portal_marks(direction, tint):
 def portal(direction):
     """Direction is +1 in, -1 out, 0 both."""
     tint = {0: "8659cd", 1: "aa49cb", -1: "b08be4"}[direction]
-    portal_frame(tint)
+    portal_frame(tint, direction == 1)
     portal_marks(direction, tint)
 
 
@@ -420,6 +440,53 @@ def underpass():
         turned(x, z, iron, [(.739, .127), (.789, .091), (.858, .023)], 6)
 
 
+def narthex():
+    """Project the sanctuary's gate beneath a ribbed copper porch."""
+    step(0,.204,.009,1.128,.818,.128,"766e62")
+    step(0,.201,.133,1.063,.797,.096,choose(ashlar))
+    # Split, slightly subsided treads worn at the centre.
+    for i in range(4):
+        joint=rand(-.136,.19)
+        for s in (-1,1):
+            w=.391+.024*i-s*joint
+            step(joint+s*w/2,.546+.102*i,0,w-.008,.119,.232-.051*i,choose(gothic.ashlar))
+    for s in (-1,1):
+        x=.39*s
+        for j in range(2):
+            z=.062+j*.402
+            column(x,z,.205,.917,.093,choose(ashlar))
+            step(x,z,.903,.273,.242,.067,choose(ashlar))
+            # Dressed stones at the springing turn the vault into the aisle.
+            for i in range(4):
+                def point(t):
+                    return x,.788+.102*sin(t),.262+.196*cos(t)
+                beam(point(i*tau/8),point((i+1)*tau/8),.082,choose(gothic.ashlar))
+        beam((x,.951,-.179),(x,.951,.542),.128,choose(gothic.ashlar))
+        # Two canted facets and standing seams, with a projecting eaves flashing.
+        with finish("Alloy"):
+            for i in range(7):
+                z=-.147+.106*i
+                a,b,c=(0,1.322,z),(s*.352,1.029,z),(s*.539,.966,z)
+                beam(a,b,.104,choose(copper),.37)
+                beam(b,c,.104,choose(copper),.37)
+                for u,v in ((a,b),(b,c)):
+                    rod((u[0],u[1]+.022,z-.051),(v[0],v[1]+.022,z-.051),.012,bronzework,4)
+        # Pale stone tympanum below the last bay, with a punched oculus.
+        face([(0,1.311,.511),(0,.959,.511),(x,.959,.511)][::s],"b2a488")
+        beam((x,.982,.531),(0,1.315,.531),.054,ivory)
+        gothic.creeper(x,.915,.541,.313)
+    rod((0,1.082,.514),(0,1.082,.548),.092,shadow,12)
+    with finish("Glow"):
+        rod((0,1.082,.547),(0,1.082,.55),.072,"ffd294",12)
+    for i in range(3):
+        a=i*tau/6
+        beam((.077*cos(a),1.082+.077*sin(a),.557),
+             (-.077*cos(a),1.082-.077*sin(a),.557),.015,brass)
+    # Keep the grille at the face of the vault, visible beyond the copper ribs.
+    gothic.pointed_gate(.242, .484, .443, honey)
+    rod((0,1.331,-.173),(0,1.331,.576),.029,brass)
+
+
 def sanctuary():
     gothic.precinct()
     step(0, -.49, 0, 2.533, .88, .101, umber)
@@ -449,7 +516,6 @@ def sanctuary():
         turned(x, z, brass, [(y-.022, .095), (y+.065, .088), (y+.227, .008)], 8)
         for s in (-1, 1):
             column(x+s*r*.702, -.245, .194, h-.023, .074)
-    gothic.pointed_gate(.274, .572, -.169, honey)
     for s in (-1, 1):
         x = .934*s
         step(x, .337, 0, .767, 1.089, .113, "b5a68d")
@@ -485,6 +551,7 @@ def sanctuary():
                     tint = choose(("476042", "395d49", "6b8045", "526d48"))
                     face([root, edge, mid][::k], tint)
                     face([mid, edge, tip][::k], tint, 1.26)
+    narthex()
 
 
 def temple():
@@ -555,8 +622,40 @@ def dais(x, z, r, colors):
              .106, choose(colors))
 
 
+def offerings():
+    """An offering table with a raised stone lip and a shallow beaten bronze vessel."""
+    for i in range(5):
+        t = i*.154
+        step(.41,.069+t,0,.771,.166,.223-.038*i,choose(basalt))
+        for s in (-1,1):
+            x=.41+.377*s
+            step(x,.064+t,0,.098,.156,.289-.038*i,choose(basalt))
+            with finish("Earth"):
+                m.rubble(x,.033,.075+t,.079,.12,choose(("534435","5c4832","464039")))
+    for x in (.189,.628):
+        for z in (.099,.361):
+            turned(x,z,"493934",[(.161,.096),(.288,.098),(.313,.063),(.424,.04),(.468,.078)],6)
+            turned(x,z,brass,[(.392,.069),(.427,.073)],6)
+    step(.409,.219,.446,.719,.476,.113,"593637")
+    for s in (-1,1):
+        x=.409+s*.296
+        beam((x,.572,.018),(x,.572,.432),.042,iron)
+        for z in (.042,.401):
+            turned(x,z,brass,[(.567,.036),(.619,.023)],6)
+    with finish("Alloy"):
+        turned(.41,.233,bronzework,[(.552,.104),(.589,.131),(.617,.08),
+                                   (.702,.195),(.732,.201),(.744,.181)],16)
+        turned(.41,.233,"362628",[(.741,.177),(.747,.164)],16)
+    # Each thumb-sized coal catches a sliver of reflected light from the brazier.
+    for i in range(9):
+        a=i*2.4
+        x,z=.41+.092*cos(a),.233+.092*sin(a)
+        stone(x,.734,z,.077,rand(.064,.12),choose(basalt),n=5)
+        with finish("Glow"):
+            stone(x-.026,.751,z+.016,.041,.067,choose(("bc421b","9b381a","ef6c20")),n=4)
+
+
 def altar():
-    paving(.393, dark=True)
     foundation(0, -.488, 1.744, .829, dark=True)
     step(0, -.476, .121, 1.581, .724, .103, "674b43")
     step(.036, -.342, .219, 1.334, .459, .096, basalt[2])
@@ -621,6 +720,7 @@ def altar():
         gem(x, h+.036, z, .031, "ff9752")
         with finish("Earth"):
             m.rubble(-.486+.383*cos(a), 0, .441+.381*sin(a), .079, .125, "66513d")
+    offerings()
 
 
 def armillary(x, y, z, radius, solar):
@@ -649,8 +749,7 @@ def armillary(x, y, z, radius, solar):
 
 
 def star_axis():
-    # A narrow broken terrace keeps the instrument at full scale on the 1x2 plot.
-    paving(0, .694, True)
+    # A raised meridian table rests on the same basalt terrace as the instrument.
     z = -.433
     step(0, z, 0, .926, .861, .119, umber)
     step(0, z, .118, .818, .759, .117, basalt[2])
@@ -663,14 +762,34 @@ def star_axis():
                       choose(("535937", "636844", "696139")), n=5)
     turned(0, z, brass, [(.729, .22), (.799, .263), (.838, .198)], 12)
     armillary(0, 1.254, z, .445, True)
-    # Bronze compass rose let into the paving on the approach.
-    turned(0, .358, brass, [(0, .35), (.064, .344)], 12)
-    turned(0, .358, "363545", [(.062, .323), (.074, .321)], 12)
+    foundation(0,.405,.806,.966,True)
+    for s in (-1,1):
+        beam((s*.371,.167,-.237),(s*.371,.167,.828),.112,choose(basalt))
+        beam((s*.371,.224,-.237),(s*.371,.224,.828),.022,brass)
+        for j in range(5):
+            x,v=s*.337,.067+.163*j
+            stone(x,.087,v,.078,rand(.142,.217),choose(basalt))
+        gothic.creeper(s*.291,.328,.724,.249)
+    # Slotted socket, tracery ring and brass degree marks.
+    turned(0,.411,"776c61",[(.07,.343),(.193,.361),(.239,.298),(.359,.217),
+                            (.403,.333),(.451,.372),(.485,.359)],12)
+    turned(0,.411,brass,[(.474,.355),(.508,.351)],24)
+    turned(0,.411,"363545",[(.508,.329),(.531,.323)],24)
+    for i in range(24):
+        a=tau*i/24
+        r=.29 if i%3 else .243
+        beam((r*cos(a),.537,.411+r*sin(a)),(.324*cos(a),.537,.411+.324*sin(a)),
+             .016,brass)
     for i in range(8):
         a = tau*i/8
-        r = .296 if i%2 == 0 else .173
-        strip((0, .081, .358), (r*cos(a), .081, .358+r*sin(a)), brass,
-              [(0, .026), (1, .005)], 4, aspect=1.05)
+        r = .266 if i%2 == 0 else .173
+        strip((0, .545, .411), (r*cos(a), .545, .411+r*sin(a)), brass,
+              [(0, .026), (1, .005)], 4)
+    # Cast gnomon points along the axis into the armillary.
+    for s in (-1,1):
+        face([(.028*s,.551,.492),(.028*s,.551,.22),(0,.824,.22)][::s],bronzework)
+    beam((0,.565,.49),(0,.832,.214),.038,brass)
+    beam((0,.534,.22),(0,.828,.22),.042,brass)
 
 
 MODELS = {

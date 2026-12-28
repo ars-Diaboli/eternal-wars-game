@@ -1,7 +1,10 @@
-"""Training courts. The south-east walk-on cell stays open on the old 2×2 layout."""
+"""Three-cell-wide training courts with low southern terraces and an axial gate."""
 from math import cos, sin, tau
 
-from site_art import bark, beam, brass, face, finish, iron, pick, rand, rod, stone, strip, wood
+import numpy as np
+
+from site_art import bark, beam, box, brass, face, faces, finish, iron, pick, rand, rod, stone, strip, wood
+from site_groves import tuft
 
 LIME = ("bba98d", "99897b", "a99c8a", "968477", "b6a48f")
 BASALT = ("635e69", "585467", "676575", "484655", "575869")
@@ -109,7 +112,58 @@ def focus():
               [(0, .008), (.33, .115), (.68, .091), (1, .004)], 6, rough=.09)
 
 
+def terrace(magic, palette):
+    """Seat the old stone benches behind a parapet. Leave the view into the ring open."""
+    for i in range(13):
+        a = -.19 + i*.199
+        b = a+.196
+        if i not in (7,8,9,10):
+            for h, r in ((.127,.615),(.222,.711)):
+                course(a, b, r, .093, .032, h, pick(palette))
+            for j in range(3):
+                course(a, b, .786, .124, .041+.105*j, .103, pick(palette))
+            course(a, b, .764, .161, .351, .041, pick(PATINA if magic else LIME))
+            if i%2 == 0:
+                strip(point(a,.879,.014),point(a,.874,.466),pick(palette),
+                      [(0,.074),(.74,.054),(.84,.079),(1,.076)],6)
+            tuft(*point(a,.909,.063),rand(.047,.093),count=5)
+
+
+def threshold(magic, palette):
+    # A bronze grille rises behind a low triumphal arch at the head of the steps.
+    for i in range(4):
+        box(0,.026,.612+.085*i,.728,.181-i*.043,.097,pick(palette),.017)
+    for s in (-1,1):
+        for i in range(4):
+            box(s*.329,.141*i,.728,.186,.139,.328,pick(palette),.022)
+        box(s*.328,.519,.724,.218,.088,.374,pick(palette))
+        rod((s*.301,.177,.889),(s*.301,.537,.889),.042,brass if magic else iron,7)
+        for i in range(3):
+            x = s*(.04+i*.076)
+            box(x,.119,.665,.038,.473-.037*i,.052,iron)
+        for j in range(5):
+            def at(k):
+                t = k*tau/20
+                return s*.259*cos(t), .379+.231*sin(t), .793
+            beam(at(j),at(j+.987),.089,pick(palette),1.69)
+        box(s*.328,.599,.718,.173,.12,.207,pick(palette))
+        if magic:
+            strip((s*.328,.705,.718),(s*.328,1.049,.718),pick(PATINA),
+                  [(0,.093),(.31,.114),(.55,.067),(1,.008)],6)
+        else:
+            strip((s*.328,.709,.717),(s*.328,.814,.717),iron,
+                  [(0,.059),(.319,.068),(.814,.126),(1,.124)],8)
+            for j in range(4):
+                a = j*tau/4
+                stone(s*.328+.055*cos(a),.807,.717+.055*sin(a),.064,.078,
+                      pick(("824637","4e3025","ba6136")),n=5)
+    for h in (.199,.41):
+        box(0,h,.687,.571,.034,.033,brass)
+    box(0,.554,.821,.096,.149,.143,brass if magic else pick(palette),.037)
+
+
 def stadium(magic):
+    first = len(faces)
     palette = BASALT if magic else LIME
     with finish("Earth"):
         strip((0, 0, 0), (0, .044, 0), "504e55" if magic else "ad9271",
@@ -159,6 +213,13 @@ def stadium(magic):
         with finish("Earth"):
             stone(.888*cos(a), .016, .888*sin(a), rand(.034, .071), rand(.074, .161),
                   pick(("596038", "564b3b", "636038")), n=5)
+    terrace(magic, palette)
+    # Spread the raked gallery, floor and southern terrace together. Keep the
+    # proportions of the practice arms, focus and gate on the widened oval.
+    for i in range(first, len(faces)):
+        points, tint, pigment = faces[i]
+        faces[i] = (np.asarray(points)*[1.416, 1, 1], tint, pigment)
+    threshold(magic, palette)
     if magic:
         focus()
     else:
