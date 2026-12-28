@@ -4,8 +4,10 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Localisation;
+using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
+using EternalWars.Core.Domain.Visibility;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Events;
 using Godot;
@@ -152,6 +154,14 @@ public partial class NoticePanel : PanelContainer
                     ("spell", string.Join(", ", e.Spells.Select(id => Texts.Shown(State.Spells.Get(id).Name))))), "q_event-reward", e.Town);
             }
         });
+        this.SubscribeWhileInTree<WarcriesLearned>(session.Events, e =>
+        {
+            if (State.FindObject(e.Town) is Shrine)
+            {
+                Visit(e.Hero, Texts.Line("card.warcries", ("hero", State.GetHero(e.Hero).Name),
+                    ("calls", AdventureIntel.WarcryLesson(e.Level))), "q_event-reward", e.Town);
+            }
+        });
         this.SubscribeWhileInTree<KeyReceived>(session.Events, e =>
             Visit(e.Hero, Texts.Line("card.key", ("hero", State.GetHero(e.Hero).Name), ("colour", e.Colour)), "q_event-reward"));
 
@@ -265,7 +275,7 @@ public partial class NoticePanel : PanelContainer
         if (State.FindHero(id) is { } hero)
         {
             var subject = site is { } target && State.FindObject(target) is { } place
-                ? Texts.Line("card.event", ("hero", hero.Name), ("site", place.Definition.Name)) : hero.Name;
+                ? Texts.Line("card.event", ("hero", hero.Name), ("site", KnownObject.Appearance(place, State).Name)) : hero.Name;
             Tell(hero.Owner, text, picture, Texts.Key("card.visit"), subject);
         }
     }

@@ -168,13 +168,20 @@ to check the rebuilt models and atlas gutters before preparing the two reduced l
 ### Shrines, training and service landmarks
 
 Stage the `sacred`, `schools`, `relics`, `village` and `wayposts` groups with
-`site-models.py`. Select the 32 names in [LANDMARKS](../../tools/object_finishes.py).
-The 33rd landmark, the Obelisk, comes from `mine-models.py`. All use the banks'
+`site-models.py`. Select the 29 names in [LANDMARKS](../../tools/object_finishes.py).
+The 30th landmark, the Obelisk, comes from `mine-models.py`. All use the banks'
 `sepulchre` quadrants. Keep the two workshops and `ObjectMaterials.Atlas` in sync.
 Run `test_service_and_training_landmarks` to check the meshes and texture coordinates.
 
-The three spell shrines have one, two and three roof peaks. Keep their books and paths
-visible and leave the empty corners of the second shrine clear. Test the Sphinx paws
+Run `site-models.py .shots/sites --group shrines` for the [24 shrine models](../../tools/site_shrines.py).
+Use the school icons for the six raised emblems and a question mark for an unresolved school.
+The three warcry sites use the same fitting rules. Centre each model on its complete footprint.
+Keep raised geometry over the blocked cells and only flush paving on the walk-in tile.
+The middle tier leaves the two front corners free. The upper tier fills both corners.
+Run `test_shrine_footprints`, rebuild the `site` geometry levels and inspect the book lights
+and paired fire bowls from the game camera.
+
+Test the Sphinx paws
 at both extremes of building rotation on the current layout and check the legacy approach.
 Frame the single-cell markers around their bases at travel zoom.
 

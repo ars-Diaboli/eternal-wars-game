@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Towns;
 using static EternalWars.Core.Domain.Map.TerrainType;
 
 namespace EternalWars.Tools.Maps;
@@ -103,6 +104,10 @@ internal static partial class Atlas
             "Three towns on the high banks have lived by the lakes ever since. This summer the water is falling. The spires of Old Caer stand clear of the mere, and the causeways are dry.");
         c.ExactSite(BuiltInMapObjects.AbandonedMineId(ResourceType.Mercury), 41, 31);
         c.Lookout(ObjectColour.Blue, (50, 34), (19, 41), (47, 12), (74, 49));
+
+        c.ShrineSchools(1, TownIds.Sylvan, TownIds.Haven, TownIds.Necropolis);
+        c.ShrineSchools(2, TownIds.Necropolis);
+        c.ExactSite(BuiltInMapObjects.WarcrySiteId(2), 49, 12);
 
         c.Rumours(
             "Look through the blue glass on any shore and you can count the riders at Old Caer.",

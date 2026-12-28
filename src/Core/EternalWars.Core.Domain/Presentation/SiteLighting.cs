@@ -73,13 +73,22 @@ public static class SiteLighting
             [new(-.87f, .68f, -.09f, 1f, Ruby, SiteMotion.Crystal), new(.21f, .28f, .33f, .86f, Ruby, SiteMotion.Crystal)];
         sites[(DepositRules.Id(ResourceType.Crystal), null)] = Pair(.56f, .3f, .64f, .94f, Ruby, SiteMotion.Crystal);
 
-        // The illuminated book and the three tints of the tilted portal (site_sacred.py).
-        for (var level = 1; level <= 3; level++)
+        // The open book sits below the school relief. Keep motes over the lectern, clear of the rider.
+        void Shrine(string id, uint color) =>
+            sites[(id, null)] = [new(0, .56f, -.21f, .74f, color, SiteMotion.Votive)];
+
+        for (var level = 1; level <= ShrineRules.Levels; level++)
         {
-            var jewel = level switch { 1 => 0x70edffu, 2 => 0x649bffu, _ => 0xdb85ffu };
-            sites[(BuiltInMapObjects.ShrineId(level), null)] =
-                [new(-.48f, .72f, .36f, 1.15f, jewel, SiteMotion.Votive), new(-.48f, .39f, .69f, .63f, Amber)];
+            Shrine(BuiltInMapObjects.ShrineId(level), level switch { 1 => 0x70edffu, 2 => 0x649bffu, _ => 0xdb85ffu });
+            Shrine(BuiltInMapObjects.ShrineId(level, TownIds.Haven), 0xffd76b);
+            Shrine(BuiltInMapObjects.ShrineId(level, TownIds.Sylvan), 0xb5ed55);
+            Shrine(BuiltInMapObjects.ShrineId(level, TownIds.Academy), 0x73deff);
+            Shrine(BuiltInMapObjects.ShrineId(level, TownIds.Necropolis), 0x8cfaba);
+            Shrine(BuiltInMapObjects.ShrineId(level, TownIds.Inferno), 0xff6321);
+            Shrine(BuiltInMapObjects.ShrineId(level, TownIds.Dungeon), 0xd08dff);
         }
+
+        sites[(BuiltInMapObjects.WarcrySiteId(3), null)] = Pair(.995f, 1.10f, .45f, .76f, Coal, SiteMotion.Furnace);
 
         foreach (var id in new[] { BuiltInMapObjects.OneWayMonolithEntrance, BuiltInMapObjects.OneWayMonolithExit, BuiltInMapObjects.TwoWayMonolith })
         {

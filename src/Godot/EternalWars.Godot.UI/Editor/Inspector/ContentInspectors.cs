@@ -91,20 +91,35 @@ internal sealed class WitchHutInspector : InspectorSection<WitchHut>
     }
 }
 
-/// <summary>Shrines' spell (one of their level, or drawn at start); shrines of different levels are set one level at a time.</summary>
+/// <summary>Only shrines with the same spell pool share a picker. Warcry sites have a fixed lesson.</summary>
 internal sealed class ShrineInspector : InspectorSection<Shrine>
 {
     protected override void Show(InspectorForm form, IReadOnlyList<Shrine> shrines)
     {
-        var row = new HBoxContainer();
-        form.In(InspectorPart.Contents).AddChild(row);
-        if (shrines.Select(s => s.SpellLevel).Distinct().Count() > 1)
+        var site = shrines[0].Definition;
+        if (shrines.Any(s => s.Definition.Id != site.Id))
         {
-            row.AddChild(new Label { Text = Texts.Key("editor.object.shrines-differ"), ThemeTypeVariation = UiTheme.QuietLabel });
+            form.In(InspectorPart.Contents).AddChild(new Label
+            {
+                Text = Texts.Key("editor.object.shrines-differ"), ThemeTypeVariation = UiTheme.QuietLabel,
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            });
             return;
         }
 
-        var spells = InspectorForm.SpellItems(ShrineRules.Candidates(form.Scenario.Spells, shrines[0].SpellLevel));
+        if (ShrineRules.IsWarcry(site))
+        {
+            form.In(InspectorPart.Contents).AddChild(new Label
+            {
+                Text = Texts.Line("browse.rule.warcry", ("calls", AdventureIntel.WarcryLesson(site.Amount))),
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            });
+            return;
+        }
+
+        var row = new HBoxContainer();
+        form.In(InspectorPart.Contents).AddChild(row);
+        var spells = InspectorForm.SpellItems(ShrineRules.Candidates(form.Scenario.Spells, site));
         form.Picker(row, Texts.Line("editor.object.spell"), [PickerItem.None(Texts.Line("editor.object.drawn-start")), .. spells],
             ObjectProperties.ShrineSpell, shrines, s => s?.Value ?? "", k => k.Length > 0 ? new SpellId(k) : (SpellId?)null);
     }

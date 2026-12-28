@@ -653,9 +653,30 @@ War academy,Kriegsakademie
 Obelisk,Obelisk
 Combat place,Kampfplatz
 Combat place (vertical),Kampfplatz (senkrecht)
-Shrine (level 1 spell),Schrein (Zauber Stufe 1)
-Shrine (level 2 spell),Schrein (Zauber Stufe 2)
-Shrine (level 3 spell),Schrein (Zauber Stufe 3)
+Random school shrine (level 1),Schrein einer zufälligen Schule (Stufe 1)
+Light shrine (level 1),Lichtschrein (Stufe 1)
+Nature shrine (level 1),Naturschrein (Stufe 1)
+Arcana shrine (level 1),Arkanaschrein (Stufe 1)
+Death shrine (level 1),Todesschrein (Stufe 1)
+Chaos shrine (level 1),Chaosschrein (Stufe 1)
+Shadow shrine (level 1),Schattenschrein (Stufe 1)
+Warcry site (Rally),Stätte der Kriegsschreie (Anfeuern)
+Random school shrine (level 2),Schrein einer zufälligen Schule (Stufe 2)
+Light shrine (level 2),Lichtschrein (Stufe 2)
+Nature shrine (level 2),Naturschrein (Stufe 2)
+Arcana shrine (level 2),Arkanaschrein (Stufe 2)
+Death shrine (level 2),Todesschrein (Stufe 2)
+Chaos shrine (level 2),Chaosschrein (Stufe 2)
+Shadow shrine (level 2),Schattenschrein (Stufe 2)
+Warcry site (Intimidate),Stätte der Kriegsschreie (Einschüchtern)
+Random school shrine (level 3),Schrein einer zufälligen Schule (Stufe 3)
+Light shrine (level 3),Lichtschrein (Stufe 3)
+Nature shrine (level 3),Naturschrein (Stufe 3)
+Arcana shrine (level 3),Arkanaschrein (Stufe 3)
+Death shrine (level 3),Todesschrein (Stufe 3)
+Chaos shrine (level 3),Chaosschrein (Stufe 3)
+Shadow shrine (level 3),Schattenschrein (Stufe 3)
+Warcry site (Terror),Stätte der Kriegsschreie (Schrecken)
 Astrologer's tower,Astrologenturm
 Pandora's box,Büchse der Pandora
 Seer's hut,Seherhütte

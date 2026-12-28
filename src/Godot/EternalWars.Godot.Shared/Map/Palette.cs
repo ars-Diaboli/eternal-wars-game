@@ -20,6 +20,8 @@ public static class Palette
     {
         MapObjectKind.Town => new Vector3(0, 2.4f, -0.95f),
         MapObjectKind.Monster => new Vector3(0, 0.3f, 0.43f),
+        // Put the name just beyond the walk-in path, clear of the two court braziers.
+        MapObjectKind.Shrine => new Vector3(0, 0.4f, 0.86f),
         _ => Vector3.Up * 0.8f,
     };
 

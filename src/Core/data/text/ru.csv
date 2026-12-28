@@ -604,6 +604,7 @@ card.unknown,Исход неизвестен
 card.unchanged,Сразу ничего не изменится
 card.full,У героя {hero} нет места для артефакта {artifact}.
 card.spell,Герой {hero} изучает заклинание {spell}.
+card.warcries,"Герой {hero} теперь знает следующие боевые кличи — {calls}. Навык «Боевой клич» определяет, какие из них доступны в бою."
 card.key,Герой {hero} получает ключ. Цвет: {colour}.
 card.captured,{site}: новый владелец — {player}.
 notice.collected,Герой {hero} собирает: {resources}.
@@ -3951,7 +3952,7 @@ editor.object.random-spell,"Случайное, уровень {level} (реша
 editor.object.rolled-start,Случайно на старте
 editor.object.skills,Навыки
 editor.object.skills-tip,Задайте оба или оставьте оба случайными; они должны различаться.
-editor.object.shrines-differ,"Святилища разных уровней: чтобы задать заклинание, выделите святилища одного уровня"
+editor.object.shrines-differ,"Чтобы задать заклинание, выберите святилища одной школы и одного уровня."
 editor.object.drawn-start,Случайно на старте
 editor.object.fixed-values,Заданные значения (иначе случайные)
 editor.object.gold,Золото
@@ -4574,6 +4575,8 @@ check.tournament.richer-mines,"Стартовая зона игрока {rich} �
 check.tournament.richer-treasure,"Стартовая зона игрока {rich} намного богаче, чем у игрока {poor}: сокровищ на {gold} золота против {fewer} (генератор допускает у равных стартов отличие от среднего на {percent} %, но не меньше {slack} золота)."
 check.shrine.not-a-spell,«{spell}» — не заклинание.
 check.shrine.spell-level,"{spell} — заклинание {level}-го уровня, а нужно {needed}-го."
+check.shrine.spell-school,Заклинание «{spell}» относится к другой школе магии.
+check.shrine.warcry,В месте обучения боевым кличам нельзя изучать заклинания.
 check.week-events.skip,"События недели могут начаться через 0–{max} недель, но не через {weeks}."
 check.week-events.unknown-faction,В событиях недели неизвестная фракция «{faction}».
 check.new-map.size,Сторона карты — от {min} до {max} клеток.
@@ -4754,6 +4757,8 @@ browse.rule.altar,Берет существ или артефакты и дае�
 browse.rule.sphinx,"Загадывает загадку, по одной на героя: награда или наказание."
 browse.rule.witch-hut,Обучает одному из двух навыков.
 browse.rule.shrine,"Учит заклинанию {level}-го уровня героя, который может его изучить."
+browse.rule.random-shrine,"Если заклинание не задано, в начале игры выбирается случайное заклинание {level}-го уровня любой школы."
+browse.rule.warcry,Обучает боевым кличам «{calls}». Их применение в бою зависит от навыка «Боевой клич».
 browse.rule.skill-school,Продает уроки навыков за золото и редкие ресурсы.
 browse.rule.obelisk,Открывает часть карты-головоломки с Граалем.
 browse.rule.combat-place,Здесь проходит бой на карте-арене.
@@ -4787,6 +4792,9 @@ browse.category.banks,Сокровищницы
 browse.category.events,События и задания
 browse.category.scenery,Декорации
 browse.group.random,Случайные
+browse.group.shrines,Святилища
+browse.random-school,Случайная школа
+browse.shrine,Святилище {level} · {school}
 browse.group.mines,Шахты
 browse.group.abandoned-mines,Заброшенные шахты
 browse.group.deposits,Залежи
@@ -4812,7 +4820,8 @@ browse.words.marketplace,торговля обмен ресурс
 browse.words.buff,бонус мораль удача движение мана
 browse.words.training,бонус опыт атака защита сила знания
 browse.words.skill,навык учиться
-browse.words.shrine,заклинание учиться
+browse.words.shrine,заклинание учиться уровень
+browse.words.warcry,боевой клич изучить уровень {level}
 browse.words.border,ключ граница
 browse.words.quest,задание квест
 browse.words.riddle,загадка

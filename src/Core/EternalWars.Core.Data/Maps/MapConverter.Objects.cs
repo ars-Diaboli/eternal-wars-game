@@ -133,7 +133,7 @@ public static partial class MapConverter
         Codec<Shrine, ShrineDocument>(
             "shrine",
             (shrine, d) => d with { Spell = shrine.Spell },
-            (d, c) => ShrineRules.SpellRefusal(c.Spells, c.Definition.Amount, d.Spell) is { } wrong
+            (d, c) => ShrineRules.SpellRefusal(c.Spells, c.Definition, d.Spell) is { } wrong
                 ? throw new FormatException($"A shrine: {wrong}")
                 : new Shrine(c.Id, c.Definition, c.Position, d.Spell)),
         Codec<SkillSchool, SkillSchoolDocument>("skillSchool", (_, d) => d, (_, c) => new SkillSchool(c.Id, c.Definition, c.Position)),

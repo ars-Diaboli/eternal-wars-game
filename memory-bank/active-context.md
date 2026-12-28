@@ -5,6 +5,8 @@
 
 ## Current work
 
+- [School shrines and warcry sites](../docs/design/adventure-map.md#magic) (ADR-825). Check all 24 [models](../docs/technical/asset-pipeline.md#shrines-training-and-service-landmarks) after footprint edits. Verify random school selection in the editor and its resolved emblem in play.
+
 - [Combat detail](../tools/haven/roster/README.md#fitted-size-and-limits) (ADR-824). All 189 creatures use separate battle and travel meshes. Compare both sets with `preview.gd` using `--studio`, then check the affected roster pages in battle.
 
 - [One-cell guard towers](../docs/papers/gothic-guards/README.md#guard-towers-at-travel-zoom) (ADR-823). Check the shields and book at 15 m with indicators enabled. Permanent gates keep their visit rings.

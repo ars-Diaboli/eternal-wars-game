@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Towns;
 using static EternalWars.Core.Domain.Map.TerrainType;
 
 namespace EternalWars.Tools.Maps;
@@ -69,6 +70,10 @@ internal static partial class Atlas
             "The last warm days of the year. In the vale between the Shepherds' Hills and the Beacon Hills the barns are full, and the two river towns no longer speak.",
             "Whoever holds the mill road at first frost will feed an army all winter.");
         c.ExactSite(DepositRules.Id(ResourceType.Lumber), 4, 24);
+
+        c.ShrineSchools(1, TownIds.Sylvan);
+        c.ShrineSchools(2, TownIds.Haven);
+        c.ExactSite(BuiltInMapObjects.WarcrySiteId(1), 10, 15);
 
         c.Rumours(
             "There is timber enough for another sawmill in the woods by the west road.",

@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Towns;
 using static EternalWars.Core.Domain.Map.TerrainType;
 
 namespace EternalWars.Tools.Maps;
@@ -76,6 +77,10 @@ internal static partial class Atlas
             "For nine hundred years the monks of Saint Orrin kept the causeway dry. Then the sea came in one night and kept the monks.",
             "Now lamps burn in the abbey again. Grimsedge and Reedhome both watch them, each from its own end of the road.");
         c.ExactSite(DepositRules.Id(ResourceType.Mercury), 28, 24);
+
+        c.ShrineSchools(1, TownIds.Sylvan);
+        c.ShrineSchools(2, TownIds.Necropolis);
+        c.ExactSite(BuiltInMapObjects.WarcrySiteId(1), 39, 34);
 
         c.Rumours(
             "The beads in the mud west of the abbey are quicksilver. An alchemist could make a living there.",

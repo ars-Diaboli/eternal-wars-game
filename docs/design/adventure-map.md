@@ -337,7 +337,14 @@ Rules: [shared object rules](#shared-object-rules).
 | Magic Well | Restores 100 % of the hero's mana, once a day |
 | Fountain of Magic | Restores 50 % of the maximum, once a week per hero |
 | Mana Vortex | Mana to **twice the maximum** until spent, once a week per hero (MAP-23) |
-| Shrine (levels 1–3) | Teaches its spell of that level (any school; set in the editor or rolled at game start) to a hero with a spell book and the school's Magic at the spell's level; any number of visits; otherwise a message (MAP-24, ADR-120). Generator values 500 / 1500 / 2500 |
+| Spell shrine (levels 1–3) | Teaches one spell to any visiting hero with a spell book and sufficient Magic in that school. The same spell remains available on later visits. The school emblem identifies the lesson’s school before a visit (ADR-120, ADR-825). |
+| Warcry site (levels 1–3) | The horn teaches Rally. The drums add Intimidate. The fire court adds Terror. A visit grants every call through the site's level, even without a spell book. A lower or repeated lesson cannot reduce what the hero knows. The Warcry skill limits use in battle (ADR-825). |
+
+Each school has one shrine per level. A fixed spell must match both level and school.
+At game start a shrine without a fixed spell draws once from its level, following the
+map’s ban rules. A school-specific shrine draws only from that school. A random-school
+shrine uses the full level pool and shows the chosen spell’s school. The spell itself
+follows the usual scouting and visit rules.
 
 ## Special sites
 | Object | Rules |

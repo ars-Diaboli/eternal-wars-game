@@ -8,6 +8,7 @@ using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
@@ -28,6 +29,26 @@ public class ShippedMapFilesTests
     public static TheoryData<string> Keys => [.. BuiltInMaps.All.Select(m => m.Key)];
 
     private static GameState Create(string key) => BuiltInMaps.Find(key)!.Create();
+
+    [Fact]
+    public void TheShippedMaps_TeachEverySchoolAndWarcryLevel()
+    {
+        var schools = BuiltInSkills.Schools.Keys.SelectMany(school =>
+            Enumerable.Range(1, ShrineRules.Levels).Select(level => BuiltInMapObjects.ShrineId(level, school))).ToHashSet();
+        var warcries = Enumerable.Range(1, ShrineRules.Levels).Select(BuiltInMapObjects.WarcrySiteId).ToHashSet();
+        var expected = schools.Union(warcries).ToHashSet();
+        var found = new HashSet<string>();
+        foreach (var map in BuiltInMaps.All)
+        {
+            var sites = map.Load().Objects.OfType<ShrineDocument>().ToList();
+            var kinds = sites.Select(site => site.Definition).ToHashSet();
+            Assert.True(kinds.Overlaps(schools) && kinds.Overlaps(warcries), map.Key);
+            Assert.All(sites, site => Assert.Null(site.Spell));
+            found.UnionWith(kinds);
+        }
+
+        Assert.Equal(expected, found);
+    }
 
     [Fact]
     public void TheSilentMoot_CanBeDeclinedAndPaysOnceAfterWinning()

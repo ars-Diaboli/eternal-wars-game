@@ -607,6 +607,7 @@ card.unknown,Outcome unknown
 card.unchanged,No immediate change
 card.full,{hero} has no room for {artifact}.
 card.spell,{hero} learns {spell}.
+card.warcries,{hero} now knows {calls}. The Warcry skill limits which calls the hero can use in battle.
 card.key,{hero} receives the {colour} key.
 card.captured,{site} now belongs to {player}.
 notice.collected,{hero} collects {resources}.
@@ -3957,7 +3958,7 @@ editor.object.random-spell,Random level {level} spell (drawn at start)
 editor.object.rolled-start,Rolled at start
 editor.object.skills,Skills
 editor.object.skills-tip,"Set both, or leave both rolled; the two must differ."
-editor.object.shrines-differ,The shrines are of different levels: select shrines of one level to set their spell
+editor.object.shrines-differ,Select shrines of the same school and level to set their spell.
 editor.object.drawn-start,Drawn at start
 editor.object.fixed-values,Fixed values (else rolled)
 editor.object.gold,Gold
@@ -4580,6 +4581,8 @@ check.tournament.richer-mines,{rich}'s start zone is much richer than {poor}'s: 
 check.tournament.richer-treasure,"{rich}'s start zone is much richer than {poor}'s: treasure worth {gold} gold against {fewer} (the generator lets alike starts be {percent} % off their mean, at least {slack} gold)."
 check.shrine.not-a-spell,'{spell}' is not a spell.
 check.shrine.spell-level,"{spell} is a level {level} spell, not level {needed}."
+check.shrine.spell-school,{spell} belongs to another school of magic.
+check.shrine.warcry,A warcry site cannot teach spells.
 check.week-events.skip,"Week events may start after 0 to {max} weeks, not {weeks}."
 check.week-events.unknown-faction,Week events name an unknown faction '{faction}'.
 check.new-map.size,A map is {min} to {max} tiles a side.
@@ -4760,6 +4763,8 @@ browse.rule.altar,Takes creatures or artifacts for experience.
 browse.rule.sphinx,"Asks a riddle, once per hero: a reward or a penalty."
 browse.rule.witch-hut,Teaches one of two skills.
 browse.rule.shrine,Teaches a level {level} spell to a hero who can learn it.
+browse.rule.random-shrine,Draws a level {level} spell from any school at game start unless you set a spell.
+browse.rule.warcry,Teaches {calls}. Battle use depends on the Warcry skill.
 browse.rule.skill-school,Sells lessons in skills for gold and rare resources.
 browse.rule.obelisk,Shows a share of the puzzle map round the Grail.
 browse.rule.combat-place,Where an arena map's battle is fought.
@@ -4793,6 +4798,9 @@ browse.category.banks,Banks
 browse.category.events,Events and quests
 browse.category.scenery,Scenery
 browse.group.random,Random
+browse.group.shrines,Shrines
+browse.random-school,Random school
+browse.shrine,Shrine {level} · {school}
 browse.group.mines,Mines
 browse.group.abandoned-mines,Abandoned mines
 browse.group.deposits,Deposits
@@ -4818,7 +4826,8 @@ browse.words.marketplace,trade resource
 browse.words.buff,bonus morale luck movement mana
 browse.words.training,bonus experience attack defense power knowledge
 browse.words.skill,skill learn
-browse.words.shrine,spell learn
+browse.words.shrine,spell learn level
+browse.words.warcry,warcry learn level {level}
 browse.words.border,key border
 browse.words.quest,quest
 browse.words.riddle,riddle

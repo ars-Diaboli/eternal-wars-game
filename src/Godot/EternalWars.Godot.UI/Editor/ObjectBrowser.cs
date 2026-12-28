@@ -5,6 +5,7 @@ using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Godot.Shared.Controls;
+using EternalWars.Godot.UI.Books;
 using EternalWars.Godot.UI.Editor.Shell;
 using EternalWars.Godot.UI.Editor.Tools;
 using Godot;
@@ -475,6 +476,9 @@ public partial class ObjectBrowser : VBoxContainer
             { Placement: BrowserPlacement.Hero } => UiIcons.Get(UiIcon.Hero, CardPicture),
             { Definition: { Kind: MapObjectKind.Town, Town: { } town } } => Heraldry.Crest(town, CardPicture),
             { Definition: { Kind: MapObjectKind.ResourcePile, Resource: { } resource } } => ResourceIcons.Get(resource, CardPicture),
+            { Definition: { Kind: MapObjectKind.Shrine } site } when ShrineRules.IsWarcry(site) => UiIcons.Get(UiIcon.Warcry, CardPicture),
+            { Definition: { Kind: MapObjectKind.Shrine } site } when ShrineRules.School(site) is { } school => HeroSpellBook.Emblem(school, CardPicture),
+            { Definition: { Kind: MapObjectKind.Shrine } } => UiIcons.Get(UiIcon.SpellBook, CardPicture),
             _ => null,
         };
         var own = entry.Definition is { } definition && ThumbnailRenderer.KeyOf(definition) is { } key && !_alike.Contains(key);

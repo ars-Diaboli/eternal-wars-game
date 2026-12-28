@@ -653,9 +653,30 @@ War academy,Accademia di guerra
 Obelisk,Obelisco
 Combat place,Luogo di scontro
 Combat place (vertical),Luogo di scontro (verticale)
-Shrine (level 1 spell),Sacrario (incantesimo di livello 1)
-Shrine (level 2 spell),Sacrario (incantesimo di livello 2)
-Shrine (level 3 spell),Sacrario (incantesimo di livello 3)
+Random school shrine (level 1),Sacrario di scuola casuale (livello 1)
+Light shrine (level 1),Sacrario della Luce (livello 1)
+Nature shrine (level 1),Sacrario della Natura (livello 1)
+Arcana shrine (level 1),Sacrario dell’Arcano (livello 1)
+Death shrine (level 1),Sacrario della Morte (livello 1)
+Chaos shrine (level 1),Sacrario del Caos (livello 1)
+Shadow shrine (level 1),Sacrario dell’Ombra (livello 1)
+Warcry site (Rally),Luogo delle grida di guerra (Adunata)
+Random school shrine (level 2),Sacrario di scuola casuale (livello 2)
+Light shrine (level 2),Sacrario della Luce (livello 2)
+Nature shrine (level 2),Sacrario della Natura (livello 2)
+Arcana shrine (level 2),Sacrario dell’Arcano (livello 2)
+Death shrine (level 2),Sacrario della Morte (livello 2)
+Chaos shrine (level 2),Sacrario del Caos (livello 2)
+Shadow shrine (level 2),Sacrario dell’Ombra (livello 2)
+Warcry site (Intimidate),Luogo delle grida di guerra (Intimidazione)
+Random school shrine (level 3),Sacrario di scuola casuale (livello 3)
+Light shrine (level 3),Sacrario della Luce (livello 3)
+Nature shrine (level 3),Sacrario della Natura (livello 3)
+Arcana shrine (level 3),Sacrario dell’Arcano (livello 3)
+Death shrine (level 3),Sacrario della Morte (livello 3)
+Chaos shrine (level 3),Sacrario del Caos (livello 3)
+Shadow shrine (level 3),Sacrario dell’Ombra (livello 3)
+Warcry site (Terror),Luogo delle grida di guerra (Terrore)
 Astrologer's tower,Torre dell'astrologo
 Pandora's box,Vaso di Pandora
 Seer's hut,Capanna del veggente

@@ -52,9 +52,14 @@ internal static class PickerItems
     public static List<PickerItem> Spells(IEnumerable<SpellDefinition> spells) =>
     [
         .. spells.OrderBy(s => s.Level).ThenBy(s => s.School.Value).ThenBy(s => Texts.Shown(s.Name), Texts.Order).Select(s =>
-            SpellIcons.Get(s.Id, PickerItem.PictureSize) is { } icon
-                ? new PickerItem(s.Id.Value, Texts.Shown(s.Name), Texts.Line("editor.picture-picker.spell", ("level", s.Level), ("school", s.School)), icon)
-                : PickerItem.Of(s.Id.Value, Texts.Shown(s.Name), Texts.Line("editor.picture-picker.spell", ("level", s.Level), ("school", s.School)))),
+        {
+            var group = Texts.Line("editor.picture-picker.spell", ("level", s.Level),
+                ("school", BuiltInSkills.Schools.GetValueOrDefault(s.School, s.School.Value)));
+            var name = Texts.Shown(s.Name);
+            return SpellIcons.Get(s.Id, PickerItem.PictureSize) is { } icon
+                ? new PickerItem(s.Id.Value, name, group, icon)
+                : PickerItem.Of(s.Id.Value, name, group);
+        }),
     ];
 
     /// <summary>The secondary skills by group.</summary>

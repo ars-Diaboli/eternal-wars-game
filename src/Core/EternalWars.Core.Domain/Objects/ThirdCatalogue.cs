@@ -181,8 +181,8 @@ public sealed class WitchHut(MapObjectId id, MapObjectDefinition definition, Map
 }
 
 /// <summary>
-/// A shrine (ADR-068, ADR-120): one spell of its level (1–3), set by the map or drawn when the game starts; a visiting hero with a spell book and
-/// the spell's school Magic at the spell's level learns it. Visits are unlimited.
+/// A shrine teaches one fixed or rolled spell (ADR-120) to a visitor with a book and the necessary Magic skill.
+/// A warcry site teaches all calls up to its level without a spell roll. Both allow unlimited visits.
 /// </summary>
 public sealed class Shrine(MapObjectId id, MapObjectDefinition definition, MapPosition position, Common.SpellId? spell = null)
     : MapObject(id, definition, position, MapObjectKind.Shrine)
@@ -190,10 +190,10 @@ public sealed class Shrine(MapObjectId id, MapObjectDefinition definition, MapPo
     /// <inheritdoc/>
     internal override string DigestState() => $"spell {Spell}";
 
-    /// <summary>The spell level the shrine teaches (its definition's amount).</summary>
+    /// <summary>The spell or warcry level the site teaches.</summary>
     public int SpellLevel => Definition.Amount;
 
-    /// <summary>Its spell; null until drawn when the map leaves it open.</summary>
+    /// <summary>Null before a random draw and always null for a warcry site.</summary>
     public Common.SpellId? Spell { get; internal set; } = spell;
 }
 
@@ -202,22 +202,49 @@ public static class ShrineRules
     /// <summary>Shrines teach spell levels 1 to 3 (as HoMM3's three shrines; level 4 spells come from guilds only, assumed).</summary>
     public const int Levels = 3;
 
-    /// <summary>The spells a shrine of the level may hold: every school's spells of that level (the Primal Fury towns have none).</summary>
+    private static readonly Dictionary<string, TownTypeId> Schools = BuiltInSkills.Schools.Keys
+        .SelectMany(school => Enumerable.Range(1, Levels).Select(level => (Id: BuiltInMapObjects.ShrineId(level, school), School: school)))
+        .ToDictionary(pair => pair.Id, pair => pair.School, StringComparer.Ordinal);
+
+    private static readonly HashSet<string> WarcrySites = Enumerable.Range(1, Levels)
+        .Select(BuiltInMapObjects.WarcrySiteId).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>The school set by the map author. A random shrine keeps its chosen school on its spell.</summary>
+    public static TownTypeId? School(MapObjectDefinition site) => Schools.TryGetValue(site.Id, out var school) ? school : (TownTypeId?)null;
+
+    public static bool IsWarcry(MapObjectDefinition site) => WarcrySites.Contains(site.Id);
+
+    /// <summary>The spells a random-school shrine of this level may hold, in the original draw order.</summary>
     public static IEnumerable<Magic.SpellDefinition> Candidates(Magic.SpellCatalog spells, int level) =>
         spells.All.Where(s => s.Level == level).OrderBy(s => s.Id);
 
+    public static IEnumerable<Magic.SpellDefinition> Candidates(Magic.SpellCatalog spells, MapObjectDefinition site) =>
+        IsWarcry(site) ? [] : School(site) is { } school ? spells.Of(school, site.Amount) : Candidates(spells, site.Amount);
+
     /// <summary>A spell of the shrine's level, drawn for a shrine the map left open; never a banned one unless the level has no other (ADR-126).</summary>
-    public static Common.SpellId Roll(GameRandom random, Magic.SpellCatalog spells, int level, MapBans? bans = null)
+    public static Common.SpellId Roll(GameRandom random, Magic.SpellCatalog spells, int level, MapBans? bans = null) =>
+        Draw(random, Candidates(spells, level).ToList(), bans);
+
+    /// <summary>Warcry sites have no spell and consume no random draw.</summary>
+    public static Common.SpellId? Roll(GameRandom random, Magic.SpellCatalog spells, MapObjectDefinition site, MapBans? bans = null) =>
+        Candidates(spells, site).ToList() is { Count: > 0 } pool ? Draw(random, pool, bans) : (Common.SpellId?)null;
+
+    private static Common.SpellId Draw(GameRandom random, IReadOnlyList<Magic.SpellDefinition> pool, MapBans? bans)
     {
-        var candidates = MapBans.Allowed(Candidates(spells, level).ToList(), s => bans?.BansSpell(s.Id) == true);
+        var candidates = MapBans.Allowed(pool, s => bans?.BansSpell(s.Id) == true);
         return candidates[random.Next(candidates.Count)].Id;
     }
 
-    /// <summary>Why the map's spell does not fit the shrine, or null: a known spell of the shrine's level (none = drawn at start).</summary>
-    public static KeyedLine? SpellRefusal(Magic.SpellCatalog spells, int level, Common.SpellId? spell) =>
+    public static KeyedLine? SpellRefusal(Magic.SpellCatalog spells, MapObjectDefinition site, Common.SpellId? spell) =>
+        spell is not null && IsWarcry(site) ? KeyedLine.Of("check.shrine.warcry")
+        : SpellRefusal(spells, site.Amount, spell, School(site));
+
+    /// <summary>A fixed spell must match the level and any specified school. Open shrines roll at game start.</summary>
+    public static KeyedLine? SpellRefusal(Magic.SpellCatalog spells, int level, Common.SpellId? spell, TownTypeId? school = null) =>
         spell is null ? null
         : !spells.TryGet(spell.Value, out var definition) ? KeyedLine.Of("check.shrine.not-a-spell", ("spell", spell))
         : definition.Level != level ? KeyedLine.Of("check.shrine.spell-level", ("spell", definition.Name), ("level", definition.Level), ("needed", level))
+        : school is not null && definition.School != school ? KeyedLine.Of("check.shrine.spell-school", ("spell", definition.Name))
         : null;
 }
 

@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Domain.Objects;
 
@@ -53,14 +54,26 @@ internal static partial class AiTargetValuers
         };
     }
 
-    /// <summary>A shrine teaching a spell the hero can learn (ADR-120): worth more the higher its level.</summary>
+    /// <summary>Seek a learnable spell or new warcries the hero can use in battle.</summary>
     private sealed class ShrineValuer : AiTargetValuer<Shrine>
     {
-        protected override AiTarget? Value(TargetScan scan, Shrine shrine, MapPosition visit) =>
-            shrine.Spell is { } taught && !scan.Hero.Spells.ContainsKey(taught) && scan.State.Spells.TryGet(taught, out var spell)
-            && MagicRules.CanLearn(scan.Hero, spell) && scan.GuardsPlausible(visit) && scan.Away(visit)
-                ? scan.Guarded(visit, scan.Weights.ShrineLevelValue * shrine.SpellLevel)
+        protected override AiTarget? Value(TargetScan scan, Shrine shrine, MapPosition visit)
+        {
+            var level = shrine.SpellLevel;
+            if (ShrineRules.IsWarcry(shrine.Definition))
+            {
+                level = Math.Min(level, (int)scan.Hero.SkillLevelOf(BuiltInSkills.Warcry)) - scan.Hero.WarcriesLearned;
+            }
+            else if (shrine.Spell is not { } taught || scan.Hero.Spells.ContainsKey(taught) ||
+                     !scan.State.Spells.TryGet(taught, out var spell) || !MagicRules.CanLearn(scan.Hero, spell))
+            {
+                return null;
+            }
+
+            return level > 0 && scan.GuardsPlausible(visit) && scan.Away(visit)
+                ? scan.Guarded(visit, scan.Weights.ShrineLevelValue * level)
                 : null;
+        }
     }
 
     /// <summary>

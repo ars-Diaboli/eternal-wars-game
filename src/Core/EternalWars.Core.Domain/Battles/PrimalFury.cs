@@ -58,7 +58,7 @@ public static class PrimalFury
         _ => Texts.Line("warcry.terror", ("chance", TerrorChancePercent)),
     };
 
-    /// <summary>A warcry's level, 1 to 3: the Warcry skill level and the war lodge level it needs (ADR-067, ADR-071).</summary>
+    /// <summary>A warcry's level, 1 to 3, determines the Warcry skill and teaching level it needs (ADR-067, ADR-071).</summary>
     public static int LevelOf(Warcry warcry) => warcry switch
     {
         Warcry.Rally => 1,
@@ -67,8 +67,8 @@ public static class PrimalFury
     };
 
     /// <summary>
-    /// The warcry level a hero brings to battle: its Warcry skill, at most the war lodge level it learned at (<see cref="Hero.WarcriesLearned"/>;
-    /// ADR-071, placeholder).
+    /// The hero brings warcries up to the lower of its Warcry skill and the level learned at lodges or field sites
+    /// (<see cref="Hero.WarcriesLearned"/>, ADR-071).
     /// </summary>
     public static SkillLevel WarcryLevel(Hero hero) =>
         (SkillLevel)Math.Min((int)hero.SkillLevelOf(BuiltInSkills.Warcry), hero.WarcriesLearned);

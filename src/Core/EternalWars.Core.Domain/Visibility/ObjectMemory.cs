@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
 
@@ -11,13 +12,27 @@ namespace EternalWars.Core.Domain.Visibility;
 public sealed record KnownObject(MapObjectId Id, MapObjectDefinition Definition, MapPosition Position, PlayerId? Owner)
 {
     /// <summary><paramref name="mapObject"/> as a player sees it now: a monster's count left out (ADR-541).</summary>
-    public static KnownObject Of(MapObject mapObject) => Seen(mapObject, counts: false);
+    public static KnownObject Of(MapObject mapObject) => Seen(mapObject, Appearance(mapObject), counts: false);
 
     /// <summary><paramref name="mapObject"/> as a view without a viewer shows it (the editor): everything known, a monster's count too.</summary>
-    public static KnownObject Live(MapObject mapObject) => Seen(mapObject, counts: true);
+    public static KnownObject Live(MapObject mapObject) => Seen(mapObject, Appearance(mapObject), counts: true);
 
-    private static KnownObject Seen(MapObject mapObject, bool counts) =>
-        new(mapObject.Id, mapObject.Definition, mapObject.Position, (mapObject as IFlaggable)?.Owner)
+    /// <summary>Remember the drawn school without revealing the spell or changing the authored site in a save.</summary>
+    public static MapObjectDefinition Appearance(MapObject mapObject, GameState? state = null)
+    {
+        var site = mapObject.Definition;
+        if (mapObject is not Shrine { Spell: { } spell } || site.Id != BuiltInMapObjects.ShrineId(site.Amount) ||
+            !(state?.Spells ?? SpellCatalog.Default).TryGet(spell, out var taught) ||
+            !(state?.ObjectCatalog ?? MapObjectCatalog.Default).TryGet(BuiltInMapObjects.ShrineId(site.Amount, taught.School), out var drawn))
+        {
+            return site;
+        }
+
+        return drawn.Footprint == site.Footprint ? drawn : drawn with { Footprint = site.Footprint };
+    }
+
+    internal static KnownObject Seen(MapObject mapObject, MapObjectDefinition appearance, bool counts) =>
+        new(mapObject.Id, appearance, mapObject.Position, (mapObject as IFlaggable)?.Owner)
         {
             Orientation = mapObject.Orientation,
             Look = ObjectLook.Of(mapObject, counts),
@@ -358,11 +373,12 @@ public sealed class ObjectMemory
         }
 
         var questChanged = mapObject is QuestSite site && memory.ObserveQuest(state, site);
+        var appearance = KnownObject.Appearance(mapObject, state);
         var owner = (mapObject as IFlaggable)?.Owner;
         var orientation = mapObject.Orientation;
         if (memory.Known.TryGetValue(mapObject.Id, out var remembered) && remembered.Position == mapObject.Position && remembered.Owner == owner &&
             remembered.Orientation == orientation && remembered.Look == ObjectLook.Of(mapObject, counts: false) &&
-            !questChanged && remembered.QuestStage == (mapObject as QuestSite)?.Stage && Equals(remembered.Definition, mapObject.Definition))
+            !questChanged && remembered.QuestStage == (mapObject as QuestSite)?.Stage && Equals(remembered.Definition, appearance))
         {
             if (shownOn is { } day && remembered.LastSeenDay != day)
             {
@@ -373,7 +389,7 @@ public sealed class ObjectMemory
             return;
         }
 
-        var known = KnownObject.Of(mapObject);
+        var known = KnownObject.Seen(mapObject, appearance, counts: false);
         memory.Remember(shownOn is null ? known : known with { LastSeenDay = shownOn });
         (changed ??= []).Add(mapObject.Id);
     }

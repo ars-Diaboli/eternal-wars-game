@@ -10,8 +10,8 @@
   rarely ([heroes.md](heroes.md#skills-and-levels)).
 - **Stronghold and Bestiary have no school**: their faction group **Primal Fury** (ADR-063, ADR-069) has warcries instead of spells
   (no mana, ADR-067) and Interference, which weakens the enemy hero's spells and raises their cost. A hero knows a warcry
-  once a **war lodge** ([building](../content/town-buildings.md)) of its level taught it (Rally 1, Intimidate 2, Terror 3; ADR-071, ADR-112),
-  up to its Warcry skill.
+  once taught by a [war lodge](../content/town-buildings.md) or an [adventure site](adventure-map.md#magic).
+  Both advance the same lessons. Battle use is capped by the hero’s Warcry skill (ADR-071, ADR-112, ADR-825).
 - **Four spell levels**; schools have **17 spells** (5 / 5 / 4 / 3 by level) except Nature, with a fourth level-four spell (ADR-099, ADR-766). Every spell has **three ranks**.
 - **Elements** (ADR-106, MAG-13): every spell also has an element (air, earth, fire, water); the four elemental orbs raise their element's
   spells, whatever the school. Summons call town creatures (elementals: Conflux).

@@ -970,11 +970,11 @@
       "999AAABBBBBBBBBBBCCBBAAAA99AAAABBBBCCBBA9999998888888888899999ILMOQRRRRSSSRQQPPPPPPOMLJGFEDDCCBBBBBCCEFHHJJKJKKLLLLLIGGGGFDCBBCDFHJKKKKJIHGHHIIII",
       "99AAAAABBBBBBBBBBBBBBAA999AAAAAABBBCCCAA9888899888888888899999CHKNPQRRRRRRRQPPPPPOOOMKHEDDDCCCBBBBBCCDDEFIJJJJKKKLLLIGGGGFDCCBCDFGIKKKJJIIIIIIIII",
       "AAAAAAABBBBBBBBBBBBBAAAAAAAAAAAABBBCCCAA9888899999998888899999BFIKMOPQQRRRQQPPPPOONMKHFDCCCCCBBBBBBCCCCCEGIIJJKKKKKLIHHGFFDDCCDEFGHIJJJKKKJJJLLKK",
-      "BBAAAAABBBBBBBBBAAAAAAAAAAAAAAAAABBCCCAA98888999999999998998899CFHKLMNOOPPQPPOONOMMJHFEDCCCCCBBAABACCCCCDFHIIJKKKKKKKIGFEDDDDCCDFGHIJJJKKLLLLLLLK",
-      "BBBAAAAAAABBBBBAAAAAAABBBBBAAAAAABBBCBAA98888999AA9999998888778ACEGIJKLMNNNOONNMMKJHGEDCCCCCCBBAAAABCCCCCDGGIJKKKKKKJIFFEEEEDDDEFGHIIJJKLLLLLLLLL",
-      "BABAAAAAAABBBBBAAAAAABBBBBBAAAAAABBBCBBA9888899AAAA9999988887778ABDEFGHGGHHIIMLKKIHFFECCCCCCCBAA999BBBCCCDEFHIKKKKKKJIGEEEEEDDEEFGHHIIJKLLMLLLLLL",
-      "9AA99AAAAABBBBBBBBBBABBBBBBAAAAAABBBCBBA99999999AA999999888877789AABBBCEDDDDGHHGGDDCCBBCBBBAAAAA888889AAABDEGIIKKKKKJJGEEEEEDEEFFHHHIIJKLLLLKLLKK",
-      "8898999AABBBBBBBBBBBABBBBBBAAAAAABBBBBBA9999989999999888888888888AAAAAACDDDDFEEEECAAAABBBBBAAAA9888889AAAABCFHIKKKKKJIGFEEEEEEFGGIIHIIJKKLLKJIHHG",
+      "BBAAAAABBBBBBBBBAAAAAAAAAAAAAAAAABBCCCAA98888999999999998998899CFHKLMNOOPPQPPOONOMMGFEDDCCCCCBBAABACCCCCDFHIIJKKKKKKKIGFEDDDDCCDFGHIJJJKKLLLLLLLK",
+      "BBBAAAAAAABBBBBAAAAAAABBBBBAAAAAABBBCBAA98888999AA9999998888778ACEGIJKLMNNNOONNMMKJFCCCCCCCCCBBAAAABCCCCCDGGIJKKKKKKJIFFEEEEDDDEFGHIIJJKLLLLLLLLL",
+      "BABAAAAAAABBBBBAAAAAABBBBBBAAAAAABBBCBBA9888899AAAA9999988887778ABDEFGHGGHHIIMLKKIHECCCCCCCCCBAA999BBBCCCDEFHIKKKKKKJIGEEEEEDDEEFGHHIIJKLLMLLLLLL",
+      "9AA99AAAAABBBBBBBBBBABBBBBBAAAAAABBBCBBA99999999AA999999888877789AABBBCEDDDDGHHGGDDCCCCCCBBAAAAA888889AAABDEGIIKKKKKJJGEEEEEDEEFFHHHIIJKLLLLKLLKK",
+      "8898999AABBBBBBBBBBBABBBBBBAAAAAABBBBBBA9999989999999888888888888AAAAAACDDDDFEEEECAAAACCBBBAAAA9888889AAAABCFHIKKKKKJIGFEEEEEEFGGIIHIIJKKLLKJIHHG",
       "556779AABBBBCBBBBBBBBBBBBBAAAAAAABBBBBBA99999899998888888888888AAAAAAAABDDDDEEEEDBAAAAAAAAAAAAA9888889AA99ABDFHJKKKKKJHFEEDDEIJJJJJHIIIIJJIHGE000",
       "0005789AABCCCCCBBBBBBBBBBBAAAAAAAABBBBAA9999988888887777788CCCCBBBAAAAACCCCDEEEEDBAAAAA9AAAAA999888899A9999ACEGJKKKKKJIFDDCEEJKKKKJHHGHHGGGF000;;",
       ";;00579ABBCCCCCCCCCCBBBAAAAAAAAAAABBBAAA9999988888877767799DEEDDECCCCBBCCCDCEEEEEBBA999899988877778899999999BDFIJKKKKJHFDCCDEJKKKKJGFEDDDDC00;;;-",
@@ -1101,11 +1101,11 @@
       "ijjjjheillljkklllmnnmhihZabXXBCDDDDDCAAABBBBXXXaagfllokeeZAAAAAABFFFFFFBBCCCBBCDDCCCBBAAAAAAAAAAAABBBYZZYZAABA9999BaceffSQihgeijpkljikmmmopnnkgij",
       "lmnnmiehjiggiihjlnjjjhaZYbdcXABCDDCCCAAABBBBadcaefnmmpmfbb9AAAAABFIIIIGCCCCCBABBCBBBBBAABBBBAAAAAAAAAYdBAZAAAA9999Abclnfcdfkjjipqrligiljiklmmjgfe",
       "iijlojfghjljijijkfgbcaYXXYYYXBBBBBAAAAAABBBBXZfjhpqomggca99AAAABCGIIIIHFEDCCCBBBBBBBBBABBBBBBBAAAAAAAXXAAXAAAA99999AXbligghirrrquromlmmmmkjkljhhh",
-      "eeekplgffkpmjkjjicXZYXXXAAADDDDDDBBBBBAABBBBCYihlstjgdXYZ99AAAABDHIIIIJIHEEEDCCBBBBBBBABBBBBBBAAAAAAAAAXXXAAAAA99999AYcaXXXimtzvrssqqponolijljijk",
-      "khfkokfffkpnlliiidYXYAAAAABDEEEEDBBBBBAABBCCDYahovolbaaXY99AAAABEIJKKKKLLKJHGEDCCBBBBBABBBBBBAAAAAAAABBXYXAAAA999999AXcCDDadmquvvtsonnkmonlmnjgjm",
-      "qkfjnjeffkponliiieaXAAAAAABDEEEEDBBBBBAAACDEFGXhqrpfbadZ999AAAACGJMOOOONNMMKJHFECBBAAAAABBBBAAAAAAABBBCXbAAA999999999BDEEEEelmnsxvsmkiimpooopjekp",
-      "nljlmjfhjkllmmkklgbXAA9999BDEEEEFCBBBBAAABDFHJZjmrofab99AAAAAABCGKNPPQQQPPPNLJHECBBAAAAAAAAAAAAAAAABCDDXBBBAAA999999ACDFGGGdjotvwutmhhgjlmnmkigjm",
-      "klnmligjmkijlmlmnicXA999999DDEFGGDDCBBAABFHIJMadnklgdAAAAAAAAACEHMOPQQQQQQOMMKJHCBAAAAAAA99999999ABCDEEDDDCCBBA99889ACFGIIIciqyywumjhgeghkmjghhij",
+      "eeekplgffkpmjkjjicXZYXXXAAADDDDDDBBBBBAABBBBCYihlstjgdXYZ99AAAABDHIIIIMMHEEEDCCBBBBBBBABBBBBBBAAAAAAAAAXXXAAAAA99999AYcaXXXimtzvrssqqponolijljijk",
+      "khfkokfffkpnlliiidYXYAAAAABDEEEEDBBBBBAABBCCDYahovolbaaXY99AAAABEIMPPPPNLKJHGEDCCBBBBBABBBBBBAAAAAAAABBXYXAAAA999999AXcCDDadmquvvtsonnkmonlmnjgjm",
+      "qkfjnjeffkponliiieaXAAAAAABDEEEEDBBBBBAAACDEFGXhqrpfbadZ999AAAACGJOPPPPONMMKJHFECBBAAAAABBBBAAAAAAABBBCXbAAA999999999BDEEEEelmnsxvsmkiimpooopjekp",
+      "nljlmjfhjkllmmkklgbXAA9999BDEEEEFCBBBBAAABDFHJZjmrofab99AAAAAABCGKOPPPPQPPPNLJHECBBAAAAAAAAAAAAAAAABCDDXBBBAAA999999ACDFGGGdjotvwutmhhgjlmnmkigjm",
+      "klnmligjmkijlmlmnicXA999999DDEFGGDDCBBAABFHIJMadnklgdAAAAAAAAACEHMPPQQQQQQOMMKJHCBAAAAAAA99999999ABCDEEDDDCCBBA99889ACFGIIIciqyywumjhgeghkmjghhij",
       "mlkkkkkmnjghilnoogZXX998899BCEGIJJGECBAABGIIKOPdciogcAAAABBBBCIKLNOPQQQQQQPKKKKEBBAAAAAA999999999BBCaXXEEEEEDCAA8888ACFIKLKbkrxxwrjjkjiihijighiii",
       "nkhijmponjeffloppfXXX99999ABCIJKLLIGDCBABGIILOPQXhqhaABBBBBBBCJNNNNPQQQQQQOKKKKEAAAABAAAAAA999999BCEHaHFFFFFEDB98888ACFGHIXalrwwvqgknmmkihhggijih",
       "nkhhijkjjjjihlmnngfaX99AAAABEIKKKLKHFDBBBGIIKNPPciogaAABBBBBBCJNNNNPPQQQQPOKKKKDAAAAAAAAAAA999999BDFIXIGGGGGFDBA8888ACEEEHZZhowtqngikmnlihgikllki",
@@ -3597,7 +3597,7 @@
     {
       "kind": "shrine",
       "id": 227,
-      "definition": "shrine.3",
+      "definition": "shrine.3.academy",
       "x": 74,
       "y": 20,
       "level": 0
@@ -3755,7 +3755,7 @@
     {
       "kind": "shrine",
       "id": 244,
-      "definition": "shrine.1",
+      "definition": "shrine.1.academy",
       "x": 56,
       "y": 18,
       "level": 0
@@ -3809,7 +3809,7 @@
     {
       "kind": "shrine",
       "id": 250,
-      "definition": "shrine.2",
+      "definition": "shrine.2.academy",
       "x": 92,
       "y": 12,
       "level": 0
@@ -4536,7 +4536,7 @@
     {
       "kind": "shrine",
       "id": 331,
-      "definition": "shrine.2",
+      "definition": "shrine.2.sylvan",
       "x": 126,
       "y": 10,
       "level": 0
@@ -4544,7 +4544,7 @@
     {
       "kind": "shrine",
       "id": 332,
-      "definition": "shrine.1",
+      "definition": "shrine.1.sylvan",
       "x": 115,
       "y": 40,
       "level": 0
@@ -5330,7 +5330,7 @@
     {
       "kind": "shrine",
       "id": 419,
-      "definition": "shrine.2",
+      "definition": "shrine.2.inferno",
       "x": 119,
       "y": 84,
       "level": 0
@@ -5338,7 +5338,7 @@
     {
       "kind": "shrine",
       "id": 420,
-      "definition": "shrine.1",
+      "definition": "shrine.1.inferno",
       "x": 128,
       "y": 56,
       "level": 0
@@ -6127,7 +6127,7 @@
     {
       "kind": "shrine",
       "id": 507,
-      "definition": "shrine.1",
+      "definition": "shrine.1.inferno",
       "x": 130,
       "y": 106,
       "level": 0
@@ -6135,7 +6135,7 @@
     {
       "kind": "shrine",
       "id": 508,
-      "definition": "shrine.2",
+      "definition": "shrine.2.academy",
       "x": 132,
       "y": 127,
       "level": 0
@@ -6963,7 +6963,7 @@
     {
       "kind": "shrine",
       "id": 600,
-      "definition": "shrine.2",
+      "definition": "shrine.2.haven",
       "x": 89,
       "y": 139,
       "level": 0
@@ -6996,7 +6996,7 @@
     {
       "kind": "shrine",
       "id": 604,
-      "definition": "shrine.1",
+      "definition": "shrine.1.haven",
       "x": 51,
       "y": 123,
       "level": 0
@@ -7718,7 +7718,7 @@
     {
       "kind": "shrine",
       "id": 684,
-      "definition": "shrine.2",
+      "definition": "shrine.2.necropolis",
       "x": 19,
       "y": 134,
       "level": 0
@@ -7726,7 +7726,7 @@
     {
       "kind": "shrine",
       "id": 685,
-      "definition": "shrine.1",
+      "definition": "shrine.1.necropolis",
       "x": 12,
       "y": 104,
       "level": 0
@@ -8542,7 +8542,7 @@
     {
       "kind": "shrine",
       "id": 776,
-      "definition": "shrine.2",
+      "definition": "shrine.2.sylvan",
       "x": 15,
       "y": 90,
       "level": 0
@@ -8574,7 +8574,7 @@
     {
       "kind": "shrine",
       "id": 780,
-      "definition": "shrine.1",
+      "definition": "shrine.1.sylvan",
       "x": 1,
       "y": 51,
       "level": 0
@@ -9239,7 +9239,7 @@
     {
       "kind": "shrine",
       "id": 854,
-      "definition": "shrine.1",
+      "definition": "shrine.1.haven",
       "x": 40,
       "y": 18,
       "level": 0
@@ -9294,7 +9294,7 @@
     {
       "kind": "shrine",
       "id": 860,
-      "definition": "shrine.2",
+      "definition": "shrine.2.haven",
       "x": 27,
       "y": 9,
       "level": 0
@@ -10302,7 +10302,7 @@
     {
       "kind": "shrine",
       "id": 968,
-      "definition": "shrine.3",
+      "definition": "shrine.3.inferno",
       "x": 61,
       "y": 76,
       "level": 0
@@ -10977,7 +10977,7 @@
     {
       "kind": "shrine",
       "id": 1039,
-      "definition": "shrine.3",
+      "definition": "shrine.3.necropolis",
       "x": 98,
       "y": 66,
       "level": 0
@@ -11494,7 +11494,7 @@
     {
       "kind": "shrine",
       "id": 1093,
-      "definition": "shrine.3",
+      "definition": "shrine.3.haven",
       "x": 66,
       "y": 40,
       "level": 0
@@ -11929,7 +11929,7 @@
     {
       "kind": "shrine",
       "id": 1138,
-      "definition": "shrine.3",
+      "definition": "shrine.3.sylvan",
       "x": 65,
       "y": 93,
       "level": 0
@@ -12029,7 +12029,7 @@
     {
       "kind": "shrine",
       "id": 1148,
-      "definition": "shrine.2",
+      "definition": "shrine.2.academy",
       "x": 87,
       "y": 91,
       "level": 0
@@ -12536,7 +12536,7 @@
     {
       "kind": "shrine",
       "id": 1201,
-      "definition": "shrine.2",
+      "definition": "shrine.2.dungeon",
       "x": 52,
       "y": 52,
       "level": 0
@@ -13407,7 +13407,7 @@
     {
       "kind": "shrine",
       "id": 1291,
-      "definition": "shrine.2",
+      "definition": "shrine.2.academy",
       "x": 98,
       "y": 107,
       "level": 0
@@ -14347,7 +14347,7 @@
     {
       "kind": "shrine",
       "id": 1388,
-      "definition": "shrine.1",
+      "definition": "shrine.1.dungeon",
       "x": 83,
       "y": 57,
       "level": 1
@@ -14440,7 +14440,7 @@
     {
       "kind": "shrine",
       "id": 1397,
-      "definition": "shrine.2",
+      "definition": "shrine.2.necropolis",
       "x": 57,
       "y": 73,
       "level": 1
@@ -15331,7 +15331,7 @@
     {
       "kind": "shrine",
       "id": 1490,
-      "definition": "shrine.3",
+      "definition": "shrine.3.dungeon",
       "x": 32,
       "y": 61,
       "level": 1
@@ -15452,7 +15452,7 @@
     {
       "kind": "shrine",
       "id": 1502,
-      "definition": "shrine.1",
+      "definition": "shrine.1.dungeon",
       "x": 42,
       "y": 71,
       "level": 1
@@ -15539,7 +15539,7 @@
     {
       "kind": "shrine",
       "id": 1511,
-      "definition": "shrine.2",
+      "definition": "shrine.2.academy",
       "x": 41,
       "y": 14,
       "level": 1
@@ -16730,7 +16730,7 @@
     {
       "kind": "shrine",
       "id": 1636,
-      "definition": "shrine.1",
+      "definition": "shrine.1.inferno",
       "x": 104,
       "y": 20,
       "level": 1
@@ -16759,7 +16759,7 @@
     {
       "kind": "shrine",
       "id": 1639,
-      "definition": "shrine.2",
+      "definition": "shrine.2.necropolis",
       "x": 108,
       "y": 19,
       "level": 1
@@ -17888,7 +17888,7 @@
     {
       "kind": "shrine",
       "id": 1758,
-      "definition": "shrine.1",
+      "definition": "shrine.1.inferno",
       "x": 103,
       "y": 103,
       "level": 1
@@ -17938,7 +17938,7 @@
     {
       "kind": "shrine",
       "id": 1763,
-      "definition": "shrine.2",
+      "definition": "shrine.2.inferno",
       "x": 107,
       "y": 95,
       "level": 1
@@ -19163,7 +19163,7 @@
     {
       "kind": "shrine",
       "id": 1892,
-      "definition": "shrine.2",
+      "definition": "shrine.2.dungeon",
       "x": 41,
       "y": 94,
       "level": 1
@@ -19243,7 +19243,7 @@
     {
       "kind": "shrine",
       "id": 1900,
-      "definition": "shrine.1",
+      "definition": "shrine.1.dungeon",
       "x": 45,
       "y": 104,
       "level": 1
@@ -52861,6 +52861,30 @@
       "definition": "mine.abandoned.crystal",
       "x": 96,
       "y": 41,
+      "level": 1
+    },
+    {
+      "kind": "shrine",
+      "id": 6098,
+      "definition": "shrine.1.warcry",
+      "x": 79,
+      "y": 67,
+      "level": 0
+    },
+    {
+      "kind": "shrine",
+      "id": 6099,
+      "definition": "shrine.2.warcry",
+      "x": 84,
+      "y": 83,
+      "level": 0
+    },
+    {
+      "kind": "shrine",
+      "id": 6100,
+      "definition": "shrine.3.warcry",
+      "x": 67,
+      "y": 67,
       "level": 1
     }
   ],

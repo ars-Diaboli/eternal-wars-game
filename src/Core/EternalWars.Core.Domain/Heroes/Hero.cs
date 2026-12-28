@@ -127,7 +127,7 @@ public sealed class Hero(
     public IReadOnlyDictionary<Common.SpellId, int> Spells => _spells;
 
     /// <summary>
-    /// The highest war lodge level the hero has visited (0–3, ADR-071; placeholder): it may use the warcries up to that level
+    /// The highest war lodge or field lesson the hero has visited (0–3, ADR-071): it may use the warcries up to that level
     /// (<see cref="Battles.PrimalFury.LevelOf"/>) that its Warcry skill allows.
     /// </summary>
     public int WarcriesLearned { get; internal set; }

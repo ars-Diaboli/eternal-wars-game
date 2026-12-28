@@ -101,8 +101,10 @@ public static class BuiltInMapObjects
     public const string CombatPlace = "combat-place";
     public const string VerticalCombatPlace = "combat-place.vertical";
 
-    /// <summary>Shrines of spell levels 1–3 (ADR-068, ADR-120): <c>shrine.1</c>, <c>shrine.2</c>, <c>shrine.3</c>.</summary>
+    /// <summary>Random-school shrines keep their original ids and spell pools (ADR-120).</summary>
     public static string ShrineId(int level) => $"shrine.{level}";
+    public static string ShrineId(int level, TownTypeId school) => $"{ShrineId(level)}.{school.Value}";
+    public static string WarcrySiteId(int level) => $"{ShrineId(level)}.warcry";
     public const string AstrologersTower = "astrologers-tower";
 
     /// <summary>Pandora's Box (ADR-100, MAP-35).</summary>
@@ -308,8 +310,7 @@ public static class BuiltInMapObjects
         new(WarAcademy, "War academy", MapObjectKind.SkillSchool, BuildingFootprint),
         new(Obelisk, "Obelisk", MapObjectKind.Obelisk, Footprint.Adjacent),
         new(CombatPlace, "Combat place", MapObjectKind.CombatPlace, Footprint.Adjacent),
-        .. Enumerable.Range(1, ShrineRules.Levels).Select(level => new MapObjectDefinition(ShrineId(level), $"Shrine (level {level} spell)", MapObjectKind.Shrine,
-            level switch { 1 => MonolithFootprint, 2 => new(["BBB", ".V."]), _ => new(["BBB", "BVB"]) }) { Amount = level }),
+        .. Enumerable.Range(1, ShrineRules.Levels).SelectMany(Shrines),
         new(AstrologersTower, "Astrologer's tower", MapObjectKind.AstrologersTower, ProviderFootprint),
         new(PandorasBox, "Pandora's box", MapObjectKind.PandorasBox, Footprint.Adjacent),
         new(SeerHut, "Seer's hut", MapObjectKind.SeerHut, ProviderFootprint),
@@ -352,6 +353,21 @@ public static class BuiltInMapObjects
         .. SceneryTable.Parse(SceneryTable.EmbeddedTable()),
         .. SceneryVariants.All.Select(v => v.Definition),
     ];
+
+    private static IEnumerable<MapObjectDefinition> Shrines(int level)
+    {
+        var footprint = level switch { 1 => MonolithFootprint, 2 => new(["BBB", ".V."]), _ => new(["BBB", "BVB"]) };
+        MapObjectDefinition Site(string id, string name) => new(id, name, MapObjectKind.Shrine, footprint) { Amount = level };
+
+        yield return Site(ShrineId(level), $"Random school shrine (level {level})");
+        foreach (var (school, name) in Heroes.BuiltInSkills.Schools)
+        {
+            yield return Site(ShrineId(level, school), $"{name} shrine (level {level})");
+        }
+
+        var cry = Enum.GetValues<Battles.Warcry>().Single(w => Battles.PrimalFury.LevelOf(w) == level);
+        yield return Site(WarcrySiteId(level), $"Warcry site ({cry})");
+    }
 
     /// <summary>Definition id of a town type's town: <c>town.haven</c>.</summary>
     public static string TownId(TownTypeId town) => $"town.{town}";

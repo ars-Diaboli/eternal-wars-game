@@ -266,7 +266,43 @@ class ModelPartsTests(unittest.TestCase):
             for path in out.glob("*.glb"):
                 with self.subTest(model=path.stem):
                     self.check_masonry(path)
-            self.compare_models(out, "objects", 33)
+            self.compare_models(out, "objects", 30)
+
+    def test_shrine_footprints(self):
+        sites = runpy.run_path(str(TOOLS / "site-models.py"))
+        with TemporaryDirectory() as folder:
+            out = Path(folder)
+            for key, draw in importlib.import_module("site_shrines").MODELS.items():
+                with self.subTest(model=key):
+                    level = int(key.split(".")[1])
+                    width = 1 if level == 1 else 3
+                    sites["art"].reset(key)
+                    draw()
+                    faces = sites["art"].faces
+                    points = np.vstack([face for face, _, _ in faces])
+                    centre = (points.min(axis=0) + points.max(axis=0)) / 2
+                    self.assertLessEqual(np.ptp(points[:, 0]), width)
+                    self.assertLessEqual(np.ptp(points[:, 2]), 2)
+                    # Check whole faces after fitting about the bounds. Only flush paving
+                    # and grass belong on V. Level II leaves both front corners clear.
+                    occupied = set()
+                    for face, _, _ in faces:
+                        x, y, z = np.asarray(face).T
+                        x, z = x - centre[0], z - centre[2]
+                        if z.max() > 0 and level < 3:
+                            self.assertLessEqual(abs(x).max(), .5)
+                        if y.max() > .05 and z.max() > 0:
+                            self.assertTrue(x.min() > .5 or x.max() < -.5)
+                        if y.max() > .5:
+                            occupied.add((round(x.mean()), z.mean() > 0))
+                    blocked = {(i, False) for i in range(-(width // 2), width // 2 + 1)}
+                    if level == 3:
+                        blocked.update({(-1, True), (1, True)})
+                    self.assertEqual(occupied, blocked)
+                    name = "object_" + key.replace(".", "_")
+                    sites["export"](out, name, False)
+                    self.check_masonry(out / (name + ".glb"))
+            self.compare_models(out, "objects", 24)
 
     def test_banks_and_training_courts(self):
         sites = runpy.run_path(str(TOOLS / "site-models.py"))

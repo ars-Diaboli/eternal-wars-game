@@ -1,5 +1,6 @@
 using System.Globalization;
 using EternalWars.Core.Domain.Armies;
+using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
@@ -238,6 +239,9 @@ public static partial class AdventureIntel
 
                 lines.AddRange(BoxLines(box.Contents, Artifact, Stack));
                 break;
+            case Shrine site when ShrineRules.IsWarcry(site.Definition):
+                lines.Add(Texts.Line("contents.teaches", ("lesson", WarcryLesson(site.SpellLevel))));
+                break;
             case Shrine shrine when shrine.Spell is { } spell:
                 lines.Add(Texts.Line("contents.teaches", ("lesson", state.Spells.TryGet(spell, out var definition) ? definition.Name : spell.Value)));
                 break;
@@ -267,6 +271,10 @@ public static partial class AdventureIntel
 
         return lines;
     }
+
+    /// <summary>All calls taught by a warcry site, including those a hero may need more skill to use.</summary>
+    public static string WarcryLesson(int level) => string.Join(", ", Enum.GetValues<Warcry>()
+        .Where(call => PrimalFury.LevelOf(call) <= level).Select(call => call.Name()));
 
     /// <summary>
     /// What an arena map shows of an object on the preparation day (ADR-097, ARN-2 c), so that players plan their one day: a Pandora's Box's

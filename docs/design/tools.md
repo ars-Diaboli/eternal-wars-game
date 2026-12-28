@@ -248,8 +248,14 @@ hero, the inspector shows them together. A field set there is set on every one o
 values of the other fields; a field whose values differ shows "—" until it is set. If one of the objects refuses the value, none
 of them changes. A mine's guard creature keeps each mine's own count; chests' gold and experience are typed after "Fixed values"
 is ticked. The fields that only make sense for one object (a town's name, buildings, dwellings, guild spells and garrison,
-a box's contents, guard and message, a garrison's troops, a scroll's spell) say "select one to edit". Shrines of different levels
-are given a spell one level at a time. Objects of different kinds are listed by kind, with nothing to edit.
+a box's contents, guard and message, a garrison's troops, a scroll's spell) say "select one to edit".
+Objects of different kinds are listed by kind, with nothing to edit.
+
+**Shrines and warcry sites** (ADR-825). Under Power-ups, choose a level and school or place a
+random-school shrine of that level. Leave the spell open for a draw at game start, or use the
+inspector to fix a matching spell. For a common spell selection, select shrines of the same
+level and school setting together. Warcry sites show their [lessons](adventure-map.md#magic)
+in place of a spell picker.
 
 **Pickers** (ADR-255): creatures, heroes, artifacts, spells and skills are chosen with a button that shows the chosen one's picture
 and name. A click opens a grid under the row: a search field (Enter takes the first found), and the items by group (creatures by

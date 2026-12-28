@@ -128,6 +128,7 @@ internal static class ObjectMaterials
         // Forest Glen above keeps its bark and foliage. The other banks share the courts' masonry.
         _ when file.StartsWith("object_bank_", StringComparison.Ordinal) => "sepulchre",
         _ when file.StartsWith("object_warehouse_", StringComparison.Ordinal) => "sepulchre",
+        _ when file.StartsWith("object_shrine_", StringComparison.Ordinal) => "sepulchre",
         _ when file.StartsWith("object_town_", StringComparison.Ordinal) => "sepulchre",
         "object_marketplace.glb" or "object_tavern.glb" => "sepulchre",
         "object_provider_windmill.glb" or "object_provider_water-wheel.glb" => "sepulchre",
@@ -144,8 +145,7 @@ internal static class ObjectMaterials
             or "object_cartographer_underground.glb" or "object_den-of-thieves.glb" or "object_hill-fort.glb"
             or "object_loot_lean-to.glb" or "object_loot_warriors-tomb.glb" or "object_obelisk.glb"
             or "object_observatory.glb" or "object_refugee-camp.glb" or "object_sacrificial-altar.glb"
-            or "object_sanctuary.glb" or "object_seer-hut.glb" or "object_shrine_1.glb"
-            or "object_shrine_2.glb" or "object_shrine_3.glb" or "object_sign.glb"
+            or "object_sanctuary.glb" or "object_seer-hut.glb" or "object_sign.glb"
             or "object_sphinx.glb" or "object_training_dream-teacher.glb" or "object_training_gazebo.glb"
             or "object_training_learning-stone.glb" or "object_training_library.glb" or "object_training_marletto-tower.glb"
             or "object_training_star-axis.glb" or "object_training_training-grounds.glb" or "object_university.glb"

@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Towns;
 using static EternalWars.Core.Domain.Map.TerrainType;
 
 namespace EternalWars.Tools.Maps;
@@ -105,6 +106,10 @@ internal static partial class Atlas
             "The islanders wade the sandbars to trade, to steal, and lately to fight. Whoever keeps the light decides which ships come in.");
         c.OneWay((41, 45), (47, 15));
         c.OneWay((52, 51), (46, 80));
+
+        c.ShrineSchools(1, TownIds.Sylvan, TownIds.Sylvan, TownIds.Sylvan, TownIds.Sylvan);
+        c.ShrineSchools(2, TownIds.Academy, TownIds.Academy, TownIds.Academy, TownIds.Academy, TownIds.Haven);
+        c.ExactSite(BuiltInMapObjects.WarcrySiteId(1), 40, 48);
 
         c.Rumours(
             "The island portals cast you out to the north and south reefs. Neither will bring you back.",

@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Towns;
 using static EternalWars.Core.Domain.Map.TerrainType;
 
 namespace EternalWars.Tools.Maps;
@@ -148,6 +149,12 @@ internal static partial class Atlas
                     Composer.Gives(ResourceType.Gold, 2000), new RemoveCellAction()]),
                 new EventAnswer("Leave the field", []),
             ]));
+
+        c.ShrineSchools(1, TownIds.Academy, TownIds.Academy, TownIds.Academy, TownIds.Academy, TownIds.Academy);
+        c.ShrineSchools(2, TownIds.Dungeon, TownIds.Academy, TownIds.Inferno, TownIds.Necropolis, TownIds.Dungeon);
+        c.ShrineSchools(3, TownIds.Haven, TownIds.Academy, TownIds.Necropolis);
+        c.ExactSite(BuiltInMapObjects.WarcrySiteId(1), 51, 51);
+        c.ExactSite(BuiltInMapObjects.WarcrySiteId(2), 42, 51);
 
         c.Rumours(
             "Stand just south of the crossed swords below Mootmark to challenge the riders. The astrologer watches from the east.",

@@ -28,6 +28,23 @@ opens with its story, has rumours of its own in the taverns, and quests at the S
 | The Crownlands | 128 × 128 | 6, two against two against two | Six duchies around the walled capital of a king without an heir |
 | World's Edge | 144 × 144, with an underground | 8 | Eight realms from the ice to the dunes on the last continent, with a dark country below |
 
+## Shrines and warcry sites
+
+The 16 maps have 120 spell shrines. Each has a school and level, with the spell drawn at
+game start. Look for Nature shrines in the Old Wood, Chaos in the Red Canyons and Arcana
+around Glacier Crown. World's Edge has all six schools at each of the three levels.
+
+The 20 warcry sites share a horn as their emblem. The drums add Intimidate and the fire
+court adds Terror. These are the **visit cells** in the editor's zero-based grid.
+
+| Warcry | Map and entrance |
+|---|---|
+| Rally | Harvest Vale (10,16), Barrowlands (29,35), Deepdelve (11,18), Saltfen Causeway (39,35), The Old Wood (36,41) |
+| Rally | Cinder Caldera (40,40), Shattered Coast (40,49), The Long Road (77,6), The Singing Stones (51,52), World's Edge (79,68) |
+| Intimidate | Deepdelve (53,50) underground, Glacier Crown (43,41), The Red Canyons (58,30), The Drowned Kingdom (50,13) |
+| Intimidate | Riverlands (56,60), The Singing Stones (43,52), World's Edge (85,84) |
+| Terror | The Dragon's Graveyard (45,29), The Crownlands (44,55), World's Edge (68,68) underground |
+
 ## Optional routes and finds
 
 The tavern rumours point to these sites. Coordinates use the map editor's zero-based grid

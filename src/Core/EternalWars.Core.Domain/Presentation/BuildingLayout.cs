@@ -56,18 +56,11 @@ public readonly record struct BuildingLayout(float Degrees, float Scale, float O
             return new(0, Math.Min(1, Math.Min(3 / width, 2 / depth)), 0);
         }
 
-        var shrine = site.Id.StartsWith("shrine.", StringComparison.Ordinal);
-        if (shrine && footprint.Rows is ["BBB", "BVB"])
+        if (site.Id.StartsWith("shrine.", StringComparison.Ordinal))
         {
-            // Keep the shrine's lectern on the left of the entrance.
-            return new(0, Math.Min(1, 2 / Math.Max(width, depth)), -.5f);
-        }
-
-        if (shrine && footprint.Rows is ["B", "V"] or ["BBB", ".V."])
-        {
-            // Leave the whole front row to the rider. The smaller shrine has only one cell behind it.
-            var size = Math.Min(1f, footprint.Width / width);
-            return new(0, size, 0, -.5f, StretchZ: Math.Min(1, .98f / (depth * size)));
+            // The approach is part of the mesh. Keep its axis on V, including on old two-column maps.
+            return footprint.Rows is ["BB", "BV"] ? WalkIn(footprint, width, depth)
+                : new(0, Math.Min(1, Math.Min(footprint.Width / width, footprint.Height / depth)), 0);
         }
 
         if (site.Id == BuiltInMapObjects.TownGate && footprint.Rows is ["BBB", ".V."])

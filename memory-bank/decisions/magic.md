@@ -22,6 +22,7 @@
 | [767](#adr-767-fly-grants-movement-until-the-end-of-the-day-2026-12-26) | Fly grants movement until the end of the day (2026-12-26) | landing rules superseded by ADR-768 |
 | [768](#adr-768-continuous-flight-and-forced-landings-on-the-route-2026-12-26) | Continuous flight and forced landings on the route (2026-12-26) | landing direction superseded by ADR-769 |
 | [769](#adr-769-interrupted-flights-land-only-ahead-on-the-route-2026-12-26) | Interrupted flights land only ahead on the route (2026-12-26) | implemented |
+| [825](#adr-825-school-shrines-and-warcry-sites-on-the-adventure-map-2026-12-28) | School shrines and warcry sites on the adventure map (2026-12-28) | implemented |
 
 
 ### ADR-047: Magic structure
@@ -474,3 +475,17 @@ Supersede the backward search in ADR-768. An interruption must preserve progress
 Land on the current cell if possible, otherwise at the first legal cell ahead. If that cell is the destination,
 complete the move normally. The validated flight already includes the cost of reaching that cell. Guarded
 landings still trigger encounters. Old replays can diverge where a flight previously reversed course.
+
+### ADR-825: School shrines and warcry sites on the adventure map (2026-12-28)
+
+**Status**: implemented. Extends ADR-120 and ADR-112.
+
+One generic shrine per level gave no visual clue about the school. Its offset model
+also made passable ground hard to identify. Use three [fitted layouts](../../docs/technical/asset-pipeline.md#shrines-training-and-service-landmarks)
+for all six schools and the three [warcry lessons](../../docs/design/adventure-map.md#magic).
+Show the school in fog memory without disclosing the spell. Keep the existing random
+shrine IDs and single draw from the level pool for older maps and the editor.
+
+Use the shrine map record and the hero's existing war lodge progress. Warcry sites need
+no spell field or random draw. Preserve existing map footprints, fixed lessons, saves
+and battle skill limits. Give the editor one random-school choice at each level.

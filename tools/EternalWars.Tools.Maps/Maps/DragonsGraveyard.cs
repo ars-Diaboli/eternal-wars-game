@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Towns;
 using static EternalWars.Core.Domain.Map.TerrainType;
 
 namespace EternalWars.Tools.Maps;
@@ -96,6 +97,11 @@ internal static partial class Atlas
             "In Marrow, where its heart was, the dead have begun to sweep the streets. They say they are expecting somebody.");
         c.QuestGate(36, 37, "the heart's threshold", QuestForms.Level(3,
             "The road to Marrow is barred. Only a hero of level 3 or higher may pass between these ribs."));
+
+        c.ShrineSchools(1, TownIds.Necropolis);
+        c.ShrineSchools(2, TownIds.Necropolis);
+        c.ShrineSchools(3, TownIds.Necropolis, TownIds.Inferno, TownIds.Dungeon);
+        c.ExactSite(BuiltInMapObjects.WarcrySiteId(3), 44, 28);
 
         c.Rumours(
             "The gate south of Marrow opens for a seasoned hero. Green riders take the long road round.",

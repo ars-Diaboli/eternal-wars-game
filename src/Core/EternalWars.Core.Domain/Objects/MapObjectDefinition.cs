@@ -99,7 +99,7 @@ public enum MapObjectKind
     /// <summary>One of two skills, once per hero level (<see cref="Objects.WitchHut"/>, ADR-079).</summary>
     WitchHut,
 
-    /// <summary>Teaches one spell of its level to a hero who can learn it, any number of times (<see cref="Objects.Shrine"/>, ADR-120).</summary>
+    /// <summary>Teaches one spell or the warcries through its level (<see cref="Objects.Shrine"/>, ADR-120).</summary>
     Shrine,
 
     /// <summary>Becomes a mine for whoever pays (<see cref="Objects.Deposit"/>, ADR-070).</summary>
@@ -198,7 +198,7 @@ public sealed record MapObjectDefinition(string Id, string Name, MapObjectKind K
     /// <summary>What a resource provider gives (ADR-068).</summary>
     public ProviderRule? Provider { get; init; }
 
-    /// <summary>How much of <see cref="Resource"/> a warehouse gives.</summary>
+    /// <summary>How much of <see cref="Resource"/> a warehouse gives, or the level a shrine teaches.</summary>
     public int Amount { get; init; }
 
     /// <summary>What a loot site gives (ADR-068).</summary>

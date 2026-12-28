@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-825**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-826**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -14,7 +14,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 34 |
 | [heroes.md](heroes.md) | Primary stats, skills and levels, specialties, Necromancy, governors, the tavern. | 24 |
 | [artifacts.md](artifacts.md) | Artifact slots, tiers and effects, assembled relics, the exchange screen. | 11 |
-| [magic.md](magic.md) | Schools, spell levels and ranks, guilds and spell books, scrolls, every battle and adventure spell. | 16 |
+| [magic.md](magic.md) | Schools, spell levels and ranks, guilds and spell books, scrolls, every battle and adventure spell. | 17 |
 | [combat.md](combat.md) | The battlefield, turn order, damage and cover, morale and luck, capabilities, war machines, deployment, sieges, the 3D battle scene. | 25 |
 | [ai.md](ai.md) | The adventure AI and the battle AI: targets, cost maps, estimates, spells, trading, arenas, faction balance runs. | 17 |
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 29 |
@@ -858,3 +858,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [822](presentation-battle.md#adr-822-tailored-creature-surfaces-and-movement-previews-2026-12-28) | presentation-battle | Tailored creature surfaces and movement previews (2026-12-28) | implemented |
 | [823](presentation-world.md#adr-823-one-cell-towers-for-removable-guards-2026-12-28) | presentation-world | One-cell towers for removable guards (2026-12-28) | implemented |
 | [824](presentation-battle.md#adr-824-separate-close-combat-meshes-from-the-travel-budget-2026-12-28) | presentation-battle | Separate close combat meshes from the travel budget (2026-12-28) | implemented |
+| [825](magic.md#adr-825-school-shrines-and-warcry-sites-on-the-adventure-map-2026-12-28) | magic | School shrines and warcry sites on the adventure map (2026-12-28) | implemented |

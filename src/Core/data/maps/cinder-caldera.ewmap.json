@@ -275,8 +275,8 @@
       "khOONKHHHHKKKKKJIKMPQRRRRRRQQQQQQQQQQQQQQQQQPPPPPPQQQPMMMNPPPPQSSSSSRRQQQ",
       "oiPPOKHHHHKKKKKKJKbfihgiiQQQQQQQQQQQQQQQPPPPPQQQQQQQQOMMMMPPPPQRSSSSSRRRR",
       "tkQQOKJHHJJKKKKKKLMcelnnhQQQQQQQQQQQQQQQPPPPPQQQRQQPPNMMMMPPPPQRSSSSSRRRR",
-      "piQPOMIHGGIJKLLLMPPQZaaqjQQQQQRQQQQQQQQQPPOPPQQRRhcefXLMMMNOOPQRSSSSSSSSS",
-      "lfQPLKJHGGEIJKLMOQQQQQcnmPQQQQRQQQQQQQPPPOOPPQQRlghhcHGJJKKKLMNRSSSSSSSgg",
+      "piQPOMIHGGIJKLLLMPPQZaaqjQQQQQRQQQQQQQQQPPPPPQQRRhcefXLMMMNOOPQRSSSSSSSSS",
+      "lfQPLKJHGGEIJKLMOQQQQQcnmPQQQQRQQQQQQQPPPPPPPQQRlghhcHGJJKKKLMNRSSSSSSSgg",
       "leQPLIIIIGDHJJJMQRQQQQQlmQQQQQRRRQQQQQPPPPOPPQQmklgieEEEEFFIKKNQSSSSRRSjp",
       "kdQQMIIIIFCGJJJMQRQQQQQPlQQQQQRRRRRRRQQPPPPPPQpmplfcgCDEEEEIKKMPQQQRRRRmt",
       "ogRRMIIIIFCGJJJMPQQQQQQQQQQQRRRRRRRRRQQQPPPPlllokigcCCDEEEEIKKMPQQQQQQQkp",
@@ -2885,7 +2885,7 @@
     {
       "kind": "shrine",
       "id": 256,
-      "definition": "shrine.1",
+      "definition": "shrine.1.inferno",
       "x": 30,
       "y": 62,
       "level": 0
@@ -3260,7 +3260,7 @@
     {
       "kind": "shrine",
       "id": 295,
-      "definition": "shrine.2",
+      "definition": "shrine.2.inferno",
       "x": 6,
       "y": 38,
       "level": 0
@@ -3512,7 +3512,7 @@
     {
       "kind": "shrine",
       "id": 321,
-      "definition": "shrine.2",
+      "definition": "shrine.2.inferno",
       "x": 55,
       "y": 44,
       "level": 0
@@ -8659,6 +8659,14 @@
       "definition": "magi.window.red",
       "x": 10,
       "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "shrine",
+      "id": 962,
+      "definition": "shrine.1.warcry",
+      "x": 40,
+      "y": 39,
       "level": 0
     }
   ],

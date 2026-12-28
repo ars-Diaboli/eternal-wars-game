@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Towns;
 using static EternalWars.Core.Domain.Map.TerrainType;
 
 namespace EternalWars.Tools.Maps;
@@ -99,6 +100,11 @@ internal static partial class Atlas
             "This year the lights are seen again above the peaks. Three valleys have each sent an army to learn who lit them.");
         c.ExactSite(DepositRules.Id(ResourceType.Crystal), 46, 43);
         c.Border(ObjectColour.Blue, (42, 43), (8, 25));
+
+        c.ShrineSchools(1, TownIds.Haven, TownIds.Academy);
+        c.ShrineSchools(2, TownIds.Academy, TownIds.Haven);
+        c.ShrineSchools(3, TownIds.Academy, TownIds.Academy, TownIds.Academy, TownIds.Dungeon, TownIds.Sylvan);
+        c.ExactSite(BuiltInMapObjects.WarcrySiteId(2), 42, 40);
 
         c.Rumours(
             "The blue keymaster camps beside the Star College. His key opens the western pass.",

@@ -604,6 +604,7 @@ card.unknown,Resultado desconocido
 card.unchanged,Sin cambios inmediatos
 card.full,{hero} no tiene sitio para el artefacto: {artifact}.
 card.spell,{hero} aprende el hechizo {spell}.
+card.warcries,{hero} ahora conoce estos gritos de guerra – {calls}. La habilidad Grito de guerra determina cuáles puede usar en combate.
 card.key,{hero} recibe una llave: {colour}.
 card.captured,{site} pasa a manos de {player}.
 notice.collected,{hero} recoge {resources}.
@@ -3951,7 +3952,7 @@ editor.object.random-spell,Hechizo de nivel {level} al azar (se sortea al empeza
 editor.object.rolled-start,Se sortea al empezar
 editor.object.skills,Habilidades
 editor.object.skills-tip,Fija las dos o deja las dos al azar; deben ser distintas.
-editor.object.shrines-differ,Las ermitas son de niveles distintos: selecciona ermitas de un solo nivel para fijar su hechizo
+editor.object.shrines-differ,Selecciona ermitas de la misma escuela y nivel para fijar su hechizo.
 editor.object.drawn-start,Se sortea al empezar
 editor.object.fixed-values,"Valores fijos (si no, al azar)"
 editor.object.gold,Oro
@@ -4574,6 +4575,8 @@ check.tournament.richer-mines,La zona de inicio de {rich} es mucho más rica que
 check.tournament.richer-treasure,"La zona de inicio de {rich} es mucho más rica que la de {poor}: tesoros por valor de {gold} de oro frente a {fewer} (el generador permite que inicios semejantes se aparten un {percent} % de su media, al menos {slack} de oro)."
 check.shrine.not-a-spell,«{spell}» no es un hechizo.
 check.shrine.spell-level,"{spell} es un hechizo de nivel {level}, no de nivel {needed}."
+check.shrine.spell-school,{spell} pertenece a otra escuela de magia.
+check.shrine.warcry,Un lugar de gritos de guerra no puede enseñar hechizos.
 check.week-events.skip,"Los eventos semanales pueden empezar tras 0 a {max} semanas, no {weeks}."
 check.week-events.unknown-faction,Los eventos semanales nombran una facción desconocida: «{faction}».
 check.new-map.size,Un mapa tiene de {min} a {max} casillas de lado.
@@ -4754,6 +4757,8 @@ browse.rule.altar,Acepta criaturas o artefactos a cambio de experiencia.
 browse.rule.sphinx,Plantea un acertijo una vez por héroe: recompensa o castigo.
 browse.rule.witch-hut,Enseña una de dos habilidades.
 browse.rule.shrine,Enseña un hechizo de nivel {level} al héroe que pueda aprenderlo.
+browse.rule.random-shrine,"Si no eliges un hechizo, al empezar se sortea uno de nivel {level} de cualquier escuela."
+browse.rule.warcry,Enseña {calls}. Su uso en combate depende de la habilidad Grito de guerra.
 browse.rule.skill-school,Vende lecciones de habilidades por oro y recursos raros.
 browse.rule.obelisk,Muestra una parte del mapa del Grial.
 browse.rule.combat-place,Donde se libra la batalla de un mapa de arena.
@@ -4787,6 +4792,9 @@ browse.category.banks,Guaridas
 browse.category.events,Eventos y misiones
 browse.category.scenery,Paisaje
 browse.group.random,Al azar
+browse.group.shrines,Ermitas
+browse.random-school,Escuela al azar
+browse.shrine,Ermita {level} · {school}
 browse.group.mines,Minas
 browse.group.abandoned-mines,Minas abandonadas
 browse.group.deposits,Yacimientos
@@ -4812,7 +4820,8 @@ browse.words.marketplace,comercio recurso
 browse.words.buff,bonificación moral suerte movimiento maná
 browse.words.training,bonificación experiencia ataque defensa poder conocimiento
 browse.words.skill,habilidad aprender
-browse.words.shrine,hechizo aprender
+browse.words.shrine,hechizo aprender nivel
+browse.words.warcry,grito de guerra aprender nivel {level}
 browse.words.border,llave frontera
 browse.words.quest,misión
 browse.words.riddle,acertijo

@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Towns;
 using static EternalWars.Core.Domain.Map.TerrainType;
 
 namespace EternalWars.Tools.Maps;
@@ -126,6 +127,10 @@ internal static partial class Atlas
             "Ferrymoot has always belonged to both sides on alternate days. Last market day nobody could agree which day it was.");
         c.Outpost(BuiltInMapObjects.VerticalGarrison, 61, 58, ("haven.footman", 24), ("haven.archer", 10));
         c.Lookout(ObjectColour.Green, (60, 54), (55, 28), (63, 82));
+
+        c.ShrineSchools(1, TownIds.Haven, TownIds.Haven, TownIds.Haven, TownIds.Haven, TownIds.Academy, TownIds.Sylvan);
+        c.ShrineSchools(2, TownIds.Academy, TownIds.Sylvan, TownIds.Sylvan, TownIds.Sylvan);
+        c.ExactSite(BuiltInMapObjects.WarcrySiteId(2), 55, 59);
 
         c.Rumours(
             "The green windows upriver and downriver both look over the east road on Ferryman's Isle.",

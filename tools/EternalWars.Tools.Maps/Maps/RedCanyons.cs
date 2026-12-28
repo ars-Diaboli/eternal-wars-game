@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Towns;
 using static EternalWars.Core.Domain.Map.TerrainType;
 
 namespace EternalWars.Tools.Maps;
@@ -114,6 +115,10 @@ internal static partial class Atlas
             "In the middle of the maze lies the Still Water, which has never been dry. Three clans have set out for it on the same morning.");
         c.ExactSite(DepositRules.Id(ResourceType.Gold), 55, 27);
         c.Border(ObjectColour.Red, (51, 20), (44, 37));
+
+        c.ShrineSchools(1, TownIds.Inferno);
+        c.ShrineSchools(2, TownIds.Inferno);
+        c.ExactSite(BuiltInMapObjects.WarcrySiteId(2), 57, 29);
 
         c.Rumours(
             "The red keymaster pitched his tent north of the oasis. His gate opens the short road along its western rim.",

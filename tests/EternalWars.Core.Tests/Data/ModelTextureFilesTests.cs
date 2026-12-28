@@ -137,12 +137,15 @@ public class ModelTextureFilesTests
                 issues.Add($"{name} exceeds its footprint or skyline ({max - min})");
             }
 
-            // Reproduce SceneryModel.Place's centring. Keep a narrower passage between paired single-tile posts.
+            // Shrines are authored for the current layouts. Older meshes such as gates and
+            // temples still use the legacy entrance. Check both fitted placements below.
             var centre = (max + min) * .5f;
-            var (dx, dy) = footprint.VisitOffset;
-            var x = centre.X + dx - ((footprint.Width - 1) * .5f);
-            var z = centre.Z + dy - ((footprint.Height - 1) * .5f);
-            var clearance = footprint.Width * footprint.Height == 1 ? .19f : .45f;
+            var shrine = name.StartsWith("object_shrine_", StringComparison.Ordinal);
+            var authored = shrine ? site.Footprint : footprint;
+            var (dx, dy) = authored.VisitOffset;
+            var x = centre.X + dx - ((authored.Width - 1) * .5f);
+            var z = centre.Z + dy - ((authored.Height - 1) * .5f);
+            var clearance = authored.Width * authored.Height == 1 ? .19f : .45f;
             if (!site.Footprint.IsAdjacent && !footprint.IsAdjacent &&
                 points.Any(p => p.Y > .11f && Math.Abs(p.X - x) < clearance && Math.Abs(p.Z - z) < clearance))
             {
@@ -168,6 +171,7 @@ public class ModelTextureFilesTests
                         : new BuildingLayout(0, Math.Min(1, Math.Min(fp.Width / across, fp.Height / along)), 0);
                     var (sin, cos) = MathF.SinCos(fit.Degrees * MathF.PI / 180);
                     var pass = placed.CanRotate ? .48f : fp.Width * fp.Height == 1 ? .19f : site.Footprint.IsAdjacent ? .5f : .29f;
+                    if (shrine) pass = .45f;
                     var occupied = false;
                     if (placed.CanRotate) Assert.InRange(across * fit.Scale * fit.StretchX, 2.5f, 3f);
                     foreach (var point in points)

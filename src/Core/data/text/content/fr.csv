@@ -653,9 +653,30 @@ War academy,Académie de guerre
 Obelisk,Obélisque
 Combat place,Lieu de combat
 Combat place (vertical),Lieu de combat (vertical)
-Shrine (level 1 spell),Oratoire (sort de niveau 1)
-Shrine (level 2 spell),Oratoire (sort de niveau 2)
-Shrine (level 3 spell),Oratoire (sort de niveau 3)
+Random school shrine (level 1),Oratoire d’une école aléatoire (niveau 1)
+Light shrine (level 1),Oratoire de la Lumière (niveau 1)
+Nature shrine (level 1),Oratoire de la Nature (niveau 1)
+Arcana shrine (level 1),Oratoire des Arcanes (niveau 1)
+Death shrine (level 1),Oratoire de la Mort (niveau 1)
+Chaos shrine (level 1),Oratoire du Chaos (niveau 1)
+Shadow shrine (level 1),Oratoire de l’Ombre (niveau 1)
+Warcry site (Rally),Site de cris de guerre (Ralliement)
+Random school shrine (level 2),Oratoire d’une école aléatoire (niveau 2)
+Light shrine (level 2),Oratoire de la Lumière (niveau 2)
+Nature shrine (level 2),Oratoire de la Nature (niveau 2)
+Arcana shrine (level 2),Oratoire des Arcanes (niveau 2)
+Death shrine (level 2),Oratoire de la Mort (niveau 2)
+Chaos shrine (level 2),Oratoire du Chaos (niveau 2)
+Shadow shrine (level 2),Oratoire de l’Ombre (niveau 2)
+Warcry site (Intimidate),Site de cris de guerre (Intimidation)
+Random school shrine (level 3),Oratoire d’une école aléatoire (niveau 3)
+Light shrine (level 3),Oratoire de la Lumière (niveau 3)
+Nature shrine (level 3),Oratoire de la Nature (niveau 3)
+Arcana shrine (level 3),Oratoire des Arcanes (niveau 3)
+Death shrine (level 3),Oratoire de la Mort (niveau 3)
+Chaos shrine (level 3),Oratoire du Chaos (niveau 3)
+Shadow shrine (level 3),Oratoire de l’Ombre (niveau 3)
+Warcry site (Terror),Site de cris de guerre (Terreur)
 Astrologer's tower,Tour de l'astrologue
 Pandora's box,Boîte de Pandore
 Seer's hut,Hutte du voyant

@@ -953,7 +953,7 @@
     {
       "kind": "shrine",
       "id": 63,
-      "definition": "shrine.3",
+      "definition": "shrine.3.academy",
       "x": 22,
       "y": 14,
       "level": 0
@@ -1398,7 +1398,7 @@
     {
       "kind": "shrine",
       "id": 111,
-      "definition": "shrine.3",
+      "definition": "shrine.3.academy",
       "x": 15,
       "y": 52,
       "level": 0
@@ -1830,7 +1830,7 @@
     {
       "kind": "shrine",
       "id": 158,
-      "definition": "shrine.3",
+      "definition": "shrine.3.academy",
       "x": 59,
       "y": 52,
       "level": 0
@@ -2324,7 +2324,7 @@
     {
       "kind": "shrine",
       "id": 210,
-      "definition": "shrine.1",
+      "definition": "shrine.1.haven",
       "x": 26,
       "y": 35,
       "level": 0
@@ -2375,7 +2375,7 @@
     {
       "kind": "shrine",
       "id": 215,
-      "definition": "shrine.2",
+      "definition": "shrine.2.academy",
       "x": 26,
       "y": 47,
       "level": 0
@@ -2396,7 +2396,7 @@
     {
       "kind": "shrine",
       "id": 217,
-      "definition": "shrine.3",
+      "definition": "shrine.3.dungeon",
       "x": 45,
       "y": 36,
       "level": 0
@@ -2974,7 +2974,7 @@
     {
       "kind": "shrine",
       "id": 278,
-      "definition": "shrine.1",
+      "definition": "shrine.1.academy",
       "x": 4,
       "y": 9,
       "level": 0
@@ -3464,7 +3464,7 @@
     {
       "kind": "shrine",
       "id": 329,
-      "definition": "shrine.2",
+      "definition": "shrine.2.haven",
       "x": 59,
       "y": 11,
       "level": 0
@@ -3485,7 +3485,7 @@
     {
       "kind": "shrine",
       "id": 331,
-      "definition": "shrine.3",
+      "definition": "shrine.3.sylvan",
       "x": 74,
       "y": 12,
       "level": 0
@@ -10488,6 +10488,14 @@
       "definition": "border.gate.blue",
       "x": 8,
       "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "shrine",
+      "id": 1198,
+      "definition": "shrine.2.warcry",
+      "x": 42,
+      "y": 40,
       "level": 0
     }
   ],

@@ -46,6 +46,16 @@ public sealed class ProgressionService(GameState state, IEventPublisher events) 
         }
     }
 
+    /// <summary>A war lodge or field site teaches every call through its level. The Warcry skill limits battle use.</summary>
+    internal void TeachWarcries(Hero hero, MapObjectId source, int level)
+    {
+        if (level > hero.WarcriesLearned)
+        {
+            hero.WarcriesLearned = level;
+            events.Publish(new WarcriesLearned(hero.Id, source, level));
+        }
+    }
+
     /// <summary>A map object raises a primary stat (ADR-068).</summary>
     internal void RaiseStat(Hero hero, PrimaryStat stat, int amount)
     {

@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Towns;
 using static EternalWars.Core.Domain.Map.TerrainType;
 
 namespace EternalWars.Tools.Maps;
@@ -108,6 +109,11 @@ internal static partial class Atlas
             "Candlebury has kept a light in every window since the first king was laid under the hill. This autumn the lights began to go out, one after another.",
             "Across the downs, Mournhold has opened its gates. The barrows lie halfway between the two.");
         c.Lookout(ObjectColour.Black, (31, 35), (35, 18), (32, 56));
+
+        c.ShrineSchools(1, TownIds.Necropolis, TownIds.Haven);
+        c.ShrineSchools(2, TownIds.Haven);
+        c.ShrineSchools(3, TownIds.Necropolis, TownIds.Dungeon);
+        c.ExactSite(BuiltInMapObjects.WarcrySiteId(1), 29, 34);
 
         c.Rumours(
             "From the heath or Lychgate, look through black glass. The same eye watches the barrows.",

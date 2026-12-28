@@ -1,7 +1,9 @@
 using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Localisation;
+using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 
@@ -214,6 +216,9 @@ public sealed class BrowserCatalog
                 }
 
                 break;
+            case MapObjectKind.Shrine:
+                yield return Lesson(definition, category);
+                break;
             default:
                 yield return new(definition.Id, Texts.Shown(definition.Name), category, GroupOf(definition), definition)
                 {
@@ -230,6 +235,34 @@ public sealed class BrowserCatalog
                 };
                 break;
         }
+    }
+
+    // Keep random-school placements separate from the brush's immediate choice among fixed schools of the same level.
+    private static BrowserEntry Lesson(MapObjectDefinition site, BrowserCategory category)
+    {
+        if (ShrineRules.IsWarcry(site))
+        {
+            var group = Texts.Line("book.hero-spell-book.warcries");
+            return new(site.Id, Texts.Shown(site.Name), category, group, site)
+            {
+                Order = site.Amount,
+                Words = Words(category, group, Texts.Line("browse.words.warcry", ("level", site.Amount))),
+                Rule = Texts.Line("browse.rule.warcry", ("calls", AdventureIntel.WarcryLesson(site.Amount))),
+            };
+        }
+
+        var school = ShrineRules.School(site);
+        var name = school is { } magic ? BuiltInSkills.Schools[magic] : Texts.Line("browse.random-school");
+        var title = Texts.Line("browse.shrine", ("level", site.Amount), ("school", name));
+        var heading = school is null ? Texts.Line("browse.group.random") : Texts.Line("browse.group.shrines");
+        return new(site.Id, title, category, heading, site)
+        {
+            Order = site.Amount,
+            Words = Words(category, heading, Texts.Line("browse.words.shrine"),
+                school is { } town ? Texts.Shown(BuiltInMapObjects.TownName(town)) : Texts.Line("browse.words.random")),
+            Rule = school is null ? Texts.Line("browse.rule.random-shrine", ("level", site.Amount))
+                : Texts.Line("browse.rule.shrine", ("level", site.Amount)),
+        };
     }
 
     private static string GroupOf(MapObjectDefinition definition) => definition.Kind switch
@@ -291,7 +324,6 @@ public sealed class BrowserCatalog
             MapObjectKind.Buff => Texts.Line("browse.words.buff"),
             MapObjectKind.Training => Texts.Line("browse.words.training"),
             MapObjectKind.WitchHut or MapObjectKind.SkillSchool => Texts.Line("browse.words.skill"),
-            MapObjectKind.Shrine => Texts.Line("browse.words.shrine"),
             MapObjectKind.KeymasterTent or MapObjectKind.BorderPost => Texts.Line("browse.words.border"),
             MapObjectKind.SeerHut or MapObjectKind.QuestGuard or MapObjectKind.QuestGate => Texts.Line("browse.words.quest"),
             MapObjectKind.PandorasBox => Texts.Line("browse.words.box"),
@@ -336,7 +368,6 @@ public sealed class BrowserCatalog
         MapObjectKind.SacrificialAltar => Texts.Line("browse.rule.altar"),
         MapObjectKind.Sphinx => Texts.Line("browse.rule.sphinx"),
         MapObjectKind.WitchHut => Texts.Line("browse.rule.witch-hut"),
-        MapObjectKind.Shrine => Texts.Line("browse.rule.shrine", ("level", d.Amount)),
         MapObjectKind.SkillSchool => Texts.Line("browse.rule.skill-school"),
         MapObjectKind.Obelisk => Texts.Line("browse.rule.obelisk"),
         MapObjectKind.CombatPlace => Texts.Line("browse.rule.combat-place"),

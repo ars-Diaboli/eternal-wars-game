@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Towns;
 using static EternalWars.Core.Domain.Map.TerrainType;
 
 namespace EternalWars.Tools.Maps;
@@ -100,6 +101,9 @@ internal static partial class Atlas
             "Everything that is worth stealing has gone along the Long Road: salt and silk one way, furs and iron the other.",
             "The toll at Tollbridge has not been paid since spring. In the west and in the east they are arguing about who should collect it.");
         c.ExactSite(BuiltInMapObjects.TownGate, 78, 12);
+
+        c.ShrineSchools(3, TownIds.Academy);
+        c.ExactSite(BuiltInMapObjects.WarcrySiteId(1), 77, 5);
 
         c.Rumours(
             "In the Upper Pastures there is a gate that opens onto your own town square, wherever that may be.",

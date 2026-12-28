@@ -289,6 +289,20 @@ internal sealed class MapObjectRewardVisits(
     /// <summary>A shrine teaches its spell to a hero who can learn it and does not know it yet (ADR-120); otherwise it says why not.</summary>
     internal void Worship(Hero hero, Shrine shrine)
     {
+        if (ShrineRules.IsWarcry(shrine.Definition))
+        {
+            if (hero.WarcriesLearned >= shrine.SpellLevel)
+            {
+                Events.Publish(new MapObjectFoundEmpty(hero.Id, shrine.Id));
+            }
+            else
+            {
+                progression.TeachWarcries(hero, shrine.Id, shrine.SpellLevel);
+            }
+
+            return;
+        }
+
         if (shrine.Spell is not { } id || !State.Spells.TryGet(id, out var spell))
         {
             return;

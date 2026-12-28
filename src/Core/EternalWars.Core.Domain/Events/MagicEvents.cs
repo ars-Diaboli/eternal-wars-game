@@ -3,7 +3,7 @@ using EternalWars.Core.Events;
 
 namespace EternalWars.Core.Domain.Events;
 
-/// <summary>A hero learned spells from a town's mage guild (ADR-110), in guild order.</summary>
+/// <summary>A hero learned spells from a town's mage guild (ADR-110) or a shrine. Town is the teaching object's id.</summary>
 [SeenBy(Audience.Witnesses)]
 public sealed record SpellsLearned(HeroId Hero, MapObjectId Town, IReadOnlyList<Common.SpellId> Spells) : IEvent;
 
@@ -17,7 +17,10 @@ public sealed record SpellsRaised(HeroId Hero, MapObjectId Town, IReadOnlyList<S
 /// <summary>A spell at a rank (1–3).</summary>
 public sealed record SpellRank(Common.SpellId Spell, int Rank);
 
-/// <summary>A hero learned the warcries up to <paramref name="Level"/> at a town's war lodge (ADR-071, placeholder).</summary>
+/// <summary>
+/// Published after a war lodge or field lesson raises a hero's known warcries through <paramref name="Level"/> (ADR-071).
+/// Town identifies the teaching object.
+/// </summary>
 [SeenBy(Audience.Witnesses)]
 public sealed record WarcriesLearned(HeroId Hero, MapObjectId Town, int Level) : IEvent;
 

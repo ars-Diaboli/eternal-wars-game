@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Towns;
 using static EternalWars.Core.Domain.Map.TerrainType;
 
 namespace EternalWars.Tools.Maps;
@@ -136,6 +137,10 @@ internal static partial class Atlas
             "The king died in the spring, at table, before he could finish the sentence. The word he was about to say was a name.",
             "His guard still holds Kingsholm and lets nobody in. Six duchies have mustered. Each duke has sworn himself to the one on the far side of the realm, for now.");
         c.Outpost(BuiltInMapObjects.Garrison, 81, 53, ("haven.pikeman", 22), ("haven.archer", 12));
+
+        c.ShrineSchools(1, TownIds.Haven, TownIds.Academy, TownIds.Haven, TownIds.Sylvan, TownIds.Sylvan, TownIds.Sylvan);
+        c.ShrineSchools(2, TownIds.Haven, TownIds.Haven, TownIds.Sylvan, TownIds.Haven, TownIds.Academy);
+        c.ExactSite(BuiltInMapObjects.WarcrySiteId(3), 43, 54);
 
         c.Rumours(
             "The eastern watch still guards the road to Kingsholm. Nobody has told them the king is dead.",

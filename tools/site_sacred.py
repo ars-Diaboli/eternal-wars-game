@@ -1,4 +1,4 @@
-"""Original architecture for spell shrines, places of worship and magical travel."""
+"""Original architecture for places of worship and magical travel."""
 from functools import partial
 from math import cos, sin, tau
 
@@ -114,152 +114,6 @@ def ogive(x, z, top, half, palette=ashlar):
         for j in range(5):
             beam(at(j/5), at((j+1)/5), .082, choose(palette), 1.49)
     strip((x, top-.114, z), (x, top+.039, z), palette[0], [(0, .037), (1, .073)], 5)
-
-
-def pinnacle(x, z, y, radius, height, tiles, jewel, level):
-    # Steep, lapped slate courses with a flared skirt and gilt finial.
-    depth = .392 if level < 3 else radius
-
-    def course(t):
-        return (x, y+t*height, z), radius*(.035+.965*(1-t)**1.39)
-
-    for i in range(6):
-        a, r = course(i/6)
-        b, q = course((i+1)/6)
-        strip(a, b, tiles[i%len(tiles)], [(0, r), (.15, r*.926), (1, q*.883)],
-              8, tau/16, aspect=depth/radius)
-    for i in range(8):
-        angle = (i+.5)*tau/8
-        path = []
-        for t in (0, .28, .63, .94):
-            point, r = course(t)
-            path.append((x+cos(angle)*r, point[1], z+sin(angle)*r*depth/radius))
-        for a, b in zip(path, path[1:]):
-            rod(a, b, .014, bronzework, 4)
-    turned(x, z, brass, [(y+height-.055, .045), (y+height+.052, .058)], 7)
-    gem(x, y+height+.119, z, .074, jewel)
-
-
-def folio(x, z, r):
-    # A red leather binding beneath two banks of arched parchment.
-    step(x, z, 0, 2.46*r, 2.01*r, .144, choose(ashlar))
-    column(x, z, .136, .503, .456*r)
-    step(x, z, .493, 2.08*r, 1.32*r, .083, umber)
-    for s in (-1, 1):
-        beam((x, .577, z), (x+s*r, .649, z), .035, "6a3027", 1.25*r/.035)
-        for i in range(3):
-            a = (x+s*r*.308*i, .608+.035*min(i, 2), z)
-            b = (x+s*r*.308*(i+1), .608+.035*min(i+1, 2)-.009*(i == 2), z)
-            beam(a, b, .053, "ffe9b7", 1.17*r/.053)
-        for j in range(4):
-            v = z+(.237*j-.35)*r
-            rod((x+s*.21*r, .662, v), (x+s*.763*r, .714, v), .009, umber, 4)
-    box(x, .624, z+.283*r, .031, .031, .838*r, "8c3328")
-
-
-def reliquary(width, level, cornice, span):
-    """Keep the peak count clear above a deep ashlar niche for each lamp."""
-    for i in range(level):
-        x = (i+.5-level/2)*span
-        # A slate drip edge casts a continuous shadow on the corbels.
-        step(x, -.471, cornice+.078, span+.056, .882, .054, "4c4a49")
-        for side in (-1, 1):
-            if side == -1 and i:
-                continue  # Adjacent bays share a pier.
-            u = x+side*(span*.5-.018)
-            for j in range(5):
-                box(u, .207+j*.147, -.161, .137, .146, .19 if j%2 else .153,
-                    choose(gothic.ashlar), .04)
-            beam((u, cornice-.274, -.197), (u, cornice+.064, -.048), .072, "655945")
-        for j in range(6):
-            u = x+(j-2.5)*span/6
-            box(u, cornice+.095, -.076, span/6-.004, rand(.044,.075), .147,
-                choose(("6e716e", "928877", "817365", "848278")), .065)
-        # A deep archivolt, with blue-grey soffit and a chipped keystone.
-        def vault(t):
-            return x+span*.421*cos(t), cornice-.357+.357*sin(t), -.108
-        for j in range(9):
-            a, b = vault(tau*j/18), vault(tau*(j+.978)/18)
-            beam(a, b, .077 if j != 4 else .104, choose(gothic.ashlar), 1.65)
-        box(x, .236, -.139, .83*span, .084, .2, "817566", .028)
-    # Make the step visible beside the book, leaving the approach low.
-    x = .243 if level == 1 else .451
-    for j in range(3):
-        joint = .04 if j%2 else -.041
-        for side in (-1, 1):
-            w = (.22 if level == 1 else .31)-side*joint
-            step(x+joint+side*w*.5, -.061+j*.108, .013, w-.009, .116,
-                 .128-.04*j, choose(gothic.ashlar))
-    # A bronze incense dish holds uneven wax stubs by the lectern.
-    x = -.326 if level == 1 else -.732
-    z = .593 if level == 1 else .685
-    turned(x, z, bronzework, [(.002,.079),(.049,.072),(.116,.144),(.134,.136)], 11)
-    turned(x, z, "342c29", [(.131,.124),(.136,.117)], 11)
-    for dx, dz, h in ((-.067,.005,.207),(.008,-.064,.252),(.049,.031,.18)):
-        turned(x+dx, z+dz, "e3c88e", [(.134,.034),(h,.031)], 7)
-        gem(x+dx,h+.018,z+dz,.015,honey)
-    for s in (-1, 1):
-        for j in range(6):
-            u = s*(width*.5-.057)
-            box(u, .221+j*.139, -.437, .117, .139, .387 if j%2 else .46,
-                choose(gothic.ashlar), .044)
-        with finish("Earth"):
-            for j in range(7):
-                m.rubble(u,.009,j*.056-.124,rand(.033,.077),rand(.036,.076),choose(m.moss))
-
-
-def shrine(level):
-    tiles, jewel = [
-        (("376368", "45757c", "3e6872"), "8eedf0"),
-        (("304464", "435577", "354a6a"), "709fff"),
-        (("57465e", "423952", "685072"), "dc9efa")
-    ][level-1]
-    # One illuminated bay and one spire for every spell tier.
-    width = (1.036, 1.684, 1.811)[level-1]
-    span = (width-.231)/level
-    cornice = 1.008+.082*level
-    paving(.243 if level == 1 else .451, .454 if level == 1 else .641)
-    foundation(0, -.489, width, .833)
-    step(0, -.493, .129, width-.065, .739, .103, choose(ashlar))
-    box(0, .213, -.775, width-.183, cornice-.213, .113, "594f4c")
-    for i in range(level+1):
-        x = (i-level/2)*span
-        for z in (-.728, -.224):
-            column(x, z, .201, cornice, .073, choose(ashlar))
-            for j in range(4):
-                t = j*tau/4
-                rod((x+.073*cos(t), .291, z+.073*sin(t)),
-                    (x+.061*cos(t), cornice-.103, z+.061*sin(t)), .023, choose(ashlar), 5)
-        beam((x, cornice-.018, -.823), (x, cornice-.018, -.14), .087, oak)
-        if i == level:
-            continue
-        u = x+span/2
-        ogive(u, -.187, cornice-.026, span*.499)
-        lancet(u, .271, -.716, span*.686, cornice-.305, jewel)
-        # A continuous ledge of interlocking slabs under each tower.
-        pitch = width/level
-        step((i+.5-level/2)*pitch, -.481, cornice, pitch-.004, .796, .109, "615d59")
-        for j in range(4):
-            box(u+(j-1.5)*span/4, cornice-.047, -.132, span*.176, .116, .129,
-                choose(gothic.ashlar), .045)
-        for j in range(5):
-            box(u+(j-2)*span*.164, .223, -.453, span*.161, .026, .383,
-                choose(gothic.ashlar))
-        height = .499+.051*level+(.247 if level == 3 and i == 1 else 0)
-        # Compensate for the shallower single-row fit and leave each skirt clear of its neighbour.
-        radius = min(.303, span*.46)
-        pinnacle(u, -.477, cornice+.101, radius, height, tiles, jewel, level)
-        rod((u, cornice, -.423), (u, cornice-.338, -.423), .024, brass)
-        gem(u, cornice-.417, -.423, .085, jewel)
-        for s in (-1, 1):
-            beam((u+s*span*.44, cornice-.212, -.431), (u, cornice, -.431), .052, oak)
-    for s in (-1, 1):
-        gothic.creeper(s*(width/2-.133), cornice, -.159, rand(.379, .65))
-    folio(-.254 if level == 1 else -.488, .298, .197 if level == 1 else .312)
-    if level > 1:
-        for s in (-1, 1):
-            votive(-.48+s*.26, .526, .124, .217, .06)
-    reliquary(width, level, cornice, span)
 
 
 def threshold(width, dark=False):
@@ -958,7 +812,6 @@ def star_axis():
 
 
 MODELS = {
-    **{f"shrine.{n}": partial(shrine, n) for n in range(1, 4)},
     "monolith.two-way": partial(portal, 0),
     "monolith.entrance": partial(portal, 1),
     "monolith.exit": partial(portal, -1),

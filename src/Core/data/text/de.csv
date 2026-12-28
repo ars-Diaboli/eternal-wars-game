@@ -604,6 +604,7 @@ card.unknown,Ausgang unbekannt
 card.unchanged,Keine sofortige Änderung
 card.full,{hero} hat keinen Platz für {artifact}.
 card.spell,{hero} lernt {spell}.
+card.warcries,"{hero} kennt jetzt folgende Kriegsschreie – {calls}. Das Talent Kriegsschrei bestimmt, welche im Kampf einsetzbar sind."
 card.key,{hero} erhält den Schlüssel ({colour}).
 card.captured,{site} gehört jetzt {player}.
 notice.collected,{hero} sammelt {resources} ein.
@@ -3951,7 +3952,7 @@ editor.object.random-spell,Zufälliger Zauber der Stufe {level} (beim Start ausg
 editor.object.rolled-start,Beim Start ausgelost
 editor.object.skills,Fertigkeiten
 editor.object.skills-tip,Beide setzen oder beide auslosen lassen; sie müssen sich unterscheiden.
-editor.object.shrines-differ,"Die Schreine haben verschiedene Stufen: Schreine einer Stufe auswählen, um ihren Zauber zu setzen"
+editor.object.shrines-differ,"Wählt Schreine derselben Schule und Stufe, um ihren Zauber festzulegen."
 editor.object.drawn-start,Beim Start ausgelost
 editor.object.fixed-values,Feste Werte (sonst ausgelost)
 editor.object.gold,Gold
@@ -4574,6 +4575,8 @@ check.tournament.richer-mines,Die Startzone von {rich} ist viel reicher als die 
 check.tournament.richer-treasure,"Die Startzone von {rich} ist viel reicher als die von {poor}: Schätze im Wert von {gold} Gold gegen {fewer} (der Generator lässt gleiche Starts {percent} % vom Mittel abweichen, mindestens {slack} Gold)."
 check.shrine.not-a-spell,„{spell}“ ist kein Zauber.
 check.shrine.spell-level,"{spell} ist ein Zauber der Stufe {level}, nicht der Stufe {needed}."
+check.shrine.spell-school,{spell} gehört zu einer anderen Magieschule.
+check.shrine.warcry,An einer Stätte der Kriegsschreie lassen sich keine Zauber lernen.
 check.week-events.skip,"Wochenereignisse dürfen nach 0 bis {max} Wochen beginnen, nicht nach {weeks}."
 check.week-events.unknown-faction,Die Wochenereignisse nennen eine unbekannte Fraktion „{faction}“.
 check.new-map.size,Eine Karte hat {min} bis {max} Felder je Seite.
@@ -4754,6 +4757,8 @@ browse.rule.altar,Nimmt Kreaturen oder Artefakte und gibt Erfahrung.
 browse.rule.sphinx,"Stellt ein Rätsel, einmal pro Held: Lohn oder Strafe."
 browse.rule.witch-hut,Lehrt eine von zwei Fertigkeiten.
 browse.rule.shrine,"Lehrt einen Zauber der Stufe {level}, sofern der Held ihn lernen kann."
+browse.rule.random-shrine,"Lost bei Spielbeginn einen Zauber der Stufe {level} aus allen Schulen aus, sofern keiner festgelegt wurde."
+browse.rule.warcry,Lehrt {calls}. Der Einsatz im Kampf hängt vom Talent Kriegsschrei ab.
 browse.rule.skill-school,Verkauft Lektionen in Fertigkeiten für Gold und seltene Rohstoffe.
 browse.rule.obelisk,Zeigt einen Teil der Rätselkarte rund um den Gral.
 browse.rule.combat-place,Hier wird die Schlacht einer Arenakarte geschlagen.
@@ -4787,6 +4792,9 @@ browse.category.banks,Banken
 browse.category.events,Ereignisse und Quests
 browse.category.scenery,Szenerie
 browse.group.random,Zufall
+browse.group.shrines,Schreine
+browse.random-school,Zufällige Schule
+browse.shrine,Schrein {level} · {school}
 browse.group.mines,Minen
 browse.group.abandoned-mines,Verlassene Minen
 browse.group.deposits,Vorkommen
@@ -4812,7 +4820,8 @@ browse.words.marketplace,handel rohstoff
 browse.words.buff,bonus moral glück bewegung mana
 browse.words.training,bonus erfahrung angriff verteidigung zauberkraft wissen
 browse.words.skill,fertigkeit lernen
-browse.words.shrine,zauber lernen
+browse.words.shrine,zauber lernen stufe
+browse.words.warcry,kriegsschrei lernen stufe {level}
 browse.words.border,schlüssel grenze
 browse.words.quest,quest
 browse.words.riddle,rätsel

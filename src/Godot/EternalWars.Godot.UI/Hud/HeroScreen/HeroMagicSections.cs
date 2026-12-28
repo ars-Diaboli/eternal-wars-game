@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Commands;
+using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
@@ -45,5 +46,5 @@ internal sealed class SpellBookSection(IHeroSectionHost panel) : HeroSection(pan
 
     /// <summary>Mana, movement, statuses, the spells known and the artifacts decide what can be cast.</summary>
     protected override void Subscribe(RefreshScheduler refresh, IEventSubscriber events) =>
-        OnSpells(OnHeroState(OnArtifacts(refresh, events), events), events);
+        OnSpells(OnHeroState(OnArtifacts(refresh, events), events), events).On<WarcriesLearned>(events);
 }

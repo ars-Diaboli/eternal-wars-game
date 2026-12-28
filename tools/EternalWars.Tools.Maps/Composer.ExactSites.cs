@@ -8,6 +8,7 @@ namespace EternalWars.Tools.Maps;
 internal sealed partial class Composer
 {
     private readonly List<Func<int, MapObjectDocument>> _exactSites = [];
+    private readonly Dictionary<int, TownTypeId[]> _shrineSchools = [];
     private readonly List<MapEventDefinition> _siteEvents = [];
     private readonly List<EventCell> _siteCells = [];
 
@@ -15,13 +16,33 @@ internal sealed partial class Composer
     // During lot ranking the exact cells belong to a different layout, just as for Redress.
     internal MapDocument AddSites(MapDocument map)
     {
-        if (_exactSites.Count == 0) return map;
+        if (_exactSites.Count == 0 && _shrineSchools.Count == 0) return map;
 
         var next = map.HighestObjectId ?? map.Objects.Max(o => o.Id);
         var events = map.Events ?? MapEventSet.Empty;
+        var sites = map.Objects.ToList();
+        foreach (var (level, schools) in _shrineSchools)
+        {
+            var generic = BuiltInMapObjects.ShrineId(level);
+            var nextSchool = 0;
+            for (var i = 0; i < sites.Count; i++)
+            {
+                if (sites[i].Definition != generic) continue;
+                if (nextSchool < schools.Length)
+                {
+                    sites[i] = sites[i] with { Definition = BuiltInMapObjects.ShrineId(level, schools[nextSchool]) };
+                }
+
+                nextSchool++;
+            }
+
+            if (nextSchool != schools.Length) Problems.Add($"Found {nextSchool} level {level} shrines for {schools.Length} schools.");
+        }
+
+        sites.AddRange(_exactSites.Select(site => site(++next)));
         return map with
         {
-            Objects = [.. map.Objects, .. _exactSites.Select(site => site(++next))],
+            Objects = sites,
             HighestObjectId = null,
             Events = _siteEvents.Count == 0 ? map.Events : events with
             {
@@ -30,6 +51,10 @@ internal sealed partial class Composer
             },
         };
     }
+
+    // Stock order within a tier is stable even if a building moves during fitting. Keep the
+    // region's school attached to its own shrine and leave the lot's random draws untouched.
+    public void ShrineSchools(int level, params TownTypeId[] schools) => _shrineSchools.Add(level, schools);
 
     public void ExactSite(string id, int x, int y, int level = 0, Func<MapObjectDocument, MapObjectDocument>? make = null)
     {

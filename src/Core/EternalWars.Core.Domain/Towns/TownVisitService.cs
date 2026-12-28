@@ -43,16 +43,8 @@ public sealed class TownVisitService(GameState state, IEventPublisher events, Pr
         BuildingEffects.Visit(this, state, hero, town, night);
     }
 
-    internal void TeachWarcries(Hero hero, Town town)
-    {
-
-        // Stronghold's and Bestiary's war lodge (ADR-071, placeholder) teaches the warcries up to its level instead of spells.
-        if (town.Level(BuiltInBuildings.WarLodge) is var lodge and > 0 && lodge > hero.WarcriesLearned)
-        {
-            hero.WarcriesLearned = lodge;
-            events.Publish(new WarcriesLearned(hero.Id, town.Id, lodge));
-        }
-    }
+    internal void TeachWarcries(Hero hero, Town town) =>
+        progression.TeachWarcries(hero, town.Id, town.Level(BuiltInBuildings.WarLodge));
 
     internal void TeachGuild(Hero hero, Town town, bool night)
     {

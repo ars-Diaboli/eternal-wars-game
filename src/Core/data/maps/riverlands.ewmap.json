@@ -416,7 +416,7 @@
       "66778888888777899988888888999999AA99999760;;;0555577788888888888880;---;;0689999999777777888888888899899999AAAAXa",
       "66778888888788999999888878899999AA99999760;-;0055677788888888888870;---;00789999999777788888888888899999999AAAAab",
       "788888888888889999998888777889999999999760;;;;003667788888888888000;--;;06799999998877888888888888899999999AAAAXY",
-      "88888888889888AAABA988888889AAAAAA998888700;;;;000566666667888800;;;;;;006788999888888888888888888999999999AAAAXX",
+      "88888888889888AAABA988888889AAAAAA998888700;;;;000566667778888800;;;;;;006788999888888888888888888999999999AAAAXX",
       "88888888888899AAABB999999999AAAAAA9777877600;;;;;006666655557600;;-;;000568888888888888888888888889999999999999XX",
       "88888888898899AABBBBBAAAAAAAAAAAA987778887600;;;;;0066665555000;;-;;00566777888888888888899998888899AAAA9999999XX",
       "99998888898899AABBBBBBBBBBBBBAAAA98777888765000;;;@0056655500;;;;;;007777777788888888888999999988999AAAAA999999XZ",
@@ -2266,7 +2266,7 @@
     {
       "kind": "shrine",
       "id": 182,
-      "definition": "shrine.1",
+      "definition": "shrine.1.haven",
       "x": 16,
       "y": 8,
       "level": 0
@@ -2869,7 +2869,7 @@
     {
       "kind": "shrine",
       "id": 248,
-      "definition": "shrine.1",
+      "definition": "shrine.1.haven",
       "x": 1,
       "y": 62,
       "level": 0
@@ -3460,7 +3460,7 @@
     {
       "kind": "shrine",
       "id": 313,
-      "definition": "shrine.1",
+      "definition": "shrine.1.haven",
       "x": 106,
       "y": 8,
       "level": 0
@@ -4039,7 +4039,7 @@
     {
       "kind": "shrine",
       "id": 377,
-      "definition": "shrine.1",
+      "definition": "shrine.1.haven",
       "x": 98,
       "y": 97,
       "level": 0
@@ -5018,7 +5018,7 @@
     {
       "kind": "shrine",
       "id": 480,
-      "definition": "shrine.2",
+      "definition": "shrine.2.academy",
       "x": 49,
       "y": 37,
       "level": 0
@@ -5470,7 +5470,7 @@
     {
       "kind": "shrine",
       "id": 528,
-      "definition": "shrine.1",
+      "definition": "shrine.1.academy",
       "x": 57,
       "y": 10,
       "level": 0
@@ -5600,7 +5600,7 @@
     {
       "kind": "shrine",
       "id": 541,
-      "definition": "shrine.2",
+      "definition": "shrine.2.sylvan",
       "x": 74,
       "y": 32,
       "level": 0
@@ -6128,7 +6128,7 @@
     {
       "kind": "shrine",
       "id": 597,
-      "definition": "shrine.1",
+      "definition": "shrine.1.sylvan",
       "x": 27,
       "y": 44,
       "level": 0
@@ -6629,7 +6629,7 @@
     {
       "kind": "shrine",
       "id": 649,
-      "definition": "shrine.2",
+      "definition": "shrine.2.sylvan",
       "x": 78,
       "y": 58,
       "level": 0
@@ -7165,7 +7165,7 @@
     {
       "kind": "shrine",
       "id": 705,
-      "definition": "shrine.2",
+      "definition": "shrine.2.sylvan",
       "x": 36,
       "y": 72,
       "level": 0
@@ -20631,6 +20631,14 @@
       "definition": "magi.window.green",
       "x": 63,
       "y": 82,
+      "level": 0
+    },
+    {
+      "kind": "shrine",
+      "id": 2371,
+      "definition": "shrine.2.warcry",
+      "x": 55,
+      "y": 59,
       "level": 0
     }
   ],

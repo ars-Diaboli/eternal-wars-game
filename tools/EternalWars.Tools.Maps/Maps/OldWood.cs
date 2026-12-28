@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Towns;
 using static EternalWars.Core.Domain.Map.TerrainType;
 
 namespace EternalWars.Tools.Maps;
@@ -91,6 +92,10 @@ internal static partial class Atlas
             "The trails all bend one way now, towards the Heartwood. The other settlements have noticed it too.");
         c.ExactSite(BuiltInMapObjects.AbandonedMineId(ResourceType.Lumber), 24, 53);
         c.Border(ObjectColour.Green, (47, 30), (37, 30));
+
+        c.ShrineSchools(1, TownIds.Sylvan);
+        c.ShrineSchools(2, TownIds.Sylvan);
+        c.ExactSite(BuiltInMapObjects.WarcrySiteId(1), 36, 40);
 
         c.Rumours(
             "East of the green gate, the keymaster keeps a tent among the oaks. The old sawmill lies far to the south.",

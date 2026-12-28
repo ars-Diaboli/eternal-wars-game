@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Towns;
 using static EternalWars.Core.Domain.Map.TerrainType;
 
 namespace EternalWars.Tools.Maps;
@@ -232,6 +233,19 @@ internal static partial class Atlas
         c.News(8, "A shepherd from the Northwest March says he fell down a hole and walked home underground. He was gone for a week. He is wearing a very good coat.");
         c.Border(ObjectColour.Black, (56, 83), (59, 69));
         c.ExactSite(BuiltInMapObjects.AbandonedMineId(ResourceType.Crystal), 96, 41, level: 1);
+
+        c.ShrineSchools(1,
+            TownIds.Academy, TownIds.Sylvan, TownIds.Inferno, TownIds.Inferno, TownIds.Haven, TownIds.Necropolis,
+            TownIds.Sylvan, TownIds.Haven, TownIds.Dungeon, TownIds.Dungeon, TownIds.Inferno, TownIds.Inferno,
+            TownIds.Dungeon);
+        c.ShrineSchools(2,
+            TownIds.Academy, TownIds.Sylvan, TownIds.Inferno, TownIds.Academy, TownIds.Haven, TownIds.Necropolis,
+            TownIds.Sylvan, TownIds.Haven, TownIds.Academy, TownIds.Dungeon, TownIds.Academy, TownIds.Necropolis,
+            TownIds.Academy, TownIds.Necropolis, TownIds.Inferno, TownIds.Dungeon);
+        c.ShrineSchools(3, TownIds.Academy, TownIds.Inferno, TownIds.Necropolis, TownIds.Haven, TownIds.Sylvan, TownIds.Dungeon);
+        c.ExactSite(BuiltInMapObjects.WarcrySiteId(1), 79, 67);
+        c.ExactSite(BuiltInMapObjects.WarcrySiteId(2), 84, 83);
+        c.ExactSite(BuiltInMapObjects.WarcrySiteId(3), 67, 67, level: 1);
 
         c.Rumours(
             "The black key is kept southwest of the Mountain of Fire. In the Old Diggings below, the crystal miners have gone silent.",

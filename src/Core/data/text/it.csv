@@ -604,6 +604,7 @@ card.unknown,Esito sconosciuto
 card.unchanged,Nessun cambiamento immediato
 card.full,{hero} non ha posto per {artifact}.
 card.spell,{hero} impara {spell}.
+card.warcries,{hero} ora conosce le seguenti grida di guerra – {calls}. L’abilità Grido di guerra determina quali può usare in battaglia.
 card.key,{hero} riceve la chiave: {colour}.
 card.captured,{site}: ora appartiene a {player}.
 notice.collected,{hero} raccoglie {resources}.
@@ -3951,7 +3952,7 @@ editor.object.random-spell,Incantesimo casuale di livello {level} (estratto all'
 editor.object.rolled-start,Estratto all'inizio
 editor.object.skills,Abilità
 editor.object.skills-tip,Impostale entrambe o lasciale entrambe al caso; devono essere diverse.
-editor.object.shrines-differ,I sacrari sono di livelli diversi: seleziona sacrari di un solo livello per impostarne l'incantesimo
+editor.object.shrines-differ,Seleziona sacrari della stessa scuola e dello stesso livello per impostarne l’incantesimo.
 editor.object.drawn-start,Estratto all'inizio
 editor.object.fixed-values,Valori fissi (altrimenti estratti)
 editor.object.gold,Oro
@@ -4574,6 +4575,8 @@ check.tournament.richer-mines,La zona di partenza di {rich} è molto più ricca 
 check.tournament.richer-treasure,"La zona di partenza di {rich} è molto più ricca di quella di {poor}: tesori per {gold} oro contro {fewer} (tra partenze equivalenti il generatore ammette uno scarto del {percent} % dalla media, almeno {slack} oro)."
 check.shrine.not-a-spell,«{spell}» non è un incantesimo.
 check.shrine.spell-level,"{spell} è un incantesimo di livello {level}, non di livello {needed}."
+check.shrine.spell-school,{spell} appartiene a un’altra scuola di magia.
+check.shrine.warcry,Un luogo delle grida di guerra non può insegnare incantesimi.
 check.week-events.skip,"Gli eventi settimanali possono iniziare dopo 0–{max} settimane, non {weeks}."
 check.week-events.unknown-faction,Gli eventi settimanali indicano una fazione sconosciuta: «{faction}».
 check.new-map.size,Una mappa ha da {min} a {max} caselle per lato.
@@ -4754,6 +4757,8 @@ browse.rule.altar,Prende creature o artefatti in cambio di esperienza.
 browse.rule.sphinx,"Pone un indovinello, una volta per eroe: premio o penalità."
 browse.rule.witch-hut,Insegna una di due abilità.
 browse.rule.shrine,Insegna un incantesimo di livello {level} a un eroe in grado di impararlo.
+browse.rule.random-shrine,"Se non scegli un incantesimo, a inizio partita ne viene estratto uno di livello {level} di qualsiasi scuola."
+browse.rule.warcry,Insegna {calls}. L’uso in battaglia dipende dall’abilità Grido di guerra.
 browse.rule.skill-school,Vende lezioni di abilità per oro e risorse rare.
 browse.rule.obelisk,Mostra una parte della mappa del Graal.
 browse.rule.combat-place,Dove si combatte la battaglia di un'arena.
@@ -4787,6 +4792,9 @@ browse.category.banks,Covi
 browse.category.events,Eventi e missioni
 browse.category.scenery,Scenario
 browse.group.random,Casuali
+browse.group.shrines,Sacrari
+browse.random-school,Scuola casuale
+browse.shrine,Sacrario {level} · {school}
 browse.group.mines,Miniere
 browse.group.abandoned-mines,Miniere abbandonate
 browse.group.deposits,Giacimenti
@@ -4812,7 +4820,8 @@ browse.words.marketplace,commercio scambio risorsa
 browse.words.buff,bonus morale fortuna movimento mana
 browse.words.training,bonus esperienza attacco difesa potere conoscenza
 browse.words.skill,abilità imparare
-browse.words.shrine,incantesimo imparare
+browse.words.shrine,incantesimo imparare livello
+browse.words.warcry,grido di guerra imparare livello {level}
 browse.words.border,chiave confine
 browse.words.quest,missione
 browse.words.riddle,indovinello

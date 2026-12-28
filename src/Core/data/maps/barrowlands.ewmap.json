@@ -175,11 +175,11 @@
       "8899999A970;;---;;0689CDDFMNNNOOOOOOOOOOOOOKB85200000578888865554",
       "88999AAA970;-----;0689CDEGMNNNOOOOOOOOOOOOOLD7400;;;0057788865554",
       "78888AA9870;;;--;;0689BCFIMNOOOPPOOOOOOOOOOLC800;;-;;046788865554",
-      "7789AAAA97000;;;;00679BDFJNOOPPPPOOOOOOOOOMLC70;;---;006688887877",
+      "7789AAAA97000;;;;00679BDFJNOPPPPPOOOOOOOOOMLC70;;---;006688887877",
       "7779AAAA9754000000568ABCDFNNNPPPPOOOOOOOONLHC00;----;;05788888888",
       "6679AAAAA866554455678ACCCFMNNPPPPOOOOOOOONLHC00;;-;;@007788888889",
-      "6679AAAAA977766666778ACCCELNNPQPPOOOOOOOONKDB900;;;00077888888889",
-      "6679AAAAA988777777888ACCCDHIIIPONNNNOOOOOMJD999000006777888888889",
+      "6679AAAAA977766666778ACCCELNNPPPPOOOOOOOONKDB900;;;00077888888889",
+      "6679AAAAA988777777888ACCCDHILLPPNNNNOOOOOMJD999000006777888888889",
       "6678899998888887777777ABCDDDDHNONNNNOOOOOLIC999866667778988878889",
       "66778888887777777777778ACDDDDGKNNNNNMMMMMKHC999876678888999999999",
       "677778888777777777777789CDDDDEHLMLMMLJJJJZFBA99987BBCCCCCB9999999",
@@ -1602,7 +1602,7 @@
     {
       "kind": "shrine",
       "id": 145,
-      "definition": "shrine.3",
+      "definition": "shrine.3.necropolis",
       "x": 46,
       "y": 0,
       "level": 0
@@ -1828,7 +1828,7 @@
     {
       "kind": "shrine",
       "id": 169,
-      "definition": "shrine.1",
+      "definition": "shrine.1.necropolis",
       "x": 23,
       "y": 28,
       "level": 0
@@ -1920,7 +1920,7 @@
     {
       "kind": "shrine",
       "id": 178,
-      "definition": "shrine.3",
+      "definition": "shrine.3.dungeon",
       "x": 27,
       "y": 25,
       "level": 0
@@ -3232,7 +3232,7 @@
     {
       "kind": "shrine",
       "id": 317,
-      "definition": "shrine.2",
+      "definition": "shrine.2.haven",
       "x": 41,
       "y": 53,
       "level": 0
@@ -3253,7 +3253,7 @@
     {
       "kind": "shrine",
       "id": 319,
-      "definition": "shrine.1",
+      "definition": "shrine.1.haven",
       "x": 36,
       "y": 44,
       "level": 0
@@ -7923,6 +7923,14 @@
       "definition": "magi.window.black",
       "x": 32,
       "y": 56,
+      "level": 0
+    },
+    {
+      "kind": "shrine",
+      "id": 902,
+      "definition": "shrine.1.warcry",
+      "x": 29,
+      "y": 34,
       "level": 0
     }
   ],

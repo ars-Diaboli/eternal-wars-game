@@ -604,6 +604,7 @@ card.unknown,Issue inconnue
 card.unchanged,Pas de changement immédiat
 card.full,{hero} n'a pas de place pour : {artifact}.
 card.spell,{hero} apprend un sort : {spell}.
+card.warcries,{hero} connaît désormais les cris de guerre suivants – {calls}. La compétence Cri de guerre détermine lesquels sont utilisables au combat.
 card.key,{hero} reçoit une clé ({colour}).
 card.captured,"{site} : nouveau propriétaire, {player}."
 notice.collected,{hero} ramasse {resources}.
@@ -3951,7 +3952,7 @@ editor.object.random-spell,Sort au hasard de niveau {level} (tiré au début)
 editor.object.rolled-start,Tiré au début
 editor.object.skills,Compétences
 editor.object.skills-tip,"Régler les deux, ou laisser les deux au tirage ; elles doivent différer."
-editor.object.shrines-differ,Ces oratoires sont de niveaux différents : en sélectionner d'un seul niveau pour régler leur sort
+editor.object.shrines-differ,Sélectionnez des oratoires de même école et de même niveau pour définir leur sort.
 editor.object.drawn-start,Tiré au début
 editor.object.fixed-values,Valeurs fixes (sinon tirées)
 editor.object.gold,Or
@@ -4574,6 +4575,8 @@ check.tournament.richer-mines,"{rich} : zone de départ bien plus riche que l'a
 check.tournament.richer-treasure,"{rich} : zone de départ bien plus riche que l'autre ({poor}), un trésor de {gold} or contre {fewer} (le générateur tolère, entre départs semblables, un écart de {percent} % à leur moyenne, au moins {slack} or)."
 check.shrine.not-a-spell,« {spell} » n'est pas un sort.
 check.shrine.spell-level,"{spell} est un sort de niveau {level}, pas de niveau {needed}."
+check.shrine.spell-school,{spell} appartient à une autre école de magie.
+check.shrine.warcry,Un site de cris de guerre ne peut pas enseigner de sorts.
 check.week-events.skip,"Les événements de semaine peuvent commencer après 0 à {max} semaines, pas {weeks}."
 check.week-events.unknown-faction,"Les événements de semaine nomment une faction inconnue, « {faction} »."
 check.new-map.size,Une carte a de {min} à {max} cases de côté.
@@ -4754,6 +4757,8 @@ browse.rule.altar,Prend des créatures ou des artefacts contre de l'expérience.
 browse.rule.sphinx,"Pose une énigme, une fois par héros : récompense ou punition."
 browse.rule.witch-hut,Enseigne une compétence parmi deux.
 browse.rule.shrine,Enseigne un sort de niveau {level} au héros capable de l'apprendre.
+browse.rule.random-shrine,"Si aucun sort n’est fixé, un sort de niveau {level} est tiré au début de la partie, toutes écoles confondues."
+browse.rule.warcry,Enseigne {calls}. Leur emploi au combat dépend de la compétence Cri de guerre.
 browse.rule.skill-school,Vend des leçons de compétence contre de l'or et des ressources rares.
 browse.rule.obelisk,Montre une part de la carte énigme autour du Graal.
 browse.rule.combat-place,Là où se livre le combat d'une carte d'arène.
@@ -4787,6 +4792,9 @@ browse.category.banks,Banques
 browse.category.events,Événements et quêtes
 browse.category.scenery,Décor
 browse.group.random,Aléatoire
+browse.group.shrines,Oratoires
+browse.random-school,École aléatoire
+browse.shrine,Oratoire {level} · {school}
 browse.group.mines,Mines
 browse.group.abandoned-mines,Mines abandonnées
 browse.group.deposits,Gisements
@@ -4812,7 +4820,8 @@ browse.words.marketplace,échange commerce ressource
 browse.words.buff,bonus moral chance mouvement mana
 browse.words.training,bonus expérience attaque défense puissance savoir
 browse.words.skill,compétence apprendre
-browse.words.shrine,sort apprendre
+browse.words.shrine,sort apprendre niveau
+browse.words.warcry,cri de guerre apprendre niveau {level}
 browse.words.border,clé frontière
 browse.words.quest,quête
 browse.words.riddle,énigme

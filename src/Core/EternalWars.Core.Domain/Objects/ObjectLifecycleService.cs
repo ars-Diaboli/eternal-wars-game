@@ -56,7 +56,7 @@ public sealed class ObjectLifecycleService(ObjectInteractionContext context, Art
 
         foreach (var shrine in state.ObjectsById<Shrine>().Where(s => s.Spell is null).ToList())
         {
-            shrine.Spell = ShrineRules.Roll(state.Random, state.Spells, shrine.SpellLevel, state.Rules.Bans);
+            shrine.Spell = ShrineRules.Roll(state.Random, state.Spells, shrine.Definition, state.Rules.Bans);
         }
 
         StartWeek(restock: true);

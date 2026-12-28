@@ -11,7 +11,7 @@ import site_architecture
 import site_art as art
 
 groups = ("providers", "sacred", "village", "towns", "banks", "schools", "relics", "wayposts",
-          "lodges", "roadside")
+          "lodges", "roadside", "shrines")
 
 
 def surfaces():
@@ -56,7 +56,7 @@ def site_uv(name, p, ns, slots, uv):
     if name in object_finishes.IRONWORK:
         tiles = {"Timber": (.25, .25), "Alloy": (.75, .25), "Weathered": (.75, .75)}
     elif (name in object_finishes.LANDMARKS or name in object_finishes.PASSAGES
-          or name.startswith("object_warehouse_")
+          or name.startswith(("object_warehouse_", "object_shrine_"))
           or name.startswith("object_town_") or name in {"object_tavern", "object_marketplace"}
           or name in {"object_provider_windmill", "object_provider_water-wheel"}
           or name in {"object_training_arena", "object_training_colosseum"}
@@ -115,9 +115,9 @@ def export(folder, name, town):
         colors[mask] = (.88*paint + .12*paint.mean(axis=2, keepdims=True))*patina[:, :, None]
         colors[~mask] *= .79
     elif (name.startswith(("object_bank_", "object_warehouse_", "object_provider_", "object_training_",
-                           "object_keymaster_", "object_magi_window_"))
+                           "object_keymaster_", "object_magi_window_", "object_shrine_"))
           or name in object_finishes.IRONWORK
-          or name in object_finishes.LANDMARKS and not name.startswith(("object_shrine_", "object_buff_temple"))
+          or name in object_finishes.LANDMARKS and name != "object_buff_temple"
           or name in {"object_combat-place", "object_monolith_entrance"}):
         weather_frontage(p, ns, colors, slots)
     span = np.ptp(p, axis=(0, 1))

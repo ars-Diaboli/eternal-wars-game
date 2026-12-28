@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Towns;
 using static EternalWars.Core.Domain.Map.TerrainType;
 
 namespace EternalWars.Tools.Maps;
@@ -122,6 +123,11 @@ internal static partial class Atlas
             "Last week both shafts broke through into the same hall. There were already torches on the walls.");
         c.ExactSite(DepositRules.Id(ResourceType.Ore), 25, 31, level: 1);
         c.ExactSite(BuiltInMapObjects.AbandonedMineId(ResourceType.Sulfur), 49, 14, level: 1);
+
+        c.ShrineSchools(1, TownIds.Dungeon, TownIds.Dungeon, TownIds.Dungeon);
+        c.ShrineSchools(2, TownIds.Academy, TownIds.Academy, TownIds.Inferno, TownIds.Necropolis);
+        c.ExactSite(BuiltInMapObjects.WarcrySiteId(1), 11, 17);
+        c.ExactSite(BuiltInMapObjects.WarcrySiteId(2), 52, 49, level: 1);
 
         c.Rumours(
             "The Hot Shafts closed when the miners heard digging from below. There is fresh ore west of the Black Lake.",

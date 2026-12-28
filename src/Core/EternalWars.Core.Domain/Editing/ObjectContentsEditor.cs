@@ -168,15 +168,15 @@ public sealed class ObjectContentsEditor
         return EditResult.Ok;
     }
 
-    /// <summary>A shrine's spell (ADR-120): a spell of the shrine's level, or null for one drawn when the game starts.</summary>
+    /// <summary>A spell of the shrine's level and optional school, or null to draw it at game start.</summary>
     public EditResult SetShrineSpell(MapObjectId id, Common.SpellId? spell)
     {
-        if (_context.Object<Shrine>(id) is not { } shrine)
+        if (_context.Object<Shrine>(id) is not { } shrine || ShrineRules.IsWarcry(shrine.Definition))
         {
             return EditResult.InvalidTarget;
         }
 
-        if (ShrineRules.SpellRefusal(Scenario.Spells, shrine.SpellLevel, spell) is not null)
+        if (ShrineRules.SpellRefusal(Scenario.Spells, shrine.Definition, spell) is not null)
         {
             return EditResult.InvalidValue;
         }

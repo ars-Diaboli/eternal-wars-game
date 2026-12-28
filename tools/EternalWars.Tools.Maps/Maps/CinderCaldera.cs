@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Towns;
 using static EternalWars.Core.Domain.Map.TerrainType;
 
 namespace EternalWars.Tools.Maps;
@@ -90,6 +91,10 @@ internal static partial class Atlas
         c.News(8, "The ground shook in the night. Ash falls on the slopes, and the lava in the riverbeds runs faster than it did last week.");
         c.ExactSite(DepositRules.Id(ResourceType.Sulfur), 33, 40);
         c.Lookout(ObjectColour.Red, (36, 40), (37, 16), (56, 39), (34, 54), (10, 37));
+
+        c.ShrineSchools(1, TownIds.Inferno);
+        c.ShrineSchools(2, TownIds.Inferno, TownIds.Inferno);
+        c.ExactSite(BuiltInMapObjects.WarcrySiteId(1), 40, 39);
 
         c.Rumours(
             "Each slope has a red window. Watch the crater through it before you send your miners in.",

@@ -1304,7 +1304,7 @@
     {
       "kind": "shrine",
       "id": 95,
-      "definition": "shrine.1",
+      "definition": "shrine.1.sylvan",
       "x": 21,
       "y": 29,
       "level": 0
@@ -1344,7 +1344,7 @@
     {
       "kind": "shrine",
       "id": 100,
-      "definition": "shrine.2",
+      "definition": "shrine.2.academy",
       "x": 24,
       "y": 3,
       "level": 0
@@ -1862,7 +1862,7 @@
     {
       "kind": "shrine",
       "id": 157,
-      "definition": "shrine.1",
+      "definition": "shrine.1.sylvan",
       "x": 89,
       "y": 24,
       "level": 0
@@ -1903,7 +1903,7 @@
     {
       "kind": "shrine",
       "id": 162,
-      "definition": "shrine.2",
+      "definition": "shrine.2.academy",
       "x": 75,
       "y": 2,
       "level": 0
@@ -2422,7 +2422,7 @@
     {
       "kind": "shrine",
       "id": 219,
-      "definition": "shrine.1",
+      "definition": "shrine.1.sylvan",
       "x": 90,
       "y": 69,
       "level": 0
@@ -2462,7 +2462,7 @@
     {
       "kind": "shrine",
       "id": 224,
-      "definition": "shrine.2",
+      "definition": "shrine.2.academy",
       "x": 70,
       "y": 64,
       "level": 0
@@ -2980,7 +2980,7 @@
     {
       "kind": "shrine",
       "id": 281,
-      "definition": "shrine.1",
+      "definition": "shrine.1.sylvan",
       "x": 30,
       "y": 84,
       "level": 0
@@ -3021,7 +3021,7 @@
     {
       "kind": "shrine",
       "id": 286,
-      "definition": "shrine.2",
+      "definition": "shrine.2.academy",
       "x": 32,
       "y": 71,
       "level": 0
@@ -3631,7 +3631,7 @@
     {
       "kind": "shrine",
       "id": 352,
-      "definition": "shrine.2",
+      "definition": "shrine.2.haven",
       "x": 46,
       "y": 58,
       "level": 0
@@ -13184,6 +13184,14 @@
       "definition": "monolith.entrance",
       "x": 52,
       "y": 51,
+      "level": 0
+    },
+    {
+      "kind": "shrine",
+      "id": 1518,
+      "definition": "shrine.1.warcry",
+      "x": 40,
+      "y": 48,
       "level": 0
     }
   ],

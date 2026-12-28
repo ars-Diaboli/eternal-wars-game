@@ -44,6 +44,7 @@ public partial class SpellBookPanel : Control
         refresh.On<HeroManaSpent>(session.Events);
         refresh.On<HeroManaRestored>(session.Events);
         refresh.On<SpellsLearned>(session.Events);
+        refresh.On<WarcriesLearned>(session.Events);
         refresh.On<SpellsRaised>(session.Events);
         refresh.On<AdventureSpellCast>(session.Events);
         refresh.On<HeroMoved>(session.Events);

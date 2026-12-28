@@ -90,7 +90,7 @@ public static class SoundCues
         TownBuilt or DwellingBuilt => SoundCue.Build,
         CreaturesRecruited or CreaturesRecruitedMany => SoundCue.Recruit,
         HeroLeveledUp => SoundCue.LevelUp,
-        SpellsLearned or HeroSpellsChanged => SoundCue.Learn,
+        SpellsLearned or HeroSpellsChanged or WarcriesLearned => SoundCue.Learn,
         HoleDug => SoundCue.Dig,
         AdventureSpellCast => SoundCue.MapSpell,
         MapObjectVisited => SoundCue.Visit,
