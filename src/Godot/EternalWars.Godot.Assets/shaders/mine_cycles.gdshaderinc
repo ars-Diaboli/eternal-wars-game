@@ -20,6 +20,11 @@ float site_time(float seconds, vec2 origin) {
 	return seconds + 47.0 * fract(dot(origin, vec2(0.347, 0.213)));
 }
 
+// Neutral sites park the mechanism and its load at the same pose.
+float machinery_time(float phase, float instance_alpha) {
+	return instance_alpha > 0.5 ? phase : 0.0;
+}
+
 float cart_run(float clock) {
 	float t = mod(clock, 10.0);
 	float travel = smoothstep(1.7, 5.0, t) - smoothstep(6.6, 9.7, t);

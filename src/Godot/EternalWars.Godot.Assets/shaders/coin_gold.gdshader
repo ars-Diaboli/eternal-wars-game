@@ -12,7 +12,7 @@ varying vec3 local;
 void vertex() {
 	local = VERTEX;
 	phase = site_time(TIME, MODEL_MATRIX[3].xz);
-	if (round(UV2.x) == float(BUCKET)) VERTEX.y += shaft_lift(phase);
+	if (round(UV2.x) == float(BUCKET)) VERTEX.y += shaft_lift(machinery_time(phase, COLOR.a));
 }
 
 void fragment() {

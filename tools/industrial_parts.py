@@ -28,7 +28,7 @@ def profile(kind):
     return [(-1, 0), (0, {"slate": .448, "needle": .553, "reed": .482}[kind]), (1, 0)]
 
 
-def roof_detail(p, kind, ribs, w, y, back, front, roof, trim, gallery, ruined):
+def roof_detail(p, kind, ribs, w, y, back, front, roof, trim, gallery, ruined, mine):
     """Split the roof into courses, retaining only supported runs on a wreck."""
     ridge = max(h for _, h in ribs)
     for side in (-1, 1):
@@ -68,8 +68,10 @@ def roof_detail(p, kind, ribs, w, y, back, front, roof, trim, gallery, ruined):
             p.stem(foot, end, .074, oak, 6, .012)
             spray(p, (foot+end)*.5, vec([side, -.4, .44]), .203, leaf)
         elif kind == "hide":
-            beam(p, (side*(w-.081), y-.18, front-.134),
-                 (-side*.159, y+ridge+.139, front-.134), .058, .072, bark)
+            # On mine roofs the crossed spars sit on the outer face of the hide.
+            z = b+.028 if mine else front-.134
+            beam(p, (side*(w-.081), y-.18, z),
+                 (-side*.159, y+ridge+.139, z), .058, .072, bark)
             for i in range(4):
                 t = i*.19+.16
                 p.stem((side*w*t, y+ridge*(1-t)-.039, a),
@@ -85,7 +87,7 @@ def roof_detail(p, kind, ribs, w, y, back, front, roof, trim, gallery, ruined):
         beam(p, (0, y+ridge, back+.102), (-w*.83, y-.327, back+.296), .054, .063, bark)
 
 
-def canopy(faction, ruined=False, gallery=False):
+def canopy(faction, ruined=False, gallery=False, *, mine=False):
     """The same canopy spans the working track, the blade or a yard bench."""
     fabric = STYLES[faction]
     kind = fabric.crown
@@ -140,14 +142,20 @@ def canopy(faction, ruined=False, gallery=False):
             if j in (0, 3) or kind == "dome":
                 edge = forward*(dz if j else 0)
                 beam(p, a+edge, b+edge, .044, .079, brass if kind in ("dome", "vent") else trim)
-    roof_detail(p, kind, ribs, w, y, back, z+.136, roof, trim, gallery, ruined)
+    roof_detail(p, kind, ribs, w, y, back, z+.136, roof, trim, gallery, ruined, mine)
     if kind == "vent":
         for s in (-1, 1):
             if ruined and s > 0:
                 continue
             a = vec([s*.286, y+.15, -.141])
-            p.stem(a, a+vec([s*.103, .344, .038]), .126, brass, 8, .087)
-            p.stem(a+vec([s*.103, .344, .038]), a+vec([s*.116, .406, .043]), .112, shade, 8, .092, True)
+            if mine:
+                # A flashed flue with a recessed throat rather than a solid post.
+                turned(p, a, up, [(0, .144), (.064, .14), (.084, .103),
+                                  (.284, .088), (.297, .116), (.349, .116), (.349, .071)], brass, 8)
+                turned(p, a, up, [(.349, .071), (.263, .069)], shade, 8, caps=True)
+            else:
+                p.stem(a, a+vec([s*.103, .344, .038]), .126, brass, 8, .087)
+                p.stem(a+vec([s*.103, .344, .038]), a+vec([s*.116, .406, .043]), .112, shade, 8, .092, True)
     elif kind == "needle":
         for s in (-1, 1):
             p.stem((s*.537, y+.014, z), (s*.612, y+.356, z), .079, trim, 5, .006, True)

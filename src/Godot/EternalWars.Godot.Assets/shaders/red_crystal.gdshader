@@ -12,8 +12,9 @@ void vertex() {
 	local = VERTEX;
 	phase = site_time(TIME, MODEL_MATRIX[3].xz);
 	if (round(UV2.x) == float(BASKET)) {
-		VERTEX = crane_position(VERTEX, BASKET, phase);
-		NORMAL.xz = turn(crane_angle(mod(phase, 15.0))) * NORMAL.xz;
+		float clock = machinery_time(phase, COLOR.a);
+		VERTEX = crane_position(VERTEX, BASKET, clock);
+		NORMAL.xz = turn(crane_angle(mod(clock, 15.0))) * NORMAL.xz;
 	}
 }
 

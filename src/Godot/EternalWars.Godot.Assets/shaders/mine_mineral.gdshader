@@ -14,7 +14,7 @@ void vertex() {
 	phase = site_time(TIME, MODEL_MATRIX[3].xz);
 	local = VERTEX;
 	if (part == CART) {
-		VERTEX.z += cart_run(phase);
+		VERTEX.z += cart_run(machinery_time(phase, COLOR.a));
 	} else if (part == LIQUID || (loose_flask && COLOR.b > COLOR.r)) {
 		// On the loose flask the brass meridians share this surface with the silver.
 		float level = loose_flask ? 0.334 : UV2.y;

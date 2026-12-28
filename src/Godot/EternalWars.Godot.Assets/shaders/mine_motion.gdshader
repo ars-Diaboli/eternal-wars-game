@@ -5,11 +5,8 @@ varying float light;
 
 void vertex() {
 	int part = int(round(UV2.x));
-	float clock = site_time(TIME, MODEL_MATRIX[3].xz);
+	float clock = machinery_time(site_time(TIME, MODEL_MATRIX[3].xz), COLOR.a);
 	bool operating = COLOR.a > 0.5;
-	if (!operating) {
-		clock = 0.0;
-	}
 	light = 0.0;
 	if (part == CART || part == WHEEL) {
 		float dz = cart_run(clock);

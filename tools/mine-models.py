@@ -618,10 +618,11 @@ def timber_rack(ruin):
     """Stickered plank courses, leaving narrow shadow gaps and a few live edges."""
     for s in (-1, 1):
         a = -.071+s*.346
-        for z in (.042, .57):
+        # Put the upright behind the board ends and cantilever the shelves.
+        for z in (.042, .179):
             box(a, .048, z, .054, .711, .058, post)
-        beam((a, .079, .551), (a, .697, .035), .043, char)
-        box(a, .659, .571, .067, .055, .074, iron)
+        beam((a, .079, .543), (a, .119, .178), .043, char)
+        box(a, .659, .179, .067, .055, .074, iron)
     for j in range(3):
         h = .149+j*.216
         for s in (-1, 1):
@@ -630,10 +631,10 @@ def timber_rack(ruin):
             continue
         for k in range(2):
             for i in range(3):
-                x = -.082+rand(-.036, .036)
+                x = -.078+rand(-.019, .019)
                 z = .308+i*.171+rand(-.008, .008)
-                w = rand(.732,.896)
-                y = h+k*.071
+                w = rand(.732,.796)
+                y = h+k*.059
                 box(x, y, z, w, .059, .156, log_tints[2 if ruin or (j+i)%3 == 0 else 1])
                 if i == 2:
                     # Wane and a dark split close to one end.
@@ -652,7 +653,7 @@ def timber_rack(ruin):
             box(-.09+rand(-.028,.028), .054+i*.057, .854, .775-i*.078,
                 .051, .133, log_tints[1+i%2])
         for a in (-.301,.132):
-            box(a, .045, .855, .039, .182, .144, post)
+            box(a, .044, .855, .043, .013, .145, post)
 
 
 def log_ramp(ruin):
@@ -672,8 +673,8 @@ def log_ramp(ruin):
         rod((.493, .129, .604), (1.072, .109, .882), .081, log_tints[3])
     else:
         for b in (.134, .448, .758):
-            y = .646-.45*b
-            mill_trunk((.367, y, b), (.763, y, b), .117)
+            y = .631-.45*b
+            mill_trunk((.377, y, b), (.746, y, b), .117)
             for s in (-1, 1):
                 box(.566+s*.14, .448-.45*b, b+.085, .064, .139, .051, iron)
 
@@ -724,14 +725,15 @@ def timber_stock(ruin):
             box(x,h-.087,z+.023,.064,.043,.089,iron)
     for j, count in enumerate((3,2) if ruin else (3,2,3,2,1)):
         for i in range(count):
-            x = 1.114+(2*i-count+1)*.109
-            y = .211+j*.182
-            a = (x+rand(-.018,.018),y,rand(-.872,-.607))
-            b = (x+rand(-.016,.016),y+rand(-.016,.01),rand(.638,.911))
-            mill_trunk(a,b,rand(.103,.116),ruin,exposed=(j>=3 or ruin))
+            x = 1.114+(2*i-count+1)*.105
+            y = .209+j*.181
+            a = (x+rand(-.005,.005),y,rand(-.872,-.607))
+            b = (x+rand(-.005,.005),y+rand(-.005,.005),rand(.638,.911))
+            mill_trunk(a,b,rand(.105,.109),ruin,exposed=(j>=3 or ruin))
     if ruin:
-        mill_trunk((.879,.235,-.618),(1.322,.514,.381),.12,True,True)
-        mill_trunk((1.284,.516,-.636),(.93,.403,.723),.101,True,True)
+        # Cross the fallen trunks in separate layers above the surviving stack.
+        mill_trunk((.878,.589,-.618),(1.322,.591,.381),.112,True,True)
+        mill_trunk((1.284,.953,-.636),(.93,.593,.723),.101,True,True)
         for i in range(14):
             x,z = rand(.845,1.315),rand(-.607,.739)
             stone(x,.262,z,rand(.052,.126),rand(.064,.158),pick(moss),n=5)
@@ -932,10 +934,19 @@ def ore_track(ruin):
 def ore_workshop(ruin, faction=None):
     wall(1.304, -.064, .911, 3, True, ruin=ruin)
     wall(-1.324, -.083, .931, 2, True, ruin=ruin)
+    # Seat the header beneath the outer corners of the curved shed roof.
+    top = .54
+    if faction:
+        import industrial_parts
+        ribs = np.array(industrial_parts.profile(industrial_parts.STYLES[faction].crown))
+        top += .43*np.interp(.352/.4285, ribs[:, 0], ribs[:, 1])
     for s in (-1, 1):
         x = -.921+s*.307
-        box(x, 0, .393, .074, .566, .071, post)
-        beam((x, .338, .391), (x-.163*s, .534, .391), .046, timber)
+        box(x, 0, .393, .074, top-.037, .071, post)
+        beam((x, top-.215, .391), (x-.163*s, top-.039, .391), .046, timber)
+    state = rng.getstate()
+    box(-.921, top-.047, .393, .669, .049, .071, timber)
+    rng.setstate(state)
     table(-.941, .193, .658, .445)
     for i in range(5):
         a = -1.215+i*.125
@@ -949,8 +960,10 @@ def ore_workshop(ruin, faction=None):
     box(1.168, .063, .348, .218, .216, .231, granite[2], .038)
     top = .624 if ruin else 1.041
     beam((1.164, .176, .345), (1.143, top, .345), .109, post)
-    tip = (.709, .34 if ruin else .964, .543)
-    beam((1.288, top-.103, .303), tip, .089, timber)
+    # Carry the sheave on its axle, clear of the jib and the wrecked wagon.
+    tip = (1.016, .391, .67) if ruin else (.709, .964, .543)
+    bearing = (tip[0]+.071, tip[1], tip[2])
+    beam((1.288, top-.103, .303), bearing, .089, timber)
     beam((1.119, .409, .345), (1.033, top-.102, .401), .061, post)
     box(1.148, top-.076, .345, .122, .06, .126, iron)
     wheel_rim(*tip, .112, True, .107, 6)
@@ -959,7 +972,7 @@ def ore_workshop(ruin, faction=None):
     for x in (1.042, 1.237):
         rod((x, .511, .419), (x+.036, .511, .419), .093, iron, 8)
     if ruin:
-        cords((1.127, .51, .487), (.921, .169, .651), .016)
+        cords((1.127, .51, .487), (1.028, .396, .559), .016)
     else:
         beam((1.271, .511, .419), (1.271, .442, .561), .032, iron)
         rod((1.268, .442, .561), (1.379, .442, .561), .025, timber, 6)
@@ -1571,7 +1584,8 @@ def sulfur_kiln(ruin):
 def sulfur_stock(ruin):
     wagon(-.776, .604, "sulfur", ruin)
     for i in range(2):
-        x, z = .336+i*.374, .738-.153*i
+        # Leave the stoke hole and the path of the fire clear.
+        x, z = -.044+i*.379, .702-.074*i
         strip((x, .033, z), (x, .306, z), plank, [(0, .113), (.85, .154), (1, .142)], 11)
         for j in range(4):
             y = .085+j*.059
@@ -1588,9 +1602,11 @@ def log_lot(x, z, count, length, radius, yaw):
         for i in range(count-row):
             span = (2*i-count+row+1)*radius
             y = .043+radius*(1+row*1.72)
-            r = radius*rand(.84, 1.018)
-            tilt = yaw+rand(-.05, .05)
-            axis = np.array([sin(tilt), rand(-.021, .021), cos(tilt)])
+            # Keep each piece seated in the two hollows below it. Stagger the
+            # ends along the stack instead of splaying adjacent trunks apart.
+            r = radius*rand(.99, 1.025)
+            tilt = yaw+rand(-.009, .009)
+            axis = np.array([sin(tilt), rand(-.004, .004), cos(tilt)])
             centre = np.array([x+span*cos(yaw), y, z-span*sin(yaw)])
             a, b = centre-axis*length*rand(.39, .51), centre+axis*length*rand(.35, .57)
             side = unit(np.cross([0, 1, 0], axis))
@@ -1615,18 +1631,18 @@ def deposit(kind):
     if kind != "lumber":
         lode(kind)
         return
-    log_lot(-.68, -.196, 6, 1.241, .123, -.127)
-    log_lot(.73, -.31, 5, 1.029, .122, .16)
-    log_lot(.83, .568, 4, .447, .112, -.27)
+    log_lot(-.702, -.246, 5, 1.19, .13, -.061)
+    log_lot(.708, -.396, 5, .99, .125, .049)
+    log_lot(.779, .562, 4, .578, .124, -.063)
     # Waney slabs and dunnage, shifted by hand. Keep the centre of the apron low.
     for i in range(5):
         a = -.682+rand(-.078, .094)
         for j in range(2 if i < 4 else 1):
-            box(a, .044+i*.067, .578+j*.169+rand(-.048, .038), rand(.91, 1.27),
-                .053, .161, pick((plank, log_tints[2], heart)))
+            box(a, .044+i*.067, .639+j*.169+rand(-.004, .004), rand(.91, 1.27),
+                .067, .161, pick((plank, log_tints[2], heart)))
     for s in (-1, 1):
-        for x, z in [(-.68, -.12), (.73, -.26)]:
-            beam((x+s*.61, .03, z), (x+s*.694, rand(.51, .77), z+.057), .071, post)
+        for x, z, width in [(-.702, -.246, .65), (.708, -.396, .625), (.779, .562, .496)]:
+            beam((x+s*(width+.035), .03, z), (x+s*(width+.059), rand(.51, .77), z+.057), .066, post)
 
 
 def wreck():
@@ -1657,14 +1673,27 @@ WORKS = {
 
 def district_roof(faction, ruined, gallery):
     import industrial_parts
-    part = industrial_parts.canopy(faction, ruined, gallery)
-    offset = np.array([0., 0., 0.]) if gallery else np.array([.104, 0., -.353])
+    part = industrial_parts.canopy(faction, ruined, gallery, mine=True)
+    # Keep the mill's front posts behind the log ramp and its eaves inside the side bays.
+    scale = np.ones(3) if gallery else np.array([.857, 1., .786])
+    offset = np.zeros(3) if gallery else np.array([.089, 0., -.473])
     for triangle in part.faces:
         corners = [part.vertices[i] for i in triangle]
-        points = np.array([v[0] for v in corners])+offset
+        points = np.array([v[0] for v in corners])*scale+offset
         tint = np.mean([v[3] for v in corners], axis=0)
         finish = timber if tint[0] > tint[2]*2 else rock
         faces.append((points, tint, finish))
+
+    # Tie the roof to the lintel without bridging a missing bay in a wreck.
+    if not ruined:
+        kind = industrial_parts.STYLES[faction].crown
+        x, y, z = (0, .907, .15) if gallery else (.089, .933, -.09)
+        height = max(h for _, h in industrial_parts.profile(kind))
+        state = rng.getstate()
+        beam((x, y, z), (x, y+height-.026, z), .062, post)
+        for side in (-1, 1):
+            beam((x+side*.336, y, z), (x, y+height*.69, z), .046, timber)
+        rng.setstate(state)
 
 
 def mine(kind, stage, faction=None):
