@@ -88,6 +88,7 @@
 | [797](#adr-797-terrain-deposits-and-seasonal-farm-plots-2026-12-27) | Terrain deposits and seasonal farm plots (2026-12-27) | implemented |
 | [798](#adr-798-materials-and-ground-contact-for-loose-resources-and-treasure-2026-12-27) | Materials and ground contact for loose resources and treasure (2026-12-27) | implemented |
 | [800](#adr-800-gothic-ironwork-for-removable-guards-and-prisons-2026-12-27) | Gothic ironwork for removable guards and prisons (2026-12-27) | implemented |
+| [819](#adr-819-skinned-adventure-guards-with-shared-idle-motion-2026-12-28) | Skinned adventure guards with shared idle motion (2026-12-28) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -1191,3 +1192,16 @@ Reuse the [wagon material maps](../../docs/technical/asset-pipeline.md#guards-an
 on the prepared meshes of these six sites. This keeps the lanterns independent of
 surface weathering and avoids additional texture sets. Check the [camera views](../../docs/papers/gothic-guards/README.md)
 and rider clearance after fitting and turning the models.
+
+### ADR-819: Skinned adventure guards with shared idle motion (2026-12-28)
+
+**Status**: implemented
+
+Use the [combat models](../../tools/haven/README.md) for all 189 [adventure guards](../../docs/design/presentation/adventure-map.md#creature-guards)
+in play and in the editor. This replaces portrait reliefs on the map (ADR-578) and extends
+ADR-749 and ADR-815. Sharing the mesh keeps equipment and silhouettes consistent through a fight.
+
+Sample a quiet [idle loop](../../docs/technical/asset-pipeline.md#skinned-adventure-guards) per creature
+type and vary its phase by tile so repeated guards move independently inside the existing regional
+batches. Keep the remembered identity, fog, footprint, contact shadow and encounter rules unchanged.
+Retain the portrait library for UI and existing fallback workflows.

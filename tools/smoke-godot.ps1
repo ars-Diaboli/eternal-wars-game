@@ -1484,6 +1484,20 @@ foreach ($spell in $battleSpells) {
 # Two seven-slot armies per page. Leave both sides occupied on the last page.
 $roster = @(Import-Csv (Join-Path $root 'src/Core/data/creatures.csv') | ForEach-Object id)
 if (!$roster.Count -or ($roster | Sort-Object -Unique).Count -ne $roster.Count) { throw 'Expected a unique creature roster.' }
+# The editor sees every ID. In play keep all four ranks within the starting hero's sight.
+$scenarios += @{ Name = 'editor-adventure-guards'; App = 'EternalWars.MapEditor'; Frames = 44
+    Map = $battleMap; GuardIds = $roster; GuardColumns = 21; GroundCode = 'g'; Seed = 42
+    Input = '8:wheel:down,9,700,400;29:wheel:up,7,700,400' }
+$guards = @('haven.footman','haven.crusader','sylvan.pegasus','sylvan.silver-pegasus',
+    'academy.titan','dragon-utopia.green-dragon','neutral.mammoth','dungeon.stalker',
+    'stronghold.wolf-raider','swamp-bestiary.chaos-hydra','inferno.succubus','conflux.wisp',
+    'haven.archer','necropolis.bone-dragon','sylvan.phoenix','haven.archer')
+foreach ($preset in 'High','Low') {
+    $scenarios += @{ Name = "game-adventure-guards-$($preset.ToLower())"; App = 'EternalWars.Game'; Frames = 80
+        Map = $battleMap; GuardIds = $guards; GuardColumns = 4; GroundCode = 'g'; Seed = 42
+        Settings = "{ `"interface`": { `"graphics`": `"$preset`", `"atmosphere`": false } }"
+        Input = '3:key:Enter;29:wheel:up,5,800,400;46:hold:Q,6,camera;55:hold:E,12,camera;70:wheel:down,8,800,400' }
+}
 for ($first = 0; $first -lt $roster.Count; $first += 14) {
     $page = $first / 14 + 1
     $actors = @($roster[$first..([Math]::Min($first + 13, $roster.Count - 1))])
@@ -1558,6 +1572,21 @@ if ($List) { return $selected }
 foreach ($scenario in $selected) {
     if (!$scenario.GroundCode) { continue }
     $fixture = Get-Content -Raw -LiteralPath $scenario.Map | ConvertFrom-Json -AsHashtable
+    if ($scenario.GuardIds) {
+        $columns = $scenario.GuardColumns
+        $fixture.width = 2 * $columns + 5
+        $fixture.height = 2 * [int][Math]::Ceiling($scenario.GuardIds.Count / $columns) + 3
+        $fixture.terrain[0] = @('') * $fixture.height
+        $fixture.heroes[0].x = $columns + 2 - ($columns % 2)
+        $fixture.heroes[0].y = [int][Math]::Floor($fixture.height / 2)
+        $fixture.heroes[1].x = $fixture.width - 1
+        $fixture.heroes[1].y = $fixture.height - 1
+        $fixture.objects = @(for ($i = 0; $i -lt $scenario.GuardIds.Count; $i++) {
+            @{ kind = 'monster'; definition = 'monster'; id = $i + 1; creature = $scenario.GuardIds[$i]
+               count = 9; disposition = 'Savage'; neverFlees = $true
+               x = 3 + 2 * ($i % $columns); y = 2 + 2 * [int][Math]::Floor($i / $columns) }
+        })
+    }
     for ($row = 0; $row -lt $fixture.height; $row++) {
         $fixture.terrain[0][$row] = $scenario.GroundCode * $fixture.width
     }
@@ -1750,6 +1779,14 @@ $run = {
     if ($null -eq $using:Seed -and $scenario.ReloadGate) {
         $gates = @([regex]::Matches($log, '(?m)^Battle gate: (\w+)') | ForEach-Object { $_.Groups[1].Value })
         if (($gates -join ',') -ne 'standing,breached') { $errors += "Expected intact then reloaded broken gate. Found: $gates" }
+    }
+    if ($scenario.GuardIds) {
+        $expected = @($scenario.GuardIds | Sort-Object -Unique)
+        $mounted = @([regex]::Matches($log, '(?m)^Map guard: (\S+) [1-9]\d* bones [1-9]\d* triangles\r?$') |
+            ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+        if (Compare-Object $expected $mounted -CaseSensitive) {
+            $errors += "Expected adventure guards: $expected. Found: $mounted"
+        }
     }
     if ($scenario.Roster -or $scenario.Phoenix -or $scenario.Pursuit) {
         $rosterIds = if ($scenario.Phoenix) { @('sylvan.phoenix', ($scenario.Counter ?? 'haven.footman')) }

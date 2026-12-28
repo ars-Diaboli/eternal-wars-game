@@ -25,7 +25,7 @@
 | [563](#adr-563-the-models-simplified-where-their-size-on-the-map-does-not-call-for-their-triangles-within-half-a-percent-of-their-shape-the-owners-frame-budgets-for-the-nature-packs-owner-adr-521-adr-552-adr-554-adr-562-2026-12-13) | The models simplified where their size on the map does not call for their triangles, within half a percent of their shape; the owner's frame budgets for the nature packs (owner, ADR-521, ADR-552, ADR-554, ADR-562, 2026-12-13) | implemented, editor video memory superseded by ADR-722 |
 | [565](#adr-565-the-model-tools-in-the-repository-the-packs-notes-kept-catalog-rows-from-a-spec-originals-kept-and-compared-by-eye-what-lies-outside-the-repository-written-down-owner-adr-554-adr-563-adr-564-2026-12-14) | The model tools in the repository: the packs' notes kept, catalog rows from a spec, originals kept and compared by eye; what lies outside the repository written down (owner, ADR-554, ADR-563, ADR-564, 2026-12-14) | implemented |
 | [571](#adr-571-landscape-variants-resource-sites-and-grass-2026-12-14) | Landscape variants, resource sites and grass (2026-12-14) | implemented |
-| [578](#adr-578-adventure-guard-models-2026-12-15) | Adventure guard models (2026-12-15) | implemented |
+| [578](#adr-578-adventure-guard-models-2026-12-15) | Adventure guard models (2026-12-15) | superseded by ADR-819 |
 | [579](#adr-579-shared-scenery-geometry-2026-12-15) | Shared scenery geometry (2026-12-15) | implemented |
 | [584](#adr-584-shared-deadwood-finish-2026-12-17) | Shared deadwood finish (2026-12-17) | implemented |
 | [585](#adr-585-ordered-material-bindings-2026-12-17) | Ordered material bindings (2026-12-17) | implemented |
@@ -574,7 +574,7 @@ grade and the original in approximate perceptual space.
 
 ### ADR-578: Adventure guard models (2026-12-15)
 
-**Status**: implemented
+**Status**: superseded by ADR-819.
 
 Use the [guard pipeline](../../tools/guards/README.md) to turn each portrait into a textured relief mesh
 for the adventure camera. Keeping the painted pose and materials preserves the identity of each upgrade.

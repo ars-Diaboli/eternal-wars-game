@@ -313,7 +313,7 @@ The High Inferno gate shot at 2560 × 1440 reached 404,924 triangles, 270 draws,
 
 #### Actor and effect checks
 
-The battle camera uses [jointed models](#articulated-creatures) for all 189 creatures. Check wing edges, overlap with the next rank and the gap between each flyer and its ground marker. The [painted guards](../../tools/guards/README.md) remain on the adventure map.
+The battle camera uses [jointed models](#articulated-creatures) for all 189 creatures. Check wing edges, overlap with the next rank and the gap between each flyer and its ground marker. The [adventure guards](../design/presentation/adventure-map.md#creature-guards) share those models.
 
 The [six machines](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleMachine.cs) use procedural parts. At 1440p the authoring targets were about 3,200 triangles for a 95 px engine and 1,600 for a 63 px support piece. The static model audit covers the imported library. Use whole-frame counters to include moving parts, missiles and spell geometry.
 
@@ -506,7 +506,7 @@ weighted surfaces and shared geometry. They have no independent joints.
 and [ADR-815](../../memory-bank/decisions/presentation-battle.md#adr-815-skinned-haven-combat-models-2026-12-28)
 provide the joint motion and skin format used for the entire catalogue. The
 [builders](../../tools/haven/roster/README.md) export 189 GLBs with 988 clips. Each has
-one opaque surface. [CreatureMesh](../../src/Godot/EternalWars.Godot.Shared/Battle/CreatureMesh.cs)
+one opaque surface. [CreatureMesh](../../src/Godot/EternalWars.Godot.Shared/Art/CreatureMesh.cs)
 reads the binds and projects the release socket at full aim. [CreaturePose](../../src/Core/EternalWars.Core.Domain/Presentation/CreatureRig.cs)
 samples local joint angles. [BattleCreature](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleCreature.cs)
 shares the skin binds and creates a skeleton per stack. Travel turns the body into its path.

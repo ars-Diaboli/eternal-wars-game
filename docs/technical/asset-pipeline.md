@@ -706,7 +706,24 @@ Before retiring a duplicate, compare the two GLBs and all imported
 material slots, reimport each app and verify both texture sets and every packed LOD.
 See the [package and residency checks](../papers/asset-reuse-production.md#nature-geometry).
 
+### Skinned adventure guards
+
+The game and map editor use the same [189 full bodies](../../tools/haven/README.md) as combat.
+The map prefetches the GLB for each remembered creature. Both graphics presets use its skinned
+mesh, vertex paint and imported detail levels. A missing model keeps the procedural fallback.
+
+[GuardSkin](../../src/Godot/EternalWars.Godot.Shared/Map/GuardSkin.cs) samples the
+[idle poses](../../src/Core/EternalWars.Core.Domain/Presentation/GuardIdle.cs) into 48 frames of
+bone transforms per creature type. Keep rest axes aligned and use at most two influences per
+vertex. The [map shader](../../src/Godot/EternalWars.Godot.Assets/shaders/map_guard.gdshader)
+interpolates the loop with a phase based on position. Guards share region batches, with no
+per-tile animation player. Compare silhouettes, glow and foot contact in
+`game-adventure-guards-high`, `game-adventure-guards-low` and `editor-adventure-guards`.
+
 ### Guard paint
+
+These instructions apply to the retained portrait relief assets. For the live roster use
+the [skinned guard workflow](#skinned-adventure-guards).
 
 [Guard generation](../../tools/guards/generate.py) writes one geometry-only `models/creatures/guard_<id>.glb`
 per creature, replacing dots with underscores in the mesh name. Keep the single `Paint` slot, the original

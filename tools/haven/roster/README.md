@@ -4,7 +4,8 @@ Cover all 171 creatures outside Haven, keyed by [catalogue ID](../../../src/Core
 Use the [portrait briefs](../../../docs/content/prompts/creature-icons/) and the existing battle
 silhouettes as references. Reuse the [Haven](../README.md) shape library, bone naming, clip sampler,
 shader and exporter. Model the entire body from all angles. Give upgrades distinct equipment,
-anatomy or stance, keep weapons attached and support team colour. Adventure guards remain separate.
+anatomy or stance, keep weapons attached and support team colour. The same models stand guard on the
+[adventure map](../../../docs/design/presentation/adventure-map.md#creature-guards).
 
 Budget the complete skinned actor with weapons and wings at 2560 × 1440 High, 15 m travel reference,
 63 px/m. Keep the 2 px² review threshold and [authoring limits](../../../docs/technical/geometry.md#authoring-limits).

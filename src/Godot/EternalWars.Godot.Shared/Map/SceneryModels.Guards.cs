@@ -1,4 +1,6 @@
+using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Presentation;
+using EternalWars.Godot.Shared.Art;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
@@ -6,6 +8,7 @@ namespace EternalWars.Godot.Shared.Map;
 internal sealed partial class SceneryModels
 {
     private readonly Dictionary<string, (string Mesh, string Paint)?> _guardFiles = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string?> _guardScenes = new(StringComparer.Ordinal);
 
     public SceneryModel? FindGuard(string id) =>
         GuardFiles(id) is { } files ? LoadSource(files.Mesh, false, files.Paint) : null;
@@ -22,11 +25,28 @@ internal sealed partial class SceneryModels
         return files;
     }
 
+    private string? GuardScene(string id)
+    {
+        if (_guardScenes.TryGetValue(id, out var cached)) return cached;
+        if (!CreatureCatalog.Default.Contains(new(id))) return null;
+        var path = CreatureMesh.PathFor(id);
+        return _guardScenes[id] = ResourceLoader.Exists(path) ? path : null;
+    }
+
     private void IncludeGuard(string id, HashSet<string> paths)
     {
-        if (GuardFiles(id) is not { } files || _loaded.ContainsKey(files.Mesh)) return;
-        paths.Add(files.Mesh);
-        paths.Add(files.Paint);
+        if (GuardScene(id) is { } path && !_loaded.ContainsKey(path)) paths.Add(path);
+    }
+
+    public SceneryModel? MapGuard(CreatureDefinition creature)
+    {
+        if (GuardScene(creature.Id.Value) is not { } path) return null;
+        if (_loaded.TryGetValue(path, out var guard)) return guard;
+        if (TakeResource(path) is PackedScene scene)
+        {
+            guard = GuardSkin.Create(creature, scene);
+        }
+        return _loaded[path] = guard;
     }
 
     private Mesh PaintGuard(Mesh mesh, Mesh imported, string path)

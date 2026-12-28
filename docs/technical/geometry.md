@@ -291,9 +291,10 @@ Keep these binary Godot resources in Git LFS. They carry up to two reduced trian
 surface and the corresponding shadow indices. Both reuse the imported vertex streams. A changed
 vertex or index fingerprint triggers a warning and leaves that import on its original levels.
 
-Guards use the same scene and level resource at both [paint resolutions](development.md#guard-paint).
-The view prefetches just the selected paint and binds it to a private mesh after applying the level indices.
-The source scene stays unpainted so another view can choose a different tier. The paint uses native mip sampling.
+The [skinned adventure guards](asset-pipeline.md#skinned-adventure-guards) use the combat mesh and
+its imported levels on both presets. The static model audit and guard index checks cover the
+portrait relief library. Check the skinned files with the [roster preview](../../tools/haven/README.md#rebuild-and-review)
+and both adventure guard fixtures.
 
 The game and map editor load each copy before applying wind, snow or reversed winding. Each
 [scenery batch](../../src/Godot/EternalWars.Godot.Shared/Map/SceneryBatch.cs) remembers its current

@@ -64,6 +64,17 @@ rendering and map UI (ADR-582).
   a still frame with atmosphere off. Use hover and selection for detail and respect the viewer's
   [knowledge under fog](../adventure-map.md#fog-of-war) in every cue.
 
+### Creature guards
+
+Use the [combat models](../../../tools/haven/README.md) for all 189 adventure guards in the game and
+editor. Show the creature the viewer remembers. An unresolved random guard keeps its marker until
+the game chooses a creature. Anchor the feet or hover shadow to the threatened tile. Keep upgrades
+distinct at travel zoom and leave the hero's banner and route visible.
+
+Stagger the idle poses between tiles. Let a guard glance around, breathe and move its tail or wings
+without stepping off the tile. Flyers rise and settle over their shadows. Keep the light on feathers
+and weapons low enough to distinguish them from pickup glints and spell effects.
+
 ### Reviewing a change
 
 1. Inspect a representative game frame at normal zoom with nearby scenery and no hover help. In a quick

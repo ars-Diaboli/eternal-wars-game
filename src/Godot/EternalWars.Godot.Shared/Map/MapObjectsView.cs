@@ -596,21 +596,15 @@ public partial class MapObjectsView : Node3D
             var ground = MapSpace.ToGround(map, known.VisitPosition());
             var look = MonsterLook(creature);
             cells.Add(Contact(known.VisitPosition(), 0.76f * look.Scale));
-            var figure = _scenery.FindGuard(creature.Id.Value);
-            var turn = figure is null ? MonsterTurn : 0f; // Guard GLBs face +Z.
-            // Recover half the height shortfall so small guards still look small beside a rider.
-            var figureScale = look.Scale;
-            if (figure is not null)
-            {
-                var target = Mathf.Clamp(1.04f / Math.Max(0.01f, figure.Bounds.Size.Y), look.Scale, 1.36f);
-                figureScale = Mathf.Lerp(look.Scale, target, 0.5f);
-            }
-            var place = new Transform3D(Basis.FromEuler(new Vector3(0, Mathf.DegToRad(turn), 0)).Scaled(Vector3.One * figureScale), ground + (Vector3.Up * look.Hover));
+            var figure = _scenery.MapGuard(creature);
+            var facing = new Basis(Vector3.Up, Mathf.DegToRad(MonsterTurn));
+            var place = new Transform3D(facing.Scaled(Vector3.One * look.Scale), ground + (Vector3.Up * look.Hover));
             if (figure is not null)
             {
                 foreach (var (mesh, part) in figure.Parts)
                 {
-                    var batch = _regions.Batch(mesh, null, ground, fitTiles: _context.InteractiveRegionTiles ?? AdaptiveRegion(mesh), guard: true);
+                    var batch = _regions.Batch(mesh, null, ground, finish: figure.Material,
+                        fitTiles: _context.InteractiveRegionTiles ?? AdaptiveRegion(mesh), guard: true);
                     cells.Add(batch.Add(place * part, Colors.White));
                 }
             }
@@ -733,16 +727,11 @@ public partial class MapObjectsView : Node3D
         known.Definition.Kind == MapObjectKind.Monster && known.Look is { RandomTier: null, Creature: { } guard } ? guard : (CreatureId?)null;
 
     /// <summary>Where a monster's figure looks: towards the viewer, a little to the right (the figures face +X; −90° is south).</summary>
-    private const float MonsterTurn = -125f;
+    private const float MonsterTurn = -42f;
 
     /// <summary>A monster's figure on its tile: larger for a larger creature, a flyer off the ground.</summary>
     private static (float Scale, float Hover) MonsterLook(Core.Domain.Creatures.CreatureDefinition creature) =>
-        (creature.Size switch
-        {
-            Core.Domain.Creatures.CreatureSize.Large => 1.2f,
-            Core.Domain.Creatures.CreatureSize.Medium => 1.05f,
-            _ => 0.9f,
-        }, creature.IsFlying ? 0.15f : 0);
+        (GuardIdle.Size(creature.Size), creature.IsFlying ? 0.15f : 0);
 
     /// <summary>
     /// Whether a hero picks the object up: resource piles, treasure chests, artifacts, loot and Pandora's Boxes — what

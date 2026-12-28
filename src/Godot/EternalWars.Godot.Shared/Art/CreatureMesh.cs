@@ -1,19 +1,20 @@
 using EternalWars.Core.Domain.Presentation;
 using Godot;
 
-namespace EternalWars.Godot.Shared.Battle;
+namespace EternalWars.Godot.Shared.Art;
 
-/// <summary>Read each combat GLB once. The battle clock drives its joints independently for every stack.</summary>
+/// <summary>Read a creature's mesh and joints for the battlefield or a batch of adventure guards.</summary>
 internal static class CreatureMesh
 {
     internal readonly record struct Joint(string Name, int Parent, Vector3 Pivot, CreatureJoint Motion, float Side);
     internal sealed record Model(ArrayMesh Mesh, Skin Skin, Joint[] Bones, int Triangles, float MetresPerUnit, Vector3? Muzzle);
     internal static readonly Vector3 BowAxis = new(Mathf.Cos(0.48f), -Mathf.Sin(0.48f), 0);
 
-    public static Model Load(string id)
+    public static string PathFor(string id) => $"res://shared/scenes/battle/{id.Replace('.', '/')}.glb";
+
+    public static Model Read(PackedScene source)
     {
-        var path = $"res://shared/scenes/battle/{id.Replace('.', '/')}.glb";
-        var scene = GD.Load<PackedScene>(path).Instantiate();
+        var scene = source.Instantiate();
         try
         {
             var instance = (MeshInstance3D)scene.FindChildren("*", nameof(MeshInstance3D), owned: false).Single();
@@ -28,7 +29,7 @@ internal static class CreatureMesh
                 var side = parts[1] switch
                 {
                     "L" => -1, "C" => 0, "R" => 1,
-                    _ => throw new InvalidDataException($"Unknown joint side in {path} on {name}"),
+                    _ => throw new InvalidDataException($"Unknown joint side in {source.ResourcePath} on {name}"),
                 };
                 var rest = skeleton.GetBoneGlobalRest(i);
                 joints[i] = new(name, skeleton.GetBoneParent(i), rest.Origin, motion, side);

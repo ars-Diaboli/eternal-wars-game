@@ -114,11 +114,10 @@ internal sealed class CellBatch
         }
     }
 
-    // guard_idle.gdshader turns and tilts each figure around the local origin. Enclose its
-    // full sweep, including the 0.15 * x turn and the wing, breathing and tail offsets.
+    // Include the idle wing and tail sweep, lift and map camera compensation.
     private static Aabb GuardBounds(Aabb rest)
     {
-        var reach = rest.Position.Abs().Max(rest.End.Abs()).Length() * 1.15f + 0.3f;
+        var reach = rest.Position.Abs().Max(rest.End.Abs()).Length() * 1.6f + 0.3f;
         return new Aabb(-Vector3.One * reach, Vector3.One * (2 * reach));
     }
 

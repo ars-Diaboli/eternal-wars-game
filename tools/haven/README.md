@@ -9,7 +9,8 @@ in [generate.py](generate.py) maps each ID to its builder.
 
 Author nine pairs from the [approved portraits](../../docs/content/prompts/creature-icons/haven.md).
 Each actor needs a closed, three-dimensional body, its own equipment, a skeletal skin, one opaque surface,
-paint on both faces and the existing per-stack heraldry and hit flash. Keep the map guards separate.
+paint on both faces and the existing per-stack heraldry and hit flash. Share these bodies with the
+[adventure guards](../../docs/technical/asset-pipeline.md#skinned-adventure-guards).
 Use real metres in the GLB and fit the actors to the existing battle footprints. Local +X faces the enemy,
 +Y points up, +Z is the near side. Root the skeleton over the centre of the base.
 
@@ -58,6 +59,13 @@ checks alone. A rendered run writes standing, action and reverse sheets for each
 (e.g. `academy-standing.png`). To render a subset, append group IDs after the directory. The sheets fit
 each figure and its equipment in the cell. Judge relative size and overlap from the game
 camera on High and Low.
+
+Check the game and editor from the adventure camera after changing meshes or joints. The editor
+fixture loads the full catalogue. The two game fixtures include a repeated archer and both camera turns.
+
+```powershell
+./tools/smoke-godot.ps1 -NoBuild -Only 'game-adventure-guards-*,editor-adventure-guards'
+```
 
 ## Editing the skeleton
 

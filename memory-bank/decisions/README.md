@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-819**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-820**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -28,7 +28,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 93 |
 | [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 60 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 22 |
-| [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 82 |
+| [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 83 |
 
 ## All decisions
 
@@ -611,7 +611,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [575](presentation-interface.md#adr-575-game-interface-art-direction-2026-12-14) | presentation-interface | Game interface art direction (2026-12-14) | accepted |
 | [576](presentation-interface.md#adr-576-shared-game-interface-rules-2026-12-14) | presentation-interface | Shared game interface rules (2026-12-14) | partly superseded by ADR-691 |
 | [577](presentation-interface.md#adr-577-main-menu-priorities-2026-12-14) | presentation-interface | Main menu priorities (2026-12-14) | accepted |
-| [578](presentation-assets.md#adr-578-adventure-guard-models-2026-12-15) | presentation-assets | Adventure guard models (2026-12-15) | implemented |
+| [578](presentation-assets.md#adr-578-adventure-guard-models-2026-12-15) | presentation-assets | Adventure guard models (2026-12-15) | superseded by ADR-819 |
 | [579](presentation-assets.md#adr-579-shared-scenery-geometry-2026-12-15) | presentation-assets | Shared scenery geometry (2026-12-15) | implemented |
 | [580](presentation-world.md#adr-580-water-by-shoreline-2026-12-15) | presentation-world | Water by shoreline (2026-12-15) | implemented |
 | [581](presentation-world.md#adr-581-hero-route-wisps-and-floating-signs-2026-12-16) | presentation-world | Hero route wisps and floating signs (2026-12-16) | implemented |
@@ -782,7 +782,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [746](architecture.md#adr-746-focused-project-context-and-verification-2026-12-21) | architecture | Focused project context and verification (2026-12-21) | implemented |
 | [747](presentation-battle.md#adr-747-controller-focus-and-cancellation-in-battle-2026-12-21) | presentation-battle | Controller focus and cancellation in battle (2026-12-21) | implemented |
 | [748](presentation-rendering.md#adr-748-preset-memory-and-dense-forest-performance-targets-2026-12-22) | presentation-rendering | Preset memory and dense forest performance targets (2026-12-22) | implemented |
-| [749](presentation-battle.md#adr-749-articulated-battle-creatures-2026-12-22) | presentation-battle | Articulated battle creatures (2026-12-22) | implemented |
+| [749](presentation-battle.md#adr-749-articulated-battle-creatures-2026-12-22) | presentation-battle | Articulated battle creatures (2026-12-22) | partly superseded by ADR-819 |
 | [750](presentation-rendering.md#adr-750-native-map-sampling-and-shadows-with-preset-scene-budgets-2026-12-22) | presentation-rendering | Native map sampling and shadows with preset scene budgets (2026-12-22) | implemented |
 | [751](presentation-assets.md#adr-751-industrial-buildings-follow-known-town-gates-2026-12-22) | presentation-assets | Industrial buildings follow known town gates (2026-12-22) | implemented |
 | [752](presentation-rendering.md#adr-752-integrated-map-resolution-and-optional-geometry-reductions-2026-12-22) | presentation-rendering | Integrated map resolution and optional geometry reductions (2026-12-22) | implemented |
@@ -848,7 +848,8 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [812](presentation-assets.md#adr-812-fit-living-trees-and-rural-scenery-against-towns-2026-12-28) | presentation-assets | Fit living trees and rural scenery against towns (2026-12-28) | proposed |
 | [813](random-maps-and-editor.md#adr-813-place-working-scenery-beside-its-settlement-2026-12-28) | random-maps-and-editor | Place working scenery beside its settlement (2026-12-28) | proposed |
 | [814](presentation-battle.md#adr-814-ground-contact-and-atmosphere-in-battle-2026-12-28) | presentation-battle | Ground contact and atmosphere in battle (2026-12-28) | implemented |
-| [815](presentation-battle.md#adr-815-skinned-haven-combat-models-2026-12-28) | presentation-battle | Skinned Haven combat models (2026-12-28) | implemented |
+| [815](presentation-battle.md#adr-815-skinned-haven-combat-models-2026-12-28) | presentation-battle | Skinned Haven combat models (2026-12-28) | partly superseded by ADR-819 |
 | [816](presentation-battle.md#adr-816-faction-streets-and-defenses-in-sieges-2026-12-28) | presentation-battle | Faction streets and defenses in sieges (2026-12-28) | implemented |
 | [817](presentation-assets.md#adr-817-shape-each-town-around-its-terrain-and-turn-buildings-towards-their-streets-2026-12-28) | presentation-assets | Shape each town around its terrain and turn buildings towards their streets (2026-12-28) | implemented |
 | [818](random-maps-and-editor.md#adr-818-place-optional-routes-and-challenges-on-settled-scenario-layouts-2026-12-28) | random-maps-and-editor | Place optional routes and challenges on settled scenario layouts (2026-12-28) | implemented |
+| [819](presentation-world.md#adr-819-skinned-adventure-guards-with-shared-idle-motion-2026-12-28) | presentation-world | Skinned adventure guards with shared idle motion (2026-12-28) | implemented |

@@ -15,10 +15,10 @@
 | [739](#adr-739-battle-actors-and-spell-effects-2026-12-21) | Battle actors and spell effects (2026-12-21) | implemented |
 | [741](#adr-741-battle-camera-detail-and-timing-2026-12-21) | Battle camera detail and timing (2026-12-21) | implemented |
 | [747](#adr-747-controller-focus-and-cancellation-in-battle-2026-12-21) | Controller focus and cancellation in battle (2026-12-21) | implemented |
-| [749](#adr-749-articulated-battle-creatures-2026-12-22) | Articulated battle creatures (2026-12-22) | implemented |
+| [749](#adr-749-articulated-battle-creatures-2026-12-22) | Articulated battle creatures (2026-12-22) | partly superseded by ADR-819 |
 | [760](#adr-760-on-one-computer-a-battle-between-computers-opens-only-where-the-player-sees-it-2026-12-25) | On one computer a battle between computers opens only where the player sees it (2026-12-25) | implemented. Extends ADR-195, ADR-366 and ADR-452. |
 | [814](#adr-814-ground-contact-and-atmosphere-in-battle-2026-12-28) | Ground contact and atmosphere in battle (2026-12-28) | implemented |
-| [815](#adr-815-skinned-haven-combat-models-2026-12-28) | Skinned Haven combat models (2026-12-28) | implemented |
+| [815](#adr-815-skinned-haven-combat-models-2026-12-28) | Skinned Haven combat models (2026-12-28) | partly superseded by ADR-819 |
 | [816](#adr-816-faction-streets-and-defenses-in-sieges-2026-12-28) | Faction streets and defenses in sieges (2026-12-28) | implemented |
 
 ### ADR-314: The battle HUD restyle: side plates, a bottom row of the stack panel, the timeline and a 4 × 2 action grid; spells and warcries in a battle spell book; an attack estimate with kills and the return blow (ADR-110, ADR-156, ADR-195, ADR-309, owner, 2026-11-26)
@@ -137,7 +137,7 @@ Check both the [focus owner and the next action](../../docs/papers/battle-scene-
 
 ### ADR-749: Articulated battle creatures (2026-12-22)
 
-**Status**: implemented. Extends ADR-739.
+**Status**: implemented, partly superseded by ADR-819 (adventure guard models). Extends ADR-739.
 
 The painted guard cannot uncover the reverse of a wing or move a rider independently
 of a horse. Opt individual creature IDs into a [battle model](../../docs/design/presentation/battle.md#battle-screen)
@@ -185,7 +185,7 @@ only and consumes no game randomness.
 
 ### ADR-815: Skinned Haven combat models (2026-12-28)
 
-**Status**: implemented
+**Status**: implemented, partly superseded by ADR-819 (adventure guard models).
 
 Extend ADR-749 with one [skinned GLB per Haven creature](../../tools/haven/README.md).
 The full bodies need to turn, fly and strike from either side while following the approved

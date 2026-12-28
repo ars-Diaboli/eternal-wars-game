@@ -51,7 +51,8 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
 - **Cover and stacks**. Fit each obstacle to its blocked cells. A cliff with an odd number of rows
   ends in a half-length section so both gaps stay open. Give each of the
   [189 creatures](../../papers/battle-scene-plan.md#articulated-creatures) its own skinned combat model.
-  Mirror the body with the side plate, health bar and count. Reserve painted guards for the map.
+  Mirror the body with the side plate, health bar and count. The [map guards](adventure-map.md#creature-guards)
+  share the models and use a separate idle loop.
   Only combat footprints affect picking, movement or sight.
 - **Jointed bodies** (ADR-749). A dragon folds its wings at the shoulder and wrist, draws
   back with its jaw open and bites at contact. Mounted troops settle into the saddle and

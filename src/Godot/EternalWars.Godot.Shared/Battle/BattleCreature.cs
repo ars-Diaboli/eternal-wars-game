@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Presentation;
+using EternalWars.Godot.Shared.Art;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Battle;
@@ -19,7 +20,7 @@ internal sealed class BattleCreature
     public BattleCreature(Node3D body, string id, CreatureRig rig, float extent, RankSpacing spacing, Color side, bool flying)
     {
         if (!Models.TryGetValue(id, out var model))
-            Models[id] = model = CreatureMesh.Load(id);
+            Models[id] = model = CreatureMesh.Read(GD.Load<PackedScene>(CreatureMesh.PathFor(id)));
         // The original Haven weapons have a fixed full-draw height.
         var reach = rig switch { CreatureRig.Crossbow => 0.61f, CreatureRig.Cleric => 0.48f, _ => 0.54f };
         _muzzle = model.Muzzle ?? new Vector3(reach, 0.88f, 0);
