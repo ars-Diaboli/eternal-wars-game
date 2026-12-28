@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Magic;
+using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Effects;
@@ -12,10 +13,46 @@ internal static class BattleEffects
 {
     private enum Motif { Seal, Life, Portal, Fracture }
     private static PlaneMesh? _pulse;
+    private static PlaneMesh? _ripple;
     private static MultiMesh? _bolt;
     private static MultiMesh? _ember;
     private static readonly Color Amber = new("ffc275");
     private static readonly Color Violet = new("aa7bff");
+
+    // Called only at the end of animated travel. Keep the impact at the feet and the
+    // brighter fracture motif for damage. The battle's effects parent owns both paths.
+    public static void Footfall(Node3D effects, Vector3 at, TerrainType? terrain, float span, bool flying)
+    {
+        if (terrain == TerrainType.ShallowWater)
+        {
+            var wave = new MeshInstance3D
+            {
+                Mesh = Ripple, Position = at + Vector3.Up * 0.006f,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            };
+            effects.AddChild(wave);
+            var tween = wave.CreateTween();
+            tween.TweenMethod(Callable.From<float>(u =>
+            {
+                wave.Scale = Vector3.One * (span + u * (flying ? 0.98f : 0.64f));
+                wave.Transparency = u;
+            }), 0f, 1f, 0.43f);
+            tween.TweenCallback(Callable.From(wave.QueueFree));
+            return;
+        }
+
+        var dust = Vfx.Dust(terrain switch
+        {
+            TerrainType.Grass => new Color("ad9d68"),
+            TerrainType.ForestFloor => new Color("a36736"),
+            TerrainType.Snow or TerrainType.Ice => new Color("d3e2ef"),
+            TerrainType.Swamp => new Color("6f6341"),
+            TerrainType.Sand or TerrainType.Beach => new Color("cfb180"),
+            _ => new Color("ab926d"),
+        });
+        dust.SpeedScale = flying ? 1f : 1.5f;
+        Vfx.Play(effects, dust, at + Vector3.Back * (span * 0.32f));
+    }
 
     public static void Land(Node3D effects, Vector3 at, bool heavy)
     {
@@ -208,9 +245,31 @@ internal static class BattleEffects
         Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/battle_pulse.gdshader") },
     };
 
+    private static PlaneMesh Ripple => _ripple ??= MakeRipple();
+
+    private static PlaneMesh MakeRipple()
+    {
+        var texture = Vfx.RoundTexture(0f);
+        texture.Gradient.SetColor(0, new Color(1, 1, 1, 0));
+        texture.Gradient.AddPoint(0.73f, new Color(1, 1, 1, 0));
+        texture.Gradient.AddPoint(0.81f, new Color(1, 1, 1, 0.55f));
+        texture.Gradient.AddPoint(0.89f, new Color(1, 1, 1, 0));
+        return new PlaneMesh
+        {
+            Size = Vector2.One,
+            Material = new StandardMaterial3D
+            {
+                AlbedoTexture = texture, AlbedoColor = new Color("add5cb"),
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                DepthDrawMode = BaseMaterial3D.DepthDrawModeEnum.Disabled,
+            },
+        };
+    }
+
     public static IEnumerable<Node3D> Samples() =>
     [
         new MeshInstance3D { Mesh = Pulse, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off },
+        new MeshInstance3D { Mesh = Ripple, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off },
         new MultiMeshInstance3D { Multimesh = _ember ??= Ember(), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off },
     ];
 

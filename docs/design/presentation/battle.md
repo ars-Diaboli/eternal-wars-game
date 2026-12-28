@@ -21,6 +21,19 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   and the towers clear. Grass wheel tracks fade before deployment. On beaches, leave open water
   beyond the tide line. Ground and planting stay in place across damage and reload. Low keeps
   a subset of the same planting.
+- **Ground contact and light** (ADR-814). Moss, straw, drifts, scree and wet seams follow permanent
+  cover. Press low litter below the grid and carry the same deposits up the foot of the model.
+  Leave walls and spell rubble out of the planting. On Medium and High with Atmosphere on, shade
+  takes a colour from the terrain and light moves beyond the last rank. Low and Atmosphere off
+  keep a neutral fill. Animated landings raise a puff in the ground colour or a short ripple in shallows.
+- **Siege streets** (ADR-814, ADR-816). Follow the encounter terrain up to the crossing. The defending
+  town determines the bridge, moat, parapets, towers and paving even on foreign ground. Haven's wheel
+  tracks lead into a forked paved street. Sylvan has leaf mould and moss, Academy has inlaid marble,
+  Necropolis has damp flagstones, Inferno has sooty foundry slabs and Dungeon has violet-grey stone.
+  Stronghold has rutted earth and the Bestiary has plank walks over wet peat. Put the gallery, supplies
+  and workshops outside the ranks. They reflect only the town type and visible fort level. Keep
+  shattered posts and fallen caps to either side of the opening. The centre of the passage stays
+  clear after loading a breached siege.
 - **Keep protection** (ADR-120, ADR-736). A crenellated brass band inside the team rim marks
   the [keep shooter](../combat.md#sieges) on its actual cells. Keep the band while the damaged
   keep stands. Remove it when the keep falls, without moving the stack or hiding its turn ring.

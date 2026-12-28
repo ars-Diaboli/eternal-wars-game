@@ -26,6 +26,7 @@ public class BattleLandscapeTests
         Assert.Equal(TownIds.Haven, original.Town?.Value);
         Assert.Equal(level, original.Fort);
         Assert.Equal(original.Pattern, restored.Pattern);
+        Assert.Equal(original.Ground.Raster(), restored.Ground.Raster());
         Assert.Equal(original.Surround(false), restored.Surround(false));
         foreach (var prop in original.Surround(false))
             Assert.Equal(original.Relief.HeightAt(prop.X, prop.Z), restored.Relief.HeightAt(prop.X, prop.Z));
@@ -108,6 +109,53 @@ public class BattleLandscapeTests
         }
     }
 
+    [Theory]
+    [InlineData(TerrainType.Grass, 28)]
+    [InlineData(TerrainType.ForestFloor, 30)]
+    [InlineData(TerrainType.Grass, 34)]
+    [InlineData(TerrainType.ForestFloor, BattleState.SiegeWidth)]
+    public void PermanentCoverShapesTheSoilAndPressesOnlyLowPlantsIntoTheRanks(TerrainType terrain, int columns)
+    {
+        var fort = columns == BattleState.SiegeWidth
+            ? SiegeLayout.Of(SiegeRules.Create(new SiegeSpec(3, 5, new TownTypeId(TownIds.Haven)))) : null;
+        var rock = new BattleObstacle(1, new(8, 6), ObstacleClass.Small);
+        var cliff = new BattleObstacle(2, new(14, 8), ObstacleClass.Cliff, 7);
+        var land = new BattleLandscape(terrain, Location, columns, false, fort, [rock, cliff]);
+        var pattern = land.Ground;
+        var pixels = pattern.Raster();
+        Assert.Equal(pattern.Width * pattern.Height * 3, pixels.Length);
+        Assert.True(Contact(4.5f, 3.5f) > 240);
+        Assert.True(Contact(7.5f, 5.75f) > 240);
+        Assert.Equal(0, Contact(4.5f, 5));
+        Assert.Equal(0, Contact(7.5f, 8.25f));
+
+        var full = land.Surround(false).ToHashSet();
+        Assert.True(land.Surround(true).ToHashSet().IsProperSubsetOf(full));
+        Assert.Contains(full, p => p.Pressed && p.Model == land.Art.Tuft);
+        foreach (var prop in full.Where(p => p.Pressed))
+        {
+            Assert.False(prop.Casts);
+            Assert.True(prop.Fine);
+            Assert.InRange(prop.Size, 0.1f, 0.38f);
+            if (fort is not null)
+                Assert.True(prop.X + prop.Size / 2 < (SiegeRules.WallX - SiegeRules.MoatColumns) * BattleLandscape.CellSize);
+        }
+
+        // A restored obstacle list may arrive in another order and include spell rubble and walls.
+        var restored = new BattleLandscape(terrain, Location, columns, false, fort,
+            [cliff, new(3, new(5, 6), ObstacleClass.Rubble), rock, new(4, new(9, 8), ObstacleClass.Wall)]);
+        Assert.Equal(pixels, restored.Ground.Raster());
+        Assert.Equal(land.Surround(false), restored.Surround(false));
+
+        byte Contact(float x, float z)
+        {
+            const float margin = BattleGroundPattern.Margin;
+            var u = (int)((x + margin) * pattern.Width / (columns * BattleLandscape.CellSize + 2 * margin));
+            var v = (int)((z + margin) * pattern.Height / (BattleState.Height * BattleLandscape.CellSize + 2 * margin));
+            return pixels[(v * pattern.Width + u) * 3];
+        }
+    }
+
     [Fact]
     public void SparseUsesASubsetAndAllTallPropsClearTheField()
     {
@@ -134,21 +182,32 @@ public class BattleLandscapeTests
     {
         var field = new BattleLandscape(TerrainType.Grass, Location, 30, false, null);
         var other = new BattleLandscape(TerrainType.Grass, Location with { Level = 1 }, 30, false, null);
+        var nearby = new BattleLandscape(TerrainType.Grass, Location with { X = Location.X + 1 }, 30, false, null);
         var dirt = new BattleLandscape(TerrainType.Dirt, Location, 30, false, null);
         Assert.NotEqual(field.Pattern, other.Pattern);
+        var soil = field.Ground.Raster();
+        Assert.NotEqual(soil, other.Ground.Raster());
+        Assert.NotEqual(soil, nearby.Ground.Raster());
+        Assert.NotEqual(soil, dirt.Ground.Raster());
         Assert.Null(field.Town);
         Assert.NotEmpty(dirt.Surround(false));
         Assert.DoesNotContain(dirt.Surround(false), p => p.Model == "clutter_white_clover");
     }
 
-    [Fact]
-    public void EveryPassableGroundHasDistinctCataloguedArtAtBothDensities()
+    [Theory]
+    [InlineData(28, 7, 9)]
+    [InlineData(30, 1, 13)]
+    [InlineData(34, 9, 0)]
+    [InlineData(BattleState.SiegeWidth, 3, 8)]
+    public void EveryPassableGroundHasDistinctCataloguedArtAtBothDensities(int columns, int x, int y)
     {
         var names = SceneryArt.Default.Models.Select(m => m.Model).Concat(SceneryVariants.All.Select(v => v.Model)).ToHashSet();
         var recipes = new HashSet<BattleBiome>();
+        var fort = columns == BattleState.SiegeWidth
+            ? SiegeLayout.Of(SiegeRules.Create(new SiegeSpec(3, 5, new TownTypeId(TownIds.Haven)))) : null;
         foreach (var terrain in Enum.GetValues<TerrainType>().Where(TerrainCatalog.Default.IsPassable))
         {
-            var land = new BattleLandscape(terrain, Location, 28, false, null);
+            var land = new BattleLandscape(terrain, new MapPosition(x, y), columns, false, fort);
             Assert.Equal(terrain, land.Terrain);
             Assert.True(recipes.Add(land.Art));
             Assert.Contains(land.Art.Small, names);
@@ -156,14 +215,29 @@ public class BattleLandscapeTests
             var full = land.Surround(false).ToHashSet();
             var sparse = land.Surround(true).ToHashSet();
             Assert.NotEmpty(sparse);
+            if (terrain is TerrainType.Snow or TerrainType.Ice)
+                Assert.DoesNotContain(full, p => p.Pressed);
+            else
+                Assert.Contains(sparse, p => p.Pressed);
             Assert.True(sparse.IsProperSubsetOf(full));
             foreach (var prop in full)
             {
                 Assert.Contains(prop.Model, names);
-                if (prop.Size >= 0.5f)
+                if (prop.Pressed)
+                {
+                    Assert.False(prop.Casts);
+                    Assert.True(prop.Size < BattleLandscape.CellSize);
+                }
+                else
                 {
                     Assert.True(land.Fits(prop.X, prop.Z, prop.Size));
                 }
+
+                if (terrain == TerrainType.Beach && (prop.Model == land.Art.Tuft || prop.Model == land.Art.Litter))
+                    Assert.True(prop.Z - prop.Size / 2 >= -1, $"Beach ground cover reaches open water at {prop}");
+                if (fort is not null && prop.Z + prop.Size / 2 > 0 && prop.Z - prop.Size / 2 < BattleState.Height * BattleLandscape.CellSize)
+                    Assert.True(prop.X + prop.Size / 2 < (SiegeRules.WallX - SiegeRules.MoatColumns) * BattleLandscape.CellSize,
+                        $"{terrain} scenery reaches the moat at {prop}");
             }
         }
 

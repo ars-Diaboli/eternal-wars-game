@@ -87,9 +87,11 @@
   when changing flight, rebirth or rider poses. Compare [weapons on foot](../docs/papers/battle-scene-plan.md#weapons-on-foot)
   at first strike, contact and shot release. Use the [four-legged creature checks](../docs/papers/battle-scene-plan.md#four-legged-creatures)
   for gait and tail reach. Check wings, horns and weapons against the next rank.
-- **Battle rendering**. Investigate [entry stalls](../docs/papers/battle-scene-plan.md#isolated-entry-and-zoom-repeats)
-  and check [battle landscapes](../docs/design/presentation/battle.md#battle-screen)
-  at both zoom limits. Repeat the [siege checks](../docs/papers/battle-scene-plan.md#siege-camera-checks)
+- **Battle rendering** (ADR-814, ADR-816). Compare [ground cover and landing effects](../docs/papers/battle-landscape-plan.md)
+  at both zoom limits. Repeat the [faction checks](../docs/papers/battle-landscape-plan.md#faction-siege-comparison)
+  for damage to the Academy dome and a Dungeon breach restored on ice.
+  Investigate [entry stalls](../docs/papers/battle-scene-plan.md#isolated-entry-and-zoom-repeats)
+  and repeat the [siege checks](../docs/papers/battle-scene-plan.md#siege-camera-checks)
   after changes to the street, gate or keep.
 - **UI**. Follow the [screen decisions](../docs/papers/game-ui-review-2026-12-20.md).
   A new window over the map waits for the hero and holds the map ([when a window opens](../docs/design/presentation/camera-and-ui.md#camera-and-ui), ADR-754).

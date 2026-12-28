@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.Shared.Cameras;
@@ -175,18 +176,30 @@ public partial class AtmosphereView : Node3D
     }
 
     /// <summary>
-    /// The environment of the battle's camera (ADR-488): the same bloom (spells glow) and, with the atmosphere on, ambient occlusion, each where the
-    /// graphics level draws it (ADR-530); the battle keeps its own plain light otherwise.
+    /// The encounter surface colours the ambient fill on shaded faces. Keep the preset's spell bloom
+    /// independent of the atmosphere switch (ADR-488, ADR-530).
     /// </summary>
-    public static global::Godot.Environment BattleEnvironment(bool atmosphere, GraphicsLevel level)
+    internal static void BattleEnvironment(global::Godot.Environment environment, bool atmosphere, GraphicsLevel level, TerrainType terrain)
     {
-        var environment = new global::Godot.Environment { BackgroundMode = global::Godot.Environment.BGMode.ClearColor };
-        Ambient(environment, new Rgb(0.62f, 0.68f, 0.78f), 1f);
+        environment.BackgroundMode = global::Godot.Environment.BGMode.ClearColor;
+        Ambient(environment, atmosphere ? BattleFill(terrain) : new Rgb(0.62f, 0.68f, 0.78f), 1f);
         Bloom(environment);
         environment.GlowEnabled = level.Bloom;
         Occlusion(environment, atmosphere && level.Occlusion);
-        return environment;
     }
+
+    private static Rgb BattleFill(TerrainType terrain) => SceneryFamilies.Of(terrain) switch
+    {
+        SceneryFamilies.Green when terrain == TerrainType.ForestFloor => new(0.59f, 0.72f, 0.68f),
+        SceneryFamilies.Green => new(0.69f, 0.73f, 0.74f),
+        SceneryFamilies.Cold => new(0.64f, 0.74f, 0.89f),
+        SceneryFamilies.Dry => new(0.76f, 0.69f, 0.62f),
+        SceneryFamilies.Wet => new(0.57f, 0.72f, 0.77f),
+        SceneryFamilies.Dead => new(0.65f, 0.61f, 0.74f),
+        SceneryFamilies.Fire => new(0.78f, 0.60f, 0.57f),
+        SceneryFamilies.Deep => new(0.55f, 0.63f, 0.83f),
+        _ => new(0.65f, 0.67f, 0.74f),
+    };
 
     /// <summary>The view whose game is shown: one freed after a new game began must not reset that game's sky.</summary>
     private static AtmosphereView? _shown;

@@ -192,9 +192,9 @@ The [townscape](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleTownscape.
 The existing regional dwelling, inn and market meshes supply the main roof groups.
 The additional architecture fits in roughly 12 × 15 m around the street with a 3,500 triangle
 allowance. Count the instances in the `Battle townscape` line separately from those imported
-houses and existing defences. Haven uses 600 triangles at Fort, 1,488 at Citadel and 2,448
-at Castle. Across the eight Castles the added geometry costs 1,812–2,540 triangles in three
-to five batches. Keep the two lower terraces clear of the street and outside deployment.
+houses and existing defences. Across the eight [Castle views](battle-landscape-plan.md#faction-siege-comparison)
+the additional architecture costs 2,760–3,428 triangles in three to five batches. Haven uses
+3,408. Keep the two lower terraces clear of the street and outside deployment.
 
 Use the [fixture commands](#reproduction) with the recorded seeds. Compare a 1600 × 900
 view with the 720p Low marsh and 1440p Inferno and crowded fixtures.
@@ -204,6 +204,8 @@ view with the 720p Low marsh and 1440p Inferno and crowded fixtures.
 | `game-fortress-*` | 60, 96 | The road meets the bridge. Only the struck gate falls. Labels and targets stay distinct from the galleries. |
 | `game-siege-earthquake`, `game-siege-reload` | 136, then 98 and 179 | Two separate coping breaks after the quake. The saved gate stays open with debris at its sides. |
 | `game-siege-keep-damage` | 98 | Seed 42 leaves one hit point. The roof breaks and the archer keeps its brass ring. |
+| `game-siege-academy-damage` | 59, 98 | The damaged keep loses its dome, gilded ribs and lantern together. |
+| `game-siege-dungeon-reload` | 103, 180 | The crystal fittings, open gate and dark street remain in place on ice. |
 | `game-siege-keep`, `game-siege-keep-instant` | 109, 72 | Seed 1 drops the keep. The ring disappears, the archer stays in place and the follow-up shot opens a separate breach. |
 | `game-siege-threshold` | 118, 158 | A 4 × 4 Bone Dragon teleports inside the yard and flies back onto the bridge. Check the footprint and label on each side. |
 

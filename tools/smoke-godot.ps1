@@ -1096,7 +1096,7 @@ $scenarios = @(
        Input = '3:key:Enter;10:key:Up;62:key:D;72:click:972,327' },
     # Aim at the same off-grid footprint. Only a collapse removes the shooter's brass band.
     @{ Name = 'game-siege-keep-damage'; App = 'EternalWars.Game'; Frames = 104; Map = $siegeMagicMap
-       GroundCode = 'g'; MasterBallistics = $true; Seed = 42; ExpectedLog = 'The Ballista hits the keep: 1 hit point(s) left.'
+       GroundCode = 'g'; MasterBallistics = $true; Seed = 42; ExpectedLog = 'The Ballista hits the keep: 1 hit point left.'
        Input = '3:key:Enter;10:key:Up;62:key:D;72:click:1352,327' },
     @{ Name = 'game-siege-keep'; App = 'EternalWars.Game'; Frames = 115; Map = $siegeMagicMap
        GroundCode = 'g'; MasterBallistics = $true; Seed = 1; ExpectedLog = 'The keep falls: Archer'
@@ -1368,6 +1368,12 @@ foreach ($ground in $grounds.Keys) {
         GroundCode = $grounds[$ground]; Seed = 42; Input = '3:key:Enter;10:key:Right;30:key:W'
         ExpectedLog = 'Orrin against Neutral Imp' }
 }
+# Move the Footman into open reach. Inspect the landing and the cleared surface a second later.
+foreach ($ground in 'shallows','snow','forest') {
+    $scenarios += @{ Name = "game-footfall-$ground"; App = 'EternalWars.Game'; Frames = 54; Map = $battleMap
+        GroundCode = $grounds[$ground]; Seed = 42; Input = '3:key:Enter;10:key:Right;26:click:575,315;45:expect:Archer to act'
+        ExpectedLog = 'Orrin against Neutral Imp' }
+}
 $townGrounds = [ordered]@{
     haven = 'grass'; sylvan = 'forest'; academy = 'snow'; necropolis = 'cursed'; inferno = 'lava'
     dungeon = 'subterranean'; stronghold = 'rough'; 'swamp-bestiary' = 'swamp'
@@ -1389,6 +1395,20 @@ $scenarios += @{ Name = 'game-battle-ice-medium'; App = 'EternalWars.Game'; Fram
     GroundCode = $grounds.ice; TownStyle = 'dungeon'; Seed = 42
     Settings = '{"interface":{"graphics":"Medium","battleGrid":false,"battleReach":false}}'
     Input = '3:key:Enter;10:key:Up' }
+
+# The saved breach keeps the defending town's street even on foreign ground.
+$iceGate = ($scenarios | Where-Object Name -eq 'game-siege-reload').Clone()
+$iceGate.Name = 'game-siege-dungeon-reload'
+$iceGate.GroundCode = $grounds.ice
+$iceGate.TownStyle = 'dungeon'
+$scenarios += $iceGate
+
+# Damage removes the dome and its ribs together, preserving the protected shooter.
+$dome = ($scenarios | Where-Object Name -eq 'game-siege-keep-damage').Clone()
+$dome.Name = 'game-siege-academy-damage'
+$dome.GroundCode = $grounds.snow
+$dome.TownStyle = 'academy'
+$scenarios += $dome
 
 # Match the offensive machines on the same approach, with both support slots occupied.
 $engineHeroes = [ordered]@{ cannon = 'academy.aurelian'; catapult = 'stronghold.mazga'; glaive = 'sylvan.faelar' }

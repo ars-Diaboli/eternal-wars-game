@@ -37,7 +37,8 @@ public sealed class BattleAnimations(BattleFieldBuilder field)
                 (rhythm * 0.14f) + (delta.Normalized().Z * lean), flying ? 0 : rhythm, flying ? rhythm * 0.95f : 0,
                 glide: foldsLegs ? BattleMotion.Arc(u) : 0);
         }), 0f, 1f, seconds);
-        t.TweenCallback(Callable.From(() => BattleEffects.Land(field.Effects!, end, flying)));
+        t.TweenCallback(Callable.From(() => BattleEffects.Footfall(field.Effects!, end, field.Scenery?.Footing(end.X),
+            view.Width * BattleSpace.CellSize, flying)));
     }
 
     public void Transit(Tween t, BattleUnitView view, Vector3 from, Vector3 to)

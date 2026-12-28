@@ -43,7 +43,7 @@ public partial class BattleView3D : Node3D
 
     private readonly Dictionary<BattleSide, Color> _sideColors = [];
     private readonly Node3D _field = new() { Name = "Field" };
-    private readonly Camera3D _camera = new() { Name = "BattleCamera", Fov = 45 };
+    private readonly Camera3D _camera = new() { Name = "BattleCamera", Fov = 45, Environment = new global::Godot.Environment() };
     private readonly MeshInstance3D _ghost = Overlay("Ghost");
     private readonly MeshInstance3D _target = Overlay("Target");
     private readonly MeshInstance3D _lit = Overlay("Lit");
@@ -74,12 +74,17 @@ public partial class BattleView3D : Node3D
     /// <summary>The scene was built for a new battle (the app hides the adventure map and shows the battle HUD).</summary>
     public event Action? Opened;
 
-    /// <summary>The environment the battle's camera draws through (ADR-488: the bloom, the ambient occlusion); none: the world's.</summary>
-    public global::Godot.Environment? CameraEnvironment
+    /// <summary>The battle camera owns its ambient light while sharing the adventure map's sun.</summary>
+    public bool Atmosphere
     {
-        get => _camera.Environment;
-        set => _camera.Environment = value;
-    }
+        get;
+        set
+        {
+            if (field == value) return;
+            field = value;
+            _stage.SetAtmosphere(_camera.Environment, value, Graphics);
+        }
+    } = true;
 
     /// <summary>
     /// A battle event's step began to play, as it is seen (its animation's start, or its end state when it has none): the app's sounds hang on it
@@ -116,6 +121,7 @@ public partial class BattleView3D : Node3D
 
             field = value;
             _stage.SetGraphics(value);
+            _stage.SetAtmosphere(_camera.Environment, Atmosphere, value);
         }
     } = GraphicsLevel.High;
 
@@ -551,6 +557,7 @@ public partial class BattleView3D : Node3D
 
         var art = CollectWidthArt();
         _stage.Build(e, battle, Graphics, reuse);
+        _stage.SetAtmosphere(_camera.Environment, Atmosphere, Graphics);
         GC.KeepAlive(art);
         ApplyGrid();
         _zoom = 1f;

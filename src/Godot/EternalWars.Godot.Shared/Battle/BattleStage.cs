@@ -67,7 +67,7 @@ public sealed class BattleStage(
     internal void Build(BattleStarted e, BattleState battle, GraphicsLevel graphics, SceneryModels? reuse)
     {
         var timer = LaunchArguments.PerfBattle is null ? null : System.Diagnostics.Stopwatch.StartNew();
-        var land = new BattleLandscape(battle.Terrain, battle.Location, e.Width, e.IsAmbush, e.Siege);
+        var land = new BattleLandscape(battle.Terrain, battle.Location, e.Width, e.IsAmbush, e.Siege, e.Obstacles);
         _builder.Begin();
         _builder.Scenery = new BattleScenery(field, land, graphics, reuse);
         _builder.Scenery.Build(e.Width, e.Height);
@@ -113,6 +113,14 @@ public sealed class BattleStage(
             foreach (var unit in _units.Values.Where(u => u.Machine is null))
                 GD.Print($"Battle actor: {unit.Creature.Id.Value} {unit.ModelKind}");
         }
+    }
+
+    internal void SetAtmosphere(global::Godot.Environment environment, bool atmosphere, GraphicsLevel graphics)
+    {
+        if (_builder.Scenery is not { } scenery) return;
+        var enabled = atmosphere && graphics != GraphicsLevel.Low;
+        scenery.SetAtmosphere(enabled);
+        AtmosphereView.BattleEnvironment(environment, enabled, graphics, scenery.Terrain);
     }
 
     internal void SetGraphics(GraphicsLevel graphics)

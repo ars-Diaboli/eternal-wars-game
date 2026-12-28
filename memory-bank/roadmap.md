@@ -58,6 +58,10 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
       and check their gait, takeoff and attacks from the battle camera (ADR-749).
 - [ ] Continue the [battle scene plan](../docs/papers/battle-scene-plan.md) with other creature families,
       entry latency and export checks. Battle music remains separate.
+- [x] Ground [battle scenery](../docs/papers/battle-landscape-plan.md) in all 19 terrains and carry
+      the treatment through Haven's gate and street (ADR-814).
+- [x] Give the other seven playable towns [distinct siege streets and defences](../docs/papers/battle-landscape-plan.md#faction-siege-comparison)
+      and compare intact gates and breaches from the game camera (ADR-816).
 
 ## Phase 3: Towns and progression (closed out, ADR-114)
 

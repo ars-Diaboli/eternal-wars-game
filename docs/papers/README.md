@@ -20,6 +20,7 @@ guidance changes. The documentation check verifies coverage, status labels and d
 | [material-closeout](material-closeout.md) | Assets | Implemented | ADR-593, ADR-590 |
 | [adventure-map-content-gaps](adventure-map-content-gaps.md) | Assets | Proposed | — |
 | [battle-scene-plan](battle-scene-plan.md) | Combat and modes | Active | ADR-736, ADR-737, ADR-739, ADR-741 |
+| [battle-landscape-plan](battle-landscape-plan.md) | Combat and modes | Active | ADR-814, ADR-816, ADR-736, ADR-737, ADR-741, ADR-797 |
 | [tournament-plan](tournament-plan.md) | Combat and modes | Implemented | ADR-366, ADR-158, ADR-159, ADR-160 |
 | [code-health-plan-2026-12-11](code-health-plan-2026-12-11.md) | Engineering | Active | ADR-472, ADR-473, ADR-519, ADR-521 |
 | [code-review-2026-12-18](code-review-2026-12-18.md) | Engineering | Active | ADR-640, ADR-219, ADR-203, ADR-230 |

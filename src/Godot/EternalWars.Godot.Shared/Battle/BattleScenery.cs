@@ -17,6 +17,13 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
     private readonly List<CellBatch> _batches = [];
     private readonly Node3D _dressing = new() { Name = "Dressing" };
     private readonly List<BattleObstacle> _rocks = [];
+    private readonly SceneryContact _contact = SceneryContact.On(land.Terrain);
+    private Vector4 Deposits => new(_contact.Moss, _contact.Sediment, _contact.Dampness, _contact.Snow);
+    private ShaderMaterial? _ground;
+    internal TerrainType Terrain => land.Terrain;
+    internal TerrainType? Footing(float x) => land.Fort > 0 &&
+        x >= (SiegeRules.WallX - (land.Fort >= 2 ? SiegeRules.MoatColumns : 0)) * BattleSpace.CellSize ? null : land.Terrain;
+    internal void SetAtmosphere(bool enabled) => _ground?.SetShaderParameter("breeze", enabled);
     private int _columns;
     private readonly Dictionary<string, SceneryModel?> _art = [];
 
@@ -56,7 +63,7 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
         Dress(props);
         if (timer is not null) GD.Print($"Battle dressing ms: batch={loaded:F2} assembly={timer.Elapsed.TotalMilliseconds - loaded:F2} requests={pending.Length}");
         var size = new Vector2(width, height) * BattleSpace.CellSize;
-        var mat = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/battle_ground.gdshader") };
+        var mat = _ground = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/battle_ground.gdshader") };
         using var surface = AdventureMapView.TerrainMaterial(land.Terrain, 4f);
         var wear = AdventureMapView.TexturePath(land.Art.Wear);
         var relief = TerrainSplat.Suffixed(wear, "normal");
@@ -83,6 +90,17 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
         }
 
         mat.SetShaderParameter("noise_field", TerrainSplat.NoiseField);
+        var pattern = land.Ground;
+        using var image = Image.CreateFromData(pattern.Width, pattern.Height, false, Image.Format.Rgb8, pattern.Raster());
+        mat.SetShaderParameter("deposits", ImageTexture.CreateFromImage(image));
+        mat.SetShaderParameter("margin", BattleGroundPattern.Margin);
+        mat.SetShaderParameter("contact", Deposits);
+        mat.SetShaderParameter("forest", land.Terrain == TerrainType.ForestFloor);
+        mat.SetShaderParameter("cold", land.Family == SceneryFamilies.Cold);
+        mat.SetShaderParameter("cursed", land.Terrain == TerrainType.CursedLands);
+        mat.SetShaderParameter("sand", land.Terrain == TerrainType.Sand);
+        mat.SetShaderParameter("grit", land.Terrain == TerrainType.Rough);
+        SetTown(mat);
         mat.SetShaderParameter("meadow", land.Terrain == TerrainType.Grass);
         mat.SetShaderParameter("lava", land.Terrain == TerrainType.Lava);
         mat.SetShaderParameter("marsh", land.Terrain == TerrainType.Swamp);
@@ -149,7 +167,8 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
             }
 
             var transforms = group.Select(p => Fit(model, p.Size, p.Size,
-                BattleSpace.Origin + new Vector3(p.X, land.Relief.HeightAt(p.X, p.Z) - p.Size * 0.025f, p.Z), p.Turn)).ToList();
+                BattleSpace.Origin + new Vector3(p.X, land.Relief.HeightAt(p.X, p.Z) - (p.Pressed ? 0.0005f : p.Size * 0.025f), p.Z),
+                p.Turn, p.Pressed)).ToList();
             Batch(border, model, group.Key.Model, transforms, group.Key.Casts);
         }
     }
@@ -190,8 +209,9 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
             var start = center - (Vector3.Back * obstacle.Rect.Height * BattleSpace.CellSize / 2);
             foreach (var (z, length) in BattleLandscape.CliffSpans(obstacle.Rect.Height))
             {
-                var turn = places.Count % 2 == 0 ? 0f : Mathf.Pi;
-                places.Add(Block(model, new Vector3(width, length < width ? 0.65f : 1f, length),
+                var turn = places.Count * Mathf.Pi / 2;
+                var height = length < width ? 0.65f : 0.97f + 0.18f * Mathf.Sin(land.Pattern + z * 2.2f);
+                places.Add(Block(model, new Vector3(width, height, length),
                     start + (Vector3.Back * z), turn));
             }
         }
@@ -201,7 +221,7 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
             places.Add(Block(model, new Vector3(width, height, width), center, (obstacle.Id % 4) * Mathf.Pi / 2));
         }
 
-        Batch(_dressing, model, $"Obstacle_{obstacle.Id}", places, true);
+        Batch(_dressing, model, $"Obstacle_{obstacle.Id}", places, true, groundContact: !rubble);
         return true;
     }
 
@@ -214,6 +234,24 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
         var foot = bounds.GetCenter() with { Y = bounds.Position.Y };
         var basis = rotation.Scaled((size / span) * 0.98f);
         return new Transform3D(basis, center - (basis * foot));
+    }
+
+    // Both materials follow the visible fort, even when it stands on foreign ground.
+    private void SetTown(ShaderMaterial mat)
+    {
+        var style = land.Town?.Value switch
+        {
+            TownIds.Haven => "haven",
+            TownIds.Sylvan => "sylvan",
+            TownIds.Academy => "academy",
+            TownIds.Necropolis => "necropolis",
+            TownIds.Inferno => "inferno",
+            TownIds.Dungeon => "dungeon",
+            TownIds.Stronghold => "stronghold",
+            TownIds.SwampBestiary => "bestiary",
+            _ => null,
+        };
+        if (style != null) mat.SetShaderParameter(style, true);
     }
 
     public void Crossing(SiegeLayout layout)
@@ -240,9 +278,8 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
             mat.SetShaderParameter("bridge", bridge);
             mat.SetShaderParameter("water_tint", look.Moat);
             mat.SetShaderParameter("timber", look.Gate);
-            mat.SetShaderParameter("lava", land.Town?.Value == TownIds.Inferno);
+            SetTown(mat);
             mat.SetShaderParameter("prism", land.Town?.Value == TownIds.Conflux);
-            mat.SetShaderParameter("peat", land.Town?.Value == TownIds.SwampBestiary);
             return mat;
         }
 
@@ -260,6 +297,8 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
         var town = new Node3D { Name = "TownStreet" };
         _dressing.AddChild(town);
         var edge = width * BattleSpace.CellSize;
+        var district = land.Town is { } style && style.Value != TownIds.Haven && BuiltInMapObjects.PlayableTowns.Contains(style)
+            ? style.Value.Replace('-', '_') : null;
         // Face the open approach with a pair of houses. Higher forts extend the street outwards.
         Place(BuiltInMapObjects.Dwelling, "Houses", 2.15f, 1.65f,
             (1.60f, 2.48f, 0.30f), (1.74f, 9.44f, -0.48f));
@@ -276,11 +315,48 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
                 (4.8f, -0.04f, 0.24f), (4.66f, 9.34f, -0.23f));
         }
 
+        if (district != null)
+        {
+            // Let the local vegetation or scree return at the edges of the street.
+            // Stay beyond the ranks, the shooter and the two ends of the crossing.
+            if (Find(land.Art.Brush) is { } brush)
+            {
+                Batch(town, brush, "Verge",
+                [
+                    Fit(brush, 1.14f, 1.37f, At(-0.74f, -1.87f), 1.8f),
+                    Fit(brush, 0.58f, 0.53f, At(-0.52f, -0.72f), 3.5f),
+                    Fit(brush, 1.12f, 0.94f, At(3.21f, 8.86f), 0.35f),
+                    Fit(brush, 0.87f, 0.72f, At(0.60f, 11.83f), 2.3f),
+                ], true);
+            }
+            if (graphics != GraphicsLevel.Low && Find(land.Art.Tuft) is { } tuft)
+            {
+                var patches = new List<Transform3D>();
+                foreach (var (x, z) in new[] { (-4.65f, -0.32f), (0.50f, 2.1f), (0.64f, 8.94f), (2.96f, 10.1f), (-2.37f, 12.62f) })
+                {
+                    patches.Add(Fit(tuft, 0.46f, 0.34f, At(x, z), x));
+                    patches.Add(Fit(tuft, 0.33f, 0.25f, At(x + 0.33f, z + 0.12f), z));
+                    patches.Add(Fit(tuft, 0.25f, 0.17f, At(x + 0.63f, z - 0.05f), -z));
+                }
+                Batch(town, tuft, "StreetEdge", patches, false);
+            }
+        }
+
+        Vector3 At(float x, float z) => BattleSpace.Origin + new Vector3(edge + x, -0.035f, z);
+
         void Place(string id, string name, float span, float height, params (float X, float Z, float Turn)[] plots)
         {
-            if (Models.StreetHouse(land.Town, id) is { } model)
+            // The common inn and market have no regional variants. Use the local
+            // hamlet art for these plots, with the old street as a fallback.
+            var local = district == null ? null : id switch
             {
-                var places = plots.Select(p => Fit(model, span, height, BattleSpace.Origin + new Vector3(edge + p.X, -0.035f, p.Z), p.Turn)).ToList();
+                BuiltInMapObjects.MapTavern => Find("village_" + district),
+                BuiltInMapObjects.Marketplace => Find("workshop_" + district),
+                _ => null,
+            };
+            if ((local ?? Models.StreetHouse(land.Town, id)) is { } model)
+            {
+                var places = plots.Select(p => Fit(model, span, height, At(p.X, p.Z), p.Turn)).ToList();
                 Batch(town, model, name, places, true);
             }
         }
@@ -296,13 +372,15 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
         return model;
     }
 
-    private static Transform3D Fit(SceneryModel model, float width, float height, Vector3 at, float turn)
+    private static Transform3D Fit(SceneryModel model, float width, float height, Vector3 at, float turn, bool pressed = false)
     {
         var bounds = model.Bounds;
         var size = bounds.Size;
         var scale = Math.Min(width / Math.Max(size.X, size.Z), height / size.Y);
         var foot = bounds.GetCenter() with { Y = bounds.Position.Y };
-        var basis = new Basis(Vector3.Up, turn).Scaled(Vector3.One * scale);
+        // Keep the leaf spread below the grid at 0.01 m, including the contour around one-cell holes.
+        var rise = pressed ? Math.Min(scale, 0.009f / size.Y) : scale;
+        var basis = new Basis(Vector3.Up, turn).Scaled(new Vector3(scale, rise, scale));
         return new Transform3D(basis, at - (basis * foot));
     }
 
@@ -314,13 +392,18 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
 
     // CellBatch fits in world space. Keep the parent at identity, including the field's 200 m offset
     // in the instances so the distance to the battle camera selects the reviewed mesh and paint.
-    private void Batch(Node3D parent, SceneryModel model, string name, List<Transform3D> places, bool casts)
+    private void Batch(Node3D parent, SceneryModel model, string name, List<Transform3D> places, bool casts, bool groundContact = false)
     {
         foreach (var (mesh, place) in model.Parts)
         {
             var batch = new CellBatch(mesh, null, static _ => { }, model.Material, false, null, false, null, null);
             _batches.Add(batch);
             batch.Node.Name = name;
+            if (groundContact)
+            {
+                batch.Node.SetInstanceShaderParameter("battle_contact", Deposits);
+                batch.Node.SetInstanceShaderParameter("battle_floor", BattleSpace.Origin.Y);
+            }
             batch.Node.CastShadow = casts ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off;
             foreach (var transform in places) batch.Add(transform * place, Colors.White);
             batch.Upload();

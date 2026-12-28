@@ -29,8 +29,15 @@ void fragment() {
     vec2 aa = max(fwidth(uv) * vec2(3.2, 6.4), vec2(0.01));
     vec2 joint = smoothstep(vec2(0.0), aa + 0.045, seam);
     float course = min(joint.x, joint.y);
-    ALBEDO = tint * ((stone || roof) ? (0.76 + 0.38*value) * (0.68 + 0.32*course) : 1.0);
-    EMISSION = tint * lit * 1.35;
+    float facing = (0.76 + 0.38*value) * (0.68 + 0.32*course);
+    // Split timber, reed and hide into narrow lengths with a longer grain.
+    // Use the gable's slope so the grain follows both faces of a pitched roof.
+    vec2 fibre_uv = vec2(uv.x, point.y + 0.37 * point.z);
+    float fibre = texture(noise_field, fibre_uv * vec2(0.13,0.019)).r;
+    float wear = texture(noise_field, uv * 0.055).r;
+    float timber = (0.69 + 0.53 * fibre) * (0.81 + 0.34 * wear);
+    ALBEDO = tint * ((stone || roof) ? facing : timber);
+    EMISSION = tint * lit * (0.71 + 0.38 * wear);
     ROUGHNESS = 0.84;
     SPECULAR = 0.22;
 }

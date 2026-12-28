@@ -11,6 +11,14 @@ internal partial class BattleFortification : SiegeMasonry
     private SiegeStructureInfo _info = null!;
     private int _level;
     private int _state = -1;
+    private Color Lamp => (Town switch
+    {
+        TownIds.Academy => new Color("81fcff"),
+        TownIds.SwampBestiary => new Color("57f7ca"),
+        _ => Gold,
+    }) with { A = 0.25f };
+    private bool Timber => Town is TownIds.Stronghold or TownIds.Sylvan or TownIds.SwampBestiary;
+    private bool CutStone => Town is TownIds.Academy or TownIds.Inferno or TownIds.Necropolis or TownIds.Dungeon;
     internal bool IsBreach => _state == 0;
     internal Vector3 FiringPort => Position + (_info.Kind == SiegeStructureKind.Keep
         ? new Vector3(-0.49f, 1.30f, 0) : new Vector3(-0.35f, 0.98f, 0));
@@ -49,6 +57,26 @@ internal partial class BattleFortification : SiegeMasonry
                 foreach (var sign in new[] { -1, 1 })
                 {
                     var end = sign * (depth / 2 - 0.15f);
+                    if (Town == TownIds.Haven)
+                    {
+                        // Splintered posts and fallen lintel stay at the jambs, outside the central passage.
+                        var height = sign > 0 ? 0.31f : 0.46f;
+                        Part(Box, Shade, 0, 0.07f, end, 0.43f, 0.14f, 0.26f, sign * 0.13f);
+                        Part(Box, Oak, 0, height / 2, end, 0.15f, height, 0.12f, lean: -sign * 0.19f);
+                        Part(Box, Oak.Lightened(0.42f), -0.07f, height, end, 0.06f, 0.18f, 0.055f, lean: sign * 0.27f);
+                        Part(Box, Slate, 0.34f, 0.07f, end, 0.47f, 0.10f, 0.19f, -sign * 0.33f);
+                    }
+                    else if (Timber || CutStone)
+                    {
+                        // Torn bindings or a toppled cap. No lit fittings survive the collapse.
+                        var post = Timber ? Oak : Stone;
+                        var height = sign > 0 ? 0.26f : 0.42f;
+                        Part(Box, post, 0, height / 2, end, 0.28f, height, 0.23f, lean: sign * 0.22f);
+                        Part(Box, Cap, 0, height * 0.6f, end, 0.31f, 0.075f, 0.26f, lean: sign * 0.22f);
+                        Part(Box, Timber ? Oak.Lightened(0.35f) : Slate, 0.28f, 0.12f, end, 0.45f,
+                            Timber ? 0.10f : 0.19f, 0.18f, sign * 0.35f, sign * 0.24f);
+                        Part(Box, Gold.Darkened(0.28f), -0.24f, 0.105f, end, 0.22f, 0.09f, 0.20f, -sign * 0.56f);
+                    }
                     Part(Box, Oak, -0.07f, 0.058f, end, 0.74f, 0.09f, 0.11f, sign * 0.12f);
                     Part(Box, Cap, 0.15f, 0.047f, end - sign * 0.10f, 0.49f, 0.07f, 0.075f, -sign * 0.13f);
                     Part(Box, Shade, -0.21f, 0.10f, end, 0.075f, 0.06f, 0.15f);
@@ -96,6 +124,27 @@ internal partial class BattleFortification : SiegeMasonry
 
         Part(Box, Shade, 0, 0.10f, 0, 0.49f, 0.20f, depth);
         Part(Box, damaged ? Shade : Stone, 0, h / 2, 0, 0.40f, h, depth - 0.025f);
+        if (Town == TownIds.Haven)
+        {
+            Part(Box, Shade, 0, 0.22f, 0, 0.46f, 0.08f, depth - 0.01f);
+            Part(Box, Slate, 0, h - 0.12f, 0, 0.44f, 0.08f, depth - 0.015f);
+            foreach (var sign in new[] { -1, 1 })
+            {
+                var pier = sign * depth * 0.29f;
+                Part(Box, Stone, 0, h * 0.48f, pier, 0.49f, h * 0.96f, 0.20f);
+                Part(Box, Cap, 0, h * 0.90f, pier, 0.50f, 0.06f, 0.23f);
+            }
+        }
+        else if (Timber || CutStone)
+        {
+            Part(Box, Timber ? Oak : Slate, 0, h - 0.15f, 0, 0.45f, 0.10f, depth - 0.03f);
+            foreach (var sign in new[] { -1, 1 })
+            {
+                var pier = sign * depth * 0.30f;
+                Part(Box, Timber ? Oak : Cap, 0, h / 2, pier, 0.49f, h, 0.18f);
+                Part(Box, Shade, 0, 0.22f, pier, 0.50f, 0.12f, 0.21f);
+            }
+        }
         if (!damaged)
         {
             Part(Box, Cap, 0, h, 0, 0.48f, 0.10f, depth - 0.02f);
@@ -134,7 +183,13 @@ internal partial class BattleFortification : SiegeMasonry
             var z = ((i + 0.5f) * pitch) - (depth / 2);
             var height = damaged && i is >= 4 and <= 7 ? h / 2 : h + (i % 3 * 0.045f);
             Part(Round, i % 2 == 0 ? Stone : Oak, 0, height / 2, z, 0.33f, height, pitch);
-            Part(Spire, Cap, 0, height + 0.10f, z, 0.33f, 0.20f, pitch);
+            if (i is 1 or 10)
+            {
+                Part(Round, Shade, 0, height, z, 0.40f, 0.15f, pitch * 1.28f);
+                Part(Spire, Gold, 0, height + 0.23f, z, 0.37f, 0.38f, pitch * 1.22f, lean: i == 1 ? -0.26f : 0.26f);
+            }
+            else
+                Part(Spire, Cap, 0, height + 0.10f, z, 0.33f, 0.20f, pitch);
         }
 
         foreach (var side in new[] { -1, 1 })
@@ -149,20 +204,44 @@ internal partial class BattleFortification : SiegeMasonry
 
     private void Merlon(int side, int i, float h, float z)
     {
+        // Space the larger caps half a metre apart. The furnace vents fill only the gaps.
+        if (i % 2 != 0 && (Town == TownIds.Haven || Timber || CutStone))
+        {
+            if (Town == TownIds.Inferno)
+                Part(Box, Lamp, side * 0.15f, h + 0.06f, z, 0.13f, 0.05f, 0.17f);
+            return;
+        }
         switch (Town)
         {
+            case TownIds.Haven:
+                var chip = (i + side + _info.Structure) % 3 == 0;
+                Part(Box, Stone, side * 0.155f, h + 0.13f, z, 0.18f, 0.20f, 0.25f);
+                Part(Box, chip ? Stone : Cap, side * 0.155f, h + 0.25f, z, 0.20f, 0.05f,
+                    chip ? 0.20f : 0.29f, chip ? 0.14f : 0);
+                break;
+            case TownIds.Academy:
+                Part(Box, Stone, side * 0.15f, h + 0.14f, z, 0.18f, 0.21f, 0.26f);
+                Part(Box, Slate, side * 0.15f, h + 0.26f, z, 0.20f, 0.07f, 0.29f);
+                break;
             case TownIds.Inferno:
+                Part(Pyramid, Shade, side * 0.13f, h + 0.21f, z, 0.28f, 0.43f, 0.32f, Mathf.Pi / 4, side * 0.26f);
+                break;
             case TownIds.Necropolis:
-                var height = i % 2 == 0 ? 0.31f : 0.18f;
-                Part(Pyramid, i % 2 == 0 ? Cap : Slate, side * 0.15f, h + (height / 2), z, 0.18f, height, 0.24f, Mathf.Pi / 4);
+                Part(Box, Slate, side * 0.15f, h + 0.12f, z, 0.18f, 0.17f, 0.19f);
+                Part(Pyramid, Oak, side * 0.14f, h + 0.31f, z, 0.27f, 0.26f, 0.30f, Mathf.Pi / 4);
                 break;
             case TownIds.Sylvan:
-                Part(Spire, i % 2 == 0 ? Slate : Stone, side * 0.14f, h + 0.15f, z, 0.25f, 0.32f, 0.32f);
+                Part(Spire, Slate, side * 0.13f, h + 0.20f, z, 0.24f, 0.39f, 0.42f, lean: side * 0.38f);
+                Part(Spire, Slate.Lightened(0.29f), side * 0.13f, h + 0.16f, z - side * 0.12f, 0.20f, 0.29f, 0.31f, lean: -side * 0.48f);
                 break;
             case TownIds.SwampBestiary:
-                Part(Dome, Cap, side * 0.15f, h + 0.05f, z, 0.19f, 0.27f, 0.25f);
+                Part(Box, Shade, side * 0.15f, h + 0.12f, z, 0.16f, 0.20f, 0.14f);
+                Part(Dome, Cap, side * 0.15f, h + 0.21f, z, 0.20f, 0.24f, 0.30f);
                 break;
             case TownIds.Dungeon:
+                Part(Box, Shade, side * 0.12f, h + 0.15f, z, 0.18f, 0.24f, 0.18f, Mathf.Pi / 4);
+                Part(Box, Slate.Lightened(0.32f), side * 0.12f, h + 0.27f, z, 0.16f, 0.18f, 0.16f, Mathf.Pi / 4);
+                break;
             case TownIds.DragonUtopia:
                 Part(Box, i % 3 == 0 ? Slate : Cap, side * 0.16f, h + 0.12f, z, 0.15f, 0.18f, 0.15f, Mathf.Pi / 4);
                 break;
@@ -213,12 +292,41 @@ internal partial class BattleFortification : SiegeMasonry
                 Part(Box, Gold, 0, 0.95f, 0, 0.05f, 0.04f, 0.48f, i * Mathf.Pi / 4);
             }
         }
+        else if (Town == TownIds.Academy)
+        {
+            Part(Round, Gold, 0, 0.96f, 0, 0.48f, 0.08f, 0.48f);
+            Part(Dome, Lamp, 0, 1.01f, 0, 0.32f, 0.26f, 0.32f);
+        }
+        else if (Town == TownIds.Sylvan)
+        {
+            foreach (var sign in new[] { -1, 1 })
+                Part(Spire, Slate.Lightened(0.35f), 0, 1.07f, sign * 0.15f, 0.30f, 0.42f, 0.19f, lean: sign * 0.92f);
+            Part(Spire, Gold, 0, 1.13f, 0, 0.23f, 0.48f, 0.23f);
+        }
         else if (Town is TownIds.Stronghold or TownIds.SwampBestiary or TownIds.DragonUtopia)
         {
+            if (Timber)
+            {
+                var reed = Town == TownIds.SwampBestiary;
+                Part(Round, Shade, 0, 0.96f, 0, 0.36f, 0.12f, 0.36f);
+                Part(Round, reed ? Lamp : new Color("b33c1c"), 0, 1.04f, 0, 0.24f, 0.08f, 0.24f);
+            }
             foreach (var sign in new[] { -1, 1 })
             {
                 Part(Spire, Gold, 0, 1.10f, sign * 0.19f, 0.17f, 0.43f, 0.17f, lean: sign * 0.39f);
             }
+        }
+        else if (Town is TownIds.Inferno or TownIds.Necropolis)
+        {
+            foreach (var sign in new[] { -1, 1 })
+                Part(Spire, Town == TownIds.Inferno ? Shade : Oak, 0, 1.11f, sign * 0.24f,
+                    0.21f, 0.49f, 0.20f, lean: -sign * 0.35f);
+            Part(Spire, Lamp, 0, 1.05f, 0, 0.35f, 0.33f, 0.32f);
+        }
+        else if (Town == TownIds.Dungeon)
+        {
+            Part(Pyramid, Cap, 0, 1.02f, 0, 0.48f, 0.21f, 0.48f, lean: Mathf.Pi);
+            Part(Pyramid, Lamp, 0, 1.24f, 0, 0.48f, 0.24f, 0.48f);
         }
         else
         {
@@ -232,6 +340,37 @@ internal partial class BattleFortification : SiegeMasonry
         Part(Round, Shade, 0, 0.10f, z, d * 1.1f, 0.20f, d * 1.1f);
         Part(Round, Cap, 0, h * 0.68f, z, d * 1.06f, 0.065f, d * 1.06f);
         Part(Round, Cap, 0, h, z, d * 1.12f, 0.13f, d * 1.12f);
+        if (Town == TownIds.Haven)
+        {
+            Part(Round, Slate, 0, h - 0.12f, z, d * 1.06f, 0.07f, d * 1.06f);
+            Part(Round, Stone, 0, 0.22f, z, d * 1.07f, 0.065f, d * 1.07f);
+            if (!damaged)
+            {
+                // Amber sconces face the bridge. Use the existing lamp finish and tower pivot.
+                foreach (var side in new[] { -1, 1 })
+                {
+                    var x = d * 0.36f * side;
+                    Part(Box, Shade, x, h * 0.56f, z + d * 0.38f, 0.13f, 0.26f, 0.13f);
+                    Part(Box, Gold with { A = 0.25f }, x, h * 0.58f, z + d * 0.43f, 0.10f, 0.14f, 0.10f);
+                }
+            }
+        }
+        else if (Timber || CutStone)
+        {
+            Part(Round, Timber ? Shade : Slate, 0, h * 0.39f, z, d * 1.08f, 0.09f, d * 1.08f);
+            Part(Round, Town == TownIds.Academy ? Gold : Oak, 0, h - 0.12f, z, d * 1.08f, 0.07f, d * 1.08f);
+            // Stanchions on the two faces visible from the attacker. Keep the arrow slits above them.
+            foreach (var angle in new[] { -1.12f, 0.32f })
+            {
+                var x = Mathf.Sin(angle);
+                var forward = Mathf.Cos(angle);
+                Part(Box, Timber ? Oak : Cap, x * d * 0.48f, h * 0.35f, z + forward * d * 0.48f,
+                    d * 0.21f, h * 0.65f, d * 0.20f, angle);
+                if (damaged) continue;
+                Part(Box, Shade, x * d * 0.55f, h * 0.55f, z + forward * d * 0.55f, 0.15f, 0.29f, 0.10f, angle);
+                Part(Box, Lamp, x * d * 0.57f, h * 0.55f, z + forward * d * 0.57f, 0.085f, 0.18f, 0.115f, angle);
+            }
+        }
         for (var i = 0; i < 6; i++)
         {
             var turn = (i + 0.5f) * Mathf.Pi / 3;
@@ -258,34 +397,64 @@ internal partial class BattleFortification : SiegeMasonry
         switch (Look.Roofs)
         {
             case RoofShape.Spikes:
-                // The furnace has a hollow crown. The necropolis has a taller central needle.
+                // An open furnace around a hot core or a ring of ivory ribs around a cold needle.
                 var inferno = Town == TownIds.Inferno;
-                Part(Round, inferno ? Gold : Shade, 0, y + 0.044f, z, d * 0.72f, 0.05f, d * 0.72f);
+                Part(Round, inferno ? Lamp : Shade, 0, y + 0.044f, z, d * 0.72f, 0.05f, d * 0.72f);
+                if (inferno)
+                    Part(Spire, Lamp, 0, y + d * 0.31f, z, d * 0.55f, d * 0.63f, d * 0.55f);
                 for (var i = 0; i < 6; i++)
                 {
                     var angle = i * Mathf.Pi / 3;
                     var spike = d * (inferno ? 0.89f : 0.49f);
-                    Part(Spire, i % 2 == 0 ? Stone : Slate, Mathf.Sin(angle) * d * 0.42f, y + (spike / 2),
+                    var rib = inferno ? Shade : Oak;
+                    Part(Spire, i % 2 == 0 ? rib : Slate, Mathf.Sin(angle) * d * 0.42f, y + (spike / 2),
                         z + (Mathf.Cos(angle) * d * 0.42f), d * 0.30f, spike, d * 0.30f, angle, inferno ? 0.27f : 0);
                 }
 
                 if (!inferno)
                 {
                     Part(Spire, Slate, 0, y + (d * 0.56f), z, d * 0.75f, d * 1.12f, d * 0.75f);
-                    Part(Spire, Gold, 0, y + d, z, d * 0.17f, d * 0.34f, d * 0.17f);
+                    Part(Spire, Lamp, 0, y + d, z, d * 0.23f, d * 0.34f, d * 0.23f);
                 }
 
                 break;
             case RoofShape.Dome:
                 Part(Dome, Slate, 0, y + (d * 0.12f), z, d * 1.13f, d * 0.92f, d * 1.13f);
                 Part(Round, Gold, 0, y + (d * 0.20f), z, d * 1.14f, 0.045f, d * 1.14f);
+                if (Town == TownIds.Academy)
+                {
+                    // Gilded ribs follow the upper curve of the dome into a lantern.
+                    for (var i = 0; i < 6; i++)
+                    {
+                        var a = i * Mathf.Pi / 3;
+                        Part(Box, Gold, Mathf.Sin(a) * d * 0.31f, y + d * 0.48f, z + Mathf.Cos(a) * d * 0.31f,
+                            d * 0.05f, d * 0.395f, d * 0.064f, a, -0.97f);
+                    }
+                    Part(Round, Gold, 0, y + d * 0.57f, z, d * 0.36f, d * 0.09f, d * 0.36f);
+                    Part(Dome, Lamp, 0, y + d * 0.68f, z, d * 0.23f, d * 0.23f, d * 0.23f);
+                }
                 Part(Spire, Gold, 0, y + (d * 0.64f), z, d * 0.22f, d * 0.49f, d * 0.22f);
                 break;
             case RoofShape.Pyramid:
                 Part(Pyramid, Slate, 0, y + (d * 0.44f), z, d * 1.48f, d * 0.88f, d * 1.48f, Mathf.Pi / 4);
-                Part(Pyramid, Gold, 0, y + (d * 0.94f), z, d * 0.38f, d * 0.6f, d * 0.38f);
+                if (Town == TownIds.Dungeon)
+                {
+                    Part(Pyramid, Slate.Lightened(0.18f), 0, y + d * 0.67f, z, d * 1.04f, d * 0.57f, d * 1.04f);
+                    Part(Pyramid, Lamp, 0, y + d * 0.96f, z, d * 0.42f, d * 0.50f, d * 0.42f);
+                }
+                else
+                    Part(Pyramid, Gold, 0, y + (d * 0.94f), z, d * 0.38f, d * 0.6f, d * 0.38f);
                 break;
             case RoofShape.Battlements:
+                if (Town == TownIds.Stronghold)
+                {
+                    // A stretched hide between the upright tusks.
+                    Part(Round, new Color("ac4320"), 0, y + d * 0.16f, z, d * 0.82f, d * 0.29f, d * 0.82f);
+                    Part(Round, Gold, 0, y + d * 0.32f, z, d * 0.56f, d * 0.04f, d * 0.56f);
+                    foreach (var side in new[] { -1, 1 })
+                        Part(Box, Gold, side * d * 0.42f, y + d * 0.33f, z, d * 0.14f, d * 0.59f,
+                            d * 0.14f, Mathf.Pi / 2, side * 0.25f);
+                }
                 for (var i = 0; i < 8; i++)
                 {
                     var angle = i * Mathf.Pi / 4;
@@ -297,9 +466,23 @@ internal partial class BattleFortification : SiegeMasonry
             default:
                 var height = Town == TownIds.SwampBestiary ? d * 0.58f : d * 1.04f;
                 Part(Spire, Slate, 0, y + (height / 2), z, d * 1.22f, height, d * 1.22f);
+                if (Town == TownIds.Haven)
+                {
+                    Part(Round, Gold, 0, y + 0.035f, z, d * 1.20f, 0.035f, d * 1.20f);
+                    Part(Spire, Slate.Lightened(0.11f), 0, y + height * 0.68f, z, d * 0.96f, height * 0.73f, d * 0.96f);
+                }
                 if (Town == TownIds.Sylvan)
                 {
+                    Part(Round, Gold, 0, y + d * 0.07f, z, d * 1.18f, d * 0.065f, d * 1.18f);
                     Part(Spire, Slate.Lightened(0.14f), 0, y + (height * 0.81f), z, d * 0.9f, height * 0.76f, d * 0.9f);
+                    Part(Spire, Gold, 0, y + height * 1.16f, z, d * 0.21f, d * 0.34f, d * 0.21f);
+                    break;
+                }
+                if (Town == TownIds.SwampBestiary)
+                {
+                    Part(Round, Shade, 0, y + d * 0.17f, z, d * 0.94f, d * 0.09f, d * 0.94f);
+                    Part(Spire, Cap, 0, y + d * 0.48f, z, d * 0.98f, d * 0.54f, d * 0.98f);
+                    Part(Round, Shade, 0, y + d * 0.66f, z, d * 0.28f, d * 0.10f, d * 0.28f);
                 }
 
                 Part(Spire, Gold, 0, y + height, z, d * 0.19f, d * 0.36f, d * 0.19f);

@@ -4,13 +4,11 @@ using EternalWars.Core.Domain.Achievements;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
-using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Network;
 using EternalWars.Godot.Shared;
 using EternalWars.Godot.Shared.Effects;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Hud;
-using EternalWars.Godot.Shared.Map;
 using Godot;
 using EternalWars.Core.Domain.Localisation;
 
@@ -89,7 +87,7 @@ internal sealed class SessionComposer(
         hud.BuildHud();
         network.BuildChat();
         battle.Build(director);
-        parts.Battle.CameraEnvironment = AtmosphereView.BattleEnvironment(parts.Interface.Atmosphere, GraphicsLevel.Of(parts.Interface.Graphics)); // the spells' bloom (ADR-488)
+        parts.Battle.Atmosphere = parts.Interface.Atmosphere;
         town.Build(sun);
         if (playing)
         {

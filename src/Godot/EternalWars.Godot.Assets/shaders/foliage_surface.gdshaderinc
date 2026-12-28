@@ -27,6 +27,9 @@ instance uniform bool scenery_batch = false;
 instance uniform bool site_batch = false;
 // Maximum furrow displacement in metres (-1 excludes foundations), then waterline.
 instance uniform vec2 scenery_contact = vec2(-1.0, 0.0);
+// Cover on the level battle plane has its own deposits and floor height.
+instance uniform vec4 battle_contact = vec4(0.0);
+instance uniform float battle_floor = 0.0;
 global uniform sampler2D map_contact : filter_linear, repeat_disable;
 global uniform sampler2D map_contact_reach : filter_nearest, repeat_disable;
 global uniform vec2 map_contact_uv;
@@ -140,7 +143,14 @@ void fragment() {
 	}
 	// Match the drawn relief, including slopes and cut beds, at the actual fragment.
 	// The first texel centre sits at the map corner (-0.5, -0.5), two intervals per tile.
-	if ((scenery_batch || site_batch) && alpha_scissor == 0.0 && map_contact_uv.x > 0.0) {
+	if (battle_floor > 0.0 && alpha_scissor == 0.0 && metallic < 0.75) {
+		vec3 point = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		float gap = abs(point.y - battle_floor);
+		float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
+		float grain = deposit_pattern(point.xz + vec2(0.39, -0.65) * gap);
+		float damp = ground_deposit(ALBEDO, battle_contact, grain, up, gap, 1.0);
+		ROUGHNESS = mix(ROUGHNESS, min(ROUGHNESS, 0.36), damp);
+	} else if ((scenery_batch || site_batch) && alpha_scissor == 0.0 && map_contact_uv.x > 0.0) {
 		vec3 point = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		if (explored_contact(point.xz)) {
 			vec2 uv = contact_page(point.xz);

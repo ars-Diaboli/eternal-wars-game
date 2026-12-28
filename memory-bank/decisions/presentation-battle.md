@@ -17,8 +17,9 @@
 | [747](#adr-747-controller-focus-and-cancellation-in-battle-2026-12-21) | Controller focus and cancellation in battle (2026-12-21) | implemented |
 | [749](#adr-749-articulated-battle-creatures-2026-12-22) | Articulated battle creatures (2026-12-22) | implemented |
 | [760](#adr-760-on-one-computer-a-battle-between-computers-opens-only-where-the-player-sees-it-2026-12-25) | On one computer a battle between computers opens only where the player sees it (2026-12-25) | implemented. Extends ADR-195, ADR-366 and ADR-452. |
-| [814](#adr-814-ground-contact-and-atmosphere-in-battle-2026-12-28) | Ground contact and atmosphere in battle (2026-12-28) | proposed |
+| [814](#adr-814-ground-contact-and-atmosphere-in-battle-2026-12-28) | Ground contact and atmosphere in battle (2026-12-28) | implemented |
 | [815](#adr-815-skinned-haven-combat-models-2026-12-28) | Skinned Haven combat models (2026-12-28) | implemented |
+| [816](#adr-816-faction-streets-and-defenses-in-sieges-2026-12-28) | Faction streets and defenses in sieges (2026-12-28) | implemented |
 
 ### ADR-314: The battle HUD restyle: side plates, a bottom row of the stack panel, the timeline and a 4 × 2 action grid; spells and warcries in a battle spell book; an attack estimate with kills and the return blow (ADR-110, ADR-156, ADR-195, ADR-309, owner, 2026-11-26)
 
@@ -168,9 +169,19 @@ so the rule is tested without the engine. `TournamentRules.Shown` went into it.
 
 ### ADR-814: Ground contact and atmosphere in battle (2026-12-28)
 
-**Status**: proposed
+**Status**: implemented. Extends ADR-736, ADR-737, ADR-741 and ADR-797.
 
-Keep terrain visible beneath the battle grid at close zoom without changing combat rules.
+The [camera comparison](../../docs/papers/battle-landscape-plan.md) showed that zooming in lost the
+landscape cues concentrated outside the last rank. Give low plants and soil the same field of
+shelter, wear and contact beneath the [battle grid](../../docs/design/presentation/battle.md#battle-screen).
+Build it once from the encounter and permanent visible cover. Exclude walls and spell rubble so
+damage and reload preserve the scene. The map's deposit colours can carry onto fitted rocks
+without sampling a previous viewer's map textures.
+
+Use the battle camera's own ambient fill and let movement playback produce short ground reactions.
+Keep the setting for atmosphere separate from tactical signals. Give Haven's bridge, street and
+breach the same signs of wear, keeping the opening and target pivots intact. This is presentation
+only and consumes no game randomness.
 
 ### ADR-815: Skinned Haven combat models (2026-12-28)
 
@@ -184,3 +195,18 @@ Share each imported surface and its bind data between stacks. Give each stack it
 skeleton and keep the existing combat clock in control of it. Sample the same joint functions
 into portable clips so artists can inspect the motions outside Godot. Retain the separate
 adventure guards and the [combat presentation rules](../../docs/design/presentation/battle.md#battle-screen).
+
+### ADR-816: Faction streets and defenses in sieges (2026-12-28)
+
+**Status**: implemented. Extends ADR-736, ADR-737 and ADR-814.
+
+The [siege comparisons](../../docs/papers/battle-landscape-plan.md#faction-siege-comparison)
+showed the same inn and market beside very different defences. A town also loses its surroundings
+at close zoom. Carry the defending town's materials through the bridge, walls and yards of all
+eight playable towns. Use the existing village and workshop art for the seven new streets, with
+the common street as a fallback. The approach and the plants returning between the buildings
+still belong to the encounter terrain. This keeps the town recognisable away from its native ground.
+
+Build the street from the visible fort level and town type. The houses convey no information about
+what the defender has built. Keep the fittings on the [target they belong to](../../docs/design/presentation/battle.md#battle-screen)
+so damage and restoration agree without extra state. Keep the passage clear through the middle.

@@ -7,7 +7,6 @@ using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Art;
 using EternalWars.Godot.Shared.Effects;
 using EternalWars.Godot.UI;
-using EternalWars.Godot.Shared.Map;
 using Godot;
 
 namespace EternalWars.Game;
@@ -204,7 +203,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
         if (GodotObject.IsInstanceValid(parts.Battle))
         {
             parts.Battle.Graphics = graphics;
-            parts.Battle.CameraEnvironment = AtmosphereView.BattleEnvironment(settings.Atmosphere, graphics);
+            parts.Battle.Atmosphere = settings.Atmosphere;
             parts.Battle.ShowGrid = settings.BattleGrid;
             parts.Battle.ShowReach = settings.BattleReach;
         }

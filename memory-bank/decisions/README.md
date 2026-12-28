@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-816**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-817**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -22,7 +22,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 22 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 | [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 59 |
-| [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 13 |
+| [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 14 |
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 93 |
@@ -847,5 +847,6 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [811](presentation-assets.md#adr-811-scale-hamlet-scenery-against-the-tree-canopy-2026-12-28) | presentation-assets | Scale hamlet scenery against the tree canopy (2026-12-28) | proposed |
 | [812](presentation-assets.md#adr-812-fit-living-trees-and-rural-scenery-against-towns-2026-12-28) | presentation-assets | Fit living trees and rural scenery against towns (2026-12-28) | proposed |
 | [813](random-maps-and-editor.md#adr-813-place-working-scenery-beside-its-settlement-2026-12-28) | random-maps-and-editor | Place working scenery beside its settlement (2026-12-28) | proposed |
-| [814](presentation-battle.md#adr-814-ground-contact-and-atmosphere-in-battle-2026-12-28) | presentation-battle | Ground contact and atmosphere in battle (2026-12-28) | proposed |
+| [814](presentation-battle.md#adr-814-ground-contact-and-atmosphere-in-battle-2026-12-28) | presentation-battle | Ground contact and atmosphere in battle (2026-12-28) | implemented |
 | [815](presentation-battle.md#adr-815-skinned-haven-combat-models-2026-12-28) | presentation-battle | Skinned Haven combat models (2026-12-28) | implemented |
+| [816](presentation-battle.md#adr-816-faction-streets-and-defenses-in-sieges-2026-12-28) | presentation-battle | Faction streets and defenses in sieges (2026-12-28) | implemented |
