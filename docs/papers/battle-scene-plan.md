@@ -501,9 +501,11 @@ weighted surfaces and shared geometry. They have no independent joints.
 #### Articulated creatures
 
 [ADR-749](../../memory-bank/decisions/presentation-battle.md#adr-749-articulated-battle-creatures-2026-12-22)
-covers 51 battle models. [CreaturePose](../../src/Core/EternalWars.Core.Domain/Presentation/CreatureRig.cs)
-selects the exact IDs and samples local joint angles. [CreatureMesh](../../src/Godot/EternalWars.Godot.Shared/Battle/CreatureMesh.cs)
-builds one opaque surface per creature. [BattleCreature](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleCreature.cs)
+and [ADR-815](../../memory-bank/decisions/presentation-battle.md#adr-815-skinned-haven-combat-models-2026-12-28)
+cover 57 battle models. [CreaturePose](../../src/Core/EternalWars.Core.Domain/Presentation/CreatureRig.cs)
+selects the exact IDs and samples local joint angles. [HavenActor](../../src/Godot/EternalWars.Godot.Shared/Battle/HavenActor.cs)
+loads the [18 skinned GLBs](../../tools/haven/README.md) for Haven. [CreatureMesh](../../src/Godot/EternalWars.Godot.Shared/Battle/CreatureMesh.cs)
+builds the other 39. Each uses one opaque surface. [BattleCreature](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleCreature.cs)
 shares the skin binds and creates a skeleton per stack. Travel turns the body into its path.
 A melee swing aims during wind-up and holds that bearing until recovery. The existing hit,
 movement and death cues drive the joints. The shader adds breathing and colours the surface
@@ -513,7 +515,8 @@ in bind space so markings follow the bones. The adventure guards remain availabl
 |---|---|---:|---:|---|
 | Bone Dragon, Ghost Dragon | 06 | 17 | 2,124–2,154 | Check the open ribs and separate wing fingers. Watch the Bone Dragon turn back over the wall in `game-siege-threshold` at 118, 128 and 158. |
 | Red, Green, Azure, Gold and Black Dragons | 12 | 17 | 1,986 | Compare the membrane with the bare wing. Keep the four-digit count below the downstroke. |
-| Lancer, Champion, Dark Knight and Death Knight | 01, 05 | 14 | 1,751–1,801 | Check the weapon clears the adjacent body at rest, lowers into contact and rises again. The bridle and the seat move separately. |
+| Lancer, Champion | 01 | 18 | 3,852, 4,486 | Follow the upright and couched lances into contact. Check the riders against mail and cloth barding. |
+| Dark Knight, Death Knight | 05 | 14 | 1,751–1,801 | Check the weapon clears the adjacent body at rest, lowers into contact and rises again. The bridle and the seat move separately. |
 | Hydra, Chaos Hydra | 11 | 19, 25 | 1,934, 2,746 | Follow the centre head, then the outer pair or pairs. Compare the three and five distinct necks at rest and during recovery. |
 
 Use the [capture commands](#reproduction) on both tiers. Filter the counters to
@@ -557,7 +560,8 @@ Thunderbird. It leaves the silhouette opaque.
 
 | Models | Roster page | Bones | Triangles per body | Camera check |
 |---|---|---:|---:|---|
-| Griffin, Royal Griffin | 01 | 21 | 2,130–2,202 | Check the lion haunches below the wing, the forward rake of the talons and the Royal Griffin’s collar. |
+| Griffin, Royal Griffin | 01 | 29, 27 | 4,330, 4,398 | Check the folded and raised wings, the forward rake of the talons and the Royal Griffin’s collar. |
+| Radiant Spirit, Seraph | 02 | 30, 29 | 4,258, 4,044 | Compare amber and white flight feathers. Follow the blade through contact in `game-actor-pursuit-seraph`. |
 | Pegasus, Silver Pegasus | 03 | 24 | 2,791 | Follow the rider and weapon as the forelegs reach and the hind legs trail. Check the rider between the wings. |
 | Fire Bird, Phoenix | 03 | 21 | 2,076 | Check the red and gold plumage side by side, the tail streamers in flight and the Phoenix’s rise. |
 | Roc, Thunderbird | 09 | 21 | 2,004 | Follow the beak and talons into contact. Look for pale blue tips on the Thunderbird. |
@@ -586,11 +590,13 @@ Both launch from the fitted weapon at full aim. Keep the existing projectile dur
 
 | Models | Roster page | Bones | Triangles per body | Camera check |
 |---|---|---:|---:|---|
-| Footman, Crusader | 01 | 10 | 588, 768 | Compare the round and kite shields. Watch the separate sword arm clear the shield. |
-| Pikeman, Guardian | 01 | 7 | 543, 613 | The pike turns from upright to level. The Guardian hits first at frame 26. |
-| Zealot, Inquisitor | 01 | 10 | 532, 714 | Keep the mace and square hammer visible on the backswing. |
-| Archer, Hunter, Arcane Archer | 01, 02 | 9 | 552–586 | Compare the quivers, green hoods and illuminated tips. Follow the Hunter's string hand. |
-| Marksman | 01 | 7 | 536 | Check the horizontal limbs and follow the second shot at frames 36–42. |
+| Footman, Crusader | 01 | 16 | 2,286, 2,518 | Compare the round and kite shields. Watch the separate sword arm clear the shield. |
+| Pikeman, Guardian | 01 | 18 | 1,922, 2,262 | The pike turns from upright to level. The Guardian hits first at frame 26. |
+| Zealot, Inquisitor | 01 | 17 | 1,970, 2,082 | Keep the mace and square hammer visible on the backswing. |
+| Archer, Marksman | 01 | 18, 17 | 2,194, 2,314 | Follow the string hand and the crossbow's second shot at frames 36–42. |
+| Monk, Priest | 01 | 16, 17 | 1,588, 2,172 | Check the open palm in `game-actor-return-fire` and the Priest’s upright censer. |
+| Paladin, Sacred Warrior | 02 | 17, 18 | 1,904, 2,236 | Check both hands on the hilt at contact in `game-actor-counter-sacred-warrior`. |
+| Hunter, Arcane Archer | 02 | 9 | 552–586 | Compare the quivers, green hoods and illuminated tips. Follow the Hunter's string hand. |
 | Iron Golem, Golden Golem | 04, 14 | 8 | 1,092 | The forward fist clears the plate at contact. Check the visor and stepped chest plates. |
 | Animated Armor | 04 | 10 | 1,040 | The grip turns the sword into the strike after the long brace. |
 | Pit Fiend, Pit Lord | 07 | 17 | 1,424, 1,440 | Watch the serrated blade rise past the folded wings and the bright edge on the Pit Lord. |

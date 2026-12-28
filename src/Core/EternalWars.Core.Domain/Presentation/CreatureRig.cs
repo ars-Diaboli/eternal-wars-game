@@ -6,6 +6,7 @@ public enum CreatureRig
     None, Dragon, Steed, Hydra, Griffin, Firebird, Raptor, Pegasus,
     Swordsman, Pikeman, Hammer, Construct, Fiend, Bow, Crossbow,
     Wolf, WolfMount, Hound, Manticore, Courser, Gorgon, Mammoth,
+    Cleric, Greatsword, Celestial,
 }
 
 public enum CreatureJoint
@@ -14,6 +15,8 @@ public enum CreatureJoint
     Wing, Forewing, Fan, Primary, Talon, Toe, Train, HindLeg,
     UpperArm, Elbow, Sword, Shield, Pike, Fist, Cleaver, Bow, DrawArm, Nock, Stock,
     Foreleg, Haunch, Hock, Bite, Ram, Tusk, Trunk, TrunkTip, Sting, Barb,
+    Spine, Mantle, Plume, Prayer, Relic, Censer, Greatsword, Polearm, HaloWing, Pennon, Hoof, Joust, Couch,
+    Support, Forearm, Grip, Unfurl,
 }
 
 /// <summary>Angles in local radians. A positive pitch lifts the +X muzzle. The two sides share a rest pose.</summary>
@@ -40,6 +43,9 @@ public readonly record struct CreaturePose(float Turn = 0, float Stride = 0, flo
         "inferno.pit-fiend" or "inferno.pit-lord" => CreatureRig.Fiend,
         "haven.archer" or "sylvan.hunter" or "sylvan.arcane-archer" => CreatureRig.Bow,
         "haven.marksman" => CreatureRig.Crossbow,
+        "haven.monk" or "haven.priest" => CreatureRig.Cleric,
+        "haven.paladin" or "haven.sacred-warrior" => CreatureRig.Greatsword,
+        "haven.radiant-spirit" or "haven.seraph" => CreatureRig.Celestial,
         "neutral.wolf" or "neutral.dire-wolf" => CreatureRig.Wolf,
         "stronghold.wolf-rider" or "stronghold.wolf-raider" => CreatureRig.WolfMount,
         "inferno.hell-hound" or "inferno.cerberus" => CreatureRig.Hound,
@@ -55,7 +61,8 @@ public readonly record struct CreaturePose(float Turn = 0, float Stride = 0, flo
         new(Draw: aim, Pull: releasing ? Math.Max(0, 4 * aim - 3) : aim);
 
     public static bool Feathered(CreatureRig rig) =>
-        rig is CreatureRig.Griffin or CreatureRig.Firebird or CreatureRig.Raptor or CreatureRig.Pegasus;
+        rig is CreatureRig.Griffin or CreatureRig.Firebird or CreatureRig.Raptor or CreatureRig.Pegasus
+            or CreatureRig.Celestial;
 
     // Keep the large wing stroke legible even on a long move lasting just 0.6 seconds.
     public static float Wingbeat(float progress, float seconds)
@@ -76,6 +83,23 @@ public readonly record struct CreaturePose(float Turn = 0, float Stride = 0, flo
         return joint switch
         {
             CreatureJoint.Body => new(Yaw: Turn * 0.39f, Pitch: 0.08f * (draw - drive) + 0.12f * Flinch),
+            CreatureJoint.Spine => new(Yaw: -0.10f * Stride + 0.14f * Turn,
+                Pitch: 0.07f * draw - 0.12f * drive - 0.08f * Glide - 0.38f * Fall),
+            CreatureJoint.Mantle => new(Yaw: -0.25f * Stride, Pitch: -0.20f * Math.Abs(Stride) - 0.28f * Glide
+                + 0.12f * Beat - 0.19f * drive + 0.24f * recoil),
+            CreatureJoint.Plume => new(Yaw: -0.32f * Turn, Pitch: 0.14f * Stride + 0.19f * drive - 0.26f * recoil),
+            // The cleric opens the casting hand and raises the staff without tipping the censer.
+            CreatureJoint.Prayer => new(Pitch: 0.42f * Draw - 0.25f * draw + 0.42f * drive - 0.52f * recoil),
+            CreatureJoint.Relic => new(Pitch: 0.13f * Draw + 0.34f * draw - 0.65f * drive + 0.08f * Stride - Fall),
+            CreatureJoint.Censer => new(Pitch: -0.42f * Draw + 0.16f * Stride - 0.26f * drive + 0.19f * draw),
+            // Both grips travel on the same haft. The elbows follow the rear and leading hands.
+            CreatureJoint.Greatsword => new(Pitch: 0.39f * draw - 1.13f * drive - 0.10f * Stride - 0.83f * recoil),
+            CreatureJoint.Polearm => new(Pitch: 0.60f * draw - 0.95f * drive - 0.09f * Stride - 0.78f * recoil),
+            CreatureJoint.HaloWing => new(side * (-0.48f * Beat + 0.27f * Glide + 0.73f * Fall),
+                side * (0.25f * drive - 0.18f * draw), 0.15f * recoil),
+            CreatureJoint.Unfurl => new(Yaw: side * (0.93f * Glide + 0.24f * drive)),
+            CreatureJoint.Pennon => new(Yaw: -0.18f * Stride, Pitch: -0.19f * Stride - 0.15f * drive),
+            CreatureJoint.Hoof => new(Pitch: -0.64f * Math.Max(0, step) + 0.42f * Fall),
             CreatureJoint.Tail => new(Yaw: -Turn - 0.32f * Stride, Pitch: 0.2f * (drive - Beat)),
             CreatureJoint.Thigh => new(Pitch: 0.58f * step + 0.22f * side * (draw + Fall)),
             CreatureJoint.Shin => new(Pitch: -0.75f * Math.Max(0, step) + 0.51f * Fall),
@@ -102,6 +126,9 @@ public readonly record struct CreaturePose(float Turn = 0, float Stride = 0, flo
             CreatureJoint.Rider => new(Yaw: 0.38f * Turn, Pitch: 0.18f * draw - 0.38f * drive + 0.08f * Stride + 0.52f * recoil),
             CreatureJoint.Arm => new(Pitch: -0.64f * draw + 0.58f * drive - 0.06f * Stride),
             CreatureJoint.Lance => new(Pitch: draw * 0.71f - drive * 0.98f - 0.11f * Stride - Fall),
+            // The Lancer brings an upright lance down to the height the Champion already carries it at.
+            CreatureJoint.Joust => new(Pitch: 0.46f * draw - 1.65f * drive - 0.11f * Stride - Fall),
+            CreatureJoint.Couch => new(Pitch: 0.64f * draw + 0.08f * drive - 0.07f * Stride - Fall),
             // The elbow lifts the hand on the backswing. Counter-rotate the wrist at contact.
             CreatureJoint.UpperArm => new(Pitch: -0.36f * step - 0.53f * draw + 1.08f * drive - 0.38f * recoil),
             CreatureJoint.Elbow => new(Pitch: 1.55f * draw - 0.68f * drive + 0.27f * Flinch),

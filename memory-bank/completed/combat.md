@@ -1,6 +1,8 @@
 # Combat delivery history
 
 ## Phase 2: Armies and combat ✅
+- [x] [Skinned Haven models](../../tools/haven/README.md) for all nine pairs, with editable
+      skeletons and motion clips driven by the combat pose functions (ADR-815).
 - [x] [Four-legged creatures](../../docs/papers/battle-scene-plan.md#four-legged-creatures) with
       diagonal strides, independent bites, horn charges, tail strikes and a curling trunk (ADR-749).
 - [x] [Weapons on foot](../../docs/papers/battle-scene-plan.md#weapons-on-foot) with separate grips,

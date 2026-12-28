@@ -18,6 +18,7 @@
 | [749](#adr-749-articulated-battle-creatures-2026-12-22) | Articulated battle creatures (2026-12-22) | implemented |
 | [760](#adr-760-on-one-computer-a-battle-between-computers-opens-only-where-the-player-sees-it-2026-12-25) | On one computer a battle between computers opens only where the player sees it (2026-12-25) | implemented. Extends ADR-195, ADR-366 and ADR-452. |
 | [814](#adr-814-ground-contact-and-atmosphere-in-battle-2026-12-28) | Ground contact and atmosphere in battle (2026-12-28) | proposed |
+| [815](#adr-815-skinned-haven-combat-models-2026-12-28) | Skinned Haven combat models (2026-12-28) | implemented |
 
 ### ADR-314: The battle HUD restyle: side plates, a bottom row of the stack panel, the timeline and a 4 × 2 action grid; spells and warcries in a battle spell book; an attack estimate with kills and the return blow (ADR-110, ADR-156, ADR-195, ADR-309, owner, 2026-11-26)
 
@@ -170,3 +171,16 @@ so the rule is tested without the engine. `TournamentRules.Shown` went into it.
 **Status**: proposed
 
 Keep terrain visible beneath the battle grid at close zoom without changing combat rules.
+
+### ADR-815: Skinned Haven combat models (2026-12-28)
+
+**Status**: implemented
+
+Extend ADR-749 with one [skinned GLB per Haven creature](../../tools/haven/README.md).
+The full bodies need to turn, fly and strike from either side while following the approved
+portrait designs. Keeping the mesh and binds together also gives artists an editable skeleton.
+
+Share each imported surface and its bind data between stacks. Give each stack its own
+skeleton and keep the existing combat clock in control of it. Sample the same joint functions
+into portable clips so artists can inspect the motions outside Godot. Retain the separate
+adventure guards and the [combat presentation rules](../../docs/design/presentation/battle.md#battle-screen).

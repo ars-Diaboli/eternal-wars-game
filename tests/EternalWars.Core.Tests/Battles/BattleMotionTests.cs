@@ -90,8 +90,8 @@ public class BattleMotionTests
         Assert.Equal(7, rigs.Count(r => r == CreatureRig.Dragon));
         Assert.Equal(4, rigs.Count(r => r == CreatureRig.Steed));
         Assert.Equal(2, rigs.Count(r => r == CreatureRig.Hydra));
-        Assert.Equal(8, rigs.Count(CreaturePose.Feathered));
-        Assert.Equal(51, rigs.Count(r => r != CreatureRig.None));
+        Assert.Equal(10, rigs.Count(CreaturePose.Feathered));
+        Assert.Equal(57, rigs.Count(r => r != CreatureRig.None));
         Assert.Equal(CreatureRig.None, CreaturePose.RigFor("swamp-bestiary.wyvern"));
         Assert.Equal(CreatureRig.None, CreaturePose.RigFor("dragon-utopia.faerie-dragon"));
     }
@@ -156,7 +156,10 @@ public class BattleMotionTests
     [Theory]
     [InlineData("haven.footman", "haven.crusader", CreatureRig.Swordsman, CreatureJoint.Sword)]
     [InlineData("haven.pikeman", "haven.guardian", CreatureRig.Pikeman, CreatureJoint.Pike)]
-    [InlineData("haven.zealot", "haven.inquisitor", CreatureRig.Hammer, CreatureJoint.Sword)]
+    [InlineData("haven.zealot", "haven.inquisitor", CreatureRig.Hammer, CreatureJoint.Polearm)]
+    [InlineData("haven.paladin", "haven.sacred-warrior", CreatureRig.Greatsword, CreatureJoint.Greatsword)]
+    [InlineData("haven.radiant-spirit", null, CreatureRig.Celestial, CreatureJoint.Pike)]
+    [InlineData("haven.seraph", null, CreatureRig.Celestial, CreatureJoint.Sword)]
     [InlineData("academy.iron-golem", "neutral.golden-golem", CreatureRig.Construct, CreatureJoint.Fist)]
     [InlineData("academy.animated-armor", null, CreatureRig.Construct, CreatureJoint.Sword)]
     [InlineData("inferno.pit-fiend", "inferno.pit-lord", CreatureRig.Fiend, CreatureJoint.Cleaver)]
@@ -179,13 +182,22 @@ public class BattleMotionTests
     [InlineData("sylvan.hunter", CreatureRig.Bow)]
     [InlineData("sylvan.arcane-archer", CreatureRig.Bow)]
     [InlineData("haven.marksman", CreatureRig.Crossbow)]
+    [InlineData("haven.monk", CreatureRig.Cleric)]
+    [InlineData("haven.priest", CreatureRig.Cleric)]
     public void RangedWeaponsLevelBeforeRelease(string id, CreatureRig rig)
     {
         Assert.Equal(rig, CreaturePose.RigFor(id));
         var pose = CreaturePose.Shot(1, releasing: false);
         Assert.Equal(pose, CreaturePose.Shot(1, releasing: true));
         Assert.Equal(default, CreaturePose.Shot(0, releasing: true));
-        var weapon = rig == CreatureRig.Crossbow ? CreatureJoint.Stock : CreatureJoint.Bow;
+        var weapon = rig switch
+        {
+            CreatureRig.Crossbow => CreatureJoint.Stock,
+            CreatureRig.Cleric => CreatureJoint.Prayer,
+            _ => CreatureJoint.Bow,
+        };
+        if (rig == CreatureRig.Cleric)
+            Assert.Equal(0, pose.Rotation(weapon, 1).Pitch + pose.Rotation(CreatureJoint.Censer, 1).Pitch);
         Assert.True(pose.Rotation(weapon, 0).Pitch > 0);
         var loose = CreaturePose.Shot(0.75f, releasing: true);
         Assert.True(loose.Rotation(weapon, 0).Pitch > 0);
@@ -197,6 +209,30 @@ public class BattleMotionTests
         }
         Assert.Equal(default, pose.Rotation(CreatureJoint.Thigh, 1));
         Assert.Equal(default, pose.Rotation(CreatureJoint.Elbow, 1));
+    }
+
+    [Fact]
+    public void TheFullHavenRosterHasCombatBodies()
+    {
+        var haven = CreatureCatalog.Default.All.Where(c => c.Id.Value.StartsWith("haven.", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(18, haven.Length);
+        foreach (var creature in haven)
+        {
+            var rig = CreaturePose.RigFor(creature.Id.Value);
+            Assert.NotEqual(CreatureRig.None, rig);
+            Assert.Equal(creature.IsFlying, CreaturePose.Feathered(rig));
+            Assert.Equal(creature.IsRanged, rig is CreatureRig.Bow or CreatureRig.Crossbow or CreatureRig.Cleric);
+        }
+    }
+
+    [Fact]
+    public void BothHavenLancesLevelAtContact()
+    {
+        var contact = new CreaturePose(Strike: 1);
+        var seat = contact.Rotation(CreatureJoint.Body, 0).Pitch + contact.Rotation(CreatureJoint.Rider, 0).Pitch
+            + contact.Rotation(CreatureJoint.Arm, 1).Pitch;
+        Assert.InRange(1.516f + seat + contact.Rotation(CreatureJoint.Joust, 1).Pitch, -0.08f, 0.08f);
+        Assert.InRange(-0.136f + seat + contact.Rotation(CreatureJoint.Couch, 1).Pitch, -0.08f, 0.08f);
     }
 
     [Theory]

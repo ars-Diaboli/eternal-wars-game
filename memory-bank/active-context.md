@@ -5,6 +5,8 @@
 
 ## Current work
 
+- [Haven combat models](../tools/haven/README.md) (ADR-815). Check all nine pairs on roster pages 01 and 02. Retain the separate painted guards on the adventure map.
+
 - [Haven creature portraits](../docs/content/prompts/creature-icons/haven.md) (ADR-805, ADR-806). All nine pairs are installed. Keep the guard outlines and both world paint sizes aligned with the [approved set](../docs/content/art/creature-portrait-review-2026-12-28-haven.csv).
 
 - [Town models and camera views](../docs/papers/town-models/README.md) (ADR-807, ADR-808, ADR-809). Keep the edges open to the scenery and the [two reserved sites](../docs/technical/content-authoring.md#town-layouts) clear. Check both dwelling choices and measure the complete frame.

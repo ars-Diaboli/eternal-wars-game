@@ -40,6 +40,12 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   lower their weapon as the horse extends its neck. The Hydra's centre head leads the
   outer heads. Match contact to the target flash and return every joint to rest on recovery
   or cancelled playback. Keep counts clear of folded wings and raised weapons.
+- **Haven combat models** (ADR-815). Give all [nine pairs](../../../tools/haven/README.md)
+  full bodies. Distinguish the two forms from either side of the battlefield by equipment,
+  stance or plumage. Keep the Footman, Pikeman and Archer in mail and cloth. The Lancer
+  lowers an upright lance while the Champion carries it forward. Keep both hands on the
+  Paladin's blade. The Monk and Priest release their shots from an open hand. Unfold the
+  Griffin's wings on takeoff and keep the angel's face clear between its wings.
 - **Feathered flight** (ADR-749). The Griffin, Fire Bird, Roc and Pegasus pairs fold at the
   elbow and trail the outer feathers at the wrist. Pull the legs in on takeoff, reach forward
   at contact and settle above the plate. Keep the rider visible between the Pegasus wings.

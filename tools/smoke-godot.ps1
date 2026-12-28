@@ -1413,6 +1413,7 @@ foreach ($counter in 'haven.champion','sylvan.pegasus','academy.iron-golem','nec
         'necropolis.death-knight','swamp-bestiary.chaos-hydra','haven.griffin','haven.royal-griffin',
         'sylvan.fire-bird','sylvan.silver-pegasus','stronghold.thunderbird',
         'haven.footman','haven.guardian','haven.inquisitor','academy.animated-armor','inferno.pit-lord','sylvan.hunter',
+        'haven.sacred-warrior',
         'inferno.cerberus','stronghold.wolf-raider','dungeon.scorpicore','sylvan.unicorn','inferno.nightmare',
         'swamp-bestiary.mighty-gorgon','neutral.mammoth') {
     $scenarios += @{ Name = "game-actor-counter-$($counter.Split('.')[1])"; App = 'EternalWars.Game'
@@ -1425,6 +1426,10 @@ foreach ($beast in 'dungeon.manticore','stronghold.wolf-raider','inferno.cerberu
         Frames = 58; Fps = 30; Map = $battleMap; GroundCode = 'g'; Pursuit = $beast; Seed = 42
         Input = '3:key:Enter;10:key:Right;22:key:D'; ExpectedLog = 'Round 2.' }
 }
+# The Seraph can reach the Golem on its first turn, before the Golem can defend.
+$scenarios += @{ Name = 'game-actor-pursuit-seraph'; App = 'EternalWars.Game'; Frames = 58; Fps = 30
+    Map = $battleMap; GroundCode = 'g'; Pursuit = 'haven.seraph'; Seed = 42
+    Input = '3:key:Enter;10:key:Right'; ExpectedLog = 'Seraph attacks Iron Golem' }
 $scenarios += @{ Name = 'game-actor-return-fire'; App = 'EternalWars.Game'; Frames = 58; Map = $battleMap
     GroundCode = 'g'; ReturnFire = $true; Seed = 42
     Input = '3:key:Enter;10:key:Right'; ExpectedLog = 'Monk shoots back at Hunter' }
@@ -1735,6 +1740,7 @@ $run = {
             'dragon-utopia.red-dragon','dragon-utopia.green-dragon','dragon-utopia.azure-dragon',
             'dragon-utopia.gold-dragon','dragon-utopia.black-dragon',
             'haven.footman','haven.crusader','haven.pikeman','haven.guardian','haven.zealot','haven.inquisitor',
+            'haven.monk','haven.priest','haven.paladin','haven.sacred-warrior','haven.radiant-spirit','haven.seraph',
             'academy.iron-golem','academy.animated-armor','neutral.golden-golem','inferno.pit-fiend','inferno.pit-lord',
             'haven.archer','haven.marksman','sylvan.hunter','sylvan.arcane-archer',
             'neutral.wolf','neutral.dire-wolf','inferno.hell-hound','inferno.cerberus',

@@ -11,15 +11,17 @@ internal sealed class BattleCreature
     private readonly Skeleton3D _skeleton = new() { Name = "Skeleton" };
     private readonly MeshInstance3D _skin = new() { Name = "Skin", ExtraCullMargin = 2 };
     private readonly CreatureMesh.Joint[] _bones;
+    private readonly float _metresPerUnit;
+    private readonly float _scale;
     private CreaturePose _pose;
 
     public BattleCreature(Node3D body, string id, CreatureRig rig, float extent, RankSpacing spacing, Color side)
     {
         if (!Models.TryGetValue(id, out var model))
-        {
-            _paint ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/battle_creature.gdshader") };
-            Models[id] = model = new CreatureMesh().Build(id, rig, _paint);
-        }
+            Models[id] = model = id.StartsWith(HavenActor.CreatureIdPrefix, StringComparison.Ordinal)
+                ? HavenActor.Load(id)
+                : new CreatureMesh().Build(id, rig);
+        _metresPerUnit = model.MetresPerUnit;
         _bones = model.Bones;
         for (var i = 0; i < _bones.Length; i++)
         {
@@ -35,7 +37,7 @@ internal sealed class BattleCreature
         }
         _skeleton.ResetBonePoses();
         var flying = rig is CreatureRig.Dragon or CreatureRig.Manticore || CreaturePose.Feathered(rig);
-        var scale = extent * (spacing switch
+        _scale = extent * (spacing switch
         {
             RankSpacing.Packed => 0.53f,
             RankSpacing.Close => 0.63f,
@@ -43,7 +45,7 @@ internal sealed class BattleCreature
         });
         var hover = flying ? extent * (spacing == RankSpacing.Open ? 0.11f : 0.035f) : 0;
         _skeleton.Position = Vector3.Up * (0.049f + hover);
-        _skeleton.Scale = Vector3.One * scale;
+        _skeleton.Scale = Vector3.One * (_scale / _metresPerUnit);
         var height = rig switch
         {
             CreatureRig.Steed or CreatureRig.WolfMount => 1.37f,
@@ -51,8 +53,10 @@ internal sealed class BattleCreature
             CreatureRig.Hound when id == "inferno.hell-hound" => 0.95f,
             _ => 1.25f,
         };
-        Height = 0.049f + hover + scale * height;
+        Height = 0.049f + hover + _scale * height;
         _skin.Mesh = model.Mesh;
+        _skin.MaterialOverride = _paint ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/battle_creature.gdshader") };
+        _skin.SetInstanceShaderParameter("metres_per_unit", _metresPerUnit);
         _skin.Skin = model.Skin;
         _skin.Skeleton = new NodePath("..");
         SetSide(side);
@@ -65,9 +69,11 @@ internal sealed class BattleCreature
     public float Height { get; }
 
     // Full draw is level with the shoulder. Include the rearward shift at the release frame.
-    public Vector3 Muzzle(Vector3 direction, CreatureRig rig) =>
-        _skeleton.Position + Vector3.Up * (0.88f * _skeleton.Scale.Y)
-        + direction * ((rig == CreatureRig.Crossbow ? 0.61f : 0.54f) * _skeleton.Scale.X - 0.055f);
+    public Vector3 Muzzle(Vector3 direction, CreatureRig rig)
+    {
+        var reach = rig switch { CreatureRig.Crossbow => 0.61f, CreatureRig.Cleric => 0.48f, _ => 0.54f };
+        return _skeleton.Position + Vector3.Up * (0.88f * _scale) + direction * (reach * _scale - 0.055f);
+    }
 
     public void SetSide(Color colour)
     {
@@ -87,7 +93,7 @@ internal sealed class BattleCreature
             if (_bones[i].Motion == CreatureJoint.Nock)
             {
                 var rest = _skeleton.GetBoneRest(i).Origin;
-                _skeleton.SetBonePosePosition(i, rest - CreatureMesh.BowAxis * (0.25f * pose.Pull));
+                _skeleton.SetBonePosePosition(i, rest - CreatureMesh.BowAxis * (0.25f * _metresPerUnit * pose.Pull));
             }
             _skeleton.SetBonePoseRotation(i, Quaternion.FromEuler(new Vector3(a.Roll, a.Yaw, a.Pitch)));
         }

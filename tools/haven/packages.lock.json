@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "eternalwars.core.data": {
+        "type": "Project",
+        "dependencies": {
+          "EternalWars.Core.Domain": "[1.0.0, )",
+          "EternalWars.Core.Generation": "[1.0.0, )"
+        }
+      },
+      "eternalwars.core.domain": {
+        "type": "Project",
+        "dependencies": {
+          "EternalWars.Core.Events": "[1.0.0, )"
+        }
+      },
+      "eternalwars.core.events": {
+        "type": "Project"
+      },
+      "eternalwars.core.generation": {
+        "type": "Project",
+        "dependencies": {
+          "EternalWars.Core.Domain": "[1.0.0, )"
+        }
+      }
+    }
+  }
+}

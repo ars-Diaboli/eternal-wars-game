@@ -7,7 +7,7 @@ namespace EternalWars.Godot.Shared.Battle;
 internal sealed partial class CreatureMesh
 {
     internal readonly record struct Joint(string Name, int Parent, Vector3 Pivot, CreatureJoint Motion, float Side);
-    internal sealed record Model(ArrayMesh Mesh, Skin Skin, Joint[] Bones, int Triangles);
+    internal sealed record Model(ArrayMesh Mesh, Skin Skin, Joint[] Bones, int Triangles, float MetresPerUnit = 1);
 
     internal enum Finish { Hide, Metal, Glow, Team, Fur }
     private readonly List<Joint> _joints = [];
@@ -19,7 +19,7 @@ internal sealed partial class CreatureMesh
     private readonly List<float> _weights = [];
     private readonly List<int> _indices = [];
 
-    internal Model Build(string id, CreatureRig rig, Material material)
+    internal Model Build(string id, CreatureRig rig)
     {
         Bone("Body", -1, new(0, 0.39f, 0), CreatureJoint.Body);
         switch (rig)
@@ -72,7 +72,6 @@ internal sealed partial class CreatureMesh
         arrays[(int)Mesh.ArrayType.Index] = _indices.ToArray();
         var mesh = new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-        mesh.SurfaceSetMaterial(0, material);
         var skin = new Skin();
         for (var i = 0; i < _joints.Count; i++)
             skin.AddBind(i, new Transform3D(Basis.Identity, -_joints[i].Pivot));

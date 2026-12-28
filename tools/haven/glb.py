@@ -1,0 +1,110 @@
+"""Store one painted skin and its preview actions in a self-contained glTF 2.0 binary."""
+import json
+from struct import pack
+
+import numpy as np
+
+
+class Buffer:
+    def __init__(self):
+        self.binary = bytearray()
+        self.views = []
+        self.accessors = []
+
+    def store(self, values, dtype='<f4', bounds=False):
+        data = np.asarray(values, dtype=dtype)
+        if not np.isfinite(data).all():
+            raise ValueError('Non-finite geometry or animation')
+        self.views.append(dict(buffer=0, byteOffset=len(self.binary), byteLength=data.nbytes))
+        self.binary.extend(data.tobytes())
+        self.binary.extend(bytes(-len(self.binary) % 4))
+        width = data.shape[1] if data.ndim > 1 else 1
+        entry = dict(bufferView=len(self.views)-1, count=len(data),
+                     type={1: 'SCALAR', 2: 'VEC2', 3: 'VEC3', 4: 'VEC4', 16: 'MAT4'}[width],
+                     componentType={'<f4': 5126, '<u2': 5123, 'u1': 5121}[dtype])
+        if bounds:
+            entry.update(min=np.atleast_1d(data.min(axis=0)).tolist(),
+                         max=np.atleast_1d(data.max(axis=0)).tolist())
+        self.accessors.append(entry)
+        return len(self.accessors)-1
+
+    def finish(self, scene):
+        scene.update(buffers=[dict(byteLength=len(self.binary))], bufferViews=self.views, accessors=self.accessors)
+        header = json.dumps(scene, separators=(',', ':'), allow_nan=False).encode()
+        header += b' ' * (-len(header) % 4)
+        total = 28 + len(header) + len(self.binary)
+        return (pack('<4sIII4s', b'glTF', 2, total, len(header), b'JSON') + header
+                + pack('<I4s', len(self.binary), b'BIN\0') + self.binary)
+
+
+def animation(buf, m, nodes, clip):
+    channels, samplers = [], []
+    times = buf.store(clip['times'], bounds=True)
+
+    def channel(node, path, values):
+        channels.append(dict(sampler=len(samplers), target=dict(node=node, path=path)))
+        samplers.append(dict(input=times, output=buf.store(values), interpolation='LINEAR'))
+
+    for index, node in enumerate(nodes[1:], 1):
+        kind, side, *_ = node['name'].split('_')
+        rotation = clip['rotations'].get(f'{kind}_{side}')
+        if rotation is not None:
+            if not np.allclose(np.linalg.norm(rotation, axis=1), 1):
+                raise ValueError(f"{node['name']} has a non-unit rotation")
+            channel(index, 'rotation', rotation)
+        if kind == 'Body' and np.any(clip['body']):
+            channel(index, 'translation', node['translation'] + m.metres * np.array(clip['body']))
+        if kind == 'Nock' and np.any(clip['pull']):
+            axis = np.array([np.cos(.48), -np.sin(.48), 0])
+            shift = np.outer(clip['pull'], -.25 * m.metres * axis)
+            channel(index, 'translation', node['translation'] + shift)
+    if not channels:
+        raise ValueError(f"{m.name} has no movement in {clip['name']}")
+    return dict(name=clip['name'], channels=channels, samplers=samplers)
+
+
+def export(m, actor):
+    limit = {'Small': 3000, 'Medium': 6000}[actor['size']]
+    if not 0 < len(m.tris) <= limit:
+        raise ValueError(f'{m.name} has {len(m.tris)} triangles, limit {limit}')
+    indices = np.asarray(m.tris).ravel()
+    if not (0 <= indices.min() <= indices.max() < len(m.xyz) <= 65535):
+        raise ValueError(f'{m.name} has an invalid triangle index')
+    bones, weights = np.array(m.bones), np.array(m.weights)
+    if not (0 <= bones.min() <= bones.max() < len(m.joints) <= 256):
+        raise ValueError(f'{m.name} has an invalid joint index')
+    if weights.min() < 0 or not np.allclose(weights.sum(axis=1), 1):
+        raise ValueError(f'{m.name} has invalid skin weights')
+
+    buf = Buffer()
+    xyz = np.asarray(m.xyz)
+    x, y, z = xyz.T
+    attrs = dict(POSITION=buf.store(xyz*m.metres, bounds=True), NORMAL=buf.store(m.normals()),
+                 COLOR_0=buf.store(m.colours), TEXCOORD_0=buf.store(m.finish),
+                 TEXCOORD_1=buf.store(np.column_stack((x+.28*z, y-.56*z))),
+                 JOINTS_0=buf.store(bones, 'u1'), WEIGHTS_0=buf.store(weights))
+    primitive = dict(attributes=attrs, indices=buf.store(indices, '<u2'), material=0)
+    material = dict(name='Livery', doubleSided=True, alphaMode='OPAQUE',
+                    pbrMetallicRoughness=dict(metallicFactor=.24, roughnessFactor=.6))
+
+    # Node zero is the skin. Joint indices start at zero in the vertex stream,
+    # and at one in the node graph. Rest axes are all aligned with the model.
+    nodes = [dict(name=m.name, mesh=0, skin=0)]
+    bind = np.tile(np.eye(4).ravel(), (len(m.joints), 1))
+    for i, (name, parent, pivot) in enumerate(m.joints):
+        if i == 0:
+            if name != 'Body_C' or parent is not None or not np.allclose(pivot, [0, .39, 0]):
+                raise ValueError(f'{m.name} needs a centred Body_C rest pivot')
+            local = pivot
+        else:
+            nodes[parent+1].setdefault('children', []).append(i+1)
+            local = pivot - m.joints[parent][2]
+        nodes.append(dict(name=name, translation=(local*m.metres).tolist()))
+        bind[i, 12:15] = -pivot*m.metres  # glTF stores matrices in column-major order
+    skin = dict(name='Skeleton', skeleton=1, joints=list(range(1, len(nodes))),
+                inverseBindMatrices=buf.store(bind))
+    animations = [animation(buf, m, nodes, clip) for clip in actor['clips']]
+    return buf.finish(dict(
+        asset=dict(version='2.0', generator='Eternal Wars, tools/haven'), scene=0,
+        scenes=[dict(nodes=[0, 1])], nodes=nodes, skins=[skin], materials=[material],
+        meshes=[dict(name=m.name, primitives=[primitive])], animations=animations))
