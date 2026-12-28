@@ -1,4 +1,8 @@
 """Bind-space material coordinates and local occlusion for portrait-painted skins."""
+import csv
+from functools import cache
+from pathlib import Path
+
 import numpy as np
 
 from skin import BELT, BOOT, CLOTH, METAL, SKIN, WOOD, colour
@@ -37,7 +41,17 @@ def occlusion(points, faces, normals):
     return (cosine*hits).sum(1)/cosine.sum(1)
 
 
+@cache
+def portrait_panels():
+    with Path(__file__).with_name('panels.csv').open(encoding='utf-8', newline='') as f:
+        return {r['portrait']: int(r['slot']) for r in csv.DictReader(f)
+                if int(r['slot']) < 36 or 56 <= int(r['slot']) < 115}
+
+
 def dress(m, faction):
+    slot = portrait_panels().get(f'{faction}.{m.name}')
+    tailored = slot is not None
+    m.angle_normals = tailored
     xyz = np.asarray(m.xyz)
     triangles = np.asarray(m.tris)
     n = m.normals()
@@ -77,7 +91,7 @@ def dress(m, faction):
             styles[(styles == CLOTH) | (styles == 10)] = 18
         elif m.name in ('void-elemental', 'energy-elemental'):
             styles[(styles == CLOTH) | (styles == 10)] = 19
-    if styles.min() < 0 or styles.max() > 19 or np.max(xyz[:, 2]) >= 2:
+    if styles.min() < 0 or styles.max() > (22 if faction == 'haven' else 19) or np.max(xyz[:, 2]) >= 2:
         raise ValueError(f'{m.name}: finish or rest depth outside the livery range')
     m.finish = np.column_stack((styles, xyz[:, 2]-3))
     # Cool dark iron, tarnished brass, tawny linen and umber in the folds.
@@ -113,4 +127,13 @@ def dress(m, faction):
     # Contact occlusion, a warm reflected undertone and a darker lower hem.
     light = (.74 + .26*np.clip(xyz[:, 1]*1.65, 0, 1)) * (.9+.1*n[:, 1])
     paint *= light[:, None] * np.exp(-shade[:, None]*[1.9, 2.2, 2.35])
+    if tailored:
+        # Keep the integer codes exact even in half precision. The first four
+        # positive groups are shared palettes. The next bank uses negative U.
+        local = m.finish[:, 0] % 32
+        m.finish[:, 0] = local + 128 + slot*32 if slot < 36 else -(local + (slot-55)*32)
+        # Cool crevices and amber edge wear, with less saturation in old brass.
+        paint *= np.exp(-shade[:, None]*[.74, .55, .42])
+        paint[brass] *= [.88, .91, 1.06]
+        paint[styles == 3] = np.exp(-shade[styles == 3, None] * 2.1)
     m.colours = np.clip(paint, 0, 1)

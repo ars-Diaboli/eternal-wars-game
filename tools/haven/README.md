@@ -49,12 +49,24 @@ before rebuilding the atlas from the repository root.
 & $env:GODOT --headless --audio-driver Dummy --path src/Apps/EternalWars.Game --script (Resolve-Path tools/haven/livery.gd).Path
 ```
 
+Haven, Academy, Sylvan, Conflux, Dungeon and Dragon Utopia also sample [portrait panels](panels.csv)
+for fabric, hair, metal, feathers, scales, membranes and elemental surfaces. Each row selects
+a rectangle in the original portrait. Rebuild the 1024 × 1920 sheet after editing a source image or rectangle, then import in
+each app. Keep mipmaps enabled and alpha border correction off. Alpha stores relief.
+
+```powershell
+& $env:GODOT --headless --audio-driver Dummy --path src/Apps/EternalWars.Game --script (Resolve-Path tools/haven/panels.gd).Path
+```
+
 [Patina](patina.py) samples short rays against the bind mesh to shade seams without baking
 moving weapon shadows across a body. Negative V stores rest depth minus three on all 189 models.
 U selects a finish in [the shader](../../src/Godot/EternalWars.Godot.Assets/shaders/creature_livery.gdshaderinc).
-Keep each triangle within one finish. The four palettes start at 0 (Haven), 32 (Sylvan and
-Academy), 64 (dark armour, bone and volcanic rock) and 96 (hide, scales and ice).
-Patina assigns the last two by faction and creature, including the neutral relatives.
+Keep each triangle within one finish. U values from 0 to 127 select shared palettes.
+Patina assigns these by faction and creature, including the neutral relatives.
+Haven and Academy use U = 128 + 32 × slot + local finish for slots 0–17 and 18–35.
+Sylvan (56–73), Conflux (74–87), Dungeon (88–105) and Dragon Utopia (106–114)
+use U = −(32 × (slot − 55) + local finish). This keeps every code exact even in
+half precision. Tiles 36–55 and 115–119 supply shared details.
 Local finishes 18 and 19 give fire and energy bodies a glow distinct from their sparks.
 UV2 carries rest XY or local coordinates on shields, wings, scales, faces and shirts.
 
@@ -114,6 +126,18 @@ authored speed. The other actions play slowly for inspection.
 $motion = (Resolve-Path tools/haven/motion_preview.gd).Path
 $out = New-Item -ItemType Directory -Force artifacts/creature-motion/frames
 & $env:GODOT --path src/Apps/EternalWars.Game --script $motion -- $out.FullName
+```
+
+For the six groups with portrait panels, compare the moving models with their paintings.
+The rotating view fits each actor independently for inspection. Render all 32 pages
+to get 3,072 frames at 24 fps, or append a page number from 1 to 32 for four seconds.
+Haven occupies pages 1–6, Academy 7–12, Sylvan 13–18, Conflux 19–23,
+Dungeon 24–29 and Dragon Utopia 30–32.
+
+```powershell
+$march = (Resolve-Path tools/haven/march_preview.gd).Path
+$out = New-Item -ItemType Directory -Force artifacts/creature-march/frames
+& $env:GODOT --path src/Apps/EternalWars.Game --script $march -- $out.FullName
 ```
 
 ## Editing the skeleton

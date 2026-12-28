@@ -201,6 +201,7 @@ func render():
     var paint := ShaderMaterial.new()
     paint.shader = load("res://shared/shaders/battle_creature.gdshader")
     paint.set_shader_parameter("creature_livery", load("res://shared/textures/creature_livery.png"))
+    paint.set_shader_parameter("creature_panels", load("res://shared/textures/creature_panels.png"))
     var groups := GROUPS if args.size() == 1 else [Array(args.slice(1))]
     for page in groups.size():
         if not await record_group(groups[page], page, args[0], paint):

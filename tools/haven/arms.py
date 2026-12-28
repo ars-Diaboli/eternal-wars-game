@@ -25,7 +25,7 @@ def socket(side):
 
 
 def hand_mesh(m, wrist, p, side, grip, plated, palm):
-    skin = 'b87752' if not plated else STEEL
+    skin = 'ab7255' if not plated else '939499'
     finish = METAL if plated else CLOTH
     if palm:
         axis = unit(v(.72, .24, .69*side)) if m.name == 'seraph' else direction(.21)
@@ -39,8 +39,8 @@ def hand_mesh(m, wrist, p, side, grip, plated, palm):
     else:
         out = side*Z
         f = unit(np.cross(grip, out))*side
-        m.loft(wrist, skin, [(p-.046*grip, .024, .023), (p-.016*grip, .036, .037),
-                             (p+.035*grip, .034, .035)], 6, finish, grip, f)
+        m.loft(wrist, skin, [(p-.045*grip, .023, .022), (p-.011*grip, .033, .031),
+                             (p+.034*grip, .030, .032)], 6, finish, grip, f)
         # Knuckles wrap across the shaft. A contrasting thumb crosses the fist.
         for i in range(4):
             q = p+grip*(.026-i*.017)+f*.023
@@ -51,6 +51,7 @@ def hand_mesh(m, wrist, p, side, grip, plated, palm):
 
 def equip(m, chest, metal, cloth, plate, monk):
     def sleeve(side, upper, elbow, fore, hand, wrist, open_palm=False, follow=False, grip=Y):
+        begin = len(m.xyz)
         root = socket(side)
         zeal = m.name == 'zealot'
         angel = m.name in ('radiant-spirit', 'seraph')
@@ -64,76 +65,106 @@ def equip(m, chest, metal, cloth, plate, monk):
         trim = GOLD if plate else BRONZE
         if monk:
             # Drop the lower edge of the bell sleeve vertically, independent of the forearm.
-            n = 12
+            n = 12 if m.name == 'monk' else 11
             m.loft(upper, cloth, [(root-.044*limb, .055, .061), (root+.054*limb, .082, .084),
                                   (elbow, .084, .074, cloth, hinge)], n, CLOTH, limb, Z, .1)
             start = len(m.xyz)
             fall = unit(axis-Y*axis[1])
             trim = GOLD if m.name == 'priest' else BELT
             lining = BLUE if m.name == 'priest' else BOOT
-            cuff = end-.113*Y
+            cuff = end-(.151 if side < 0 else .109)*Y
             m.loft(fore, cloth, [(elbow-.046*fall-.015*Y, .066, .097, cloth, hinge),
                                   (elbow-.082*Y, .081, .173, cloth, hinge),
                                   (elbow*.65+hand*.35-.108*Y, .094, .191, cloth, hinge),
-                                  (cuff-.023*axis, .083, .194, cloth, join),
-                                  (cuff, .086, .198, trim, join),
-                                  (cuff+.003*axis, .073, .186, lining, join),
-                                  (cuff-.049*axis, .061, .165, BOOT, join)],
+                                  (cuff-.033*axis, .095, .217, cloth, join),
+                                  (cuff, .091, .218, trim, join),
+                                  (cuff+.003*axis, .079, .204, lining, join),
+                                  (cuff-.049*axis, .067, .166, BOOT, join)],
                    n, CLOTH, fall, np.cross(Y, fall), .12)
             # Pull the underside back so the sleeve falls in an asymmetric sweep.
             for i in range(start, len(m.xyz)):
-                m.xyz[i][0] -= max(0, end[1]-.06-m.xyz[i][1])*.26
+                below = max(0, end[1]-.06-m.xyz[i][1])
+                m.xyz[i][0] -= below*.42
+                m.xyz[i][1] += .041*sin(tau*(i-start)/n)*min(1, below*6)
+                m.colours[i] *= .83+.20*cos(3*tau*(i-start)/n)
             m.tube(join, SKIN, end-.067*axis, hand, .032, .023, tip=wrist)
         else:
-            width = .061 if zeal else .056
-            m.loft(upper, arm, [(root-.053*limb, .034, .034),
-                                (root+.008*limb, width, width),
-                                (root*.57+elbow*.43, width-.005, width+.002),
-                                (elbow, .039, .039, arm, hinge)], 8, shader, limb, Z)
+            width = .064 if zeal else .057
+            m.loft(upper, arm, [(root-.049*limb, .038, .042),
+                                (root+.011*limb, width, width+.005),
+                                (root*.57+elbow*.43, width-.008, width-.008),
+                                (root*.36+elbow*.64+.006*X, width-.008, width+.003),
+                                (elbow, .041, .039, arm, hinge)], 7, shader, limb, Z)
             if plate:
                 # The pauldron follows the angle of the humerus in every pose.
                 hub = root+Z*(.017*side)
-                n = 10 if angel or m.name in ('sacred-warrior','paladin') else 8
-                rings = [(hub-.075*limb, .035, .035, STEEL), (hub-.035*limb, .076, .075),
-                         (hub+.021*limb, .086, .09), (hub+.037*limb, .089, .093, trim),
-                         (hub+.044*limb, .065, .065, DARK), (hub+.087*limb, .074, .076, trim)]
-                if n == 10 or m.name == 'guardian':
-                    rings.extend([(hub+.094*limb, .059, .057, DARK),
-                                  (hub+.137*limb, .066, .068, trim)])
+                great = m.name in ('sacred-warrior','paladin')
+                n = 12 if great else 9 if angel else 8
+                rings = [(hub-.078*limb, .031, .037, STEEL), (hub-.043*limb, .079, .082),
+                         (hub+.013*limb, .093, .097), (hub+.022*limb, .096, .101, trim),
+                         (hub+.027*limb, .079, .081, DARK), (hub+.066*limb, .084, .087),
+                         (hub+.074*limb, .085, .089, trim)]
+                if great or angel or m.name == 'guardian':
+                    rings.extend([(hub+.079*limb, .067, .070, DARK),
+                                  (hub+.113*limb, .074, .077),
+                                  (hub+.121*limb, .075, .078, trim)])
+                start = len(m.xyz)
                 m.loft(upper, metal, rings, n, METAL, limb, Z)
-                if not angel:
+                # Scallop the overlap where a tall plate would bite into the armpit.
+                for i, p in enumerate(m.xyz[start:]):
+                    outside = side*cos(tau*i/n)
+                    p += limb*(.024*outside+.022*min(0, outside))
+                if great or m.name == 'crusader':
+                    # Attach the boss to the lip even on the raised sword arm.
+                    front = unit(X-limb*limb[0])
+                    m.sun(upper, hub+.093*front+.017*limb, front, .036, rays=6)
+                if not (angel or m.name == 'crusader'):
                     # The gilded edge turns under into a dark, overlapping rerebrace.
                     low = root+.147*limb
                     m.loft(upper, metal, [(low-.064*limb, .055, .055, DARK),
                                           (low-.051*limb, .062, .065, trim),
-                                          (low-.009*limb, .058, .059),
-                                          (low, .06, .061, trim)], 8, METAL, limb, Z)
+                                          (low, .06, .061, STEEL)], 7, METAL, limb, Z)
             elif m.name == 'marksman':
                 m.loft(upper, cloth, [(root-.055*limb, .049, .046), (root+.026*limb, .069, .068),
                                       (root+.068*limb, .069, .063, BLUE)], 7, CLOTH, limb, Z)
             if plate:
                 # Fitted couter covers the mail gap through a full elbow bend.
-                m.loft(hinge, metal, [(elbow-.081*limb, .049, .05, DARK),
-                                      (elbow-.066*limb, .055, .056, trim),
-                                      (elbow, .057, .059),
-                                      (elbow+.032*limb, .049, .047),
-                                      (elbow+.051*limb, .021, .021, trim)], 7, METAL, limb, Z)
+                m.loft(hinge, metal, [(elbow-.054*limb, .052, .053, BRONZE),
+                                      (elbow-.044*limb, .058, .057),
+                                      (elbow+.013*limb, .055, .058),
+                                      (elbow+.049*limb, .026, .027, DARK)], 7, METAL, limb, Z)
             else:
                 m.oval(hinge, arm, elbow, (.045, .052, .045), 6, shader)
-            bracer = metal if plate else LINEN if zeal else BELT if m.name in ('marksman','archer') else DARK
+            bow_arm = m.name == 'marksman' or (m.name == 'archer' and side < 0)
+            bracer = metal if plate else LINEN if zeal else BELT if bow_arm else DARK
             finish = METAL if plate else CLOTH if zeal else LEATHER if bracer == BELT else MAIL
             m.loft(fore, bracer, [(elbow, .039, .04, arm, hinge),
-                                   (elbow*.76+hand*.24, .049, .05, trim if plate else arm, hinge),
-                                   (elbow*.67+hand*.33, .05, .051),
-                                   (end, .031, .031, trim if plate else bracer, join),
+                                   (elbow*.76+hand*.24, .049, .05, BRONZE if plate else arm, hinge),
+                                   (elbow*.67+hand*.33, .052, .051),
+                                   (end, .035, .032, metal if plate else bracer, join),
                                    (hand, .022, .022, bracer, wrist)], 7, finish, axis, Z)
             if plate:
-                m.tube(join, trim, end-axis*.011, end+axis*.005, .036, .038, 7, METAL)
+                m.tube(join, trim, end-axis*.005, end+axis*.003, .037, .039, 6, METAL)
+                if great:
+                    m.vane(hinge, elbow+.058*side*Z-.051*limb, elbow+.064*side*Z+.071*limb,
+                           .035, side*Z, DARK, GOLD, METAL, .21)
+            if bow_arm:
+                m.tube(join, BOOT, end-axis*.022, end-axis*.01, .04, .039, 6, LEATHER)
             if zeal:
                 for t in (.36, .51, .64, .77):
                     q = elbow*(1-t)+hand*t
                     r = .061-.031*t
                     m.tube(blend(fore, wrist, t), LINEN, q-axis*.012, q+axis*.012, r+.004, r, 7)
+        # Wrap alternating rows of rings around the long axis of each sleeve.
+        # Distances in bind space keep the weave from swimming during a draw.
+        for i in range(begin, len(m.xyz)):
+            if m.finish[i][0] != MAIL:
+                continue
+            p = m.xyz[i]
+            lower = m.bones[i][0] == fore
+            d, q = (axis, p-elbow) if lower else (limb, p-root)
+            across = unit(np.cross(d, Z if abs(d[2]) < .88 else X))
+            m.finish[i] = (MAIL, np.dot(q, across), np.dot(q, d))
         hand_mesh(m, wrist, hand, side, grip, plate and not angel, open_palm)
 
     if m.name in ('archer', 'marksman'):
@@ -152,9 +183,9 @@ def duelist(m, chest, sleeve):
     if seraph:
         elbow, hand, angle = v(.015, .717, .295), v(.124, .79, .508), 1.18
     elif raised:
-        elbow, hand, angle = v(.018, .979, .33), v(.159, 1.148, .327), .486
+        elbow, hand, angle = v(-.034, .895, .344), v(.093, 1.062, .397), .486
     else:
-        elbow, hand, angle = v(-.022, .663, .194), v(.132, .483, .247), -.33
+        elbow, hand, angle = v(-.067, .678, .192), v(-.084, .488, .263), -.33
     arm = m.bone('UpperArm', chest, socket(1), 1)
     fore = m.bone('Elbow', arm, elbow, 1)
     grip = m.bone('Sword', fore, hand, 1)
@@ -242,7 +273,7 @@ def haven_blade(m, grip, hand, axis, length, trim, great=False, flame=False):
 
 
 def shield(m, wrist, hand, kite):
-    normal = unit(v(1, 0, .375))
+    normal = unit(v(1, .035, -.122))
     centre = hand+.077*normal
     right = np.cross(Y, normal)
     for s in SIDES:
@@ -252,11 +283,11 @@ def shield(m, wrist, hand, kite):
         half = [(.013, 0), (.32, .125), (.49, .23), (.5, .31),
                 (.42, .56), (.24, .78), (.008, 1)]
         outline = [(x, y) for x, y in reversed(half)]+[(-x, y) for x, y in half]
-        width, depth = .426, .675
+        width, depth = .469, .715
         centre -= .039*Y
     else:
         outline = [(.5*cos(tau*i/20), .5-.5*sin(tau*i/20)) for i in range(20)]
-        width = depth = .413
+        width = depth = .399
     n = len(outline)
     rim = GOLD if kite else STEEL
     # The shield bends around the wielder. The rim wraps both faces with a raised lip.
@@ -281,17 +312,46 @@ def shield(m, wrist, hand, kite):
     if not kite:
         m.loft(wrist, STEEL, [(centre, .069, .069, DARK), (centre+.018*normal, .061, .061),
                               (centre+.048*normal, .037, .037), (centre+.056*normal, .013, .013)],
-               10, METAL, normal, Y)
+               9, METAL, normal, Y)
+        # Rivets sit directly over the median of each segment of the bent iron rim.
+        for i in range(n):
+            p = (m.xyz[start+n+i]+m.xyz[start+2*n+(i+1)%n])*.5
+            m.spike(wrist, 'b1a089', p, p+normal*.005, .005, n=4)
+
+
+def halberd_head(m, haft, top, axis, edge):
+    # One continuous crescent. Each section runs from the concave back to the
+    # polished cutting edge, narrowing to a horn above and below the socket.
+    normal = np.cross(axis, edge)
+    start = len(m.xyz)
+    for y, inner, outer, depth in (
+            (-.163, .069, .074, .002), (-.123, .091, .137, .008),
+            (-.063, .070, .172, .012), (-.030, .006, .181, .016),
+            ( .028, .006, .180, .016), ( .057, .065, .171, .012),
+            ( .106, .075, .132, .008), ( .140, .039, .044, .002)):
+        center = top + y*axis
+        for t, z, colour in ((0, 0, STEEL), (.16, 1, DARK), (.85, .58, STEEL),
+                             (1, 0, PALE), (.85, -.58, STEEL), (.16, -1, DARK)):
+            m.point(haft, center + (inner + t*(outer-inner))*edge + z*depth*normal, colour, METAL)
+        if len(m.xyz) > start+6:
+            m.join(len(m.xyz)-12, 6)
+    end = len(m.xyz)-6
+    for i in range(1, 5):
+        m.tris.extend([(start, start+i+1, start+i), (end, end+i, end+i+1)])
+    # Swept rear hook opposite the blade.
+    m.loft(haft, STEEL, [(top, .028, .018), (top-.066*edge+.009*axis, .023, .012),
+                         (top-.124*edge-.052*axis, .002, .002, PALE)], 4, METAL, -edge, axis)
+    m.tube(haft, GOLD, top-axis*.073, top-axis*.056, .031, .031, 7, METAL)
 
 
 def two_handed(m, chest, sleeve):
     # Near hand is the lower grip. The common pivot keeps both fists attached on impact.
     angle, butt, reach = {
-        'pikeman': (1.55, .773, .89),
-        'guardian': (1.285, .755, .432),
+        'pikeman': (1.55, .773, .6104),
+        'guardian': (1.285, .725, .6357),
         'zealot': (.965, .465, .282),
         'inquisitor': (1.122, .391, .33),
-        'radiant-spirit': (1.482, .821, .31),
+        'radiant-spirit': (1.482, .744, .31),
         'paladin': (1.57, 0, 0),
         'sacred-warrior': (.999, 0, 0)
     }[m.name]
@@ -339,14 +399,7 @@ def two_handed(m, chest, sleeve):
                 m.sun(haft, top+.027*axis+.026*s*Z, Z*s, .121, True)
             m.spike(haft, GOLD, base, base-.065*axis, .024)
         elif m.name == 'guardian':
-            # Crescent blade and rear beak of the halberd.
-            for s in SIDES:
-                m.vane(haft, top, top+.132*edge+s*.143*axis, .052, Z, DARK, PALE, METAL)
-            m.loft(haft, STEEL, [(top, .034, .024), (top+.088*edge, .053, .012),
-                                 (top+.134*edge, .131, .009), (top+.176*edge, .047, .003, PALE)],
-                   6, METAL, edge, axis)
-            m.spike(haft, STEEL, top, top-.121*edge-.052*axis, .032)
-            m.tube(haft, GOLD, top-axis*.073, top-axis*.056, .031, .031, 7, METAL)
+            halberd_head(m, haft, top, axis, edge)
         if not angel:
             tied = top-axis*.083
             flag = m.bone('Pennon', haft, tied)

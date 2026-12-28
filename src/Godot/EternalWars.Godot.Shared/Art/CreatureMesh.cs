@@ -16,6 +16,7 @@ internal static class CreatureMesh
     {
         var material = new ShaderMaterial { Shader = GD.Load<Shader>($"res://shared/shaders/{shader}.gdshader") };
         material.SetShaderParameter("creature_livery", GD.Load<Texture2D>("res://shared/textures/creature_livery.png"));
+        material.SetShaderParameter("creature_panels", GD.Load<Texture2D>("res://shared/textures/creature_panels.png"));
         return material;
     }
 

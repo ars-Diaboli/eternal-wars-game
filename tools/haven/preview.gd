@@ -4,8 +4,17 @@ extends SceneTree
 const CAPS := {"Small": 3000, "Medium": 6000, "Large": 10000}
 const CELL := Vector2i(380, 404)
 const HEIGHT := 2.12
+var palettes := {}
 
 func _initialize():
+    var source := FileAccess.open(get_script().resource_path.get_base_dir().path_join("panels.csv"), FileAccess.READ)
+    source.get_csv_line()
+    while not source.eof_reached():
+        var row := source.get_csv_line()
+        if row.size() == 6:
+            var slot := int(row[0])
+            if slot < 36 or (slot >= 56 and slot < 115):
+                palettes[row[1]] = slot + 4 if slot < 36 else 55 - slot
     call_deferred("render")
 
 func check(model: Node3D, id: String, limit: int, ranged: bool) -> bool:
@@ -40,8 +49,15 @@ func check(model: Node3D, id: String, limit: int, ranged: bool) -> bool:
     # across a face. Check the attributes as Godot imported them.
     var paint: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
     var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+    var palette := int(roundf(paint[0].x) / 32.)
+    if palettes.has(id) and palettes[id] != palette:
+        return false
+    if not palettes.has(id) and (palette < 0 or palette >= 4):
+        return false
     for uv in paint:
-        if not uv.is_finite() or uv.y >= -1.0 or uv.x < 0 or uv.x >= 128 or fmod(roundf(uv.x), 32) > 19:
+        if not uv.is_finite() or uv.y >= -1.0 or int(roundf(uv.x) / 32.) != palette:
+            return false
+        if fmod(absf(roundf(uv.x)), 32) > (22 if id.begins_with("haven.") else 19):
             return false
     for i in range(0, indices.size(), 3):
         var field := roundi(paint[indices[i]].x)
@@ -178,6 +194,7 @@ func gallery(actors: Array, info: Array, destination: String) -> bool:
     var mat := ShaderMaterial.new()
     mat.shader = load("res://shared/shaders/battle_creature.gdshader")
     mat.set_shader_parameter("creature_livery", load("res://shared/textures/creature_livery.png"))
+    mat.set_shader_parameter("creature_panels", load("res://shared/textures/creature_panels.png"))
     for i in actors.size():
         var model: Node3D = actors[i]
         model.reparent(sheet)
@@ -202,7 +219,7 @@ func gallery(actors: Array, info: Array, destination: String) -> bool:
             var yaw := {"Crusader": -12, "Inquisitor": -28, "Lancer": 9, "Champion": 7, "Seraph": -40,
                         "Radiant Spirit": -32, "Royal Griffin": 7, "Lich": -18, "Arch Lich": -18,
                         "Skeleton": -16, "Skeleton Warrior": -12, "Troglodyte": -16, "Deep Troglodyte": -16,
-                        "Minotaur": -24, "Minotaur Guard": -24, "Halfling": -21, "Magog": -18,
+                          "Minotaur": 12, "Minotaur Guard": 12, "Halfling": -21, "Magog": -18,
                         "Thane": -11, "Thunder Thane": -11, "Lich Dragon": -16,
                         "Cerberus": -13, "Familiar": -13, "Arch Devil": -68,
                         "Hydra": -13, "Chaos Hydra": -13, "Wyvern": -6, "Wyvern Monarch": -6,

@@ -37,6 +37,7 @@ class Skin:
         self.name = name
         self.metres = metres
         self.joints = []
+        self.angle_normals = False
         self.xyz, self.tris, self.bones, self.weights, self.colours, self.finish = [], [], [], [], [], []
         self.bone('Body', None, v(0, .39))
 
@@ -145,6 +146,15 @@ class Skin:
         face = np.cross(b-a, c-a)
         length = np.linalg.norm(face, axis=1)
         assert min(length) > 1e-10, (self.name, np.argmin(length))
-        for col in triangles.T:
-            np.add.at(normals, col, face/length[:, None])
+        direction = face/length[:, None]
+        for i, col in enumerate(triangles.T):
+            if self.angle_normals:
+                # Triangulated caps contribute their actual corner angles. A fan
+                # of ten triangles must not pull the whole rim toward one vertex.
+                u = points[triangles[:, (i+1) % 3]] - points[col]
+                w = points[triangles[:, (i+2) % 3]] - points[col]
+                angle = np.arctan2(length, (u*w).sum(1))
+                np.add.at(normals, col, direction*angle[:, None])
+            else:
+                np.add.at(normals, col, direction)
         return normals/np.linalg.norm(normals, axis=1)[:, None]

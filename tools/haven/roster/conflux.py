@@ -52,27 +52,32 @@ def sphere(m, bone, centre, r, paint, finish=LIGHT, sides=12):
 
 def orbit(m, band, c, u, w, radius, start, span, complete):
     # Cambered armillary bands, thin enough to leave the iris visible.
-    steps = 30 if complete else 12
+    steps = 26 if complete else 16
     normal = unit(np.cross(u,w))
     stamps = []
     first = len(m.xyz)
     for i, angle in enumerate(np.linspace(start, start+span, steps+1)):
         direction = u*cos(angle)+w*sin(angle)
         p = c+direction*radius
-        width = .044 if complete else .013+.088*sin(i*tau/(2*steps))**.61
-        for offset, relief, paint in ((-1,0,GOLD),(-.83,.009,EDGE),(0,.004,BRONZE),
-                                      (.83,.009,EDGE),(1,0,GOLD),(0,-.013,'613d23')):
+        width = .049 if complete else .008+.116*sin(i*tau/(2*steps))**.77
+        # A chased bronze channel between thin rolled lips.
+        for offset, relief, paint in ((-1,0,BRONZE),(-.81,.009,'c18843'),(0,.004,'603410'),
+                                      (.81,.009,'d6a25f'),(1,0,BRONZE),(0,-.013,'35241b')):
             m.point(band,p-normal*(offset*width)+direction*relief,paint,13)
         if i:
             m.join(first+(i-1)*6,6)
-        if (complete and i%10==2) or (not complete and i in (3,6,9)):
+        if (complete and i%9==2) or (not complete and i in (4,8,12)):
             stamps.append((p+.007*direction,direction,width*.64))
     if not complete:
         end = len(m.xyz)-6
         for j in range(1,5):
             m.tris.extend([(first,first+j+1,first+j),(end,end+j,end+j+1)])
     for p,d,r in stamps:
-        m.sun(band,p,d,r,False,4)
+        m.sun(band,p,d,r*.84,False,4)
+        tangent = np.cross(normal,d)
+        for side in SIDES:
+            a = p+side*tangent*.058
+            m.vane(band,a-normal*r*.74,a+normal*r*.74,.009,d,BRONZE,EDGE,13)
 
 
 def orb(name):
@@ -82,36 +87,36 @@ def orb(name):
     core = m.bone('Spine',0,c)
     eye = m.bone('Skull',core,c)
     r = .364 if large else .294
-    sphere(m,core,c,r,'f7c589',LIGHT,22)
+    sphere(m,core,c,r,'ffe9cc',LIGHT,20)
     front = c+(r-.035)*X
     if large:
-        for i,(size,colour,finish) in enumerate(((.121,IVORY,LIGHT),(.094,'db9422',METAL),
-                                                  (.062,GOLD,LIGHT),(.041,'55310d',METAL))):
-            p = front+i*.021*X
-            m.tube(eye,colour,p,p+X*.028,size,size*.89,14,finish)
-        m.oval(eye,IVORY,front+v(.095,.023,.014),(.018,.019,.016),6,LIGHT)
+        m.loft(eye,GOLD,[(front,.137,.137,IVORY),(front+.031*X,.101,.101,'ecae40'),
+                         (front+.050*X,.061,.061,'bf6907'),(front+.057*X,.043,.043,'68400c'),
+                         (front+.059*X,.035,.035,'271409')],18,METAL,X,Y)
+        m.oval(eye,IVORY,front+v(.062,.026,.014),(.007,.017,.017),6,LIGHT)
         for side in SIDES:
-            points = [c+v(.31+.078*sin(t),side*.116*sin(t),.188*cos(t))
+            points = [c+v(.303+.068*sin(t),side*.113*sin(t),.186*cos(t))
                       for t in np.linspace(0,tau/2,11)]
-            strand(m,eye,GOLD,points,[.013]*11,5,METAL)
+            strand(m,eye,BRONZE,points,[.005+.012*sin(i*tau/20) for i in range(11)],5,METAL)
     else:
-        sphere(m,eye,c+.215*X,.098,IVORY)
+        sphere(m,eye,c+.191*X,.108,'fff9ef')
         for i in range(3):
             arc(m,eye,c,unit(v(1,i*.5-.53,-.23)),unit(v(.04,1,.75-i*.41)),r+.009,.005,'ffde95',i*1.6,4.1,21,LIGHT)
     for i,channel in enumerate(('Train','Mantle','Neck')):
         band = m.bone(channel,core,c)
         if large:
-            u,w = ((unit(v(1,-.28,0)),Z),(unit(v(.68,0,.72)),Y),(Y,unit(v(.63,0,-.77))))[i]
+            u,w = ((unit(v(.81,-.43,0)),Z),(unit(v(.59,0,.84)),Y),
+                   (unit(v(.49,0,-.87)),unit(v(.58,.8,.327))))[i]
             radius = .387+i*.019
             orbit(m,band,c,u,w,radius,0,tau,True)
         else:
-            u,w = unit(v(.22,0,-.97)),Y
-            radius = .376
-            orbit(m,band,c,u,w,radius,i*tau/3-.54,1.08,False)
+            u,w = unit(v(.48,0,-.87)),Y
+            radius = .356
+            orbit(m,band,c,u,w,radius,i*tau/3-.74,1.48,False)
         p = c+radius*(u*cos(i*tau/3)+w*sin(i*tau/3))
         m.oval(band,EDGE,p,(.028,.028,.028),6,TEAM)
         axis = unit(v(0,.48*(-1)**i,1))
-        arc(m,band,c,X,axis,r+.022+i*.033,.005,IVORY,i*2.08,1.94,15,LIGHT)
+        arc(m,band,c,X,axis,r+.022+i*.033,.005,IVORY,i*2.08,1.94,12,LIGHT)
         m.oval(band,IVORY,c+(r+.022+i*.033)*(X*cos(i*2.08)+axis*sin(i*2.08)),(.021,)*3,6,LIGHT)
     return m
 
@@ -134,6 +139,22 @@ def fire(m, bone, p, scale, count):
         points = []
         for j in range(6):
             t = j/5
+            turn = a+1.85*t
+            sweep = .032*sin(9*t+a)-.109*t*t
+            points.append(p+scale*v(sweep+.064*cos(turn),(.126+.084*(i%3))*t,.068*sin(turn)))
+        # A long curling flame with an incandescent core and a burnt orange tip.
+        m.loft(bone,'ff6406',[(pt,r*scale,.52*r*scale,col) for pt,r,col in zip(points,
+               (.023,.038,.03,.02,.008,.001),('ff4b03','ffb628','ff980f','ff6804','ff5102','e93302'))],
+               4,LIGHT if i%3==1 else CLOTH,across=unit(v(cos(a),0,sin(a))))
+
+
+def fireball(m, bone, p, scale, count):
+    # Keep the demon throwers' compact fan clear of the muzzle.
+    for i in range(count):
+        a = i*tau/count
+        points = []
+        for j in range(6):
+            t = j/5
             turn = a+1.5*t
             sweep = .065*sin(6*t+a)-.167*t*t
             points.append(p+scale*v(sweep+.056*cos(turn),(.13+.056*(i%3))*t,.067*sin(turn)))
@@ -143,6 +164,33 @@ def fire(m, bone, p, scale, count):
 
 def vortex(m, chest, paint, ridge, smoke=False):
     tail = m.bone('Tail',0,v(0,.54))
+    if m.name!='efreet':
+        # Helical ribs share the funnel surface and skin weights. The outer
+        # ridges turn continuously from the point up into the ribcage.
+        storm = m.name=='storm-elemental'
+        width = .194 if storm else .113
+        first = len(m.xyz)
+        sides = 26
+        for j,t in enumerate(np.linspace(0,1,29)):
+            c = v(.065*sin(7*t)*(1-t)-.032,.018+.738*t,.049*cos(9*t)*(1-t))
+            for i in range(sides):
+                a = tau*i/sides+10.2*t+.24*sin(9*t)
+                k = cos(4*i*tau/sides+.54*sin(6*t))
+                r = .003+width*(t**.8)*(.98+.157*k+.05*sin(6*a-13*t))
+                pos = c+r*v(cos(a),.13*sin(3*a+9*t),sin(a))
+                m.point(blend(tail,chest,t*t),pos,ridge if k>.65 else paint,CLOTH)
+            if j:
+                m.join(first+(j-1)*sides,sides)
+        end = len(m.xyz)-sides
+        for i in range(1,sides-1):
+            m.tris.extend([(first,first+i+1,first+i),(end,end+i,end+i+1)])
+        for i in range(7):
+            p = m.xyz[first+(4+3*i)*sides+int(sides*(i%4)/4)]
+            d = unit(v(-1,0,sin(i*3.94)))
+            h = .078+.018*i
+            strand(m,tail,ridge,[p,p+d*h*.46,p+d*h-.061*Y,p+d*h*1.12-.084*Y,p+d*h-.098*Y],
+                   [.011,.022,.011,.006,.001],4,LIGHT if smoke else CLOTH)
+        return
     rings = []
     for t in np.linspace(0,1,21):
         p = v(-.079*(1-t)+.058*sin(6.7*t),.037+.677*t,.052*cos(7*t)*(1-t))
@@ -201,13 +249,13 @@ def stream(m, joint, p, q, radius, paint, ridge, count, finish, flared=False):
 def strata(m,joint,p,r,paint,edge,phase):
     # A joint-spanning shelf of weathered shale with an undercut lip.
     first = len(m.xyz)
-    m.loft(joint,paint,[(p-.51*r*Y,r*.81,r*.75),(p-.13*r*Y,r*1.12,r*.98,edge),
-                        (p+.29*r*Y,r*.98,r*.93),(p+.65*r*Y,r*.64,r*.59)],13,14)
+    m.loft(joint,paint,[(p-.46*r*Y,r*.72,r*.71),(p-.19*r*Y,r*1.05,r*.98,edge),
+                        (p+.07*r*Y,r*1.08,r*.97),(p+.54*r*Y,r*.76,r*.79)],12,14)
     for i,q in enumerate(m.xyz[first:]):
-        a = (i%13)*tau/13+phase
-        q += r*v(.107*cos(7*a),.23*sin(2*a)+.14*cos(4*a),.131*sin(6*a))
+        a = (i%12)*tau/12+phase
+        q += r*v(.126*cos(7*a),.32*sin(a)+.11*cos(5*a),.151*sin(3*a))
         q[1] = max(.005 + .002*sin(i),q[1])
-        m.colours[first+i] *= .84+.42*sin(2.4*i+phase)
+        m.colours[first+i] *= .85+.53*sin(2.4*i+phase)
 
 
 def muscle(m,joint,a,b,r,paint,edge,finish):
@@ -226,14 +274,49 @@ def lightning(m, bone, a, b, paint, radius=.012):
 
 
 def glacier(m, bone, c, r):
-    for i in range(7):
-        a = i*tau/7
+    # Interlocking slabs, stepping up into long, asymmetric peaks.
+    for i in range(5):
+        a = i*tau/5+.28*c[1]
         out = r*(cos(a)*X+sin(a)*Z)
-        p = c+out*.81
-        m.loft(bone,'94c5de',[(p-.63*r*Y,.021,.022,'4188be'),
-                (p+.014*Y,.068,.064),(p+.17*out+.41*r*Y,.056,.043,'dcf9ff'),
-                (p+(.072+.039*sin(i)**2)*Y+.21*out,.007,.007,'d7f0ff')],5,15)
-        m.vane(bone,p+.44*out-.43*r*Y,p+.68*out+.47*r*Y,.029,out,'85dafa','ffffff',15)
+        p = c+out*.72
+        h = r*(.43+.55*sin(6*c[1]+i)**2)
+        m.loft(bone,'77aacf',[(p-.69*r*Y,.46*r,.34*r,'34629a'),
+                (p+.05*r*Y,.81*r,.58*r),(p+.23*out+.65*h*Y,.62*r,.48*r,'9ecae0'),
+                (p+h*Y+.35*out,.32*r,.29*r,'d7f0ff')],5,15,across=out)
+        m.vane(bone,p+.6*out-.55*r*Y,p+.81*out+.61*h*Y,.019,out,'639dc8','ffffff',15)
+
+
+def current(m, bone, path, tint, width):
+    # Taper the ends into the body so a luminous vein never floats off the limb.
+    strand(m,bone,tint,path,[width*(.12+.88*sin(t*tau/2)) for t in np.linspace(0,1,len(path))],4,LIGHT)
+
+
+def living_leg(m, thigh, shin, hip, knee, foot, s, kind, paint, edge):
+    # A continuous thigh, patella and calf, with two-weight skin at the knee.
+    ankle = foot+v(-.015,.008,.024*s)
+    m.loft(shin,paint,[(ankle-.042*Y,.039,.037),(ankle,.043,.039),
+        (.61*ankle+.39*knee-.028*X,.063,.056,edge),(.31*ankle+.69*knee-.024*X,.075,.062),
+        (knee-.036*Y,.056,.055,paint,blend(shin,thigh,.23)),
+        (knee+.007*X,.059,.055,edge,blend(shin,thigh,.52)),
+        (knee+.05*Y,.071,.066,paint,thigh),(.37*knee+.63*hip,.103,.086,edge,thigh),
+        (hip-.013*Y,.107,.099,paint,thigh),(hip+.064*Y,.075,.071,paint,thigh)],12,10)
+    m.loft(shin,paint,[(ankle+v(.054,-.082),.116,.055),(ankle+v(.052,-.057),.12,.061,edge),
+                        (ankle+v(.02,-.027),.083,.053),(ankle+.019*Y,.042,.04)],10,10)
+    for i in range(5):
+        toe = ankle+v(.162-.008*i,-.069,(i-2)*.024*s)
+        m.oval(shin,edge,toe,(.042-.004*i,.018,.016-.001*i),6,10)
+    hot = kind=='fire'
+    if hot:
+        fire(m,shin,ankle,1,4)
+        fire(m,thigh,knee,1,3)
+    for bone,base,dest,r in ((shin,ankle,knee,.063),(thigh,knee,hip,.095)):
+        for i in range(3):
+            line = []
+            for t in np.linspace(0,1,9):
+                a = i*tau/3 + 3.2*t + .13*sin(14*t)
+                wave = .59+.55*sin(t*2.96)
+                line.append(base+t*(dest-base)+r*wave*v(cos(a),0,s*sin(a)))
+            current(m,bone,line,'ffad15' if hot else '569aff' if kind=='energy' else '8048aa',.007 if hot else .004)
 
 
 def legs(m, s, paint, edge, kind):
@@ -243,6 +326,9 @@ def legs(m, s, paint, edge, kind):
     foot = v(-.027+.105*s,.081,s*.186)
     thigh = m.bone('Thigh',0,hip,s)
     shin = m.bone('Shin',thigh,knee,s)
+    if kind in ('void','energy','fire'):
+        living_leg(m,thigh,shin,hip,knee,foot,s,kind,paint,edge)
+        return
     r = .142 if thick else .092
     finish = 15 if kind=='ice' else 14 if kind=='earth' else 10
     n = 6 if thick else 10
@@ -251,16 +337,7 @@ def legs(m, s, paint, edge, kind):
     m.loft(shin,paint,[(foot+v(.047,-.077),r*1.41,r),(foot+.022*X,r,r*.86,edge),
                        (foot+.076*Y,r*.87,r*.77),(.35*foot+.65*knee,r*1.06,r*.86,edge),
                        (knee+.019*Y,r*.87,r*.77)],n,finish)
-    if kind in ('void','energy','fire'):
-        for i in range(5):
-            toe = foot+v(.168-.008*i,-.058,(i-2)*.034)
-            m.oval(shin,edge if kind=='fire' else paint,toe,(.064,.023,.021),6,finish)
-        stream(m,shin,foot,knee,r*.89,paint,edge,4,finish)
-        stream(m,thigh,knee,hip,r*.94,paint,edge,4,finish)
-    if kind == 'fire':
-        fire(m,shin,foot,1,4)
-        fire(m,thigh,knee,1,3)
-    elif kind == 'earth':
+    if kind == 'earth':
         for i in range(5):
             p = foot+v(.022*cos(i*4),.065*i,.023*sin(i*4))
             strata(m,shin if i<4 else thigh,p,.128 if i else .146,paint,edge,i*.63)
@@ -269,9 +346,7 @@ def legs(m, s, paint, edge, kind):
                           (foot+.035*Y,.079,r*.81)],n,finish)
         for j in SIDES:
             m.vane(shin,knee+.082*X,foot+v(.105,0,j*r*.72),.034,X,paint,edge,finish,.27)
-        if kind == 'energy':
-            lightning(m,shin,knee+v(.077,0,.048*s),foot+v(.092,0,.059*s),'7abaff')
-        elif kind == 'ice':
+        if kind == 'ice':
             glacier(m,shin,knee,.119)
             glacier(m,thigh,.39*knee+.61*hip,.144)
 
@@ -279,15 +354,15 @@ def legs(m, s, paint, edge, kind):
 # Main colour, exposed ridges and heart light.
 PALETTE = {
     'air': ('bdccdc', 'f3f6ff', 'f7ffff'),
-    'storm': ('444152', '817b8a', 'ffda72'),
+    'storm': ('343043', '726881', 'fff3a1'),
     'water': ('096c73', '29beb2', '44ffda'),
     'ice': ('87cadc', 'e0faff', '86efff'),
-    'earth': ('573425', '99613e', 'ffad43'),
-    'clay': ('47251f', '753b29', 'ff8a21'),
+    'earth': ('47291c', '885532', 'ffad43'),
+    'clay': ('38211d', '74402d', 'ff8a21'),
     'flame': ('dd2c04', 'ff8805', 'ffdf4f'),
     'fire': ('e13d03', 'ff9708', 'fffad9'),
-    'void': ('1a1428', '372c52', 'a377f7'),
-    'energy': ('091637', '163680', 'e0ffff'),
+    'void': ('100e1d', '271d36', 'a377f7'),
+    'energy': ('060e22', '0a1e54', 'e0ffff'),
     'efreet': ('872820', 'd55231', 'ffa636'),
 }
 
@@ -298,6 +373,20 @@ def claws(m, hand, c, s, paint, tip, reach=.1):
         strand(m,hand,paint,[a,b,b+v(reach*.36,-reach*.43)], [.021,.018,.012])
         m.spike(hand,tip,b+v(reach*.36,-reach*.43),b+v(.015,-reach*.84),.013)
     m.spike(hand,paint,c+.027*Y,c+v(.055,.058,-s*.052),.026)
+
+
+def palm(m, joint, c, side, paint, edge, finish, r):
+    m.loft(joint,paint,[(c-.05*Y,r*.81,r*.39),(c,r,r*.49,edge),
+                        (c+.064*Y,r*.68,r*.51)],8,finish)
+    for i in range(4):
+        x = (1.45-i)*r*.44
+        length = (.073 if i==3 else .09)*r/.061
+        p = c+v(x,-.027,0)
+        strand(m,joint,paint,[p,p+v(x*.23,-length*.53,-side*.009),
+               p+v(.024,-length,-side*.022),p+v(.039,-length*.96,-side*.044)],
+               np.array([.24,.22,.151,.072])*r,4,finish)
+    strand(m,joint,paint,[c+.52*r*X,c+v(1.11*r,-.033,-side*.3*r),
+           c+v(r,-.063,-side*.54*r)],[.4*r,.25*r,.134*r],5,finish)
 
 
 def spirit(name):
@@ -329,11 +418,12 @@ def spirit(name):
             (v(-.039,.319),.195,.191),(v(0,.563),.216,.198,edge,0)],18,folds=.21)
         for i in range(6):
             strata(m,mound,v(-.016,.136+.077*i),.335-.034*i,paint,edge,i)
-        for i in range(21):
-            a = i*tau/21
+        for i in range(18):
+            a = i*tau/18
             d = cos(a)*X+sin(a)*Z
-            p = (.314+.078*sin(i*7.8))*d+(.124+.051*sin(i*3.1))*Y
-            m.oval(mound,edge if i%4==0 else paint,p,(.114,.087+.016*sin(i),.103),7,14)
+            p = (.427+.057*sin(i*7.8))*d
+            m.loft(mound,paint,[(p+.005*Y,.093,.083),(p*.77+.095*Y,.087,.064,edge),
+                   (p*.39+(.198+.093*sin(i*2.7)**2)*Y,.041,.065)],5,14,across=d)
     else:
         for s in SIDES:
             legs(m,s,paint,edge,'earth' if earth else kind)
@@ -345,7 +435,16 @@ def spirit(name):
                         (c+.047*Y,.94*skull,.89*skull),(c+.079*Y,.68*skull,.67*skull),
                         (c+.092*Y,.36*skull,.36*skull)],7 if kind=='ice' else 12,finish)
     if firebody:
-        fire(m,head,c,.98,9)
+        fire(m,head,c,1.12,9 if small else 7)
+    if kind=='ice':
+        # Faceted visor, broad sternum and stepped, interlocking abdominal plates.
+        m.loft(head,paint,[(c+v(.054,-.082),.058,.064),(c+.039*X,.097,.109,edge),
+                            (c+.051*Y,.132,.107),(c+v(-.024,.103),.091,.082)],7,15)
+        for j in range(4):
+            y = .502+j*.092
+            r0 = .151+.014*j
+            m.loft(chest,'4d91b5',[(v(.035,y),.116,r0*.65),(v(.014,y+.062),r0,r0*1.15,edge),
+                   (v(.001,y+.092),r0*.89,r0*1.26,paint)],8,15)
     if kind!='efreet':
         heart(m,chest,v(r*1.025,h-.076),light)
     if earth:
@@ -354,8 +453,26 @@ def spirit(name):
         for i in range(3):
             strata(m,chest,v(-.074,h-.189+i*.109),.212,paint,edge,i+.45)
     if cloud or kind=='water':
-        stream(m,head,c+.049*X,c+v(-.242,-.073),skull*.92,paint,edge,8,finish,True)
-        stream(m,chest,v(0,.5),v(-.035,h+.077),r*1.21,paint,edge,9,finish,True)
+        # Smooth crown emerging from a bank of rolling mist.
+        for i in range(4):
+            side = (i-1.5)*.032
+            p = c+v(-.034,.041-.012*i,side)
+            strand(m,head,paint if i%2 else edge,[p,p+v(-.092,.014),p+v(-.152,-.063),
+                   p+v(-.171,-.104),p+v(-.225,-.113),p+v(-.231,-.083)],
+                   [.043,.051,.035,.025,.013,.002],5,finish)
+        stream(m,chest,v(0,.536),v(-.035,h+.077),r*1.21,paint,edge,7,finish,True)
+    if cloud or kind=='water':
+        # Scallop the shoulders and swept-back crest, leaving the central stone clear.
+        for s in SIDES:
+            for j in range(5):
+                p = v(.08-.066*j,h-.046+.038*sin(.86*j),s*r*(1.04-.044*j))
+                span = r*(.67-.065*j)
+                m.oval(chest,paint if j%2 else edge,p,(span*1.08,span,span*.81),8,finish)
+            if kind=='air':
+                for j in range(3):
+                    p = v(.03,.94-.054*j,.089*s)
+                    strand(m,chest,edge,[p,p+v(-.134,.034),p+v(-.207,.009),p+v(-.222,-.039),
+                           p+v(-.176,-.068),p+v(-.152,-.036)],[.031,.032,.024,.016,.009,.002],5)
     if kind=='storm':
         for s in SIDES:
             a = v(.248,h-.071,s*.044)
@@ -392,7 +509,7 @@ def spirit(name):
         if earth:
             strata(m,arm,a,t*1.24,paint,edge,2.1)
             strata(m,arm,a-.08*Y,t*1.33,paint,edge,1.3)
-            for i in range(8):
+            for i in range(6):
                 p = a+v(.125*cos(i),.031*sin(i*3),.126*sin(i))
                 m.oval(arm,edge if i%3==0 else paint,p,(.049,.057,.046),6,14)
         elif kind in ('storm','energy'):
@@ -402,24 +519,34 @@ def spirit(name):
         muscle(m,arm,a,b,t,paint,edge,finish)
         m.oval(hand,edge,b,(t*.87,t,t*.87),7,finish)
         muscle(m,hand,b,d,t*.96,paint,edge,finish)
-        m.oval(hand,paint,d,(t*.88,t,t*.86),7,finish)
-        m.vane(arm,a+t*X,b+.071*X,.038,X,edge,paint,finish,.48)
-        if kind in ('water','storm','efreet') or energy or small:
+        if energy or small or cloud or kind=='water':
+            palm(m,hand,d,s,paint,edge,finish,min(.093,.95*t))
+        else:
+            m.oval(hand,paint,d,(t*.88,t,t*.86),7,finish)
+            m.vane(arm,a+t*X,b+.071*X,.038,X,edge,paint,finish,.48)
+        if kind=='efreet':
             claws(m,hand,d,s,paint,edge)
         if cast and s>0:
             m.bone('Grip',hand,d+t*X,label='muzzle')
         if earth:
-            for i in range(9):
+            for i in range(8):
                 start,end,joint = (a,b,arm) if i<4 else (b,d,hand)
-                u = i/4 if i<4 else (i-4)/4
+                u = i/4 if i<4 else (i-4)/3
                 p = (1-u)*start+u*end
                 strata(m,joint,p,t*(.95+.13*sin(i*5)),paint,edge,i*.37)
-            for i in range(4):
-                p = d+v(.042*sin(i),-.095,.067*cos(i))
-                m.spike(hand,paint,p,p-v(.002,.064+.068*cos(i)**2),.011,14)
+            for i in range(5):
+                p = d+v(.081-.008*i,-.058,(i-2)*.046)
+                m.oval(hand,paint,p,(.049,.057,.044),6,14)
+                m.spike(hand,paint,p,p-v(.002,.066+.081*cos(i)**2),.009,14)
+                q = p-v(.002,.096+.081*cos(i)**2)
+                m.oval(hand,edge,q,(.005,.009,.005),4,14)
+            for j in range(3):
+                p = v(.103-.052*j,h+.031,s*.134)
+                strand(m,chest,paint,[p,p+v(-.119,.053,s*.045),p+v(-.205,-.038,s*.039),
+                       p+v(-.255,-.151,s*.02)],[.047,.062,.047,.006],6,14)
         if cloud or kind=='water':
-            stream(m,arm,a+.032*Y,b-.063*Y,t,paint,edge,6,finish,True)
-            stream(m,hand,b,d,t*.91,paint,edge,5,finish)
+            stream(m,arm,a+.032*Y,b-.063*Y,t,paint,edge,5,finish,True)
+            stream(m,hand,b,d,t*.91,paint,edge,4,finish)
             if kind=='water':
                 stream(m,arm,a-side*.092,a+side*.122,t,paint,'85e9e9',3,finish)
         if kind=='ice':
@@ -429,13 +556,19 @@ def spirit(name):
             glacier(m,hand,d,.119)
             for i in range(4):
                 p = a+v((i-2)*.063,.044,s*.069)
-                m.spike(arm,edge,p,p+v(-.063,.16+.095*sin(i)**2,s*.088),.067)
-                m.spike(hand,paint,b+v(.018*i,0,s*.044),b+v(-.109,.079,s*(.184-.021*i)),.059)
+                m.spike(arm,edge,p,p+v(-.063,.101+.047*sin(i)**2,s*.088),.067,15)
+                m.spike(hand,paint,b+v(.018*i,0,s*.044),b+v(-.109,.079,s*(.184-.021*i)),.059,15)
+                m.loft(hand,paint,[(d+v(.04,-.141,(i-1.5)*.064),.031,.028),
+                       (d+v(.08,-.061,(i-1.5)*.071),.067,.044,edge),
+                       (d+v(.071,.011,(i-1.5)*.069),.043,.038)],5,15)
+            p = v(.039,h-.044,s*.13)
+            m.loft(chest,'3b799c',[(p-.119*Y,.12,.068),(p-.047*Y,.161,.125),
+                   (p+.021*Y,.181,.136,edge),(p+.092*Y,.092,.096,paint)],7,15)
         if firebody:
             for joint,p in ((arm,a),(hand,b),(hand,d)):
-                fire(m,joint,p,.82 if small else 1.06,5 if small else 4)
+                fire(m,joint,p,.82 if small else 1.06,5 if small else 3)
             if cast:
-                sphere(m,hand,d,t*.97,'ffed88')
+                sphere(m,hand,d,t*.97,'ffed88',sides=8)
         if kind=='efreet':
             stream(m,chest,v(-.04,.616),a,t*.91,'5d3b39','ae4627',4,CLOTH,True)
         if kind in ('storm','energy'):
@@ -443,16 +576,22 @@ def spirit(name):
                 off = (side+.84*X)*.65*t
                 lightning(m,joint,start+off,end+off,light)
                 lightning(m,joint,start+off,(start+end)/2+1.6*off,light,.008)
-        if energy or kind=='efreet' or kind=='fire':
+        if kind=='efreet':
             m.oval(chest,edge,v(r*.67,h-.082,s*.093),(.073,.086,.103),10,finish)
             for i in range(3):
                 p = v(.104-.012*i,h-.189-i*.063,.044*s)
                 m.oval(chest,edge,p,(.048,.042,.05),7,finish)
-                if energy:
-                    lightning(m,chest,p+.045*X,p+v(.022,.061,s*.092),light,.006)
+        if energy or kind=='fire':
+            m.loft(chest,paint,[(v(.082,h-.139,s*.097),.037,.067),
+                   (v(.113,h-.079,s*.092),.069,.093,edge),
+                   (v(.074,h-.011,s*.086),.071,.11)],11,finish)
+            for j in range(3):
+                p = v(.173-.011*j,h-.077-.021*j,s*.016)
+                current(m,chest,[p,p+v(.01,.012,s*.06),p+v(-.021,.021,s*.117),
+                        p+v(-.055,.046,s*.177),a+.036*X],light,.005)
         if energy:
             for joint,start,end in ((arm,a,b),(hand,b,d),(chest,v(.113,.571),a)):
-                stream(m,joint,start,end,t*.93,paint,edge,3,finish)
+                stream(m,joint,start,end,t*.84,paint,edge,2,finish)
                 for i in range(2):
                     u = .46*i
                     p = (1-u)*start+u*end+.074*(cos(i*4)*X+sin(i*4)*side)
@@ -479,20 +618,54 @@ def drape(m,bone,colour,border,sections,n,fray=False):
     for j,(y,x,r,w,slit) in enumerate(sections):
         for i in range(n):
             angle = slit+(tau-2*slit)*i/(n-1)
+            if not fray:
+                # Uneven radial pleats open towards the trailing hem.
+                angle += .08*sin(4*angle+3*y)*sin((angle-slit)*tau/(tau-2*slit))
             direction = v(cos(angle),0,sin(angle))
-            p = v(x,y)+direction*v(r,0,w)*(1-.13*(i%2))
+            fold = .13*(i%2) if fray else .05*(1-cos(i*2.7+.3*y))+.054*sin(7*angle+y)
+            p = v(x,y)+direction*v(r,0,w)*(1-fold)
             if j==0:
                 p[1] += .025*sin(angle*4)**2 if y<.03 else .064*cos(angle)
                 if fray:
                     p[1] -= .117*sin(i*1.73)**2
-            m.point(bone,p,border if j==0 else colour,CLOTH)
+            m.point(bone,p,border if j==0 and fray else colour,CLOTH)
+            if not fray:
+                m.colours[-1] *= 1.15-3.2*fold
             if i in (0,n-1):
                 edges[int(i>0)].append(p)
             if i and j:
                 a = start+(j-1)*n+i-1
                 m.tris.extend([(a,a+n,a+1),(a+1,a+n,a+n+1)])
     for path in edges:
-        strand(m,bone,border,path,[.009]*len(path),5,13 if not fray else CLOTH)
+        strand(m,bone,border,path,[.009 if fray else .005]*len(path),5,13 if not fray else CLOTH)
+    if not fray:
+        hem = m.xyz[start:start+n]
+        strand(m,bone,border,hem,[.004]*n,4,13)
+
+
+def velvet(m, chest, cloth):
+    # Fluting that travels down from the clasp into broad puddled folds at the foot.
+    sections = [(.008,-.064,.293,.311),(.033,-.056,.275,.293),(.074,-.046,.241,.257),
+                (.169,-.037,.213,.236),(.284,-.022,.184,.221),(.431,-.009,.143,.179),
+                (.634,0,.126,.159),(.815,0,.145,.18),(.913,0,.119,.172),(.973,0,.081,.087)]
+    n = 64
+    start = len(m.xyz)
+    for j,(y,x,r,w) in enumerate(sections):
+        joint = 0 if y<.1 else blend(0,chest,min(1,y/.615)) if y<.615 else chest
+        for i in range(n):
+            a = -i*tau/n
+            phase = a*15+.8*sin(5*a+3*y)+sin(a*3+2*y)
+            k = .9+.081*cos(phase)+.055*cos(phase*2)-.024*sin(a*7)
+            drape_angle = a + .17*(1-y)*sin(2*a+y)
+            height = y+.034*(1-y)*sin(phase*.5)**2
+            p = v(x+r*k*cos(drape_angle),height,w*k*sin(drape_angle))
+            m.point(joint,p,cloth,CLOTH)
+            m.colours[-1] *= .84+.42*cos(phase)
+        if j:
+            m.join(start+n*(j-1),n)
+    end = len(m.xyz)-n
+    for i in range(1,n-1):
+        m.tris.extend([(start,start+i+1,start+i),(end,end+i,end+i+1)])
 
 
 def shroud(name):
@@ -504,12 +677,14 @@ def shroud(name):
     cape = m.bone('Mantle',chest,v(-.06,.86))
     head = m.bone('Gaze' if ghost else 'Skull',chest,v(.017,.952))
     cloth = ('48363c' if wail else '676668') if ghost else ('30374a' if magic else '2b252b')
-    trim = ('8d735e' if wail else '959193') if ghost else ('a80f24' if magic else '791425')
+    trim = ('8d735e' if wail else '959193') if ghost else ('810c1b' if magic else '651522')
     border = 'b28255' if magic or wail else '907c76' if ghost else '763437'
-    m.loft(chest,cloth,[(v(-.046,.009),.311,.308,cloth,0),(v(-.045,.049),.272,.294,cloth,0),
-          (v(-.018,.33),.169,.207,cloth,blend(chest,0,.62)),(v(0,.582),.116,.153),
-          (v(0,.813),.139,.173),(v(0,.911),.119,.174),(v(0,.974),.077,.081)],
-          24 if ghost else 48,folds=.25)
+    if ghost:
+        m.loft(chest,cloth,[(v(-.046,.009),.311,.308,cloth,0),(v(-.045,.049),.272,.294,cloth,0),
+              (v(-.018,.33),.169,.207,cloth,blend(chest,0,.62)),(v(0,.582),.116,.153),
+              (v(0,.813),.139,.173),(v(0,.911),.119,.174),(v(0,.974),.077,.081)],24,folds=.25)
+    else:
+        velvet(m,chest,cloth)
     if magic:
         drape(m,cape,trim,border,[(.008,-.124,.43,.439,.764),(.068,-.101,.363,.389,.72),
               (.29,-.06,.253,.313,.68),(.62,-.037,.21,.274,.65),(.83,-.014,.193,.249,.42),
@@ -532,10 +707,11 @@ def shroud(name):
             drape(m,cape,trim,border,[(.641+j*.097,-.031,.221,.313+j*.018,.8-.19*j),
                   (.738+j*.063,-.027,.192,.28,.62-.18*j),(.824+j*.037,-.01,.185,.25,.43),
                   (.916+j*.015,0,.163,.216,.23),(.986+.011*j,0,.123,.14,.12)],45)
-        for i in range(15):
-            a = .79+i*(tau-1.58)/14
-            m.vane(cape,v(.18*cos(a),.88,.221*sin(a)),v(-.033+.218*cos(a),.737+.061*cos(a),.324*sin(a)),
-                   .034,v(cos(a),0,sin(a)),trim,border,13,.29)
+        for s in SIDES:
+            path = [v(-.124,.962,.064*s),v(-.058,.936,.154*s),v(.076,.927,.139*s),
+                    v(.137,.889,.088*s),v(.172,.858,.038*s)]
+            strand(m,cape,border,path,[.009,.012,.014,.009,.006],6,13)
+            m.oval(chest,border,v(.169,.861,.063*s),(.011,.013,.012),7,13)
     c = v(.049,1.068)
     if wail:
         m.loft(head,'8c8883',[(v(0,.889),.089,.091),(v(.018,.977),.051,.055),
@@ -547,7 +723,14 @@ def shroud(name):
     face = c+.057*X
     m.loft(head,'bbbcbf' if wail else '170d18',[(face-.088*Y,.053,.041),
            (face-.046*Y,.072,.062),(face+.023*Y,.079,.078),(face+.079*Y,.048,.045)],12,10)
-    if not wail:
+    if not ghost:
+        for j in range(2 if magic else 3):
+            points = []
+            for a in np.linspace(0,tau,24):
+                w = (.086+.013*j)*(.91+.14*cos(a))
+                points.append(face+v(.061-.024*j+.015*cos(a),(.094+.011*j)*cos(a),w*sin(a)))
+            strand(m,head,BRONZE if magic else trim,points,[.008 if magic else .015]*24,5,13 if magic else CLOTH)
+    elif not wail:
         arc(m,head,face+.033*X,Y,Z,.091,.012 if magic else .019,
             GOLD if magic else trim,steps=17,finish=METAL if magic else CLOTH)
     for s in SIDES:
@@ -570,7 +753,7 @@ def shroud(name):
                        .055,side,trim,cloth)
             if wail:
                 m.tube(head,'766969',eye+.011*Y,eye+v(-.021,.024,s*.032),.009,.016)
-        else:
+        elif magic:
             for j in range(7):
                 path = []
                 for i in range(9):
@@ -579,8 +762,7 @@ def shroud(name):
                     if y*y+z*z<.0085:
                         path.append(face+v(.04+.047*(1-95*(z*z+y*y))**.5,y,z))
                 if len(path)>1:
-                    strand(m,head,PALE if magic else '861d27',path,[.005 if magic else .003]*len(path),
-                           5,METAL if magic else LIGHT)
+                    strand(m,head,'cbb095',path,[.0045]*len(path),5,13)
     if ghost:
         m.bone('Grip',head,face+v(.103,-.057 if wail else .014),label='muzzle')
         if wail:
@@ -701,7 +883,7 @@ def firethrower(name):
         if large:
             m.tube(arm,BRONZE,.67*b+.33*d,.21*b+.79*d,.061,.055,8,METAL)
     sphere(m,throw,ball,.143 if large else .091,'ffb413',sides=10)
-    fire(m,throw,ball,1.32 if large else .81,7)
+    fireball(m,throw,ball,1.32 if large else .81,7)
     m.bone('Grip',throw,ball,label='muzzle')
     return m
 

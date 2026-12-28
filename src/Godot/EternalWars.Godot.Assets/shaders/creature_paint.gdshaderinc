@@ -23,13 +23,30 @@ void fragment() {
     if (!FRONT_FACING) NORMAL = -NORMAL;
     float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.7);
     vec3 reflection;
-    float material_id = mod(UV.x+.5,32.0);
-    livery_surface(UV, UV2, floor(material_id) == 3.0 ? heraldry * COLOR.rgb : COLOR.rgb,
-                  NORMAL, VIEW, ALBEDO, reflection, ROUGHNESS, METALLIC);
+    float code = abs(UV.x)+.5;
+    float material_id = mod(code,32.0);
+    vec3 colour = floor(material_id) == 3.0 ? heraldry * COLOR.rgb : COLOR.rgb;
+    bool tailored = UV.x > 127.5 || UV.x < -.5;
+    if (tailored) {
+        float height;
+        float slot = floor(code/32.) + (UV.x < 0. ? 55. : -4.);
+        portrait_surface(slot, int(material_id), vec3(UV2,UV.y+3.), colour,
+                         NORMAL, VIEW, ALBEDO, reflection, ROUGHNESS, METALLIC, height);
+        // Surface gradient in the deformed tangent plane. The relief moves
+        // with each bone even on a mirrored defender or a folded wing.
+        vec3 x = dFdx(VERTEX), y = dFdy(VERTEX);
+        vec3 a = cross(y,NORMAL), b = cross(NORMAL,x);
+        float det = dot(x,a);
+        vec3 slope = (dFdx(height)*a+dFdy(height)*b)*sign(det);
+        NORMAL = normalize(NORMAL - .0032*slope/max(abs(det),.000001));
+    } else {
+        livery_surface(UV, UV2, colour, NORMAL, VIEW, ALBEDO, reflection, ROUGHNESS, METALLIC);
+    }
     SPECULAR = .32;
     // Keep shaded mail and mantles legible on a small counter. The view
     // footprint is independent of the model's rest units and texture scale.
     float travel = smoothstep(.007, .019, min(length(dFdx(VERTEX)), length(dFdy(VERTEX))));
-    EMISSION = ALBEDO * mix(.13,.5,travel) + reflection + vec3(.036,.030,.023)*rim*(1.0+travel);
+    EMISSION = ALBEDO * mix(tailored ? .082 : .13,.5,travel) + reflection
+              + vec3(.036,.030,.023)*rim*(1.0+travel)*(tailored ? .56 : 1.);
     EMISSION += vec3(1.0,.06,.02)*battle_flash;
 }

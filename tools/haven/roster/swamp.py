@@ -109,12 +109,11 @@ def tail(m, paint, belly, base, whip=False):
 
 def reptile(m, parent, p, k, paint, throat, iris, crest, s=0, label=''):
     """Tapered maxilla, slit pupils set beneath supraorbital ridges and a hinged jaw."""
-    serpent = 'haspid' in m.name
     hunter = m.name.startswith('lizard')
     dragon = 'wyvern' in m.name
     hydra = 'hydra' in m.name
-    drop = .157 if serpent else .108 if hydra else .018 if hunter else .071
-    length = 1.23 if dragon else .91 if serpent else 1
+    drop = .108 if hydra else .018 if hunter else .071
+    length = 1.23 if dragon else 1
     def at(x, y, z=0):
         return p+k*v(x*length, y, z)
 
@@ -159,7 +158,7 @@ def reptile(m, parent, p, k, paint, throat, iris, crest, s=0, label=''):
             for i in range(4):
                 q = at(.114-.04*i, .008, .119*side)
                 m.vane(h, q, q+k*v(-.115, -.047, .031*side), .024*k, side*Z, paint, throat, SCALE, .45)
-    if not (hunter or hydra or serpent):
+    if not (hunter or hydra):
         t = at(.383, -.101)
         m.tube(jaw, BLOOD, at(.152, -.065), t, .01*k, .006*k, 5)
         for side in SIDES:
@@ -167,10 +166,9 @@ def reptile(m, parent, p, k, paint, throat, iris, crest, s=0, label=''):
     return h
 
 
-def hood(m, neck, p, k, paint, lining, royal=False):
+def hood(m, neck, p, k, paint, lining):
     spread = {s: m.bone('Plume', neck, p+k*v(-.102, -.365, .07*s), s) for s in SIDES}
     # Arch the hood backwards and roll both lips toward the throat.
-    depth = .208 if 'haspid' in m.name else .17
     rings = [(-.54, .12), (-.39, .222), (-.22, .344), (-.07, .407), (.042, .383), (.119, .29), (.141, .117)]
     for s in SIDES:
         flap = spread[s]
@@ -181,8 +179,7 @@ def hood(m, neck, p, k, paint, lining, royal=False):
                 start = len(m.xyz)
                 for j in range(8):
                     t = j/7
-                    curve = (.096*sin(i*.68) + .018*cos(j*1.35)) if depth > .2 else 0
-                    x = -.102-(depth-curve)*(1-t*t)*(.85+.15*cos(i*.86))+.037*face
+                    x = -.102-.17*(1-t*t)*(.85+.15*cos(i*.86))+.037*face
                     y = height+.034*t*t-.046*sin(i*.88)*t
                     q = p+k*v(x, y, radius*t*s)
                     row.append(q)
@@ -194,8 +191,7 @@ def hood(m, neck, p, k, paint, lining, royal=False):
                             m.tris.append(tri if s*face<0 else tri[::-1])
                 starts[face] = start
                 a = p+k*v(-.068, height-.128, .076*s)
-                m.vane(flap, a, row[-1]+v(.013, .041, .018*s), .079*k, X, paint, lining,
-                       METAL if royal else SCALE, .59)
+                m.vane(flap, a, row[-1]+v(.013, .041, .018*s), .079*k, X, paint, lining, SCALE, .59)
                 m.tube(flap, lining, row[-2], row[-1], .021*k, .013*k, 5)
             if i in (0, len(rings)-1):
                 for j in range(7):
@@ -207,59 +203,194 @@ def hood(m, neck, p, k, paint, lining, royal=False):
             previous = row[-1]
         m.vane(flap, p+k*v(-.24, -.31, .172*s), p+k*v(-.285, .089, .273*s),
                .041*k, -X, paint, lining, TEAM)
-        if depth > .2:
-            for i in range(5):
-                q = p+k*v(-.306, .116-.097*i, .044*s)
-                m.vane(flap, q, q+k*v(.173, -.086, (.301-.033*i)*s), .065,
-                       -X+.71*s*Z, paint, lining, SCALE, .44)
+
+
+def cobra_hood(m, neck, p, paint, bronze, royal):
+    # The folded edge rolls forward at the crest and falls behind the jaw.
+    k = 1.11 if royal else 1
+    ribs = ((-.53, .131, -.166), (-.43, .22, -.237), (-.32, .306, -.304),
+            (-.217, .377, -.362), (-.114, .412, -.379), (-.015, .411, -.341),
+            (.065, .367, -.226), (.116, .294, -.091), (.132, .144, .016))
+    for s in SIDES:
+        flap = m.bone('Plume', neck, p+k*v(-.102, -.365, .07*s), s)
+        start = len(m.xyz)
+        rim, ridges, plates = [], [], []
+        for i, (height, span, sweep) in enumerate(ribs):
+            for face in (-s, s):
+                for j in (range(9) if face == -s else reversed(range(9))):
+                    t = j/8
+                    depth = (.049-.037*t*t)*face
+                    x = sweep-.151*(1-t*t)+depth+.012*cos(7*t)
+                    y = height-.056*t*t+.029*sin(3*t)
+                    q = p+k*v(x, y, span*t*s)
+                    joint = blend(neck, flap, t)
+                    m.point(joint, q, bronze if j == 8 or i == 8 else paint, SCALE)
+                    if j == 8 and face == 1:
+                        rim.append((q, .018*k, joint))
+                    if j == 2 and face == 1:
+                        root = q
+                    if j == 5 and face == -1:
+                        plate = q
+            if i:
+                m.join(len(m.xyz)-36, 18)
+            if 1 <= i <= 7:
+                # The raised ridges follow the fold instead of fanning out from a single pivot.
+                tip = rim[i][0]+k*v(.014, -.013, .011*s)
+                ridges.append((root-.029*Y, tip))
+                plates.append((plate, rim[i][0]-.04*X))
+        end = len(m.xyz)-18
+        for j in range(1, 17):
+            m.tris.extend([(start, start+j+1, start+j), (end, end+j, end+j+1)])
+        for root, tip in ridges:
+            m.vane(blend(neck, flap, .63), root, tip, .042*k, X-.48*s*Z, paint, bronze, SCALE, .48)
+        for root, tip in plates:
+            m.vane(blend(neck, flap, .76), root+.01*Y, tip+.017*X,
+                   .06*k, -X+.7*s*Z, paint, bronze, SCALE, .19)
+        winding(m, flap, rim, bronze, 'ffdb8d' if royal else 'd5b082', 6, METAL)
+        a = p+k*v(-.283, -.105, .202*s)
+        m.vane(flap, a, a+k*v(.103, -.242, .091*s), .036, -X+s*Z, paint, bronze, TEAM)
         if royal:
-            for i in range(3):
-                a = p+k*v(-.123, .057, .073*s*i)
-                winding(m, flap, [(a, .047*k), (a+k*v(-.241, .121, .052*s), .036*k),
-                                  (a+k*v(-.366, .143, .073*s), .022*k),
-                                  (a+k*v(-.397, .222, .08*s), .002*k)], GOLD, EDGE, 7)
+            # One long recurved horn sweeps back along the outer fold.
+            winding(m, flap, [(p+v(x, y, z*s), r) for x, y, z, r in (
+                (.067, .092, .119, .042), (-.126, .153, .204, .054),
+                (-.28, .141, .266, .045), (-.39, .102, .292, .036),
+                (-.471, .036, .313, .021), (-.503, -.082, .318, .002))], 'bb7635', EDGE, 7, METAL)
+
+
+def cobra_head(m, neck, p, paint, bronze, royal):
+    h = m.bone('Skull', neck, p)
+    jaw = m.bone('Jaw', h, p+v(.023*.91*1.25, -.034*1.25))
+    # Broad temples pinch sharply at the nasal bridge. A coloured lip separates
+    # the pale fangs from the interior of the mouth at travel zoom.
+    m.loft(h, paint, [(p+v(x, y), ry, rz) for x, y, ry, rz in (
+        (-.137, .018, .096, .128), (-.037, .033, .117, .171), (.066, .04, .109, .167),
+        (.136, .034, .084, .143), (.2, .024, .061, .113), (.266, .011, .061, .102),
+        (.307, -.006, .045, .088), (.328, -.014, .022, .064))], 12, SCALE, X, Y)
+    m.loft(jaw, bronze, [(p+v(x, y), ry, rz) for x, y, ry, rz in (
+        (-.063, -.039, .071, .12), (.028, -.055, .066, .149),
+        (.107, -.112, .042, .124), (.155, -.188, .034, .105),
+        (.227, -.25, .026, .085), (.28, -.245, .013, .051))], 9, SCALE, X, Y)
+    m.loft(jaw, '722632', [(p+v(x, y), ry, rz) for x, y, ry, rz in (
+        (.014, -.023, .06, .126), (.084, -.04, .063, .121),
+        (.132, -.108, .05, .103), (.176, -.178, .027, .093),
+        (.262, -.227, .012, .059))], 8, CLOTH, X, Y)
+    for s in SIDES:
+        def at(x, y, z):
+            return p+v(x, y, s*z)
+        eye = at(.129, .051, .145)
+        m.oval(h, INK, eye, (.046, .032, .018), 7)
+        m.oval(h, 'ffae25', eye+v(.007, 0, .011*s), (.024, .018, .012), 7, LIGHT)
+        m.oval(h, INK, eye+v(.01, 0, .022*s), (.005, .017, .005), 4)
+        m.loft(h, bronze, [(at(-.135, .12, .15), .012, .018),
+                           (at(.018, .12, .139), .041, .041, paint),
+                           (at(.103, .092, .153), .027, .024),
+                           (at(.179, .052, .123), .009, .011)], 6, SCALE, X, Y)
+        m.oval(h, INK, at(.286, .027, .066), (.021, .011, .014), 5)
+        m.vane(h, at(.31, .018, .061), at(.198, .083, .064), .021, Y+s*Z, bronze, paint, SCALE)
+        m.loft(h, bronze, [(at(x, y, z), r, r*.8) for x, y, z, r in (
+            (-.048, -.023, .133, .036), (.086, -.022, .155, .023),
+            (.208, -.03, .102, .019), (.303, -.042, .071, .018))], 6, SCALE, X, Y)
+        winding(m, h, [(at(.268, -.032, .079), .024), (at(.277, -.072, .08), .023),
+                       (at(.268, -.116, .08), .016), (at(.231, -.164, .075), .002)],
+                'fff3ce', 'ce9255', 7, CLOTH)
+        for i in range(4):
+            q = at(.21-.033*i, -.029, .104+.012*i)
+            m.spike(h, LINEN, q, q+v(-.009, -.039+i*.003), .012, CLOTH)
+            q = at(.245-.023*i, -.232+.017*i, .066+.008*i)
+            m.spike(jaw, LINEN, q, q+v(-.013, .032), .011, CLOTH)
+        if royal:
+            for d in (0, 1):
+                winding(m, h, [(at(x, y, z+.061*d), r) for x, y, z, r in (
+                    (.167, .067, .045, .017), (.046, .135, .055, .034),
+                    (-.089, .173, .074, .031), (-.161-.068*d, .223, .091, .022),
+                    (-.197-.067*d, .271, .115, .012), (-.164-.075*d, .299, .142, .001))],
+                    'bd7633', EDGE, 6, METAL)
+    tongue = m.bone('Pennon', h, p+v(.182, -.07))
+    winding(m, tongue, [(p+v(.113, -.09), .022), (p+v(.166, -.162), .019),
+                        (p+v(.245, -.191), .014), (p+v(.323, -.186), .012),
+                        (p+v(.377, -.206), .011)], 'a64641', 'd87a68', 7, CLOTH)
+    for s in SIDES:
+        winding(m, tongue, [(p+v(.377, -.206), .009), (p+v(.412, -.251, .027*s), .008),
+                            (p+v(.474, -.264, .046*s), .006), (p+v(.506, -.291, .052*s), .002)],
+                'a64641', 'd87a68', 5, CLOTH)
 
 
 def haspid(name):
     m = Skin(name, 2.45)
     royal = name == 'royal-haspid'
-    paint, lining = ('b28858', 'efbc68') if royal else ('586875', 'c39969')
-    # Spiral out from the rearing chest. The tip flicks out across the ground in front.
+    paint, lining = ('776554', 'edb869') if royal else ('355b6a', 'd4a674')
+    bronze = 'dc953d' if royal else 'b37e51'
+    # Retain the two original pivots. Ease the skin across them instead of
+    # rotating entire cross-sections rigidly on opposite sides of each bend.
+    def pivot(i):
+        a = -.36 + 1.26*tau*i/37
+        return v(-.082+(.263+.008*i)*cos(a), .17+.011*cos(2*a)-.00053*max(0, i-21)**2,
+                 (.173+.011*i)*sin(a))
+    curl = m.bone('Tail', 0, pivot(13))
+    tip = m.bone('Train', curl, pivot(25))
+    # A clockwise double coil returns across the ground to the right.
     path = []
     for i in range(38):
-        a = -.36 + 1.26*tau*i/37
-        radius = .159-.00056*max(0, i-21)**2
-        q = v(-.082+(.263+.008*i)*cos(a), .17+.011*cos(2*a)-.00053*max(0, i-21)**2,
-              (.173+.011*i)*sin(a))
-        if i == 13:
-            curl = m.bone('Tail', 0, q)
-        if i == 25:
-            tip = m.bone('Train', curl, q)
-        path.append((q, radius, 0 if i < 13 else curl if i < 25 else tip))
-    winding(m, 0, path, paint, lining, 21)
+        a = .24 - .304*i if i <= 25 else -7.36-.38*(i-25)
+        radius = .164-.00081*max(0, i-25)**2
+        q = v(-.082+(.264+.0098*i)*cos(a), radius+.005+.042*max(0, 1-i/15),
+              (.164+.0116*i)*sin(a)+.082*max(0, i-35))
+        if i < 10:
+            joint = 0
+        elif i < 16:
+            joint = blend(0, curl, (i-9)/7)
+        elif i < 22:
+            joint = curl
+        else:
+            joint = blend(curl, tip, (i-21)/8) if i < 29 else tip
+        path.append((q, radius, joint))
+    path.extend([(v(.611, .036, .459), .031, tip), (v(.757, .024, .471), .003, tip)])
+    # The outer loop falls toward the viewer, with the belly down and a bronze
+    # seam on each flank. Wrap the scales in arc length around the entire coil.
+    distance = 0
+    start = len(m.xyz)
+    n = 16
+    for i, (p, r, joint) in enumerate(path):
+        tangent = path[min(i+1, len(path)-1)][0] - path[max(i-1, 0)][0]
+        outside = unit(np.cross(Y, tangent))
+        if i:
+            distance += np.linalg.norm(p-path[i-1][0])
+        for j in range(n):
+            angle = tau*j/n
+            shade = lining if cos(angle) > .67 else bronze if j in (3, 13) else paint
+            q = p+r*(sin(angle)*outside-cos(angle)*Y)
+            m.point(joint, q, shade, SCALE)
+            m.finish[-1] = (SCALE, .62*j/n, distance/5.6)
+        if i:
+            m.join(start+n*(i-1), n)
+    last = start+n*(len(path)-1)
+    for i in range(1, n-1):
+        m.tris.extend([(start, start+i+1, start+i), (last, last+i, last+i+1)])
+
     hinge, p = v(.218, .33), v(.225, 1.065)
     spine = m.bone('Spine', 0, hinge)
     neck = m.bone('Neck', spine, v(.032, .655))
-    chest = [(path[0][0], .148, 0), (v(.285, .325), .171, blend(0, spine, .37)),
-           (v(.206, .448), .162, spine), (v(.103, .547), .143, spine),
-           (v(.031, .655), .135, blend(spine, neck, .57)), (v(.003, .761), .141),
-           (v(.015, .863), .15), (v(.071, .996), .156), (p, .132)]
-    winding(m, neck, chest, paint, lining, 17)
-    m.loft(neck, paint, [(v(.043, .61), .129, .151), (v(.017, .842), .168, .181),
-                       (v(.039, 1.017), .186, .15), (v(.093, 1.139), .145, .139)], 12, SCALE)
-    for i in range(1, len(chest)-1):
-        q, rad, *bind=chest[i]
-        n = unit(np.cross(chest[i+1][0]-chest[i-1][0], Z))
-        for s in SIDES:
-            m.vane(bind[0] if bind else neck, q+rad*(.1*n+.91*s*Z)+.047*Y,
-                   q+rad*n-.037*Y, .06, n+s*Z, paint, lining, METAL if royal else SCALE, .39)
-    hood(m, neck, p, 1.11 if royal else 1, paint, lining, royal)
-    h = reptile(m, neck, p, 1.25, paint, lining, 'ffb423', None)
-    tongue = m.bone('Pennon', h, p+v(.182, -.07))
-    winding(m, tongue, [(p+v(.119, -.09), .021), (p+v(.261, -.167), .014),
-                      (p+v(.324, -.131), .012), (p+v(.392, -.162), .009)], BLOOD, RUST, 6)
-    for s in SIDES:
-        m.spike(tongue, RUST, p+v(.392, -.162), p+v(.493, -.236, .051*s), .012)
+    chest = [(path[0][0], .148, 0), (v(.261, .267), .164, blend(0, spine, .27)),
+             (v(.263, .353), .174, blend(0, spine, .61)), (v(.213, .448), .174, spine),
+             (v(.131, .536), .168, spine), (v(.051, .61), .161, blend(spine, neck, .37)),
+             (v(.002, .688), .154, blend(spine, neck, .73)), (v(-.026, .763), .155),
+             (v(-.028, .845), .164), (v(.003, .921), .168),
+             (v(.059, .993), .158), (v(.135, 1.043), .153), (p, .127)]
+    winding(m, neck, chest, paint, lining, 18)
+    for i in range(2, 11):
+        q, rad, *bind = chest[i]
+        t = unit(chest[i+1][0]-chest[i-1][0])
+        n = unit(np.cross(t, Z))
+        center = q + n*rad
+        # Short overlapping belly shields, arching back around the flanks.
+        m.loft(bind[0] if bind else neck, lining, [
+            (center-.093*n-.142*Z+.038*t, .039, .01, bronze),
+            (center-.015*n-.078*Z, .079, .018),
+            (center+.001*n-.013*t, .071, .015),
+            (center-.015*n+.078*Z, .079, .018),
+            (center-.093*n+.142*Z+.038*t, .039, .01, bronze)], 6, SCALE, Z, t)
+    cobra_hood(m, neck, p, 'c18b49' if royal else paint, bronze, royal)
+    cobra_head(m, neck, p, 'c69250' if royal else paint, bronze, royal)
     return m
 
 

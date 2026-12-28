@@ -114,9 +114,9 @@ def horns(m, head, c, high):
                 (-.044, .045, .17, .003)]
         if not high:
             curl = curl[:3]+[(-.075,.103,.101,.022),(-.116,.065,.114,.015),(-.164,.051,.115,.002)]
-        path = [(c+v(x, y, z*s), r, GOLD if high and i >= 6 else '50392b'
+        path = [(c+v(x*1.14, y*.91, z*s), r*.89, GOLD if high and i >= 6 else '50392b'
                  if i % 2 else '855f43') for i, (x, y, z, r) in enumerate(curl)]
-        sweep(m, head, path, 6, METAL if high else FUR)
+        sweep(m, head, path, 5 if high else 7, METAL if high else FUR)
 
 
 def hood(m, head, c, high, druid):
@@ -132,7 +132,8 @@ def hood(m, head, c, high, druid):
         for i in range(count):
             a = tau*i/count
             top = cos(a)
-            p = c+v(dx + (.058*top-.025 if k >= 3 else 0), dy+r*top, r*sin(a))
+            p = c+v(dx + (.069*top-.023 if k >= 3 else 0),
+                    dy+r*top-.042*max(0,-top), r*sin(a))
             m.point(head, p, paint, CLOTH)
         if k:
             m.join(start+(k-1)*count, count)
@@ -199,7 +200,7 @@ def sculpt(m, head, high, goat, fey, dance, druid):
         brim = len(m.xyz)
         hood(m, head, c, high, druid)
         for p in m.xyz[brim:]:
-            p[:] = c+(p-c)*v(.95, .89, .86)-.008*X
+            p[:] = c+(p-c)*v(.99, .84, .82)-.005*X
     if goat:
         horns(m, head, c, high)
     if fey and high:
@@ -207,11 +208,11 @@ def sculpt(m, head, high, goat, fey, dance, druid):
     if druid and high:
         antlers(m, head, c)
     if goat or druid:
-        length = .137 if goat else .186 if high else .041
+        length = .125 if goat else .186 if high else .065
         for i in range(-2,3):
             base = c+v(.051-.015*abs(i),-.029,.022*i)
-            tip = c+v(.114 if high else .081,-.072-length+.021*abs(i),.012*i)
-            m.vane(head,base,tip,.032,X,hair,glint,FUR,.74)
+            tip = c+v(.128 if high else .108,-.072-length+.021*abs(i),.012*i)
+            m.vane(head,base,tip,.038,X,hair,glint,FUR,.46)
             if high and goat and abs(i)==1:
                 knot = base*.21+tip*.79
                 m.tube(head,GOLD,knot+.009*Y,knot-.01*Y,.017,.014,5,METAL)
@@ -231,11 +232,16 @@ def sculpt(m, head, high, goat, fey, dance, druid):
             strands = 2 if fey and high else 3
             for i in range(-strands, strands+1):
                 base = c+v(-.054,.058,.013*i)
-                tip = c+v(-.294 if dance else -.214,-.283+.032*cos(2*i),.045*i)
-                m.vane(lock,base,tip,.052,v(.2,.2,1),hair,glint,FUR,.73*sin(i))
+                tip = c+v(-.267 if dance else -.218,-.223+.054*cos(2*i),.031*i)
+                # Lift the tied hair over the shoulder and fan out at the tips.
+                m.vane(lock,base,tip,.064,v(-.7,.45,.4),glint,hair,FUR,1.1+.36*sin(i))
     # Keep eyes above the drawn bow. The masks tilt forward with the torso.
     pitch = .17 if fey else -.078 if dance else .103
-    scale = 1.14 if goat else 1.05 if fey else 1.08
-    for p in m.xyz[start:]+[p for _, _, p in m.joints[joint:]]:
+    scale = 1.08 if goat else .96 if fey or dance else 1.
+    for p in m.xyz[start:]:
         x, y, z = (p-c)*scale
+        p[:] = c+v(x*cos(pitch)-y*sin(pitch), x*sin(pitch)+y*cos(pitch), z)
+    # Keep the existing plume hinge in the original bind pose.
+    for _, _, p in m.joints[joint:]:
+        x, y, z = (p-c)*(1.05 if fey else 1.08)
         p[:] = c+v(x*cos(pitch)-y*sin(pitch), x*sin(pitch)+y*cos(pitch), z)
