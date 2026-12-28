@@ -464,6 +464,9 @@ public partial class MapObjectsView : Node3D
         Sites.AddMotion(_context, known, model, place, cells);
         var light = tier is { } quality ? Palette.ArtifactLight(_context.State.Artifacts, known.Look, quality) : Colors.White;
         var fitTiles = isScenery ? model.RegionTiles : _context.ObjectRegionTiles(known.Definition);
+        var contact = isScenery ? RegionBatches.Contact.Scenery :
+            BuildingLayout.Applies(known.Definition) ? RegionBatches.Contact.Foundation : RegionBatches.Contact.None;
+        var site = SiteGrounding.For(known.Definition) == SiteGround.Foundation;
         var airborne = MapReactions.IsResourceSite(known.Definition) || known.Definition.Id == BuiltInMapObjects.Rainbow;
         foreach (var (source, part) in model.Parts)
         {
@@ -483,7 +486,7 @@ public partial class MapObjectsView : Node3D
             // sheets can travel far outside the model and keep region bounds.
             var tiles = fitTiles ?? AdaptiveRegion(mesh);
             var batch = _regions.Batch(look, () => mesh, place.Origin, glow, finish, tiles, model.WinterBatch,
-                scenery: isScenery, foundation: BuildingLayout.Applies(known.Definition));
+                contact: contact, site: site);
             if (!isScenery && tiles.HasValue)
             {
                 batch.Node.ExtraCullMargin = MapReactions.IsResourceSite(known.Definition) || known.Definition.Provider is not null
@@ -651,7 +654,7 @@ public partial class MapObjectsView : Node3D
             var mesh = _scenery.ForInstance(source, transform);
             var look = RegionBatches.MeshLook(mesh, art.Material, art);
             cells.Add(_regions.Batch(look, () => mesh, place.Origin, finish: art.Material, fitTiles: art.RegionTiles,
-                winter: art.WinterBatch, scenery: true, field: field).Add(transform, tint));
+                winter: art.WinterBatch, contact: field ? RegionBatches.Contact.Field : RegionBatches.Contact.Scenery).Add(transform, tint));
         }
     }
 

@@ -37,7 +37,7 @@ internal sealed class CellBatch
 
     /// <param name="changed">Told when the instances first change after an upload.</param>
     public CellBatch(Mesh mesh, Aabb? bounds, Action<CellBatch> changed, Material? finish, bool guard, ShadowFrustum? shadows, bool winter,
-        TreeShadowLevels? tree, TreeWindAtlas? wind, float rise = 0f)
+        TreeShadowLevels? tree, TreeWindAtlas? wind, float rise = 0f, bool site = false)
     {
         _rise = rise;
         _winter = winter;
@@ -50,8 +50,8 @@ internal sealed class CellBatch
                 finish = mesh.SurfaceGetMaterial(0);
             }
 
-            if (finish is null) mesh = Foliage.ScenerySurface(mesh);
-            else finish = Foliage.ScenerySurface(finish, mesh.GetAabb());
+            if (finish is null) mesh = Foliage.ScenerySurface(mesh, site);
+            else finish = Foliage.ScenerySurface(finish, mesh.GetAabb(), site);
         }
 
         _multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh, CustomAabb = bounds ?? default };

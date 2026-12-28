@@ -8,12 +8,13 @@ using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
 
-/// <summary>One RGBA sample per tile, filtered across the actual relief. Resolve after object batches change
+/// <summary>Two RGBA pages filtered across the actual relief. Resolve after object batches change
 /// so a guard never erases a mine apron and hidden objects leave no mark (ADR-605).</summary>
 internal sealed class ObjectGround
 {
     private readonly HashSet<MapPosition> _dirty = [];
     private readonly byte[] _marksRgba;
+    private readonly int _pageBytes;
     private readonly Image _image;
     private readonly ImageTexture _texture;
     private readonly Dictionary<MapObjectDefinition, Color> _marks = new(ReferenceEqualityComparer.Instance);
@@ -29,8 +30,9 @@ internal sealed class ObjectGround
     public ObjectGround(AdventureMap map, ShaderMaterial material)
     {
         Tracks = new SiteTracks(map, material);
-        _marksRgba = new byte[map.Width * map.Height * 4];
-        _image = Image.CreateFromData(map.Width, map.Height, false, Image.Format.Rgba8, _marksRgba);
+        _pageBytes = map.Width * map.Height * 4;
+        _marksRgba = new byte[2 * _pageBytes];
+        _image = Image.CreateFromData(map.Width, 2 * map.Height, false, Image.Format.Rgba8, _marksRgba);
         _texture = ImageTexture.CreateFromImage(_image);
         material.SetShaderParameter("object_ground", _texture);
         material.SetShaderParameter("dirt_id", (int)TerrainType.Dirt);
@@ -63,10 +65,12 @@ internal sealed class ObjectGround
 
             var inhabited = false;
             var colour = default(Color);
+            var treatment = SiteGround.None;
             if ((tiles.CoveredEntrance(tile) ?? tiles.At(tile)) is { } id && objects.TryGetValue(id, out var known)
                 && map.GetTerrain(tile) is not (TerrainType.Water or TerrainType.ShallowWater))
             {
                 inhabited = Settlements.Contains(known.Definition.Kind) || HamletYard.Supports(known.Definition.Id);
+                treatment = SiteGrounding.For(known.Definition);
                 if (!_marks.TryGetValue(known.Definition, out colour))
                 {
                     _marks[known.Definition] = colour = MarkOf(known.Definition);
@@ -74,11 +78,23 @@ internal sealed class ObjectGround
             }
 
             Roads?.MarkHome(tile, inhabited);
-            var pixel = _marksRgba.AsSpan(((tile.Y * map.Width) + tile.X) * 4, 4);
+            var index = ((tile.Y * map.Width) + tile.X) * 4;
+            var pixel = _marksRgba.AsSpan(index, 4);
             System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(rgba, colour.ToRgba32());
             if (!pixel.SequenceEqual(rgba))
             {
                 rgba.CopyTo(pixel);
+                changed = true;
+            }
+
+            // A separate mask keeps soil on dry, sea-level tiles independent of legacy yards.
+            var site = _marksRgba.AsSpan(index + _pageBytes, 4);
+            rgba.Clear();
+            if (treatment == SiteGround.Foundation) rgba[0] = 255;
+            if (treatment == SiteGround.Loose) rgba[1] = 255;
+            if (!site.SequenceEqual(rgba))
+            {
+                rgba.CopyTo(site);
                 changed = true;
             }
         }
@@ -87,16 +103,15 @@ internal sealed class ObjectGround
         Roads?.RefreshHomes();
         if (changed)
         {
-            _image.SetData(map.Width, map.Height, false, Image.Format.Rgba8, _marksRgba);
+            _image.SetData(map.Width, 2 * map.Height, false, Image.Format.Rgba8, _marksRgba);
             _texture.Update(_image);
         }
     }
 
-    // Work yards, woodland litter and scree. Alpha admits terrain deposits only
-    // around scenery. Collectables leave the surface unchanged.
+    // Work yards, woodland litter and scree. Alpha admits terrain deposits around scenery.
     private static Color MarkOf(MapObjectDefinition definition)
     {
-        if (MapObjectsView.IsCollectable(definition.Kind))
+        if (SiteGrounding.For(definition) == SiteGround.Loose)
         {
             return default;
         }

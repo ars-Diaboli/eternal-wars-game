@@ -19,6 +19,30 @@ internal sealed class SiteTracks(AdventureMap map, ShaderMaterial terrain)
     private byte[]? _pixels;
     private bool _changed;
 
+    // Grass reads the mask on the GPU. Larger, solid plants are culled at their
+    // roots when their chunk is rebuilt, including when a path disappears.
+    public event Action<EntrancePath>? WearChanged;
+
+    public bool WornAt(Vector3 root)
+    {
+        if (_pixels is null || _paths.Count == 0) return false;
+        var x = Mathf.FloorToInt((root.X / MapSpace.TileSize + .5f) * EntrancePath.Samples);
+        var y = Mathf.FloorToInt((root.Z / MapSpace.TileSize + .5f) * EntrancePath.Samples);
+        var width = map.Width * EntrancePath.Samples;
+        return (uint)x < width && (uint)y < map.Height * EntrancePath.Samples && _pixels[2 * ((y * width) + x) + 1] > 45;
+    }
+
+    private void Invalidate(IReadOnlyList<EntrancePath> paths)
+    {
+        _changed = true;
+        foreach (var path in paths) WearChanged?.Invoke(path);
+    }
+
+    private void Forget(MapObjectId id)
+    {
+        if (_paths.Remove(id, out var old)) Invalidate(old);
+    }
+
     public void Release()
     {
         _surfaces.Clear();
@@ -39,11 +63,6 @@ internal sealed class SiteTracks(AdventureMap map, ShaderMaterial terrain)
 
     public void Register(KnownObject known, Transform3D place)
     {
-        if (MapObjectsView.IsCollectable(known.Definition.Kind))
-        {
-            return;
-        }
-
         var axes = place.Basis.Orthonormalized();
         var forward = new Point(axes.Z.X, axes.Z.Z);
         if (HamletYard.Supports(known.Definition.Id))
@@ -75,6 +94,7 @@ internal sealed class SiteTracks(AdventureMap map, ShaderMaterial terrain)
             var door = _doors[id];
             foreach (var path in paths)
             {
+                if (path.Fades) continue;
                 var delta = path.End - door.Point;
                 if (Point.Dot(delta, door.Facing) > .74f && Point.Dot(delta, door.Facing) > .94f * delta.Length())
                 {
@@ -90,7 +110,7 @@ internal sealed class SiteTracks(AdventureMap map, ShaderMaterial terrain)
     {
         if (!context.Shows(MapLayer.Roads))
         {
-            _changed |= _paths.Count != 0;
+            foreach (var paths in _paths.Values) Invalidate(paths);
             _paths.Clear();
             return;
         }
@@ -112,15 +132,16 @@ internal sealed class SiteTracks(AdventureMap map, ShaderMaterial terrain)
         Doorway? Neighbour(MapPosition p) =>
             tiles.At(p) is { } other && other != id && _doors.TryGetValue(other, out var next) ? next : null;
 
-        var paths = new EntrancePaths(context.State.Map, door, context.IsExplored, Free, Neighbour).Trace();
+        var paths = new EntrancePaths(context.State.Map, door, context.IsExplored, Free, Neighbour).Approaches();
         if (paths.Count == 0)
         {
-            _changed |= _paths.Remove(id);
+            Forget(id);
         }
         else if (!_paths.TryGetValue(id, out var previous) || !previous.SequenceEqual(paths))
         {
+            if (previous is not null) Invalidate(previous);
             _paths[id] = paths;
-            _changed = true;
+            Invalidate(paths);
         }
     }
 
@@ -130,7 +151,7 @@ internal sealed class SiteTracks(AdventureMap map, ShaderMaterial terrain)
         {
             if (!_doors.ContainsKey(id))
             {
-                _changed |= _paths.Remove(id);
+                Forget(id);
             }
         }
         _removed.Clear();
@@ -152,17 +173,18 @@ internal sealed class SiteTracks(AdventureMap map, ShaderMaterial terrain)
 
         var width = map.Width * EntrancePath.Samples;
         var height = map.Height * EntrancePath.Samples;
-        _pixels ??= new byte[width * height];
+        // Red feeds the road shoulders and grass as before. Green isolates the worn site paths.
+        _pixels ??= new byte[width * height * 2];
         System.Array.Clear(_pixels);
-        foreach (var paths in _paths.Values)
+        foreach (var (id, paths) in _paths)
         {
             for (var i = 0; i < paths.Count; i++)
             {
-                paths[i].Paint(_pixels, width);
+                paths[i].Paint(_pixels, width, 2, _doors[id].Worn);
             }
         }
 
-        using var image = Image.CreateFromData(width, height, false, Image.Format.R8, _pixels);
+        using var image = Image.CreateFromData(width, height, false, Image.Format.Rg8, _pixels);
         if (_texture is null)
         {
             _texture = ImageTexture.CreateFromImage(image);

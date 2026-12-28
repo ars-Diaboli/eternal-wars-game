@@ -28,6 +28,7 @@ internal sealed class ClutterModels
     public int Flight { get; }
     public int Count => _models.Count;
     public Model this[int index] => _models[index];
+    public int IndexOf(string name) => _byName[name];
     public SceneryModel? Plant(string name) => _plants.GetValueOrDefault(name);
 
     // Both levels and flower beds share one prepared pack. Changing presets on

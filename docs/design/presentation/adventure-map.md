@@ -14,6 +14,15 @@ Moss favours sheltered forest ledges. Sediment collects low, damp surfaces darke
 light, and snow banks against the bases of trees and stone on frozen ground. Keep paths and
 entrances clear. Use the explored ground under each part of the model, including on slopes.
 
+Carry the same local materials across site foundations, mine yards and town walls (ADR-810).
+Break up the seam with low ferns, sedges or dry grass where an outer wall borders open land.
+Leave metalwork, moving parts and the entrance lane clear. Loose pickups and artifacts disturb
+only the ground immediately beneath them. Remove the mark when the viewer loses the object.
+Creature dwellings retain their existing treatment.
+
+Follow the [entrance path rules](art-direction.md) for oriented sites. Check the approach
+at travel zoom with a guard present and again after the guard leaves.
+
 Group [orchards and fields](../../papers/landcare/README.md) by the season and condition of
 the settlement. Mix tree silhouettes along a row. Set young shoots beside growing grain,
 or cut rows beside the last standing wheat. Broken rails and regrowth mark abandoned farms.

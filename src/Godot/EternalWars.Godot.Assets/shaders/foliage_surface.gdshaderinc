@@ -24,6 +24,7 @@ uniform bool snow_covered = false;
 #include "ground_deposit.gdshaderinc"
 instance uniform bool winter_batch = false;
 instance uniform bool scenery_batch = false;
+instance uniform bool site_batch = false;
 // Maximum furrow displacement in metres (-1 excludes foundations), then waterline.
 instance uniform vec2 scenery_contact = vec2(-1.0, 0.0);
 global uniform sampler2D map_contact : filter_linear, repeat_disable;
@@ -129,7 +130,7 @@ void fragment() {
 	}
 	// Match the drawn relief, including slopes and cut beds, at the actual fragment.
 	// The first texel centre sits at the map corner (-0.5, -0.5), two intervals per tile.
-	if (scenery_batch && alpha_scissor == 0.0 && map_contact_uv.x > 0.0) {
+	if ((scenery_batch || site_batch) && alpha_scissor == 0.0 && map_contact_uv.x > 0.0) {
 		vec3 point = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		if (explored_contact(point.xz)) {
 			vec2 uv = contact_page(point.xz);
@@ -139,7 +140,11 @@ void fragment() {
 			ALBEDO = mix(ALBEDO, ALBEDO * 0.76 + soil.rgb * 0.13, contact);
 			// A stilt meets the water surface long before reaching the lake bed.
 			gap = abs(point.y - max(soil.a, scenery_contact.y));
-			if (scenery_contact.x >= 0.0 && gap < 0.35 && metallic < 0.75) {
+			if (site_batch && gap < 0.61 && metallic < 0.55) {
+				vec4 amounts = textureLod(map_contact, uv + vec2(0.5, 0.0), 0.0);
+				float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
+				site_deposit(ALBEDO, ROUGHNESS, soil.rgb, amounts, site_pattern(point.xz, gap), up, gap, metallic);
+			} else if (!site_batch && scenery_contact.x >= 0.0 && gap < 0.35 && metallic < 0.75) {
 				vec4 amounts = textureLod(map_contact, uv + vec2(0.5, 0.0), 0.0);
 				float grain = deposit_pattern(point.xz + vec2(0.39, -0.65) * gap);
 				float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;

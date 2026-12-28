@@ -9,8 +9,8 @@ namespace EternalWars.Godot.Shared.Map;
 
 public partial class AdventureMapView
 {
-    // Two pages of one image. Foundations use only colour and world height (ADR-725).
-    // Scenery near the ground also samples the local moss, silt, damp and snow.
+    // Two pages of one image. Scenery and site foundations sample local moss, silt,
+    // damp and snow alongside the ground colour and world height.
     // This field contains only terrain, never objects or visibility from another viewer.
     private static readonly Color[] Soil = Enumerable.Range(0, 256)
         .Select(i => Palette.ForTerrain((TerrainType)i).SrgbToLinear()).ToArray();

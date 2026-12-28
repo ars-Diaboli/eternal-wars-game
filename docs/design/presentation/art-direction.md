@@ -74,20 +74,23 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Each other building has a shape of its own. Scenery follows its
   kind (peaks, water with a shore, trees, walls, ruins, dunes, rocks). Mirrored scenery keeps its intended
   silhouette and outward-facing surfaces through terrain changes and editor flips (ADR-594).
-- **Object surroundings** (ADR-605) follow the current viewer's map. Building yards blend into the ground,
-  with darker litter under trees and scree around rocks. Collectables leave the terrain unchanged. Removing a known object
-  clears its mark. Selected hamlet models carry small work props. Crops require clear growing ground,
+- **Object surroundings** (ADR-605, ADR-810) follow the current viewer's map. Building yards blend into the ground,
+  with darker litter under trees and scree around rocks. [Site foundations and loose pickups](adventure-map.md#adventure-map-readability)
+  leave different amounts of disturbed soil. Removing a known object clears its mark.
+  Selected hamlet models carry small work props. Crops require clear growing ground,
   and a brook mill needs an explored clear or muddy river beside its wheel to show a channel.
   These details have no collision or interaction of their own.
 - **Ground contact and reflected light** (ADR-725). Trunks, stone and compatible foundations
   pick up a little soil colour where they meet the slope. On High with Atmosphere enabled,
   explored ground reflects light onto the scenery and hills screen some skylight. Keep the rider,
   guards and pickups free of the soil tint.
-- **Entrance paths** (ADR-632) start at a building's visit tile or a cottage's turned doorway. Worn lanes
+- **Entrance paths** (ADR-632, ADR-810) start at a site's interaction cell or a cottage's turned doorway. Worn lanes
   run to nearby roads, or between neighbouring doors where a clear yard separates them. They stay on
   explored ground, avoid other occupied cells, steep drops and rivers, and disappear with the Roads layer.
-  Cart tracks serve mines. The verge widens at a town gate and short hitching rails flank an open, level
-  approach. Grass shortens under the tracks. Only actual road tiles grant the movement bonus.
+  Use paired wheel marks for resource sites and towns. The verge widens at a town gate and short
+  hitching rails flank an open, level approach. Through gates wear on both sides. With no connection,
+  fade the trail just beyond the threshold where the exit is clear. Grass shortens under the tracks.
+  Only actual road tiles grant the movement bonus.
 - **Working hamlets** (ADR-618). Wind turns the post mill's sails and stirs the cloth drying outside
   weavers' and dyers' houses where the yard is clear. Water flows through the millrace and turns the
   brook mill's wheel only while its connection is visible. Cottage, farmhouse and mountain home chimneys

@@ -62,6 +62,7 @@
 | [807](#adr-807-start-town-screen-models-with-space-for-two-more-unique-buildings-2026-12-28) | Start town screen models with space for two more unique buildings (2026-12-28) | implemented |
 | [808](#adr-808-model-every-town-building-level-and-join-the-streets-to-the-painted-skyline-2026-12-28) | Model every town building level and join the streets to the painted skyline (2026-12-28) | implemented, superseded in part by ADR-809 |
 | [809](#adr-809-open-the-edges-of-every-town-screen-to-the-landscape-2026-12-28) | Open the edges of every town screen to the landscape (2026-12-28) | implemented |
+| [810](#adr-810-ground-adventure-sites-and-wear-their-approaches-2026-12-28) | Ground adventure sites and wear their approaches (2026-12-28) | implemented |
 
 ### ADR-208: Map objects are drawn in batches; captions show nearby or under the pointer (ADR-031, ADR-207, 2026-11-18)
 **Status**: implemented. Rendering only: no rule, save or map format changes.
@@ -1006,3 +1007,15 @@ line covered much of the landscape and competed with the keep for attention. Kee
 the [town screen](../../docs/design/presentation/towns.md#town-screen) open to the
 surrounding scenery at all stages. Show fort upgrades on their own plot and build
 siege geometry only on the battlefield. Preserve all combat rules.
+
+### ADR-810: Ground adventure sites and wear their approaches (2026-12-28)
+
+**Status**: implemented
+
+Extend the [local terrain treatment](../../docs/design/presentation/adventure-map.md#adventure-map-readability)
+to adventure interactables except creature dwellings. Dry terrain can sit at sea level, so use
+the drawn footprints and known entrances to distinguish site wear from the older yards.
+Reuse the relief and deposit samples, road curves and batched ground cover. Keep marks for
+loose items small and tied to the viewer's memory. This preserves recognisable treasures
+and lets gates, guards and the surrounding terrain determine where an approach can appear.
+Footprints, travel rules and authored maps stay unchanged.

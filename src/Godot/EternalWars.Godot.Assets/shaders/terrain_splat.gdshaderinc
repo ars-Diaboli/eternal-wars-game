@@ -737,9 +737,14 @@ void ground_surface(vec2 coast_uv, vec2 cap_uv, out vec3 bent, out vec3 albedo, 
 	}
 
 	// Viewer-owned footprint marks (ADR-605). Keep the underlying snow, sand and rock visible through wear.
-	vec4 footprint = textureLod(object_ground, (edge + wobble * 0.18 + flecks * 0.11) / map_size, 0.0);
+	// Clamp to texel centres inside each page, especially at the north and south borders.
+	vec2 mark_uv = clamp(edge + wobble * 0.18 + flecks * 0.11, vec2(0.5), map_size - 0.5) / map_size;
+	mark_uv.y *= 0.5;
+	vec4 footprint = textureLod(object_ground, mark_uv, 0.0);
+	vec2 site = textureLod(object_ground, mark_uv + vec2(0.0, 0.5), 0.0).rg;
 	vec3 marks = footprint.rgb;
-	float track = has_tracks ? textureLod(yard_tracks, (edge + flecks * 0.065) / map_size, 0.0).r : 0.0;
+	vec2 tracks = has_tracks ? textureLod(yard_tracks, (edge + flecks * 0.065) / map_size, 0.0).rg : vec2(0.0);
+	float track = tracks.r;
 	if (dot(marks, vec3(1.0)) + track > 0.055 && elevation > 0.0 && on_map > 0.0) {
 		float grain = value_noise(at * 28.0);
 		float broken = (grain - 0.5) * 0.22 + flecks.x * 0.19;
@@ -773,6 +778,26 @@ void ground_surface(vec2 coast_uv, vec2 cap_uv, out vec3 bent, out vec3 albedo, 
 		float patchiness = 0.33 * (pattern - 0.5) + 0.20 * flecks.y + 0.17 * wobble.x;
 		float apron = smoothstep(0.04, 0.74, footprint.a + patchiness) * (1.0 - track) * (1.0 - steep);
 		ground_damp = ground_deposit(color, amounts, pattern, up_normal.y, 0.0, 0.74 * apron);
+	}
+
+	// Dry land can be exactly at sea level. The second page belongs only to
+	// remembered sites and loose objects, so the existing scenery and dwellings keep their yards.
+	if (site.r + site.g + tracks.g > 0.035 && on_map > 0.0 && !water_here && steep < 1.0) {
+		vec4 amounts = deposit_of[terrains.x] * influence.x + deposit_of[terrains.y] * influence.y
+			+ deposit_of[terrains.z] * influence.z + deposit_of[terrains.w] * influence.w;
+		float grain = value_noise(at * 27.0);
+		float patch = site_pattern(at, 0.0);
+		float landing = smoothstep(0.055, 0.89, site.r * (0.73 + patch * 0.52));
+		float loose = smoothstep(0.31, 0.88, site.g + (patch - 0.5) * 0.26);
+		float apron = max(landing, 0.55 * loose) * (1.0 - steep) * (1.0 - track);
+		vec3 mud = textureGrad(albedo_layers, vec3(p.xz * 2.4, float(layer_of[dirt_id] - 1)), dx.xz * 2.4, dy.xz * 2.4).rgb;
+		color = mix(color, color * 0.37 + mud * 0.49, apron * (1.0 - 0.6 * amounts.w));
+		ground_damp = max(ground_damp, ground_deposit(color, amounts, patch, up_normal.y, 0.0, apron));
+		float tread = smoothstep(0.05, 0.99, tracks.g * (0.42 + 0.74 * patch + 0.45 * grain)) * (1.0 - steep);
+		vec3 worn = (mud * vec3(1.25, 1.14, 0.89) + vec3(0.088, 0.058, 0.033)) * (0.62 + 0.62 * grain + 0.22 * patch);
+		worn = mix(worn, vec3(0.36, 0.41, 0.44) * (0.64 + 0.58 * grain), amounts.w * 0.82);
+		worn = mix(worn, vec3(0.257, 0.137, 0.057) * (0.73 + 0.42 * grain), amounts.y * 0.59);
+		color = mix(color, worn * (1.0 - 0.42 * amounts.z), tread * 0.82);
 	}
 
 	// A soft local response remains visible on both sides of a boundary while the eye adapts.
@@ -842,7 +867,8 @@ void ground_surface(vec2 coast_uv, vec2 cap_uv, out vec3 bent, out vec3 albedo, 
 		roughness = mix(roughness, 0.39, 0.57 * wet);
 		specular = mix(specular, 0.37, wet * 0.5);
 		if (weather.g > 0.01) {
-			vec3 windward = textureLod(object_ground, (edge - vec2(0.39, 0.13) + wobble * 0.15) / map_size, 0.0).rgb;
+			vec2 lee_uv = clamp(edge - vec2(0.39, 0.13) + wobble * 0.15, vec2(0.5), map_size - 0.5) / map_size;
+			vec3 windward = textureLod(object_ground, lee_uv * vec2(1.0, 0.5), 0.0).rgb;
 			float lee = max(max(windward.r, windward.g), windward.b);
 			float powder = smoothstep(0.15, 0.74, lee + flecks.x * 0.28 + 0.15 * band);
 			albedo = mix(albedo, vec3(0.76, 0.83, 0.89), 0.29 * powder * weather.g * (1.0 - track));

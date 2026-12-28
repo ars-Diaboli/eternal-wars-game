@@ -23,8 +23,8 @@ internal sealed class RegionBatches
     private bool _viewChanged;
     private readonly List<CellBatch> _scenery = [];
     private readonly Dictionary<ArrayMesh, TreeShadowLevels> _trees = [];
-    private enum Contact { None, Foundation, Scenery, Field }
-    private readonly Dictionary<(object Look, int X, int Y, int FitTiles, Contact Ground), CellBatch> _batches = [];
+    internal enum Contact { None, Foundation, Scenery, Field }
+    private readonly Dictionary<(object Look, int X, int Y, int FitTiles, Contact Ground, bool Site), CellBatch> _batches = [];
 
     public RegionBatches(MapObjectsView owner, Func<int> level, Action prepare)
     {
@@ -102,13 +102,14 @@ internal sealed class RegionBatches
     /// The batch of <paramref name="look"/> (a shape's unit, a model's mesh, an effect) in the square of tiles <paramref name="at"/> lies in; one made now
     /// takes <paramref name="overlay"/> as its material overlay (a pickup's model, whose meshes no other object uses).
     /// </summary>
-    public CellBatch Batch(object look, Func<Mesh>? mesh, Vector3 at, Material? overlay = null, Material? finish = null, int? fitTiles = null, bool winter = false, bool guard = false, bool scenery = false, bool foundation = false, bool field = false)
+    public CellBatch Batch(object look, Func<Mesh>? mesh, Vector3 at, Material? overlay = null, Material? finish = null,
+        int? fitTiles = null, bool winter = false, bool guard = false, Contact contact = Contact.None, bool site = false)
     {
         if (look is DetailLook) fitTiles = 8;
         var side = (fitTiles ?? MapObjectsView.RegionTiles) * MapSpace.TileSize;
         var key = (look, X: Mathf.FloorToInt((at.X + (MapSpace.TileSize / 2)) / side),
             Y: Mathf.FloorToInt((at.Z + (MapSpace.TileSize / 2)) / side), fitTiles ?? 0,
-            Ground: look is DetailLook ? Contact.None : field ? Contact.Field : scenery ? Contact.Scenery : foundation ? Contact.Foundation : Contact.None);
+            Ground: look is DetailLook ? Contact.None : contact, Site: site);
         if (!_batches.TryGetValue(key, out var batch))
         {
             // The square's bounds (a tile past its edges for the boxes' overhang, the level's whole height range and more), so the renderer
@@ -122,8 +123,8 @@ internal sealed class RegionBatches
             var model = mesh is null ? (Mesh)look : mesh();
             var tree = shadows is not null && finish is null && overlay is null ? TreeLevels(model) : null;
             var rise = key.Ground == Contact.Field ? 0.65f * MapSpace.TileSize : 0f;
-            batch = new CellBatch(model, fitTiles.HasValue ? null : bounds, Changed, finish, guard, shadows, winter, tree, _wind, rise);
-            if (scenery && fitTiles.HasValue && _camera is not null)
+            batch = new CellBatch(model, fitTiles.HasValue ? null : bounds, Changed, finish, guard, shadows, winter, tree, _wind, rise, site);
+            if (contact is Contact.Scenery or Contact.Field && fitTiles.HasValue && _camera is not null)
             {
                 _scenery.Add(batch);
                 batch.ViewChanged(_occlusion);
@@ -134,7 +135,9 @@ internal sealed class RegionBatches
             }
             batch.Node.MaterialOverlay = overlay;
             if (key.Ground != Contact.None) batch.Node.SetInstanceShaderParameter("scenery_batch", true);
-            if (key.Ground is Contact.Scenery or Contact.Field)
+            // Contact on a small site or mine must not opt it into scenery lighting or occlusion.
+            if (site) batch.Node.SetInstanceShaderParameter("site_batch", true);
+            if (site || key.Ground is Contact.Scenery or Contact.Field)
                 batch.Node.SetInstanceShaderParameter("scenery_contact", new Vector2(rise, MapSpace.WaterY(_level())));
             if (look is DetailLook)
             {

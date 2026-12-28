@@ -23,6 +23,7 @@ internal static class Foliage
     private static Shader? _millShader;
     private static Shader? _sceneryShader;
     private static readonly ConditionalWeakTable<Mesh, Mesh> TextureMeshes = new();
+    private static readonly ConditionalWeakTable<Mesh, Mesh> SiteMeshes = new();
     private static readonly ConditionalWeakTable<Material, Dictionary<(float BaseY, float Height), Material>> TextureMaterials = new();
 
     // The nature pack's two-surface trees use opaque wood followed by cutout leaf cards.
@@ -37,14 +38,17 @@ internal static class Foliage
         Enumerable.Range(0, mesh.GetSurfaceCount()).All(i => mesh.SurfaceGetMaterial(i) is ShaderMaterial material && SupportsSurfaceParameters(material));
 
     /// <summary>Share the static scenery shader for seasonal finishes on reviewed meshes.</summary>
-    public static Mesh ScenerySurface(Mesh source)
+    public static Mesh ScenerySurface(Mesh source, bool site)
     {
         if (SceneryLod.BiasOf(source) <= 0f || SupportsBatchParameters(source))
         {
             return source;
         }
 
-        return TextureMeshes.GetValue(source, static mesh =>
+        return site ? SiteMeshes.GetValue(source, static mesh => Adapt(mesh, true))
+            : TextureMeshes.GetValue(source, static mesh => Adapt(mesh, false));
+
+        static Mesh Adapt(Mesh mesh, bool site)
         {
             if (mesh is not ArrayMesh sourceArray)
             {
@@ -56,18 +60,18 @@ internal static class Foliage
             for (var surface = 0; surface < sourceArray.GetSurfaceCount(); surface++)
             {
                 var original = sourceArray.SurfaceGetMaterial(surface);
-                var adapted = ScenerySurface(original, bounds);
+                var adapted = ScenerySurface(original, bounds, site);
                 if (adapted == original) continue;
                 copy ??= (ArrayMesh)sourceArray.Duplicate();
                 copy.SurfaceSetMaterial(surface, adapted);
             }
 
             return copy ?? sourceArray;
-        });
+        }
     }
 
     /// <summary>Preserve authored shaders and adapt plain surfaces for seasonal finishes.</summary>
-    public static Material? ScenerySurface(Material? source, Aabb bounds)
+    public static Material? ScenerySurface(Material? source, Aabb bounds, bool site)
     {
         if (source is null)
         {
@@ -96,7 +100,7 @@ internal static class Foliage
 
         // Keep the small building atlases on their original opaque
         // depth pass and avoid duplicating a mesh just to install a no-op shader.
-        if (plain.ResourceName is "Alloy" or "Timber" or "Weathered" &&
+        if (!site && plain.ResourceName is "Alloy" or "Timber" or "Weathered" &&
             SmallAtlas(plain.AlbedoTexture) && SmallAtlas(plain.NormalTexture) && SmallAtlas(plain.RoughnessTexture))
             return plain;
 

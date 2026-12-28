@@ -13,7 +13,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// <summary>
 /// The ground clutter of one level (RMG-20, ADR-425, ADR-625): the pieces <see cref="PlantCommunities"/> puts on each open tile, standing on the ground
 /// where the terrain view draws it. A look only: it never blocks, and the fog's pass hides it on hidden tiles like the ground. Tiles an
-/// object the viewer knows stands on (all objects without a viewer) stay bare.
+/// object the viewer knows stands on stay bare apart from the outer edges of site foundations.
 /// </summary>
 /// <remarks>
 /// The pieces are instances of one <see cref="MultiMesh"/> per model and square of <see cref="ChunkTiles"/> tiles, so a 192 map's tens of
@@ -39,12 +39,13 @@ public partial class GroundClutterView : Node3D
     private ClutterModels? _models;
 
     private readonly Dictionary<MapPosition, int> _occupied = [];
+    private readonly Dictionary<MapPosition, (MapObjectId Id, SiteVerge Edge)> _walls = [];
     private readonly Dictionary<MapPosition, CoverEdge> _scenery = [];
     private readonly Dictionary<MapObjectId, (List<MapPosition> Tiles, CoverEdge Influence)> _tilesOf = [];
     private readonly Dictionary<MapObjectDefinition, CoverEdge> _influences = new(ReferenceEqualityComparer.Instance);
     private bool[] _seen = [];
     private Func<MapPosition, bool>? _explored;
-    private (bool Roads, bool Rivers, bool Scenery) _layers;
+    private (bool Roads, bool Rivers, bool Scenery, bool Verges) _layers;
     internal CoverSurface Surface { get; init; } = null!;
     internal SiteTracks Tracks { get; init; } = null!;
     private ShaderMaterial? _grass;
@@ -103,18 +104,22 @@ public partial class GroundClutterView : Node3D
             () =>
             {
                 context.GroundClutterChanged += ShowClutter;
+                Tracks.WearChanged += MarkPath;
                 context.HiddenChanged += ShowClutter;
                 context.ViewerChanged += Reoccupy;
                 context.AtmosphereChanged += RefreshFlights;
                 context.GroundQualityChanged += RefreshFlights;
+                context.GroundQualityChanged += ShowClutter;
             },
             () =>
             {
                 context.GroundClutterChanged -= ShowClutter;
+                Tracks.WearChanged -= MarkPath;
                 context.HiddenChanged -= ShowClutter;
                 context.ViewerChanged -= Reoccupy;
                 context.AtmosphereChanged -= RefreshFlights;
                 context.GroundQualityChanged -= RefreshFlights;
+                context.GroundQualityChanged -= ShowClutter;
             });
 
         var events = context.Events;
@@ -234,7 +239,8 @@ public partial class GroundClutterView : Node3D
     private void ShowClutter(CornerArea? first)
     {
         var shown = _context.GroundClutter && _context.Shows(MapLayer.Terrain);
-        var layers = (_context.Shows(MapLayer.Roads), _context.Shows(MapLayer.Rivers), _context.Shows(MapLayer.Scenery));
+        var layers = (_context.Shows(MapLayer.Roads), _context.Shows(MapLayer.Rivers), _context.Shows(MapLayer.Scenery),
+            !_context.LowGround && _context.Shows(MapLayer.Objects));
         if (_built && _layers != layers)
         {
             MarkTiles(0, 0, _map.Width - 1, _map.Height - 1);
@@ -272,6 +278,7 @@ public partial class GroundClutterView : Node3D
     private void Occupy()
     {
         _occupied.Clear();
+        _walls.Clear();
         _scenery.Clear();
         _tilesOf.Clear();
         foreach (var known in Known())
@@ -294,6 +301,10 @@ public partial class GroundClutterView : Node3D
         }
 
         _tilesOf[known.Id] = (tiles, influence);
+        foreach (var (tile, edge) in SiteVerge.Walls(known))
+        {
+            _walls[tile] = (known.Id, edge);
+        }
         foreach (var tile in tiles)
         {
             _occupied[tile] = _occupied.GetValueOrDefault(tile) + 1;
@@ -335,13 +346,16 @@ public partial class GroundClutterView : Node3D
     {
         RefreshExploration();
         RefreshFlights();
-        var before = new HashSet<MapPosition>(_occupied.Keys);
+        var before = new Dictionary<MapPosition, int>(_occupied);
         var edges = new Dictionary<MapPosition, CoverEdge>(_scenery);
+        var walls = new Dictionary<MapPosition, (MapObjectId, SiteVerge)>(_walls);
         Occupy();
-        Mark(before.Where(tile => !_occupied.ContainsKey(tile)));
-        Mark(_occupied.Keys.Where(tile => !before.Contains(tile)));
+        Mark(before.Keys.Where(tile => before[tile] != _occupied.GetValueOrDefault(tile)));
+        Mark(_occupied.Keys.Where(tile => !before.ContainsKey(tile)));
         Mark(edges.Keys.Where(p => edges[p] != _scenery.GetValueOrDefault(p)));
         Mark(_scenery.Keys.Where(p => !edges.ContainsKey(p)));
+        Mark(walls.Keys.Where(p => walls[p] != _walls.GetValueOrDefault(p)));
+        Mark(_walls.Keys.Where(p => !walls.ContainsKey(p)));
     }
 
     private void ReoccupyLive(MapObjectId id)
@@ -364,6 +378,7 @@ public partial class GroundClutterView : Node3D
                     _scenery.Remove(tile);
                 }
 
+                if (_walls.TryGetValue(tile, out var wall) && wall.Id == id) _walls.Remove(tile);
                 if (_occupied.GetValueOrDefault(tile) <= 1)
                 {
                     _occupied.Remove(tile);
@@ -386,6 +401,13 @@ public partial class GroundClutterView : Node3D
         }
     }
 
+    private void MarkPath(EntrancePath path)
+    {
+        if (!_built) return;
+        var (lo, hi) = path.Bounds();
+        MarkTiles(Mathf.FloorToInt(lo.X), Mathf.FloorToInt(lo.Y), Mathf.CeilToInt(hi.X), Mathf.CeilToInt(hi.Y), 0);
+    }
+
     private void Mark(IEnumerable<MapPosition> tiles)
     {
         foreach (var tile in tiles)
@@ -397,10 +419,10 @@ public partial class GroundClutterView : Node3D
         }
     }
 
-    private void MarkTiles(int left, int top, int right, int bottom)
+    private void MarkTiles(int left, int top, int right, int bottom, int? margin = null)
     {
         // A runner belongs to its root's chunk even where its leaves reach into the next one.
-        var reach = Math.Max(GroundCover.Reach, GroundTrails.Reach);
+        var reach = margin ?? Math.Max(GroundCover.Reach, GroundTrails.Reach);
         left -= reach;
         top -= reach;
         right += reach;
@@ -457,6 +479,7 @@ public partial class GroundClutterView : Node3D
         var models = _models!;
         Array.Clear(counts);
         var scatter = new CommunityPiece[GroundClutter.MaxPerTile];
+        var plants = new SiteVerge.Plant[SiteVerge.MaxPlants];
         Span<GrassBladePatch> patches = stackalloc GrassBladePatch[GroundCover.MaxGrass];
         Span<System.Numerics.Vector2> path = stackalloc System.Numerics.Vector2[Math.Max(GroundCover.MaxPoints, GroundTrails.MaxPoints)];
         for (var y = cy * ChunkTiles; y < Math.Min(_map.Height, (cy + 1) * ChunkTiles); y++)
@@ -468,6 +491,19 @@ public partial class GroundClutterView : Node3D
                     _map.GetTerrain(tile) is TerrainType.Water or TerrainType.Rock)
                 {
                     Surface.Clear(x, y);
+                    if (_layers.Verges && _walls.TryGetValue(tile, out var wall))
+                    {
+                        var growth = wall.Edge.Scatter(_map, tile, _occupied, _explored, plants);
+                        foreach (var plant in plants.AsSpan(0, growth))
+                        {
+                            var k = models.IndexOf(plant.Model);
+                            var size = models[k].Size;
+                            var scale = Math.Min(plant.Width / Math.Max(size.X, size.Z), .31f / size.Y);
+                            var basis = new Basis(Vector3.Up, plant.Turn * Mathf.Tau).Scaled(Vector3.One * scale);
+                            var at = Ground(plant.X, plant.Y) - (Vector3.Up * .018f);
+                            Write(k, basis, at, new Color(.84f, .86f, .75f));
+                        }
+                    }
                     continue;
                 }
 
@@ -505,6 +541,7 @@ public partial class GroundClutterView : Node3D
                     var piece = item.Piece;
                     var k = models.Select(terrain, site, item, cx, cy);
                     var transform = Place(tile, terrain, models[k], piece);
+                    if (Tracks.WornAt(transform.Origin)) continue;
                     var shade = 0.73f + (0.34f * piece.Shade);
                     Write(k, transform.Basis, transform.Origin, new Color(shade, shade, shade));
                     Surface.Shade(x, y, transform.Origin.X / MapSpace.TileSize, transform.Origin.Z / MapSpace.TileSize, piece.Scale);

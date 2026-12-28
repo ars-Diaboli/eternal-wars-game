@@ -10,6 +10,8 @@ namespace EternalWars.Core.Domain.Presentation;
 public readonly record struct Doorway(Vector2 Point, Vector2 Facing, int Level, float Radius, bool Wheels)
 {
     public bool Town { get; init; }
+    public bool Worn { get; init; }
+    public bool Passage { get; init; }
     public MapPosition Tile => Cell(Point, Level);
 
     internal static MapPosition Cell(Vector2 at, int level) => new((int)MathF.Floor(at.X + .5f), (int)MathF.Floor(at.Y + .5f), level);
@@ -21,15 +23,23 @@ public readonly record struct Doorway(Vector2 Point, Vector2 Facing, int Level, 
     {
         ArgumentNullException.ThrowIfNull(known);
         var fp = known.Footprint;
-        if (!fp.HasVisit || (fp.Width == 1 && fp.Height == 1))
+        var treatment = SiteGrounding.For(known.Definition);
+        var small = fp.Width == 1 && fp.Height == 1;
+        if (!fp.HasVisit || treatment == SiteGround.Loose || (small && treatment != SiteGround.Foundation))
         {
             return null;
         }
 
         var town = known.Definition.Town.HasValue;
-        var haul = MapObjectKinds.Get(known.Definition.Kind).Entrance == MapObjectKinds.EntranceRole.ResourceSite;
+        var haul = known.Definition.IsMineSite;
         var at = known.VisitPosition;
-        return new Doorway(new Vector2(at.X, at.Y), facing, at.Level, town ? .54f : haul ? .34f : .23f, town || haul) { Town = town };
+        var width = treatment != SiteGround.Foundation ? .23f : town ? .54f : haul ? .41f : small ? .20f : .32f;
+        return new Doorway(new Vector2(at.X, at.Y), facing, at.Level, width, town || haul)
+        {
+            Town = town,
+            Worn = treatment == SiteGround.Foundation,
+            Passage = known.Definition.CanRotate,
+        };
     }
 }
 
@@ -39,6 +49,33 @@ public sealed class EntrancePaths(AdventureMap map, Doorway door, Func<MapPositi
 {
     // Allow a tile for the flared verge and another for the last bend beyond a five-tile approach.
     public const int Reach = 7;
+
+    /// <summary>Where traffic has no known destination it fades just beyond the sill.
+    /// Both sides of a through gate follow the rotated lane.</summary>
+    public IReadOnlyList<EntrancePath> Approaches()
+    {
+        if (!door.Worn) return Trace();
+        var front = Approach();
+        if (!door.Passage) return front;
+
+        var reverse = new EntrancePaths(map, door with { Facing = -door.Facing }, explored, free, neighbour);
+        return [.. front, .. reverse.Approach()];
+    }
+
+    private IReadOnlyList<EntrancePath> Approach()
+    {
+        var paths = Trace();
+        if (paths.Count > 0) return paths;
+        if (!Dry(door.Tile) || !free(door.Tile)) return [];
+
+        var distance = door.Wheels ? 1.12f : .88f;
+        var end = door.Point + (door.Facing * distance);
+        var scuff = new EntrancePath(door.Point, (door.Point + end) * .5f, end, door.Radius, .14f, door.Wheels)
+        {
+            Fades = true,
+        };
+        return Clear(scuff, null) ? [scuff] : [];
+    }
 
     public IReadOnlyList<EntrancePath> Trace()
     {
@@ -66,7 +103,7 @@ public sealed class EntrancePaths(AdventureMap map, Doorway door, Func<MapPositi
                 var delta = end - door.Point;
                 var length = delta.Length();
                 var ahead = Vector2.Dot(delta, door.Facing);
-                if (length > range + .35f || (tile != start && ahead < -.25f) || length >= best)
+                if (length > range + .35f || (tile != start && ahead < (door.Passage ? .5f : -.25f)) || length >= best)
                 {
                     continue;
                 }
@@ -75,6 +112,11 @@ public sealed class EntrancePaths(AdventureMap map, Doorway door, Func<MapPositi
                 var mid = (door.Point + end) * .5f;
                 var control = Vector2.Lerp(mid, door.Point + (door.Facing * Math.Min(1.38f, length * .63f)), .68f);
                 var side = new Vector2(-door.Facing.Y, door.Facing.X);
+                if (door.Worn && !door.Passage && length > 1f)
+                {
+                    // Foot traffic wanders a little, but still bends back to the real road centre.
+                    control += side * ((SceneryDressing.Sample(start, 35) - .5f) * .46f);
+                }
                 for (var bend = 0; bend < 3; bend++)
                 {
                     var elbow = control + (side * (bend == 0 ? 0f : bend == 1 ? 1.57f : -1.57f));
@@ -84,7 +126,8 @@ public sealed class EntrancePaths(AdventureMap map, Doorway door, Func<MapPositi
                         break;
                     }
 
-                    var candidate = new EntrancePath(door.Point, elbow, end, door.Radius, door.Town ? .37f : door.Radius + .025f, door.Wheels);
+                    var width = door.Town ? .37f : door.Worn ? door.Radius * .82f : door.Radius + .025f;
+                    var candidate = new EntrancePath(door.Point, elbow, end, door.Radius, width, door.Wheels);
                     if (Clear(candidate, null))
                     {
                         (path, best, road) = (candidate, score, tile);
@@ -211,7 +254,7 @@ public sealed class EntrancePaths(AdventureMap map, Doorway door, Func<MapPositi
                 var delta = other.Point - door.Point;
                 var gap = delta.Length();
                 // Neighbouring buildings may each turn up to 15 degrees along a common street.
-                if (gap >= distance || gap < 1.1f || Vector2.Dot(delta, door.Facing) < -.33f * gap || Vector2.Dot(delta, other.Facing) > .33f * gap)
+                if (gap >= distance || gap < 1.1f || Vector2.Dot(delta, door.Facing) < (door.Passage ? .5f : -.33f * gap) || Vector2.Dot(delta, other.Facing) > .33f * gap)
                 {
                     continue;
                 }
