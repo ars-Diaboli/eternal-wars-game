@@ -1,11 +1,11 @@
 [gd_scene format=3]
 
 [sub_resource type="Environment" id="environment"]
-background_mode = 1
+background_mode = 2
 background_color = Color(0.008, 0.006, 0.012, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.32, 0.26, 0.44, 1)
-ambient_light_energy = 0.8
+ambient_light_color = Color(0.4, 0.36, 0.54, 1)
+ambient_light_energy = 1.2
 tonemap_mode = 2
 tonemap_exposure = 1.3
 tonemap_white = 6.0
@@ -17,7 +17,7 @@ glow_intensity = 0.9
 glow_bloom = 0.1
 fog_enabled = true
 fog_mode = 0
-fog_light_color = Color(0.07, 0.045, 0.1, 1)
+fog_light_color = Color(0.17, 0.145, 0.24, 1)
 fog_light_energy = 1.0
 fog_sun_scatter = 0.1
 fog_density = 0.0045
@@ -1751,6 +1751,7 @@ size = Vector3(7.15, 3.42892, 6.6)
 size = Vector3(8.4, 5.75, 10.40825)
 
 [node name="Dungeon" type="Node3D"]
+metadata/sky_horizon = 0.76
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("environment")
@@ -1770,6 +1771,14 @@ fov = 40.0
 far = 1500.0
 
 [node name="Town" type="Node3D" parent="."]
+
+[node name="ReserveA" type="Marker3D" parent="Town"]
+position = Vector3(-12, 0, 16)
+metadata/size = Vector3(5, 6, 5)
+
+[node name="ReserveB" type="Marker3D" parent="Town"]
+position = Vector3(10, 0, 18)
+metadata/size = Vector3(5, 6, 5)
 
 [node name="plot_mana-spring" type="Marker3D" parent="Town"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -12)
@@ -2046,179 +2055,179 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -500)
 mesh = SubResource("box_0")
 
-[node name="Ceiling" type="MeshInstance3D" parent="Land"]
+[node name="Ceiling" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 50, -200)
 mesh = SubResource("box_1")
 
-[node name="CavernWall0" type="MeshInstance3D" parent="Land"]
+[node name="CavernWall0" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, -90, 25, -60)
 mesh = SubResource("box_2")
 
-[node name="CavernWall1" type="MeshInstance3D" parent="Land"]
+[node name="CavernWall1" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(0.97815, 0, -0.20791, 0, 1, 0, 0.20791, 0, 0.97815, 100, 25, -60)
 mesh = SubResource("box_2")
 
-[node name="CavernWall2" type="MeshInstance3D" parent="Land"]
+[node name="CavernWall2" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 25, -170)
 mesh = SubResource("box_3")
 
-[node name="CavernWall3" type="MeshInstance3D" parent="Land"]
+[node name="CavernWall3" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, -60, 25, 60)
 mesh = SubResource("box_4")
 
-[node name="CavernWall4" type="MeshInstance3D" parent="Land"]
+[node name="CavernWall4" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, 0.86603, 80, 25, 60)
 mesh = SubResource("box_4")
 
-[node name="Stalactite0" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite0" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 84.09116, 39.11207, -158.36834)
 mesh = SubResource("cyl_5")
 
-[node name="Stalactite1" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite1" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 87.67771, 37.96407, -157.63671)
 mesh = SubResource("cyl_6")
 
-[node name="Stalactite2" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite2" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 65.74821, 43.08228, -20.02573)
 mesh = SubResource("cyl_7")
 
-[node name="Stalactite3" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite3" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 40.39304, 42.89349, -120.71856)
 mesh = SubResource("cyl_8")
 
-[node name="Stalactite4" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite4" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 65.83231, 38.61907, -37.56544)
 mesh = SubResource("cyl_9")
 
-[node name="Stalactite5" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite5" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 77.22251, 43.14891, -88.40821)
 mesh = SubResource("cyl_10")
 
-[node name="Stalactite6" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite6" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -8.62119, 40.48247, -148.9457)
 mesh = SubResource("cyl_11")
 
-[node name="Stalactite7" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite7" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 16.83467, 39.83543, -29.76957)
 mesh = SubResource("cyl_12")
 
-[node name="Stalactite8" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite8" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 66.80758, 41.07795, -20.67579)
 mesh = SubResource("cyl_13")
 
-[node name="Stalactite9" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite9" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -76.81249, 43.62244, -140.35546)
 mesh = SubResource("cyl_14")
 
-[node name="Stalactite10" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite10" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 37.38244, 42.70706, -59.32847)
 mesh = SubResource("cyl_15")
 
-[node name="Stalactite11" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite11" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 70.801, 44.07023, -146.01741)
 mesh = SubResource("cyl_16")
 
-[node name="Stalactite12" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite12" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -0.32753, 40.56008, -42.33249)
 mesh = SubResource("cyl_17")
 
-[node name="Stalactite13" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite13" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 5.34961, 37.41494, -134.9104)
 mesh = SubResource("cyl_18")
 
-[node name="Stalactite14" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite14" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -40.00581, 38.40054, -116.42738)
 mesh = SubResource("cyl_19")
 
-[node name="Stalactite15" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite15" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 73.81711, 41.46761, -112.93516)
 mesh = SubResource("cyl_20")
 
-[node name="Stalactite16" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite16" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 74.27011, 41.20443, -48.5388)
 mesh = SubResource("cyl_21")
 
-[node name="Stalactite17" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite17" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 3.72212, 38.27998, -107.33924)
 mesh = SubResource("cyl_22")
 
-[node name="Stalactite18" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite18" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 45.98805, 44.66897, -119.7903)
 mesh = SubResource("cyl_23")
 
-[node name="Stalactite19" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite19" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 80.56491, 41.00059, -137.82751)
 mesh = SubResource("cyl_24")
 
-[node name="Stalactite20" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite20" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 85.99289, 44.50635, -153.97316)
 mesh = SubResource("cyl_25")
 
-[node name="Stalactite21" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite21" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 16.82876, 38.77801, -95.27956)
 mesh = SubResource("cyl_26")
 
-[node name="Stalactite22" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite22" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 37.71266, 44.32056, -124.21249)
 mesh = SubResource("cyl_27")
 
-[node name="Stalactite23" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite23" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -23.37207, 41.96169, -69.20999)
 mesh = SubResource("cyl_28")
 
-[node name="Stalactite24" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite24" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 25.15431, 40.23636, -61.27188)
 mesh = SubResource("cyl_29")
 
-[node name="Stalactite25" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite25" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 59.69622, 37.85202, -47.90144)
 mesh = SubResource("cyl_30")
 
-[node name="Stalactite26" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite26" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -77.44355, 42.21532, -66.31697)
 mesh = SubResource("cyl_31")
 
-[node name="Stalactite27" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite27" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 8.07509, 43.00454, -139.85602)
 mesh = SubResource("cyl_32")
 
-[node name="Stalactite28" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite28" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -23.72932, 39.52472, -32.17947)
 mesh = SubResource("cyl_33")
 
-[node name="Stalactite29" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite29" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -25.82039, 39.38337, -75.31952)
 mesh = SubResource("cyl_34")
 
-[node name="Stalactite30" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite30" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -69.95979, 38.1146, -135.8889)
 mesh = SubResource("cyl_35")
 
-[node name="Stalactite31" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite31" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -61.59385, 40.39309, -43.0841)
 mesh = SubResource("cyl_36")
 
-[node name="Stalactite32" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite32" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 71.97209, 44.21439, -141.97428)
 mesh = SubResource("cyl_37")
 
-[node name="Stalactite33" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite33" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 45.41483, 41.12631, -83.31325)
 mesh = SubResource("cyl_38")
 
-[node name="Stalactite34" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite34" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -13.03128, 44.96336, -49.66104)
 mesh = SubResource("cyl_39")
 
-[node name="Stalactite35" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite35" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -53.56858, 38.29203, -68.20384)
 mesh = SubResource("cyl_40")
 
-[node name="Stalactite36" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite36" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 18.39983, 38.98869, -82.99721)
 mesh = SubResource("cyl_41")
 
-[node name="Stalactite37" type="MeshInstance3D" parent="Land"]
+[node name="Stalactite37" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -40.29764, 40.83719, -82.00684)
 mesh = SubResource("cyl_42")
 
@@ -2662,43 +2671,43 @@ mesh = SubResource("cyl_151")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.84918, 1.30357, -55.15197)
 mesh = SubResource("sphere_152")
 
-[node name="CaveWindow0" type="MeshInstance3D" parent="Land"]
+[node name="CaveWindow0" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.79416, 13.89308, -154.5)
 mesh = SubResource("box_153")
 
-[node name="CaveWindow1" type="MeshInstance3D" parent="Land"]
+[node name="CaveWindow1" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.00321, 18.26448, -154.5)
 mesh = SubResource("box_153")
 
-[node name="CaveWindow2" type="MeshInstance3D" parent="Land"]
+[node name="CaveWindow2" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.11451, 18.77613, -154.5)
 mesh = SubResource("box_153")
 
-[node name="CaveWindow3" type="MeshInstance3D" parent="Land"]
+[node name="CaveWindow3" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.04306, 4.41617, -154.5)
 mesh = SubResource("box_153")
 
-[node name="CaveWindow4" type="MeshInstance3D" parent="Land"]
+[node name="CaveWindow4" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -88.80765, 6.22486, -154.5)
 mesh = SubResource("box_153")
 
-[node name="CaveWindow5" type="MeshInstance3D" parent="Land"]
+[node name="CaveWindow5" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73.09127, 28.5166, -154.5)
 mesh = SubResource("box_153")
 
-[node name="CaveWindow6" type="MeshInstance3D" parent="Land"]
+[node name="CaveWindow6" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85.52001, 8.72043, -154.5)
 mesh = SubResource("box_153")
 
-[node name="CaveWindow7" type="MeshInstance3D" parent="Land"]
+[node name="CaveWindow7" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.83939, 25.73869, -154.5)
 mesh = SubResource("box_153")
 
-[node name="CaveWindow8" type="MeshInstance3D" parent="Land"]
+[node name="CaveWindow8" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.02369, 5.19425, -154.5)
 mesh = SubResource("box_153")
 
-[node name="CaveWindow9" type="MeshInstance3D" parent="Land"]
+[node name="CaveWindow9" type="MeshInstance3D" parent="Land" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68.99446, 6.61084, -154.5)
 mesh = SubResource("box_153")
 
@@ -2709,78 +2718,6 @@ mesh = SubResource("cyl_154")
 [node name="RiseSlope" type="MeshInstance3D" parent="Land"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 1.75, -16)
 mesh = SubResource("cyl_155")
-
-[node name="GatePost0" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 3, 20)
-mesh = SubResource("box_156")
-
-[node name="Cyl169" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 7.4, 20)
-mesh = SubResource("cyl_157")
-
-[node name="Cyl170" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 4.6, 21)
-mesh = SubResource("cyl_158")
-
-[node name="Sphere171" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 5, 21)
-mesh = SubResource("sphere_159")
-
-[node name="GatePost1" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3, 20)
-mesh = SubResource("box_156")
-
-[node name="Cyl173" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 7.4, 20)
-mesh = SubResource("cyl_157")
-
-[node name="Cyl174" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 4.6, 21)
-mesh = SubResource("cyl_158")
-
-[node name="Sphere175" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 5, 21)
-mesh = SubResource("sphere_159")
-
-[node name="Cyl176" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 4.6, 20)
-mesh = SubResource("cyl_160")
-
-[node name="Cyl177" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 4.6, 20)
-mesh = SubResource("cyl_160")
-
-[node name="Cyl178" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 4.6, 20)
-mesh = SubResource("cyl_160")
-
-[node name="Cyl179" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4.6, 20)
-mesh = SubResource("cyl_160")
-
-[node name="Cyl180" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 4.6, 20)
-mesh = SubResource("cyl_160")
-
-[node name="Cyl181" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 4.6, 20)
-mesh = SubResource("cyl_160")
-
-[node name="Cyl182" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 4.6, 20)
-mesh = SubResource("cyl_160")
-
-[node name="Cyl183" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 4.6, 20)
-mesh = SubResource("cyl_160")
-
-[node name="Cyl184" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4.6, 20)
-mesh = SubResource("cyl_160")
-
-[node name="GateBar" type="MeshInstance3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3.8, 20)
-mesh = SubResource("box_161")
 
 [node name="Light0" type="OmniLight3D" parent="Land"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 30, -90)
@@ -2818,18 +2755,6 @@ light_color = Color(0.65, 0.3, 1, 1)
 light_energy = 1.5
 omni_range = 12
 
-[node name="Light6" type="OmniLight3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 5.4, 21.2)
-light_color = Color(1, 0.5, 0.15, 1)
-light_energy = 2
-omni_range = 9
-
-[node name="Light7" type="OmniLight3D" parent="Land"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 5.4, 21.2)
-light_color = Color(1, 0.5, 0.15, 1)
-light_energy = 2
-omni_range = 9
-
 [node name="Cyl1" type="MeshInstance3D" parent="Town/plot_mana-spring/Model"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 mesh = SubResource("cyl_162")
@@ -2859,7 +2784,7 @@ transform = Transform3D(0.95106, -0.30902, 0, 0.30432, 0.93661, 0.17365, -0.0536
 mesh = SubResource("cyl_168")
 
 [node name="Light0" type="OmniLight3D" parent="Town/plot_mana-spring/Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 8, 5)
 light_color = Color(0.6, 0.28, 1, 1)
 light_energy = 5
 omni_range = 26
@@ -2934,6 +2859,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 5)
 light_color = Color(1, 0.5, 0.15, 1)
 light_energy = 2
 omni_range = 9
+
+[node name="ReflectedLight" type="OmniLight3D" parent="Town/plot_town-hall/Model"]
+position = Vector3(-8, 13, 10)
+light_color = Color(0.64, 0.57, 0.96, 1)
+light_energy = 11
+omni_range = 30
+
+[node name="GateLight" type="OmniLight3D" parent="Town/plot_fort/Model"]
+position = Vector3(3, 5, 11)
+light_color = Color(1, 0.54, 0.24, 1)
+light_energy = 3
+omni_range = 10
 
 [node name="WallFront" type="MeshInstance3D" parent="Town/plot_fort/Model"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 7)
@@ -3149,27 +3086,9 @@ mesh = SubResource("cyl_210")
 
 [node name="Scenery" type="Node3D" parent="."]
 
-[node name="Walls" type="Node3D" parent="Scenery"]
-
-[node name="Post0" type="Marker3D" parent="Scenery/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.5, 0, 4)
-
-[node name="Post1" type="Marker3D" parent="Scenery/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.5, 0, -39)
-
-[node name="Post2" type="Marker3D" parent="Scenery/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -39)
-
-[node name="Gate" type="Marker3D" parent="Scenery/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.5, 0, -15.5)
-
 [node name="Streets" type="Node3D" parent="Scenery"]
 
 [node name="Village" type="Node3D" parent="Scenery/Streets"]
-
-[node name="Street0" type="Marker3D" parent="Scenery/Streets/Village"]
-transform = Transform3D(6.123e-17, 0, 1, 0, 1, 0, -1, 0, 6.123e-17, -25.8, 0, -15.5)
-metadata/size = Vector2(3.2, 10)
 
 [node name="House0" type="Marker3D" parent="Scenery/Streets/Village"]
 transform = Transform3D(-1, 0, 1.225e-16, 0, 1, 0, -1.225e-16, 0, -1, -5, 0, -11)
@@ -3199,10 +3118,6 @@ metadata/size = Vector3(3, 2.9, 3.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2.9, -29)
 
 [node name="Town" type="Node3D" parent="Scenery/Streets"]
-
-[node name="Street0" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.3, 0, -17.5)
-metadata/size = Vector2(3, 43)
 
 [node name="House0" type="Marker3D" parent="Scenery/Streets/Town"]
 transform = Transform3D(-1.837e-16, 0, -1, 0, 1, 0, 1, 0, -1.837e-16, -21, 0, -3)
@@ -3244,10 +3159,6 @@ metadata/size = Vector3(3, 3.2, 3)
 transform = Transform3D(-1, 0, 1.225e-16, 0, 1, 0, -1.225e-16, 0, -1, -17, 3.2, -25)
 
 [node name="City" type="Node3D" parent="Scenery/Streets"]
-
-[node name="Street0" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(6.123e-17, 0, 1, 0, 1, 0, -1, 0, 6.123e-17, -10.75, 0, -36.8)
-metadata/size = Vector2(3, 41.5)
 
 [node name="House0" type="Marker3D" parent="Scenery/Streets/City"]
 transform = Transform3D(6.123e-17, 0, 1, 0, 1, 0, -1, 0, 6.123e-17, -25.4, 0, -2.9)

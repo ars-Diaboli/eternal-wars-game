@@ -7,7 +7,7 @@ using static EternalWars.Core.Tests.TestWorld;
 namespace EternalWars.Core.Tests.Domain;
 
 /// <summary>
-/// The town scene's scenery (the town screen plan's step 3, task 3, ADR-301): streets by the town hall's level, walls as the siege has them, the
+/// The town scene's scenery (the town screen plan's step 3, task 3, ADR-301): streets by the town hall's level, the
 /// owner's banners and the garrison hero's banner on the keep.
 /// </summary>
 public class TownSceneryTests
@@ -45,17 +45,15 @@ public class TownSceneryTests
     [InlineData(1)]
     [InlineData(2)]
     [InlineData(3)]
-    public void Walls_AreTheSiegesParts_ForEachFortLevel(int fort)
+    public void FortLevels_AffectTheSiege_AndLeaveTheTownLandscapeOpen(int fort)
     {
         var state = Create(Rows);
         var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
+        var before = TownScenery.Of(state, town);
         town.SetLevel(BuiltInBuildings.Fort, fort);
-
-        var scenery = TownScenery.Of(state, town);
+        Assert.Equal(before, TownScenery.Of(state, town));
 
         var siege = SiegeRules.SpecOf(town) is { } spec ? SiegeRules.Create(spec) : null;
-        Assert.Equal(siege?.Structures.Select(s => s.Kind).ToHashSet() ?? [], scenery.WallParts);
-        Assert.Equal(siege is { Moat.Count: > 0 }, scenery.Moat);
         var expected = fort switch
         {
             0 => (Parts: Array.Empty<SiegeStructureKind>(), Moat: false, Health: 0),
@@ -63,9 +61,9 @@ public class TownSceneryTests
             2 => ([SiegeStructureKind.Wall, SiegeStructureKind.Gate, SiegeStructureKind.Keep], true, 2),
             _ => ([SiegeStructureKind.Wall, SiegeStructureKind.Gate, SiegeStructureKind.Keep, SiegeStructureKind.Tower], true, 3),
         };
-        Assert.Equal(expected.Parts.ToHashSet(), scenery.WallParts);
-        Assert.Equal(expected.Moat, scenery.Moat);
-        Assert.Equal(expected.Health, scenery.WallHealth);
+        Assert.Equal(expected.Parts.ToHashSet(), siege?.Structures.Select(s => s.Kind).ToHashSet() ?? []);
+        Assert.Equal(expected.Moat, siege is { Moat.Count: > 0 });
+        Assert.Equal(expected.Health, siege is null ? 0 : SiegeRules.WallHealth(siege.FortLevel));
     }
 
     [Fact]

@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'src/Godot/EternalWars.Godot.Assets/models/**/*.glb'
+      - 'src/Godot/EternalWars.Godot.Assets/scenes/towns/*.tscn'
       - 'tools/geometry-*'
       - 'docs/papers/geometry-2026-12-19.csv'
   pull_request:
@@ -13,6 +14,8 @@ on:
       - 'tools/geometry-*'
       - 'tools/*models.py'
       - 'tools/site_*.py'
+      - 'tools/town_*.py'
+      - 'src/Godot/EternalWars.Godot.Assets/scenes/towns/*.tscn'
       - 'tools/guards/**'
       - 'tools/ground-cover.py'
       - 'src/Godot/EternalWars.Godot.Assets/models/**/*.glb'

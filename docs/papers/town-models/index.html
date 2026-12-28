@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Town studies · Eternal Wars</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#efece4;--gold:#edc684;--paper:#12181c;--rule:#374046}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1640px;margin:auto;padding:2vw 3vw}
+header,section,.row,.switch{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+header{padding-bottom:18px;border-bottom:1px solid var(--rule)}
+small,.kicker,nav p{color:var(--gold);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+header strong{font:24px Georgia,serif;letter-spacing:.05em}
+section{align-items:flex-start;gap:3vw;padding-top:22px}
+nav{flex:0 0 180px}nav p{margin:22px 0 6px}nav p:first-child{margin-top:0}
+button{font:inherit;background:transparent;color:#bec8ce;border:1px solid transparent;cursor:pointer;padding:7px 12px;border-radius:4px}
+button:hover{background:#263037;color:white}button:focus-visible,a:focus-visible{outline:2px solid var(--gold)}
+button[aria-pressed=true]{color:var(--gold);background:#302c26;border-color:#655337}
+nav button{display:block;width:100%;text-align:left}
+article{flex:1;min-width:0}
+h1{font:clamp(32px,3.2vw,52px)/1.1 Georgia,serif;margin:0}
+.row{flex-wrap:wrap}.switch{gap:4px;flex-wrap:wrap}
+figure{margin:18px 0 8px;position:relative;background:#0a1014}
+img{display:block;width:100%;height:auto}
+figure>a{display:block;position:relative;width:min(100%,103vh);margin:auto}
+figure.wide>a{width:min(100%,110vh)}
+svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+polygon{fill:#ffce6744;stroke:#ffdf91;stroke-width:3}
+text{font:bold 30px system-ui;fill:#fff2c2;stroke:#241904;stroke-width:7;paint-order:stroke;text-anchor:middle}
+#caption,footer{font-size:14px;color:#b8c2c7}#angles button{min-width:60px}
+#proposal{max-width:82ch;margin:12px 0}#titlebar{min-height:44px}
+footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--rule)}
+footer a{color:var(--gold)}
+#collection{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px 10px}
+dialog{width:min(1110px,94vw);padding:16px;background:var(--paper);color:var(--ink);border:1px solid var(--rule)}
+dialog::backdrop{background:#070b0ee6}
+dialog a{color:var(--gold)}
+#comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,395px),1fr));gap:12px;margin:12px auto 0}
+#comparison:has(>:only-child){max-width:560px}
+#collection div,#comparison div{color:#dcd6c8;font-size:14px}
+.plate{display:block;width:100%;aspect-ratio:4/3;margin-bottom:5px}
+a.plate{cursor:zoom-in}
+a.plate:hover{outline:2px solid var(--gold)}
+#variants{margin:10px 0}
+#variants button{font-size:14px}
+[hidden]{display:none}
+@media(max-width:850px){
+  section{display:block;padding-top:12px}nav{display:flex;overflow:auto;gap:4px;margin-bottom:16px;padding:3px}
+  nav p{display:none}nav button{white-space:nowrap}main{padding:15px}
+  .switch button{padding:6px 9px}header strong{font-size:19px}small{font-size:10px}
+}
+</style>
+<main>
+  <header><strong>Eternal Wars</strong><small>Town studies &nbsp; / &nbsp; 03</small></header>
+  <section>
+    <nav aria-label="Towns"></nav>
+    <article>
+      <div class="row"><h1></h1><div id="views" class="switch" aria-label="Views">
+        <button data-view="game">In game</button><button data-view="catalogue">All buildings</button><button data-view="studio">Skyline</button>
+        <button data-view="sites">Reserved sites</button><button data-view="art">Key painting</button>
+      </div></div>
+      <div id="variants" class="switch" aria-label="Dwelling levels and choices">
+        <button data-build="base">Base dwellings</button><button data-build="game">Upgraded</button>
+        <button data-build="alternate">Alternate dwellings</button>
+      </div>
+      <figure><a id="full" target="_blank" rel="noopener" title="Open at full size"><img alt="">
+        <svg viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+      </a></figure>
+      <div id="collection"></div>
+      <div id="titlebar" class="row">
+        <span id="caption" aria-live="polite"></span>
+        <div id="angles" class="switch" aria-label="Model angle">
+          <button data-angle="left">−25°</button><button data-angle="front">Front</button><button data-angle="right">+25°</button>
+        </div>
+      </div>
+      <div class="kicker" id="next"></div>
+      <p id="proposal"></p>
+    </article>
+  </section>
+  <footer class="row"><span>Choose a town with ↑ ↓ and turn the skyline with ← →. Open a picture for full size.</span>
+  <a href="haven-progression.jpg" target="_blank" rel="noopener">Haven’s four stages</a>
+  <a href="in-game.jpg" target="_blank" rel="noopener">All eight towns</a>
+  <a href="README.md">Study and measurements</a></footer>
+</main>
+<dialog aria-label="Building comparison">
+  <div class="row"><a id="sheet" target="_blank" rel="noopener">Open full sheet</a>
+    <form method="dialog"><button autofocus>Close ×</button></form>
+  </div>
+  <div id="comparison"></div>
+</dialog>
+<script src="catalogue.js"></script>
+<script>
+const towns = [
+  ["haven","Haven","Mage Guild",154861,[-11.5,16,13,17],
+   "Follow the fishing pier around the pine-covered shore, then look inland past the market to the blue crown of the guild and the slate roofs of the keep."],
+  ["sylvan","Sylvan","Elder Grove",166661,[-23,0,10,18],
+   "Look for the stone footbridge under the oaks. The stream leads through banks of ferns toward the Elder Grove and the amber hall."],
+  ["academy","Academy","Observatory",175410,[-10,6,12,19],
+   "Find the icefall behind the lakeside houses. Follow the snowy ridge to the Cloud Temple, then compare the Observatory’s bronze rings with the Orrery of Ages."],
+  ["necropolis","Necropolis","Necromancy Amplifier",160658,[-17,16,-4,15],
+   "Broken arches and bare ash trees mark the burial ground. Trace the cyan light from the crypts to the needle of the Necromancy Amplifier."],
+  ["inferno","Inferno","Altar of Brimstone",157583,[-11,15,9,16],
+   "Follow the lava between the black outcrops to the furnace district. Look for the Altar’s three flame blades among the dark chimneys."],
+  ["dungeon","Dungeon","Mana Spring",158992,[-12,16,10,18],
+   "Look for the glowing fungi on the cavern shelves. Compare the amethyst seams with the facets of the Mana Spring and the pointed violet roofs."],
+  ["stronghold","Stronghold","Proving Ring",137676,[-15,16,32,5],
+   "Look across the sandstone bluffs to the horn trophy over the hall. The low hide roofs leave a clear view of the Proving Ring."],
+  ["swamp-bestiary","Bestiary","War Lodge · Elder Totem",159089,[-11,16,2,2],
+   "Find the flooded ruins under the cypresses. Compare their broken arches with the mossy arcade rising to the Shell Wall and the Elder Totem."],
+  ["conflux","Conflux","Plateau",18648,null,
+   "Set four elemental shrines at different heights around the Altar of Thought. Reserve a ruined plinth near the ice shrine and a grass shelf below the wind shrine. Keep the orb clear of the horizon."],
+  ["dragon-utopia","Dragon Utopia","Eyrie",19836,null,
+   "Carve the caves along a diagonal fault above the rib gate. Keep one ledge by the watchtower and another above the spring free. Save the only warm reflection for the open vault."]
+];
+const $ = s => document.querySelector(s);
+let index = Math.max(0,towns.findIndex(t=>t[0]===location.hash.slice(1))), view = towns[index][4] ? "game" : "studio", angle = "left", build = "game";
+const groups = {0:"Dawn Covenant",3:"Ashen Court",6:"Unbound",8:"Firstborn"};
+towns.forEach(([,name], i) => {
+  if(groups[i]) $("nav").appendChild(document.createElement("p")).textContent = groups[i];
+  const b = $("nav").appendChild(document.createElement("button"));
+  b.textContent = name;
+  b.onclick = () => select(i);
+});
+function select(i){
+  index = (i+towns.length)%towns.length;
+  if(!towns[index][4] && !["studio","art"].includes(view)) view = "studio";
+  render();
+  document.querySelectorAll("nav button")[index].scrollIntoView({block:"nearest",inline:"nearest"});
+}
+// All eight captures use the same 40° vertical lens and the same hero transform.
+function project(x,y,z){
+  x-=6; y-=21; z-=62;
+  const f = 540/Math.tan(Math.PI/9)/(-.038493*x-.21813*y-.97516*z);
+  return [960+f*(.99922*x-.039443*z),540-f*(-.0086036*x+.97592*y-.21796*z)];
+}
+function reserve(x,z,label){
+  const points = h=>[[-2.5,-2.5],[2.5,-2.5],[2.5,2.5],[-2.5,2.5]].map(([u,v])=>project(x+u,h,z+v));
+  const bottom = points(0), top = points(6), [cx,cy] = project(x,6,z);
+  return '<polygon points="'+bottom.join(" ")+'"/><polygon points="'+top.join(" ")+'"/>'+
+    top.map(([a,b],i)=>'<line stroke="#ffdf91" stroke-width="3" stroke-dasharray="7 6" x1="'+a+'" y1="'+b+'" x2="'+bottom[i][0]+'" y2="'+bottom[i][1]+'"/>').join("")+
+    '<text x="'+cx+'" y="'+(cy-30)+'">'+label+'</text>';
+}
+function showCollection(id){
+  const models = catalogue[id], sheet = id+"-catalogue.webp";
+  const rows = Math.ceil(models.length/6);
+  function tileAt(i,comparison){
+    const [plot,label] = models[i];
+    const first = models.findIndex(([p])=>p===plot);
+    const levels = models.filter(([p])=>p===plot).length;
+    const tile = document.createElement("div");
+    const a = tile.appendChild(document.createElement(comparison?"div":"a"));
+    a.className="plate";
+    a.style.backgroundImage="url("+sheet+")";
+    a.style.backgroundSize="600% "+rows*100+"%";
+    a.style.backgroundPosition=(i%6)*20+"% "+Math.floor(i/6)*100/Math.max(1,rows-1)+"%";
+    const text = label+(levels===1?"":" · Level "+(i-first+1));
+    tile.appendChild(document.createElement("span")).textContent=text;
+    if(!comparison){
+      a.href=sheet;
+      a.setAttribute("aria-label",text+(levels===1?" · Enlarge":" · Compare levels"));
+      a.onclick = e=>{
+        if(e.ctrlKey||e.metaKey||e.shiftKey)return;
+        e.preventDefault();
+        $("#sheet").href=sheet;
+        $("#comparison").replaceChildren();
+        for(let j=first;j<first+levels;j++)$("#comparison").appendChild(tileAt(j,true));
+        $("dialog").showModal();
+      };
+    }
+    return tile;
+  }
+  $("#collection").replaceChildren();
+  models.forEach((_,i)=>$("#collection").appendChild(tileAt(i,false)));
+}
+function render(){
+  const [id,name,landmark,count,sites,proposal] = towns[index];
+  const studio = view==="studio", art = view==="art", list = view==="catalogue";
+  const src = art ? "../../content/art/towns/key_"+id+(sites?"-1":"")+".jpg" : id+"-"+(studio?angle:build)+".webp";
+  $("#variants").hidden = !["game","sites"].includes(view);
+  $("figure").hidden = list;
+  $("#collection").hidden = !list;
+  if(list) showCollection(id);
+  $("h1").textContent = name;
+  document.title = name+" · Town studies · Eternal Wars";
+  $("figure").classList.toggle("wide", !studio);
+  $("#full").href = $("img").src = src;
+  $("img").alt = name+" · "+(art?"owner’s painting":studio?landmark+" · "+angle:"in-game town screen");
+  $("svg").innerHTML = view==="sites" ? reserve(sites[0],sites[1],"A")+reserve(sites[2],sites[3],"B") : "";
+  $("#angles").hidden = !studio;
+  $("#caption").textContent = art ? "Owner’s primary reference painting" :
+    list ? catalogue[id].length+" models · Select a building to compare its levels at the same scale" :
+    view==="sites" ? "A and B · 5 × 5 m each, 6 m high · Guides only, drawn through foreground objects" :
+    !studio ? "Game camera · Capitol and Castle · "+count.toLocaleString("en-US")+" source triangles across all plots, including alternate lines" :
+    (sites ? landmark+" beside the Capitol and Castle" : "Existing adventure exterior · No playable layout");
+  $("#next").textContent = sites ? "Composition" : "Proposed layout · Exterior only";
+  $("#proposal").textContent = proposal;
+  document.querySelectorAll("nav button").forEach((b,i)=>b.setAttribute("aria-pressed",i===index));
+  document.querySelectorAll("[data-view]").forEach(b=>{
+    b.hidden = !sites && !["studio","art"].includes(b.dataset.view);
+    b.setAttribute("aria-pressed",b.dataset.view===view);
+  });
+  document.querySelectorAll("[data-angle]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.angle===angle));
+  document.querySelectorAll("[data-build]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.build===build));
+}
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{view=b.dataset.view;render()});
+document.querySelectorAll("[data-angle]").forEach(b=>b.onclick=()=>{angle=b.dataset.angle;render()});
+document.querySelectorAll("[data-build]").forEach(b=>b.onclick=()=>{build=b.dataset.build;render()});
+document.addEventListener("keydown",e=>{
+  if($("dialog").open||e.ctrlKey||e.altKey||e.metaKey||!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;
+  e.preventDefault();
+  if(e.key==="ArrowUp"||e.key==="ArrowDown")return select(index+(e.key==="ArrowUp"?-1:1));
+  const order=["left","front","right"];
+  angle=order[Math.max(0,Math.min(2,order.indexOf(angle)+(e.key==="ArrowLeft"?-1:1)))];
+  view="studio";render();
+});
+render();
+</script>
+</html>

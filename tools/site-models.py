@@ -123,13 +123,20 @@ def export(folder, name, town):
     span = np.ptp(p, axis=(0, 1))
     if not np.isfinite(p).all() or np.max(span) > (7 if town else 3) or len(p) > (20000 if town else 12000):
         raise ValueError(f"{name}: check geometry ({len(p)} triangles)")
-    pictures = ["stone", "normal", "orm"]
-    if "Timber" in slots:
-        pictures.append("grain")
-    doc = dict(asset={"version": "2.0", "generator": "Eternal Wars site-models"}, nodes=[dict(mesh=0, name=name)],
-               scenes=[dict(nodes=[0])], scene=0, accessors=[], bufferViews=[], materials=[], meshes=[dict(primitives=[])],
-               textures=[dict(source=i) for i in range(len(pictures))],
-               images=[dict(uri=f"textures/object_quarry_{s}.png") for s in pictures])
+    write_model(folder, name, p, ns, colors, slots, uv)
+
+
+def write_model(folder, name, p, ns, colors, slots, uv, *,
+                generator="Eternal Wars site-models", materials=None):
+    """Write one indexed mesh. Use quarry textures unless given a complete finish table."""
+    doc = dict(asset={"version": "2.0", "generator": generator}, nodes=[dict(mesh=0, name=name)],
+               scenes=[dict(nodes=[0])], scene=0, accessors=[], bufferViews=[], materials=[], meshes=[dict(primitives=[])])
+    if materials is None:
+        pictures = ["stone", "normal", "orm"]
+        if "Timber" in slots:
+            pictures.append("grain")
+        doc["textures"] = [dict(source=i) for i in range(len(pictures))]
+        doc["images"] = [dict(uri=f"textures/object_quarry_{s}.png") for s in pictures]
     data = bytearray()
 
     def attr(arr, typ, component=5126):
@@ -159,14 +166,14 @@ def export(folder, name, town):
                      TEXCOORD_0=attr(v[:, 6:8], "VEC2"), COLOR_0=attr(v[:, 8:12], "VEC4", 5121))
         prim = dict(attributes=attrs, indices=attr(ind.ravel(), "SCALAR", 5123), material=len(doc["materials"]))
         doc["meshes"][0]["primitives"].append(prim)
-        doc["materials"].append(object_finishes.material("site", slot))
+        doc["materials"].append(materials[slot] if materials is not None else object_finishes.material("site", slot))
     data.extend(bytes(-len(data) % 4))
     doc["buffers"] = [dict(byteLength=len(data))]
     js = json.dumps(doc, separators=(",", ":")).encode()
     js += b" "*(-len(js) % 4)
     content = struct.pack("<I4s", len(js), b"JSON")+js+struct.pack("<I4s", len(data), b"BIN\0")+data
     (folder/(name+".glb")).write_bytes(struct.pack("<4sII", b"glTF", 2, 12+len(content))+content)
-    print(name, len(p), span.round(2), *np.unique(slots))
+    print(name, len(p), np.ptp(p, axis=(0, 1)).round(2), *np.unique(slots))
 
 
 def assemble(folder, selected=None, faction=None):

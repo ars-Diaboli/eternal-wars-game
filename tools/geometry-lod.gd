@@ -48,7 +48,8 @@ func run():
             push_error("Invalid geometry row " + str(row))
             quit(1)
             return
-        if row[1] == "source":
+        # Town plots use their layout's hero camera, not this adventure camera.
+        if row[1] in ["source", "town-screen"]:
             row.resize(header.size())
             results.append(row)
             continue

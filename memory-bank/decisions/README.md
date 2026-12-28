@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-807**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-810**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -21,7 +21,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 81 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 22 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
-| [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 53 |
+| [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 56 |
 | [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 11 |
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
@@ -334,7 +334,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [298](heroes.md#adr-298-campaign-heroes-more-varied-portraits-about-a-third-women-owner-2026-11-22) | heroes | Campaign heroes, more varied portraits, about a third women (owner, 2026-11-22) | implemented |
 | [299](presentation-portraits.md#adr-299-hero-portraits-womens-hair-medium-to-long-a-pose-of-each-kind-on-every-sheet-owner-adr-298-2026-11-22) | presentation-portraits | Hero portraits: women's hair medium to long, a pose of each kind on every sheet (owner, ADR-298, 2026-11-22) | accepted |
 | [300](presentation-towns.md#adr-300-town-screen-step-3-task-2-greybox-layouts-for-the-eight-towns-after-their-key-paintings-the-layout-check-in-the-game-the-towns-painting-as-the-sky-adr-246-adr-292-adr-297-2026-11-22) | presentation-towns | Town screen step 3, task 2: greybox layouts for the eight towns after their key paintings, the layout check in the game, the town's painting as the sky (ADR-246, ADR-292, ADR-297, 2026-11-22) | implemented |
-| [301](presentation-towns.md#adr-301-town-screen-step-3-task-3-plot-states-walls-as-the-siege-has-them-streets-by-the-town-hall-banners-and-the-garrison-heros-banner-town-15-town-19-town-22-adr-291-2026-11-22) | presentation-towns | Town screen step 3, task 3: plot states, walls as the siege has them, streets by the town hall, banners and the garrison hero's banner (TOWN-15, TOWN-19, TOWN-22, ADR-291, 2026-11-22) | implemented |
+| [301](presentation-towns.md#adr-301-town-screen-step-3-task-3-plot-states-walls-as-the-siege-has-them-streets-by-the-town-hall-banners-and-the-garrison-heros-banner-town-15-town-19-town-22-adr-291-2026-11-22) | presentation-towns | Town screen step 3, task 3: plot states, walls as the siege has them, streets by the town hall, banners and the garrison hero's banner (TOWN-15, TOWN-19, TOWN-22, ADR-291, 2026-11-22) | implemented, superseded in part by ADR-809 |
 | [302](presentation-towns.md#adr-302-town-screen-step-3-task-4-the-town-camera-turned-25-round-the-town-and-zoomed-in-two-steps-by-the-lens-easing-toward-a-building-behind-its-window-town-14-adr-292-2026-11-22) | presentation-towns | Town screen step 3, task 4: the town camera, turned ±25° round the town and zoomed in two steps by the lens, easing toward a building behind its window (TOWN-14, ADR-292, 2026-11-22) | implemented |
 | [303](heroes.md#adr-303-academy-heroes-three-dwarves-five-djinn-a-naga-and-a-golem-owner-adr-298-2026-11-22) | heroes | Academy heroes: three dwarves, five djinn, a naga and a golem (owner, ADR-298, 2026-11-22) | implemented |
 | [304](presentation-towns.md#adr-304-town-screen-step-3-tasks-5-and-6-the-bronze-outline-picking-unused-land-the-ring-of-plots-show-in-town-and-the-construction-scene-town-14-town-15-adr-090-adr-292-2026-11-23) | presentation-towns | Town screen step 3, tasks 5 and 6: the bronze outline, picking unused land, the ring of plots, "Show in town" and the construction scene (TOWN-14, TOWN-15, ADR-090, ADR-292, 2026-11-23) | implemented |
@@ -840,3 +840,6 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [804](presentation-assets.md#adr-804-common-roadside-services-and-ten-town-exteriors-2026-12-28) | presentation-assets | Common roadside services and ten town exteriors (2026-12-28) | implemented |
 | [805](presentation-portraits.md#adr-805-haven-field-tunics-and-ten-approved-creature-portraits-2026-12-28) | presentation-portraits | Haven field tunics and ten approved creature portraits (2026-12-28) | accepted |
 | [806](presentation-portraits.md#adr-806-complete-the-haven-portrait-set-with-distinct-upgrade-poses-2026-12-28) | presentation-portraits | Complete the Haven portrait set with distinct upgrade poses (2026-12-28) | implemented |
+| [807](presentation-assets.md#adr-807-start-town-screen-models-with-space-for-two-more-unique-buildings-2026-12-28) | presentation-assets | Start town screen models with space for two more unique buildings (2026-12-28) | implemented |
+| [808](presentation-assets.md#adr-808-model-every-town-building-level-and-join-the-streets-to-the-painted-skyline-2026-12-28) | presentation-assets | Model every town building level and join the streets to the painted skyline (2026-12-28) | implemented, superseded in part by ADR-809 |
+| [809](presentation-assets.md#adr-809-open-the-edges-of-every-town-screen-to-the-landscape-2026-12-28) | presentation-assets | Open the edges of every town screen to the landscape (2026-12-28) | implemented |

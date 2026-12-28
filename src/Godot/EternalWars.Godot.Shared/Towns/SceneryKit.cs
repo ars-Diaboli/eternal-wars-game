@@ -4,44 +4,31 @@ using Godot;
 namespace EternalWars.Godot.Shared.Towns;
 
 /// <summary>
-/// The town scene's greybox pieces besides the plot blocks (the town screen plan's step 3, task 3, ADR-301): scaffolding, citizens' homes, houses
-/// and streets, wall sections, the gatehouse, towers, the moat and banners, in the town's siege look (<see cref="SiegeLook"/>, ADR-144) so the town
-/// looks as it fights. Placeholder shapes and colours, replaced by the faction's kit (step 4).
+/// Scaffolding, fallback homes and owner banners (ADR-301, ADR-809).
 /// </summary>
 internal static class SceneryKit
 {
     /// <summary>Scaffold timber.</summary>
     private static readonly Color Timber = new(0.58f, 0.44f, 0.27f);
 
-    private static readonly Dictionary<(Color, bool), StandardMaterial3D> Materials = [];
+    private static readonly Dictionary<Color, StandardMaterial3D> Materials = [];
 
-    /// <summary>A solid material of <paramref name="color"/>, shared; <paramref name="glows"/> lights it from within (a lava moat).</summary>
-    public static StandardMaterial3D Material(Color color, bool glows = false)
+    private static StandardMaterial3D Material(Color color)
     {
-        if (!Materials.TryGetValue((color, glows), out var material))
+        if (!Materials.TryGetValue(color, out var material))
         {
             material = new StandardMaterial3D { AlbedoColor = color, Roughness = 0.9f };
-            if (color.A < 1)
-            {
-                (material.Transparency, material.Roughness, material.Metallic) = (BaseMaterial3D.TransparencyEnum.Alpha, 0.1f, 0.1f);
-            }
-
-            if (glows)
-            {
-                (material.EmissionEnabled, material.Emission, material.EmissionEnergyMultiplier) = (true, color, 2.5f);
-            }
-
-            Materials[(color, glows)] = material;
+            Materials[color] = material;
         }
 
         return material;
     }
 
     /// <summary>A box of <paramref name="size"/> standing on <paramref name="at"/> (its bottom's centre).</summary>
-    public static MeshInstance3D Box(string name, Vector3 at, Vector3 size, Color color, float yawDegrees = 0, bool glows = false) => new()
+    public static MeshInstance3D Box(string name, Vector3 at, Vector3 size, Color color, float yawDegrees = 0) => new()
     {
         Name = name,
-        Mesh = new BoxMesh { Size = size, Material = Material(color, glows) },
+        Mesh = new BoxMesh { Size = size, Material = Material(color) },
         Position = at + (Vector3.Up * size.Y / 2),
         RotationDegrees = new Vector3(0, yawDegrees, 0),
     };
@@ -100,24 +87,6 @@ internal static class SceneryKit
         var node = new Node3D { Name = "House", Position = at, RotationDegrees = new Vector3(0, yawDegrees, 0) };
         node.AddChild(Box("Walls", Vector3.Zero, size, look.Stone.Lerp(look.Yard, 0.35f)));
         Roof(node, look, size.X, size.Z, size.Y);
-        return node;
-    }
-
-    /// <summary>A strip of street, <paramref name="size"/> wide × long, along the holder's Z.</summary>
-    public static MeshInstance3D Street(SiegeLook look, Vector2 size) =>
-        Box("Paving", new Vector3(0, 0.02f, 0), new Vector3(size.X, 0.06f, size.Y), look.Yard.Lerp(look.Stone, 0.3f));
-
-    /// <summary>A round tower of <paramref name="height"/> standing on <paramref name="at"/>, under the town's roof.</summary>
-    public static Node3D Tower(SiegeLook look, Vector3 at, float radius, float height)
-    {
-        var node = new Node3D { Name = "Tower", Position = at };
-        node.AddChild(new MeshInstance3D
-        {
-            Name = "Body",
-            Mesh = new CylinderMesh { TopRadius = radius, BottomRadius = radius * 1.08f, Height = height, RadialSegments = 12, Material = Material(look.Stone.Darkened(0.05f)) },
-            Position = Vector3.Up * height / 2,
-        });
-        Roof(node, look, radius * 2.2f, radius * 2.2f, height);
         return node;
     }
 

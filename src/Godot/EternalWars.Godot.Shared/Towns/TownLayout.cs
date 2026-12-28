@@ -53,7 +53,7 @@ internal sealed class TownLayout
     /// <summary>The plots, by their markers' names (<see cref="TownOverview.PlotNode"/>).</summary>
     public IReadOnlyDictionary<string, TownPlot> Plots => _plots;
 
-    /// <summary>The streets, houses, walls and banners (ADR-301).</summary>
+    /// <summary>The landscape, houses and banners (ADR-301, ADR-809).</summary>
     public TownDressing Dressing { get; }
 
     /// <summary>The hero shot, in the scene's space.</summary>

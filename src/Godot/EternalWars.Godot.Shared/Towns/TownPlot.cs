@@ -1,5 +1,4 @@
 using EternalWars.Core.Domain.Towns;
-using EternalWars.Godot.Shared.Battle;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Towns;
@@ -11,8 +10,8 @@ namespace EternalWars.Godot.Shared.Towns;
 /// or the nearest lower level's), the layout's <c>Model</c>, or a procedural block sized by the building's kind with a roof and a sign
 /// (<see cref="PlotBlock"/>). What a plot shows follows its state (TOWN-15, ADR-291, ADR-301): a plot not built, or a closed line, is unused
 /// land (its <c>Land</c> child when the layout has one, else the layout's ground), with nothing to pick; a plot built today stands in
-/// scaffolding; a closed line once the town has the Capitol shows the citizens' homes (its <c>Homes</c> child, else a few greybox houses in the
-/// town's look), with nothing to pick. Without a <c>Hover</c> the plot picks by a box around what it shows. Unused land the town can still build
+/// scaffolding; a closed line once the town has the Capitol shows the citizens' homes (its <c>Homes</c> child or the faction's village),
+/// with nothing to pick. Without a <c>Hover</c> the plot picks by a box around what it shows. Unused land the town can still build
 /// on (<see cref="PlotInfo.Buildable"/>) picks too (ADR-304), by its <c>Hover</c> or a box the size of its greybox block. The scene outlines the
 /// building under the pointer (<see cref="Outline"/>), shows a translucent ghost of a level not built yet (<see cref="ShowGhost"/>) and raises
 /// a new building out of the ground in its construction scene (<see cref="BeginRise"/>).
@@ -75,7 +74,7 @@ internal sealed class TownPlot
     public Vector3 Focus => Marker.GetNodeOrNull<Node3D>("Focus")?.GlobalPosition ?? Marker.GlobalPosition + new Vector3(0, 3, 0);
 
     /// <summary>Shows the plot as <paramref name="info"/> says; rebuilt only when its state or level changed.</summary>
-    public void Show(PlotInfo info, BuildingKind kind, int? tier, string townType)
+    public void Show(PlotInfo info, BuildingKind kind, int? tier, string townType, TownDressing dressing)
     {
         Info = info;
         _kind = (kind, tier, townType);
@@ -102,7 +101,7 @@ internal sealed class TownPlot
             else
             {
                 var block = PlotBlock.Size(kind, tier);
-                _extra = SceneryKit.Homes(SiegeLook.Of(townType), new Vector2(Mathf.Max(block.X, 7), Mathf.Max(block.Z, 7)));
+                _extra = dressing.Homes(new Vector2(Mathf.Max(block.X, 7), Mathf.Max(block.Z, 7)));
                 Marker.AddChild(_extra);
             }
 
@@ -122,6 +121,18 @@ internal sealed class TownPlot
         Aabb bounds;
         if (LoadModel(townType, info) is { } model)
         {
+            // Keep the layout's pool of light with the built landmark, including during its rise.
+            // The fallback stays hidden. A ghost should never illuminate an empty plot.
+            if (_model is not null)
+            {
+                foreach (var light in _model.GetChildren().OfType<Light3D>())
+                {
+                    var copy = (Light3D)light.Duplicate();
+                    copy.Transform = _model.Transform * light.Transform;
+                    model.AddChild(copy);
+                }
+            }
+
             _look = model;
             Marker.AddChild(model);
             bounds = BoundsOf(model);

@@ -144,6 +144,31 @@ if (!$List) {
     $layouts | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $fullTownMap
 }
 
+# Compare matching layouts with upgraded dwellings and with the other tier-two and tier-four lines.
+$upgradedTownMap = Join-Path $Out 'upgraded-towns.ewmap.json'
+$alternateTownMap = Join-Path $Out 'alternate-towns.ewmap.json'
+if (!$List) {
+    $upgrades = Get-Content -Raw -LiteralPath $townLayoutsMap | ConvertFrom-Json -AsHashtable
+    $towns = $upgrades.objects | Where-Object { $_.kind -eq 'town' -and $_.owner -eq 0 }
+    foreach ($town in $towns) {
+        foreach ($line in @($town.dwellings.Keys)) { $town.dwellings[$line] = 2 }
+    }
+    $upgrades | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $upgradedTownMap
+    $lines = Import-Csv (Join-Path $root 'src/Core/data/creatures.csv') | Where-Object upgrade
+    foreach ($town in $towns) {
+        foreach ($tier in 2, 4) {
+            $choices = $lines | Where-Object { "town.$($_.town)" -eq $town.definition -and $_.tier -eq $tier }
+            $built, $other = $choices | Sort-Object { !$town.dwellings.Contains($_.id) }
+            if (!$town.dwellings.Contains($built.id) -or $town.dwellings.Contains($other.id)) {
+                throw "Expected one chosen dwelling at tier $tier in $($town.name)"
+            }
+            $town.dwellings.Remove($built.id)
+            $town.dwellings[$other.id] = 2
+        }
+    }
+    $upgrades | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $alternateTownMap
+}
+
 # Exercise the same gate at each fort level without maintaining copies of Stonewatch.
 $fortMap = Join-Path $Out 'fort.ewmap.json'
 $citadelMap = Join-Path $Out 'citadel.ewmap.json'
@@ -369,10 +394,10 @@ $scenarios = @(
     # goes through the other seven, a while at each, then round them all again; Escape leaves. With the memory setting's Keep less (ADR-558) one
     # layout is kept and the video memory stays level, each town of another type loading behind the loading panel; with Auto (the default) the
     # layouts are kept while the game's video memory leaves room for one more under the preset budget, the ones used longest ago going past it.
-    @{ Name = 'game-town-budget'; App = 'EternalWars.Game'; Frames = 300; Map = $townLayoutsMap; Args = @('--budget=2560x1440')
+    @{ Name = 'game-town-budget'; App = 'EternalWars.Game'; Frames = 300; Map = $upgradedTownMap; Args = @('--budget=2560x1440')
        Settings = '{ "interface": { "memory": "KeepLess" } }'
        Input = '3:key:Enter;12:key:T;34:key:Bracketright;56:key:Bracketright;78:key:Bracketright;100:key:Bracketright;122:key:Bracketright;144:key:Bracketright;166:key:Bracketright;188:key:Bracketright;200:key:Bracketright;212:key:Bracketright;224:key:Bracketright;236:key:Bracketright;248:key:Bracketright;260:key:Bracketright;272:key:Bracketright;290:key:Escape' },
-    @{ Name = 'game-town-budget-kept'; App = 'EternalWars.Game'; Frames = 300; Map = $townLayoutsMap; Args = @('--budget=2560x1440')
+    @{ Name = 'game-town-budget-kept'; App = 'EternalWars.Game'; Frames = 300; Map = $upgradedTownMap; Args = @('--budget=2560x1440')
        Input = '3:key:Enter;12:key:T;34:key:Bracketright;56:key:Bracketright;78:key:Bracketright;100:key:Bracketright;122:key:Bracketright;144:key:Bracketright;166:key:Bracketright;188:key:Bracketright;200:key:Bracketright;212:key:Bracketright;224:key:Bracketright;236:key:Bracketright;248:key:Bracketright;260:key:Bracketright;272:key:Bracketright;290:key:Escape' },
     # The loading panel (ADR-558): with Keep less, T opens the first town (its layout loaded at the turn's start), ] the next, of another type,
     # whose layout is neither kept nor loaded: "Loading the town…" over the screen's backdrop for a frame, then its scene; Escape.
@@ -539,9 +564,12 @@ $scenarios = @(
     # (each layout loaded, every plot shown; a layout without a plot for one of its town's buildings or lines reports an error); Escape leaves.
     @{ Name = 'game-town-layouts'; App = 'EternalWars.Game'; Frames = 104; Map = $townLayoutsMap
        Input = '3:key:Enter;12:key:T;24:key:Bracketright;34:key:Bracketright;44:key:Bracketright;54:key:Bracketright;64:key:Bracketright;74:key:Bracketright;84:key:Bracketright;96:key:Escape' },
-    # The town scene's states (ADR-301): four Haven towns, T opens the village (Village Hall, no fort: no walls, the village's houses), ] the
-    # town (Town Hall, Fort: wall and gate, more houses), ] the city (City Hall, Citadel: the moat), ] the Capitol (Castle: towers with
-    # banners; the two closed dwelling lines show citizens' homes); Escape leaves.
+    @{ Name = 'game-town-upgrades'; App = 'EternalWars.Game'; Frames = 104; Map = $upgradedTownMap
+       Input = '3:key:Enter;12:key:T;24:key:Bracketright;34:key:Bracketright;44:key:Bracketright;54:key:Bracketright;64:key:Bracketright;74:key:Bracketright;84:key:Bracketright;96:key:Escape' },
+    @{ Name = 'game-town-alternates'; App = 'EternalWars.Game'; Frames = 104; Map = $alternateTownMap
+       Input = '3:key:Enter;12:key:T;24:key:Bracketright;34:key:Bracketright;44:key:Bracketright;54:key:Bracketright;64:key:Bracketright;74:key:Bracketright;84:key:Bracketright;96:key:Escape' },
+    # Four stages of Haven (ADR-301, ADR-809). T opens the village. Step through Fort, Citadel and Castle with ].
+    # Houses fill the streets and the two closed plots at Capitol level. The lakeside stays open at every step.
     @{ Name = 'game-town-states'; App = 'EternalWars.Game'; Frames = 60; Map = $townStatesMap
        Input = '3:key:Enter;12:key:T;24:key:Bracketright;34:key:Bracketright;44:key:Bracketright;54:key:Escape' },
     # Switching towns (ADR-296): T opens Castlebridge, ] opens Dawnford, [ comes back, ] goes on again; Escape leaves.

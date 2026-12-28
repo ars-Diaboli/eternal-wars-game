@@ -7,6 +7,8 @@
 
 - [Haven creature portraits](../docs/content/prompts/creature-icons/haven.md) (ADR-805, ADR-806). All nine pairs are installed. Keep the guard outlines and both world paint sizes aligned with the [approved set](../docs/content/art/creature-portrait-review-2026-12-28-haven.csv).
 
+- [Town models and camera views](../docs/papers/town-models/README.md) (ADR-807, ADR-808, ADR-809). Keep the edges open to the scenery and the [two reserved sites](../docs/technical/content-authoring.md#town-layouts) clear. Check both dwelling choices and measure the complete frame.
+
 - [Map artifacts](../docs/papers/artifact-depth/README.md#equipment-relics-and-rarity-markers) (ADR-799). Check all 117 inventory paintings and the three generic tier markers with the [artifact workshop](../docs/technical/asset-pipeline.md#named-artifacts).
 
 - [Roadside services and ten town exteriors](../docs/technical/asset-pipeline.md#roadside-services-and-town-exteriors) (ADR-804). Check courtyard additions and forge smoke in developed towns. Conflux and Dragon Utopia have exterior art only.

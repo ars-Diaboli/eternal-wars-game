@@ -59,6 +59,9 @@
 | [751](#adr-751-industrial-buildings-follow-known-town-gates-2026-12-22) | Industrial buildings follow known town gates (2026-12-22) | implemented |
 | [799](#adr-799-solid-map-artifacts-with-inventory-paint-2026-12-27) | Solid map artifacts with inventory paint (2026-12-27) | implemented |
 | [804](#adr-804-common-roadside-services-and-ten-town-exteriors-2026-12-28) | Common roadside services and ten town exteriors (2026-12-28) | implemented |
+| [807](#adr-807-start-town-screen-models-with-space-for-two-more-unique-buildings-2026-12-28) | Start town screen models with space for two more unique buildings (2026-12-28) | implemented |
+| [808](#adr-808-model-every-town-building-level-and-join-the-streets-to-the-painted-skyline-2026-12-28) | Model every town building level and join the streets to the painted skyline (2026-12-28) | implemented, superseded in part by ADR-809 |
+| [809](#adr-809-open-the-edges-of-every-town-screen-to-the-landscape-2026-12-28) | Open the edges of every town screen to the landscape (2026-12-28) | implemented |
 
 ### ADR-208: Map objects are drawn in batches; captions show nearby or under the pointer (ADR-031, ADR-207, 2026-11-18)
 **Status**: implemented. Rendering only: no rule, save or map format changes.
@@ -969,3 +972,37 @@ dwellings and the existing rules for visibility, entrances and ownership.
 Give each town its own skyline, courtyard and focal landmark. Fit the ten exteriors to
 the same recessed gate and free corners. Check Conflux and Dragon Utopia as art assets
 without registering playable towns. See the [workshop](../../docs/technical/asset-pipeline.md#roadside-services-and-town-exteriors).
+
+### ADR-807: Start town screen models with space for two more unique buildings (2026-12-28)
+
+**Status**: implemented
+
+Give each playable town a distinct hall, fort and landmark based on its key painting.
+Keep the hall and fort separate so the skyline works before fortification and the player
+can build and select each independently. Reserve two sites in every [layout](../../docs/technical/content-authoring.md#town-layouts)
+without adding choices to the game. Use a [two million triangle ceiling](../../docs/technical/geometry.md#town-screen-models)
+for each town's source building models, including room for both future buildings. This leaves
+the per-model limits, frame budget and adventure exteriors intact. Judge the art in the
+[town camera](../../docs/papers/town-models/README.md) as well as in isolation.
+
+### ADR-808: Model every town building level and join the streets to the painted skyline (2026-12-28)
+
+**Status**: implemented, superseded in part by ADR-809
+
+Give every building and creature line its own [model for each level](../../docs/technical/content-authoring.md#town-layouts)
+so a purchase changes what the player sees, including on the two alternative dwelling lines.
+Use the faction paintings for silhouettes, materials and light. Reuse smaller houses and
+settlements from the scenery catalogue around the plots, dress the ramparts and connect
+the keep to the street. Let the painted distance show through behind the working buildings.
+Test both dwelling choices in play and [compare levels](../../docs/papers/town-models/README.md)
+at a consistent scale. Keep ADR-807's limits and sites.
+
+### ADR-809: Open the edges of every town screen to the landscape (2026-12-28)
+
+**Status**: implemented
+
+Supersedes the outer wall treatment in ADR-301 and ADR-808. The second fortification
+line covered much of the landscape and competed with the keep for attention. Keep
+the [town screen](../../docs/design/presentation/towns.md#town-screen) open to the
+surrounding scenery at all stages. Show fort upgrades on their own plot and build
+siege geometry only on the battlefield. Preserve all combat rules.

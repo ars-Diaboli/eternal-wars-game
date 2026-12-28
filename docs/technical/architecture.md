@@ -367,9 +367,10 @@ writes each candidate in its viewer's projection and reuses the bytes used for h
   building's model for its level, the layout's own `Model`, or a `PlotBlock`. It refreshes its plots on the building events and the new
   day. Picking is a ray against the plots' hover boxes, not physics, so it works in the frame a plot appears. A layout missing a
   plot reports an error when it loads; the town type's `bg_town_<town>` painting, when there is one, replaces the layout's sky
-  (`town_sky.gdshader`, ADR-300). Around the plots `TownDressing` shows the core's `TownScenery` (ADR-301): the layout's wall line
-  built as the siege has it (`SiegeRules.Create`), the street groups by the town hall's level, banners in the owner's colour and
-  the garrison hero's banner; `TownPlot` adds scaffolding the day a building goes up and the citizens' homes (`SceneryKit`). The camera
+  (`town_sky.gdshader`, ADR-300). `TownDressing` builds the surrounding landscape when loading the layout.
+  The core's `TownScenery` supplies the settlement level and banner details (ADR-301, ADR-809).
+  The fort's plot shows its upgrade level. Siege geometry stays in battle. `TownPlot` adds scaffolding the day
+  a building goes up and places citizens' homes on closed plots at Capitol level. The camera
   (ADR-302) rests at the hero shot, turns and zooms (`Turn`, `Zoom`, by the town screen's keys and wheel) and eases toward a building
   behind its window (`FocusOn`, `Unfocus`). Hover and pick (ADR-304): the hovered building's meshes get `town_outline.gdshader` as their
   material overlay; plots the core marks `PlotInfo.Buildable` pick too and show a ghost (`TownPlot.ShowGhost`, also "Show in town",

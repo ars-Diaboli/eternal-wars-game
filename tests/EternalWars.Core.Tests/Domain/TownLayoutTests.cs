@@ -7,7 +7,7 @@ namespace EternalWars.Core.Tests.Domain;
 
 /// <summary>
 /// The town layout scenes (<c>scenes/towns/&lt;town&gt;.tscn</c>, ADR-297): each holds a plot marker for every building and dwelling line its town
-/// type has, named after <see cref="TownOverview.PlotNode"/>, so the 3D town scene can show every plot, and the wall line and street markers
+/// type has, named after <see cref="TownOverview.PlotNode"/>, so the 3D town scene can show every plot, and the street markers
 /// of its scenery (ADR-301). Read from the scene files as text.
 /// </summary>
 public partial class TownLayoutTests
@@ -58,16 +58,46 @@ public partial class TownLayoutTests
     }
 
     [Theory]
+    [Trait("Category", "Guard")]
     [MemberData(nameof(Layouts))]
-    public void ALayout_HasAWallLineWithAGate_AStreetFromIt_AndHousesForEachStep(string townType)
+    public void EveryBuildingAndDwellingLevelHasAnImportedModel(string townType)
+    {
+        var state = Create([.. Enumerable.Repeat("..........", 10)]);
+        var town = AddTown(state, townType, 0, 0, Blue);
+        var catalog = TownRules.Buildings(state, town);
+        var folder = Path.Combine(LayoutFolder(), "..", "..", "models", "towns", townType);
+        var expected = new HashSet<string>();
+        foreach (var plot in TownOverview.PlotsOf(state, town))
+        {
+            var levels = catalog.MaxLevel(plot.Building);
+            if (plot.Line is { } id && TownRules.Lines(state, town).Single(line => line.Id == id).UpgradesTo is null)
+            {
+                levels = 1;
+            }
+
+            for (var level = 1; level <= levels; level++)
+            {
+                var name = $"{plot.Id}_{level}.glb";
+                expected.Add(name);
+                var sidecar = Path.Combine(folder, name + ".import");
+                Assert.True(File.Exists(sidecar), $"Missing import for {townType}/{name}");
+                Assert.Contains($"source_file=\"res://shared/models/towns/{townType}/{name}\"", File.ReadAllText(sidecar));
+            }
+        }
+
+        Assert.Equal(expected.Order(), Directory.EnumerateFiles(folder, "*.glb").Select(f => Path.GetFileName(f)).Order());
+    }
+
+    [Theory]
+    [MemberData(nameof(Layouts))]
+    public void ALayout_HasOpenEdgesAndHousesForEachStep(string townType)
     {
         var scene = File.ReadAllText(Path.Combine(LayoutFolder(), townType + ".tscn"));
         var nodes = SceneNode().Matches(scene).Select(m => (Name: m.Groups["name"].Value, Parent: m.Groups["parent"].Value)).ToList();
 
-        var walls = nodes.Where(n => n.Name == "Walls").Select(n => n.Parent == "." ? "Walls" : $"{n.Parent}/Walls").ToList();
-        Assert.True(walls.Count == 1, $"{townType}.tscn needs one Walls node (ADR-301)");
-        Assert.True(nodes.Count(n => n.Parent == walls[0] && n.Name.StartsWith("Post", StringComparison.Ordinal)) >= 2, $"{townType}.tscn: the wall needs two posts");
-        Assert.Contains(nodes, n => n.Parent == walls[0] && n.Name == "Gate");
+        Assert.DoesNotContain(nodes, n => n.Name == "Walls" && n.Parent is "." or "Scenery");
+        Assert.DoesNotContain(nodes, n => n.Parent == "Scenery/Walls");
+        Assert.DoesNotContain(nodes, n => n.Parent == "Land" && n.Name is "WallLeft" or "WallRight" or "GateDoors");
         Assert.True(nodes.Count(n => n.Name == "Streets") == 1, $"{townType}.tscn needs one Streets node (ADR-301)");
         foreach (var step in new[] { Settlement.Village, Settlement.Town, Settlement.City })
         {
@@ -75,8 +105,6 @@ public partial class TownLayoutTests
                 nodes.Any(n => n.Parent.EndsWith($"Streets/{step}", StringComparison.Ordinal) && n.Name.StartsWith("House", StringComparison.Ordinal)),
                 $"{townType}.tscn has no houses for the {step}");
         }
-
-        Assert.Contains(nodes, n => n.Parent.EndsWith("Streets/Village", StringComparison.Ordinal) && n.Name.StartsWith("Street", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -152,26 +152,56 @@ in the game, `TownScene3D` reports an error when it loads a layout without a plo
 `game-town-layouts`, which opens a fully built town of each type). Every playable town type has a layout (ADR-300); a town type without
 one shows the key painting.
 
+Start with the [key painting](../content/faction-art.md) and check the [town model study](../papers/town-models/README.md)
+at both turn limits. Ship a separate mesh for each plot and level (ADR-807, ADR-808).
+For dwellings, use the base creature's ID with its dot in the filename, for example
+`dwelling-haven.archer_2.glb`. Only the marker replaces that dot with an underscore.
+Fit the hall with and without the fort. Put local lights directly under the plot's `Model`
+so the built mesh inherits them during construction. Preview ghosts stay unlit.
+
+Keep the `Town/ReserveA` and `Town/ReserveB` markers clear for future unique buildings.
+Each marks the ground centre of a 5 × 5 m footprint with 6 m of height. Without the `plot_`
+prefix these guides have no pick box, construction option or effect on the camera pivot.
+Check ground, paths, neighbouring silhouettes and picking again when a real building takes a site.
+
+Run `python tools/town-models.py src/Godot/EternalWars.Godot.Assets/models/towns` to regenerate
+the models from the building and creature catalogues. Append `--town haven` for one town
+or `--town haven --plot mage-guild` for all levels of one plot. For new files, import once to
+create the Godot sidecars, then run the generator again to bind the shared structural finishes.
+Import in all three apps and run `python tools/test_town_models.py` and the
+[geometry audit](geometry.md#town-screen-models) before the rendered checks.
+
 The town type's painting `textures/ui/backgrounds/towns/bg_town_<town>.jpg`, once it exists, is the sky of a layout whose
 `WorldEnvironment` has a sky (`shaders/town_sky.gdshader`): its middle where the hero shot looks and its horizon on the horizon. The root's
 metadata `sky_span` (the painting's width in radians, 2.1) and `sky_horizon` (its horizon's height from the bottom, 0.35) adjust the fit.
 Without the painting the layout's own sky shows.
 
-Besides the plots a layout holds the town's scenery (ADR-301), shown as the town has it (`TownScenery`); every piece is a marker that
-`TownDressing` builds in the town's siege look, unless the marker has children of its own (the layout's art):
+When a painting is in use, `TownGround` blends the ground into the same panorama beyond
+the buildings. Keep fallback scenery under the land node in the `TownBackdrop` group so that
+the editor landscape gives way to the finished scene in play.
+Align the horizon to the distant hills above the roofs. Check the road from
+the market through the central fork to the foot of the keep in the game camera. If a plot
+moves across a route, adjust the lanes in `town_ground.gdshader` and the stairs in
+`TownApproach`. Keep the Bestiary's elevated Shell Wall approach clear.
+
+Keep the town perimeter open at all settlement and fort levels (ADR-809). Frame the side
+and back of the settlement with scenery from its painting. Leave breaks between groups
+for sightlines to the distance. Use the fort plot for the keep's defences. Siege walls,
+their towers, gates and moat belong to the battlefield.
+
+`TownDressing` uses `TownScenery` for settlement growth and banners (ADR-301).
+Markers with their own children show the layout's art.
 
 | Node | Meaning |
 |---|---|
-| `Walls` with `Post0`, `Post1`, … and `Gate` (`Marker3D`s) | the wall's line in order and its gate: sections, gatehouse, moat outside (away from the plots) and towers, as the siege has them |
 | `Streets/Village`, `Streets/Town`, `Streets/City` | shown from that settlement on (the town hall's level 1, 2, 3) |
-| `Street*` in a street group | a strip of paving; metadata `size` (`Vector2`, width × length along the marker's Z) |
-| `House*` in a street group | a house; metadata `size` (`Vector3`) |
+| `House*` in a street group | a cottage from the scenery catalogue fitted to the marker's `size` (`Vector3`) |
 | `Banner*` in a street group | a banner in the owner's colour with the faction's charge |
 | `HeroBanner` | where the garrison hero's banner flies; without it, on top of the town hall's plot |
 | a plot's `Land` | shown while the plot is not built or its line is closed |
-| a plot's `Homes` | the citizens' homes on a closed line once the town has the Capitol; without it, a few greybox houses |
+| a plot's `Homes` | the citizens' homes on a closed line once the town has the Capitol. Defaults to the faction's village model |
 
-`TownLayoutTests` fails on a layout without a `Walls` line (two posts and a gate) or without houses for each settlement.
+`TownLayoutTests` checks for open edges and houses for each settlement.
 
 ### Editing heroes
 `heroes.csv` (ADR-048).

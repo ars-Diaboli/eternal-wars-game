@@ -185,6 +185,7 @@ size = Vector3(5.6, 5, 1)
 size = Vector3(5, 4.4, 1.8)
 
 [node name="Haven" type="Node3D"]
+metadata/sky_horizon = 0.81
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("environment")
@@ -204,6 +205,14 @@ fov = 40.0
 far = 1500.0
 
 [node name="Town" type="Node3D" parent="."]
+
+[node name="ReserveA" type="Marker3D" parent="Town"]
+position = Vector3(-11.5, 0, 16)
+metadata/size = Vector3(5, 6, 5)
+
+[node name="ReserveB" type="Marker3D" parent="Town"]
+position = Vector3(13, 0, 17)
+metadata/size = Vector3(5, 6, 5)
 
 [node name="plot_town-hall" type="Marker3D" parent="Town"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 7, -21)
@@ -493,27 +502,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -500)
 size = Vector3(1400, 1, 1200)
 material = SubResource("grass")
 
-[node name="Lake" type="CSGBox3D" parent="Town"]
+[node name="Lake" type="CSGBox3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -78, 0.03, -40)
 size = Vector3(120, 0.1, 260)
 material = SubResource("water")
 
-[node name="Shore" type="CSGBox3D" parent="Town"]
+[node name="Shore" type="CSGBox3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -20, 0.02, 10)
 size = Vector3(8, 0.06, 40)
 material = SubResource("meadow")
 
-[node name="PathMain" type="CSGBox3D" parent="Town"]
+[node name="PathMain" type="CSGBox3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(0.90631, 0, -0.42262, 0, 1, 0, 0.42262, 0, 0.90631, 2, 0.04, 6)
 size = Vector3(2.2, 0.05, 30)
 material = SubResource("path")
 
-[node name="PathCastle" type="CSGBox3D" parent="Town"]
+[node name="PathCastle" type="CSGBox3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(0.46947, 0, -0.88295, 0, 1, 0, 0.88295, 0, 0.46947, 12, 0.04, -4)
 size = Vector3(2.2, 0.05, 22)
 material = SubResource("path")
 
-[node name="PathChurch" type="CSGBox3D" parent="Town"]
+[node name="PathChurch" type="CSGBox3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -6, 0.04, 1)
 size = Vector3(2.0, 0.05, 14)
 material = SubResource("path")
@@ -1487,7 +1496,7 @@ sides = 7
 material = SubResource("pine")
 cone = true
 
-[node name="Mountain0" type="CSGCylinder3D" parent="Town"]
+[node name="Mountain0" type="CSGCylinder3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -260, 29, -620)
 radius = 170
 height = 62
@@ -1495,7 +1504,7 @@ sides = 9
 material = SubResource("mountain")
 cone = true
 
-[node name="Snow0" type="CSGCylinder3D" parent="Town"]
+[node name="Snow0" type="CSGCylinder3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -260, 50.7, -620)
 radius = 51.0
 height = 18.6
@@ -1503,7 +1512,7 @@ sides = 9
 material = SubResource("snow")
 cone = true
 
-[node name="Mountain1" type="CSGCylinder3D" parent="Town"]
+[node name="Mountain1" type="CSGCylinder3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 37, -660)
 radius = 180
 height = 78
@@ -1511,7 +1520,7 @@ sides = 9
 material = SubResource("mountain")
 cone = true
 
-[node name="Snow1" type="CSGCylinder3D" parent="Town"]
+[node name="Snow1" type="CSGCylinder3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 64.3, -660)
 radius = 54.0
 height = 23.4
@@ -1519,7 +1528,7 @@ sides = 9
 material = SubResource("snow")
 cone = true
 
-[node name="Mountain2" type="CSGCylinder3D" parent="Town"]
+[node name="Mountain2" type="CSGCylinder3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 33, -640)
 radius = 170
 height = 70
@@ -1527,7 +1536,7 @@ sides = 9
 material = SubResource("mountain")
 cone = true
 
-[node name="Snow2" type="CSGCylinder3D" parent="Town"]
+[node name="Snow2" type="CSGCylinder3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 57.5, -640)
 radius = 51.0
 height = 21.0
@@ -1535,7 +1544,7 @@ sides = 9
 material = SubResource("snow")
 cone = true
 
-[node name="Mountain3" type="CSGCylinder3D" parent="Town"]
+[node name="Mountain3" type="CSGCylinder3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 260, 30, -610)
 radius = 170
 height = 64
@@ -1543,7 +1552,7 @@ sides = 9
 material = SubResource("mountain")
 cone = true
 
-[node name="Snow3" type="CSGCylinder3D" parent="Town"]
+[node name="Snow3" type="CSGCylinder3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 260, 52.4, -610)
 radius = 51.0
 height = 19.2
@@ -1551,7 +1560,7 @@ sides = 9
 material = SubResource("snow")
 cone = true
 
-[node name="Mountain4" type="CSGCylinder3D" parent="Town"]
+[node name="Mountain4" type="CSGCylinder3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -430, 24, -600)
 radius = 160
 height = 52
@@ -1559,7 +1568,7 @@ sides = 9
 material = SubResource("mountain")
 cone = true
 
-[node name="Snow4" type="CSGCylinder3D" parent="Town"]
+[node name="Snow4" type="CSGCylinder3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -430, 42.2, -600)
 radius = 48.0
 height = 15.6
@@ -1567,7 +1576,7 @@ sides = 9
 material = SubResource("snow")
 cone = true
 
-[node name="Mountain5" type="CSGCylinder3D" parent="Town"]
+[node name="Mountain5" type="CSGCylinder3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 440, 27, -650)
 radius = 180
 height = 58
@@ -1575,7 +1584,7 @@ sides = 9
 material = SubResource("mountain")
 cone = true
 
-[node name="Snow5" type="CSGCylinder3D" parent="Town"]
+[node name="Snow5" type="CSGCylinder3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 440, 47.3, -650)
 radius = 54.0
 height = 17.4
@@ -1583,14 +1592,14 @@ sides = 9
 material = SubResource("snow")
 cone = true
 
-[node name="FarHill0" type="CSGSphere3D" parent="Town"]
+[node name="FarHill0" type="CSGSphere3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, -16.5, -60)
 radius = 30
 radial_segments = 10
 rings = 5
 material = SubResource("pine")
 
-[node name="FarHill1" type="CSGSphere3D" parent="Town"]
+[node name="FarHill1" type="CSGSphere3D" parent="Town" groups=["TownBackdrop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, -14.3, -40)
 radius = 26
 radial_segments = 10
@@ -1620,27 +1629,9 @@ material = SubResource("rock")
 
 [node name="Scenery" type="Node3D" parent="."]
 
-[node name="Walls" type="Node3D" parent="Scenery"]
-
-[node name="Post0" type="Marker3D" parent="Scenery/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 0, 2)
-
-[node name="Post1" type="Marker3D" parent="Scenery/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 0, -36)
-
-[node name="Post2" type="Marker3D" parent="Scenery/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -36)
-
-[node name="Gate" type="Marker3D" parent="Scenery/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 0, -15)
-
 [node name="Streets" type="Node3D" parent="Scenery"]
 
 [node name="Village" type="Node3D" parent="Scenery/Streets"]
-
-[node name="Street0" type="Marker3D" parent="Scenery/Streets/Village"]
-transform = Transform3D(6.123e-17, 0, 1, 0, 1, 0, -1, 0, 6.123e-17, -20.3, 0, -15)
-metadata/size = Vector2(3.2, 4)
 
 [node name="House0" type="Marker3D" parent="Scenery/Streets/Village"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 2)
@@ -1662,10 +1653,6 @@ metadata/size = Vector3(3.2, 2.4, 3.4)
 transform = Transform3D(-1, 0, 1.225e-16, 0, 1, 0, -1.225e-16, 0, -1, -3, 3.1, -12)
 
 [node name="Town" type="Node3D" parent="Scenery/Streets"]
-
-[node name="Street0" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.8, 0, -17)
-metadata/size = Vector2(3, 38)
 
 [node name="House0" type="Marker3D" parent="Scenery/Streets/Town"]
 transform = Transform3D(-1, 0, 1.225e-16, 0, 1, 0, -1.225e-16, 0, -1, 1, 0, 14)
@@ -1691,10 +1678,6 @@ metadata/size = Vector3(3.7, 2.6, 3.5)
 transform = Transform3D(-1, 0, 1.225e-16, 0, 1, 0, -1.225e-16, 0, -1, -3, 3.6, -28)
 
 [node name="City" type="Node3D" parent="Scenery/Streets"]
-
-[node name="Street0" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(6.123e-17, 0, 1, 0, 1, 0, -1, 0, 6.123e-17, -6.5, 0, -33.8)
-metadata/size = Vector2(3, 33)
 
 [node name="House0" type="Marker3D" parent="Scenery/Streets/City"]
 transform = Transform3D(-1.837e-16, 0, -1, 0, 1, 0, 1, 0, -1.837e-16, -13, 0, -28)

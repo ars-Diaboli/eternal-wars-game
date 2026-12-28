@@ -53,17 +53,21 @@ internal static class TownSky
         var above = (authoredMaterial as ProceduralSkyMaterial)?.SkyTopColor ?? new Color(0.3f, 0.45f, 0.7f);
         var forward = -shot.Basis.Z;
         using var material = new ShaderMaterial { Shader = GD.Load<Shader>(SkyShader) };
+        var azimuth = Mathf.Atan2(forward.X, -forward.Z);
+        var span = (float)layout.GetMeta("sky_span", 2.1f);
+        var horizon = (float)layout.GetMeta("sky_horizon", 0.35f);
         using (var picture = TownLayoutLoader.Fetch<Texture2D>(TownScene3D.SkyPath(townType)))
         {
             material.SetShaderParameter("picture", picture);
         }
 
-        material.SetShaderParameter("azimuth", Mathf.Atan2(forward.X, -forward.Z));
-        material.SetShaderParameter("span", (float)layout.GetMeta("sky_span", 2.1f));
-        material.SetShaderParameter("horizon", (float)layout.GetMeta("sky_horizon", 0.35f));
+        material.SetShaderParameter("azimuth", azimuth);
+        material.SetShaderParameter("span", span);
+        material.SetShaderParameter("horizon", horizon);
         material.SetShaderParameter("above", above);
         using var sky = new Sky { SkyMaterial = material };
         environment.Sky = sky;
+        TownGround.Dress(layout, townType);
         world.Environment = environment;
         shared.Dispose();
     }

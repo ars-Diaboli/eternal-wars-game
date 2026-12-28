@@ -4,9 +4,11 @@ using System.Globalization;
 using System.Numerics;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
+using EternalWars.Core.Domain.Towns;
 
 // Offline, engine-independent footprint and screen-space audit. Run from the repository root.
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
@@ -69,6 +71,14 @@ var approvals = JsonSerializer.Deserialize<GeometryApproval[]>(File.ReadAllText(
 var approved = new Dictionary<string, int>(StringComparer.Ordinal);
 var byKey = rows.ToDictionary(r => r.Key, StringComparer.Ordinal);
 var errors = 0;
+foreach (var town in rows.Where(r => r.Pose.Town != null).GroupBy(r => r.Pose.Town!.Name))
+{
+    var used = TownView.PlotTriangles(town);
+    Console.WriteLine($"{town.Key}: {used:N0} plot triangles, {TownView.Reserved:N0} reserved, {TownView.Limit:N0} town budget.");
+    if (used + TownView.Reserved <= TownView.Limit) continue;
+    Console.Error.WriteLine($"{town.Key}: plot models exceed the town budget after reserving two buildings.");
+    errors++;
+}
 foreach (var entry in approvals)
 {
     if (string.IsNullOrWhiteSpace(entry.Model) || !byKey.TryGetValue(entry.Model, out var row) || !entry.Matches(row)
@@ -93,7 +103,7 @@ if (args is ["--report" or "--review", var report, ..])
     foreach (var row in rows.OrderByDescending(r => r.Over).ThenByDescending(r => r.Travel.Tiny).ThenBy(r => r.Key, StringComparer.Ordinal))
         output.WriteLine(review ? row.ReviewCsv(plans.GetValueOrDefault(row.Key), approved.GetValueOrDefault(row.Key)) : row.Csv());
     if (!review) return 0;
-    var runtime = rows.Where(r => r.Cap > 0).ToArray();
+    var runtime = rows.Where(r => r.Cap > 0 && r.Pose.Town == null).ToArray();
     Console.WriteLine($"Travel review of {runtime.Length} runtime meshes at 15 m, 1440p. " +
         $"{runtime.Count(r => r.Over && r.Triangles <= r.PlayCap)} existing overages would fit the projected band. " +
         $"{runtime.Count(r => r.Flag2)} flagged at 2 px², {runtime.Count(r => r.Flag1)} at 1 px².");
@@ -147,7 +157,7 @@ record CellBudgets(int InteractablePercent, int CoverPercent, int? TrianglesPerB
     int? FullRateLayers = null, int? TrianglesPerUpperBlock = null)
 {
     // Out-of-scope families retain their usual intake checks and have blank trial columns.
-    public static bool Includes(string group) => group is not ("guard" or "artifact" or "source");
+    public static bool Includes(string group) => group is not ("guard" or "artifact" or "source" or "town-screen");
 
     public static CellBudgets Read(string path)
     {
@@ -226,13 +236,13 @@ static class Budget
         count <= cap || (oldCap > 0 && previous > oldCap && cap >= oldCap && count <= previous);
 }
 
-record Pose(string Group, string Use, Vector3 Scale, float Yaw = 0, float Lift = 0, int Cells = 1)
+record Pose(string Group, string Use, Vector3 Scale, float Yaw = 0, float Lift = 0, int Cells = 1, TownView? Town = null)
 {
     // Choose the reference camera by gameplay role before fitting the model into a size band.
     public (int Width, int Height) Target => Group switch
     {
         "tree" or "deadtree" or "shrub" or "cover" or "obstacle" or "scenery" or "source" => (1920, 1080),
-        "guard" or "artifact" or "pickup" or "site" or "town" or "mine" => (2560, 1440),
+        "guard" or "artifact" or "pickup" or "site" or "town" or "mine" or "town-screen" => (2560, 1440),
         _ => throw new InvalidDataException($"Choose a geometry reference resolution for {Group}."),
     };
 }
@@ -278,6 +288,9 @@ class Placements
         var size = mesh.Size;
         switch (path.Split('/')[0])
         {
+            case "towns":
+                yield return TownView.Read(path);
+                break;
             case "clutter":
             case "ground_cover.glb":
                 var art = plants.GetValueOrDefault(name);
@@ -382,6 +395,70 @@ class Placements
                          : fp.OccupiedCells.Count;
         return new(mine ? "mine" : site.ArtifactTier.HasValue ? "artifact" : "pickup", name, plan * factor, -degrees,
             site.ArtifactTier.HasValue ? .13f : 0, cells);
+    }
+}
+
+// TownPlot anchors GLBs directly at their markers. Mirror TownLayout and TownCamera,
+// keeping these meshes separate from the adventure map's miniature town exteriors.
+record TownView(string Name, Matrix4x4 Marker, Matrix4x4 View, Vector3 Pivot, float Fov)
+{
+    public const int Limit = 2_000_000;
+    public const int Reserved = 2 * 20_000;
+
+    // Only one level of a building can stand at a time. Include every plot, even optional ones.
+    public static long PlotTriangles(IEnumerable<Result> town) =>
+        town.GroupBy(r => r.Use).Sum(plot => (long)plot.Max(r => r.Triangles));
+
+    public static Pose Read(string path)
+    {
+        var file = Regex.Match(path, @"^towns/([^/]+)/([^/]+)_([1-9]\d*)\.glb$");
+        if (!file.Success) throw new InvalidDataException($"Expected towns/<town>/<plot>_<level>.glb: {path}");
+        var name = file.Groups[1].Value;
+        var plot = file.Groups[2].Value;
+        var scene = File.ReadAllText($"src/Godot/EternalWars.Godot.Assets/scenes/towns/{name}.tscn");
+        // The layout profile has a root Camera and direct plot markers under Town.
+        var nodes = Regex.Matches(scene, """(?m)^\[node name="([^"]+)" type="(\w+)"(?: parent="([^"]+)")?[^\]]*\]([^\[]*)""");
+        var camera = nodes.Single(n => n.Groups[1].Value == "Camera" && n.Groups[2].Value == "Camera3D" && n.Groups[3].Value == ".");
+        var town = nodes.Single(n => n.Groups[1].Value == "Town" && n.Groups[3].Value == ".");
+        var root = Transform(nodes.Single(n => !n.Groups[3].Success));
+        var parent = Transform(town) * root;
+        var markers = nodes.Where(n => n.Groups[1].Value.StartsWith(TownOverview.PlotNodePrefix, StringComparison.Ordinal))
+            .ToDictionary(n => n.Groups[1].Value, n => n.Groups[2].Value == "Marker3D" && n.Groups[3].Value == "Town"
+                ? Transform(n) * parent : throw new InvalidDataException($"Unsupported plot hierarchy in {name}."));
+        var fov = float.Parse(Regex.Match(camera.Groups[4].Value, @"(?m)^fov = ([\d.]+)").Groups[1].Value, CultureInfo.InvariantCulture);
+        if (!markers.TryGetValue(TownOverview.PlotNode(plot), out var marker)
+            || !Matrix4x4.Invert(Transform(camera) * root, out var view) || fov is <= 0 or >= 180)
+            throw new InvalidDataException($"Missing plot or invalid camera for {path}.");
+        var pivot = markers.Values.Aggregate(Vector3.Zero, (sum, m) => sum + m.Translation) / markers.Count;
+        return new("town-screen", plot, Vector3.One, Town: new(name, marker, view, pivot, fov));
+
+        static Matrix4x4 Transform(Match node)
+        {
+            var body = node.Groups[4].Value;
+            if (!Regex.IsMatch(body, @"(?m)^(transform|position|rotation|quaternion|scale|basis) = ")) return Matrix4x4.Identity;
+            var values = Regex.Match(body, @"(?m)^transform = Transform3D\(([^)]+)\)").Groups[1].Value.Split(',');
+            if (values.Length != 12) throw new InvalidDataException($"Expected Transform3D for {node.Groups[1]}.");
+            var m = Array.ConvertAll(values, v => float.Parse(v, CultureInfo.InvariantCulture));
+            // Godot serializes basis rows then origin. Numerics multiplies row vectors.
+            return new(m[0], m[3], m[6], 0, m[1], m[4], m[7], 0, m[2], m[5], m[8], 0, m[9], m[10], m[11], 1);
+        }
+    }
+
+    public Sample Project(Geometry mesh, int height, float lens = 1, float scale = .75f)
+    {
+        var screen = new Vector2[mesh.Points.Length];
+        var focal = .5f * height / (MathF.Tan(Fov * MathF.PI / 360) * lens);
+        return Sample.Measure(screen, mesh.Indices, scale, 25, yaw =>
+        {
+            // Rotate the world oppositely about the plot centroid, leaving the camera fixed.
+            var transform = Marker * Matrix4x4.CreateRotationY(-yaw * MathF.PI / 180, Pivot) * View;
+            for (var i = 0; i < screen.Length; i++)
+            {
+                var p = Vector3.Transform(mesh.Points[i], transform);
+                if (p.Z >= 0) throw new InvalidDataException($"Model crosses {Name} camera.");
+                screen[i] = new Vector2(p.X, p.Y) * (focal / -p.Z);
+            }
+        });
     }
 }
 
@@ -493,9 +570,7 @@ record Sample(double Side, double Tiny, double Subpixel, double ScaledTiny)
         var focal = .5f * (playCamera ? 1440 : pose.Target.Height) / MathF.Tan(75 * MathF.PI / 360);
         var scale = playCamera ? .5f : .75f;
         var screen = new Vector2[points.Length];
-        double side = 0;
-        int tiny = 0, subpixel = 0, low = 0;
-        foreach (var yaw in new[] { -45, 0, 45 })
+        return Measure(screen, indices, scale, 45, yaw =>
         {
             var turn = Matrix4x4.CreateRotationY(yaw * MathF.PI / 180);
             if (pose.Group == "guard")
@@ -504,8 +579,6 @@ record Sample(double Side, double Tiny, double Subpixel, double ScaledTiny)
                 turn = Matrix4x4.CreateRotationX(tilt - MathF.PI / 2 + .24f)
                     * Matrix4x4.CreateRotationY(.31f * yaw * MathF.PI / 180);
             }
-            var min = new Vector2(float.PositiveInfinity);
-            var max = new Vector2(float.NegativeInfinity);
             for (var i = 0; i < points.Length; i++)
             {
                 var p = Vector3.Transform(points[i], turn);
@@ -514,6 +587,18 @@ record Sample(double Side, double Tiny, double Subpixel, double ScaledTiny)
                 if (depth <= 0) throw new InvalidDataException("Model crosses camera. Check placement.");
                 screen[i] = new Vector2(p.X, p.Y * sin - p.Z * cos) * (focal / depth);
             }
+        });
+    }
+
+    public static Sample Measure(Vector2[] screen, int[] indices, float scale, int turn, Action<int> project)
+    {
+        double side = 0;
+        int tiny = 0, subpixel = 0, low = 0;
+        foreach (var yaw in new[] { -turn, 0, turn })
+        {
+            project(yaw);
+            var min = new Vector2(float.PositiveInfinity);
+            var max = new Vector2(float.NegativeInfinity);
             for (var i = 0; i < indices.Length; i += 3)
             {
                 var a = screen[indices[i]];
@@ -550,6 +635,17 @@ record Result(string Key, Pose Pose, int Triangles, int Surfaces, float FittedHe
 
     public static Result Measure(string key, Geometry mesh, Pose pose, bool review = false)
     {
+        if (pose.Town is { } town)
+        {
+            // Town view has two steps closer, with no zoom out beyond the hero shot.
+            var height = pose.Target.Height;
+            var shot = town.Project(mesh, height);
+            return new(key, pose, mesh.Indices.Length / 3, mesh.Surfaces, mesh.Size.Y,
+                shot, town.Project(mesh, height, lens: .56f), shot)
+            {
+                Play = review ? town.Project(mesh, height, scale: .5f) : null,
+            };
+        }
         var centre = pose.Group == "guard" ? Vector3.Zero : mesh.Min + mesh.Size * new Vector3(.5f, 0, .5f);
         var turn = Matrix4x4.CreateRotationY(pose.Yaw * MathF.PI / 180);
         var points = mesh.Points.Select(p => Vector3.Transform(p - centre, turn) * pose.Scale).ToArray();
@@ -656,6 +752,18 @@ static class Tests
         var yard = placements.For("objects/object_mine_gold.glb", building).Single();
         Check(yard.Cells == 6 && trial.Estimate(yard, 1).Cap == 36000);
         Check(placements.For("objects/object_town_haven.glb", building).Single().Cells == 45);
+        var hall = placements.For("towns/haven/town-hall_1.glb", building).Single();
+        Check(hall.Group == "town-screen" && hall.Target == (2560, 1440) && !CellBudgets.Includes(hall.Group));
+        Check(hall.Use == "town-hall" && hall.Town!.Name == "haven");
+        var plot = Result.Measure("test", building, hall, review: true);
+        Check(plot.Far == plot.Travel && plot.Play!.Side == plot.Side && Math.Abs(plot.Close.Side * .56 - plot.Side) < .001);
+        Check(TownView.PlotTriangles([plot, plot with { Triangles = 10 }, plot with { Pose = hall with { Use = "fort" } }]) == 11);
+        // A metre square at 10 m spans 72 px at 90° vertical FOV. The right edge recedes or
+        // approaches by sin(25°) metres on the two turns around its offset lower left corner.
+        var probe = new TownView("test", Matrix4x4.CreateTranslation(2, 0, 0),
+            Matrix4x4.CreateTranslation(-2, 0, -10), new(2, 0, 0), 90);
+        var triangle = new Geometry(null, [Vector3.Zero, Vector3.UnitX, Vector3.UnitY], [0, 1, 2], 1);
+        Check(Math.Abs(probe.Project(triangle, 1440).Side - 69.72674) < .001);
         var wide = r with { Pose = r.Pose with { Cells = 2 } };
         Check(trial.Strictest([wide, larger]).Cells == 1);
         var plan = trial.Strictest([flagged]);

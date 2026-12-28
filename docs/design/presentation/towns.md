@@ -8,11 +8,14 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504;
 - **Main screen**: under the resource bar, whose small close button leaves the town; the player's towns float in the main area's
   top-right corner as the adventure map's town list (a click opens one; [ and ] step through them). The main area is the town's 3D scene where its town type
   has a layout (every playable town type has one), else the faction's key painting; a layout the memory setting did not keep (ADR-558) is
-  built when its town opens. During a switch the former town remains dimmed until the next town dissolves into view. The waiting panel names the destination after 0.3 seconds of rendered waiting. In the scene each built building stands on its plot (a greybox block with
-  a roof and its name on a sign until it has a model), in scaffolding on the day it goes up, and unbuilt plots are bare land; once the
-  town has the Capitol its two closed dwelling plots hold citizens' homes. Streets and houses fill the town in three steps by the town
-  hall's level (village, town, city); walls rise with the fort as the siege has them (the wall and gate, then the moat, then towers);
-  banners fly in the owner's colour, and the garrison hero's banner on the keep. The pointer over a building outlines it in bronze and
+  built when its town opens. During a switch the former town remains dimmed until the next town dissolves into view. The waiting panel names the destination after 0.3 seconds of rendered waiting.
+  The hall, fort and a [landmark](../../papers/town-models/README.md) give each town its skyline (ADR-807).
+  Every building and dwelling line has a distinct model at each level (ADR-808). Scaffolding surrounds a building on the day
+  it goes up. Unbuilt plots are bare land. Once the town has the Capitol its two closed dwelling plots hold citizens' homes.
+  Streets and houses fill the town in three steps as the hall grows from village to town to city.
+  Keep the edges open to the faction's landscape at every level (ADR-809). The fort, citadel and castle show their
+  defences on the keep's plot. The perimeter walls and moat belong to the siege battlefield.
+  Banners fly in the owner's colour, with the garrison hero's banner on the keep. The pointer over a building outlines it in bronze and
   shows the hand, and the status bar names it and says whether it can be built or upgraded, or what that waits for; a click opens its window (or
   its information, for one without a window) and a right click its information. Bare land the town can still build on picks too: it shows
   a ghost of its building, and a click opens the Hall with that building selected. ← and → (the controller's d-pad) walk the plots as a

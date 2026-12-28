@@ -1,4 +1,3 @@
-using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
@@ -22,16 +21,12 @@ public enum Settlement
 }
 
 /// <summary>
-/// What the town scene shows besides the plots (the town screen plan's step 3, task 3, ADR-301): the streets and houses of its
-/// <see cref="Settlement"/>, the walls as the siege has them (<see cref="WallParts"/>, <see cref="Moat"/>, <see cref="WallHealth"/>; the same
-/// <see cref="SiegeRules.Create"/> builds both, so the town looks as it fights), the owner whose colour its banners wear, and the garrison hero
-/// whose banner flies on the keep (TOWN-22) with the town type of the hero's own school (its charge on the banner).
+/// The houses and banners around the town's plots (ADR-301, ADR-809). The settlement
+/// controls which streets are populated. The owner supplies the colours and the hero’s
+/// school supplies the charge on the garrison banner above the keep (TOWN-22).
 /// </summary>
 public sealed record TownScenery(
     Settlement Settlement,
-    IReadOnlySet<SiegeStructureKind> WallParts,
-    bool Moat,
-    int WallHealth,
     PlayerId? Owner,
     HeroId? GarrisonHero,
     Common.TownTypeId? GarrisonHeroTown)
@@ -50,14 +45,9 @@ public sealed record TownScenery(
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(town);
-        var siege = SiegeRules.SpecOf(town) is { } spec ? SiegeRules.Create(spec) : null;
-        var parts = siege?.Structures.Select(s => s.Kind).ToHashSet() ?? [];
         var hero = town.GarrisonHero;
         return new TownScenery(
             SettlementOf(town.Level(BuiltInBuildings.TownHall)),
-            parts,
-            siege is { Moat.Count: > 0 },
-            siege is null ? 0 : SiegeRules.WallHealth(siege.FortLevel),
             town.Owner,
             hero?.Id,
             hero is null ? null : ProgressionService.TownOf(state, hero));

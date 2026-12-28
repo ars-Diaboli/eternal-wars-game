@@ -23,7 +23,7 @@ namespace EternalWars.Godot.Shared.Towns;
 /// A town whose layout is neither built nor loaded opens once its layout is in (<see cref="Open"/> says <see cref="TownSceneShow.Loading"/>, the
 /// screen shows a loading panel, <see cref="LayoutLoaded"/>). A layout missing a plot for one of the town type's buildings or lines reports an error
 /// when it loads (smoke <c>game-town-layouts</c>). Besides the plots the layout shows the town's <see cref="TownScenery"/> (<see cref="TownDressing"/>,
-/// ADR-301): streets and houses by the town hall's level, the walls as the siege has them, banners in the owner's colour and the garrison hero's
+/// ADR-301, ADR-809): streets and houses by the town hall's level, banners in the owner's colour and the garrison hero's
 /// banner on the keep; they follow the owner and the garrison hero too.
 /// The scene composes its parts (ADR-456): the camera (<see cref="TownCamera"/>, TOWN-14, ADR-302) starts at the hero shot each time a town opens;
 /// the player turns it (<see cref="Turn"/>) and zooms it (<see cref="Zoom"/>); <see cref="FocusOn"/> eases it toward a building whose window has
@@ -713,7 +713,7 @@ public partial class TownScene3D : Node3D
             if (layout.Plot(info.Id) is { } plot)
             {
                 var tier = info.Line is { } line ? _session.State.Creatures.Get(line).Tier : (int?)null;
-                plot.Show(info, catalog.KindOf(info.Building), tier, town.TownType.Value);
+                plot.Show(info, catalog.KindOf(info.Building), tier, town.TownType.Value, layout.Dressing);
             }
         }
 

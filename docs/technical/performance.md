@@ -231,7 +231,7 @@ scene's opening time (a second). `--budget` starts with it shown and logs a `Bud
 error the first time a scene (the map, a battle, a town) is over the triangles, the draw calls or the video memory, which fails a smoke
 scenario (ADR-521);
 `--budget=2560x1440` also renders the 3D that wide whatever the window. `./tools/smoke-godot.ps1 -Only game-town-budget` goes round the
-eight fully built greybox towns twice that way with the memory setting's Keep less (one layout kept), `game-town-budget-kept` with Auto
+eight fully built towns with upgraded dwellings twice that way with the memory setting's Keep less (one layout kept), `game-town-budget-kept` with Auto
 (the layouts kept while the video memory leaves room, ADR-558; a `Town layout built in … ms` line for each layout built): read the numbers in
 its `godot.log`. `game-map-budget` does the same for the adventure map with its HUD (Ember
 March at 2560×1440), `game-battle-budget` for a siege battle (`Budget [battle]`); Godot's draw call count is the 3D scene's, the 2D HUD's canvas is not in it. The times are the machine's own.
