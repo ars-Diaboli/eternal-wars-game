@@ -605,72 +605,80 @@ def verge():
 
 def sign():
     verge()
-    # Irregular flagstones bedded into the verge. The iron shoes on the stays
-    # are anchored below the paving and the oak decays at the water line.
-    for s in (-1, 1):
-        x = -.5+s*.299
-        for z in (-.269, .283):
-            m.box(x, .018, z, .197, m.rand(.12, .16), .186, m.pick(m.granite), .085)
-            m.box(x, .117, z, .088, .088, .092, m.iron, .028)
-        m.rod((x, .177, .284), (x, .177, .335), .022, m.brass, 6)
-        for y in (.22, .774):
-            disc(x, y+.031, .028, .021, .015, m.brass, 6)
+    # A low reading board tilted towards the road. Keep the seal and lettering
+    # on the same plane as the parchment, clear of the lantern and cap rail.
+    def board(x, v, lift=0):
+        return x, .554+.8*v+.6*lift, .104-.6*v+.8*lift
+
+    for side in (-1, 1):
+        x = -.58+.239*side
+        for z in (-.272, .279):
+            m.box(x, .015, z, .189, .119, .178, m.pick(m.granite), .05)
+            m.box(x, .129, z, .119, .053, .121, m.iron)
+        m.box(x, .047, -.031, .133, .617, .137, m.wood)
+        m.box(x, .166, -.031, .152, .064, .153, m.iron)
+        m.beam((x, .154, -.272), (x, .549, -.03), .078, m.bark)
+        m.beam((x, .154, .279), board(x, -.18, -.067), .086, m.post)
+        m.beam(board(x, -.29, -.081), board(x, .291, -.081), .094, m.oak)
+        for z in (-.272, .279):
+            disc(x, .153, z+.056, .022, .014, m.brass, 6)
+        m.rod((x-.079, .442, -.031), (x+.079, .442, -.031), .026, m.iron, 7)
+    m.beam((-.819, .326, -.036), (-.341, .326, -.036), .077, m.bark)
     for j in range(3):
-        m.box(-.504, .01, .083+.141*j, .377-.021*j, .079-j*.009, .138, m.pick(m.granite), .064)
-    # Roofed notice board with a folded parchment, wax seal and a shaded lamp.
+        m.box(-.556, .012, .093+.14*j, .361, .084-j*.009, .134, m.pick(m.granite), .045)
+
+    # Hewn planks and a pair of iron end straps with brass studs.
+    for i in range(6):
+        x = -.881+.12*i
+        m.beam(board(x, -.291, -.048), board(x, .292, -.048), .118, m.pick((m.oak, m.timber, m.wood)), .79)
+    for side in (-1, 1):
+        v = .297*side
+        m.beam(board(-.967, v, -.023), board(-.192, v, -.023), .074, m.bark)
+        x = -.58+.321*side
+        m.beam(board(x, -.264, .007), board(x, .265, .007), .046, m.iron, .52)
+        for t in (-.218, .219):
+            m.rod(board(x, t, .014), board(x, t, .032), .019, m.brass, 7)
+
+    # Slightly curled vellum, rolled at both ends.
+    for j in range(8):
+        x = -.849+j*.067
+        a, b = .018+.004*sin(j*1.7), .018+.004*sin((j+1)*1.7)
+        m.face([board(x, -.23, a), board(x+.067, -.23, b),
+                board(x+.067, .23, b), board(x, .23, a)], ivory)
+    for v in (-.226, .226):
+        m.rod(board(-.864, v, .031), board(-.298, v, .031), .031, "e0b577", 9)
+        for x in (-.864, -.298):
+            m.rod(board(x-.009, v, .031), board(x+.009, v, .031), .034, m.brass, 7)
+    for i, length in enumerate((.309, .426, .38, .235, .179)):
+        x = -.804 if i else -.737
+        v = .147-.061*i
+        m.face([board(x, v, .027), board(x+length, v-.004, .027),
+                board(x+length, v+.018, .027), board(x-.004, v+.023, .027)], ink)
     for s in (-1, 1):
-        x = -.5+s*.299
-        m.box(x, .009, -.038, .145, .195, .174, m.pick(m.granite), .046)
-        m.box(x, .132, -.038, .091, .765, .104, m.wood)
-        m.beam((x, .177, .283), (x, .471, -.038), .062, m.bark)
-        for y in (.22, .774):
-            m.box(x, y, -.038, .115, .052, .141, m.iron)
-        m.beam((x, .13, -.284), (x, .47, -.038), .068, m.post)
-    for j in range(4):
-        m.box(-.5, .316+j*.132, -.016, .761, .129, .059, m.pick((m.oak, m.timber, m.wood)))
-    m.box(-.5, .851, -.036, .827, .082, .133, m.bark)
-    m.roof(-.5, -.029, .886, .433, .94, .203, ("655343", "6e5f50", "56473e", "896c52"))
-    for s in (-1, 1):
-        x = -.5+s*.299
-        m.box(x, .89, -.03, .081, .211, .107, m.post)
-        for v in (-1, 1):
-            m.beam((x, .824, -.03), (x, .936, -.03+.18*v), .048, m.bark)
-        # A pair of broken ivy runners spreading up the damp struts.
-        with finish("Earth"):
-            for j in range(10):
-                y = .126+.029*j
-                u = x+.046*sin(j*.91)
-                z = .31-j*.032
-                reach = .067*(-1)**j
-                m.face([(u, y, z), (u+.68*reach, y+.022, z-.024),
-                        (u+reach, y+.009, z+.011), (u+.39*reach, y-.019, z+.024)][::(-1)**j],
-                       m.pick(m.moss))
-    # A curled decree with a broken wax seal.
-    fold = []
-    for i in range(7):
-        x = -.788+i*.071
-        z = .057+.014*sin(i*1.41)
-        fold.append(((x, .364+m.rand(-.028, .022), z), (x, .791, .046+.009*sin(i*1.41))))
-    for a, b in zip(fold, fold[1:]):
-        m.face([a[0], b[0], b[1], a[1]], ivory)
-    for y in (.349, .802):
-        m.rod((-.796, y, .064), (-.34, y, .064), .028, "dfb875", 6)
-    for j in range(4):
-        w = m.rand(.151, .299)
-        m.face([(-.733, .702-j*.048, .079), (-.733+w, .706-j*.048, .079),
-                (-.742+w, .725-j*.048, .079), (-.74, .718-j*.048, .079)], m.bark)
-    disc(-.439, .443, .061, .067, .031, "852914", 9)
-    disc(-.439, .443, .09, .044, .014, "b03a23", 7)
-    x = -.218
-    m.beam((x, .857, -.023), (x, .857, .272), .061, m.post)
-    m.rod((x, .714, .219), (x, .846, .219), .021, m.iron, 5)
-    m.strip((x, .639, .219), (x, .756, .219), m.iron, [(0, .126), (.2, .126), (1, .043)], 6)
-    m.rod((x, .441, .219), (x, .491, .219), .108, m.iron, 6)
-    for i in range(4):
-        a = i*tau/4+tau/8
-        m.box(x+.089*cos(a), .483, .219+.089*sin(a), .024, .176, .026, m.iron)
+        x = -.435+s*.054
+        m.face([board(x-.023, -.265, .068), board(x+.024, -.251, .068),
+                board(-.414, -.085, .044), board(-.46, -.085, .044)], "881e17")
+    m.strip(board(-.435, -.098, .017), board(-.435, -.098, .091), "b12312",
+            [(0, .068), (.4, .085), (.88, .082), (1, .063)], 13, rough=.046)
+    m.rod(board(-.435, -.098, .09), board(-.435, -.098, .098), .041, "811e14", 9)
+    for j in range(6):
+        t = tau*j/6
+        x, v = -.435+.046*cos(t), -.098+.046*sin(t)
+        m.rod(board(x, v, .082), board(x, v, .098), .012, "da4823", 5)
+
+    # A hooded lamp on its own mortised post, beside the message.
+    x, z = -.113, .154
+    m.box(x, .014, z, .171, .134, .219, m.pick(m.granite), .056)
+    m.box(x, .122, z, .105, .334, .106, m.oak)
+    m.box(x, .202, z, .126, .065, .13, m.iron)
+    m.rod((x, .431, z), (x, .486, z), .105, m.iron, 8)
     with finish("Glow"):
-        m.rod((x, .486, .219), (x, .641, .219), .081, "ffc66a", 6)
+        m.rod((x, .481, z), (x, .655, z), .082, "ffca63", 8)
+    for j in range(4):
+        t = tau*(j+.5)/4
+        m.box(x+.083*cos(t), .477, z+.083*sin(t), .021, .185, .021, m.iron)
+    m.strip((x, .646, z), (x, .752, z), m.iron, [(0, .105), (.24, .105), (1, .036)], 8)
+    m.rod((x, .747, z), (x, .789, z), .029, m.brass, 7)
 
 
 def lean_to():
