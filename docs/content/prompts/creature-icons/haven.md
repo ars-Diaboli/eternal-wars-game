@@ -28,12 +28,11 @@ alone in its own equal upright cell 2 wide by 3 tall, the creature standing in t
 its feet and its head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its cell's
 edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
 Transparent background, PNG with alpha. The icons, left to right: 1 a human medieval foot soldier, a plain man-at-arms of a lord's
-levy: a dented steel kettle helmet, a mail shirt over a grey quilted gambeson, a single straight arming sword of true length (a blade
-about as long as his arm, a cross guard, one-handed), held ready beside a round wooden shield with an iron rim and boss; 2 the same
-creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier armed, more
-ornate and richer in colour: still one sword only, the same true-length arming sword with a brass pommel; costly armour: a polished
-steel bascinet with a small brass sun on the brow, a steel breastplate and pauldrons over fine mail, a clean off-white surcoat with a
-gold sun; a tall kite shield, pointed at the bottom, painted off-white with a gold sun, not round
+levy wearing a dented kettle helmet and a belted sand-coloured tunic over chainmail. Show the mail sleeves and skirt, a small ochre
+sun on the chest and a faded blue hem. No plate armour. Hold a single straight arming sword low beside a round wooden shield with an
+iron rim and boss. The one-handed sword has a crossguard and a blade as long as his arm. On the right give the Crusader a wide
+stance. Raise his sword above his head and carry a tall pointed kite shield painted off-white with a gold sun. Show the brass sun
+on the brow of his polished steel helmet, brass-edged plate over mail and an off-white surcoat with sky-blue trim.
 ```
 
 | # | File |
@@ -62,12 +61,11 @@ livery: polished steel with brass edges, off-white cloth with a gold sun, sky-bl
 alone in its own equal upright cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin under
 its feet and its head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its cell's
 edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
-Transparent background, PNG with alpha. The icons, left to right: 1 a gaunt human pikeman in an open steel sallet and padded coat, a
-long wooden spear held upright in both hands, its shaft running out of the cell at the bottom and its narrow steel head rising far
-above the helmet, the spear at least twice his height; 2 the same creature as the one to its left, clearly upgraded and told apart at a
-glance: the same face and build but larger, heavier armed, more ornate and richer in colour: the same open sallet, now polished with a
-brass rim, full steel plate with brass edges under an off-white surcoat with a gold sun and sky-blue trim, no shield, a long halberd
-held in both hands, an axe blade with a back spike and a spear point on a tall wooden haft rising above the helmet
+Transparent background, PNG with alpha. On the left a lean human Pikeman in an open steel helmet and belted sand-coloured tunic
+over chainmail. Show the mail sleeves and skirt, a small ochre sun and a faded blue hem. No plate armour. Both hands hold a wooden
+pike twice his height, grounded beside his boot and rising straight out of the frame. On the right give the same man a wide, braced
+stance, a brass-rimmed helmet, full plate with brass edges and an off-white surcoat with a gold sun and sky-blue trim. No shield.
+Hold a halberd diagonally in both hands. Show its broad axe blade, back spike and spear point above his shoulder.
 ```
 
 | # | File |
@@ -96,12 +94,10 @@ livery: polished steel with brass edges, off-white cloth with a gold sun, sky-bl
 alone in its own equal upright cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin under
 its feet and its head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its cell's
 edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
-Transparent background, PNG with alpha. The icons, left to right: 1 a flagellant zealot with a shaved, scarred head and bare welted
-shoulders, a heavy two-handed iron mace gripped in both hands, a long wooden haft and a flanged iron head, no flail, no torch; 2 the
-same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier armed,
-more ornate and richer in colour: the same shaved, scarred head and bare face, now a mail shirt and brass-edged steel pauldrons under
-an off-white tabard with a gold sun and sky-blue trim, a chain of brass sun medallions, no hood, no mask, a great two-handed war hammer
-held in both hands, a long haft and a heavy square iron head stamped with a sun
+Transparent background, PNG with alpha. On the left a Zealot with a shaved, scarred head and bare shoulders leans forward into a
+stride. Both hands grip the long wooden haft of a flanged iron mace. Ragged cloth trails behind his legs. On the right the same
+man stands upright as an Inquisitor in mail and brass-edged plate with an off-white tabard, gold sun and sky-blue trim. Keep his
+scarred face uncovered. Show the heavy square head of his two-handed war hammer beside his head, with a sun stamped on the iron.
 ```
 
 | # | File |
@@ -130,12 +126,12 @@ livery: polished steel with brass edges, off-white cloth with a gold sun, sky-bl
 alone in its own equal upright cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin under
 its feet and its head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its cell's
 edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
-Transparent background, PNG with alpha. The icons, left to right: 1 a human longbow archer in a leather cap and quilted jacket, a tall
-English longbow of yew as tall as he is, a plain wooden stave drawn with an arrow on the string, a quiver of goose-feathered arrows at
-the hip; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger,
-heavier armed, more ornate and richer in colour: now a crossbowman, the same quilted jacket now under a steel brigandine and an
-off-white tabard with a gold sun and sky-blue trim, the leather cap now a steel kettle helmet with a brass rim, a big heavy crossbow
-with a long steel bow far wider than his shoulders and a brass winch, aimed forward, a bandolier of bolts across the chest
+Transparent background, PNG with alpha. First a human Archer in a brown leather cap and belted sand-coloured tunic over chainmail.
+Show the mail sleeves and skirt, a small ochre sun and faded blue hem. No plate armour. He draws a tall
+English longbow of yew with an arrow on the string and a quiver of goose-feathered arrows at the hip. On the right the Marksman
+stands at rest with a steel crossbow held diagonally across his torso. Leave the stock, steel limbs and triangular string clearly
+visible. Two spare bolts at the hip, a brass-rimmed kettle helmet, riveted chestnut brigandine with a brass sun over mail and an
+off-white tunic with a broad blue hem.
 ```
 
 | # | File |
@@ -165,12 +161,10 @@ alone in its own equal upright cell 2 wide by 3 tall, the creature standing in t
 its feet and its head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its cell's
 edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
 Transparent background, PNG with alpha. The icons, left to right: 1 a battle monk in a coarse brown wool habit, the deep hood pulled
-far forward so the face is lost in black shadow, no eyes, no nose and no beard showing, a rope belt and a plain wooden cross on a cord
-at the chest, one hand raised with a small spark of warm white holy light between the fingers, no staff, no censer, no lantern; 2 the
-same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier armed,
-more ornate and richer in colour: the same deep hood pulled far forward, the face hidden in black shadow as on the monk, off-white and
-gold vestments with sky-blue trim over the habit, a tall wooden staff held upright whose head is a brass cross with flared arms and a
-thin sun ring behind its crossing, no cage, no lantern and no flame
+far forward so the face is lost in black shadow. A rope belt, one hand holding a small sun pendant at the chest, the other extended
+palm up. No staff, censer or flame. 2 the same deep hood, hidden face and open palm, now dressed in off-white and gold vestments
+with sky-blue trim. A brass censer hangs from the extended wrist. Hold a tall staff upright in the other hand, with a large pierced
+gold sun wheel at the top.
 ```
 
 | # | File |
@@ -199,10 +193,9 @@ livery: polished steel with brass edges, off-white cloth with a gold sun, sky-bl
 alone in its own equal upright cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin under
 its feet and its head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its cell's
 edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
-Transparent background, PNG with alpha. The icons, left to right: 1 a griffin with an eagle's head and a tawny lion's body, grey and
-tawny feathers, wings half open, a fierce yellow eye; 2 the same creature as the one to its left, clearly upgraded and told apart at a
-glance: the same face and build but larger, heavier armed, more ornate and richer in colour: white and pale-gold plumage, a brass chain
-collar with a sun medallion, wings spread wide
+Transparent background, PNG with alpha. On the left a Griffin with an eagle's head, yellow eyes and a tawny lion's body. Fold the
+grey and brown wings down along its back and plant both foretalons. On the right give the Royal Griffin white and pale-gold plumage,
+high fanned wings with gold-lit tips and one raised foretalon. A blue gorget with a large gold sun sits over a short ivory drape.
 ```
 
 | # | File |
@@ -232,12 +225,11 @@ alone in its own equal upright cell 2 wide by 3 tall, the creature standing in t
 its feet and its head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its cell's
 edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
 Transparent background, PNG with alpha. The icons, left to right: Both wear closed helmets with the visor down: no face, skin or hair
-shows on either of them, only a dark eye slit. 1 a knight in plain steel plate on a grey horse barded in mail, a closed great helm, a
+shows on either of them, only a dark eye slit. 1 a knight in plain steel plate on a stationary grey horse barded in mail, a closed great helm, a
 long wooden lance about three times his height held upright, its shaft reaching down past the horse's shoulder and its steel head
 rising out of the top of the cell; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same
-build but larger, heavier armed, more ornate and richer in colour: a white horse in an off-white caparison with a gold sun, a closed
-helm with a brass sun crest, the same very long lance lowered for the charge, reaching far ahead of the horse's head and out of the
-cell
+build in gilded plate leaning forward over a galloping white horse. The off-white caparison with its gold sun and blue border streams
+behind. A brass sun crest crowns the closed helmet. Lower the lance for the charge so it extends beyond the right edge of the cell.
 ```
 
 | # | File |
@@ -269,10 +261,10 @@ edge is cut off there and never enters the other cell. No grid lines, no borders
 Transparent background, PNG with alpha. The icons, left to right: Both wear closed helmets with the visor down: no face, skin or hair
 shows on either of them, only a dark eye slit. 1 a knight on foot fully armoured from head to foot in polished steel plate, a closed
 great helm with a narrow eye slit, a huge two-handed zweihander sword as tall as he is, a long grip, a wide cross guard and side lugs
-on the blade above it, held in both hands raised before him, a sun etched on the breastplate; 2 the same creature as the one to its
+on the blade above it, held vertically in both hands, a sun etched on the breastplate; 2 the same creature as the one to its
 left, clearly upgraded and told apart at a glance: the same build but larger, heavier armed, more ornate and richer in colour: the same
 full plate with gilded edges and a white plume on the closed great helm, no fire, no brazier and no flame anywhere, the same huge
-zweihander with a gilded guard
+zweihander with a gilded guard raised diagonally. Step into a long stride with the plume and split blue-lined cloth streaming behind.
 ```
 
 | # | File |
@@ -303,11 +295,11 @@ its feet and its head inside the cell, both at the same scale and with the same 
 edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
 Transparent background, PNG with alpha. The icons, left to right: 1 a glory, a radiant winged warrior woman of living light: fitted
 white and gold armour, a gold helm with a tall swept crest, a stern face lit from within, long pale-gold hair streaming, a long spear
-with a gold sun-shaped head, and one pair of great wings whose feathers are blazing gold-white flame and light, burning brightest at
-their tips, a soft radiance around the whole figure; 2 the same creature as the one to its left, clearly upgraded and told apart at a
+with a gold sun-shaped head and one pair of swept amber wings. Keep the fiery light inside the feather edges and leave clear space
+between the crest and wings. 2 the same creature as the one to its left, clearly upgraded and told apart at a
 glance: larger, heavier armed, more ornate and richer in colour: now an archangel, a towering powerful male angel with a strong bare
 face, long fair hair and a stern gaze, ornate gold plate armour over white cloth, gold greaves and a short white skirt of armoured
-strips, a great sword held in one hand with holy fire running along the blade; one single pair of wings only, never more than two
+strips, a raised greatsword with holy fire along the blade and the other palm extended. One pair of wings only, never more than two
 wings: huge white feathered wings of a real great bird, rooted at the shoulder blades, spread wide and higher than the head, each wing
 longer than the body, layered coverts and long primary feathers, real weight and shadow in them
 ```

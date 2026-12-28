@@ -4,6 +4,7 @@
 
 ## Phase 5: Content and polish
 
+- [x] Apply [all eighteen approved Haven portraits](../../docs/content/art/creature-portrait-review-2026-12-28-haven.csv) and update their adventure guards and both paint sizes (ADR-805, ADR-806).
 - [x] Rework the [carts, fishing gear, log jam and stilt house](../../docs/papers/asset-reuse-production.md#carts-and-fishing-settlements) (ADR-554, ADR-752).
 - [x] Rework [roots, split trunks, fungi and drying flax](../../docs/papers/asset-reuse-production.md#organic-surface-brief)
   and share their organic textures with [54 desert, cursed and northern scenery pieces](../../docs/papers/asset-reuse-production.md#desert-cursed-and-northern-landscapes) (ADR-554, ADR-752).

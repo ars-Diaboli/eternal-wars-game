@@ -97,6 +97,8 @@
 | [409](#adr-409-a-wingless-four-legged-dragonyte-and-a-dark-purple-faerie-dragon-owner-2026-11-28) | A wingless, four-legged dragonyte and a dark purple faerie dragon (owner, 2026-11-28) | accepted |
 | [479](#adr-479-creature-portraits-on-one-scale-by-size-class-long-weapons-tails-and-wings-may-be-cut-26-sheets-to-regenerate-owner-2026-12-04) | Creature portraits on one scale by size class; long weapons, tails and wings may be cut; 26 sheets to regenerate (owner, 2026-12-04) | accepted |
 | [480](#adr-480-the-pegasus-is-ridden-an-elf-rider-with-a-long-hafted-sabre-glaive-owner-adr-360-adr-479-2026-12-04) | The Pegasus is ridden: an elf rider with a long-hafted sabre glaive (owner, ADR-360, ADR-479, 2026-12-04) | implemented |
+| [805](#adr-805-haven-field-tunics-and-ten-approved-creature-portraits-2026-12-28) | Haven field tunics and ten approved creature portraits (2026-12-28) | accepted |
+| [806](#adr-806-complete-the-haven-portrait-set-with-distinct-upgrade-poses-2026-12-28) | Complete the Haven portrait set with distinct upgrade poses (2026-12-28) | implemented |
 
 ### ADR-285: Creature portraits in 2 × 2 sheets; creature and puzzle prompts redone to the key paintings; rocky ground is dark granite (owner, ADR-284, 2026-11-22)
 **Status**: accepted. Asset prompts and two placeholder colours; no rule or format change.
@@ -270,7 +272,7 @@ glowing stinger and the spectator's and beholder's jellyfish tendrils.
 
 ### ADR-325: Haven sheet H1 to the owner's review: medieval foot soldiers with true-length swords, a long spear, a halberdier guardian (owner, ADR-289, 2026-11-26)
 **Status**: accepted. Asset prompts only; no rule or format change. Supersedes ADR-289's Haven sheet H1 subjects (the crusader's
-second sword and tabard, the guardian's tower shield and lowered pike).
+second sword and tabard, the guardian's tower shield and lowered pike). ADR-805 supersedes the base infantry clothing.
 
 - **Owner**, on Haven sheet H1: both footmen closer to a medieval foot soldier with swords of realistic length; the crusader still
   one sword, more expensive armour and a shield that is not round; the pikeman's spear of realistic length; the guardian without a
@@ -284,7 +286,7 @@ second sword and tabard, the guardian's tower shield and lowered pike).
 
 ### ADR-326: Haven sheet H2 to the owner's review: a longbow archer, a bigger crossbow, a two-handed mace and war hammer (owner, ADR-289, 2026-11-26)
 **Status**: accepted. Asset prompts only; no rule or format change. Supersedes ADR-289's Haven sheet H2 weapons (the zealot's flail
-and torch, the archer's crossbow, the inquisitor's branding iron).
+and torch, the archer's crossbow, the inquisitor's branding iron). ADR-806 supersedes the Marksman's crossbow specification.
 
 - **Owner**, on Haven sheet H2: the archer with an English longbow; the marksman's crossbow bigger; the zealot with a two-handed
   mace; the inquisitor with a two-handed hammer.
@@ -448,7 +450,8 @@ knights in grey rusted plate on skeletal horses, the hooded grey-robed liches).
 
 ### ADR-340: Haven sheets to the owner's second review: full-height figures, one livery for the upgrades, hidden monk faces, a glory and an archangel (owner, ADR-289, 2026-11-27)
 **Status**: accepted. Asset prompts only; no rule or format change. Supersedes ADR-325 to ADR-329 where they differ, and the creature
-icon framing rule's wide band (the army slots are 2:3, taller than wide).
+icon framing rule's wide band (the army slots are 2:3, taller than wide). ADR-805 supersedes the base uniforms and refines the poses.
+ADR-806 supersedes the Marksman's clothing and weapon pose.
 
 - **Owner**, on the regenerated Haven sheets H1–H5: some came out full height, some as portraits, so all full height; the monk and
   priest with the face hidden as in the classic game; the radiant spirit closer to the later 3D game's blazing glory; the seraph
@@ -1204,3 +1207,31 @@ the gold and teal faerie dragon.
   top of the head, or the rider's head, to the feet 430 px, horns, antlers, crowns, wings and weapons left out; the feet 16 px above the
   bottom): pegasus, silver pegasus, moon doe, unicorn, treant, ancient treant, fire bird. The phoenix's background was not removed (its
   cell came out an opaque pale rectangle), so S9 needs its right cell cut out again or regenerating; its old portrait stays.
+
+### ADR-805: Haven field tunics and ten approved creature portraits (2026-12-28)
+
+**Status**: accepted
+
+The owner approved [ten Haven portraits](../../docs/content/art/creature-portrait-review-2026-12-28-haven.csv).
+The Footman, Pikeman and Archer wear belted tunics over chainmail with no plate armour. The shared field dress
+makes the change to decorated armour easier to see in small army slots. This supersedes the affected clothing
+in ADR-325 and ADR-340.
+
+Keep the [Haven poses](../../docs/content/prompts/creature-icons/haven.md) legible in silhouette. The Guardian
+braces a halberd. The Monk and Priest share an open palm, with a sun staff and censer identifying the Priest.
+The Paladin's vertical blade becomes a diagonal greatsword on the advancing Sacred Warrior. Swept amber wings and
+a spear distinguish the Radiant Spirit from the Seraph's spread white wings and raised sword.
+Use the approved contours for the adventure guards and both paint sizes (ADR-744). Creature rules stay unchanged.
+
+### ADR-806: Complete the Haven portrait set with distinct upgrade poses (2026-12-28)
+
+**Status**: implemented
+
+The owner approved the remaining eight [Haven portraits](../../docs/content/art/creature-portrait-review-2026-12-28-haven.csv).
+Keep each upgrade recognisable at army-slot size through its stance and equipment. The Crusader raises his sword above a kite
+shield. The Marksman carries a crossbow at rest across his brigandine, replacing the wide winched bow and quilted jacket in
+ADR-326 and ADR-340. The Zealot leans into a stride while the armoured Inquisitor stands upright with a square hammer.
+The Griffin folds its wings and the Royal Griffin raises its wings and a talon. The Lancer stands at rest while the Champion charges.
+
+Together with ADR-805 this covers all nine [Haven lines](../../docs/content/prompts/creature-icons/haven.md).
+Use these outlines and both world paint sizes for the adventure guards (ADR-744). Keep the separate battle models and rules.

@@ -14,6 +14,10 @@ for the decisions and applied file hashes. The final pass includes OpenAI image 
 the Greater Basilisk and the Royal Haspid without gems. The [final record](../../../../../../docs/content/art/creature-portrait-review-2026-12-15-round3.csv)
 lists all 173 approved portraits and their applied file hashes.
 
+On 2026-12-28 OpenAI image generation adapted the project's paintings for all eighteen Haven creatures.
+The [Haven review](../../../../../../docs/content/art/creature-portrait-review-2026-12-28-haven.csv)
+records the approved framing and file hashes.
+
 | File | Used for |
 |---|---|
 | icon_creature_academy.<creature id>.png | the eighteen Academy creatures (sheets A1–A9) |

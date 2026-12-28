@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-805**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-807**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -25,7 +25,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 11 |
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
-| [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 91 |
+| [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 93 |
 | [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 60 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 22 |
 | [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 82 |
@@ -838,3 +838,5 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [802](adventure-map.md#adr-802-separate-walk-on-entrances-and-blocked-interaction-cells-in-footprints-2026-12-27) | adventure-map | Separate walk-on entrances and blocked interaction cells in footprints (2026-12-27) | implemented |
 | [803](adventure-map.md#adr-803-adopt-adjacent-sites-and-orient-their-footprints-2026-12-27) | adventure-map | Adopt adjacent sites and orient their footprints (2026-12-27) | implemented |
 | [804](presentation-assets.md#adr-804-common-roadside-services-and-ten-town-exteriors-2026-12-28) | presentation-assets | Common roadside services and ten town exteriors (2026-12-28) | implemented |
+| [805](presentation-portraits.md#adr-805-haven-field-tunics-and-ten-approved-creature-portraits-2026-12-28) | presentation-portraits | Haven field tunics and ten approved creature portraits (2026-12-28) | accepted |
+| [806](presentation-portraits.md#adr-806-complete-the-haven-portrait-set-with-distinct-upgrade-poses-2026-12-28) | presentation-portraits | Complete the Haven portrait set with distinct upgrade poses (2026-12-28) | implemented |
