@@ -116,17 +116,40 @@ internal sealed partial class Composer
     {
         var draw = new Draw(Part($"scene {names[0]} {x} {y}"));
         var oval = Tiles().Where(p => Oval(p, x, y, rx, ry) < 1).ToList();
+        // The first roof sets the lane for the rest of the yard. Keep the original
+        // draw for unrelated scenes, including graveyards and natural formations.
+        var yard = names == Scenes.Village || names == Scenes.Farm;
+        MapPosition? lane = null;
+        var roofs = new List<(MapObjectDefinition Definition, MapPosition At)>();
         for (var i = 0; i < count && oval.Count > 0; i++)
         {
             var definition = Content.Objects.Get($"scenery.{names[i % names.Length]}");
-            var best = Enumerable.Range(0, 60).Select(_ => oval[draw.Below(oval.Count)])
-                .Where(at => Suits(definition, at, p => gap == 0 || !Around(p).Any(n => Contains(n) && (Is(n, Use.Body) && !ownCells(definition, at, n)))))
-                .Cast<MapPosition?>().FirstOrDefault();
+            var candidates = Enumerable.Range(0, 60).Select(_ => oval[draw.Below(oval.Count)])
+                .Where(at => Suits(definition, at, p => (!yard || !Around(p).Any(n => Is(n, Use.Entrance)))
+                    && (gap == 0 || !Around(p).Any(n => Contains(n) && Is(n, Use.Body) && !ownCells(definition, at, n)))));
+            if (yard)
+            {
+                if (definition.Id is RuralScenery.Oven or RuralScenery.Rick)
+                    candidates = candidates.Where(at => roofs.Any(r => RuralScenery.Supports(definition.Id, r.Definition)
+                        && Distance(at, r.At) <= 4));
+                if (lane is { } front)
+                    candidates = candidates.OrderBy(at => Distance(at, front) + Math.Abs(at.Y - front.Y));
+            }
+
+            var best = candidates.Cast<MapPosition?>().FirstOrDefault();
             if (best is { } spot)
             {
                 Lay(definition, spot);
+                if (yard)
+                {
+                    roofs.Add((definition, spot));
+                    lane ??= Outwards(spot, 5).Where(p => Contains(p) && OnRoad(p)).Cast<MapPosition?>().FirstOrDefault()
+                        ?? spot.Offset(0, definition.Footprint.Height);
+                }
             }
         }
+
+        static int Distance(MapPosition a, MapPosition b) => Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
 
         static bool ownCells(MapObjectDefinition definition, MapPosition at, MapPosition p) =>
             definition.Footprint.OccupiedCells.Any(c => at.Offset(c.Dx, c.Dy) == p);
@@ -198,6 +221,14 @@ internal sealed partial class Composer
     /// <summary>Fills in each region's share of its free ground, in clumps: the largest pieces first, in the thick of a clump, the smallest at its edge.</summary>
     private void Dress()
     {
+        // Reserve exact authored plots before scatter can occupy a corner with a
+        // differently shaped piece. Existing scene substitutions still go through
+        // ApplyRedressing and its exact footprint and terrain checks.
+        foreach (var (at, definition) in _redress)
+        {
+            if (Suits(definition, at, _ => true)) Lay(definition, at);
+        }
+
         for (Level = 0; Level < Map.Levels; Level++)
         {
             var seed = Part("dress");
@@ -302,6 +333,8 @@ internal sealed partial class Composer
     /// </summary>
     private double Weigh(Piece piece, MapPosition at, Kit? kit, Dictionary<string, ulong> kinds)
     {
+        // These working props belong to explicit yards, never random gaps in the wilderness.
+        if (piece.Definition.Id is RuralScenery.Oven or RuralScenery.Rick) return 0;
         if (!kinds.TryGetValue(piece.Kind, out var seed))
         {
             kinds[piece.Kind] = seed = Part($"kind {piece.Kind}");

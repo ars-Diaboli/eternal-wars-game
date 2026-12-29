@@ -142,7 +142,8 @@ even after terrain patches and roads have been added. Unset zones follow each ti
   piles, 16 treasure bands, a pile's value and a guard 100,000, a band's density 50 or count 13,107); warnings for unfair start zones.
 
 ## Pipeline
-Generator version 43 uses the [reviewed site layouts](adventure-map.md#map-objects). Asymmetric
+Generator version 46 uses the [hamlet footprints](../technical/asset-pipeline.md#hamlet-scale)
+for scenery placement (ADR-811, ADR-812) and the [reviewed site layouts](adventure-map.md#map-objects). Asymmetric
 sites can face left or right. Border gates place their two posts across the wall with the central
 cell open to travel. Routes keep the approach to a permanent blocked entrance clear (ADR-803).
 
@@ -216,6 +217,13 @@ cell open to travel. Routes keep the approach to a permanent blocked entrance cl
     and shift individual pieces one tile to fit. A source zone spends up to one eighth of its remaining
     obstacle target on up to four groups of two to five pieces. Centres are at least nine tiles apart.
     Incomplete groups give back their cells. The usual terrain, landmark caps and route protections apply.
+  - **Working yards** (ADR-813). After copying and filling the zones, keep bakehouses within
+    four tiles of a dwelling, market, town, mill or kitchen garden. Keep straw ricks within three
+    of a barn, mill, granary, crop or hurdle. Measure the shortest distance between occupied cells
+    in eight directions on the same level. Keep the cells next to town gates clear of these props
+    and leave at least six tiles between anchors of the same prop. Rehouse a misplaced prop by
+    exchanging it with suitable rocks or bushes of the same footprint and zone. Otherwise use
+    natural cover on its original cells. Carts and wells remain eligible for isolated roadside sites.
   - **Surroundings** (ADR-637) guide the generator's fill order and weights. Woods gather by sawmills,
     stone by mines, and scrub and trees around water. Ponds favour low ground, river outlets and water
     wheels without a river. In a start zone the scatter pass limits new water to one tile in forty of its

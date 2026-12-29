@@ -358,7 +358,12 @@ def assemble(folder):
                 grass(p, root, p.rng.uniform(.073, .186))
                 if i%2 == 0:
                     scree(p, root, .118, 5)
-        p.finish(.979*p.footprint_scale(w, h))
+        scale = .979*p.footprint_scale(w, h)
+        if kind in ("apple_tree", "orchard"):
+            # Pull the grass and fence in under the larger crown without changing its fit.
+            p.vertices = [(point * [.93, 1., .93] if point[1] < .34 else point, n, uv, color)
+                          for point, n, uv, color in p.vertices]
+        p.finish(scale)
         export(p, folder, name, cap)
 
 

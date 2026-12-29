@@ -194,25 +194,30 @@ def smuggler():
 
 
 def survey(deep):
-    """A travelling telescope on a raised platform or a timbered descent with a winch."""
+    """A timber porch shading the chart desk, or a mine descent with a winch."""
     x=.454
     if not deep:
         boards(x,.849)
         for s in (-1,1):
             box(x+.327*s,.131,.323,.064,.412,.07,post)
             box(x+.327*s,.51,.166,.064,.062,.409,wood)
-        for j in range(3):
-            a=tau*j/3
-            beam((x+.273*cos(a),.148,.448+.258*sin(a)),(x,.777,.445),.064,wood)
-        rod((x,.711,.445),(x,.846,.445),.116,brass,12)
-        strip((.182,.707,.182),(.726,1.153,.707),brass,
-              [(0,.058),(.11,.062),(.134,.075),(.47,.077),(.49,.11),(.89,.117),
-               (.92,.138),(1,.139)],12)
-        for t in (.18,.44,.74):
-            r=.089 if t<.49 else .126
-            rod((.182+.544*t,.707+.446*t,.182+.525*t),
-                (.207+.544*t,.728+.446*t,.206+.525*t),r,iron,11)
-        rod((.726,1.153,.707),(.73,1.156,.711),.118,"294955",12)
+        # Leave the steps clear to the right. Cover only the desk's rear
+        # rollers so that its compass rose is still readable from above.
+        for side in (-1,1):
+            u = -.492+side*.394
+            box(u,0,.341,.109,.18,.117,pick(m.granite),.037)
+            box(u,.162,.341,.071,.472,.073,post)
+            beam((u,.407,.341),(u-side*.189,.636,.341),.041,wood)
+            beam((u,.761,-.015),(u,.625,.368),.059,oak)
+            box(u,.057,.534,.069,.205,.384,bark,.025)
+        beam((-.932,.617,.342),(-.052,.617,.342),.063,wood)
+        for i in range(9):
+            u = -.883+.098*i
+            beam((u,.788,-.018),(u,.654,.299+rand(-.021,.021)),.038,
+                 pick(("494e57", "555b62", "5f5954")),2.56)
+        for i in range(5):
+            box(x+.035,.015,.79+.041*i,.44+.012*i,.138-.025*i,.049,pick(m.granite),.03)
+        lantern(.761,.398,.389)
         return
     box(x,.045,.379,.735,.07,.852,coal)
     for s in (-1,1):
@@ -291,7 +296,7 @@ def herb_shed(seer):
         beam((x,.717,-.14),(x,.717,.731),.071,bark)
     beam((.034,.689,.583),(.833,.689,.583),.072,wood)
     if seer:
-        roof(.437,.267,.858,.846,.737,.377,("5b4961","654d67","624e73"),lean=True)
+        roof(.437,.267,.858,.846,.737,.377,("4b4856","625964","565366"),lean=True)
         for s in (-1,1):
             x=.431+s*.223
             lantern(x,.546,.613)

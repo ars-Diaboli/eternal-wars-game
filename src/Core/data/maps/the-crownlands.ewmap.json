@@ -1281,7 +1281,7 @@
       "id": 49,
       "definition": "scenery.hamlet.village-oven",
       "x": 109,
-      "y": 18,
+      "y": 19,
       "level": 0
     },
     {
@@ -2924,7 +2924,7 @@
         "count": 2
       },
       "id": 239,
-      "definition": "mine.crystal",
+      "definition": "mine.mercury",
       "x": 13,
       "y": 5,
       "level": 0
@@ -5888,7 +5888,7 @@
     {
       "kind": "monster",
       "creature": "haven.archer",
-      "count": 5,
+      "count": 8,
       "disposition": "Aggressive",
       "neverFlees": false,
       "mode": "Area",
@@ -5901,7 +5901,7 @@
     {
       "kind": "artifact",
       "id": 568,
-      "definition": "artifact.treasure",
+      "definition": "artifact.minor",
       "x": 8,
       "y": 68,
       "level": 0
@@ -6002,10 +6002,9 @@
       "level": 0
     },
     {
-      "kind": "pile",
-      "amount": 500,
+      "kind": "chest",
       "id": 580,
-      "definition": "pile.gold",
+      "definition": "chest",
       "x": 14,
       "y": 59,
       "level": 0
@@ -6046,10 +6045,9 @@
       "level": 0
     },
     {
-      "kind": "pile",
-      "amount": 500,
+      "kind": "chest",
       "id": 585,
-      "definition": "pile.gold",
+      "definition": "chest",
       "x": 13,
       "y": 80,
       "level": 0
@@ -7613,7 +7611,7 @@
         "count": 22
       },
       "id": 751,
-      "definition": "mine.gold",
+      "definition": "mine.sulfur",
       "x": 55,
       "y": 98,
       "level": 0
@@ -8785,7 +8783,7 @@
     {
       "kind": "artifact",
       "id": 872,
-      "definition": "artifact.treasure",
+      "definition": "artifact.minor",
       "x": 46,
       "y": 61,
       "level": 0
@@ -8848,7 +8846,7 @@
     {
       "kind": "monster",
       "creature": "sylvan.satyr",
-      "count": 46,
+      "count": 55,
       "disposition": "Aggressive",
       "neverFlees": false,
       "mode": "Area",
@@ -8861,7 +8859,7 @@
     {
       "kind": "artifact",
       "id": 880,
-      "definition": "artifact.treasure",
+      "definition": "artifact.minor",
       "x": 26,
       "y": 74,
       "level": 0
@@ -9721,7 +9719,7 @@
         "count": 2
       },
       "id": 972,
-      "definition": "mine.mercury",
+      "definition": "mine.crystal",
       "x": 18,
       "y": 30,
       "level": 0
@@ -10998,7 +10996,7 @@
         "count": 3
       },
       "id": 1105,
-      "definition": "mine.sulfur",
+      "definition": "mine.gold",
       "x": 28,
       "y": 89,
       "level": 0
@@ -11601,7 +11599,7 @@
       "kind": "scenery",
       "id": 1175,
       "definition": "scenery.hamlet.oak-longhall",
-      "x": 24,
+      "x": 25,
       "y": 99,
       "level": 0
     },

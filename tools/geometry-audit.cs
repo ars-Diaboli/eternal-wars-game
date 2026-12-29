@@ -378,7 +378,7 @@ class Placements
                             SceneryRole.Shrub => Math.Min(.32f, .95f / width),
                             _ => Math.Min(.5f, tiles * 1.05f / width),
                         };
-                        if (model.Role != SceneryRole.Shrub) factor *= 1.18f;
+                        if (model.Role != SceneryRole.Shrub) factor *= 1.18f * model.TreeGrowth;
                         yield return new(model.Role.ToString().ToLowerInvariant(), variant, fit * factor, yaw,
                             Cells: site?.Footprint.OccupiedCells.Count ?? 1);
                     }
@@ -398,27 +398,22 @@ class Placements
     private static Pose ObjectPose(string name, MapObjectDefinition site, Vector3 size)
     {
         var fp = site.Footprint;
+        var scale = MapObjectScale.AfterFit(site);
         if (BuildingLayout.Applies(site))
         {
             var layout = BuildingLayout.Fit(site, size.X, size.Z, 9);
-            return new(site.Town.HasValue ? "town" : "site", name, new Vector3(layout.StretchX, 1, layout.StretchZ) * layout.Scale, -layout.Degrees,
+            return new(site.Town.HasValue ? "town" : "site", name, new Vector3(layout.StretchX, 1, layout.StretchZ) * (layout.Scale * scale), -layout.Degrees,
                 Cells: fp.OccupiedCells.Count);
         }
         var mine = fp == BuiltInMapObjects.MineFootprint;
-        var lumber = site.Id == "pile.lumber";
+        var lumber = site.Id == MapObjectScale.LumberPileId;
         var degrees = mine ? 15 : site.Kind == MapObjectKind.ResourcePile ? (lumber ? -37.5f : 37.5f) : 0;
         var plan = mine ? new Vector3(Math.Min(1, ResourceModelLayout.YardWidth / size.X), 1,
             Math.Min(1, ResourceModelLayout.YardDepth / size.Z)) : Vector3.One;
         size *= plan;
         var (s, c) = MathF.SinCos(MathF.Abs(degrees) * MathF.PI / 180);
         var factor = Math.Min(1, Math.Min(fp.Width / (size.X * c + size.Z * s), fp.Height / (size.X * s + size.Z * c)));
-        factor *= site.Id switch
-        {
-            _ when site.ArtifactTier.HasValue => .7f,
-            BuiltInMapObjects.TravelersWagon => 1.5f,
-            BuiltInMapObjects.PandorasBox or BuiltInMapObjects.SupplyCrates => 1.2f,
-            "pile.gold" => 1.3f, "pile.lumber" => .8f, _ => 1,
-        };
+        factor *= scale;
         // Both normal and compact mine layouts use the same yard, with a different visit cell.
         var cells = mine ? Math.Min(fp.OccupiedCells.Count, BuiltInMapObjects.CompactMineFootprint.OccupiedCells.Count)
                          : fp.OccupiedCells.Count;

@@ -5397,7 +5397,7 @@
     {
       "kind": "scenery",
       "id": 561,
-      "definition": "scenery.farmyard.straw-rick",
+      "definition": "scenery.outcrop.heather-circle",
       "x": 8,
       "y": 66,
       "level": 0

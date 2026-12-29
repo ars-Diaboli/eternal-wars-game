@@ -194,6 +194,16 @@ def delivery_bay(resource, eave, tiles, fortified):
     box(-.052,0,.524,.787,.094,.418,"756555")
     for j in range(6):
         box(-.052,.091,.349+j*.072,.814,.037,.07,pick((wood,timber,post)))
+    if resource == "lumber":
+        # Lengthwise scuffing on the sill where heavy boards slide off the cart.
+        for j in range(8):
+            x = -.404+.101*j
+            drop = .014 if j in (2,3,4) else .005
+            box(x,.086,.748,.098,.047-drop,.041,"84654b",.065)
+            if j in (2,3,4):
+                beam((x,.119,.769),(x-.029,.129,.538),.012,"bc9363")
+        for x in (-.41,.295):
+            box(x,.066,.759,.044,.069,.038,iron)
     if resource in ("lumber","ore"):
         barrel(.264,.573,.105,.128)
         for x in (-.43,-.337):

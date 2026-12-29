@@ -11144,7 +11144,7 @@
     {
       "kind": "scenery",
       "id": 1186,
-      "definition": "scenery.farmyard.straw-rick",
+      "definition": "scenery.bush.small",
       "x": 51,
       "y": 75,
       "level": 0

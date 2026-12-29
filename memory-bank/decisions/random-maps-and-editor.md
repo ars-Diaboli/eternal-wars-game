@@ -87,7 +87,7 @@
 | [693](#adr-693-smaller-editor-terrain-chunks-and-dock-culling-2026-12-20) | Smaller editor terrain chunks and dock culling (2026-12-20) | implemented, rollout on hold |
 | [795](#adr-795-local-variation-in-natural-scenery-and-generator-version-41-2026-12-27) | Local variation in natural scenery and generator version 41 (2026-12-27) | implemented |
 | [796](#adr-796-natural-scenery-details-on-repeated-footprints-and-generator-version-42-2026-12-27) | Natural scenery details on repeated footprints and generator version 42 (2026-12-27) | implemented |
-| [813](#adr-813-place-working-scenery-beside-its-settlement-2026-12-28) | Place working scenery beside its settlement (2026-12-28) | proposed |
+| [813](#adr-813-place-working-scenery-beside-its-settlement-2026-12-28) | Place working scenery beside its settlement (2026-12-28) | implemented |
 | [818](#adr-818-place-optional-routes-and-challenges-on-settled-scenario-layouts-2026-12-28) | Place optional routes and challenges on settled scenario layouts (2026-12-28) | implemented |
 
 
@@ -2187,9 +2187,14 @@ eight previously unused pieces in shipped scenarios.
 
 ### ADR-813: Place working scenery beside its settlement (2026-12-28)
 
-**Status**: proposed
+**Status**: implemented
 
-Keep ovens and straw near the farms and village buildings they serve.
+Smaller ovens and stacks fitted isolated gaps and repeated near one another. Generator version
+46 ties them to [working yards](../../docs/design/random-maps.md#free-paths-and-obstacle-fill)
+using exchanges that preserve occupied cells. The [composer](../../docs/technical/map-composing.md)
+groups village and farm scenes along lanes and reserves free named plots before scatter so that
+changes to a yard cannot take those plots. Keep exact footprint checks on existing substitutions.
+See the [paired map review](../../docs/papers/working-yards/README.md).
 
 ### ADR-818: Place optional routes and challenges on settled scenario layouts (2026-12-28)
 

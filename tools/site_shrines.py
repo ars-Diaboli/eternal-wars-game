@@ -7,7 +7,7 @@ import site_shrine_emblems
 import site_warcries
 from site_art import beam, box, face, finish, rand, rng, rod, stone, strip
 from site_ironwork import panel, plate, roundel
-from site_sacred import column, spire, turned
+from site_sacred import column, turned
 
 schools = {
     "haven": "light",
@@ -20,11 +20,11 @@ schools = {
 # From the painted school marks and the six town guild styles. Mortar, ashlar, highlights, roof, brass, lamp, enamel.
 paints = {
     "random": "504c45 88857b b3af9c 404c54 c69652 ffe6ac 252f3d",
-    "light": "807364 cdb99a e6d6ad 446581 cf9638 ffd76b 243857",
-    "nature": "4b3b2b 827650 bbaa84 377243 b99555 b5ed55 1d3938",
-    "arcana": "5d6472 adb4af e1dbbf 276a9e bd984e 73deff 142950",
-    "death": "353838 676f69 a5a790 304c4a a3a589 8cfaba 172b2c",
-    "chaos": "392c30 584543 897166 762723 b97136 ff6321 301520",
+    "light": "493c32 9f8c74 cbbd99 344455 a9824d ce802e 342a28",
+    "nature": "4b3b2b 72674a 9d946f 384937 9b7345 9cbb4b 182e28",
+    "arcana": "3a3941 777f80 b1ac97 335459 6c8177 56848e 122948",
+    "death": "29292e 595d59 888677 354449 5c7267 71a191 141b20",
+    "chaos": "231c22 423537 786059 53251e 734736 b53312 1f1416",
     "shadow": "392e45 695971 a5899e 543471 b2a29b d08dff 231634",
 }
 
@@ -103,6 +103,31 @@ def gem(x, y, z, r, h, c):
         turned(x, z, c, [(y, 0.18 * r), (y + h * 0.37, r), (y + h * 0.62, r * 0.76), (y + h, 0.025 * r)], 6)
 
 
+def slate(x, z, y, h, roof, mended):
+    """Five courses of overlapping slates above two open gables."""
+    for s in (-1, 1):
+        beam((x + 0.34*s, y, z-0.337), (x + 0.34*s, y, z+0.337), 0.05, "493833")
+        for i in range(5):
+            low, high = i / 5, (i+1) / 5
+            u, v = 0.358*(1-low), 0.358*(1-high)
+            for j in range(4):
+                a = z + 0.17*(j-2)
+                b = a + 0.169
+                lip = rand(-0.006, 0.009)
+                tone = "69736f" if mended and i == 2 and j < 3 else rng.choice([roof, "434951", "323a44"])
+                pts = [(x+s*(u+lip), y+h*low, a), (x+s*v, y+h*high, a),
+                       (x+s*v, y+h*high, b), (x+s*(u+lip), y+h*low, b)]
+                face(pts if s > 0 else pts[::-1], tone, rand(0.82, 1.046))
+                face([pts[3], pts[0], (x+s*(u-0.026), y+h*low-0.009, a),
+                      (x+s*(u-0.026), y+h*low-0.009, b)][::s], "222328")
+        for end in (-1, 1):
+            p = z + end*0.326
+            beam((x+s*0.361, y-0.016, p), (x, y+h, p), 0.039, "665247")
+            triangle = [(x, y, p), (x+s*0.341, y, p), (x, y+h, p)]
+            face(triangle if s*end > 0 else triangle[::-1], "534b45")
+    beam((x, y+h, z-0.377), (x, y+h, z+0.36), 0.047, "333b41")
+
+
 def root(x, z, y, k):
     # A trunk frames the outside of the altar. Spread real boughs under layered clumps of leaves.
     with finish("Timber"):
@@ -129,15 +154,15 @@ def root(x, z, y, k):
         )
 
 
-def book():
+def book(scale):
     # open book in a low reading stand facing south
     with finish("Timber"):
-        box(0, 0.205, -0.207, 0.378, 0.222, 0.241, "694026")
-        box(0, 0.412, -0.209, 0.482, 0.055, 0.265, "522e23")
+        box(0, 0.205, -0.207, 0.378 * scale, 0.222, 0.241, "694026")
+        box(0, 0.412, -0.209, 0.482 * scale, 0.055, 0.265, "522e23")
     for s in (-1, 1):
 
         def at(u, v, d, s=s):
-            return (s * (0.01 + 0.213 * u), 0.47 + 0.028 * u + 0.065 * v + d, -0.207 - 0.114 * v)
+            return (s * (0.01 + 0.213 * scale * u), 0.47 + 0.028 * u + 0.065 * v + d, -0.207 - 0.114 * v)
 
         for size, y, c in [(1.08, 0, "71382a"), (1, 0.018, "ffe4a8")]:
             for u, v, uu, vv in [
@@ -225,6 +250,25 @@ class Shrine:
             for j in range(4):
                 rod(pt(j), pt(j + 1), 0.012, self.metal, 4)
 
+    def shadow_lantern(self, x, z, y):
+        """A violet coal in a deep stone lantern with a pointed hood facing the path."""
+        turned(x, z, self.wall, [(y, 0.302), (y + 0.088, 0.273), (y + 0.112, 0.235)], 8)
+        turned(x, z, self.dark, [(y + 0.102, 0.239), (y + 0.126, 0.239)], 8)
+        # Set the coal just behind the front posts. At travel pitch the ridge
+        # would hide a light at the centre of the vault.
+        gem(x, y + 0.117, z + 0.122, 0.101, 0.236, self.lamp)
+        for side in (-1, 1):
+            for end in (-1, 1):
+                u, v = x + side*0.176, z + end*0.134
+                box(u, y + 0.103, v, 0.079, 0.234, 0.098, self.cut, 0.023)
+                beam((u, y + 0.315, v), (x, y + 0.5, v), 0.076, self.wall, 1.24)
+            self.blade(x + side*0.234, z, y, 0.429, 0.066, side)
+            for j in range(3):
+                a, b = 0.205*j/3, 0.205*(j + 1)/3
+                beam((x + side*a, y + 0.544 - a, z), (x + side*b, y + 0.565 - b, z),
+                     0.056, self.roof if j != 1 else self.dark, 8.13)
+        beam((x, y + 0.545, z - 0.24), (x, y + 0.545, z + 0.24), 0.062, self.metal)
+
     def wing(self, s, n):
         x = s * 1.015
         z = -0.514
@@ -234,7 +278,14 @@ class Shrine:
             box(s * 0.55, 0.24 + i * 0.15, -0.34, 0.27, 0.14, 0.143, self.wall, 0.025)
         box(s * 0.55, 0.68, -0.54, 0.337, 0.09, 0.624, self.cut, 0.016)
         if self.school == "nature":
-            root(x, z, 1.04 + 0.115 * (n - 2), 0.972)
+            root(x, z, 0.988 + 0.115 * (n - 2) + 0.097 * s, 0.88 + 0.087*s)
+            if s < 0:
+                # Pollard trained across the side wall into the nave.
+                for j in (0, 1):
+                    bough = [(x, 0.627), (-0.832, 0.777+j*0.105), (-0.64, 0.824-j*0.103), (-0.36, 1.032)]
+                    for (a, b), (u, v) in zip(bough, bough[1:]):
+                        strip((a, b, -0.317), (u, v, -0.317), "65492e", [(0, 0.047), (1, 0.031)], 6)
+                ivy(-0.664, 0.865, -0.301)
             for i in range(6):
                 t = tau * i / 6
                 u = x + 0.256 * cos(t)
@@ -247,6 +298,8 @@ class Shrine:
                 self.column_cap(x + 0.238 * j, -0.225, 0.195, 0.112)
             return
         h = 0.865 + 0.132 * (n - 2)
+        if self.school in ("light", "random", "arcana"):
+            h -= 0.064 if s == 1 else 0.135
         for j in range(4):
             u = 0.207 + j * (h - 0.2) / 4
             box(x, u, z, 0.624, (h - 0.2) / 4 - 0.005, 0.605, self.wall, 0.014)
@@ -254,11 +307,20 @@ class Shrine:
                 box(x + k * 0.292, u, z + 0.259, 0.122, (h - 0.2) / 4 - 0.002, 0.153, self.cut, 0.018)
         box(x, h, z, 0.745, 0.079, 0.735, self.cut, 0.01)
         box(x, h + 0.076, z, 0.684, 0.053, 0.695, self.metal)
+        high_shadow = self.school == "shadow" and n == 3
         for j in (-1, 0, 1):
             u = x + 0.154 * j
             box(u, 0.26, -0.193, 0.116, h - 0.34, 0.052, self.dark)
-            with finish("Glow"):
-                box(u, 0.361, -0.161, 0.043, h - 0.512, 0.01, self.lamp)
+            if high_shadow:
+                # The central lancet remains lit above its transom. Side bays are blind.
+                if j == 0:
+                    with finish("Glow"):
+                        box(u, 0.489, -0.161, 0.061, 0.301, 0.013, "9165b8")
+                for y in (0.416, 0.648):
+                    box(u, y, -0.151, 0.132, 0.038, 0.048, self.wall)
+            else:
+                with finish("Glow"):
+                    box(u, 0.361, -0.161, 0.043, h - 0.512, 0.01, self.lamp)
             for si in (-1, 1):
                 beam((u + 0.06 * si, h - 0.13, -0.166), (u, h - 0.035, -0.173), 0.03, self.cut)
         for i in [-1, 1]:
@@ -269,23 +331,32 @@ class Shrine:
             ivy(x + 0.174 * s, h + 0.059, -0.119)
         y = h + 0.127
         if self.school in ("light", "random"):
-            spire(x, z, y, 0.69, 0.69, 0.515, (self.roof, "536c89", "263f56"))
+            # Mottled slate. One roof carries a lighter course of replacement tiles.
+            slate(x, z, y, 0.594 if s > 0 else 0.476, self.roof, s > 0)
+            if s > 0:
+                ivy(x + 0.054, h + 0.114, -0.116)
         elif self.school == "arcana":
             self.dome(x, z, y, 0.342)
-            gem(x, y + 0.395, z, 0.074, 0.236, self.lamp)
+            turned(x, z, "52736a", [(y + 0.387, 0.069), (y + 0.455, 0.063), (y + 0.556, 0.009)], 6)
+        elif high_shadow:
+            self.shadow_lantern(x, z, y)
         elif self.school == "death":
-            # a ribbed funerary roof with tall bone spurs
-            turned(x, z, self.roof, [(y, 0.366), (y + 0.066, 0.362), (y + 0.172, 0.189), (y + 0.432, 0.025)], 8)
+            # Steep, patinated copper spires, with a folded seam on each face.
+            turned(x, z, self.roof, [(y, 0.366), (y + 0.066, 0.362), (y + 0.172, 0.189), (y + 0.541, 0.025)], 8)
+            for i in range(8):
+                a = tau*i/8
+                beam((x + 0.19*cos(a), y+0.168, z + 0.19*sin(a)), (x, y+0.551, z), 0.021, self.metal)
             for dx in [-0.27, 0.27]:
                 for dz in [-0.267, 0.267]:
                     turned(x + dx, z + dz, "d8cab1", [(y, 0.083), (y + 0.091, 0.055), (y + 0.32, 0.007)], 5)
-            gem(x, y + 0.365, z, 0.045, 0.148, self.lamp)
+            gem(x, y + 0.514, z, 0.042, 0.089, self.lamp)
         else:
             for i in (-1, 1):
                 self.blade(x + i * 0.17, z, y, 0.46, 0.104, i)
             turned(x, z, self.metal, [(y, 0.15), (y + 0.146, 0.211)], 9)
-            gem(x, y + 0.132, z, 0.142, 0.455, self.lamp)
+            gem(x, y + 0.132, z, 0.142, 0.173, self.lamp)
             if self.school == "chaos":
+                # The side vents have burned down. Keep the highest flame behind the central grille.
                 for i in range(7):
                     alpha = tau * i / 7
                     u = x + 0.143 * cos(alpha)
@@ -293,12 +364,15 @@ class Shrine:
                     with finish("Glow"):
                         strip(
                             (u, y + 0.145, v),
-                            (u + 0.05, y + rand(0.339, 0.548), v + 0.029),
-                            "ffab27" if i % 2 else "ec4820",
+                            (u + 0.05, y + rand(0.186, 0.262), v + 0.029),
+                            "c2491d" if i % 2 else "852f1c",
                             [(0, 0.061), (0.39, 0.062), (1, 0.002)],
                             5,
                         )
                 crown(x, z, y + 0.108, self.metal, 0.229)
+                with finish("Earth"):
+                    for j in range(5):
+                        stone(x + 0.094*j - 0.19, 0.197, -0.078, 0.039, 0.043, "372e2c", 0.52, 5)
             else:
                 for i in [-1, 1]:
                     u = x + i * 0.242
@@ -337,11 +411,20 @@ class Shrine:
                     self.dark if i == 0 else self.wall,
                     0.018,
                 )
-        z = 0.617
+        z = 0.455 if s < 0 and self.school == "random" else 0.617
         box(x, 0.184, z, 0.501, 0.082, 0.478, self.dark, 0.022)
         box(x, 0.25, z, 0.419, 0.087, 0.423, self.cut, 0.024)
         turned(x, z, self.wall, [(0.314, 0.211), (0.404, 0.166), (0.634, 0.124), (0.704, 0.194)], 8)
         turned(x, z, self.metal, [(0.65, 0.147), (0.718, 0.221), (0.76, 0.234), (0.79, 0.198)], 9)
+        if self.school == "nature" and s < 0:
+            with finish("Timber"):
+                for j in range(5):
+                    a = j * tau/5
+                    p = (x + 0.228*cos(a), 0.335, z + 0.228*sin(a))
+                    q = (x + 0.142*cos(a+0.45), 0.543, z + 0.142*sin(a+0.45))
+                    strip(p, q, "553b24", [(0, 0.047), (1, 0.061)], 5)
+                    strip(q, (x + 0.241*cos(a+0.64), 0.844, z + 0.241*sin(a+0.64)), "745332",
+                          [(0, 0.062), (1, 0.026)], 5)
         if self.school == "nature":
             for i in range(5):
                 a = i * tau / 5
@@ -355,7 +438,7 @@ class Shrine:
         if self.school in ("chaos", "shadow", "death"):
             for t in (-1, 1):
                 self.blade(x + t * 0.142, z, 0.72, 0.323, 0.063, t)
-        if self.school == "light":
+        if self.school in ("light", "death", "random"):
             for j in (-1, 1):
                 for k in (-1, 1):
                     rod(
@@ -375,32 +458,103 @@ class Shrine:
                 [(0.361 + 0.089 * j, 0.179 - 0.015 * j), (0.392 + 0.089 * j, 0.178 - 0.015 * j)],
                 8,
             )
-        gem(x, 0.778, z, 0.127, 0.234 if self.school == "light" else 0.322, self.lamp)
+        if self.school == "arcana":
+            # Hinged astrolabe inside the lamp fork.
+            with finish("Alloy"):
+                for j in range(12):
+                    a, b = tau*j/12, tau*(j + 1)/12
+                    rod((x + 0.172*cos(a), 0.923 + 0.152*sin(a), z - 0.08*sin(a)),
+                        (x + 0.172*cos(b), 0.923 + 0.152*sin(b), z - 0.08*sin(b)), 0.019, "907145", 5)
+        if self.school == "chaos" and s < 0:
+            gem(x, 0.778, z, 0.096, 0.419, "e76b25")
+        elif self.school == "shadow":
+            # Low lights caught in a small set of iron claws, below the tower lanterns.
+            gem(x, 0.772, z, 0.088, 0.195, "996abf")
+            with finish("Alloy"):
+                for i in range(5):
+                    a = tau*i/5
+                    strip((x + 0.151*cos(a), 0.747, z + 0.151*sin(a)),
+                          (x + 0.068*cos(a), 0.902, z + 0.068*sin(a)),
+                          self.metal, [(0, 0.028), (0.6, 0.019), (1, 0.004)], 5)
+        else:
+            gem(x, 0.778, z, 0.096, 0.207, self.lamp)
 
-    def sigil(self, n, h):
-        r = [0, 0.388, 0.448, 0.486][n]
-        f = panel(0, h, -0.477, 0.835)
+    def recess(self, n, h):
+        # Set the school mark deep in a pitched, pointed stone recess. The reveal,
+        # hood and voussoirs are actual courses so the edge catches travelling light.
+        r = (0, 0.278, 0.306, 0.327)[n]
+        f = panel(0, h + 0.047, -0.431, 0.565)
 
         def at(x, y, z):
             return f(x * r, y * r, z * r)
 
+        border = [
+            (0, 1.53), (-0.55, 1.19), (-0.87, 0.863), (-1.038, 0.492),
+            (-1.053, 0.16), (-1.053, -0.411), (-1.053, -1.02), (1.053, -1.02),
+            (1.053, -0.411), (1.053, 0.16), (1.038, 0.492), (0.87, 0.863), (0.55, 1.19),
+        ]
+        plate(at, [(a * 1.3, b * 1.3) for a, b in border], -0.506, -0.01, self.dark)
+        plate(at, border, -0.032, 0.001, self.background)
+        # Deep stone returns, then the chamfer above each block.
+        section = [(0.96, -0.01), (1.01, 0.169), (1.07, 0.243), (1.226, 0.245),
+                   (1.285, 0.192), (1.285, -0.026)]
+        for i, (x, y) in enumerate(border):
+            u, v = border[i - 1]
+            courses = []
+            for a, b in [(x, y), (u, v)]:
+                # Hairline deep joints. The dark backing is visible between stones.
+                courses.append([at((a * 0.979 + (u+x)*0.0105)*m, (b * 0.979 + (v+y)*0.0105)*m, d)
+                                for m, d in section])
+            end, start = courses
+            for j, tint in enumerate([self.dark, self.wall, self.cut, self.wall, self.dark]):
+                face([start[j], start[j+1], end[j+1], end[j]], tint, rand(0.82, 1.035))
+            face(start, self.dark)
+            face(end[::-1], self.dark)
+            if y > 0.2 or v > 0.2:
+                beam(at(x*1.35, y*1.35, 0.068), at(u*1.35, v*1.35, 0.068), r*0.153, self.roof)
         with finish("Alloy"):
-            plate(at, roundel(16, 1.073), -0.234, -0.096, self.dark, 0.983)
-            plate(at, roundel(16, 1.035), -0.114, -0.015, self.metal, 0.986)
-            plate(at, roundel(16, 0.961), -0.016, 0.001, self.background)
-            for i in range(12):
-                t = i * tau / 12
-                rod(
-                    at(0.979 * sin(t), 0.979 * cos(t), -0.016),
-                    at(0.979 * sin(t), 0.979 * cos(t), 0.036),
-                    0.012,
-                    "f2d594",
-                    5,
-                )
+            # A small trefoil at the crown locks the arch to the ridge.
+            for x, y in ((-0.082, 1.16), (0.082, 1.16), (0, 1.283)):
+                plate(at, roundel(5, 0.084, x, y), -0.003, 0.044, self.metal, 0.82)
+            if self.school in ("light", "arcana"):
+                # Eight leaded panels leave the centre free for the gilded sun or star.
+                for j in range(8):
+                    a = tau * (j + 0.5) / 8
+                    c, s = cos(a), sin(a)
+                    for side in (-1, 1):
+                        b = a + side * tau / 16
+                        beam(at(0.532*c, 0.532*s, 0.024), at(0.948*cos(b), 0.948*sin(b), 0.026),
+                             0.017, "645849" if self.school == "light" else "424852")
+            elif self.school == "random":
+                for y in (-0.823, 0.016, 0.881):
+                    for s in (-1, 1):
+                        beam(at(0.97*s, y, 0.037), at(0.59*s, y, 0.037), 0.024, "906849")
+                if n == 3:
+                    for x in (-0.444, 0, 0.444):
+                        beam(at(x, -0.94, -0.017), at(x, 0.977, -0.017), 0.04, "61452d")
+            elif self.school == "chaos":
+                for s in (-1, 1):
+                    for x in (0.762, 0.89):
+                        rod(at(x*s, -0.985, 0.065), at(x*s, 0.77, 0.075), 0.014, "271d20", 5)
+        if self.school == "nature":
+            with finish("Timber"):
+                for s in (-1, 1):
+                    trunk = [(s*0.78, 0.987), (s*1.12, 0.331), (s*1.051, -0.726), (s*0.437, -1.15), (-0.156, -0.786)]
+                    for (x, y), (xx, yy) in zip(trunk, trunk[1:]):
+                        strip(at(x, y, 0.227), at(xx, yy, 0.227), "61482e", [(0, 0.022), (1, 0.028)], 6)
+        if self.school == "light":
+            for s in (-1, 1):
+                box(0.247*s, 0.278, -0.21, 0.074, 0.171, 0.11, self.dark)
+                rod((0.247*s, 0.449, -0.21), (0.247*s, 0.55, -0.21), 0.027, "b99b62", 6)
+                gem(0.247*s, 0.55, -0.21, 0.026, 0.071, "ffa938")
         site_shrine_emblems.draw(self.school, at)
 
     def draw(self, n):
         # flush procession stones in the rider's unobstructed cell
+        high_shadow = self.school == "shadow" and n == 3
+        if high_shadow:
+            self.dark, self.wall, self.cut = "302e3c", "565160", "978b90"
+            self.roof, self.metal, self.lamp = "453955", "90847a", "ae79dc"
         path(self.wall)
         self.podium(0, -0.5, 0.919 if n == 1 else 1.058, 0.912)
         h = 0.962 + 0.192 * (n - 1)
@@ -439,13 +593,16 @@ class Shrine:
                 self.wing(s, n)
             if n == 3:
                 self.court(s)
-        if self.school in ("nature", "light", "death"):
+        if self.school in ("nature", "death") or (self.school == "light" and n > 1):
             ivy(-0.346, h - 0.301, -0.18)
         if self.school == "nature":
             ivy(0.206, h - 0.301, -0.15)
         box(0, 0.188, -0.291, 0.474, 0.074, 0.312, self.metal, 0.01)
-        book()
-        self.sigil(n, h)
+        book(0.87 if high_shadow else 0.78)
+        self.recess(n, h)
+        if high_shadow:
+            # The pair of hooded lanterns on the wings replaces the row of gems.
+            return
         for i in range(n):
             x = (i - (n - 1) * 0.5) * 0.198
             y = h + 0.216 + n * 0.025

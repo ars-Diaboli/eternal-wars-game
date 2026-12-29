@@ -45,11 +45,18 @@ The composer moves ordinary places to the nearest tile where they fit and report
 
 ### Keeping a finished layout
 
-Use `Redress` for an exact scenery substitution on a chosen lot (ADR-792). Each tuple gives the
-existing object's origin on the current level and the new scenery ID without `scenery.`. See
+For `Scenes.Village` and `Scenes.Farm`, lead with the main roof (ADR-813). Following pieces
+favour the closest lane within five tiles of that roof, or the yard immediately in front. Leave
+a tile around entrances. The oven and rick need a supporting building or plot within four tiles
+in the same scene. Neither is used as generic filler. The Riverside village stamp groups the
+rick and drying rack beside the windmill.
+
+Use `Redress` for an exact scenery plot on a chosen lot (ADR-792, ADR-813). Each tuple gives the
+origin on the current level and the scenery ID without `scenery.`. See
 [The Red Canyons](../../tools/EternalWars.Tools.Maps/Maps/RedCanyons.cs) for the irrigation works.
-The composer finishes the ordinary draw first. It rejects a missing origin, a different occupied
-footprint or a replacement that cannot grow or stand on every tile. The ID and position stay fixed.
+The composer reserves free plots before ordinary scatter. On an existing scene it substitutes
+an equal footprint at the same origin. It reports a missing origin, different occupied cells
+or a replacement that cannot stand on every tile.
 The dryland, forsaken, fell and [regional terrain](../papers/terrain-variety/README.md) sets are
 reserved for named scenes in these recipes. Authors can use them in the editor.
 

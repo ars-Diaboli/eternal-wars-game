@@ -181,6 +181,11 @@ The middle tier leaves the two front corners free. The upper tier fills both cor
 Run `test_shrine_footprints`, rebuild the `site` geometry levels and inspect the book lights
 and paired fire bowls from the game camera.
 
+Use the [paired site views](../papers/interactable-realism/implemented.html) for travel and close checks.
+Shadow III carries its crescent inside a pointed recess between two hooded lights. Keep the book visible
+from the approach. At the Town Gate, preserve the blue rim against the stone crown. Check the obelisk cap
+and prison lock against dark ground. The arena needs room for its 1.1× visual scale after fitting.
+
 Test the Sphinx paws
 at both extremes of building rotation on the current layout and check the legacy approach.
 Frame the single-cell markers around their bases at travel zoom.
@@ -228,9 +233,8 @@ Keep the centre of the visit on the original tile.
 
 Use `LOOT_YAW` for pickup orientation and texture projection. Preserve the four layers of
 flame during simplification. Only the red stone in Pandora’s Box uses the `sealed_eye`
-branch of the jewel shader. For the [fallen adventurer comparison](../papers/loot-rework.md),
-stage a second copy in a separate directory with `--capped-corpse`. Reassess the
-[individual exception](geometry.md#reviewed-interactable-exceptions) if the shipped model changes.
+branch of the jewel shader. Keep the fallen adventurer inside the ordinary pickup cap.
+Check the folds under the shoulder and contact with the ground at travel zoom.
 
 Run `python tools/test_model_parts.py` to check regeneration and atlas seams. Rebuild both
 [geometry levels](geometry.md) for each changed pickup, check `pickup` in all three apps,
@@ -425,6 +429,25 @@ See the [camera comparisons and final measurements](../papers/relics-shores-haml
    and scenery groups. Iron Nodules and Salt Ridge use the obstacle group despite their scenery
    paths. Include Rust Arch and the large boulder explicitly. Check both switches at all three
    headings. Run `test_weathered_props.py`, the model parts and material tests and the geometry audit.
+
+#### Hamlet scale
+
+Compare domestic roofs with town walls and nearby mature trees at travel zoom (ADR-811, ADR-812).
+Use the [catalogue](../../src/Core/data/scenery-models.csv) for the individual fits and update the
+[fitted source records](../../tools/weathering-fit.csv) for weathered models. Use the pack outline rule
+for blocked cells. Eaves may overhang the base. Keep the hamlet turn within 15° even on a one-cell hut.
+
+Apply the living tree multiplier of 1.10 to all three dimensions after the shared fit and growth.
+SceneryArtModel.TreeGrowth covers the tree role and separately authored tree obstacles, including
+orchard trees. Leave deadwood, shrubs and mixed rock or building scenes at their own fit. Check
+trunks, roots and fences at maximum variation. Crowns may overhang. Compare the
+[game camera views](../papers/scenery-generation-review/index.html) with the geometry audit.
+
+The eight workshops at 0.97458 use up to 6° of turn and 4% size variation to keep the yard inside
+two by two cells. The Sylvan village uses 0.92575 and the normal hamlet variation in three by
+three cells. Check their swept bounds with `test_model_parts.py` and compare the
+[in-game views](../papers/scenery-scale/maps.html) before changing masks. A mask change affects
+existing maps and can change which random placement pass takes the piece.
 
 #### Landscapes and faction workshops
 

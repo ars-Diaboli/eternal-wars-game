@@ -24,10 +24,13 @@ def block(top, bottom, c):
         face([bottom[i-1], bottom[i], top[i], top[i-1]], c, .90)
 
 
-def course(a, b, r, width, base, height, c):
+def course(a, b, r, width, base, height, c, paving=False):
     def rim(y):
         return [point(t, u, y) for t, u in ((a, r), (b, r), (b, r+width), (a, r+width))]
-    block(rim(base+height), rim(base), c)
+    if paving:  # Thin chalk marks and wheel tracks lie on the sand.
+        face(rim(base+height), c)
+    else:
+        block(rim(base+height), rim(base), c)
 
 
 def arcade(a, b, level, palette, pointed):
@@ -68,10 +71,10 @@ def fighting_pit():
         for i in range(48):
             a = tau*i/48
             r = rand(.126, .374)
-            course(a, a+rand(.031, .234), r, rand(.023, .087), .042, rand(.002, .008),
-                   pick(("b7a283", "99805d", "967353", "ab9067")))
+            course(a, a+rand(.031, .234), r, rand(.023, .087), .043, rand(.002, .008),
+                   pick(("b7a283", "99805d", "967353", "ab9067")), paving=True)
             if i%7:
-                course(a, a+.127, .349, .014, .048, .004, "d8ccaa")
+                course(a, a+.127, .349, .014, .048, .004, "d8ccaa", paving=True)
         # A worn diagonal where the two fighters advance. Leave small hollows
         # of ochre in the chalk instead of drawing a solid stripe.
         for i in range(-9, 10):
@@ -102,24 +105,25 @@ def fighting_pit():
 
 
 def focus():
-    # A bronze armature suspends the violet focus over an inlaid star.
+    # Forged claws hold the crystal at its widest facet.
     x, z = -.155, -.091
     def mark(a, r, y):
         return x+r*cos(a), y, z+r*sin(a)
     for i in range(12):
         a = i*tau/12
         with finish("Alloy"):
-            beam(mark(a, .307, .06), mark(a+tau/12, .307, .06), .015, brass)
-            beam(mark(a, .306, .06), mark(a+tau/3, .306, .06), .009, "96704a")
+            beam(mark(a, .307, .06), mark(a+tau/12, .307, .06), .015, "736750")
+            beam(mark(a, .306, .06), mark(a+tau/3, .306, .06), .009, "795f45")
     strip((x, .045, z), (x, .283, z), "51465a",
           [(0, .174), (.21, .175), (.34, .128), (.71, .105), (.83, .152), (1, .146)], 10)
-    for i in range(5):
-        a = tau*i/5
+    for i in range(4):
+        a = tau*i/4
         with finish("Alloy"):
-            strip(mark(a, .085, .182), mark(a, .168, .413), brass,
-                  [(0, .042), (.56, .025), (1, .003)], 6)
+            beam(mark(a,.092,.183),mark(a,.151,.361),.042,iron)
+            beam(mark(a,.151,.35),mark(a,.081,.459),.037,"615c57")
+            rod(mark(a,.134,.351),mark(a,.168,.351),.028,"ac8751",6)
     with finish("Glow"):
-        strip((x, .282, z), (x, .68, z), "815b9d",
+        strip((x, .282, z), (x, .68, z), "674f83",
               [(0, .008), (.32, .097), (.68, .071), (1, .004)], 6, rough=.09)
 
 
@@ -141,7 +145,7 @@ def terrace(magic, palette):
 
 
 def threshold(magic, palette):
-    # A bronze grille rises behind a low triumphal arch at the head of the steps.
+    # An iron portcullis follows the pointed arch above the arena steps.
     for i in range(4):
         box(0,.026,.612+.085*i,.728,.181-i*.043,.097,pick(palette),.017)
     for s in (-1,1):
@@ -151,26 +155,39 @@ def threshold(magic, palette):
         rod((s*.301,.177,.889),(s*.301,.537,.889),.042,brass if magic else iron,7)
         for i in range(3):
             x = s*(.04+i*.076)
-            box(x,.119,.665,.038,.473-.037*i,.052,iron)
+            top = .592-.037*i if magic else .914-.107*i
+            box(x,.119,.665,.038,top-.119,.052,iron)
         for j in range(5):
             def at(k):
                 t = k*tau/20
-                return s*.259*cos(t), .379+.231*sin(t), .793
+                if magic:
+                    return s*.259*cos(t), .379+.231*sin(t), .793
+                return s*.283*cos(t), .481+.231*sin(t)+.235*(1-cos(t)), .744
             beam(at(j),at(j+.987),.089,pick(palette),1.69)
         box(s*.328,.599,.718,.173,.12,.207,pick(palette))
         if magic:
             strip((s*.328,.705,.718),(s*.328,1.049,.718),pick(PATINA),
                   [(0,.093),(.31,.114),(.55,.067),(1,.008)],6)
         else:
-            strip((s*.328,.709,.717),(s*.328,.814,.717),iron,
-                  [(0,.059),(.319,.068),(.814,.126),(1,.124)],8)
-            for j in range(4):
-                a = j*tau/4
-                stone(s*.328+.055*cos(a),.807,.717+.055*sin(a),.064,.078,
-                      pick(("824637","4e3025","ba6136")),n=5)
-    for h in (.199,.41):
-        box(0,h,.687,.571,.034,.033,brass)
-    box(0,.554,.821,.096,.149,.143,brass if magic else pick(palette),.037)
+            box(s*.329,.709,.718,.182,.067,.256,pick(palette),.022)
+            beam((s*.26,.59,.698),(0,.917,.698),.038,iron)
+    for h in ((.199,.41) if magic else (.265,.534,.672)):
+        box(0,h,.687,.571,.034,.033,brass if magic else iron)
+    if magic:
+        box(0,.554,.821,.096,.149,.143,brass,.037)
+    else:
+        box(0,.873,.748,.127,.153,.197,pick(LIME),.037)
+
+
+def walk_rib(a, b):
+    """Reinforce the inner face of each bay beneath the upper walk."""
+    for spring, other in ((a,b),(b,a)):
+        def at(t, h):
+            return point(spring+(other-spring)*t,.729,h)
+        path = [at(0,.633),at(.052,.821),at(.207,.959),at(.5,1.095)]
+        for u,v in zip(path,path[1:]):
+            beam(u,v,.068,pick(("817c7a","928c83","766d6a")))
+    box(*point((a+b)*.5,.733,1.018),.108,.136,.11,pick(BASALT),.027)
 
 
 def stadium(magic):
@@ -193,8 +210,14 @@ def stadium(magic):
                   [(0, .069), (.65, .041), (.707, .065), (1, .007)], 6)
             if i%2 == 0:
                 rod(point(a, .826, spring+.217), point(a, .826, spring+.251), .077, brass, 7)
-        elif i in (1, 4, 6, 9):
+            # Corbelled shoulders carry the springing points of both ribs.
+            beam(point(a,.821,.351),point(a,.724,.678),.086,pick(BASALT))
+        elif i in (1, 6):
             standard(a, h)
+        elif i in (4, 9):
+            with finish("Alloy"):
+                rod(point(a,.758,h-.034),point(a,.758,h+.115),.052,"72604e",7)
+                rod(point(a,.758,h+.115),point(a,.758,h+.118),.034,"241f20",7)
         if i == len(angles)-1:
             break
         b = angles[i+1]
@@ -221,7 +244,8 @@ def stadium(magic):
         arcade(a, b, spring, palette, magic)
         # Shift the coping joints clear of the stair openings.
         stair = i in (1, 5, 8)
-        course(a, b-.005, .757, .155, h-.019, .064, pick(palette))
+        c = pick(("777166","857a6b") if i in (2,7) else palette)
+        course(a, b-.005, .757, .155, h-.019, .064, c)
         if magic:
             if not stair:
                 for k in range(3):
@@ -229,8 +253,7 @@ def stadium(magic):
                     course(start, start+.128, .739, .188, h+.042, rand(.023,.042), pick(PATINA))
             else:
                 course(a+.031, b-.031, .803, .084, h+.042, .013, "928679")
-            with finish("Alloy"):
-                beam(point(a, .757, spring+.028), point(b, .757, spring+.028), .021, brass)
+            walk_rib(a,b)
         else:
             for k in range(2):
                 start = a+k*.205
@@ -251,3 +274,7 @@ def stadium(magic):
         focus()
     else:
         fighting_pit()
+        # Leave turning room for the arena's 1.1x visual scale on adjacent sites.
+        for i in range(first, len(faces)):
+            points, tint, pigment = faces[i]
+            faces[i] = (np.asarray(points)*[.985, 1, .92], tint, pigment)

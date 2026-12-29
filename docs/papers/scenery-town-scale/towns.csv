@@ -1,0 +1,11 @@
+﻿id,name,W,D,H,total,reference
+object_town_academy,Academy,6.074387,5.797019,3.735835,4.197,True
+object_town_conflux,Conflux,5.586274,5.491705,3.703813,4.16679,False
+object_town_dragon-utopia,Dragon Utopia,5.565596,5.491705,3.699185,4.162161,False
+object_town_dungeon,Dungeon,5.696409,5.671437,3.717664,4.178935,True
+object_town_haven,Haven,6.166179,6.009856,3.709488,4.168867,True
+object_town_inferno,Inferno,5.94742,5.898078,3.639803,4.100409,True
+object_town_necropolis,Necropolis,5.973602,5.965107,3.722653,4.182785,True
+object_town_stronghold,Stronghold,5.797648,5.788049,3.413188,3.874246,True
+object_town_swamp-bestiary,Swamp Bestiary,5.821759,5.734095,3.695799,4.156666,True
+object_town_sylvan,Sylvan,6.02467,5.95892,3.612603,4.072255,True

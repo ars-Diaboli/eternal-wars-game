@@ -844,9 +844,9 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [808](presentation-assets.md#adr-808-model-every-town-building-level-and-join-the-streets-to-the-painted-skyline-2026-12-28) | presentation-assets | Model every town building level and join the streets to the painted skyline (2026-12-28) | implemented, superseded in part by ADR-809 |
 | [809](presentation-assets.md#adr-809-open-the-edges-of-every-town-screen-to-the-landscape-2026-12-28) | presentation-assets | Open the edges of every town screen to the landscape (2026-12-28) | implemented |
 | [810](presentation-assets.md#adr-810-ground-adventure-sites-and-wear-their-approaches-2026-12-28) | presentation-assets | Ground adventure sites and wear their approaches (2026-12-28) | implemented |
-| [811](presentation-assets.md#adr-811-scale-hamlet-scenery-against-the-tree-canopy-2026-12-28) | presentation-assets | Scale hamlet scenery against the tree canopy (2026-12-28) | proposed |
-| [812](presentation-assets.md#adr-812-fit-living-trees-and-rural-scenery-against-towns-2026-12-28) | presentation-assets | Fit living trees and rural scenery against towns (2026-12-28) | proposed |
-| [813](random-maps-and-editor.md#adr-813-place-working-scenery-beside-its-settlement-2026-12-28) | random-maps-and-editor | Place working scenery beside its settlement (2026-12-28) | proposed |
+| [811](presentation-assets.md#adr-811-scale-hamlet-scenery-against-the-tree-canopy-2026-12-28) | presentation-assets | Scale hamlet scenery against the tree canopy (2026-12-28) | implemented |
+| [812](presentation-assets.md#adr-812-fit-living-trees-and-rural-scenery-against-towns-2026-12-28) | presentation-assets | Fit living trees and rural scenery against towns (2026-12-28) | implemented |
+| [813](random-maps-and-editor.md#adr-813-place-working-scenery-beside-its-settlement-2026-12-28) | random-maps-and-editor | Place working scenery beside its settlement (2026-12-28) | implemented |
 | [814](presentation-battle.md#adr-814-ground-contact-and-atmosphere-in-battle-2026-12-28) | presentation-battle | Ground contact and atmosphere in battle (2026-12-28) | implemented |
 | [815](presentation-battle.md#adr-815-skinned-haven-combat-models-2026-12-28) | presentation-battle | Skinned Haven combat models (2026-12-28) | partly superseded by ADR-819 |
 | [816](presentation-battle.md#adr-816-faction-streets-and-defenses-in-sieges-2026-12-28) | presentation-battle | Faction streets and defenses in sieges (2026-12-28) | implemented |

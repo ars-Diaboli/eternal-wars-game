@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scenery at town scale · Field review</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:2vw;max-width:1550px;background:#151d1c;color:#f5f0dc;font:16px/1.5 system-ui}h1{font:normal clamp(27px,3vw,48px) Georgia;margin:0}header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}a,small{color:#eac889}select,button{padding:9px 14px;background:#2c3b38;color:inherit;border:1px solid #65726b;border-radius:6px;font:inherit;max-width:100%}button{cursor:pointer}button[aria-pressed=true]{background:#eac889;color:#132320}figure{position:relative;margin:12px 0;overflow:hidden}img{width:100%;display:block}#old{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}#bar{position:absolute;top:0;bottom:0;left:50%;border-left:2px solid ivory;pointer-events:none}input{width:100%;accent-color:#eac889;margin:0}figure input{height:100%;position:absolute;inset:0;cursor:ew-resize;opacity:0}p{margin:8px 0 14px}article{max-width:910px}strong{color:#ffd396}h2{font:normal 27px Georgia}footer{margin-bottom:20px}
+</style>
+<header><h1>Scenery at town scale</h1><a href="README.md">Read the map review</a></header>
+<p>11 revised fits · 6 smaller footprints · living trees +10% · 12 paired game views</p>
+<nav><select id="site" aria-label="Map and location"></select><div><button id="far">Travel</button> <button id="near">Close</button></div><small id="pos"></small></nav>
+<figure><img id="fresh" alt="After"><img id="old" alt="Before"><div id="bar"></div><input type="range" aria-label="Before and after divider" id="drag"></figure>
+<footer><a id="left">Before · v44 ↗</a><span>Drag to compare</span><a id="right">After · v45 ↗</a></footer>
+<input type="range" aria-label="Percentage of original view" id="slide">
+<p id="note"></p>
+<article><h2>Where village spacing changed</h2>
+<p>Across 48 paired seeds, ovens rose from 3 to 50 and straw ricks from 25 to 84. Half the ovens had no other rural piece within two clear tiles. <strong>Prefer a nearby farm or kitchen before filling a gap with an oven.</strong> Leave roadside wells and carts more freedom.</p>
+<p>The Crownlands needed two single-tile moves to preserve early treasure access. Inspect the <a href="check-red.jpg">oven</a> and <a href="check-orange.jpg">longhall</a>. All 16 shipped maps passed their tests. The last three pairs use the same generator seeds, so other scenery can move too.</p>
+<p><a href="shipped.csv">16 shipped maps</a> · <a href="generated.csv">48 generated pairs</a> · <a href="../scenery-town-scale/recommendations.csv">Scale records</a></p></article>
+<script>
+const sites=[["worlds-edge", "World\u2019s Edge \u00b7 Saffron Gate", "123, 118", "The clay house below the fork now sits clear of the lower roof. The wagon and well leave the town gate dominant."], ["the-crownlands", "The Crownlands \u00b7 Thornwall", "91, 111", "Compare the byre and rick west of town with the barn below. The smithy beside the lake has a larger roof."], ["harvest-vale", "Harvest Vale", "18, 29", "Follow the edge of the tree crowns against the road and rooftops. The roots still occupy the same tiles."], ["riverlands", "Riverlands \u00b7 Reedmere", "12, 74", "The tree line thickens above the crossroads. The small stacks along the bottom leave more bare yard."], ["the-crownlands-more", "The Crownlands \u00b7 Greywater", "30, 111", "The dovecote to the left of the gate and the oven near the lower-right road now leave a clearer approach."], ["the-singing-stones", "The Singing Stones \u00b7 Drumhollow", "9, 34", "Look at the longhall on the lower left. More of its surrounding rock is visible."], ["the-singing-stones-more", "The Singing Stones \u00b7 Sealskin Bay", "71, 81", "The two round huts below and right of the gate keep their shared yard beside the snowy shore."], ["barrowlands", "Barrowlands \u00b7 Lanes End", "54, 44", "The fig beside the ruins retains its silhouette. Compare the burned building at upper left."], ["cinder-caldera", "Cinder Caldera \u00b7 Ashgate", "14, 8", "The foundry across the road grows inside its yard. The rock spires retain their original fit."], ["duel-3", "Duel \u00b7 seed 3", "30, 17", "The well below centre is still at the same anchor. Its beam no longer stretches as far across the clearing."], ["2v2-2", "Two against two \u00b7 seed 2", "76, 31", "The covered wagon beside the lower cliff shrinks. Watch the change in field dressing at the left fork."], ["three-crowns-2", "Three Crowns \u00b7 seed 2", "90, 68", "The hay barn stays put. The rick shifts one tile east and a hurdle fills part of its former yard."]];
+const get=id=>document.getElementById(id), site=get('site');
+sites.forEach(([key,title],i)=>site.add(new Option(title,i)));
+let closeView=false;
+function show(){
+ const i=+site.value,[key,title,xy,text]=sites[i],base=key+(closeView?'-near':'');
+ get('old').src=get('left').href=(i<9&&i!==2?'../scenery-town-scale/':'')+base+'-now.jpg';
+ get('fresh').src=get('right').href=base+'.jpg';
+ get('note').textContent=text;get('pos').textContent=(i<9?'Shipped':'Generated')+' · '+xy;
+ get('near').setAttribute('aria-pressed',closeView);get('far').setAttribute('aria-pressed',!closeView);
+}
+function move(e){const x=e.target.value;get('bar').style.left=x+'%';get('old').style.clipPath='inset(0 '+(100-x)+'% 0 0)';get('drag').value=get('slide').value=x}
+site.onchange=show;get('near').onclick=()=>{closeView=true;show()};get('far').onclick=()=>{closeView=false;show()};get('drag').oninput=get('slide').oninput=move;show();
+</script></html>

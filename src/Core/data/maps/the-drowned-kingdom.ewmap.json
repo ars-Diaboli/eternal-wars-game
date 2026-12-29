@@ -2048,7 +2048,7 @@
     {
       "kind": "monster",
       "creature": "neutral.bandit",
-      "count": 5,
+      "count": 10,
       "disposition": "Aggressive",
       "neverFlees": false,
       "mode": "Area",
@@ -2061,7 +2061,7 @@
     {
       "kind": "artifact",
       "id": 184,
-      "definition": "artifact.treasure",
+      "definition": "artifact.minor",
       "x": 93,
       "y": 15,
       "level": 0
@@ -2117,7 +2117,7 @@
     {
       "kind": "monster",
       "creature": "neutral.bandit",
-      "count": 4,
+      "count": 10,
       "disposition": "Aggressive",
       "neverFlees": false,
       "mode": "Area",
@@ -2130,16 +2130,15 @@
     {
       "kind": "artifact",
       "id": 191,
-      "definition": "artifact.treasure",
+      "definition": "artifact.minor",
       "x": 68,
       "y": 19,
       "level": 0
     },
     {
-      "kind": "pile",
-      "amount": 750,
+      "kind": "chest",
       "id": 192,
-      "definition": "pile.gold",
+      "definition": "chest",
       "x": 68,
       "y": 18,
       "level": 0
@@ -3366,7 +3365,7 @@
     {
       "kind": "monster",
       "creature": "neutral.wolf",
-      "count": 30,
+      "count": 48,
       "disposition": "Aggressive",
       "neverFlees": false,
       "mode": "Area",
@@ -4520,7 +4519,7 @@
     {
       "kind": "monster",
       "creature": "conflux.water-spirit",
-      "count": 8,
+      "count": 14,
       "disposition": "Aggressive",
       "neverFlees": false,
       "mode": "Area",
@@ -4533,7 +4532,7 @@
     {
       "kind": "artifact",
       "id": 445,
-      "definition": "artifact.treasure",
+      "definition": "artifact.minor",
       "x": 73,
       "y": 49,
       "level": 0

@@ -123,16 +123,21 @@ try {
     }
     finally { Pop-Location }
 
-    # Imports reuse the checkout's cache (same sources give the same keys), so only what the commit changed is imported again.
-    $cache = Join-Path $root 'src/Apps/EternalWars.Game/.godot/imported'
-    if (Test-Path $cache) {
-        New-Item -ItemType Directory -Force (Join-Path $app '.godot') | Out-Null
-        Copy-Item $cache (Join-Path $app '.godot') -Recurse -Force
-    }
-
+    # Cached scenes embed texture UIDs. The working checkout can have different
+    # .import files even when the source paths and model bytes match this ref.
     New-Item -ItemType Directory -Force $logs | Out-Null
-    Step 'Importing assets'
-    & $Godot --headless --path $app --import *> (Join-Path $logs 'import.log')
+    $projects = @('Game')
+    if ($Smoke) { $projects += 'MapEditor', 'Harness2D' }
+    foreach ($project in $projects) {
+        Step "Importing assets for $project"
+        $projectPath = Join-Path $work "src/Apps/EternalWars.$project"
+        $logName = if ($project -eq 'Game') { 'import.log' } else { "import-$project.log" }
+        $importLog = Join-Path $logs $logName
+        & $Godot --headless --path $projectPath --import *> $importLog
+        if ($LASTEXITCODE -ne 0 -or (Select-String -Quiet -Path $importLog -Pattern '^(?:SCRIPT )?ERROR:|invalid UID:')) {
+            throw "Asset import failed: see $importLog"
+        }
+    }
 
     if ($Smoke) {
         Step 'Running the smoke suite'
@@ -145,7 +150,7 @@ try {
     $exportLog = Join-Path $logs 'export.log'
     & $Godot --headless --path $app --export-release 'Windows Desktop' (Join-Path $target 'EternalWars.exe') *> $exportLog
     # Godot exits 0 even when the C# publish fails, so the log decides.
-    $errors = Select-String -Path $exportLog -Pattern '^ERROR' | Select-Object -First 10
+    $errors = Select-String -Path $exportLog -Pattern '^ERROR|SCRIPT ERROR|invalid UID:' | Select-Object -First 10
     $parts = 'EternalWars.exe', 'EternalWars.pck', 'data_EternalWars.Game_windows_x86_64'
     if ($errors -or ($parts | Where-Object { -not (Test-Path (Join-Path $target $_)) })) {
         $errors | ForEach-Object { Write-Host $_.Line -ForegroundColor Red }
@@ -159,7 +164,7 @@ try {
     $launch = Start-Process (Join-Path $target 'EternalWars.exe') -Wait -PassThru -WindowStyle Hidden -ArgumentList @(
         '--log-file', "`"$runLog`"", '--write-movie', "`"$(Join-Path $check 'frame.png')`"", '--fixed-fps', '10', '--quit-after', '60', '--audio-driver', 'Dummy',
         '--', '--new-game', '--autoinput=3:key:Enter', '--seed=1', "`"--settings=$(Join-Path $check 'settings.json')`"", "`"--saves=$(Join-Path $check 'saves')`"")
-    $problems = Select-String -Path $runLog -Pattern '^ERROR|SCRIPT ERROR|Unhandled exception' | Select-Object -First 10
+    $problems = Select-String -Path $runLog -Pattern '^ERROR|SCRIPT ERROR|Unhandled exception|invalid UID:' | Select-Object -First 10
     if ($launch.ExitCode -ne 0 -or $problems) {
         $problems | ForEach-Object { Write-Host $_.Line -ForegroundColor Red }
         throw "The exported game did not start cleanly (exit $($launch.ExitCode)): see $runLog"

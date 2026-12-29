@@ -3022,10 +3022,9 @@
       "level": 0
     },
     {
-      "kind": "pile",
-      "amount": 500,
+      "kind": "chest",
       "id": 271,
-      "definition": "pile.gold",
+      "definition": "chest",
       "x": 42,
       "y": 68,
       "level": 0
@@ -3066,10 +3065,9 @@
       "level": 0
     },
     {
-      "kind": "pile",
-      "amount": 500,
+      "kind": "chest",
       "id": 276,
-      "definition": "pile.gold",
+      "definition": "chest",
       "x": 41,
       "y": 53,
       "level": 0

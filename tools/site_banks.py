@@ -183,9 +183,9 @@ def churchyard():
 
 def mansion():
     gothic.precinct()
-    tiles = ("5a3942", "66454e", "48313a", "79504e", "513343")
+    tiles = ("4b3941", "5a4951", "42353c", "634e4d", "493845")
     chamber(2.121, 1.124, tiles, basalt, .573)
-    gothic.gable(1.172, .769, .974, basalt[2], ice)
+    gothic.gable(1.172, .769, .974, basalt[2], "aac8c1")
     # A deep front hall with an iron balcony and a fan of steps to the road.
     m.box(0,.01,.103,.921,.997,.698,basalt[2])
     gothic.pointed_gate(.265, .524, .443, ice)
@@ -232,7 +232,9 @@ def mansion():
                                 (x0+.051*u, y, z0+.051*v)][::side], basalt[2])
                         m.beam((x0+.022*u, y+.268, z0+.022*v),
                                (x+.332*u, y+.361, z+.332*v), .032, basalt[3])
-        spire(x, z, .401, h, .727, tiles)
+        # New lead-grey slates on the taller turret opposite the old plum tiles.
+        repair = ("51545b", "697077", "54575d", "65636a", "444850", "555961")
+        spire(x, z, .401, h, .727, repair if s > 0 else tiles)
         gothic.grille(s, .449)
         for i in range(2):
             u = s*(.431+i*.225)
@@ -247,9 +249,20 @@ def mansion():
             taper((u, .415, .297), (u, .696, .297), .115, .006, basalt[0], 5)
             gothic.creeper(u, .429, .369, .288)
             with finish("Earth"):
-                for j in range(6):
+                for j in range(5):
                     m.rubble(u+m.rand(-.082, .082), .044, m.rand(.428, .612), .097,
                              m.rand(.126, .278), m.pick(("4e5e3d", "67423f", "68804c")))
+    # The copper apron catches runoff from the rose window. Standing seams
+    # run down the pitch into two short scuppers above the balcony.
+    with finish("Alloy"):
+        for i, tint in enumerate(("4e6d65", "4d786b", "586e63", "487064")):
+            x = -.418+i*.209
+            a, b = (x, 1.198, -.142), (x, 1.125, .027)
+            m.face([a, b, (x+.209, b[1], b[2]), (x+.209, a[1], a[2])], tint)
+            m.beam(a, b, .015, "729489")
+        m.box(0, 1.079, .032, .875, .055, .061, "44695f")
+        for s in (-1, 1):
+            m.box(s*.36, 1.088, .096, .059, .037, .157, "6c8370")
 
 
 def crypt():
@@ -367,6 +380,19 @@ def keep():
     m.box(0,.04,-.556,1.892,1.192,.601,"77736c")
     for s in (-1,1):
         keep_tower(s*.982,-.246,1.482+.099*s,s<0)
+        # Water from the lower arrow slits darkens the drip course. Use the
+        # drum's own radii on either side of the ledge, clear of the arch.
+        for i in range(8):
+            a = i*tau/8
+            run = ((.455,.346,.034),(.397,.347,.046),(.393,.369,.05),
+                   (.351,.369,.031),(.336,.358,.023),(.328,.346,.022),
+                   (.249+.036*sin(9*i+s),.384-.012*sin(9*i+s),.004))
+            def wet(row, side):
+                h, r, w = row
+                return (s*.982+r*sin(a)+w*side*cos(a), h, -.246+r*cos(a)-w*side*sin(a))
+            for j, (top, bottom) in enumerate(zip(run, run[1:])):
+                m.face([wet(top,-1),wet(bottom,-1),wet(bottom,1),wet(top,1)],
+                       "615e54" if j < 4 else "5b604a", .89+.19*cos(i*4+j+s))
         # Buttresses and a short curtain collapsing towards the road.
         for i in range(6):
             m.box(s*.566,.175*i,-.229,.19,.174,.307,m.pick(chalk),.021)
@@ -632,12 +658,12 @@ def cavern(name, colors, heights, spring, rise, ashlar, glow):
              paint(m.pick(colors)), n=9, slope=-.21, lean=.29)
     if name == "lair":
         hit = surface(cliff)
-        # A long exposed fault across the right shelf, two smaller seams
-        # in the shade of the roots. Only cleaved tips emit light.
-        for x, z, size in ((.93, .41, .43), (-.94, -.16, .32), (.83, -.28, .24), (-1.09, .55, .19)):
+        # A single diagonal fault is exposed on the right shelf. Adjacent
+        # sections follow the break down to the front of the outcrop.
+        for x, z, size in ((.874, .064, .39), (1.042, .381, .29)):
             for i in range(11):
                 run = (i-5)*.045
-                root = hit(np.array([x+run, 0, z-.48*run+m.rand(-.057, .057)]))
+                root = hit(np.array([x+.53*run+m.rand(-.037,.037), 0, z+run]))
                 if root:
                     axis = m.unit(root[1]*.5+[run*1.65, .74, m.rand(.04, .42)])
                     length = size*(1.15-abs(run)*2.34)*m.rand(.61, 1.04)
@@ -719,21 +745,17 @@ def lair():
                     (x+m.rand(-.149, .181), .046, .51)]
             for j, (a, b) in enumerate(zip(path, path[1:])):
                 taper(a, b, .053-.008*j, .045-.008*j, m.pick(("684837", "514035", "766051")), 6)
-    # An outcrop split open to show the amethyst seam inside.
+    # Slate flakes grade down from the fault to the trodden entry.
     for s in (-1,1):
         for i in range(9):
             x = s*(.293+.159*sin(i*.671))
             z = .395+i*.054
             with finish("Earth"):
                 m.stone(x,0,z,.163,m.rand(.138,.302),m.pick(basalt),n=5)
-            tip = (.48-.021*i)*m.rand(.75,1.22)
-            with finish("Earth"):
-                m.strip((x,.052,z),(x+s*.083,tip,z+.026),m.pick(("493d55","634779","523955")),
-                        [(0,.076),(.74,.055),(1,.007)],5)
-            if i in (0, 3, 5):
-                with finish("Glow"):
-                    taper((x+s*.064,tip-.062,z+.02),(x+s*.083,tip+.011,z+.026),
-                          .057,.004,"9864b7",5)
+                for j in range(3):
+                    u = x+s*(.063+j*.07)
+                    m.rubble(u,.053,z+.022*j,m.rand(.059,.127),.037+.014*j,
+                             m.pick(("454349","656164","514f58")), .74)
     for j in range(6):
         m.box(m.rand(-.089,.095),0,.124+j*.129,.491,m.rand(.053,.081),.125,m.pick(basalt),.068)
 
@@ -779,28 +801,46 @@ def imp_cache():
     m.box(0, .356, .206, .79, .046, .041, m.iron)
     for s, cx, cz, y, radius in ((1, 1., .48, .32, .319), (-1, .91, .34, .54, .195)):
         m.strip((s*cx, .012, cz), (s*cx, y, cz), m.iron, [(0, radius*.68), (.84, radius), (1, radius*.93)], 11)
-        for i in range(33):
+        for i in range(18):
             t = m.rand(0, tau)
             d = m.rand(0, radius*.84)
             hot = i%3 and d < radius*.56
             with finish("Glow" if hot else "Earth"):
                 m.rubble(s*cx+d*cos(t), y-.036, cz+d*sin(t), .079, .097+radius-d,
-                         m.pick(("cd3a16", "ff8c27", "f75f13")) if hot else slag[0])
-    # Offset the pouring race to the right of the kiln. The iron collars
-    # enclose channels of slag, with cooled crust at their lower ends.
-    for j in range(7):
-        x,z = .052+j*.036, .273+j*.089
-        h = .232-j*.024
+                         m.pick(("bc3b17", "ef792d", "d45414")) if hot else slag[0])
+    # A thin hot seam fractures the sloping crust. The walls of the crack
+    # drop to molten rock, cooling to dark red near the end of the run.
+    m.box(.015,.026,.434,1.437,.067,.841,"372e31",.013)
+    fault = [(-.058,.152,.213,.053), (.027,.266,.212,.064),
+             (-.044,.327,.195,.037), (.103,.426,.184,.051),
+             (.095,.503,.163,.023), (.247,.567,.134,.045),
+             (.195,.688,.122,.023), (.319,.738,.104,.015), (.381,.814,.099,.002)]
+    for j, (a, b) in enumerate(zip(fault, fault[1:])):
+        def edge(p, t, lift=0):
+            x, z, h, w = p
+            return x+t*w, h+lift, z
         with finish("Glow"):
-            m.box(x,0,z,.381,h,.106,m.pick(("dc4814","fa6825","c4361a")),.071)
-        for s in (-1,1):
-            m.box(x+.236*s,0,z,.115,h+.056,.11,m.pick(m.brick),.054)
-            if j%2 == 0:
-                m.box(x+.239*s,h-.058,z,.129,.123,.032,m.iron)
-    m.box(.015,.026,.434,1.437,.067,.841,slag[2],.013)
-    for j in range(22):
-        m.rubble(m.rand(-.521,.186), .081, m.rand(.433,.887),
-                 .109, m.rand(.085,.294), m.pick(slag))
+            for u, v, tint in ((-1,-.38,"942817"),(-.38,.29,"ee7023"),(.29,1,"b73412")):
+                m.face([edge(a,u),edge(b,u),edge(b,v),edge(a,v)], tint, 1.03-.081*j)
+        for s in (-1, 1):
+            # Each bank cools into tilted plates. Vary their joins, bevel
+            # the newly broken edge and expose baked stone on the risers.
+            h = m.rand(.024,.068)
+            d, e = edge(a,s,h), edge(b,s,h-.012)
+            u, v = edge(a,s,h-.018), edge(b,s,h-.028)
+            outer = .555 if s > 0 else -.297
+            p = (outer+m.rand(-.062,.039), d[1]+.029, d[2]-.028)
+            q = (outer+m.rand(-.044,.056), e[1], e[2]-.018)
+            r = (d[0]+s*.042,d[1]+.011,d[2])
+            t = (e[0]+s*.039,e[1]+.008,e[2])
+            m.face([edge(a,s),edge(b,s),v,u][::s], "a73e1c")
+            m.face([u,v,t,r][::s], "723a31")
+            m.face([r,t,q,p][::s], m.pick(basalt))
+            m.face([t,(t[0],.086,t[2]),(q[0],.086,q[2]),q][::s],"493636")
+            m.face([p,q,(q[0],.085,q[2]),(p[0],.085,p[2])][::s],m.pick(slag))
+    for j in range(12):
+        m.rubble(m.rand(-.528,-.243), .081, m.rand(.433,.862),
+                 .104, m.rand(.082,.239), m.pick(slag))
     for i, (points, tint, pigment) in enumerate(m.faces):
         # A compact 2 by 2 yard around the furnace.
         m.faces[i] = ([(x*.681,y,z) for x,y,z in points], tint, pigment)
@@ -834,13 +874,26 @@ def dragon_city():
         with finish("Alloy"):
             m.strip((x, y+.034, z), (x, y+1.31*r, z), "4a5151",
                     [(0, r*1.18), (.17, r*.836), (.69, r*.323), (1, .018)], 8, tau/16)
+    # Watch slits and a ruined gate flank the hoard on opposite cliffs.
+    for i in range(2):
+        x = -.995+.212*i
+        m.box(x,.576,.193,.242,.53,.321,granite[1],.049)
+        lancet(x,.705,.353,.142,.332,"362a24")
+        m.box(x,.653,.38,.187,.055,.123,granite[2])
+    m.box(1.001,.302,.287,.425,.556,.321,granite[0])
+    m.box(1.001,.337,.452,.29,.46,.032,shadow)
+    for s in (-1, 1):
+        for j in range(3 if s<0 else 2):
+            m.box(1.001+s*.196,.315+j*.158,.47,.12,.157,.183,m.pick(granite),.049)
+        m.beam((1.001+s*.197,.795,.499),(1.001+s*.016,1.052,.499),.099,granite[4],1.61)
+    m.box(1.028,.77,.403,.256,.242,.162,granite[1],.043)
     for s in (-1, 1):
         with finish("Alloy"):
-            for j in range(21):
+            for j in range(12):
                 a, r = m.rand(0, tau), m.rand(.018, .312)
                 m.rubble(s*(.966+r*cos(a)), .044, .538+r*sin(a), m.rand(.059, .118),
                          .316-.78*r, m.pick(("bd8849", "ad7941", "f4c968", "dbac51", "bb8f4e")))
-            for j in range(11):
+            for j in range(6):
                 a, r = m.rand(0, tau), m.rand(.182, .315)
                 drum(s*(.966+r*cos(a)), .538+r*sin(a), .024, .376-.813*r, .056,
                      m.pick(("c0975a", "daa74c", "f5cd73")), 7)
@@ -905,6 +958,14 @@ def forest_glen():
                         (s*.143, .81, -.286, .068), (-s*.158, .768, -.269, .035)], "654838")
         grove.ivy(s*.304, .829, -.134, .325)
     portal(m.granite, .304, .353, -.219)
+    # Forked roots grip the forward lip. The broken threshold and dark
+    # reveal separate the buried entrance from the pale tusks.
+    m.box(0,.039,-.126,.454,.286,.054,"151512")
+    for s in (-1, 1):
+        m.box(.13*s,.043,.01,.228,.088+.018*s,.215,"796e5b",.046)
+        with finish("Bark"):
+            grove.limb([(s*.49,.611,-.208,.067),(s*.261,.752,-.111,.052),
+                        (s*.034,.71,-.076,.042),(-s*.13,.647,-.067,.014)],"49372b",5)
     # Root fans crawl over a collapsed standing stone, across the
     # entrance and out into the mossy, churned earth.
     with finish("Earth"):
@@ -914,7 +975,7 @@ def forest_glen():
             [(0,.247),(.74,.227),(1,.174)],6,rough=.118)
     for s in (-1,1):
         with finish("Bark"):
-            for j in range(4):
+            for j in range(3):
                 grove.limb([(s*.914,.285,.321,.103),(s*.701,.117,.263+j*.094,.091),
                             (s*.436,.209,.231+j*.123,.072),(s*.193,.133,.272+j*.136,.036),
                             (-s*.168,.047,.353+j*.141,.008)],m.pick(("754933","5b4032","826249")),5)
@@ -1000,6 +1061,12 @@ def dwarven_treasury():
                 u = x+k*.181
                 m.beam((u,.073,z+.269),(u,.34,z+.201),.035,"776047")
 
+    # The lower teeth engage a rack sunk into the right jamb.
+    with finish("Alloy"):
+        m.box(.391,.176,-.081,.918,.091,.092,"302e2c")
+        for i in range(8):
+            m.box(.028+.088*i,.26,-.082,.041,.046,.078,"877351",.009)
+        m.box(.615,.169,-.022,.119,.157,.061,"493d32")
     # The toothed rim sits behind the projecting jambs. Six sliding bolts
     # run in dark channels between the iron door and the wheel boss.
     with finish("Alloy"):
@@ -1044,6 +1111,15 @@ def dwarven_treasury():
         m.box(0,.612,z,.338,.023,.042,m.iron)
         for s in (-1,1):
             m.beam((s*.277,.393,z),(s*.153,.628,z),.031,m.iron)
+    with finish("Alloy"):
+        for j in range(6):
+            z = .194+j*.106
+            for s in (-1,1):
+                m.box(s*.295,.398,z,.029,.272,.028,"2b2926")
+            m.box(0,.657,z,.619,.033,.031,"28292b")
+        for x in (-.259,0,.259):
+            m.box(x,.678,.459,.036,.027,.583,"524537")
+        m.box(0,.501,.732,.103,.112,.058,"835c41")
 
 
 def medusa_stores():
@@ -1111,8 +1187,23 @@ def medusa_stores():
             x = .104+.048*i
             m.rod((s*.083,1.79,-.08), (s*x,1.845-i*.054,-.074), .026, stone[0], 6)
             m.rod((s*x,1.845-i*.054,-.074), (s*(x+.106),1.764-i*.063,-.071), .028, stone[2], 6)
-    for index,(x,z,h) in enumerate(((-.79,.154,.491),(-.604,.437,.361),(-.803,.677,.341),
-                                     (.695,.146,.564),(.95,.244,.438),(.721,.51,.352))):
+    # Serpent relief under a fracture in the lintel. Carry the crack
+    # across the projecting edge so it also catches from above.
+    m.box(0,1.286,-.057,1.048,.166,.024,"554c40")
+    def coil(t):
+        return (-.466+.065*t,1.357+.047*sin(t*.94),-.031)
+    for i in range(14):
+        m.rod(coil(i),coil(i+1),.019+.001*i,"aaa287",5)
+    m.stone(.444,1.356,-.026,.061,.071,"a49573",n=5)
+    crack = ((-.227,1.472,-.028),(-.152,1.392,-.015),(-.193,1.347,-.017),(-.128,1.271,-.018))
+    for a,b in zip(crack,crack[1:]):
+        m.beam(a,b,.022,shadow)
+    # The remaining pots sit under a surviving return of the portico.
+    m.box(.92,.693,.136,.78,.118,.673,stone[0],.051)
+    m.box(1.213,.091,.184,.128,.624,.446,stone[3])
+    m.box(.889,.656,.134,.693,.04,.65,"514b45")
+    for index,(x,z,h) in enumerate(((-.79,.154,.491),(-.604,.437,.361),
+                                     (.695,.146,.564),(.98,.19,.438),(.721,.51,.352),(.978,.421,.38))):
         m.strip((x,.081,z), (x,h,z), m.pick(("8e6044", "805444", "754738")),
                 [(0,.068),(.48,.131),(.68,.119),(.81,.057),(.97,.057),(1,.081)], 10)
         drum(x, z, h, .009, .063, shadow)
@@ -1206,7 +1297,19 @@ def naga_bank():
         drum(x,z,.256,.298,.112,stone[0],8)
         drum(x,z,.522,.085,.179,m.brass,8)
         lantern(x,.585,z,.114,"89c3ad")
-        scale_cupola(x,.994,z,.408,.464,16)
+        # Raking ribs over six slate chapel pitches flank the single
+        # copper dome. Stone springers sit on the drum below.
+        with finish("Weathered"):
+            peak = (x,1.529,z)
+            for j in range(6):
+                a = tau*j/6
+                b = tau*(j+1)/6
+                e = (x+.426*cos(a),.993,z+.426*sin(a))
+                end = (x+.426*cos(b),.993,z+.426*sin(b))
+                m.face([end,e,peak],slate[j%4])
+                m.beam(e,peak,.039,stone[0])
+                m.beam(e,end,.056,stone[2])
+            drum(x,z,1.481,.097,.054,stone[2],6)
     m.box(0,1.081,-.522,2.411,.117,.791,stone[2])
     # Seat the dome on a central drum, leaving two parapeted terraces.
     for s in (-1, 1):
@@ -1217,7 +1320,8 @@ def naga_bank():
     drum(0,-.498,1.177,.194,.424,stone[1],16)
     drum(0,-.498,1.336,.068,.438,m.brass,16)
     scale_cupola(0,1.39,-.498,.409,.683,20)
-    # A smaller projecting copper drum links the two side kiosks.
+    # Recessed counting grille under the porch. No raised sill on the
+    # approach, which must remain clear of the counter.
     stair(.849, .974, 5, .038,.118, stone)
     m.box(0,0,.045,.821,.179,.487,stone[1])
     for s in (-1,1):
@@ -1230,9 +1334,17 @@ def naga_bank():
         m.box(x,.824,.141,.174,.144,.697,stone[0])
     m.arch(0,.574,.424,.381,11,stone,.113)
     m.box(0,.918,.132,.942,.103,.72,stone[1])
-    drum(0,.319,1.016,.071,.423,stone[1],12)
-    drum(0,.319,1.083,.043,.438,m.brass,12)
-    scale_cupola(0,1.124,.319,.41,.42,12)
+    m.box(0,.171,.282,.621,.211,.152,stone[0])
+    m.box(0,.378,.262,.638,.406,.086,shadow)
+    m.box(0,.38,.372,.704,.061,.244,stone[1])
+    for i in range(-3,4):
+        m.box(.086*i,.427,.336,.026,.419-abs(i)*.041,.029,m.iron)
+    for y in (.491,.693):
+        m.box(0,y,.352,.668,.026,.032,m.iron)
+    for s in (-1,1):
+        m.beam((s*.488,1.038,.133),(0,1.319,.133),.051,slate[0],14)
+        for z in (-.218,.139,.481):
+            m.beam((s*.49,1.061,z),(0,1.343,z),.036,stone[3])
 
 
 MODELS = {

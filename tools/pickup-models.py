@@ -460,15 +460,12 @@ def grain(folder):
     lib["png"](folder/"textures/object_quarry_grain.png",np.stack([value+6,value,value-8],-1))
 
 
-def generate(folder, capped_corpse=False):
+def generate(folder):
     folder.mkdir(parents=True,exist_ok=True)
     grain(folder)
     for name,make,width in models:
         rng.seed(name)
-        if capped_corpse and name == "loot_corpse":
-            remains(detailed=False)
-        else:
-            make()
+        make()
         yaw = pickup_surfaces.LOOT_YAW.get("object_"+name)
         if yaw:
             rotate(0,yaw)
@@ -478,7 +475,5 @@ def generate(folder, capped_corpse=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    parser.add_argument("--capped-corpse", action="store_true",
-                        help="Stage the comparison with the regular 3,000-triangle cap (ADR-763).")
     args = parser.parse_args()
-    generate(args.folder, args.capped_corpse)
+    generate(args.folder)

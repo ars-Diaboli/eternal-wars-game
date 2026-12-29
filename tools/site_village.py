@@ -107,26 +107,51 @@ def flue(x, z, height, c):
 
 
 def dwelling():
-    hall(0, -.48, 1.875, .67, .844, .407, pine, "bd8c57")
-    door(0, -.147, .253)
-    # Horned lintel and two matching roof peaks above a curved palisade.
+    # The gable sign hangs over the left lean-to so the approach stays open.
+    tiles = ("42584d", "495d52", "344945", "51655a", "475454")
+    hall(0, -.48, 2.26, .67, .844, .468, tiles, "b39974")
+    for i in range(5):
+        w = .28-.022*i
+        for side in (-1, 1):
+            box(side*w*.52+rand(-.018, .018), 0, .155*i,
+                w, .039-.006*i, .147, pick(m.limestone), .021)
+    door(0, -.147, .253, pave=False)
+    flue(.633, -.461, 1.582, "836c5b")
+    box(-1.074, .02, .226, .095, 1.264, .112, bark)
+    beam((-1.061, .947, .226), (-.823, 1.239, .226), .061, post)
+    box(-.862, 1.218, .226, .614, .064, .074, timber)
+    for x in (-.894, -.677):
+        rod((x, 1.225, .226), (x, 1.111, .226), .019, iron, 5)
+    box(-.785, .818, .226, .374, .31, .06, bark)
+    box(-.785, .845, .257, .323, .264, .017, "38564f")
     for s in (-1, 1):
-        turret(s*1.051, -.32, .274, 1.022, pine, .565, timber)
-        beam((s*.36, .572, -.068), (-s*.379, 1.104, -.068), .085, oak)
-        strip((s*.209, 1.003, -.106), (s*.464, 1.415, -.106),
-              bone, [(0, .09), (.54, .062), (1, .004)], 7)
+        rod((-.785+s*.111, .872, .272), (-.785-s*.086, 1.05, .272), .015, oak, 5)
+        strip((-.785-s*.056, 1.028, .272), (-.785-s*.127, 1.088, .272),
+              bone, [(0, .031), (.4, .037), (1, .003)], 6)
+    # The yard shelters a stack of timber and a tied pair of barrels.
+    log_colours = (bark, wood, timber)
+    for i in range(3):
+        x = .724+i*.182
+        rod((x, .113, .067), (x, .113, .65), .098, pick(log_colours), 8)
+        rod((x, .113, .648), (x, .113, .661), .074, oak, 8)
+    for x in (-1.064, -.8):
+        barrel(x, .512, .111, .002)
+    for s in (-1, 1):
+        for x in (.627, 1.174):
+            box(s*x, .01, .37, .08, .611, .082, bark)
+            beam((s*x, .35, .37), (s*x, .728, -.082), .066, timber)
         prev = None
-        for i in range(13):
+        for i in range(11):
             t = i*tau/19-.195
             x, z = s*(.961+.36*cos(t)), .174+.563*sin(t)
             h = rand(.412, .546)
-            strip((x, 0, z), (x, h, z), pick((wood, timber, post)),
+            strip((x, 0, z), (x, h, z), pick(log_colours),
                   [(0, .087), (.78, .074), (1, .009)], 6)
             if prev:
                 beam(prev, (x, .277, z), .055, bark)
             prev = (x, .277, z)
-        roof(s*.928, .257, .631, .568, .461, .167, m.roof_oak, lean=True)
-
+        roof(s*.928, .144, .718, .609, .557, .186, m.roof_oak, lean=True)
+        box(s*1.011, .001, .885, .284, .042, .154, m.granite[0], .021)
 
 
 def service_court(wide=True):
@@ -215,25 +240,42 @@ def artifact_merchant():
                       [(0,.088),(.18,.087),(.23,.059),(.886,.052),(1,.085)],8)
                 for y in (.238,.823):
                     rod((u,y,v),(u,y+.045,v),.078,brass)
-            arch(x,.896,v,.345,11,m.granite,.083)
+            # A pointed stone arcade carries the fabric ridge on the
+            # front pair of posts. Keep the rear opening in shadow.
+            for d in (-1,1):
+                def arch_pt(t):
+                    return x+d*.341*(1-t*t),.893+.355*t,v
+                for j in range(5):
+                    beam(arch_pt(j/5),arch_pt((j+1)/5),.078,pick(m.granite),1.25)
         for d in (-1,1):
             beam((x+d*.339,.88,-.082),(x+d*.339,.88,.79),.088,bark)
             def vault(t):
-                return x+d*.38*t, 1.263-.345*t*t, .356
+                return x+d*.38*t, 1.263-.349*t**.9, .356
             for i in range(6):
-                beam(vault(i/6),vault((i+1)/6),.055,pick(("4e6864","485b5b","54726d")),15.8)
-        rod((x,1.265,-.107),(x,1.265,.81),.037,brass)
+                beam(vault(i/6),vault((i+1)/6),.055,pick(("766653","645e53","938363")),15.8)
+        rod((x,1.265,-.107),(x,1.265,.81),.029,wood)
+        # A specimen hangs behind an iron-bound, locked display grille.
+        if s<0:
+            for d in (-1,1):
+                beam((x+d*.192,.757,.783),(x+d*.12,1.187,.724),.023,iron)
+                box(x+d*.192,.467,.778,.036,.318,.041,iron)
+            for y in (.469,.769):
+                box(x,y,.778,.423,.034,.056,oak)
+            for j in range(5):
+                box(x+.065*(j-2),.488,.777,.014,.286,.022,iron)
+            box(x,.691,.812,.078,.099,.046,brass,.036)
+            box(x,.724,.839,.019,.036,.013,coal)
     fronts.exchange()
 
 
 def war_machine_factory():
     service_court()
-    hall(.067,-.502,2.282,.628,.882,.393,("4c4a4b","635c59","634e47","686361"),"817169",5)
+    hall(.067,-.502,2.282,.628,.882,.393,("403f42","545253","594942","615a56"),"766863",5)
     door(0,-.184,.271,.378)
     for i in range(2):
         x = -1.118+.361*i
         ashlar_stack(x,-.503,2.069-.298*i,.235)
-        box(x,0,-.493,.35,.897,.539,"64564c")
+        box(x,0,-.493,.35,.897,.539,"504741")
     # Open timber hoist, iron spur gear, shaft, slung pulley and hook.
     for x in (.546,1.16):
         box(x,.204,-.154,.083,1.318,.086,bark)
@@ -243,12 +285,23 @@ def war_machine_factory():
     for z in (-.196,.248):
         box(.852,1.317,z,.212,.157,.088,post)
         beam((.491,1.481,z),(1.237,1.481,z),.072,timber)
-    for i in range(14):
-        a = tau*i/14
-        beam((.852+.297*cos(a),1.395+.297*sin(a),.438),
-             (.852+.398*cos(a),1.395+.398*sin(a),.438),.088,iron,1.31)
-    wheel(.852,1.395,.438,.316,20,spokes=7)
-    rod((.852,1.395,-.286),(.852,1.395,.546),.084,brass)
+    # Only the track polished by the pinion and the working face of each
+    # tooth shine through the scale. The axle and web stay blackened.
+    def gear(a,r,z):
+        return .852+r*cos(a),1.395+r*sin(a),z
+    with finish("Alloy"):
+        for i in range(14):
+            a = tau*i/14
+            beam(gear(a,.297,.438),gear(a,.398,.438),.088,"38383d",1.31)
+            beam(gear(a,.357,.438),gear(a,.399,.438),.09,"a49781",1.326)
+        for i in range(28):
+            a,b = tau*i/28,tau*(i+1)/28
+            beam(gear(a,.312,.438),gear(b,.312,.438),.069,"403c3d",1.56)
+            beam(gear(a,.315,.492),gear(b,.315,.492),.025,"c5b396")
+        for i in range(7):
+            beam(gear(0,0,.438),gear(tau*i/7,.304,.438),.048,"504944",1.63)
+        rod((.852,1.395,-.286),(.852,1.395,.546),.084,"57493f")
+        rod((.852,1.395,.493),(.852,1.395,.523),.11,"91856f",10)
     for i in range(6):
         z = -.081+.033*i
         rod((.852,1.395,z),(.852,1.395,z+.028),.117,post,10)
@@ -261,7 +314,13 @@ def war_machine_factory():
     box(.964, .33, .351, .187, .148, .973, timber)
     beam((.964, .47, -.065), (.964, .72, .879), .147, post)
     for s in (-1, 1):
-        wheel(.967+s*.256, .304, .395, .297, 12, 1, 6)
+        x = .967+s*.256
+        wheel(x, .304, .395, .297, 12, 1, 6)
+        # Opposed oak wedges brace each tyre against the paving.
+        for t in (-1,1):
+            beam((x,.046,.395+.129*t),(x,.145,.395+.248*t),.146,oak,.31)
+            box(x,.016,.395+.235*t,.146,.114,.069,post)
+            box(x,.013,.395+.19*t,.148,.037,.157,wood)
         rod((.968, .304, .395), (.967+s*.327, .304, .395), .066, oak)
         a, b = (.964+s*.262, .631, .451), (.964+s*.414, .593, .206)
         beam((.964, .671, .597), a, .087, oak)
@@ -270,20 +329,28 @@ def war_machine_factory():
     rod((.964, .551, -.066), (.964, .818, .884), .021, oak)
     strip((.964, .778, .713), (.964, .835, .925), iron, [(0, .081), (1, .008)], 4)
     # Braced shot rack next to the forge, with a spare rim and stacked bolts.
-    wheel(-1.154,.352,-.087,.327,14,spokes=7)
-    for i in range(5):
-        h = .263 if i==4 else .076
-        x,z = (-.971,.596) if i==4 else (-1.111+.28*(i%2),.456+.28*(i//2))
-        strip((x,h,z),(x,h+.278,z),iron,
-              [(.5-.5*cos(i*tau/16),max(.029,.139*sin(i*tau/16))) for i in range(9)],11)
+    wheel(-1.122,.352,-.087,.327,14,spokes=7)
+    for i in range(3):
+        box(-.973,.038,.386+.19*i,.599,.055,.184,post)
+    with finish("Alloy"):
+        for x,z,h,c in ((-1.11,.456,.087,"494347"),(-.83,.461,.089,"383439"),
+                        (-1.115,.737,.09,"574d49"),(-.831,.735,.09,"444145"),
+                        (-.978,.604,.278,"4b4546")):
+            strip((x,h,z-.02),(x,h+.278,z-.02),c,
+                  [(.5-.5*cos(j*tau/16),max(.029,.139*sin(j*tau/16))) for j in range(9)],10,rough=.027)
     for s in (-1,1):
         for j in range(2):
-            box(-.973+s*.324,.024+.106*j,.596,.083,.101,.654,bark)
-            box(-.973,.024+.106*j,.596+s*.319,.594,.101,.078,wood)
+            box(-.973+s*.324,.024+.106*j,.576,.083,.101,.654,bark,.066)
+            box(-.973,.024+.106*j,.576+s*.319,.594,.101,.078,post if j==0 else timber,.061)
         for t in (-1,1):
-            box(-.973+s*.324,.013,.596+t*.319,.088,.259,.084,iron)
+            box(-.973+s*.324,.013,.576+t*.319,.088,.259,.084,iron)
+            rod((-.973+s*.325,.184,.576+t*.343),(-.973+s*.325,.184,.576+t*.369),.027,"a08b71",6)
         beam((.961+s*.153,.284,.319),(.961+s*.166,.508,.731),.056,timber)
         rod((.965+s*.074,.524,.029),(.965+s*.074,.756,.759),.019,iron)
+    with finish("Timber"):
+        for u,w,h in ((-1.235,.133,.16),(-1.16,.093,.198),(-1.016,.138,.079),(-.846,.111,.177)):
+            face([(u,h,.937),(u+w,h+.022,.938),(u+.031,h+.025,.939)],"49362e")
+            face([(u,h+.025,.939),(u+w,h+.023,.938),(u+.04,h+.031,.939)],"c5986c")
     for i in range(6):
         x = -1.396+i*.022
         rod((x,.094,.177),(x+.008,.783+.038*i,.031),.018,timber,5)
@@ -319,8 +386,10 @@ def hill_fort():
         for i in range(13):
             a = i*tau/13
             stone(x+.269*cos(a),0,z+.332*sin(a),.141,rand(.318,.621),pick(m.granite))
-        strip((x,.051,z),(x,1.231,z),"85786a",
-              [(0,.421),(.456,.328),(.874,.329),(1,.41)],16)
+        strip((x,.051,z),(x,.589,z),"5a5a51" if s<0 else "676155",
+              [(0,.421),(1,.328)],16)
+        strip((x,.589,z),(x,1.231,z),"76726b" if s<0 else "85786a",
+              [(0,.328),(.768,.329),(1,.41)],16)
         for y,r in ((.443,.363),(.985,.349),(1.189,.424)):
             rod((x,y,z),(x,y+.077,z),r,pick(m.granite),16)
         rod((x,1.263,z),(x,1.277,z),.327,m.char,16)
@@ -340,8 +409,20 @@ def hill_fort():
             beam(point(a,1.015,.324),point(a,1.221,.393),.086,pick(m.granite))
             beam(point(a-.19,1.301,.341),point(a+.19,1.301,.341),.087,pick(m.granite),1.57)
             if i%2 == 0:
-                beam(point(a-.247,1.409,.34),point(a+.247,1.409,.34),.159,"746f65",1.085)
-                beam(point(a-.239,1.495,.34),point(a+.239,1.495,.34),.043,pick(m.granite),4.3)
+                if s < 0 and i in (0,2):
+                    # The break crosses a mortar joint, leaving a stub and
+                    # splintered fragments of the facing on the plank walk.
+                    for j in range(4):
+                        b = a-.17+.112*j
+                        h = (.12,.089,.056,.027)[j] if i==0 else .024+.013*j
+                        strip(point(b,1.317,.341),point(b+.034,1.317+h,.35),
+                              pick(("605b55","837b6d","978a74")),[(0,.047),(.68,.042),(1,.018)],
+                              5,rough=.16,aspect=1.46)
+                        u,y,v = point(b,1.292,.252+.029*sin(j*4))
+                        stone(u,y,v,.047,.063,pick(m.granite),n=5)
+                else:
+                    beam(point(a-.247,1.409,.34),point(a+.247,1.409,.34),.159,"746f65",1.085)
+                    beam(point(a-.239,1.495,.34),point(a+.239,1.495,.34),.043,pick(m.granite),4.3)
                 u,y,v = point(a,.594,.329)
                 lancet(u,y,v,.078,.297,"302d26",a)
                 beam(point(a-.227,.59,.341),point(a+.227,.59,.341),.037,pick(m.granite),1.4)
@@ -357,6 +438,27 @@ def hill_fort():
                 face(p,"793c35")
                 face(p[::-1],"6a322d")
     fronts.barbican()
+    # A shallow hoarding bridged across the projecting corbels. The open
+    # sight slit and high sill leave the raised grille clear from the road.
+    for i in range(4):
+        x = (i-1.5)*.255
+        beam((x,.846,.742),(x,1.076,.895),.073,post)
+        box(x,1.045,.785,.076,.085,.276,timber)
+        box(x,1.116,.866,.059,.307,.064,post)
+        box(x,1.337,.871,.066,.042,.083,iron)
+        rod((x,1.078,.917),(x,1.078,.936),.021,iron,6)
+    for j in range(2):
+        box(0,1.119+j*.071,.901,.924,.066,.036,timber if j else wood)
+    box(0,1.357,.884,.935,.052,.054,bark)
+    with finish("Timber"):
+        for i in range(11):
+            x = (i-5)*.087
+            beam((x,1.513,.533),(x,1.407,.921+rand(-.02,.011)),.036,
+                 pick(("614832","534237","7f6247","644b38")),2.36)
+    for x in (-.386,.386):
+        beam((x,1.524,.563),(x,1.432,.897),.022,iron,1.93)
+        for y,z in ((1.514,.614),(1.444,.867)):
+            rod((x,y,z),(x,y+.026,z),.02,"988369",5)
 
 
 def stables():
@@ -490,6 +592,49 @@ def den():
     fronts.smuggler()
 
 
+def cave_chart(x,y,z):
+    """Branching drifts inlaid in a dark survey globe. Rivets mark shafts."""
+    def point(a,b,r):
+        return x+r*cos(a)*cos(b),y+r*sin(b),z+r*sin(a)*cos(b)
+
+    for path in (
+        ((-.31,.21),(.31,.43),(.72,.37),(.98,.68),(1.72,.59),(2.07,.89),(2.54,.56),(3.48,.61)),
+        ((.72,.37),(.64,.02),(1.09,-.22),(1.43,-.14),(1.91,-.41),(2.45,-.29)),
+        ((1.72,.59),(1.52,.23),(1.72,.09),(1.43,-.14)),
+        ((2.54,.56),(2.23,.12),(2.45,-.29),(3.22,-.16)),
+        ((.98,.68),(.62,1.08),(1.69,1.33),(2.68,1.18),(2.07,.89)),
+    ):
+        for (a,b),(u,v) in zip(path,path[1:]):
+            count = 1+int(max(abs(a-u),abs(b-v))/.18)
+            for i in range(count):
+                def step(t):
+                    return point(a+(u-a)*t,b+(v-b)*t,.282)
+                beam(step(i/count),step((i+1)/count),.017,"918568")
+    for a,b in ((.72,.37),(1.43,-.14),(1.72,.59),(2.54,.56),(.62,1.08)):
+        rod(point(a,b,.274),point(a,b,.301),.024,"d4be86",6)
+
+
+def sounding_lead():
+    """A graduated line and tapered lead on the shaft winch."""
+    with finish("Alloy"):
+        for x in (.322,.599):
+            rod((x-.017,.955,.424),(x+.017,.955,.424),.156,"507466",16)
+            for i in range(12):
+                a = tau*i/12
+                def mark(r):
+                    return x,.955+r*cos(a),.424+r*sin(a)
+                beam(mark(.131 if i%3 else .101),mark(.159),.017,"d7bf86",2.3)
+        rod((.466,.406,.533),(.466,.499,.533),.024,"766445",6)
+        strip((.466,.271,.533),(.466,.459,.533),"878480",
+              [(0,.019),(.27,.073),(.46,.065),(.91,.03),(1,.032)],8)
+        rod((.466,.331,.533),(.466,.36,.533),.073,"c2b297",8)
+        for j in range(3):
+            y=.574+.124*j
+            rod((.466,y,.533),(.466,y+.031,.533),.024,"502e24" if j%2 else "ecd6aa",6)
+        beam((.861,.955,.424),(.861,1.071,.309),.034,"7c6a4e")
+    rod((.848,1.071,.309),(.903,1.071,.309),.032,wood,6)
+
+
 def cartographer(deep):
     """Two chart rooms. A copper globe turns in the surveying gallery above the scriptorium."""
     from site_architecture import lancet
@@ -527,7 +672,7 @@ def cartographer(deep):
         beam((x+.294*u,.781,z+.294*v), (x+.423*u,1.018,z+.423*v), .063, post)
         box(x+.394*u,1.065,z+.394*v,.043,.206,.043,iron)
         b = a+tau/10
-        rod((x+.394*u,1.253,z+.394*v), (x+.394*cos(b),1.253,z+.394*sin(b)), .021, brass, 6)
+        rod((x+.394*u,1.253,z+.394*v), (x+.394*cos(b),1.253,z+.394*sin(b)), .021, iron if deep else brass, 6)
     for y,r,h,c in ((.124,.392,.091,ashlar[0]), (.922,.378,.053,wood), (1.011,.454,.069,oak)):
         rod((x,y,z), (x,y+h,z),r,c,12)
     for a in (-.91, 0, .91):
@@ -536,10 +681,13 @@ def cartographer(deep):
     cy = 1.526
     with finish("Alloy"):
         strip((x,1.067,z), (x,1.273,z), "887148", [(0,.194),(.24,.191),(.49,.089),(1,.117)], 14)
-        strip((x,cy-.281,z), (x,cy+.281,z), "605378" if deep else "38646a",
+        strip((x,cy-.281,z), (x,cy+.281,z), "354a50" if deep else "445f57",
               [(.5-.5*cos(i*tau/28), .281*max(.051,sin(i*tau/28))) for i in range(15)], 24)
-        for t, b, w, h in ((.72,.456,.672,.533), (1.93,.309,.489,.384),
-                           (2.182,-.287,.269,.559), (3.01,.209,.409,.533), (5.117,-.38,.918,.411)):
+        if deep:
+            cave_chart(x,cy,z)
+        continents = ((.72,.456,.672,.533), (1.93,.309,.489,.384),
+                      (2.182,-.287,.269,.559), (3.01,.209,.409,.533), (5.117,-.38,.918,.411))
+        for t, b, w, h in (() if deep else continents):
             def chart(a, f):
                 u, v = t+w*f*cos(a), b+h*f*sin(a)
                 return x+.291*cos(u)*cos(v), cy+.291*sin(v), z+.291*sin(u)*cos(v)
@@ -555,7 +703,12 @@ def cartographer(deep):
                     return x+.377*cos(a),cy+.367*sin(a),z+.087*sin(a)
                 return x+.389*cos(a),cy+.105*cos(a),z+.379*sin(a)
             for vertical in (True, False):
-                rod(ring(i*tau/28,vertical), ring((i+1)*tau/28,vertical), .018, "b78c52", 5)
+                patina = "b78c52" if i%7 < 4 else "62786b"
+                if deep:
+                    patina = "856e50" if i%7 < 2 else "48685d"
+                    if not vertical and 6 <= i <= 11:
+                        patina = "a1bba8"
+                rod(ring(i*tau/28,vertical), ring((i+1)*tau/28,vertical), .018, patina, 5)
         rod((x,cy-.39,z-.094), (x,cy+.444,z+.105),.024,"947344",8)
         rod((x,cy+.403,z+.096), (x,cy+.439,z+.105),.051,"c79550",8)
 
@@ -613,6 +766,8 @@ def cartographer(deep):
     else:
         barrel(-.767,.117,.127,.04)
     fronts.survey(deep)
+    if deep:
+        sounding_lead()
 
 
 def study_yard(*centres):
@@ -669,7 +824,25 @@ def university():
         # Slates on the sheltered north walk have a wetter, darker tone.
         # Stagger the ridge and project the return fascia beyond the arcade.
         ridge=.252+.039*s
-        roof(x,ridge,.807,.916,.866,.281,tiles if s==1 else ("36454a","4b5759","505e64"))
+        wing = ("36485b","515f6b","5b6d79","3e5466") if s==1 else ("2e3d3f","445350","465658")
+        roof(x,ridge,.807,.916,.866,.281,wing)
+        # Copper seam caps retain a few bare edges at the ridge. Rain
+        # carries their verdigris down the sheltered return of each roof.
+        with finish("Alloy"):
+            for dx in (-.242,.046,.276):
+                u = x+dx
+                beam((u,1.173,ridge),(u,.897,ridge+.459),.023,
+                     "426454" if s<0 else "60796d",1.56)
+            if s<0:
+                # The lead valley along the inner gable has been patched
+                # with overlapping sheets wrapped around a raised roll.
+                for j in range(3):
+                    u = -.615+.006*j
+                    def edge(t):
+                        return u,1.174-.275*t,ridge+.459*t
+                    beam(edge(j/3),edge((j+1)/3+.022),.098,
+                         ("677774","939892","566865")[j],.38)
+                beam((-.553,1.179,ridge),(-.553,.89,ridge+.468),.025,"858884")
         box(x,.782,ridge+.429,.821,.081,.069,"393633")
         for i in range(3):
             box(x+.266*(i-1),.839,ridge+.464,.261,.044,.036,ashlar[i])
@@ -689,15 +862,16 @@ def university():
     z = -.495
     with finish("Alloy"):
         profile = [(1.31,.418),(1.546,.433),(1.697,.384),(1.852,.274),(1.955,.118)]
-        strip((0,0,z),(0,1,z),"365661",profile,20)
+        strip((0,0,z),(0,1,z),"355657",profile,20)
         # Lead flashing beneath the brass fillet and a weathered green
         # lower band over the joint between roof and lantern.
         rod((0,1.437,z),(0,1.488,z),.439,"343d40",10)
         strip((0,1.486,z),(0,1.534,z),"55786d",[(0,.44),(1,.451)],20)
         for j in range(10):
             a = tau*j/10
-            for (y,r),(h,w) in zip(profile,profile[1:]):
-                rod((r*cos(a),y,z+r*sin(a)),(w*cos(a),h,z+w*sin(a)),.016,"ad915f",5)
+            for i,((y,r),(h,w)) in enumerate(zip(profile,profile[1:])):
+                tint = "b99c6b" if i>=2 else "688376" if (j+i)%3 else "918360"
+                rod((r*cos(a),y,z+r*sin(a)),(w*cos(a),h,z+w*sin(a)),.017,tint,4)
         for y,r in ((1.342,.446),(1.528,.446),(1.914,.196),(2.122,.158)):
             rod((0,y,z),(0,y+.045,z),r,"938261",12)
         strip((0,2.15,z),(0,2.471,z),"586765",[(0,.179),(.374,.086),(.573,.044),(1,.009)],10)
@@ -711,7 +885,7 @@ def university():
 
 def war_academy():
     study_yard(-.966,.966)
-    tiles = ("7c3c2c","863d2f","653c32","9c543e")
+    tiles = ("724c42","744438","604238","805540")
     stonework = ("7e7770","958974","ae9d86","92877b")
     hall(0,-.485,1.876,.614,1.031,.446,tiles,"948576")
     # Stepped entry porch, distinct from the archery butt on the left.
@@ -744,14 +918,16 @@ def war_academy():
         spire(x,z,.405,1.466,.813,tiles)
         for i in range(8):
             box(s*.496,.147*i,-.153,.161,.141,.184,pick(stonework),.023)
-        # Crossed blades mounted on a dark oak panel. Folded pennants
-        # echo the enamel of the escutcheon between the sword guards.
-        with finish("Alloy"):
-            strip((.181*s,.924,-.078),(-.29*s,1.348,-.078),"b9b8af",
-                  [(0,.043),(.795,.033),(1,.004)],4,aspect=.47)
-            beam((.104*s,.844,-.078),(.254*s,1.011,-.078),.039,brass)
-            beam((.187*s,.919,-.078),(.278*s,.836,-.078),.047,"745436")
-            rod((.274*s,.831,-.085),(.274*s,.831,-.031),.041,"b38543")
+        # A shaded drill arcade beside each stair rail.
+        for i in range(3):
+            x=s*(.516+i*.256)
+            box(x,.126,.112,.084,.646,.108,post)
+            if i:
+                beam((x,.543,.116),(x-.117*s,.758,.116),.041,timber)
+                beam((x-.256*s,.543,.116),(x-.117*s,.758,.116),.041,timber)
+        for i in range(8):
+            x=s*(.456+.081*i)
+            beam((x,.812,-.115),(x,.736,.249),.085,pick(crow),.42)
         for j in range(6):
             def fold(k, drop):
                 return s*(.526+.038*k),1.227-drop*(.648-.044*abs(k-3)),-.062+.022*cos(2.61*k)
@@ -759,8 +935,11 @@ def war_academy():
             face(panel[::s],"873830" if j not in (0,5) else "b48654")
         rod((s*.468,1.239,-.061),(s*.818,1.239,-.061),.021,iron)
     with finish("Alloy"):
-        for r,z,c in ((.147,-.028,"bc8d53"),(.118,-.016,"872f2c")):
+        for r,z,c in ((.242,-.086,"8e754e"),(.214,-.067,"673029")):
             face([(u*r,1.122+v*r,z) for u,v in ((-1,.88),(-.817,-.419),(0,-1.082),(.817,-.419),(1,.88))],c)
+        rod((0,1.135,-.073),(0,1.135,-.011),.062,iron,8)
+        for j in range(3):
+            beam((-.113+.104*j,1.267,-.055),(-.174+.089*j,1.171-.061*j,-.05),.012,oak)
     # Straw archery butt on a braced oak stand and a separate drill rack.
     for s in (-1,1):
         beam((-.976+s*.25,.042,.696),(-.976-s*.084,.773,.311),.069,timber)
@@ -824,7 +1003,7 @@ def clearing(camp=False):
 
 def turret_shakes(x, z, seer):
     """Offset courses conform to the crooked rafters. The witch's roof runs to a hooked peak."""
-    palette = ("584359", "66526a", "524959", "6e6271") if seer else (
+    palette = ("45434e", "595664", "474552", "625d68") if seer else (
         "4b5847", "606442", "4f5037", "6c6d54", "59503c")
     bend, height = (.012, .69) if seer else (-.313, .984)
     def roof_point(t, a, lift=0):
@@ -858,19 +1037,25 @@ def vessel_lip(x, z, y, radius, seer):
     sides = 18 if seer else 16
     for i in range(sides):
         t, u = tau*i/sides, tau*(i+1)/sides
-        rim = "a5804e" if seer else "6f6561"
+        rim = "657d86" if seer else "6f6561"
         with finish("Alloy"):
             for (r,h),(rr,hh),metal in (
-                ((.96,0),(1,.19),"796048" if seer else "403d39"),
+                ((.96,0),(1,.19),"5c584c" if seer else "403d39"),
                 ((1,.19),(.95,.28),rim),
                 ((.95,.28),(.82,.265),rim),
                 ((.82,.265),(.79,.115),"493f36" if seer else "34352d"),
             ):
+                if seer and i == 1:
+                    # Notch the return for the overflow at the low point.
+                    for a,sign in ((t,1),(u,-1)):
+                        face([point(.874,.03,a),point(r,h,a),point(rr,hh,a)][::sign],rim)
+                    h,hh = min(h,.026),min(hh,.026)
                 face([point(r,h,t),point(rr,hh,t),point(rr,hh,u),point(r,h,u)],metal)
         shade = 1-.41*max(0,-sin(t))
         with finish("Weathered"):
-            face([point(.8,.115,t),point(.8,.115,u),point(.8,.032,u),point(.8,.032,t)],
-                 "303642" if seer else "242617",shade)
+            if not (seer and i==1):
+                face([point(.8,.115,t),point(.8,.115,u),point(.8,.032,u),point(.8,.032,t)],
+                     "303642" if seer else "242617",shade)
             face([point(.8,.04,t),point(.63,.04,t),point(.63,.04,u),point(.8,.04,u)],
                  "214755" if seer else "344726",shade)
         with finish("Glow"):
@@ -879,7 +1064,31 @@ def vessel_lip(x, z, y, radius, seer):
                 face([point(r,.04,t),point(rr,.04,t),point(rr,.04,u),point(r,.04,u)],c,shade)
             face([point(.21,.04,t),point(0,.04,t),point(.21,.04,u)],
                  "53889a" if seer else "92a94c",shade)
-    if not seer:
+    if seer:
+        # A blue line of reflected light on the rim leads to the narrow
+        # spillway. Let the falling water break up in the gravel below.
+        with finish("Glow"):
+            for i in range(2,sides+1):
+                a,b = tau*i/sides,tau*(i+1)/sides
+                face([point(.8,.046,a),point(.741,.046,a),point(.741,.046,b),point(.8,.046,b)],
+                     "5898ae",.74+.23*sin(a))
+        angle = tau*1.5/sides
+        def drain(r,h,w=0):
+            return x+r*cos(angle)-w*sin(angle),y+h,z+r*sin(angle)+w*cos(angle)
+        for side in (-1,1):
+            beam(drain(.292,.016,.047*side),drain(.425,-.011,.047*side),.038,"716954")
+        beam(drain(.296,-.006),drain(.425,-.033),.107,"4f514b",.26)
+        with finish("Glow"):
+            stream = ((.279,.015,.029),(.413,-.01,.026),(.444,-.049,.021),
+                      (.462,-.17,.016),(.475,-.392,.014),(.473,-.495,.022))
+            for (r,h,w),(u,v,b) in zip(stream,stream[1:]):
+                strip(drain(r,h),drain(u,v),"48788a",[(0,w),(1,b)],6)
+                rod(drain(r,h+.006,-.73*w),drain(u,v+.006,-.73*b),.007,"9cbfca",4)
+            for k in range(3):
+                stone(*drain(.462+.017*k,-.509,.033*(k-1)),.023,.037,"79a7b3",n=5)
+        for i in range(5):
+            stone(*drain(.42+.022*i,-.535,(-1)**i*.066),.064,.083,"505956",n=6)
+    else:
         # Pale flecks cluster around the spoon, a few bubbles breaking free
         # of the darkened surface rather than an even glow across the cauldron.
         with finish("Glow"):
@@ -928,30 +1137,30 @@ def hut(seer):
     lamp(x, .51, .042, .132, .227)
     turret_shakes(x, z, seer)
     if seer:
-        # Crescent on the ridge, with the same gold repeated around the pool.
+        # A small wrought-iron crescent on a weathered iron spindle.
         for i in range(12):
             def moon(j):
                 a = (j+2)*tau/16
-                return (x+.193*cos(a), 1.834-.208*sin(a), z)
-            strip(moon(i), moon(i+1), brass, [(0, .007+.046*sin(i*tau/24)),
-                                               (1, .007+.046*sin((i+1)*tau/24))], 6)
-        rod((x, 1.615, z), (x, 1.828, z), .031, brass)
-        strip((x, .012, .526), (x, .497, .526), "ada799",
+                return (x+.117*cos(a), 1.831-.131*sin(a), z)
+            strip(moon(i), moon(i+1), iron, [(0, .006+.024*sin(i*tau/24)),
+                                              (1, .006+.024*sin((i+1)*tau/24))], 6)
+        rod((x, 1.615, z), (x, 1.71, z), .024, iron)
+        strip((x, .012, .526), (x, .497, .526), "948f82",
               [(0, .311), (.235, .282), (.38, .161), (.681, .198), (.93, .337), (1, .361)], 10)
-        rod((x, .477, .526), (x, .541, .526), .359, brass, 10)
+        rod((x, .477, .526), (x, .541, .526), .359, iron, 10)
         vessel_lip(x,.526,.537,.36,True)
         for i in range(9):
             u, v = cos(i*tau/9), sin(i*tau/9)
             beam((x+.236*u, .076, .526+.236*v), (x+.194*u, .348, .526+.194*v),
                  .055, m.granite[0])
             if i%3==0:
-                rod((x+.209*u,.593,.526+.209*v),(x+.136*u,.703,.526+.136*v),.022,brass,5)
+                rod((x+.209*u,.579,.526+.209*v),(x+.102*u,.664,.526+.102*v),.019,iron,5)
         with finish("Glow"):
-            strip((x,.579,.526),(x,.839,.526),"426c91",
-                  [(0,.072),(.336,.127),(.613,.141),(.884,.091),(1,.041)],9)
+            strip((x,.542,.526),(x,.757,.526),"36596d",
+                  [(0,.054),(.336,.098),(.613,.109),(.884,.069),(1,.032)],9)
             # Uneven upper glint leaves the underside of the orb in shadow.
-            strip((x+.027,.803,.508),(x+.041,.84,.515),"8ec1cf",
-                  [(0,.055),(.57,.037),(1,.013)],7)
+            strip((x+.021,.725,.508),(x+.031,.76,.515),"8ec1cf",
+                  [(0,.042),(.57,.029),(1,.011)],7)
     else:
         iron_pot(x, .091, .508, .269)
         vessel_lip(x,.508,.47,.252,False)

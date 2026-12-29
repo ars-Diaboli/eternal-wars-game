@@ -136,25 +136,30 @@ public static class SceneryDressing
         public List<DressedModel> Pieces { get; } = [];
 
         /// <summary>
-        /// A row's own model, on the middle of its footprint. One of a single cell turns any way; a larger one lies along its footprint, turned
-        /// only a little (<see cref="LyingJitter"/>), and when it may face any way, end for end (a square one any quarter).
+        /// Centre the model on its footprint. Hamlet buildings keep their facing even on one cell (ADR-811).
+        /// Other single-cell models follow their facing. Larger pieces can turn end for end or, on a square, by quarters.
         /// </summary>
         public void Own(SceneryArtModel model)
         {
             var snow = _cells.Count(c => SnowCover.Frozen(Ground(_position.Offset(c.Dx, c.Dy)))) * 2 > _cells.Count;
             var draw = Draw(0, 0, 1);
             var (x, y) = ((_footprint.Width - 1) / 2f, (_footprint.Height - 1) / 2f);
-            if (_footprint.Width * _footprint.Height == 1)
+            var hamlet = _definition.Id.StartsWith("scenery.hamlet.", StringComparison.Ordinal);
+            if (!hamlet && _footprint.Width * _footprint.Height == 1)
             {
                 Add(model, x, y, draw, 1f, snow);
                 return;
             }
 
             var quarters = model.Facing == SceneryFacing.Front ? 0 : (int)(Unit(draw, 6) * (_footprint.Width == _footprint.Height ? 4 : 2)) * (_footprint.Width == _footprint.Height ? 1 : 2);
-            var variation = _definition.Id.StartsWith("scenery.hamlet.", StringComparison.Ordinal)
-                ? BuildingLayout.DegreesAt(_position) / 360f : Spread(draw, 4, LyingJitter);
+            // A full-size workshop has less spare room for the corners of its two-cell yard.
+            var tight = model.Scale > 0.9f && model.Model.StartsWith("workshop_", StringComparison.Ordinal);
+            var variation = hamlet
+                ? BuildingLayout.DegreesAt(_position) * (tight ? 6f / BuildingLayout.MaxDegrees : 1f) / 360f
+                : Spread(draw, 4, LyingJitter);
             var turn = (_orientation.Turns + quarters) / 4f + variation;
-            Pieces.Add(new DressedModel(model, x, y, turn - MathF.Floor(turn), 1f + Spread(draw, 5, SizeJitter), model.Facing == SceneryFacing.Front && _orientation.Mirrored)
+            var size = 1f + Spread(draw, 5, tight ? 0.04f : SizeJitter);
+            Pieces.Add(new DressedModel(model, x, y, turn - MathF.Floor(turn), size, model.Facing == SceneryFacing.Front && _orientation.Mirrored)
             {
                 SnowCovered = snow,
             });

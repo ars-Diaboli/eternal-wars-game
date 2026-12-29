@@ -144,6 +144,11 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [ ] Play the [sixteen shipped map files](../docs/content/shipped-maps.md#map-files) with people (ADR-759): pacing, the strength of the guards and the quests.
 - [x] Apply [preset video memory and integrated performance targets](../docs/technical/performance.md#game-timing) and shorten integrated checks (ADR-748).
 - [x] Use [native mip sampling and shadows](../docs/technical/geometry.md#map-pilot-levels), full Medium textures and preset scene budgets (ADR-750).
+- [x] Rework [122 adventure sites](../docs/papers/interactable-realism/changes.html) and check their shapes and materials against the surrounding scenery (ADR-627, ADR-803).
+- [x] Refine [42 visitable models](../docs/papers/interactable-realism/implemented.html) and check their entrances, distance meshes and travel silhouettes on authored maps (ADR-627, ADR-803, ADR-825).
+- [x] Fit [hamlets and farm equipment](../docs/technical/asset-pipeline.md#hamlet-scale) to the canopy and verify footprints on authored and generated maps (ADR-811).
+- [x] Fit living trees and rural scenery against towns and check [village spacing and starting access](../docs/papers/scenery-generation-review/README.md) (ADR-812).
+- [x] Group ovens and straw with working settlements and reserve authored plots in the [composer](../docs/technical/map-composing.md) (ADR-813).
 - [x] Check [per-model exceptions for important interactables](../docs/technical/geometry.md#reviewed-interactable-exceptions), including [the treasure chest](../docs/papers/interactables-2026-12-26.md) (ADR-763).
 - [x] Rework [six loose resources and the treasure chest](../docs/papers/pickup-rework/README.md) with shared finishes, two geometry reductions and no individual exceptions (ADR-798).
 - [x] Rework the [Mage’s chest, Pandora’s Box and four roadside pickups](../docs/papers/loot-rework.md) with shared materials, two geometry reductions and a reviewed exception for the fallen adventurer (ADR-763, ADR-798).

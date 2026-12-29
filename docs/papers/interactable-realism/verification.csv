@@ -1,0 +1,123 @@
+﻿rank,name,family,model,definition,mask,before,full,medium,low,cap,travel_px,under_2_pct,planning_limit,before_visit_pct,visit_pct,spill,empty_pct,reference
+1,Combat place,Gates & objectives,object_combat-place,combat-place,A,3426,2717,2673,2501,6000,65.27,63.0,6000,0,0,0,0,obstacle_graveyard_gate
+2,Combat place · legacy,Gates & objectives,object_combat-place_vertical,combat-place.vertical,B/V,2436,2709,2658,2472,10000,89.21,62.45,12000,0,0,0,0,scenery_wall_segment
+3,Quest guard,Gates & objectives,object_quest_guard,quest.guard,A,4352,3947,3491,3039,10000,92.53,27.81,12750,0,0,0,0,building_bell_chapel
+4,Rainbow,Blessings & magic,object_buff_rainbow,buff.rainbow,BB/BA,9836,8904,8566,7488,12000,130.32,34.04,36000,0,0,0.0608,0,scenery_pond_medium_green
+5,Random shrine · 1,Shrines,object_shrine_1,shrine.1,B/V,2842,3010,2854,2610,10000,112.5,41.88,21000,0,0,0,0,building_bell_chapel
+6,Random shrine · 2,Shrines,object_shrine_2,shrine.2,BBB/.V.,5470,5574,5102,3435,12000,171.66,29.98,48000,0,0,0,0,building_bell_chapel
+7,Sign,Gates & objectives,object_sign,sign,A,1814,1818,1785,1627,6000,65.59,48.06,6000,0,0,0,0,building_dyer_cottage
+8,Eye of the magi (blue),Vision & travel,object_magi_eye_blue,magi.eye.blue,V,1466,1278,1230,1166,6000,57.21,39.05,1500,0,0,0,0,obstacle_graveyard_gate
+9,Eye of the magi (green),Vision & travel,object_magi_eye_green,magi.eye.green,V,1474,1406,1362,1296,6000,57.3,38.6,1500,0,0,0,0,obstacle_lichen_wall
+10,Eye of the magi (red),Vision & travel,object_magi_eye_red,magi.eye.red,V,1462,1270,1230,1168,6000,57.22,37.51,1500,0,0,0,0,obstacle_niche_wall
+11,Dwelling · Swamp Bestiary,Dwellings,object_dwelling_swamp-bestiary,dwelling,BBB/BVB,5591,5670,5280,3826,12000,169.52,24.82,54000,7.5,2.8,0,0,building_fisher_stilts
+12,Random shrine · 3,Shrines,object_shrine_3,shrine.3,BBB/BVB,7194,7502,6576,5136,12000,203.8,27.37,76500,0,0,0,0,building_bell_chapel
+13,Dwelling · Academy,Dwellings,object_dwelling_academy,dwelling,BBB/BVB,4889,5729,5052,3513,12000,163.16,43.6,63000,5.4,0.9,0,0,building_bell_chapel
+14,Naga bank,Banks & encounters,object_bank_naga-bank,bank.naga-bank,BBB/BAB,9848,8070,7828,6866,12000,183.94,24.29,76500,0,0,0.0952,0,building_bell_chapel
+15,Border guard (blue),Gates & objectives,object_border_guard_blue,border.guard.blue,A,4948,5108,4660,4216,10000,103.24,24.31,12000,0,0,0,0,obstacle_graveyard_gate
+16,Border guard (green),Gates & objectives,object_border_guard_green,border.guard.green,A,4972,5086,4602,4118,10000,102.73,24.77,12000,0,0,0,0,obstacle_graveyard_gate
+17,Border guard (red),Gates & objectives,object_border_guard_red,border.guard.red,A,4936,5054,4562,4070,10000,103.38,24.29,12000,0,0,0,0,obstacle_graveyard_gate
+18,Gold vein,Deposits,object_deposit_gold,deposit.gold,BBB/BAB,7589,7093,6077,4389,10000,157.06,33.57,54000,0,0,0,0,obstacle_agate_core
+19,Sulfur vent,Deposits,object_deposit_sulfur,deposit.sulfur,BBB/BAB,7279,6991,6007,4227,10000,160.35,33.29,54000,0,0,0,0,obstacle_rockfall_chute
+20,Abandoned sulfur dune,Abandoned works,object_mine_abandoned_sulfur,mine.abandoned.sulfur,BBB/BAB,7765,7953,7121,5577,10000,162.73,36.8,63000,0,0,0,0,building_burned_byre
+21,Death shrine · 1,Shrines,object_shrine_1_necropolis,shrine.1.necropolis,B/V,3240,3218,2928,2636,10000,112.91,45.31,21000,0,0,0,0,obstacle_leaning_graves
+22,Pandora's box,Banks & encounters,object_pandoras-box,pandoras-box,A,2592,2484,2140,1798,6000,51.87,70.17,6000,0,0,0,0,obstacle_niche_wall
+23,Dwelling · Conflux,Dwellings,object_dwelling_conflux,dwelling,BBB/BVB,5033,3821,3637,3165,12000,159.9,25.68,63000,3.4,2.1,0,0,building_corbel_huts
+24,Dwelling · Stronghold,Dwellings,object_dwelling_stronghold,dwelling,BBB/BVB,3225,5883,5171,4084,12000,164.83,43.46,63000,2.6,3.1,0,0,building_oak_longhall
+25,Dwelling · Sylvan,Dwellings,object_dwelling_sylvan,dwelling,BBB/BVB,5153,6755,5788,4223,12000,167.67,47.71,54000,4.2,2.7,0,0,building_turf_longhouse
+26,Tree of knowledge,Training,object_training_tree-of-knowledge,training.tree-of-knowledge,B/A,7754,7814,7296,3954,10000,114.85,50.74,25500,0,0,0.0357,0,obstacle_stormfall
+27,Rally flag,Blessings & magic,object_buff_rally-flag,buff.rally-flag,A,4932,4984,4617,3779,6000,73.43,71.66,7500,0,0,0,0,building_oak_longhall
+28,Nature shrine · 1,Shrines,object_shrine_1_sylvan,shrine.1.sylvan,B/V,3152,3414,3060,2768,10000,112.57,44.79,21000,0,0,0,0,obstacle_lichen_wall
+29,Light shrine · 1,Shrines,object_shrine_1_haven,shrine.1.haven,B/V,3182,3452,3268,2968,10000,112.68,46.01,21000,0,0,0,0,building_bell_chapel
+30,Light shrine · 2,Shrines,object_shrine_2_haven,shrine.2.haven,BBB/.V.,6162,6544,5464,4597,12000,172.02,36.54,48000,0,0,0,0,building_bell_chapel
+31,Nature shrine · 2,Shrines,object_shrine_2_sylvan,shrine.2.sylvan,BBB/.V.,7140,7698,6492,5208,12000,167.25,35.71,48000,0,0,0,0,building_turf_longhouse
+32,Warcry shrine · 2,Shrines,object_shrine_2_warcry,shrine.2.warcry,BBB/.V.,6704,6850,5882,4836,12000,167.87,40.87,42000,0,0,0,0,building_oak_longhall
+33,Warcry shrine · 3,Shrines,object_shrine_3_warcry,shrine.3.warcry,BBB/BVB,9488,9706,8482,6352,12000,201.07,35.03,63000,0,0,0,0,building_oak_longhall
+34,Nature shrine · 3,Shrines,object_shrine_3_sylvan,shrine.3.sylvan,BBB/BVB,9124,9842,8570,5584,12000,199.09,32.44,76500,0,0,0,0,obstacle_lichen_wall
+35,Abandoned crystal cavern,Abandoned works,object_mine_abandoned_crystal,mine.abandoned.crystal,BBB/BAB,6355,6613,5815,4518,10000,160.92,33.9,63000,0,0,0,0,building_burned_byre
+36,Cinnabar deposit,Deposits,object_deposit_mercury,deposit.mercury,BBB/BAB,7519,6677,5619,3872,10000,158.88,32.91,72000,0,0,0,0,obstacle_rockfall_chute
+37,Arcana shrine · 2,Shrines,object_shrine_2_academy,shrine.2.academy,BBB/.V.,6090,6264,5376,4158,12000,169.29,33.84,48000,0,0,0,0,building_bell_chapel
+38,Arcana shrine · 1,Shrines,object_shrine_1_academy,shrine.1.academy,B/V,3094,3292,3132,2802,10000,112.35,44.23,21000,0,0,0,0,building_bell_chapel
+39,Death shrine · 2,Shrines,object_shrine_2_necropolis,shrine.2.necropolis,BBB/.V.,5900,6070,5154,3574,12000,172.38,37.07,48000,0,0,0,0,obstacle_leaning_graves
+40,Border gate (blue),Gates & objectives,object_border_gate_blue,border.gate.blue,BVB,7092,7284,6847,4710,12000,163.79,22.21,40500,0,0,0,0,obstacle_graveyard_gate
+41,Border gate (green),Gates & objectives,object_border_gate_green,border.gate.green,BVB,7156,7348,6939,5434,12000,163.08,22.44,40500,0,0,0,0,obstacle_graveyard_gate
+42,Border gate (red),Gates & objectives,object_border_gate_red,border.gate.red,BVB,7060,7532,7081,5575,12000,164.73,22.81,40500,0,0,0,0,obstacle_graveyard_gate
+43,Eye of the magi (black),Vision & travel,object_magi_eye_black,magi.eye.black,V,1490,1326,1282,1214,6000,56.95,40.9,1500,0,0,0,0,obstacle_old_millstone
+44,Quest gate,Gates & objectives,object_quest_gate,quest.gate,BVB,7496,7846,7416,6062,12000,156.74,27.36,36000,0,1.2,0,0,obstacle_graveyard_gate
+45,Crystal vein,Deposits,object_deposit_crystal,deposit.crystal,BBB/BAB,7437,7949,6697,5086,10000,162.88,39.23,63000,0,0,0,0,obstacle_agate_core
+46,Dwelling · Base,Dwellings,object_dwelling,dwelling,BBB/BVB,6742,6354,5169,3936,12000,159.52,50.34,54000,7.5,6.0,0,0,building_oak_longhall
+47,Sawmill · Inferno,Mills,object_mine_lumber_inferno,mine.lumber,BBB/BAB,8189,8367,7467,4839,10000,174.22,41.88,72000,0,0,0,0,building_brook_mill
+48,Death shrine · 3,Shrines,object_shrine_3_necropolis,shrine.3.necropolis,BBB/BVB,7928,8266,7254,4644,12000,204.31,33.52,76500,0,0,0,0,obstacle_leaning_graves
+49,Fallen adventurer,Banks & encounters,object_loot_corpse,loot.corpse,V,5559,2987,2241,1500,6000,51.94,90.78,1500,8.9,9.3,0,0,obstacle_leaning_graves
+50,Sulfur dune,Mines,object_mine_sulfur,mine.sulfur,BBB/BAB,9023,8993,8201,6490,10000,160.59,36.81,54000,0,0,0,0,building_village_oven
+51,Sanctuary,Blessings & magic,object_sanctuary,sanctuary,BBB/BAB,10831,11185,10731,8356,12000,166.06,34.76,72000,0,0,0,0,building_bell_chapel
+52,Artifact merchant,Trade & services,object_artifact-merchant,artifact-merchant,BBB/BAB,11106,11222,9227,6813,12000,168.0,43.9,72000,0,0,0,0,building_dyer_cottage
+53,Dwelling · Dungeon,Dwellings,object_dwelling_dungeon,dwelling,BBB/BVB,3853,3718,3590,3172,12000,163.57,20.07,72000,1.7,7.9,0,0,obstacle_niche_wall
+54,Sawmill,Mills,object_mine_lumber,mine.lumber,BBB/BAB,9289,9343,8074,6083,10000,173.83,47.73,72000,0,0,0,0,building_brook_mill
+55,Sawmill · Stronghold,Mills,object_mine_lumber_stronghold,mine.lumber,BBB/BAB,8297,8683,7807,4804,10000,174.22,47.32,72000,0,0,0,0,building_brook_mill
+56,Star axis,Training,object_training_star-axis,training.star-axis,B/A,4228,4064,3752,2964,10000,105.14,40.76,21000,0,0,0,0,obstacle_old_millstone
+57,Dream teacher,Training,object_training_dream-teacher,training.dream-teacher,BB/BA,7008,7476,7352,6328,12000,128.39,43.4,48000,0,0,0,0,building_bell_chapel
+58,Two-way portal,Vision & travel,object_monolith_two-way,monolith.two-way,B/V,4490,4786,4618,3770,10000,94.73,38.13,18000,0.6,0.5,0,0,obstacle_sunken_arcade
+59,Arcana shrine · 3,Shrines,object_shrine_3_academy,shrine.3.academy,BBB/BVB,7814,8372,7128,5592,12000,201.32,31.1,76500,0,0,0,0,building_bell_chapel
+60,Window of the magi (red),Vision & travel,object_magi_window_red,magi.window.red,B/A,4568,4134,3920,3538,10000,103.47,38.38,21000,0,0,0,0,obstacle_graveyard_gate
+61,Window of the magi (blue),Vision & travel,object_magi_window_blue,magi.window.blue,B/A,4660,4152,3930,3544,10000,104.1,38.78,21000,0,0,0,0,obstacle_niche_wall
+62,Window of the magi (green),Vision & travel,object_magi_window_green,magi.window.green,B/A,4764,4484,4240,3808,10000,103.07,40.57,21000,0,0,0,0,obstacle_lichen_wall
+63,One-way portal entrance,Vision & travel,object_monolith_entrance,monolith.entrance,A,4696,4830,4708,3998,10000,84.44,32.86,10500,0,0,0,0,obstacle_sunken_arcade
+64,One-way portal exit,Vision & travel,object_monolith_exit,monolith.exit,B/V,4462,4686,4556,3558,10000,97.49,40.36,18000,0.4,0.4,0,0,obstacle_sunken_arcade
+65,Light shrine · 3,Shrines,object_shrine_3_haven,shrine.3.haven,BBB/BVB,8054,8436,7496,5030,12000,204.01,32.42,76500,0,0,0,0,building_bell_chapel
+66,Crystal cavern,Mines,object_mine_crystal,mine.crystal,BBB/BAB,7197,7345,6537,5294,10000,162.76,37.01,72000,0,0,0,0,building_woodcutter_lodge
+67,Ore pit · Inferno,Mines,object_mine_ore_inferno,mine.ore,BBB/BAB,9678,9838,9132,6466,10000,170.92,38.52,72000,0,0,0,0,building_woodcutter_lodge
+68,Abandoned ore pit · Inferno,Abandoned works,object_mine_abandoned_ore_inferno,mine.abandoned.ore,BBB/BAB,9366,9446,8650,6160,10000,171.06,38.39,72000,0,0,0,0,building_burned_byre
+69,Abandoned sawmill · Inferno,Abandoned works,object_mine_abandoned_lumber_inferno,mine.abandoned.lumber,BBB/BAB,6497,6629,6223,3841,10000,172.9,35.98,72000,0,0,0,0,building_burned_byre
+70,Chaos shrine · 1,Shrines,object_shrine_1_inferno,shrine.1.inferno,B/V,2798,2964,2766,2602,10000,114.27,39.1,21000,0,0,0,0,building_burned_byre
+71,Border guard (black),Gates & objectives,object_border_guard_black,border.guard.black,A,5020,5148,4674,4200,10000,102.96,25.19,12000,0,0,0,0,obstacle_niche_wall
+72,Ore pit · Stronghold,Mines,object_mine_ore_stronghold,mine.ore,BBB/BAB,9616,9712,9062,6236,10000,170.92,39.92,72000,0,0,0,0,building_woodcutter_lodge
+73,Abandoned ore pit · Stronghold,Abandoned works,object_mine_abandoned_ore_stronghold,mine.abandoned.ore,BBB/BAB,9458,9482,8646,5978,10000,171.06,39.74,72000,0,0,0,0,building_burned_byre
+74,Abandoned gold mine,Abandoned works,object_mine_abandoned_gold,mine.abandoned.gold,BBB/BAB,9673,9679,8857,7036,10000,168.31,38.73,72000,0,0,0,0,building_burned_byre
+75,Abandoned sawmill · Stronghold,Abandoned works,object_mine_abandoned_lumber_stronghold,mine.abandoned.lumber,BBB/BAB,6759,6783,6429,3554,10000,172.9,41.91,72000,0,0,0,0,building_burned_byre
+76,Dwelling · Haven,Dwellings,object_dwelling_haven,dwelling,BBB/BVB,3793,5882,4973,3784,12000,162.32,50.06,63000,2.8,4.2,0,0,building_alpine_home
+77,Sawmill · Academy,Mills,object_mine_lumber_academy,mine.lumber,BBB/BAB,8385,8475,7668,5176,10000,174.87,40.08,72000,0,0,0,0,building_brook_mill
+78,Temple,Blessings & magic,object_buff_temple,buff.temple,BB/VB,7799,8551,7573,5972,12000,145.24,42.01,51000,7.9,5.3,0,0,building_bell_chapel
+79,Dwarven treasury,Banks & encounters,object_bank_dwarven-treasury,bank.dwarven-treasury,BBB/BAB,8460,8908,7716,6712,12000,170.46,30.07,72000,0,0,0,0,obstacle_old_millstone
+80,Warcry shrine · 1,Shrines,object_shrine_1_warcry,shrine.1.warcry,B/V,3640,3608,3406,3002,10000,116.9,50.42,18000,0,0,0,0,building_oak_longhall
+81,Warehouse of sulfur,Trade & services,object_warehouse_sulfur,warehouse.sulfur,BBB/BA.,9219,9343,7889,5636,12000,176.7,43.32,37500,0,0,0,0,building_village_oven
+82,Warehouse of crystal,Trade & services,object_warehouse_crystal,warehouse.crystal,BBB/BA.,9217,9445,7744,5669,12000,181.92,41.08,60000,0,0,0,0,building_raised_granary
+83,Warehouse of gold,Trade & services,object_warehouse_gold,warehouse.gold,BBB/BA.,9473,9747,7882,5992,12000,186.85,39.7,60000,0,0,0,0,building_raised_granary
+84,Warehouse of mercury,Trade & services,object_warehouse_mercury,warehouse.mercury,BBB/BA.,10171,9763,7893,5723,12000,182.9,44.7,52500,0,0,0,0,building_village_oven
+85,Dragon city,Banks & encounters,object_bank_dragon-city,bank.dragon-city,BBB/BBB/BAB,11719,11255,9515,7508,12000,208.69,18.13,121500,0,0,0.1242,0,obstacle_rockfall_chute
+86,War academy,Training,object_war-academy,war-academy,BBB/BAB,10534,10814,8575,7025,12000,182.73,33.92,76500,0,0,0,0,building_oak_longhall
+87,Keymaster's tent (blue),Gates & objectives,object_keymaster_blue,keymaster.blue,BB/BA,7526,7868,5500,3678,12000,140.98,47.57,51000,0,0,0,0,building_dyer_cottage
+88,Keymaster's tent (green),Gates & objectives,object_keymaster_green,keymaster.green,BB/BA,7604,7896,5522,3932,12000,140.95,47.7,51000,0,0,0,0,building_dyer_cottage
+89,Keymaster's tent (red),Gates & objectives,object_keymaster_red,keymaster.red,BB/BA,7522,7834,5918,5142,12000,139.24,48.74,51000,0,0,0,0,building_dyer_cottage
+90,Mana vortex,Blessings & magic,object_buff_mana-vortex,buff.mana-vortex,B/A,6874,7432,7114,5968,10000,93.94,54.44,15000,0,0,0,0,scenery_ruins_medium_dry_tower
+91,Medusa stores,Banks & encounters,object_bank_medusa-stores,bank.medusa-stores,BBB/BAB,10150,10492,8648,6208,12000,191.51,24.28,76500,0,0,0.089,0,obstacle_sunken_arcade
+92,Dwelling · Dragon Utopia,Dwellings,object_dwelling_dragon-utopia,dwelling,BBB/BVB,4633,5341,4893,4101,12000,162.66,20.31,72000,4.2,5.7,0,0,scenery_ruins_medium_dry_tower
+93,Dwelling · Inferno,Dwellings,object_dwelling_inferno,dwelling,BBB/BVB,3525,4235,4139,3777,12000,164.91,17.43,63000,2.9,5.5,0,0,building_burned_byre
+94,Fountain of magic,Blessings & magic,object_buff_fountain-of-magic,buff.fountain-of-magic,A,5656,5616,5502,5076,6000,63.61,58.29,7500,0,0,0,0,obstacle_sunken_arcade
+95,Chaos shrine · 2,Shrines,object_shrine_2_inferno,shrine.2.inferno,BBB/.V.,5702,6128,5698,4208,12000,170.44,34.81,48000,0,0,0,0,building_burned_byre
+96,Shadow shrine · 1,Shrines,object_shrine_1_dungeon,shrine.1.dungeon,B/V,2802,2904,2704,2528,10000,114.23,39.84,21000,0,0,0,0,obstacle_niche_wall
+97,Shadow shrine · 2,Shrines,object_shrine_2_dungeon,shrine.2.dungeon,BBB/.V.,5446,5548,4976,4132,12000,170.3,29.6,48000,0,0,0,0,obstacle_niche_wall
+98,Window of the magi (black),Vision & travel,object_magi_window_black,magi.window.black,B/A,4992,4450,4220,3810,10000,104.76,43.26,21000,0,0,0,0,building_bell_chapel
+99,Garrison (vertical),Gates & objectives,object_garrison_vertical,garrison.vertical,B/V/B,9120,9120,8000,5938,12000,132.31,39.06,31500,14.9,14.7,0,0,obstacle_graveyard_gate
+100,Gold mine,Mines,object_mine_gold,mine.gold,BBB/BAB,9653,9833,9562,8638,10000,166.56,41.64,72000,0,0,0,0,building_woodcutter_lodge
+101,Magic well,Blessings & magic,object_buff_magic-well,buff.magic-well,A,5960,5864,5732,5156,10000,80.88,50.45,7500,0,0,0,0,building_brook_mill
+102,Sawmill · Bestiary,Mills,object_mine_lumber_swamp-bestiary,mine.lumber,BBB/BAB,8575,8785,7913,4678,10000,174.49,47.16,72000,0,0,0,0,building_brook_mill
+103,Observatory,Vision & travel,object_observatory,observatory,BB/BA,8266,8448,8113,6513,12000,139.8,37.75,51000,0,0,0,0,building_bell_chapel
+104,Fountain of youth,Blessings & magic,object_buff_fountain-of-youth,buff.fountain-of-youth,A,5804,5970,5876,5480,6000,65.96,56.86,7500,0,0,0,0,scenery_pond_medium_green
+105,Sphinx,Trade & services,object_sphinx,sphinx,BBB/BAB,9468,9736,8552,6528,12000,169.74,33.22,72000,0,0,0,0,scenery_ruins_medium_dry_tower
+106,Cartographer,Vision & travel,object_cartographer_surface,cartographer.surface,BB/BA,8537,8581,7464,4693,12000,149.02,40.07,48000,0,0,0,0,building_alpine_home
+107,Sawmill · Necropolis,Mills,object_mine_lumber_necropolis,mine.lumber,BBB/BAB,8229,8295,7458,4878,10000,174.47,40.74,72000,0,0,0,0,building_brook_mill
+108,Abandoned sawmill · Necropolis,Abandoned works,object_mine_abandoned_lumber_necropolis,mine.abandoned.lumber,BBB/BAB,6589,6621,6229,3856,10000,173.15,35.24,72000,0,0,0,0,building_burned_byre
+109,Chaos shrine · 3,Shrines,object_shrine_3_inferno,shrine.3.inferno,BBB/BVB,7730,8156,7432,6166,12000,202.69,31.78,76500,0,0,0,0,building_burned_byre
+110,Border gate (black),Gates & objectives,object_border_gate_black,border.gate.black,BVB,7284,8164,7664,5428,12000,163.42,29.23,40500,0,1.6,0,0,obstacle_graveyard_gate
+111,Faerie ring,Blessings & magic,object_buff_faerie-ring,buff.faerie-ring,BB/BA,9075,8903,6871,4389,10000,116.56,58.79,18000,0,0,0,0,obstacle_stormfall
+112,Learning stone,Training,object_training_learning-stone,training.learning-stone,A,2524,2738,2720,2508,6000,72.35,42.45,7500,0,0,0,0,obstacle_old_millstone
+113,Lair,Banks & encounters,object_bank_lair,bank.lair,BBB/BAB,10661,10791,9091,6045,12000,182.39,27.06,72000,0,0,0.0892,0,obstacle_rockfall_chute
+114,Subterranean gate,Gates & objectives,object_gate_subterranean,gate.subterranean,BBB/BVB,9280,9520,8844,7602,12000,177.72,13.75,72000,6.7,4.9,0.0521,0,obstacle_rockfall_chute
+115,Abandoned ore pit · Necropolis,Abandoned works,object_mine_abandoned_ore_necropolis,mine.abandoned.ore,BBB/BAB,9458,9490,8824,6200,10000,171.06,37.82,72000,0,0,0,0,building_burned_byre
+116,Abandoned sawmill · Academy,Abandoned works,object_mine_abandoned_lumber_academy,mine.abandoned.lumber,BBB/BAB,6703,6703,6246,4015,10000,173.56,34.48,72000,0,0,0,0,building_burned_byre
+117,Ore pit,Mines,object_mine_ore,mine.ore,BBB/BAB,8746,9170,8360,5776,10000,170.92,42.4,72000,0,0,0,0,building_woodcutter_lodge
+118,Ore pit · Bestiary,Mines,object_mine_ore_swamp-bestiary,mine.ore,BBB/BAB,9606,9798,9148,6208,10000,170.92,40.94,72000,0,0,0,0,building_woodcutter_lodge
+119,Lean-to,Banks & encounters,object_loot_lean-to,loot.lean-to,A,2468,2614,2565,2537,6000,69.46,39.3,6000,0,0,0,0,building_open_hayloft
+120,Clover field,Blessings & magic,object_buff_clover-field,buff.clover-field,BB/BA,9092,8934,7364,5284,12000,122.39,60.35,18000,0,0,0.0458,0,obstacle_lichen_wall
+121,Forest glen,Banks & encounters,object_bank_forest-glen,bank.forest-glen,BBB/BAB,11700,11732,10750,6830,12000,166.69,35.23,76500,0,0,0,0,obstacle_stormfall
+122,Marketplace,Trade & services,object_marketplace,marketplace,BB/BA,7286,7526,7282,6396,12000,147.38,34.7,48000,0,0,0,0,building_dyer_cottage

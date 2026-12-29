@@ -1,0 +1,15 @@
+model,side,full,medium,low,uncut_surfaces,rejected_cuts
+building_alpine_home,7.9837,9994,8324,6656,0,3
+building_charcoal_hut,5.26473,4993,4631,4270,0,2
+building_dyer_cottage,8.15549,9977,7944,5930,0,4
+building_fire_damaged_inn,8.73334,13993,11613,9235,0,2
+building_fisher_stilts,6.41474,9994,8250,6534,0,2
+building_hearth_cottage,6.77715,9994,7992,5990,0,7
+building_open_hayloft,8.39611,13986,10614,7245,0,5
+building_reed_farmstead,7.67379,9994,7935,5876,0,3
+building_ruined_dovecote,5.69615,9994,8666,7339,0,5
+building_turf_longhouse,7.46628,13994,11439,8885,0,3
+building_weaver_house,7.55475,9992,9373,8757,0,2
+building_woodcutter_lodge,6.19114,4990,4924,4858,0,0
+rural_apple_press,2.66547,3994,3844,3700,0,1
+rural_kiln_ruin,2.89168,2994,2994,2994,1,21

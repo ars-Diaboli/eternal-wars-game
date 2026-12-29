@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hamlets in play · Eternal Wars</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px 3vw;max-width:1550px;background:#f6f4eb;color:#213b33;font:16px/1.5 system-ui}h1,h2{font:normal clamp(30px,4vw,48px)/1.08 Georgia;margin:12px 0}h2{font-size:30px}
+header{font-weight:bold;font-size:12px;letter-spacing:2px}p{max-width:90ch;margin:12px 0}a{color:#176553}nav,footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}button{border:1px solid #aeb8a9;border-radius:6px;padding:8px 13px;background:#fffef9;color:inherit;font:inherit;font-size:14px;cursor:pointer;margin:2px}button[aria-pressed=true]{background:#24483d;color:white}figure{position:relative;margin:12px 0 0;aspect-ratio:2560/1415;overflow:hidden;border-radius:8px;background:#213b33;--cut:50%}img{position:absolute;width:100%;inset:0}#before{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}figure span{position:absolute;top:14px;padding:4px 10px;border-radius:5px;color:white;background:#12271edd;font-size:14px;pointer-events:none}#divider{position:absolute;top:0;bottom:0;left:var(--cut);border-left:2px solid white;box-shadow:0 0 4px #111;pointer-events:none}#divider:after{content:"↔";position:absolute;top:50%;transform:translate(-50%,-50%);background:white;border-radius:50%;font-size:21px;padding:3px 7px}input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}figure:focus-within{outline:3px solid #a96123}small,footer{font-size:14px}article{border-top:1px solid #b9c3b9;margin-top:24px;padding-top:12px}li{margin:6px 0;max-width:95ch}
+</style>
+<header>ETERNAL WARS &nbsp; / &nbsp; SCENERY IN PLAY &nbsp; / &nbsp; GENERATOR 44</header>
+<h1>Hamlets at tree scale</h1>
+<nav><div id="places"><button>Harvest Vale</button><button>Barrowlands</button><button>Shattered Coast</button><button>The Crownlands</button></div><div id="zooms"><button>Travel</button><button>Close</button></div></nav>
+<figure id="view">
+<img id="after" alt="Updated map"><img id="before" alt="Original map">
+<span id="left" style="left:14px">Before</span><span id="right" style="right:14px">After</span><div id="divider"></div>
+<input id="slide" type="range" min="0" max="100" value="50" aria-label="Percentage of original screenshot shown">
+</figure>
+<footer><div><button id="first">Before</button><button id="both">Split</button><button id="last">After</button></div>Drag the divider or use the arrow keys.<div><a id="original">Full before</a> · <a id="updated">Full after</a></div></footer>
+<p id="note"></p>
+<small>Godot 4.8 Game · High · frame size 2560 × 1415 · surface level · seed 42 · light day 4 · fog lifted · HUD hidden. The map picture tool removed opening messages from scratch copies. The objects, terrain and roads are from the shipped maps. Camera positions match at both zooms.</small>
+<article>
+<h2>What changed</h2>
+<p>Seven domestic buildings shrank by 37.5%. Nine larger buildings and three pieces of equipment shrank by 25%. Six workshops and the Sylvan village grew by 15%. Limited variation keeps workshop corners inside their existing plots. The <a href="proposals.csv">26 changes</a> affect 464 placements. Fourteen smaller masks affect 299 of those placements and remove 1,148 blocked cells by mask count. Other obstacles and terrain still determine passability.</p>
+<h2>Verification</h2>
+<ul>
+<li>All 16 <a href="maps.csv">authored maps</a> passed validation, reachability and start checks. The analysis tool retained the same 13 advisory flags at its stricter 20% threshold. The only changes to flagged comparisons were the average three-day treasure on The Crownlands and guard strength on World’s Edge.</li>
+<li>Generator 44 passed 72 runs across 12 templates with seeds 1–6, up to 14 days of AI play, deterministic generation and replay. Each template also met its density target across 20 maps. A seed from version 43 can give a different map.</li>
+<li>All 26 models meet intake and cell budgets. Rebuilding 14 meshes from the recorded sources removed 67,727 full-detail triangles across one copy of each. All three apps verified 641 obstacle models each. The loom still triggers the small-triangle review at travel zoom. Its thin threads remain intact.</li>
+<li>The capture logs report existing quarry texture UID warnings. Godot loaded the textures by path. The matched captures had no engine errors.</li>
+</ul>
+<a href="index.html">Original scale study and ranked catalogue</a> · <a href="levels.csv">Rebuilt detail levels</a>
+</article>
+<script>
+const byId=id=>document.getElementById(id);
+const maps=[
+ ['harvest-vale','18, 29','The thatched cottage sits below the granary and weaver’s house. The smaller roofs expose more of the path beside the pond.'],
+ ['barrowlands','18, 57','The central roofs separate around the loom and the chapel. Compare the narrow spaces between the weaver’s house and the two thatched roofs.'],
+ ['shattered-coast','67, 82','The striped awning no longer covers the nearby planting beds. The reed workshop by the shore is larger, while the stilt hut behind the tree is smaller.'],
+ ['the-crownlands','113, 113','Compare the two thatched roofs with the conifers on their left. The smaller buildings leave a wider gap around the scattered timber.']
+];
+let place=0,zoom=0;
+function split(n){
+ byId('slide').value=n;byId('view').style.setProperty('--cut',n+'%');
+ byId('divider').hidden=n==0||n==100;byId('left').hidden=n<12;byId('right').hidden=n>88;
+}
+function buttons(id,index,fn){[...byId(id).children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===index);b.onclick=()=>fn(i)})}
+function draw(){
+ buttons('places',place,i=>{place=i;draw()});buttons('zooms',zoom,i=>{zoom=i;draw()});
+ const [name,position,detail]=maps[place],stem=name+(zoom?'-near':'');
+ byId('original').href=byId('before').src=stem+'-before.jpg';
+ byId('updated').href=byId('after').src=stem+'-after.jpg';
+ byId('note').textContent='('+position+')  ·  '+detail
+}
+byId('slide').oninput=e=>split(Number(e.target.value));
+byId('first').onclick=()=>split(100);byId('both').onclick=()=>split(50);byId('last').onclick=()=>split(0);draw();
+</script></html>

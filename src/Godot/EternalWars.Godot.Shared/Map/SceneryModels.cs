@@ -1,5 +1,4 @@
 using EternalWars.Core.Domain.Artifacts;
-using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
@@ -331,17 +330,18 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     {
         var size = bounds.Size;
         var (height, width) = (Math.Max(size.Y, 0.01f), Math.Max(Math.Max(size.X, size.Z), 0.01f));
+        var growth = LargeGrowth * art.TreeGrowth;
         if (art.Scale is { } own)
         {
-            return own * (art.Role is SceneryRole.Shrub or SceneryRole.Clutter ? 1f : LargeGrowth);
+            return own * (art.Role is SceneryRole.Shrub or SceneryRole.Clutter ? 1f : growth);
         }
 
         return art.Role switch
         {
-            SceneryRole.Tree or SceneryRole.DeadTree => LargeGrowth * Math.Min(TreeScale, Math.Min(TreeHeight / height,
+            SceneryRole.Tree or SceneryRole.DeadTree => growth * Math.Min(TreeScale, Math.Min(TreeHeight / height,
                 (art.Row is null ? TreeWidth : footprintTiles * 0.95f) / width)),
             SceneryRole.Shrub => Math.Min(ShrubScale, ShrubWidth / width),
-            SceneryRole.Obstacle => LargeGrowth * Math.Min(ObstacleScale, footprintTiles * 1.05f / width),
+            SceneryRole.Obstacle => growth * Math.Min(ObstacleScale, footprintTiles * 1.05f / width),
             _ => ClutterScale,
         };
     }
@@ -605,11 +605,8 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
     /// <summary>The box around the whole model, in its own space.</summary>
     public Aabb Bounds { get; } = parts.Select(p => p.Place * p.Mesh.GetAabb()).Aggregate((a, b) => a.Merge(b));
 
-    private static readonly string GoldPileId = BuiltInMapObjects.PileId(ResourceType.Gold);
-
-    public const float ArtifactScale = 0.7f;
-    public const float LumberPileScale = 0.8f;
-    private static readonly string LumberPileId = BuiltInMapObjects.PileId(ResourceType.Lumber);
+    public const float ArtifactScale = MapObjectScale.ArtifactScale;
+    public const float LumberPileScale = MapObjectScale.LumberPileScale;
 
     // The local mast passes through the roof even after an editor rotation or reflection.
     public (Vector3 Top, float Length) Banner(AdventureMap map, KnownObject known, Vector3 top)
@@ -637,7 +634,7 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
 
     /// <summary>
     /// Where the model of <paramref name="known"/> stands: centred on its footprint's box, on the lowest ground of its blocked cells, made no
-    /// larger than the footprint before pickup scale, turned and mirrored as the piece lies. A footprint that looks the same turned a quarter (or a half)
+    /// larger than the footprint before visual scaling, turned and mirrored as the piece lies. A footprint that looks the same turned a quarter (or a half)
     /// is turned further by its tile, so the same rock does not stand alike everywhere.
     /// A pile turns 30–45°. Buildings turn up to 15° either way and keep their approach.
     /// </summary>
@@ -652,7 +649,7 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
             : default;
         var slant = Mathf.DegToRad(yard ? ResourceModelLayout.SiteDegrees(known.Position)
             : known.Definition.Kind == MapObjectKind.ResourcePile
-                ? ResourceModelLayout.PileDegrees(known.Position, known.Definition.Id == LumberPileId)
+                ? ResourceModelLayout.PileDegrees(known.Position, known.Definition.Id == MapObjectScale.LumberPileId)
                 : 0f);
         var (cos, sin) = (MathF.Abs(MathF.Cos(slant)), MathF.Abs(MathF.Sin(slant)));
         // Pack the rows closer together while retaining roof height and the depth of the footing.
@@ -672,16 +669,7 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
         var depth = outside ? drawn.Height - 1 : drawn.Height;
         var scale = building ? layout.Scale :
             Math.Min(1f, Math.Min(drawn.Width * MapSpace.TileSize / Math.Max(across, 0.01f), depth * MapSpace.TileSize / Math.Max(deep, 0.01f)));
-        // Visual scale only. Centre pickups on their original visit cell (ADR-587).
-        scale *= known.Definition.Id switch
-        {
-            _ when known.Definition.ArtifactTier.HasValue => ArtifactScale,
-            BuiltInMapObjects.TravelersWagon => 1.5f,
-            BuiltInMapObjects.PandorasBox or BuiltInMapObjects.SupplyCrates => 1.2f,
-            var id when id == GoldPileId => 1.3f,
-            var id when id == LumberPileId => LumberPileScale,
-            _ => 1f,
-        };
+        scale *= MapObjectScale.AfterFit(known.Definition);
         if (building)
         {
             plan = new Vector3(layout.MirrorArt ? -layout.StretchX : layout.StretchX, 1, layout.StretchZ);
@@ -735,7 +723,7 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
         }
 
         // Keep the loose coins, trailing cloak and outstretched limbs on the slope.
-        if (known.Definition.Id == GoldPileId || known.Definition.Id == BuiltInMapObjects.Corpse)
+        if (known.Definition.Id == MapObjectScale.GoldPileId || known.Definition.Id == BuiltInMapObjects.Corpse)
         {
             basis = MapSpace.OnSlope(map, known.Position) * basis;
         }

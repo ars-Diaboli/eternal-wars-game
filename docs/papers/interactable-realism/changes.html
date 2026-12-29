@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>At the roadside · Eternal Wars</title>
+<style>
+*{box-sizing:border-box}html{background:#121715;color:#eeeae0;font:16px/1.53 system-ui,sans-serif;--muted:#b7c1b9;--gold:#e4bb79;--line:#39433c;--panel:#1a221e}body{margin:0}main{max-width:1530px;margin:auto;padding:3rem 4vw 6rem}a,.gold{color:var(--gold)}a{text-underline-offset:4px}h1,h2,h3,p,figure{margin:0}h1,h2{font:normal clamp(2.4rem,5vw,5.1rem)/1.08 Georgia,serif;letter-spacing:-.03em}h1{margin-top:1rem}h2{font-size:clamp(1.9rem,3vw,3rem);margin-bottom:.55rem}h3{font:normal 1.36rem Georgia,serif}section{margin-top:2.4rem}p{color:var(--muted);max-width:78ch;margin:.7rem 0}header{display:flex;align-items:end;gap:1.75rem;justify-content:space-between;flex-wrap:wrap}.eyebrow,figcaption,.ref{font-size:.72rem;text-transform:uppercase;letter-spacing:.13em;color:var(--gold);font-weight:650}nav{display:flex;gap:1.35rem;flex-wrap:wrap;padding:.7rem 0}button,select,input{font:inherit;background:#1a231e;border:1px solid #536054;border-radius:4px;color:#eeeae0;padding:.48rem .8rem;min-width:0}select,button{cursor:pointer}button[aria-pressed=true]{color:#1a241d;background:#edc58a;border-color:#edc58a}button:hover,select:hover{border-color:var(--gold)}input[type=search]{width:17rem}input::placeholder{color:#b7c1b9}.row{display:flex;gap:.65rem;flex-wrap:wrap;align-items:center;margin:1.2rem 0}.row select{max-width:100%}.row span{color:var(--muted);margin-left:auto}.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.duo img{width:100%;display:block}.map figure{position:relative;background:var(--panel)}.map figcaption{position:absolute;background:#0e1513e8;padding:.35rem .7rem;left:8px;top:8px;border-radius:2px}.map p{margin-bottom:0}details{margin-top:1.2rem;color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.9rem 0}details p{max-width:108ch}summary{cursor:pointer;color:var(--gold)}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,377px),1fr));gap:1.1rem}article{padding:1.15rem;background:var(--panel);border-top:2px solid #746848;min-width:0}article h3{margin:.25rem 0 1rem}article figcaption{text-align:center;color:#c5cfc4;font-size:.67rem;padding:.4rem}article .duo img{height:clamp(155px,14vw,220px);object-fit:contain;cursor:zoom-in}article .duo a{display:block;background:radial-gradient(ellipse,#344037 0,#232d28 70%);padding:10px}article small{display:block;color:var(--muted);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.ref{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:.6rem}.ref img{object-fit:contain;width:68px;height:53px}.ref small{font-size:.88rem;text-transform:none;font-weight:400;letter-spacing:normal}.nums{font-variant-numeric:tabular-nums;font-size:.93rem;margin:.5rem 0 .25rem}footer{margin-top:2rem} @media(max-width:700px){main{padding-top:1.6rem}.map .duo{grid-template-columns:1fr}header{gap:0}.row span{margin-left:0}}
+</style>
+<main id="top">
+<header><div><div class="eyebrow">Eternal Wars &nbsp; / &nbsp; Adventure map art</div>
+<h1>At the roadside</h1>
+<p>All 122 models selected in the <a href="index.html">original review</a> have been rebuilt. Inspect the entrances, roofs and machinery in play, then compare individual objects against the scenery that informed the changes.</p></div>
+<nav><a href="#catalog">122 models</a><a href="verification.csv">Geometry and footprints ↓</a></nav></header>
+<section class="map"><h2>On the map</h2>
+<div class="row"><select id="where" aria-label="Map location"></select><button id="far" aria-pressed="false">Travel · 15 m</button><button id="near" aria-pressed="true">Close · 8 m</button><span id="coords"></span></div>
+<div class="duo"><figure><a id="ba"><img id="before" alt="Original map view"></a><figcaption>Before</figcaption></figure><figure><a id="aa"><img id="after" alt="Revised map view"></a><figcaption>After</figcaption></figure></div>
+<p id="note"></p>
+<details><summary>Camera, placement and geometry checks</summary>
+<p>These are matching crops of the Godot game camera on the shipped maps. The original renders load the archived meshes and their distance resources. The revised renders use the current game files. Lighting, seed and camera positions match. The interface and birds are hidden. Animated water, cloth, particles and units can vary between frames. Coordinates give the camera focus on the surface layer.</p>
+<p>The 122 models total 826,146 triangles at full detail, up 1.8% from 811,438. Their medium and low versions total 739,034 and 566,332 triangles. These sums count each model once. They do not measure frame cost. All 122 pass the enforced limits. The fallen adventurer uses 2,987 triangles, down from 5,559. It remains above its provisional 1,500 triangle budget and triggers the small-triangle review at 15 m.</p>
+<p>The footprint masks are unchanged. The geometry checks cover the rider’s approach, existing and legacy placements and the reserved areas of rotated buildings. The CSV records each mask and a supplemental six-angle sample. B marks a blocked tile, V a walk-on visit, A a blocked tile visited from an adjacent tile and a dot a free tile. Visit coverage estimates the percentage of the visit tile under triangles rising above 0.105 units. Spill measures the maximum visual overhang in tiles after the game’s display scaling. It includes decorative edges on buildings visited from an adjacent tile.</p>
+<p>All 16 authored maps passed the map report. The generator test covered six seeds for each of 12 templates over 14 days with replay checks, plus 20 density samples per template.</p></details></section>
+<section id="catalog"><h2>Model comparisons</h2>
+<p>Ordered by the original review priority. Individual renders are scaled to show construction details. Use the map views above to judge size against the landscape. Select any render to open it at full resolution.</p>
+<div class="row"><input type="search" id="search" aria-label="Find a model" placeholder="Find a model or faction"><select id="group" aria-label="Object type"><option value="">All groups</option></select><span id="num" aria-live="polite"></span></div>
+<div class="cards"><article data-group="Gates &amp; objectives" data-id="object_combat-place" id="object_combat-place">
+ <div class="eyebrow">001 &nbsp; / &nbsp; Gates &amp; objectives</div><h3>Combat place</h3>
+ <div class="duo"><figure><a href="plates/object_combat-place.webp"><img loading="lazy" src="plates/object_combat-place.webp" alt="Combat place · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_combat-place.webp"><img loading="lazy" src="revised/object_combat-place.webp" alt="Combat place · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">3,426 → <b class="gold">2,717</b> triangles &nbsp; / &nbsp; 6,000 cap</div>
+ <small>Medium 2,673 &nbsp; · &nbsp; Low 2,501 &nbsp; · &nbsp; Footprint A</small>
+ <div class="ref"><a href="plates/obstacle_graveyard_gate.webp"><img loading="lazy" src="plates/obstacle_graveyard_gate.webp" alt="Graveyard gate"></a><div>Scenery reference<small>Graveyard gate</small></div></div></article>
+<article data-group="Gates &amp; objectives" data-id="object_combat-place_vertical" id="object_combat-place_vertical">
+ <div class="eyebrow">002 &nbsp; / &nbsp; Gates &amp; objectives</div><h3>Combat place · legacy</h3>
+ <div class="duo"><figure><a href="plates/object_combat-place_vertical.webp"><img loading="lazy" src="plates/object_combat-place_vertical.webp" alt="Combat place · legacy · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_combat-place_vertical.webp"><img loading="lazy" src="revised/object_combat-place_vertical.webp" alt="Combat place · legacy · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">2,436 → <b class="gold">2,709</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 2,658 &nbsp; · &nbsp; Low 2,472 &nbsp; · &nbsp; Footprint B/V</small>
+ <div class="ref"><a href="plates/scenery_wall_segment.webp"><img loading="lazy" src="plates/scenery_wall_segment.webp" alt="Wall segment"></a><div>Scenery reference<small>Wall segment</small></div></div></article>
+<article data-group="Gates &amp; objectives" data-id="object_quest_guard" id="object_quest_guard">
+ <div class="eyebrow">003 &nbsp; / &nbsp; Gates &amp; objectives</div><h3>Quest guard</h3>
+ <div class="duo"><figure><a href="plates/object_quest_guard.webp"><img loading="lazy" src="plates/object_quest_guard.webp" alt="Quest guard · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_quest_guard.webp"><img loading="lazy" src="revised/object_quest_guard.webp" alt="Quest guard · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">4,352 → <b class="gold">3,947</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 3,491 &nbsp; · &nbsp; Low 3,039 &nbsp; · &nbsp; Footprint A</small>
+ <div class="ref"><a href="plates/building_bell_chapel.webp"><img loading="lazy" src="plates/building_bell_chapel.webp" alt="Bell chapel"></a><div>Scenery reference<small>Bell chapel</small></div></div></article>
+<article data-group="Blessings &amp; magic" data-id="object_buff_rainbow" id="object_buff_rainbow">
+ <div class="eyebrow">004 &nbsp; / &nbsp; Blessings &amp; magic</div><h3>Rainbow</h3>
+ <div class="duo"><figure><a href="plates/object_buff_rainbow.webp"><img loading="lazy" src="plates/object_buff_rainbow.webp" alt="Rainbow · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_buff_rainbow.webp"><img loading="lazy" src="revised/object_buff_rainbow.webp" alt="Rainbow · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,836 → <b class="gold">8,904</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 8,566 &nbsp; · &nbsp; Low 7,488 &nbsp; · &nbsp; Footprint BB/BA</small>
+ <div class="ref"><a href="plates/scenery_pond_medium_green.webp"><img loading="lazy" src="plates/scenery_pond_medium_green.webp" alt="Pond medium green"></a><div>Scenery reference<small>Pond medium green</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_1" id="object_shrine_1">
+ <div class="eyebrow">005 &nbsp; / &nbsp; Shrines</div><h3>Random shrine · 1</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_1.webp"><img loading="lazy" src="plates/object_shrine_1.webp" alt="Random shrine · 1 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_1.webp"><img loading="lazy" src="revised/object_shrine_1.webp" alt="Random shrine · 1 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">2,842 → <b class="gold">3,010</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 2,854 &nbsp; · &nbsp; Low 2,610 &nbsp; · &nbsp; Footprint B/V</small>
+ <div class="ref"><a href="plates/building_bell_chapel.webp"><img loading="lazy" src="plates/building_bell_chapel.webp" alt="Bell chapel"></a><div>Scenery reference<small>Bell chapel</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_2" id="object_shrine_2">
+ <div class="eyebrow">006 &nbsp; / &nbsp; Shrines</div><h3>Random shrine · 2</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_2.webp"><img loading="lazy" src="plates/object_shrine_2.webp" alt="Random shrine · 2 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_2.webp"><img loading="lazy" src="revised/object_shrine_2.webp" alt="Random shrine · 2 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">5,470 → <b class="gold">5,574</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 5,102 &nbsp; · &nbsp; Low 3,435 &nbsp; · &nbsp; Footprint BBB/.V.</small>
+ <div class="ref"><a href="plates/building_bell_chapel.webp"><img loading="lazy" src="plates/building_bell_chapel.webp" alt="Bell chapel"></a><div>Scenery reference<small>Bell chapel</small></div></div></article>
+<article data-group="Gates &amp; objectives" data-id="object_sign" id="object_sign">
+ <div class="eyebrow">007 &nbsp; / &nbsp; Gates &amp; objectives</div><h3>Sign</h3>
+ <div class="duo"><figure><a href="plates/object_sign.webp"><img loading="lazy" src="plates/object_sign.webp" alt="Sign · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_sign.webp"><img loading="lazy" src="revised/object_sign.webp" alt="Sign · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">1,814 → <b class="gold">1,818</b> triangles &nbsp; / &nbsp; 6,000 cap</div>
+ <small>Medium 1,785 &nbsp; · &nbsp; Low 1,627 &nbsp; · &nbsp; Footprint A</small>
+ <div class="ref"><a href="plates/building_dyer_cottage.webp"><img loading="lazy" src="plates/building_dyer_cottage.webp" alt="Dyer cottage"></a><div>Scenery reference<small>Dyer cottage</small></div></div></article>
+<article data-group="Vision &amp; travel" data-id="object_magi_eye_blue" id="object_magi_eye_blue">
+ <div class="eyebrow">008 &nbsp; / &nbsp; Vision &amp; travel</div><h3>Eye of the magi (blue)</h3>
+ <div class="duo"><figure><a href="plates/object_magi_eye_blue.webp"><img loading="lazy" src="plates/object_magi_eye_blue.webp" alt="Eye of the magi (blue) · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_magi_eye_blue.webp"><img loading="lazy" src="revised/object_magi_eye_blue.webp" alt="Eye of the magi (blue) · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">1,466 → <b class="gold">1,278</b> triangles &nbsp; / &nbsp; 6,000 cap</div>
+ <small>Medium 1,230 &nbsp; · &nbsp; Low 1,166 &nbsp; · &nbsp; Footprint V</small>
+ <div class="ref"><a href="plates/obstacle_graveyard_gate.webp"><img loading="lazy" src="plates/obstacle_graveyard_gate.webp" alt="Graveyard gate"></a><div>Scenery reference<small>Graveyard gate</small></div></div></article>
+<article data-group="Vision &amp; travel" data-id="object_magi_eye_green" id="object_magi_eye_green">
+ <div class="eyebrow">009 &nbsp; / &nbsp; Vision &amp; travel</div><h3>Eye of the magi (green)</h3>
+ <div class="duo"><figure><a href="plates/object_magi_eye_green.webp"><img loading="lazy" src="plates/object_magi_eye_green.webp" alt="Eye of the magi (green) · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_magi_eye_green.webp"><img loading="lazy" src="revised/object_magi_eye_green.webp" alt="Eye of the magi (green) · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">1,474 → <b class="gold">1,406</b> triangles &nbsp; / &nbsp; 6,000 cap</div>
+ <small>Medium 1,362 &nbsp; · &nbsp; Low 1,296 &nbsp; · &nbsp; Footprint V</small>
+ <div class="ref"><a href="plates/obstacle_lichen_wall.webp"><img loading="lazy" src="plates/obstacle_lichen_wall.webp" alt="Lichen wall"></a><div>Scenery reference<small>Lichen wall</small></div></div></article>
+<article data-group="Vision &amp; travel" data-id="object_magi_eye_red" id="object_magi_eye_red">
+ <div class="eyebrow">010 &nbsp; / &nbsp; Vision &amp; travel</div><h3>Eye of the magi (red)</h3>
+ <div class="duo"><figure><a href="plates/object_magi_eye_red.webp"><img loading="lazy" src="plates/object_magi_eye_red.webp" alt="Eye of the magi (red) · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_magi_eye_red.webp"><img loading="lazy" src="revised/object_magi_eye_red.webp" alt="Eye of the magi (red) · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">1,462 → <b class="gold">1,270</b> triangles &nbsp; / &nbsp; 6,000 cap</div>
+ <small>Medium 1,230 &nbsp; · &nbsp; Low 1,168 &nbsp; · &nbsp; Footprint V</small>
+ <div class="ref"><a href="plates/obstacle_niche_wall.webp"><img loading="lazy" src="plates/obstacle_niche_wall.webp" alt="Niche wall"></a><div>Scenery reference<small>Niche wall</small></div></div></article>
+<article data-group="Dwellings" data-id="object_dwelling_swamp-bestiary" id="object_dwelling_swamp-bestiary">
+ <div class="eyebrow">011 &nbsp; / &nbsp; Dwellings</div><h3>Dwelling · Swamp Bestiary</h3>
+ <div class="duo"><figure><a href="plates/object_dwelling_swamp-bestiary.webp"><img loading="lazy" src="plates/object_dwelling_swamp-bestiary.webp" alt="Dwelling · Swamp Bestiary · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_dwelling_swamp-bestiary.webp"><img loading="lazy" src="revised/object_dwelling_swamp-bestiary.webp" alt="Dwelling · Swamp Bestiary · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">5,591 → <b class="gold">5,670</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 5,280 &nbsp; · &nbsp; Low 3,826 &nbsp; · &nbsp; Footprint BBB/BVB</small>
+ <div class="ref"><a href="plates/building_fisher_stilts.webp"><img loading="lazy" src="plates/building_fisher_stilts.webp" alt="Fisher stilts"></a><div>Scenery reference<small>Fisher stilts</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_3" id="object_shrine_3">
+ <div class="eyebrow">012 &nbsp; / &nbsp; Shrines</div><h3>Random shrine · 3</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_3.webp"><img loading="lazy" src="plates/object_shrine_3.webp" alt="Random shrine · 3 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_3.webp"><img loading="lazy" src="revised/object_shrine_3.webp" alt="Random shrine · 3 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,194 → <b class="gold">7,502</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 6,576 &nbsp; · &nbsp; Low 5,136 &nbsp; · &nbsp; Footprint BBB/BVB</small>
+ <div class="ref"><a href="plates/building_bell_chapel.webp"><img loading="lazy" src="plates/building_bell_chapel.webp" alt="Bell chapel"></a><div>Scenery reference<small>Bell chapel</small></div></div></article>
+<article data-group="Dwellings" data-id="object_dwelling_academy" id="object_dwelling_academy">
+ <div class="eyebrow">013 &nbsp; / &nbsp; Dwellings</div><h3>Dwelling · Academy</h3>
+ <div class="duo"><figure><a href="plates/object_dwelling_academy.webp"><img loading="lazy" src="plates/object_dwelling_academy.webp" alt="Dwelling · Academy · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_dwelling_academy.webp"><img loading="lazy" src="revised/object_dwelling_academy.webp" alt="Dwelling · Academy · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">4,889 → <b class="gold">5,729</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 5,052 &nbsp; · &nbsp; Low 3,513 &nbsp; · &nbsp; Footprint BBB/BVB</small>
+ <div class="ref"><a href="plates/building_bell_chapel.webp"><img loading="lazy" src="plates/building_bell_chapel.webp" alt="Bell chapel"></a><div>Scenery reference<small>Bell chapel</small></div></div></article>
+<article data-group="Banks &amp; encounters" data-id="object_bank_naga-bank" id="object_bank_naga-bank">
+ <div class="eyebrow">014 &nbsp; / &nbsp; Banks &amp; encounters</div><h3>Naga bank</h3>
+ <div class="duo"><figure><a href="plates/object_bank_naga-bank.webp"><img loading="lazy" src="plates/object_bank_naga-bank.webp" alt="Naga bank · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_bank_naga-bank.webp"><img loading="lazy" src="revised/object_bank_naga-bank.webp" alt="Naga bank · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,848 → <b class="gold">8,070</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 7,828 &nbsp; · &nbsp; Low 6,866 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_bell_chapel.webp"><img loading="lazy" src="plates/building_bell_chapel.webp" alt="Bell chapel"></a><div>Scenery reference<small>Bell chapel</small></div></div></article>
+<article data-group="Gates &amp; objectives" data-id="object_border_guard_blue" id="object_border_guard_blue">
+ <div class="eyebrow">015 &nbsp; / &nbsp; Gates &amp; objectives</div><h3>Border guard (blue)</h3>
+ <div class="duo"><figure><a href="plates/object_border_guard_blue.webp"><img loading="lazy" src="plates/object_border_guard_blue.webp" alt="Border guard (blue) · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_border_guard_blue.webp"><img loading="lazy" src="revised/object_border_guard_blue.webp" alt="Border guard (blue) · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">4,948 → <b class="gold">5,108</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 4,660 &nbsp; · &nbsp; Low 4,216 &nbsp; · &nbsp; Footprint A</small>
+ <div class="ref"><a href="plates/obstacle_graveyard_gate.webp"><img loading="lazy" src="plates/obstacle_graveyard_gate.webp" alt="Graveyard gate"></a><div>Scenery reference<small>Graveyard gate</small></div></div></article>
+<article data-group="Gates &amp; objectives" data-id="object_border_guard_green" id="object_border_guard_green">
+ <div class="eyebrow">016 &nbsp; / &nbsp; Gates &amp; objectives</div><h3>Border guard (green)</h3>
+ <div class="duo"><figure><a href="plates/object_border_guard_green.webp"><img loading="lazy" src="plates/object_border_guard_green.webp" alt="Border guard (green) · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_border_guard_green.webp"><img loading="lazy" src="revised/object_border_guard_green.webp" alt="Border guard (green) · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">4,972 → <b class="gold">5,086</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 4,602 &nbsp; · &nbsp; Low 4,118 &nbsp; · &nbsp; Footprint A</small>
+ <div class="ref"><a href="plates/obstacle_graveyard_gate.webp"><img loading="lazy" src="plates/obstacle_graveyard_gate.webp" alt="Graveyard gate"></a><div>Scenery reference<small>Graveyard gate</small></div></div></article>
+<article data-group="Gates &amp; objectives" data-id="object_border_guard_red" id="object_border_guard_red">
+ <div class="eyebrow">017 &nbsp; / &nbsp; Gates &amp; objectives</div><h3>Border guard (red)</h3>
+ <div class="duo"><figure><a href="plates/object_border_guard_red.webp"><img loading="lazy" src="plates/object_border_guard_red.webp" alt="Border guard (red) · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_border_guard_red.webp"><img loading="lazy" src="revised/object_border_guard_red.webp" alt="Border guard (red) · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">4,936 → <b class="gold">5,054</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 4,562 &nbsp; · &nbsp; Low 4,070 &nbsp; · &nbsp; Footprint A</small>
+ <div class="ref"><a href="plates/obstacle_graveyard_gate.webp"><img loading="lazy" src="plates/obstacle_graveyard_gate.webp" alt="Graveyard gate"></a><div>Scenery reference<small>Graveyard gate</small></div></div></article>
+<article data-group="Deposits" data-id="object_deposit_gold" id="object_deposit_gold">
+ <div class="eyebrow">018 &nbsp; / &nbsp; Deposits</div><h3>Gold vein</h3>
+ <div class="duo"><figure><a href="plates/object_deposit_gold.webp"><img loading="lazy" src="plates/object_deposit_gold.webp" alt="Gold vein · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_deposit_gold.webp"><img loading="lazy" src="revised/object_deposit_gold.webp" alt="Gold vein · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,589 → <b class="gold">7,093</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 6,077 &nbsp; · &nbsp; Low 4,389 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/obstacle_agate_core.webp"><img loading="lazy" src="plates/obstacle_agate_core.webp" alt="Agate core"></a><div>Scenery reference<small>Agate core</small></div></div></article>
+<article data-group="Deposits" data-id="object_deposit_sulfur" id="object_deposit_sulfur">
+ <div class="eyebrow">019 &nbsp; / &nbsp; Deposits</div><h3>Sulfur vent</h3>
+ <div class="duo"><figure><a href="plates/object_deposit_sulfur.webp"><img loading="lazy" src="plates/object_deposit_sulfur.webp" alt="Sulfur vent · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_deposit_sulfur.webp"><img loading="lazy" src="revised/object_deposit_sulfur.webp" alt="Sulfur vent · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,279 → <b class="gold">6,991</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 6,007 &nbsp; · &nbsp; Low 4,227 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/obstacle_rockfall_chute.webp"><img loading="lazy" src="plates/obstacle_rockfall_chute.webp" alt="Rockfall chute"></a><div>Scenery reference<small>Rockfall chute</small></div></div></article>
+<article data-group="Abandoned works" data-id="object_mine_abandoned_sulfur" id="object_mine_abandoned_sulfur">
+ <div class="eyebrow">020 &nbsp; / &nbsp; Abandoned works</div><h3>Abandoned sulfur dune</h3>
+ <div class="duo"><figure><a href="plates/object_mine_abandoned_sulfur.webp"><img loading="lazy" src="plates/object_mine_abandoned_sulfur.webp" alt="Abandoned sulfur dune · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_abandoned_sulfur.webp"><img loading="lazy" src="revised/object_mine_abandoned_sulfur.webp" alt="Abandoned sulfur dune · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,765 → <b class="gold">7,953</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 7,121 &nbsp; · &nbsp; Low 5,577 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_burned_byre.webp"><img loading="lazy" src="plates/building_burned_byre.webp" alt="Burned byre"></a><div>Scenery reference<small>Burned byre</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_1_necropolis" id="object_shrine_1_necropolis">
+ <div class="eyebrow">021 &nbsp; / &nbsp; Shrines</div><h3>Death shrine · 1</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_1_necropolis.webp"><img loading="lazy" src="plates/object_shrine_1_necropolis.webp" alt="Death shrine · 1 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_1_necropolis.webp"><img loading="lazy" src="revised/object_shrine_1_necropolis.webp" alt="Death shrine · 1 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">3,240 → <b class="gold">3,218</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 2,928 &nbsp; · &nbsp; Low 2,636 &nbsp; · &nbsp; Footprint B/V</small>
+ <div class="ref"><a href="plates/obstacle_leaning_graves.webp"><img loading="lazy" src="plates/obstacle_leaning_graves.webp" alt="Leaning graves"></a><div>Scenery reference<small>Leaning graves</small></div></div></article>
+<article data-group="Banks &amp; encounters" data-id="object_pandoras-box" id="object_pandoras-box">
+ <div class="eyebrow">022 &nbsp; / &nbsp; Banks &amp; encounters</div><h3>Pandora&#x27;s box</h3>
+ <div class="duo"><figure><a href="plates/object_pandoras-box.webp"><img loading="lazy" src="plates/object_pandoras-box.webp" alt="Pandora&#x27;s box · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_pandoras-box.webp"><img loading="lazy" src="revised/object_pandoras-box.webp" alt="Pandora&#x27;s box · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">2,592 → <b class="gold">2,484</b> triangles &nbsp; / &nbsp; 6,000 cap</div>
+ <small>Medium 2,140 &nbsp; · &nbsp; Low 1,798 &nbsp; · &nbsp; Footprint A</small>
+ <div class="ref"><a href="plates/obstacle_niche_wall.webp"><img loading="lazy" src="plates/obstacle_niche_wall.webp" alt="Niche wall"></a><div>Scenery reference<small>Niche wall</small></div></div></article>
+<article data-group="Dwellings" data-id="object_dwelling_conflux" id="object_dwelling_conflux">
+ <div class="eyebrow">023 &nbsp; / &nbsp; Dwellings</div><h3>Dwelling · Conflux</h3>
+ <div class="duo"><figure><a href="plates/object_dwelling_conflux.webp"><img loading="lazy" src="plates/object_dwelling_conflux.webp" alt="Dwelling · Conflux · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_dwelling_conflux.webp"><img loading="lazy" src="revised/object_dwelling_conflux.webp" alt="Dwelling · Conflux · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">5,033 → <b class="gold">3,821</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 3,637 &nbsp; · &nbsp; Low 3,165 &nbsp; · &nbsp; Footprint BBB/BVB</small>
+ <div class="ref"><a href="plates/building_corbel_huts.webp"><img loading="lazy" src="plates/building_corbel_huts.webp" alt="Corbel huts"></a><div>Scenery reference<small>Corbel huts</small></div></div></article>
+<article data-group="Dwellings" data-id="object_dwelling_stronghold" id="object_dwelling_stronghold">
+ <div class="eyebrow">024 &nbsp; / &nbsp; Dwellings</div><h3>Dwelling · Stronghold</h3>
+ <div class="duo"><figure><a href="plates/object_dwelling_stronghold.webp"><img loading="lazy" src="plates/object_dwelling_stronghold.webp" alt="Dwelling · Stronghold · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_dwelling_stronghold.webp"><img loading="lazy" src="revised/object_dwelling_stronghold.webp" alt="Dwelling · Stronghold · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">3,225 → <b class="gold">5,883</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 5,171 &nbsp; · &nbsp; Low 4,084 &nbsp; · &nbsp; Footprint BBB/BVB</small>
+ <div class="ref"><a href="plates/building_oak_longhall.webp"><img loading="lazy" src="plates/building_oak_longhall.webp" alt="Oak longhall"></a><div>Scenery reference<small>Oak longhall</small></div></div></article>
+<article data-group="Dwellings" data-id="object_dwelling_sylvan" id="object_dwelling_sylvan">
+ <div class="eyebrow">025 &nbsp; / &nbsp; Dwellings</div><h3>Dwelling · Sylvan</h3>
+ <div class="duo"><figure><a href="plates/object_dwelling_sylvan.webp"><img loading="lazy" src="plates/object_dwelling_sylvan.webp" alt="Dwelling · Sylvan · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_dwelling_sylvan.webp"><img loading="lazy" src="revised/object_dwelling_sylvan.webp" alt="Dwelling · Sylvan · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">5,153 → <b class="gold">6,755</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 5,788 &nbsp; · &nbsp; Low 4,223 &nbsp; · &nbsp; Footprint BBB/BVB</small>
+ <div class="ref"><a href="plates/building_turf_longhouse.webp"><img loading="lazy" src="plates/building_turf_longhouse.webp" alt="Turf longhouse"></a><div>Scenery reference<small>Turf longhouse</small></div></div></article>
+<article data-group="Training" data-id="object_training_tree-of-knowledge" id="object_training_tree-of-knowledge">
+ <div class="eyebrow">026 &nbsp; / &nbsp; Training</div><h3>Tree of knowledge</h3>
+ <div class="duo"><figure><a href="plates/object_training_tree-of-knowledge.webp"><img loading="lazy" src="plates/object_training_tree-of-knowledge.webp" alt="Tree of knowledge · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_training_tree-of-knowledge.webp"><img loading="lazy" src="revised/object_training_tree-of-knowledge.webp" alt="Tree of knowledge · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,754 → <b class="gold">7,814</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 7,296 &nbsp; · &nbsp; Low 3,954 &nbsp; · &nbsp; Footprint B/A</small>
+ <div class="ref"><a href="plates/obstacle_stormfall.webp"><img loading="lazy" src="plates/obstacle_stormfall.webp" alt="Stormfall"></a><div>Scenery reference<small>Stormfall</small></div></div></article>
+<article data-group="Blessings &amp; magic" data-id="object_buff_rally-flag" id="object_buff_rally-flag">
+ <div class="eyebrow">027 &nbsp; / &nbsp; Blessings &amp; magic</div><h3>Rally flag</h3>
+ <div class="duo"><figure><a href="plates/object_buff_rally-flag.webp"><img loading="lazy" src="plates/object_buff_rally-flag.webp" alt="Rally flag · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_buff_rally-flag.webp"><img loading="lazy" src="revised/object_buff_rally-flag.webp" alt="Rally flag · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">4,932 → <b class="gold">4,984</b> triangles &nbsp; / &nbsp; 6,000 cap</div>
+ <small>Medium 4,617 &nbsp; · &nbsp; Low 3,779 &nbsp; · &nbsp; Footprint A</small>
+ <div class="ref"><a href="plates/building_oak_longhall.webp"><img loading="lazy" src="plates/building_oak_longhall.webp" alt="Oak longhall"></a><div>Scenery reference<small>Oak longhall</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_1_sylvan" id="object_shrine_1_sylvan">
+ <div class="eyebrow">028 &nbsp; / &nbsp; Shrines</div><h3>Nature shrine · 1</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_1_sylvan.webp"><img loading="lazy" src="plates/object_shrine_1_sylvan.webp" alt="Nature shrine · 1 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_1_sylvan.webp"><img loading="lazy" src="revised/object_shrine_1_sylvan.webp" alt="Nature shrine · 1 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">3,152 → <b class="gold">3,414</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 3,060 &nbsp; · &nbsp; Low 2,768 &nbsp; · &nbsp; Footprint B/V</small>
+ <div class="ref"><a href="plates/obstacle_lichen_wall.webp"><img loading="lazy" src="plates/obstacle_lichen_wall.webp" alt="Lichen wall"></a><div>Scenery reference<small>Lichen wall</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_1_haven" id="object_shrine_1_haven">
+ <div class="eyebrow">029 &nbsp; / &nbsp; Shrines</div><h3>Light shrine · 1</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_1_haven.webp"><img loading="lazy" src="plates/object_shrine_1_haven.webp" alt="Light shrine · 1 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_1_haven.webp"><img loading="lazy" src="revised/object_shrine_1_haven.webp" alt="Light shrine · 1 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">3,182 → <b class="gold">3,452</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 3,268 &nbsp; · &nbsp; Low 2,968 &nbsp; · &nbsp; Footprint B/V</small>
+ <div class="ref"><a href="plates/building_bell_chapel.webp"><img loading="lazy" src="plates/building_bell_chapel.webp" alt="Bell chapel"></a><div>Scenery reference<small>Bell chapel</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_2_haven" id="object_shrine_2_haven">
+ <div class="eyebrow">030 &nbsp; / &nbsp; Shrines</div><h3>Light shrine · 2</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_2_haven.webp"><img loading="lazy" src="plates/object_shrine_2_haven.webp" alt="Light shrine · 2 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_2_haven.webp"><img loading="lazy" src="revised/object_shrine_2_haven.webp" alt="Light shrine · 2 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">6,162 → <b class="gold">6,544</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 5,464 &nbsp; · &nbsp; Low 4,597 &nbsp; · &nbsp; Footprint BBB/.V.</small>
+ <div class="ref"><a href="plates/building_bell_chapel.webp"><img loading="lazy" src="plates/building_bell_chapel.webp" alt="Bell chapel"></a><div>Scenery reference<small>Bell chapel</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_2_sylvan" id="object_shrine_2_sylvan">
+ <div class="eyebrow">031 &nbsp; / &nbsp; Shrines</div><h3>Nature shrine · 2</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_2_sylvan.webp"><img loading="lazy" src="plates/object_shrine_2_sylvan.webp" alt="Nature shrine · 2 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_2_sylvan.webp"><img loading="lazy" src="revised/object_shrine_2_sylvan.webp" alt="Nature shrine · 2 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,140 → <b class="gold">7,698</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 6,492 &nbsp; · &nbsp; Low 5,208 &nbsp; · &nbsp; Footprint BBB/.V.</small>
+ <div class="ref"><a href="plates/building_turf_longhouse.webp"><img loading="lazy" src="plates/building_turf_longhouse.webp" alt="Turf longhouse"></a><div>Scenery reference<small>Turf longhouse</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_2_warcry" id="object_shrine_2_warcry">
+ <div class="eyebrow">032 &nbsp; / &nbsp; Shrines</div><h3>Warcry shrine · 2</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_2_warcry.webp"><img loading="lazy" src="plates/object_shrine_2_warcry.webp" alt="Warcry shrine · 2 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_2_warcry.webp"><img loading="lazy" src="revised/object_shrine_2_warcry.webp" alt="Warcry shrine · 2 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">6,704 → <b class="gold">6,850</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 5,882 &nbsp; · &nbsp; Low 4,836 &nbsp; · &nbsp; Footprint BBB/.V.</small>
+ <div class="ref"><a href="plates/building_oak_longhall.webp"><img loading="lazy" src="plates/building_oak_longhall.webp" alt="Oak longhall"></a><div>Scenery reference<small>Oak longhall</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_3_warcry" id="object_shrine_3_warcry">
+ <div class="eyebrow">033 &nbsp; / &nbsp; Shrines</div><h3>Warcry shrine · 3</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_3_warcry.webp"><img loading="lazy" src="plates/object_shrine_3_warcry.webp" alt="Warcry shrine · 3 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_3_warcry.webp"><img loading="lazy" src="revised/object_shrine_3_warcry.webp" alt="Warcry shrine · 3 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,488 → <b class="gold">9,706</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 8,482 &nbsp; · &nbsp; Low 6,352 &nbsp; · &nbsp; Footprint BBB/BVB</small>
+ <div class="ref"><a href="plates/building_oak_longhall.webp"><img loading="lazy" src="plates/building_oak_longhall.webp" alt="Oak longhall"></a><div>Scenery reference<small>Oak longhall</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_3_sylvan" id="object_shrine_3_sylvan">
+ <div class="eyebrow">034 &nbsp; / &nbsp; Shrines</div><h3>Nature shrine · 3</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_3_sylvan.webp"><img loading="lazy" src="plates/object_shrine_3_sylvan.webp" alt="Nature shrine · 3 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_3_sylvan.webp"><img loading="lazy" src="revised/object_shrine_3_sylvan.webp" alt="Nature shrine · 3 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,124 → <b class="gold">9,842</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 8,570 &nbsp; · &nbsp; Low 5,584 &nbsp; · &nbsp; Footprint BBB/BVB</small>
+ <div class="ref"><a href="plates/obstacle_lichen_wall.webp"><img loading="lazy" src="plates/obstacle_lichen_wall.webp" alt="Lichen wall"></a><div>Scenery reference<small>Lichen wall</small></div></div></article>
+<article data-group="Abandoned works" data-id="object_mine_abandoned_crystal" id="object_mine_abandoned_crystal">
+ <div class="eyebrow">035 &nbsp; / &nbsp; Abandoned works</div><h3>Abandoned crystal cavern</h3>
+ <div class="duo"><figure><a href="plates/object_mine_abandoned_crystal.webp"><img loading="lazy" src="plates/object_mine_abandoned_crystal.webp" alt="Abandoned crystal cavern · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_abandoned_crystal.webp"><img loading="lazy" src="revised/object_mine_abandoned_crystal.webp" alt="Abandoned crystal cavern · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">6,355 → <b class="gold">6,613</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 5,815 &nbsp; · &nbsp; Low 4,518 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_burned_byre.webp"><img loading="lazy" src="plates/building_burned_byre.webp" alt="Burned byre"></a><div>Scenery reference<small>Burned byre</small></div></div></article>
+<article data-group="Deposits" data-id="object_deposit_mercury" id="object_deposit_mercury">
+ <div class="eyebrow">036 &nbsp; / &nbsp; Deposits</div><h3>Cinnabar deposit</h3>
+ <div class="duo"><figure><a href="plates/object_deposit_mercury.webp"><img loading="lazy" src="plates/object_deposit_mercury.webp" alt="Cinnabar deposit · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_deposit_mercury.webp"><img loading="lazy" src="revised/object_deposit_mercury.webp" alt="Cinnabar deposit · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,519 → <b class="gold">6,677</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 5,619 &nbsp; · &nbsp; Low 3,872 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/obstacle_rockfall_chute.webp"><img loading="lazy" src="plates/obstacle_rockfall_chute.webp" alt="Rockfall chute"></a><div>Scenery reference<small>Rockfall chute</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_2_academy" id="object_shrine_2_academy">
+ <div class="eyebrow">037 &nbsp; / &nbsp; Shrines</div><h3>Arcana shrine · 2</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_2_academy.webp"><img loading="lazy" src="plates/object_shrine_2_academy.webp" alt="Arcana shrine · 2 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_2_academy.webp"><img loading="lazy" src="revised/object_shrine_2_academy.webp" alt="Arcana shrine · 2 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">6,090 → <b class="gold">6,264</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 5,376 &nbsp; · &nbsp; Low 4,158 &nbsp; · &nbsp; Footprint BBB/.V.</small>
+ <div class="ref"><a href="plates/building_bell_chapel.webp"><img loading="lazy" src="plates/building_bell_chapel.webp" alt="Bell chapel"></a><div>Scenery reference<small>Bell chapel</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_1_academy" id="object_shrine_1_academy">
+ <div class="eyebrow">038 &nbsp; / &nbsp; Shrines</div><h3>Arcana shrine · 1</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_1_academy.webp"><img loading="lazy" src="plates/object_shrine_1_academy.webp" alt="Arcana shrine · 1 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_1_academy.webp"><img loading="lazy" src="revised/object_shrine_1_academy.webp" alt="Arcana shrine · 1 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">3,094 → <b class="gold">3,292</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 3,132 &nbsp; · &nbsp; Low 2,802 &nbsp; · &nbsp; Footprint B/V</small>
+ <div class="ref"><a href="plates/building_bell_chapel.webp"><img loading="lazy" src="plates/building_bell_chapel.webp" alt="Bell chapel"></a><div>Scenery reference<small>Bell chapel</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_2_necropolis" id="object_shrine_2_necropolis">
+ <div class="eyebrow">039 &nbsp; / &nbsp; Shrines</div><h3>Death shrine · 2</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_2_necropolis.webp"><img loading="lazy" src="plates/object_shrine_2_necropolis.webp" alt="Death shrine · 2 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_2_necropolis.webp"><img loading="lazy" src="revised/object_shrine_2_necropolis.webp" alt="Death shrine · 2 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">5,900 → <b class="gold">6,070</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 5,154 &nbsp; · &nbsp; Low 3,574 &nbsp; · &nbsp; Footprint BBB/.V.</small>
+ <div class="ref"><a href="plates/obstacle_leaning_graves.webp"><img loading="lazy" src="plates/obstacle_leaning_graves.webp" alt="Leaning graves"></a><div>Scenery reference<small>Leaning graves</small></div></div></article>
+<article data-group="Gates &amp; objectives" data-id="object_border_gate_blue" id="object_border_gate_blue">
+ <div class="eyebrow">040 &nbsp; / &nbsp; Gates &amp; objectives</div><h3>Border gate (blue)</h3>
+ <div class="duo"><figure><a href="plates/object_border_gate_blue.webp"><img loading="lazy" src="plates/object_border_gate_blue.webp" alt="Border gate (blue) · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_border_gate_blue.webp"><img loading="lazy" src="revised/object_border_gate_blue.webp" alt="Border gate (blue) · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,092 → <b class="gold">7,284</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 6,847 &nbsp; · &nbsp; Low 4,710 &nbsp; · &nbsp; Footprint BVB</small>
+ <div class="ref"><a href="plates/obstacle_graveyard_gate.webp"><img loading="lazy" src="plates/obstacle_graveyard_gate.webp" alt="Graveyard gate"></a><div>Scenery reference<small>Graveyard gate</small></div></div></article>
+<article data-group="Gates &amp; objectives" data-id="object_border_gate_green" id="object_border_gate_green">
+ <div class="eyebrow">041 &nbsp; / &nbsp; Gates &amp; objectives</div><h3>Border gate (green)</h3>
+ <div class="duo"><figure><a href="plates/object_border_gate_green.webp"><img loading="lazy" src="plates/object_border_gate_green.webp" alt="Border gate (green) · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_border_gate_green.webp"><img loading="lazy" src="revised/object_border_gate_green.webp" alt="Border gate (green) · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,156 → <b class="gold">7,348</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 6,939 &nbsp; · &nbsp; Low 5,434 &nbsp; · &nbsp; Footprint BVB</small>
+ <div class="ref"><a href="plates/obstacle_graveyard_gate.webp"><img loading="lazy" src="plates/obstacle_graveyard_gate.webp" alt="Graveyard gate"></a><div>Scenery reference<small>Graveyard gate</small></div></div></article>
+<article data-group="Gates &amp; objectives" data-id="object_border_gate_red" id="object_border_gate_red">
+ <div class="eyebrow">042 &nbsp; / &nbsp; Gates &amp; objectives</div><h3>Border gate (red)</h3>
+ <div class="duo"><figure><a href="plates/object_border_gate_red.webp"><img loading="lazy" src="plates/object_border_gate_red.webp" alt="Border gate (red) · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_border_gate_red.webp"><img loading="lazy" src="revised/object_border_gate_red.webp" alt="Border gate (red) · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,060 → <b class="gold">7,532</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 7,081 &nbsp; · &nbsp; Low 5,575 &nbsp; · &nbsp; Footprint BVB</small>
+ <div class="ref"><a href="plates/obstacle_graveyard_gate.webp"><img loading="lazy" src="plates/obstacle_graveyard_gate.webp" alt="Graveyard gate"></a><div>Scenery reference<small>Graveyard gate</small></div></div></article>
+<article data-group="Vision &amp; travel" data-id="object_magi_eye_black" id="object_magi_eye_black">
+ <div class="eyebrow">043 &nbsp; / &nbsp; Vision &amp; travel</div><h3>Eye of the magi (black)</h3>
+ <div class="duo"><figure><a href="plates/object_magi_eye_black.webp"><img loading="lazy" src="plates/object_magi_eye_black.webp" alt="Eye of the magi (black) · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_magi_eye_black.webp"><img loading="lazy" src="revised/object_magi_eye_black.webp" alt="Eye of the magi (black) · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">1,490 → <b class="gold">1,326</b> triangles &nbsp; / &nbsp; 6,000 cap</div>
+ <small>Medium 1,282 &nbsp; · &nbsp; Low 1,214 &nbsp; · &nbsp; Footprint V</small>
+ <div class="ref"><a href="plates/obstacle_old_millstone.webp"><img loading="lazy" src="plates/obstacle_old_millstone.webp" alt="Old millstone"></a><div>Scenery reference<small>Old millstone</small></div></div></article>
+<article data-group="Gates &amp; objectives" data-id="object_quest_gate" id="object_quest_gate">
+ <div class="eyebrow">044 &nbsp; / &nbsp; Gates &amp; objectives</div><h3>Quest gate</h3>
+ <div class="duo"><figure><a href="plates/object_quest_gate.webp"><img loading="lazy" src="plates/object_quest_gate.webp" alt="Quest gate · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_quest_gate.webp"><img loading="lazy" src="revised/object_quest_gate.webp" alt="Quest gate · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,496 → <b class="gold">7,846</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 7,416 &nbsp; · &nbsp; Low 6,062 &nbsp; · &nbsp; Footprint BVB</small>
+ <div class="ref"><a href="plates/obstacle_graveyard_gate.webp"><img loading="lazy" src="plates/obstacle_graveyard_gate.webp" alt="Graveyard gate"></a><div>Scenery reference<small>Graveyard gate</small></div></div></article>
+<article data-group="Deposits" data-id="object_deposit_crystal" id="object_deposit_crystal">
+ <div class="eyebrow">045 &nbsp; / &nbsp; Deposits</div><h3>Crystal vein</h3>
+ <div class="duo"><figure><a href="plates/object_deposit_crystal.webp"><img loading="lazy" src="plates/object_deposit_crystal.webp" alt="Crystal vein · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_deposit_crystal.webp"><img loading="lazy" src="revised/object_deposit_crystal.webp" alt="Crystal vein · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,437 → <b class="gold">7,949</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 6,697 &nbsp; · &nbsp; Low 5,086 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/obstacle_agate_core.webp"><img loading="lazy" src="plates/obstacle_agate_core.webp" alt="Agate core"></a><div>Scenery reference<small>Agate core</small></div></div></article>
+<article data-group="Dwellings" data-id="object_dwelling" id="object_dwelling">
+ <div class="eyebrow">046 &nbsp; / &nbsp; Dwellings</div><h3>Dwelling · Base</h3>
+ <div class="duo"><figure><a href="plates/object_dwelling.webp"><img loading="lazy" src="plates/object_dwelling.webp" alt="Dwelling · Base · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_dwelling.webp"><img loading="lazy" src="revised/object_dwelling.webp" alt="Dwelling · Base · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">6,742 → <b class="gold">6,354</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 5,169 &nbsp; · &nbsp; Low 3,936 &nbsp; · &nbsp; Footprint BBB/BVB</small>
+ <div class="ref"><a href="plates/building_oak_longhall.webp"><img loading="lazy" src="plates/building_oak_longhall.webp" alt="Oak longhall"></a><div>Scenery reference<small>Oak longhall</small></div></div></article>
+<article data-group="Mills" data-id="object_mine_lumber_inferno" id="object_mine_lumber_inferno">
+ <div class="eyebrow">047 &nbsp; / &nbsp; Mills</div><h3>Sawmill · Inferno</h3>
+ <div class="duo"><figure><a href="plates/object_mine_lumber_inferno.webp"><img loading="lazy" src="plates/object_mine_lumber_inferno.webp" alt="Sawmill · Inferno · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_lumber_inferno.webp"><img loading="lazy" src="revised/object_mine_lumber_inferno.webp" alt="Sawmill · Inferno · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">8,189 → <b class="gold">8,367</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 7,467 &nbsp; · &nbsp; Low 4,839 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_brook_mill.webp"><img loading="lazy" src="plates/building_brook_mill.webp" alt="Brook mill"></a><div>Scenery reference<small>Brook mill</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_3_necropolis" id="object_shrine_3_necropolis">
+ <div class="eyebrow">048 &nbsp; / &nbsp; Shrines</div><h3>Death shrine · 3</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_3_necropolis.webp"><img loading="lazy" src="plates/object_shrine_3_necropolis.webp" alt="Death shrine · 3 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_3_necropolis.webp"><img loading="lazy" src="revised/object_shrine_3_necropolis.webp" alt="Death shrine · 3 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,928 → <b class="gold">8,266</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 7,254 &nbsp; · &nbsp; Low 4,644 &nbsp; · &nbsp; Footprint BBB/BVB</small>
+ <div class="ref"><a href="plates/obstacle_leaning_graves.webp"><img loading="lazy" src="plates/obstacle_leaning_graves.webp" alt="Leaning graves"></a><div>Scenery reference<small>Leaning graves</small></div></div></article>
+<article data-group="Banks &amp; encounters" data-id="object_loot_corpse" id="object_loot_corpse">
+ <div class="eyebrow">049 &nbsp; / &nbsp; Banks &amp; encounters</div><h3>Fallen adventurer</h3>
+ <div class="duo"><figure><a href="plates/object_loot_corpse.webp"><img loading="lazy" src="plates/object_loot_corpse.webp" alt="Fallen adventurer · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_loot_corpse.webp"><img loading="lazy" src="revised/object_loot_corpse.webp" alt="Fallen adventurer · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">5,559 → <b class="gold">2,987</b> triangles &nbsp; / &nbsp; 6,000 cap</div>
+ <small>Medium 2,241 &nbsp; · &nbsp; Low 1,500 &nbsp; · &nbsp; Footprint V</small>
+ <div class="ref"><a href="plates/obstacle_leaning_graves.webp"><img loading="lazy" src="plates/obstacle_leaning_graves.webp" alt="Leaning graves"></a><div>Scenery reference<small>Leaning graves</small></div></div></article>
+<article data-group="Mines" data-id="object_mine_sulfur" id="object_mine_sulfur">
+ <div class="eyebrow">050 &nbsp; / &nbsp; Mines</div><h3>Sulfur dune</h3>
+ <div class="duo"><figure><a href="plates/object_mine_sulfur.webp"><img loading="lazy" src="plates/object_mine_sulfur.webp" alt="Sulfur dune · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_sulfur.webp"><img loading="lazy" src="revised/object_mine_sulfur.webp" alt="Sulfur dune · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,023 → <b class="gold">8,993</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 8,201 &nbsp; · &nbsp; Low 6,490 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_village_oven.webp"><img loading="lazy" src="plates/building_village_oven.webp" alt="Village oven"></a><div>Scenery reference<small>Village oven</small></div></div></article>
+<article data-group="Blessings &amp; magic" data-id="object_sanctuary" id="object_sanctuary">
+ <div class="eyebrow">051 &nbsp; / &nbsp; Blessings &amp; magic</div><h3>Sanctuary</h3>
+ <div class="duo"><figure><a href="plates/object_sanctuary.webp"><img loading="lazy" src="plates/object_sanctuary.webp" alt="Sanctuary · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_sanctuary.webp"><img loading="lazy" src="revised/object_sanctuary.webp" alt="Sanctuary · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">10,831 → <b class="gold">11,185</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 10,731 &nbsp; · &nbsp; Low 8,356 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_bell_chapel.webp"><img loading="lazy" src="plates/building_bell_chapel.webp" alt="Bell chapel"></a><div>Scenery reference<small>Bell chapel</small></div></div></article>
+<article data-group="Trade &amp; services" data-id="object_artifact-merchant" id="object_artifact-merchant">
+ <div class="eyebrow">052 &nbsp; / &nbsp; Trade &amp; services</div><h3>Artifact merchant</h3>
+ <div class="duo"><figure><a href="plates/object_artifact-merchant.webp"><img loading="lazy" src="plates/object_artifact-merchant.webp" alt="Artifact merchant · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_artifact-merchant.webp"><img loading="lazy" src="revised/object_artifact-merchant.webp" alt="Artifact merchant · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">11,106 → <b class="gold">11,222</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 9,227 &nbsp; · &nbsp; Low 6,813 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_dyer_cottage.webp"><img loading="lazy" src="plates/building_dyer_cottage.webp" alt="Dyer cottage"></a><div>Scenery reference<small>Dyer cottage</small></div></div></article>
+<article data-group="Dwellings" data-id="object_dwelling_dungeon" id="object_dwelling_dungeon">
+ <div class="eyebrow">053 &nbsp; / &nbsp; Dwellings</div><h3>Dwelling · Dungeon</h3>
+ <div class="duo"><figure><a href="plates/object_dwelling_dungeon.webp"><img loading="lazy" src="plates/object_dwelling_dungeon.webp" alt="Dwelling · Dungeon · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_dwelling_dungeon.webp"><img loading="lazy" src="revised/object_dwelling_dungeon.webp" alt="Dwelling · Dungeon · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">3,853 → <b class="gold">3,718</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 3,590 &nbsp; · &nbsp; Low 3,172 &nbsp; · &nbsp; Footprint BBB/BVB</small>
+ <div class="ref"><a href="plates/obstacle_niche_wall.webp"><img loading="lazy" src="plates/obstacle_niche_wall.webp" alt="Niche wall"></a><div>Scenery reference<small>Niche wall</small></div></div></article>
+<article data-group="Mills" data-id="object_mine_lumber" id="object_mine_lumber">
+ <div class="eyebrow">054 &nbsp; / &nbsp; Mills</div><h3>Sawmill</h3>
+ <div class="duo"><figure><a href="plates/object_mine_lumber.webp"><img loading="lazy" src="plates/object_mine_lumber.webp" alt="Sawmill · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_lumber.webp"><img loading="lazy" src="revised/object_mine_lumber.webp" alt="Sawmill · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,289 → <b class="gold">9,343</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 8,074 &nbsp; · &nbsp; Low 6,083 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_brook_mill.webp"><img loading="lazy" src="plates/building_brook_mill.webp" alt="Brook mill"></a><div>Scenery reference<small>Brook mill</small></div></div></article>
+<article data-group="Mills" data-id="object_mine_lumber_stronghold" id="object_mine_lumber_stronghold">
+ <div class="eyebrow">055 &nbsp; / &nbsp; Mills</div><h3>Sawmill · Stronghold</h3>
+ <div class="duo"><figure><a href="plates/object_mine_lumber_stronghold.webp"><img loading="lazy" src="plates/object_mine_lumber_stronghold.webp" alt="Sawmill · Stronghold · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_lumber_stronghold.webp"><img loading="lazy" src="revised/object_mine_lumber_stronghold.webp" alt="Sawmill · Stronghold · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">8,297 → <b class="gold">8,683</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 7,807 &nbsp; · &nbsp; Low 4,804 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_brook_mill.webp"><img loading="lazy" src="plates/building_brook_mill.webp" alt="Brook mill"></a><div>Scenery reference<small>Brook mill</small></div></div></article>
+<article data-group="Training" data-id="object_training_star-axis" id="object_training_star-axis">
+ <div class="eyebrow">056 &nbsp; / &nbsp; Training</div><h3>Star axis</h3>
+ <div class="duo"><figure><a href="plates/object_training_star-axis.webp"><img loading="lazy" src="plates/object_training_star-axis.webp" alt="Star axis · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_training_star-axis.webp"><img loading="lazy" src="revised/object_training_star-axis.webp" alt="Star axis · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">4,228 → <b class="gold">4,064</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 3,752 &nbsp; · &nbsp; Low 2,964 &nbsp; · &nbsp; Footprint B/A</small>
+ <div class="ref"><a href="plates/obstacle_old_millstone.webp"><img loading="lazy" src="plates/obstacle_old_millstone.webp" alt="Old millstone"></a><div>Scenery reference<small>Old millstone</small></div></div></article>
+<article data-group="Training" data-id="object_training_dream-teacher" id="object_training_dream-teacher">
+ <div class="eyebrow">057 &nbsp; / &nbsp; Training</div><h3>Dream teacher</h3>
+ <div class="duo"><figure><a href="plates/object_training_dream-teacher.webp"><img loading="lazy" src="plates/object_training_dream-teacher.webp" alt="Dream teacher · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_training_dream-teacher.webp"><img loading="lazy" src="revised/object_training_dream-teacher.webp" alt="Dream teacher · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,008 → <b class="gold">7,476</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 7,352 &nbsp; · &nbsp; Low 6,328 &nbsp; · &nbsp; Footprint BB/BA</small>
+ <div class="ref"><a href="plates/building_bell_chapel.webp"><img loading="lazy" src="plates/building_bell_chapel.webp" alt="Bell chapel"></a><div>Scenery reference<small>Bell chapel</small></div></div></article>
+<article data-group="Vision &amp; travel" data-id="object_monolith_two-way" id="object_monolith_two-way">
+ <div class="eyebrow">058 &nbsp; / &nbsp; Vision &amp; travel</div><h3>Two-way portal</h3>
+ <div class="duo"><figure><a href="plates/object_monolith_two-way.webp"><img loading="lazy" src="plates/object_monolith_two-way.webp" alt="Two-way portal · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_monolith_two-way.webp"><img loading="lazy" src="revised/object_monolith_two-way.webp" alt="Two-way portal · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">4,490 → <b class="gold">4,786</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 4,618 &nbsp; · &nbsp; Low 3,770 &nbsp; · &nbsp; Footprint B/V</small>
+ <div class="ref"><a href="plates/obstacle_sunken_arcade.webp"><img loading="lazy" src="plates/obstacle_sunken_arcade.webp" alt="Sunken arcade"></a><div>Scenery reference<small>Sunken arcade</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_3_academy" id="object_shrine_3_academy">
+ <div class="eyebrow">059 &nbsp; / &nbsp; Shrines</div><h3>Arcana shrine · 3</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_3_academy.webp"><img loading="lazy" src="plates/object_shrine_3_academy.webp" alt="Arcana shrine · 3 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_3_academy.webp"><img loading="lazy" src="revised/object_shrine_3_academy.webp" alt="Arcana shrine · 3 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,814 → <b class="gold">8,372</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 7,128 &nbsp; · &nbsp; Low 5,592 &nbsp; · &nbsp; Footprint BBB/BVB</small>
+ <div class="ref"><a href="plates/building_bell_chapel.webp"><img loading="lazy" src="plates/building_bell_chapel.webp" alt="Bell chapel"></a><div>Scenery reference<small>Bell chapel</small></div></div></article>
+<article data-group="Vision &amp; travel" data-id="object_magi_window_red" id="object_magi_window_red">
+ <div class="eyebrow">060 &nbsp; / &nbsp; Vision &amp; travel</div><h3>Window of the magi (red)</h3>
+ <div class="duo"><figure><a href="plates/object_magi_window_red.webp"><img loading="lazy" src="plates/object_magi_window_red.webp" alt="Window of the magi (red) · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_magi_window_red.webp"><img loading="lazy" src="revised/object_magi_window_red.webp" alt="Window of the magi (red) · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">4,568 → <b class="gold">4,134</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 3,920 &nbsp; · &nbsp; Low 3,538 &nbsp; · &nbsp; Footprint B/A</small>
+ <div class="ref"><a href="plates/obstacle_graveyard_gate.webp"><img loading="lazy" src="plates/obstacle_graveyard_gate.webp" alt="Graveyard gate"></a><div>Scenery reference<small>Graveyard gate</small></div></div></article>
+<article data-group="Vision &amp; travel" data-id="object_magi_window_blue" id="object_magi_window_blue">
+ <div class="eyebrow">061 &nbsp; / &nbsp; Vision &amp; travel</div><h3>Window of the magi (blue)</h3>
+ <div class="duo"><figure><a href="plates/object_magi_window_blue.webp"><img loading="lazy" src="plates/object_magi_window_blue.webp" alt="Window of the magi (blue) · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_magi_window_blue.webp"><img loading="lazy" src="revised/object_magi_window_blue.webp" alt="Window of the magi (blue) · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">4,660 → <b class="gold">4,152</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 3,930 &nbsp; · &nbsp; Low 3,544 &nbsp; · &nbsp; Footprint B/A</small>
+ <div class="ref"><a href="plates/obstacle_niche_wall.webp"><img loading="lazy" src="plates/obstacle_niche_wall.webp" alt="Niche wall"></a><div>Scenery reference<small>Niche wall</small></div></div></article>
+<article data-group="Vision &amp; travel" data-id="object_magi_window_green" id="object_magi_window_green">
+ <div class="eyebrow">062 &nbsp; / &nbsp; Vision &amp; travel</div><h3>Window of the magi (green)</h3>
+ <div class="duo"><figure><a href="plates/object_magi_window_green.webp"><img loading="lazy" src="plates/object_magi_window_green.webp" alt="Window of the magi (green) · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_magi_window_green.webp"><img loading="lazy" src="revised/object_magi_window_green.webp" alt="Window of the magi (green) · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">4,764 → <b class="gold">4,484</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 4,240 &nbsp; · &nbsp; Low 3,808 &nbsp; · &nbsp; Footprint B/A</small>
+ <div class="ref"><a href="plates/obstacle_lichen_wall.webp"><img loading="lazy" src="plates/obstacle_lichen_wall.webp" alt="Lichen wall"></a><div>Scenery reference<small>Lichen wall</small></div></div></article>
+<article data-group="Vision &amp; travel" data-id="object_monolith_entrance" id="object_monolith_entrance">
+ <div class="eyebrow">063 &nbsp; / &nbsp; Vision &amp; travel</div><h3>One-way portal entrance</h3>
+ <div class="duo"><figure><a href="plates/object_monolith_entrance.webp"><img loading="lazy" src="plates/object_monolith_entrance.webp" alt="One-way portal entrance · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_monolith_entrance.webp"><img loading="lazy" src="revised/object_monolith_entrance.webp" alt="One-way portal entrance · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">4,696 → <b class="gold">4,830</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 4,708 &nbsp; · &nbsp; Low 3,998 &nbsp; · &nbsp; Footprint A</small>
+ <div class="ref"><a href="plates/obstacle_sunken_arcade.webp"><img loading="lazy" src="plates/obstacle_sunken_arcade.webp" alt="Sunken arcade"></a><div>Scenery reference<small>Sunken arcade</small></div></div></article>
+<article data-group="Vision &amp; travel" data-id="object_monolith_exit" id="object_monolith_exit">
+ <div class="eyebrow">064 &nbsp; / &nbsp; Vision &amp; travel</div><h3>One-way portal exit</h3>
+ <div class="duo"><figure><a href="plates/object_monolith_exit.webp"><img loading="lazy" src="plates/object_monolith_exit.webp" alt="One-way portal exit · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_monolith_exit.webp"><img loading="lazy" src="revised/object_monolith_exit.webp" alt="One-way portal exit · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">4,462 → <b class="gold">4,686</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 4,556 &nbsp; · &nbsp; Low 3,558 &nbsp; · &nbsp; Footprint B/V</small>
+ <div class="ref"><a href="plates/obstacle_sunken_arcade.webp"><img loading="lazy" src="plates/obstacle_sunken_arcade.webp" alt="Sunken arcade"></a><div>Scenery reference<small>Sunken arcade</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_3_haven" id="object_shrine_3_haven">
+ <div class="eyebrow">065 &nbsp; / &nbsp; Shrines</div><h3>Light shrine · 3</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_3_haven.webp"><img loading="lazy" src="plates/object_shrine_3_haven.webp" alt="Light shrine · 3 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_3_haven.webp"><img loading="lazy" src="revised/object_shrine_3_haven.webp" alt="Light shrine · 3 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">8,054 → <b class="gold">8,436</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 7,496 &nbsp; · &nbsp; Low 5,030 &nbsp; · &nbsp; Footprint BBB/BVB</small>
+ <div class="ref"><a href="plates/building_bell_chapel.webp"><img loading="lazy" src="plates/building_bell_chapel.webp" alt="Bell chapel"></a><div>Scenery reference<small>Bell chapel</small></div></div></article>
+<article data-group="Mines" data-id="object_mine_crystal" id="object_mine_crystal">
+ <div class="eyebrow">066 &nbsp; / &nbsp; Mines</div><h3>Crystal cavern</h3>
+ <div class="duo"><figure><a href="plates/object_mine_crystal.webp"><img loading="lazy" src="plates/object_mine_crystal.webp" alt="Crystal cavern · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_crystal.webp"><img loading="lazy" src="revised/object_mine_crystal.webp" alt="Crystal cavern · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,197 → <b class="gold">7,345</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 6,537 &nbsp; · &nbsp; Low 5,294 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_woodcutter_lodge.webp"><img loading="lazy" src="plates/building_woodcutter_lodge.webp" alt="Woodcutter lodge"></a><div>Scenery reference<small>Woodcutter lodge</small></div></div></article>
+<article data-group="Mines" data-id="object_mine_ore_inferno" id="object_mine_ore_inferno">
+ <div class="eyebrow">067 &nbsp; / &nbsp; Mines</div><h3>Ore pit · Inferno</h3>
+ <div class="duo"><figure><a href="plates/object_mine_ore_inferno.webp"><img loading="lazy" src="plates/object_mine_ore_inferno.webp" alt="Ore pit · Inferno · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_ore_inferno.webp"><img loading="lazy" src="revised/object_mine_ore_inferno.webp" alt="Ore pit · Inferno · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,678 → <b class="gold">9,838</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 9,132 &nbsp; · &nbsp; Low 6,466 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_woodcutter_lodge.webp"><img loading="lazy" src="plates/building_woodcutter_lodge.webp" alt="Woodcutter lodge"></a><div>Scenery reference<small>Woodcutter lodge</small></div></div></article>
+<article data-group="Abandoned works" data-id="object_mine_abandoned_ore_inferno" id="object_mine_abandoned_ore_inferno">
+ <div class="eyebrow">068 &nbsp; / &nbsp; Abandoned works</div><h3>Abandoned ore pit · Inferno</h3>
+ <div class="duo"><figure><a href="plates/object_mine_abandoned_ore_inferno.webp"><img loading="lazy" src="plates/object_mine_abandoned_ore_inferno.webp" alt="Abandoned ore pit · Inferno · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_abandoned_ore_inferno.webp"><img loading="lazy" src="revised/object_mine_abandoned_ore_inferno.webp" alt="Abandoned ore pit · Inferno · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,366 → <b class="gold">9,446</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 8,650 &nbsp; · &nbsp; Low 6,160 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_burned_byre.webp"><img loading="lazy" src="plates/building_burned_byre.webp" alt="Burned byre"></a><div>Scenery reference<small>Burned byre</small></div></div></article>
+<article data-group="Abandoned works" data-id="object_mine_abandoned_lumber_inferno" id="object_mine_abandoned_lumber_inferno">
+ <div class="eyebrow">069 &nbsp; / &nbsp; Abandoned works</div><h3>Abandoned sawmill · Inferno</h3>
+ <div class="duo"><figure><a href="plates/object_mine_abandoned_lumber_inferno.webp"><img loading="lazy" src="plates/object_mine_abandoned_lumber_inferno.webp" alt="Abandoned sawmill · Inferno · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_abandoned_lumber_inferno.webp"><img loading="lazy" src="revised/object_mine_abandoned_lumber_inferno.webp" alt="Abandoned sawmill · Inferno · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">6,497 → <b class="gold">6,629</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 6,223 &nbsp; · &nbsp; Low 3,841 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_burned_byre.webp"><img loading="lazy" src="plates/building_burned_byre.webp" alt="Burned byre"></a><div>Scenery reference<small>Burned byre</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_1_inferno" id="object_shrine_1_inferno">
+ <div class="eyebrow">070 &nbsp; / &nbsp; Shrines</div><h3>Chaos shrine · 1</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_1_inferno.webp"><img loading="lazy" src="plates/object_shrine_1_inferno.webp" alt="Chaos shrine · 1 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_1_inferno.webp"><img loading="lazy" src="revised/object_shrine_1_inferno.webp" alt="Chaos shrine · 1 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">2,798 → <b class="gold">2,964</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 2,766 &nbsp; · &nbsp; Low 2,602 &nbsp; · &nbsp; Footprint B/V</small>
+ <div class="ref"><a href="plates/building_burned_byre.webp"><img loading="lazy" src="plates/building_burned_byre.webp" alt="Burned byre"></a><div>Scenery reference<small>Burned byre</small></div></div></article>
+<article data-group="Gates &amp; objectives" data-id="object_border_guard_black" id="object_border_guard_black">
+ <div class="eyebrow">071 &nbsp; / &nbsp; Gates &amp; objectives</div><h3>Border guard (black)</h3>
+ <div class="duo"><figure><a href="plates/object_border_guard_black.webp"><img loading="lazy" src="plates/object_border_guard_black.webp" alt="Border guard (black) · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_border_guard_black.webp"><img loading="lazy" src="revised/object_border_guard_black.webp" alt="Border guard (black) · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">5,020 → <b class="gold">5,148</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 4,674 &nbsp; · &nbsp; Low 4,200 &nbsp; · &nbsp; Footprint A</small>
+ <div class="ref"><a href="plates/obstacle_niche_wall.webp"><img loading="lazy" src="plates/obstacle_niche_wall.webp" alt="Niche wall"></a><div>Scenery reference<small>Niche wall</small></div></div></article>
+<article data-group="Mines" data-id="object_mine_ore_stronghold" id="object_mine_ore_stronghold">
+ <div class="eyebrow">072 &nbsp; / &nbsp; Mines</div><h3>Ore pit · Stronghold</h3>
+ <div class="duo"><figure><a href="plates/object_mine_ore_stronghold.webp"><img loading="lazy" src="plates/object_mine_ore_stronghold.webp" alt="Ore pit · Stronghold · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_ore_stronghold.webp"><img loading="lazy" src="revised/object_mine_ore_stronghold.webp" alt="Ore pit · Stronghold · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,616 → <b class="gold">9,712</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 9,062 &nbsp; · &nbsp; Low 6,236 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_woodcutter_lodge.webp"><img loading="lazy" src="plates/building_woodcutter_lodge.webp" alt="Woodcutter lodge"></a><div>Scenery reference<small>Woodcutter lodge</small></div></div></article>
+<article data-group="Abandoned works" data-id="object_mine_abandoned_ore_stronghold" id="object_mine_abandoned_ore_stronghold">
+ <div class="eyebrow">073 &nbsp; / &nbsp; Abandoned works</div><h3>Abandoned ore pit · Stronghold</h3>
+ <div class="duo"><figure><a href="plates/object_mine_abandoned_ore_stronghold.webp"><img loading="lazy" src="plates/object_mine_abandoned_ore_stronghold.webp" alt="Abandoned ore pit · Stronghold · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_abandoned_ore_stronghold.webp"><img loading="lazy" src="revised/object_mine_abandoned_ore_stronghold.webp" alt="Abandoned ore pit · Stronghold · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,458 → <b class="gold">9,482</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 8,646 &nbsp; · &nbsp; Low 5,978 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_burned_byre.webp"><img loading="lazy" src="plates/building_burned_byre.webp" alt="Burned byre"></a><div>Scenery reference<small>Burned byre</small></div></div></article>
+<article data-group="Abandoned works" data-id="object_mine_abandoned_gold" id="object_mine_abandoned_gold">
+ <div class="eyebrow">074 &nbsp; / &nbsp; Abandoned works</div><h3>Abandoned gold mine</h3>
+ <div class="duo"><figure><a href="plates/object_mine_abandoned_gold.webp"><img loading="lazy" src="plates/object_mine_abandoned_gold.webp" alt="Abandoned gold mine · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_abandoned_gold.webp"><img loading="lazy" src="revised/object_mine_abandoned_gold.webp" alt="Abandoned gold mine · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,673 → <b class="gold">9,679</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 8,857 &nbsp; · &nbsp; Low 7,036 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_burned_byre.webp"><img loading="lazy" src="plates/building_burned_byre.webp" alt="Burned byre"></a><div>Scenery reference<small>Burned byre</small></div></div></article>
+<article data-group="Abandoned works" data-id="object_mine_abandoned_lumber_stronghold" id="object_mine_abandoned_lumber_stronghold">
+ <div class="eyebrow">075 &nbsp; / &nbsp; Abandoned works</div><h3>Abandoned sawmill · Stronghold</h3>
+ <div class="duo"><figure><a href="plates/object_mine_abandoned_lumber_stronghold.webp"><img loading="lazy" src="plates/object_mine_abandoned_lumber_stronghold.webp" alt="Abandoned sawmill · Stronghold · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_abandoned_lumber_stronghold.webp"><img loading="lazy" src="revised/object_mine_abandoned_lumber_stronghold.webp" alt="Abandoned sawmill · Stronghold · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">6,759 → <b class="gold">6,783</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 6,429 &nbsp; · &nbsp; Low 3,554 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_burned_byre.webp"><img loading="lazy" src="plates/building_burned_byre.webp" alt="Burned byre"></a><div>Scenery reference<small>Burned byre</small></div></div></article>
+<article data-group="Dwellings" data-id="object_dwelling_haven" id="object_dwelling_haven">
+ <div class="eyebrow">076 &nbsp; / &nbsp; Dwellings</div><h3>Dwelling · Haven</h3>
+ <div class="duo"><figure><a href="plates/object_dwelling_haven.webp"><img loading="lazy" src="plates/object_dwelling_haven.webp" alt="Dwelling · Haven · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_dwelling_haven.webp"><img loading="lazy" src="revised/object_dwelling_haven.webp" alt="Dwelling · Haven · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">3,793 → <b class="gold">5,882</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 4,973 &nbsp; · &nbsp; Low 3,784 &nbsp; · &nbsp; Footprint BBB/BVB</small>
+ <div class="ref"><a href="plates/building_alpine_home.webp"><img loading="lazy" src="plates/building_alpine_home.webp" alt="Alpine home"></a><div>Scenery reference<small>Alpine home</small></div></div></article>
+<article data-group="Mills" data-id="object_mine_lumber_academy" id="object_mine_lumber_academy">
+ <div class="eyebrow">077 &nbsp; / &nbsp; Mills</div><h3>Sawmill · Academy</h3>
+ <div class="duo"><figure><a href="plates/object_mine_lumber_academy.webp"><img loading="lazy" src="plates/object_mine_lumber_academy.webp" alt="Sawmill · Academy · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_lumber_academy.webp"><img loading="lazy" src="revised/object_mine_lumber_academy.webp" alt="Sawmill · Academy · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">8,385 → <b class="gold">8,475</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 7,668 &nbsp; · &nbsp; Low 5,176 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_brook_mill.webp"><img loading="lazy" src="plates/building_brook_mill.webp" alt="Brook mill"></a><div>Scenery reference<small>Brook mill</small></div></div></article>
+<article data-group="Blessings &amp; magic" data-id="object_buff_temple" id="object_buff_temple">
+ <div class="eyebrow">078 &nbsp; / &nbsp; Blessings &amp; magic</div><h3>Temple</h3>
+ <div class="duo"><figure><a href="plates/object_buff_temple.webp"><img loading="lazy" src="plates/object_buff_temple.webp" alt="Temple · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_buff_temple.webp"><img loading="lazy" src="revised/object_buff_temple.webp" alt="Temple · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,799 → <b class="gold">8,551</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 7,573 &nbsp; · &nbsp; Low 5,972 &nbsp; · &nbsp; Footprint BB/VB</small>
+ <div class="ref"><a href="plates/building_bell_chapel.webp"><img loading="lazy" src="plates/building_bell_chapel.webp" alt="Bell chapel"></a><div>Scenery reference<small>Bell chapel</small></div></div></article>
+<article data-group="Banks &amp; encounters" data-id="object_bank_dwarven-treasury" id="object_bank_dwarven-treasury">
+ <div class="eyebrow">079 &nbsp; / &nbsp; Banks &amp; encounters</div><h3>Dwarven treasury</h3>
+ <div class="duo"><figure><a href="plates/object_bank_dwarven-treasury.webp"><img loading="lazy" src="plates/object_bank_dwarven-treasury.webp" alt="Dwarven treasury · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_bank_dwarven-treasury.webp"><img loading="lazy" src="revised/object_bank_dwarven-treasury.webp" alt="Dwarven treasury · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">8,460 → <b class="gold">8,908</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 7,716 &nbsp; · &nbsp; Low 6,712 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/obstacle_old_millstone.webp"><img loading="lazy" src="plates/obstacle_old_millstone.webp" alt="Old millstone"></a><div>Scenery reference<small>Old millstone</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_1_warcry" id="object_shrine_1_warcry">
+ <div class="eyebrow">080 &nbsp; / &nbsp; Shrines</div><h3>Warcry shrine · 1</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_1_warcry.webp"><img loading="lazy" src="plates/object_shrine_1_warcry.webp" alt="Warcry shrine · 1 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_1_warcry.webp"><img loading="lazy" src="revised/object_shrine_1_warcry.webp" alt="Warcry shrine · 1 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">3,640 → <b class="gold">3,608</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 3,406 &nbsp; · &nbsp; Low 3,002 &nbsp; · &nbsp; Footprint B/V</small>
+ <div class="ref"><a href="plates/building_oak_longhall.webp"><img loading="lazy" src="plates/building_oak_longhall.webp" alt="Oak longhall"></a><div>Scenery reference<small>Oak longhall</small></div></div></article>
+<article data-group="Trade &amp; services" data-id="object_warehouse_sulfur" id="object_warehouse_sulfur">
+ <div class="eyebrow">081 &nbsp; / &nbsp; Trade &amp; services</div><h3>Warehouse of sulfur</h3>
+ <div class="duo"><figure><a href="plates/object_warehouse_sulfur.webp"><img loading="lazy" src="plates/object_warehouse_sulfur.webp" alt="Warehouse of sulfur · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_warehouse_sulfur.webp"><img loading="lazy" src="revised/object_warehouse_sulfur.webp" alt="Warehouse of sulfur · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,219 → <b class="gold">9,343</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 7,889 &nbsp; · &nbsp; Low 5,636 &nbsp; · &nbsp; Footprint BBB/BA.</small>
+ <div class="ref"><a href="plates/building_village_oven.webp"><img loading="lazy" src="plates/building_village_oven.webp" alt="Village oven"></a><div>Scenery reference<small>Village oven</small></div></div></article>
+<article data-group="Trade &amp; services" data-id="object_warehouse_crystal" id="object_warehouse_crystal">
+ <div class="eyebrow">082 &nbsp; / &nbsp; Trade &amp; services</div><h3>Warehouse of crystal</h3>
+ <div class="duo"><figure><a href="plates/object_warehouse_crystal.webp"><img loading="lazy" src="plates/object_warehouse_crystal.webp" alt="Warehouse of crystal · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_warehouse_crystal.webp"><img loading="lazy" src="revised/object_warehouse_crystal.webp" alt="Warehouse of crystal · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,217 → <b class="gold">9,445</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 7,744 &nbsp; · &nbsp; Low 5,669 &nbsp; · &nbsp; Footprint BBB/BA.</small>
+ <div class="ref"><a href="plates/building_raised_granary.webp"><img loading="lazy" src="plates/building_raised_granary.webp" alt="Raised granary"></a><div>Scenery reference<small>Raised granary</small></div></div></article>
+<article data-group="Trade &amp; services" data-id="object_warehouse_gold" id="object_warehouse_gold">
+ <div class="eyebrow">083 &nbsp; / &nbsp; Trade &amp; services</div><h3>Warehouse of gold</h3>
+ <div class="duo"><figure><a href="plates/object_warehouse_gold.webp"><img loading="lazy" src="plates/object_warehouse_gold.webp" alt="Warehouse of gold · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_warehouse_gold.webp"><img loading="lazy" src="revised/object_warehouse_gold.webp" alt="Warehouse of gold · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,473 → <b class="gold">9,747</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 7,882 &nbsp; · &nbsp; Low 5,992 &nbsp; · &nbsp; Footprint BBB/BA.</small>
+ <div class="ref"><a href="plates/building_raised_granary.webp"><img loading="lazy" src="plates/building_raised_granary.webp" alt="Raised granary"></a><div>Scenery reference<small>Raised granary</small></div></div></article>
+<article data-group="Trade &amp; services" data-id="object_warehouse_mercury" id="object_warehouse_mercury">
+ <div class="eyebrow">084 &nbsp; / &nbsp; Trade &amp; services</div><h3>Warehouse of mercury</h3>
+ <div class="duo"><figure><a href="plates/object_warehouse_mercury.webp"><img loading="lazy" src="plates/object_warehouse_mercury.webp" alt="Warehouse of mercury · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_warehouse_mercury.webp"><img loading="lazy" src="revised/object_warehouse_mercury.webp" alt="Warehouse of mercury · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">10,171 → <b class="gold">9,763</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 7,893 &nbsp; · &nbsp; Low 5,723 &nbsp; · &nbsp; Footprint BBB/BA.</small>
+ <div class="ref"><a href="plates/building_village_oven.webp"><img loading="lazy" src="plates/building_village_oven.webp" alt="Village oven"></a><div>Scenery reference<small>Village oven</small></div></div></article>
+<article data-group="Banks &amp; encounters" data-id="object_bank_dragon-city" id="object_bank_dragon-city">
+ <div class="eyebrow">085 &nbsp; / &nbsp; Banks &amp; encounters</div><h3>Dragon city</h3>
+ <div class="duo"><figure><a href="plates/object_bank_dragon-city.webp"><img loading="lazy" src="plates/object_bank_dragon-city.webp" alt="Dragon city · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_bank_dragon-city.webp"><img loading="lazy" src="revised/object_bank_dragon-city.webp" alt="Dragon city · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">11,719 → <b class="gold">11,255</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 9,515 &nbsp; · &nbsp; Low 7,508 &nbsp; · &nbsp; Footprint BBB/BBB/BAB</small>
+ <div class="ref"><a href="plates/obstacle_rockfall_chute.webp"><img loading="lazy" src="plates/obstacle_rockfall_chute.webp" alt="Rockfall chute"></a><div>Scenery reference<small>Rockfall chute</small></div></div></article>
+<article data-group="Training" data-id="object_war-academy" id="object_war-academy">
+ <div class="eyebrow">086 &nbsp; / &nbsp; Training</div><h3>War academy</h3>
+ <div class="duo"><figure><a href="plates/object_war-academy.webp"><img loading="lazy" src="plates/object_war-academy.webp" alt="War academy · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_war-academy.webp"><img loading="lazy" src="revised/object_war-academy.webp" alt="War academy · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">10,534 → <b class="gold">10,814</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 8,575 &nbsp; · &nbsp; Low 7,025 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_oak_longhall.webp"><img loading="lazy" src="plates/building_oak_longhall.webp" alt="Oak longhall"></a><div>Scenery reference<small>Oak longhall</small></div></div></article>
+<article data-group="Gates &amp; objectives" data-id="object_keymaster_blue" id="object_keymaster_blue">
+ <div class="eyebrow">087 &nbsp; / &nbsp; Gates &amp; objectives</div><h3>Keymaster&#x27;s tent (blue)</h3>
+ <div class="duo"><figure><a href="plates/object_keymaster_blue.webp"><img loading="lazy" src="plates/object_keymaster_blue.webp" alt="Keymaster&#x27;s tent (blue) · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_keymaster_blue.webp"><img loading="lazy" src="revised/object_keymaster_blue.webp" alt="Keymaster&#x27;s tent (blue) · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,526 → <b class="gold">7,868</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 5,500 &nbsp; · &nbsp; Low 3,678 &nbsp; · &nbsp; Footprint BB/BA</small>
+ <div class="ref"><a href="plates/building_dyer_cottage.webp"><img loading="lazy" src="plates/building_dyer_cottage.webp" alt="Dyer cottage"></a><div>Scenery reference<small>Dyer cottage</small></div></div></article>
+<article data-group="Gates &amp; objectives" data-id="object_keymaster_green" id="object_keymaster_green">
+ <div class="eyebrow">088 &nbsp; / &nbsp; Gates &amp; objectives</div><h3>Keymaster&#x27;s tent (green)</h3>
+ <div class="duo"><figure><a href="plates/object_keymaster_green.webp"><img loading="lazy" src="plates/object_keymaster_green.webp" alt="Keymaster&#x27;s tent (green) · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_keymaster_green.webp"><img loading="lazy" src="revised/object_keymaster_green.webp" alt="Keymaster&#x27;s tent (green) · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,604 → <b class="gold">7,896</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 5,522 &nbsp; · &nbsp; Low 3,932 &nbsp; · &nbsp; Footprint BB/BA</small>
+ <div class="ref"><a href="plates/building_dyer_cottage.webp"><img loading="lazy" src="plates/building_dyer_cottage.webp" alt="Dyer cottage"></a><div>Scenery reference<small>Dyer cottage</small></div></div></article>
+<article data-group="Gates &amp; objectives" data-id="object_keymaster_red" id="object_keymaster_red">
+ <div class="eyebrow">089 &nbsp; / &nbsp; Gates &amp; objectives</div><h3>Keymaster&#x27;s tent (red)</h3>
+ <div class="duo"><figure><a href="plates/object_keymaster_red.webp"><img loading="lazy" src="plates/object_keymaster_red.webp" alt="Keymaster&#x27;s tent (red) · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_keymaster_red.webp"><img loading="lazy" src="revised/object_keymaster_red.webp" alt="Keymaster&#x27;s tent (red) · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,522 → <b class="gold">7,834</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 5,918 &nbsp; · &nbsp; Low 5,142 &nbsp; · &nbsp; Footprint BB/BA</small>
+ <div class="ref"><a href="plates/building_dyer_cottage.webp"><img loading="lazy" src="plates/building_dyer_cottage.webp" alt="Dyer cottage"></a><div>Scenery reference<small>Dyer cottage</small></div></div></article>
+<article data-group="Blessings &amp; magic" data-id="object_buff_mana-vortex" id="object_buff_mana-vortex">
+ <div class="eyebrow">090 &nbsp; / &nbsp; Blessings &amp; magic</div><h3>Mana vortex</h3>
+ <div class="duo"><figure><a href="plates/object_buff_mana-vortex.webp"><img loading="lazy" src="plates/object_buff_mana-vortex.webp" alt="Mana vortex · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_buff_mana-vortex.webp"><img loading="lazy" src="revised/object_buff_mana-vortex.webp" alt="Mana vortex · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">6,874 → <b class="gold">7,432</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 7,114 &nbsp; · &nbsp; Low 5,968 &nbsp; · &nbsp; Footprint B/A</small>
+ <div class="ref"><a href="plates/scenery_ruins_medium_dry_tower.webp"><img loading="lazy" src="plates/scenery_ruins_medium_dry_tower.webp" alt="Ruins medium dry tower"></a><div>Scenery reference<small>Ruins medium dry tower</small></div></div></article>
+<article data-group="Banks &amp; encounters" data-id="object_bank_medusa-stores" id="object_bank_medusa-stores">
+ <div class="eyebrow">091 &nbsp; / &nbsp; Banks &amp; encounters</div><h3>Medusa stores</h3>
+ <div class="duo"><figure><a href="plates/object_bank_medusa-stores.webp"><img loading="lazy" src="plates/object_bank_medusa-stores.webp" alt="Medusa stores · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_bank_medusa-stores.webp"><img loading="lazy" src="revised/object_bank_medusa-stores.webp" alt="Medusa stores · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">10,150 → <b class="gold">10,492</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 8,648 &nbsp; · &nbsp; Low 6,208 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/obstacle_sunken_arcade.webp"><img loading="lazy" src="plates/obstacle_sunken_arcade.webp" alt="Sunken arcade"></a><div>Scenery reference<small>Sunken arcade</small></div></div></article>
+<article data-group="Dwellings" data-id="object_dwelling_dragon-utopia" id="object_dwelling_dragon-utopia">
+ <div class="eyebrow">092 &nbsp; / &nbsp; Dwellings</div><h3>Dwelling · Dragon Utopia</h3>
+ <div class="duo"><figure><a href="plates/object_dwelling_dragon-utopia.webp"><img loading="lazy" src="plates/object_dwelling_dragon-utopia.webp" alt="Dwelling · Dragon Utopia · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_dwelling_dragon-utopia.webp"><img loading="lazy" src="revised/object_dwelling_dragon-utopia.webp" alt="Dwelling · Dragon Utopia · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">4,633 → <b class="gold">5,341</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 4,893 &nbsp; · &nbsp; Low 4,101 &nbsp; · &nbsp; Footprint BBB/BVB</small>
+ <div class="ref"><a href="plates/scenery_ruins_medium_dry_tower.webp"><img loading="lazy" src="plates/scenery_ruins_medium_dry_tower.webp" alt="Ruins medium dry tower"></a><div>Scenery reference<small>Ruins medium dry tower</small></div></div></article>
+<article data-group="Dwellings" data-id="object_dwelling_inferno" id="object_dwelling_inferno">
+ <div class="eyebrow">093 &nbsp; / &nbsp; Dwellings</div><h3>Dwelling · Inferno</h3>
+ <div class="duo"><figure><a href="plates/object_dwelling_inferno.webp"><img loading="lazy" src="plates/object_dwelling_inferno.webp" alt="Dwelling · Inferno · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_dwelling_inferno.webp"><img loading="lazy" src="revised/object_dwelling_inferno.webp" alt="Dwelling · Inferno · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">3,525 → <b class="gold">4,235</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 4,139 &nbsp; · &nbsp; Low 3,777 &nbsp; · &nbsp; Footprint BBB/BVB</small>
+ <div class="ref"><a href="plates/building_burned_byre.webp"><img loading="lazy" src="plates/building_burned_byre.webp" alt="Burned byre"></a><div>Scenery reference<small>Burned byre</small></div></div></article>
+<article data-group="Blessings &amp; magic" data-id="object_buff_fountain-of-magic" id="object_buff_fountain-of-magic">
+ <div class="eyebrow">094 &nbsp; / &nbsp; Blessings &amp; magic</div><h3>Fountain of magic</h3>
+ <div class="duo"><figure><a href="plates/object_buff_fountain-of-magic.webp"><img loading="lazy" src="plates/object_buff_fountain-of-magic.webp" alt="Fountain of magic · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_buff_fountain-of-magic.webp"><img loading="lazy" src="revised/object_buff_fountain-of-magic.webp" alt="Fountain of magic · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">5,656 → <b class="gold">5,616</b> triangles &nbsp; / &nbsp; 6,000 cap</div>
+ <small>Medium 5,502 &nbsp; · &nbsp; Low 5,076 &nbsp; · &nbsp; Footprint A</small>
+ <div class="ref"><a href="plates/obstacle_sunken_arcade.webp"><img loading="lazy" src="plates/obstacle_sunken_arcade.webp" alt="Sunken arcade"></a><div>Scenery reference<small>Sunken arcade</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_2_inferno" id="object_shrine_2_inferno">
+ <div class="eyebrow">095 &nbsp; / &nbsp; Shrines</div><h3>Chaos shrine · 2</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_2_inferno.webp"><img loading="lazy" src="plates/object_shrine_2_inferno.webp" alt="Chaos shrine · 2 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_2_inferno.webp"><img loading="lazy" src="revised/object_shrine_2_inferno.webp" alt="Chaos shrine · 2 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">5,702 → <b class="gold">6,128</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 5,698 &nbsp; · &nbsp; Low 4,208 &nbsp; · &nbsp; Footprint BBB/.V.</small>
+ <div class="ref"><a href="plates/building_burned_byre.webp"><img loading="lazy" src="plates/building_burned_byre.webp" alt="Burned byre"></a><div>Scenery reference<small>Burned byre</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_1_dungeon" id="object_shrine_1_dungeon">
+ <div class="eyebrow">096 &nbsp; / &nbsp; Shrines</div><h3>Shadow shrine · 1</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_1_dungeon.webp"><img loading="lazy" src="plates/object_shrine_1_dungeon.webp" alt="Shadow shrine · 1 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_1_dungeon.webp"><img loading="lazy" src="revised/object_shrine_1_dungeon.webp" alt="Shadow shrine · 1 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">2,802 → <b class="gold">2,904</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 2,704 &nbsp; · &nbsp; Low 2,528 &nbsp; · &nbsp; Footprint B/V</small>
+ <div class="ref"><a href="plates/obstacle_niche_wall.webp"><img loading="lazy" src="plates/obstacle_niche_wall.webp" alt="Niche wall"></a><div>Scenery reference<small>Niche wall</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_2_dungeon" id="object_shrine_2_dungeon">
+ <div class="eyebrow">097 &nbsp; / &nbsp; Shrines</div><h3>Shadow shrine · 2</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_2_dungeon.webp"><img loading="lazy" src="plates/object_shrine_2_dungeon.webp" alt="Shadow shrine · 2 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_2_dungeon.webp"><img loading="lazy" src="revised/object_shrine_2_dungeon.webp" alt="Shadow shrine · 2 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">5,446 → <b class="gold">5,548</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 4,976 &nbsp; · &nbsp; Low 4,132 &nbsp; · &nbsp; Footprint BBB/.V.</small>
+ <div class="ref"><a href="plates/obstacle_niche_wall.webp"><img loading="lazy" src="plates/obstacle_niche_wall.webp" alt="Niche wall"></a><div>Scenery reference<small>Niche wall</small></div></div></article>
+<article data-group="Vision &amp; travel" data-id="object_magi_window_black" id="object_magi_window_black">
+ <div class="eyebrow">098 &nbsp; / &nbsp; Vision &amp; travel</div><h3>Window of the magi (black)</h3>
+ <div class="duo"><figure><a href="plates/object_magi_window_black.webp"><img loading="lazy" src="plates/object_magi_window_black.webp" alt="Window of the magi (black) · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_magi_window_black.webp"><img loading="lazy" src="revised/object_magi_window_black.webp" alt="Window of the magi (black) · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">4,992 → <b class="gold">4,450</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 4,220 &nbsp; · &nbsp; Low 3,810 &nbsp; · &nbsp; Footprint B/A</small>
+ <div class="ref"><a href="plates/building_bell_chapel.webp"><img loading="lazy" src="plates/building_bell_chapel.webp" alt="Bell chapel"></a><div>Scenery reference<small>Bell chapel</small></div></div></article>
+<article data-group="Gates &amp; objectives" data-id="object_garrison_vertical" id="object_garrison_vertical">
+ <div class="eyebrow">099 &nbsp; / &nbsp; Gates &amp; objectives</div><h3>Garrison (vertical)</h3>
+ <div class="duo"><figure><a href="plates/object_garrison_vertical.webp"><img loading="lazy" src="plates/object_garrison_vertical.webp" alt="Garrison (vertical) · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_garrison_vertical.webp"><img loading="lazy" src="revised/object_garrison_vertical.webp" alt="Garrison (vertical) · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,120 → <b class="gold">9,120</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 8,000 &nbsp; · &nbsp; Low 5,938 &nbsp; · &nbsp; Footprint B/V/B</small>
+ <div class="ref"><a href="plates/obstacle_graveyard_gate.webp"><img loading="lazy" src="plates/obstacle_graveyard_gate.webp" alt="Graveyard gate"></a><div>Scenery reference<small>Graveyard gate</small></div></div></article>
+<article data-group="Mines" data-id="object_mine_gold" id="object_mine_gold">
+ <div class="eyebrow">100 &nbsp; / &nbsp; Mines</div><h3>Gold mine</h3>
+ <div class="duo"><figure><a href="plates/object_mine_gold.webp"><img loading="lazy" src="plates/object_mine_gold.webp" alt="Gold mine · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_gold.webp"><img loading="lazy" src="revised/object_mine_gold.webp" alt="Gold mine · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,653 → <b class="gold">9,833</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 9,562 &nbsp; · &nbsp; Low 8,638 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_woodcutter_lodge.webp"><img loading="lazy" src="plates/building_woodcutter_lodge.webp" alt="Woodcutter lodge"></a><div>Scenery reference<small>Woodcutter lodge</small></div></div></article>
+<article data-group="Blessings &amp; magic" data-id="object_buff_magic-well" id="object_buff_magic-well">
+ <div class="eyebrow">101 &nbsp; / &nbsp; Blessings &amp; magic</div><h3>Magic well</h3>
+ <div class="duo"><figure><a href="plates/object_buff_magic-well.webp"><img loading="lazy" src="plates/object_buff_magic-well.webp" alt="Magic well · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_buff_magic-well.webp"><img loading="lazy" src="revised/object_buff_magic-well.webp" alt="Magic well · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">5,960 → <b class="gold">5,864</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 5,732 &nbsp; · &nbsp; Low 5,156 &nbsp; · &nbsp; Footprint A</small>
+ <div class="ref"><a href="plates/building_brook_mill.webp"><img loading="lazy" src="plates/building_brook_mill.webp" alt="Brook mill"></a><div>Scenery reference<small>Brook mill</small></div></div></article>
+<article data-group="Mills" data-id="object_mine_lumber_swamp-bestiary" id="object_mine_lumber_swamp-bestiary">
+ <div class="eyebrow">102 &nbsp; / &nbsp; Mills</div><h3>Sawmill · Bestiary</h3>
+ <div class="duo"><figure><a href="plates/object_mine_lumber_swamp-bestiary.webp"><img loading="lazy" src="plates/object_mine_lumber_swamp-bestiary.webp" alt="Sawmill · Bestiary · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_lumber_swamp-bestiary.webp"><img loading="lazy" src="revised/object_mine_lumber_swamp-bestiary.webp" alt="Sawmill · Bestiary · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">8,575 → <b class="gold">8,785</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 7,913 &nbsp; · &nbsp; Low 4,678 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_brook_mill.webp"><img loading="lazy" src="plates/building_brook_mill.webp" alt="Brook mill"></a><div>Scenery reference<small>Brook mill</small></div></div></article>
+<article data-group="Vision &amp; travel" data-id="object_observatory" id="object_observatory">
+ <div class="eyebrow">103 &nbsp; / &nbsp; Vision &amp; travel</div><h3>Observatory</h3>
+ <div class="duo"><figure><a href="plates/object_observatory.webp"><img loading="lazy" src="plates/object_observatory.webp" alt="Observatory · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_observatory.webp"><img loading="lazy" src="revised/object_observatory.webp" alt="Observatory · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">8,266 → <b class="gold">8,448</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 8,113 &nbsp; · &nbsp; Low 6,513 &nbsp; · &nbsp; Footprint BB/BA</small>
+ <div class="ref"><a href="plates/building_bell_chapel.webp"><img loading="lazy" src="plates/building_bell_chapel.webp" alt="Bell chapel"></a><div>Scenery reference<small>Bell chapel</small></div></div></article>
+<article data-group="Blessings &amp; magic" data-id="object_buff_fountain-of-youth" id="object_buff_fountain-of-youth">
+ <div class="eyebrow">104 &nbsp; / &nbsp; Blessings &amp; magic</div><h3>Fountain of youth</h3>
+ <div class="duo"><figure><a href="plates/object_buff_fountain-of-youth.webp"><img loading="lazy" src="plates/object_buff_fountain-of-youth.webp" alt="Fountain of youth · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_buff_fountain-of-youth.webp"><img loading="lazy" src="revised/object_buff_fountain-of-youth.webp" alt="Fountain of youth · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">5,804 → <b class="gold">5,970</b> triangles &nbsp; / &nbsp; 6,000 cap</div>
+ <small>Medium 5,876 &nbsp; · &nbsp; Low 5,480 &nbsp; · &nbsp; Footprint A</small>
+ <div class="ref"><a href="plates/scenery_pond_medium_green.webp"><img loading="lazy" src="plates/scenery_pond_medium_green.webp" alt="Pond medium green"></a><div>Scenery reference<small>Pond medium green</small></div></div></article>
+<article data-group="Trade &amp; services" data-id="object_sphinx" id="object_sphinx">
+ <div class="eyebrow">105 &nbsp; / &nbsp; Trade &amp; services</div><h3>Sphinx</h3>
+ <div class="duo"><figure><a href="plates/object_sphinx.webp"><img loading="lazy" src="plates/object_sphinx.webp" alt="Sphinx · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_sphinx.webp"><img loading="lazy" src="revised/object_sphinx.webp" alt="Sphinx · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,468 → <b class="gold">9,736</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 8,552 &nbsp; · &nbsp; Low 6,528 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/scenery_ruins_medium_dry_tower.webp"><img loading="lazy" src="plates/scenery_ruins_medium_dry_tower.webp" alt="Ruins medium dry tower"></a><div>Scenery reference<small>Ruins medium dry tower</small></div></div></article>
+<article data-group="Vision &amp; travel" data-id="object_cartographer_surface" id="object_cartographer_surface">
+ <div class="eyebrow">106 &nbsp; / &nbsp; Vision &amp; travel</div><h3>Cartographer</h3>
+ <div class="duo"><figure><a href="plates/object_cartographer_surface.webp"><img loading="lazy" src="plates/object_cartographer_surface.webp" alt="Cartographer · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_cartographer_surface.webp"><img loading="lazy" src="revised/object_cartographer_surface.webp" alt="Cartographer · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">8,537 → <b class="gold">8,581</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 7,464 &nbsp; · &nbsp; Low 4,693 &nbsp; · &nbsp; Footprint BB/BA</small>
+ <div class="ref"><a href="plates/building_alpine_home.webp"><img loading="lazy" src="plates/building_alpine_home.webp" alt="Alpine home"></a><div>Scenery reference<small>Alpine home</small></div></div></article>
+<article data-group="Mills" data-id="object_mine_lumber_necropolis" id="object_mine_lumber_necropolis">
+ <div class="eyebrow">107 &nbsp; / &nbsp; Mills</div><h3>Sawmill · Necropolis</h3>
+ <div class="duo"><figure><a href="plates/object_mine_lumber_necropolis.webp"><img loading="lazy" src="plates/object_mine_lumber_necropolis.webp" alt="Sawmill · Necropolis · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_lumber_necropolis.webp"><img loading="lazy" src="revised/object_mine_lumber_necropolis.webp" alt="Sawmill · Necropolis · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">8,229 → <b class="gold">8,295</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 7,458 &nbsp; · &nbsp; Low 4,878 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_brook_mill.webp"><img loading="lazy" src="plates/building_brook_mill.webp" alt="Brook mill"></a><div>Scenery reference<small>Brook mill</small></div></div></article>
+<article data-group="Abandoned works" data-id="object_mine_abandoned_lumber_necropolis" id="object_mine_abandoned_lumber_necropolis">
+ <div class="eyebrow">108 &nbsp; / &nbsp; Abandoned works</div><h3>Abandoned sawmill · Necropolis</h3>
+ <div class="duo"><figure><a href="plates/object_mine_abandoned_lumber_necropolis.webp"><img loading="lazy" src="plates/object_mine_abandoned_lumber_necropolis.webp" alt="Abandoned sawmill · Necropolis · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_abandoned_lumber_necropolis.webp"><img loading="lazy" src="revised/object_mine_abandoned_lumber_necropolis.webp" alt="Abandoned sawmill · Necropolis · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">6,589 → <b class="gold">6,621</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 6,229 &nbsp; · &nbsp; Low 3,856 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_burned_byre.webp"><img loading="lazy" src="plates/building_burned_byre.webp" alt="Burned byre"></a><div>Scenery reference<small>Burned byre</small></div></div></article>
+<article data-group="Shrines" data-id="object_shrine_3_inferno" id="object_shrine_3_inferno">
+ <div class="eyebrow">109 &nbsp; / &nbsp; Shrines</div><h3>Chaos shrine · 3</h3>
+ <div class="duo"><figure><a href="plates/object_shrine_3_inferno.webp"><img loading="lazy" src="plates/object_shrine_3_inferno.webp" alt="Chaos shrine · 3 · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_shrine_3_inferno.webp"><img loading="lazy" src="revised/object_shrine_3_inferno.webp" alt="Chaos shrine · 3 · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,730 → <b class="gold">8,156</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 7,432 &nbsp; · &nbsp; Low 6,166 &nbsp; · &nbsp; Footprint BBB/BVB</small>
+ <div class="ref"><a href="plates/building_burned_byre.webp"><img loading="lazy" src="plates/building_burned_byre.webp" alt="Burned byre"></a><div>Scenery reference<small>Burned byre</small></div></div></article>
+<article data-group="Gates &amp; objectives" data-id="object_border_gate_black" id="object_border_gate_black">
+ <div class="eyebrow">110 &nbsp; / &nbsp; Gates &amp; objectives</div><h3>Border gate (black)</h3>
+ <div class="duo"><figure><a href="plates/object_border_gate_black.webp"><img loading="lazy" src="plates/object_border_gate_black.webp" alt="Border gate (black) · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_border_gate_black.webp"><img loading="lazy" src="revised/object_border_gate_black.webp" alt="Border gate (black) · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,284 → <b class="gold">8,164</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 7,664 &nbsp; · &nbsp; Low 5,428 &nbsp; · &nbsp; Footprint BVB</small>
+ <div class="ref"><a href="plates/obstacle_graveyard_gate.webp"><img loading="lazy" src="plates/obstacle_graveyard_gate.webp" alt="Graveyard gate"></a><div>Scenery reference<small>Graveyard gate</small></div></div></article>
+<article data-group="Blessings &amp; magic" data-id="object_buff_faerie-ring" id="object_buff_faerie-ring">
+ <div class="eyebrow">111 &nbsp; / &nbsp; Blessings &amp; magic</div><h3>Faerie ring</h3>
+ <div class="duo"><figure><a href="plates/object_buff_faerie-ring.webp"><img loading="lazy" src="plates/object_buff_faerie-ring.webp" alt="Faerie ring · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_buff_faerie-ring.webp"><img loading="lazy" src="revised/object_buff_faerie-ring.webp" alt="Faerie ring · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,075 → <b class="gold">8,903</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 6,871 &nbsp; · &nbsp; Low 4,389 &nbsp; · &nbsp; Footprint BB/BA</small>
+ <div class="ref"><a href="plates/obstacle_stormfall.webp"><img loading="lazy" src="plates/obstacle_stormfall.webp" alt="Stormfall"></a><div>Scenery reference<small>Stormfall</small></div></div></article>
+<article data-group="Training" data-id="object_training_learning-stone" id="object_training_learning-stone">
+ <div class="eyebrow">112 &nbsp; / &nbsp; Training</div><h3>Learning stone</h3>
+ <div class="duo"><figure><a href="plates/object_training_learning-stone.webp"><img loading="lazy" src="plates/object_training_learning-stone.webp" alt="Learning stone · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_training_learning-stone.webp"><img loading="lazy" src="revised/object_training_learning-stone.webp" alt="Learning stone · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">2,524 → <b class="gold">2,738</b> triangles &nbsp; / &nbsp; 6,000 cap</div>
+ <small>Medium 2,720 &nbsp; · &nbsp; Low 2,508 &nbsp; · &nbsp; Footprint A</small>
+ <div class="ref"><a href="plates/obstacle_old_millstone.webp"><img loading="lazy" src="plates/obstacle_old_millstone.webp" alt="Old millstone"></a><div>Scenery reference<small>Old millstone</small></div></div></article>
+<article data-group="Banks &amp; encounters" data-id="object_bank_lair" id="object_bank_lair">
+ <div class="eyebrow">113 &nbsp; / &nbsp; Banks &amp; encounters</div><h3>Lair</h3>
+ <div class="duo"><figure><a href="plates/object_bank_lair.webp"><img loading="lazy" src="plates/object_bank_lair.webp" alt="Lair · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_bank_lair.webp"><img loading="lazy" src="revised/object_bank_lair.webp" alt="Lair · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">10,661 → <b class="gold">10,791</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 9,091 &nbsp; · &nbsp; Low 6,045 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/obstacle_rockfall_chute.webp"><img loading="lazy" src="plates/obstacle_rockfall_chute.webp" alt="Rockfall chute"></a><div>Scenery reference<small>Rockfall chute</small></div></div></article>
+<article data-group="Gates &amp; objectives" data-id="object_gate_subterranean" id="object_gate_subterranean">
+ <div class="eyebrow">114 &nbsp; / &nbsp; Gates &amp; objectives</div><h3>Subterranean gate</h3>
+ <div class="duo"><figure><a href="plates/object_gate_subterranean.webp"><img loading="lazy" src="plates/object_gate_subterranean.webp" alt="Subterranean gate · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_gate_subterranean.webp"><img loading="lazy" src="revised/object_gate_subterranean.webp" alt="Subterranean gate · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,280 → <b class="gold">9,520</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 8,844 &nbsp; · &nbsp; Low 7,602 &nbsp; · &nbsp; Footprint BBB/BVB</small>
+ <div class="ref"><a href="plates/obstacle_rockfall_chute.webp"><img loading="lazy" src="plates/obstacle_rockfall_chute.webp" alt="Rockfall chute"></a><div>Scenery reference<small>Rockfall chute</small></div></div></article>
+<article data-group="Abandoned works" data-id="object_mine_abandoned_ore_necropolis" id="object_mine_abandoned_ore_necropolis">
+ <div class="eyebrow">115 &nbsp; / &nbsp; Abandoned works</div><h3>Abandoned ore pit · Necropolis</h3>
+ <div class="duo"><figure><a href="plates/object_mine_abandoned_ore_necropolis.webp"><img loading="lazy" src="plates/object_mine_abandoned_ore_necropolis.webp" alt="Abandoned ore pit · Necropolis · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_abandoned_ore_necropolis.webp"><img loading="lazy" src="revised/object_mine_abandoned_ore_necropolis.webp" alt="Abandoned ore pit · Necropolis · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,458 → <b class="gold">9,490</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 8,824 &nbsp; · &nbsp; Low 6,200 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_burned_byre.webp"><img loading="lazy" src="plates/building_burned_byre.webp" alt="Burned byre"></a><div>Scenery reference<small>Burned byre</small></div></div></article>
+<article data-group="Abandoned works" data-id="object_mine_abandoned_lumber_academy" id="object_mine_abandoned_lumber_academy">
+ <div class="eyebrow">116 &nbsp; / &nbsp; Abandoned works</div><h3>Abandoned sawmill · Academy</h3>
+ <div class="duo"><figure><a href="plates/object_mine_abandoned_lumber_academy.webp"><img loading="lazy" src="plates/object_mine_abandoned_lumber_academy.webp" alt="Abandoned sawmill · Academy · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_abandoned_lumber_academy.webp"><img loading="lazy" src="revised/object_mine_abandoned_lumber_academy.webp" alt="Abandoned sawmill · Academy · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">6,703 → <b class="gold">6,703</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 6,246 &nbsp; · &nbsp; Low 4,015 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_burned_byre.webp"><img loading="lazy" src="plates/building_burned_byre.webp" alt="Burned byre"></a><div>Scenery reference<small>Burned byre</small></div></div></article>
+<article data-group="Mines" data-id="object_mine_ore" id="object_mine_ore">
+ <div class="eyebrow">117 &nbsp; / &nbsp; Mines</div><h3>Ore pit</h3>
+ <div class="duo"><figure><a href="plates/object_mine_ore.webp"><img loading="lazy" src="plates/object_mine_ore.webp" alt="Ore pit · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_ore.webp"><img loading="lazy" src="revised/object_mine_ore.webp" alt="Ore pit · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">8,746 → <b class="gold">9,170</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 8,360 &nbsp; · &nbsp; Low 5,776 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_woodcutter_lodge.webp"><img loading="lazy" src="plates/building_woodcutter_lodge.webp" alt="Woodcutter lodge"></a><div>Scenery reference<small>Woodcutter lodge</small></div></div></article>
+<article data-group="Mines" data-id="object_mine_ore_swamp-bestiary" id="object_mine_ore_swamp-bestiary">
+ <div class="eyebrow">118 &nbsp; / &nbsp; Mines</div><h3>Ore pit · Bestiary</h3>
+ <div class="duo"><figure><a href="plates/object_mine_ore_swamp-bestiary.webp"><img loading="lazy" src="plates/object_mine_ore_swamp-bestiary.webp" alt="Ore pit · Bestiary · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_mine_ore_swamp-bestiary.webp"><img loading="lazy" src="revised/object_mine_ore_swamp-bestiary.webp" alt="Ore pit · Bestiary · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,606 → <b class="gold">9,798</b> triangles &nbsp; / &nbsp; 10,000 cap</div>
+ <small>Medium 9,148 &nbsp; · &nbsp; Low 6,208 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/building_woodcutter_lodge.webp"><img loading="lazy" src="plates/building_woodcutter_lodge.webp" alt="Woodcutter lodge"></a><div>Scenery reference<small>Woodcutter lodge</small></div></div></article>
+<article data-group="Banks &amp; encounters" data-id="object_loot_lean-to" id="object_loot_lean-to">
+ <div class="eyebrow">119 &nbsp; / &nbsp; Banks &amp; encounters</div><h3>Lean-to</h3>
+ <div class="duo"><figure><a href="plates/object_loot_lean-to.webp"><img loading="lazy" src="plates/object_loot_lean-to.webp" alt="Lean-to · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_loot_lean-to.webp"><img loading="lazy" src="revised/object_loot_lean-to.webp" alt="Lean-to · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">2,468 → <b class="gold">2,614</b> triangles &nbsp; / &nbsp; 6,000 cap</div>
+ <small>Medium 2,565 &nbsp; · &nbsp; Low 2,537 &nbsp; · &nbsp; Footprint A</small>
+ <div class="ref"><a href="plates/building_open_hayloft.webp"><img loading="lazy" src="plates/building_open_hayloft.webp" alt="Open hayloft"></a><div>Scenery reference<small>Open hayloft</small></div></div></article>
+<article data-group="Blessings &amp; magic" data-id="object_buff_clover-field" id="object_buff_clover-field">
+ <div class="eyebrow">120 &nbsp; / &nbsp; Blessings &amp; magic</div><h3>Clover field</h3>
+ <div class="duo"><figure><a href="plates/object_buff_clover-field.webp"><img loading="lazy" src="plates/object_buff_clover-field.webp" alt="Clover field · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_buff_clover-field.webp"><img loading="lazy" src="revised/object_buff_clover-field.webp" alt="Clover field · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">9,092 → <b class="gold">8,934</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 7,364 &nbsp; · &nbsp; Low 5,284 &nbsp; · &nbsp; Footprint BB/BA</small>
+ <div class="ref"><a href="plates/obstacle_lichen_wall.webp"><img loading="lazy" src="plates/obstacle_lichen_wall.webp" alt="Lichen wall"></a><div>Scenery reference<small>Lichen wall</small></div></div></article>
+<article data-group="Banks &amp; encounters" data-id="object_bank_forest-glen" id="object_bank_forest-glen">
+ <div class="eyebrow">121 &nbsp; / &nbsp; Banks &amp; encounters</div><h3>Forest glen</h3>
+ <div class="duo"><figure><a href="plates/object_bank_forest-glen.webp"><img loading="lazy" src="plates/object_bank_forest-glen.webp" alt="Forest glen · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_bank_forest-glen.webp"><img loading="lazy" src="revised/object_bank_forest-glen.webp" alt="Forest glen · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">11,700 → <b class="gold">11,732</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 10,750 &nbsp; · &nbsp; Low 6,830 &nbsp; · &nbsp; Footprint BBB/BAB</small>
+ <div class="ref"><a href="plates/obstacle_stormfall.webp"><img loading="lazy" src="plates/obstacle_stormfall.webp" alt="Stormfall"></a><div>Scenery reference<small>Stormfall</small></div></div></article>
+<article data-group="Trade &amp; services" data-id="object_marketplace" id="object_marketplace">
+ <div class="eyebrow">122 &nbsp; / &nbsp; Trade &amp; services</div><h3>Marketplace</h3>
+ <div class="duo"><figure><a href="plates/object_marketplace.webp"><img loading="lazy" src="plates/object_marketplace.webp" alt="Marketplace · before"></a><figcaption>Before</figcaption></figure><figure><a href="revised/object_marketplace.webp"><img loading="lazy" src="revised/object_marketplace.webp" alt="Marketplace · after"></a><figcaption>After</figcaption></figure></div>
+ <div class="nums">7,286 → <b class="gold">7,526</b> triangles &nbsp; / &nbsp; 12,000 cap</div>
+ <small>Medium 7,282 &nbsp; · &nbsp; Low 6,396 &nbsp; · &nbsp; Footprint BB/BA</small>
+ <div class="ref"><a href="plates/building_dyer_cottage.webp"><img loading="lazy" src="plates/building_dyer_cottage.webp" alt="Dyer cottage"></a><div>Scenery reference<small>Dyer cottage</small></div></div></article></div></section><footer><a href="#top">Back to map comparisons ↑</a></footer>
+</main>
+<script>
+const sites=[["Arcana shrine  ·  Riverlands", "riverlands-49-37", "49, 37  ·  Surface", "A smaller star sits inside a pointed stone arch. A darker patina ties the side chapels to the central bay."], ["Haven dwelling  ·  Riverlands", "riverlands-19-34", "19, 34  ·  Surface", "A chimney and covered archery yard break the paired tower silhouette. The target still identifies the recruitment site."], ["Black border gate  ·  World’s Edge", "worlds-edge-59-69", "59, 69  ·  Surface", "The keyholes are recessed into ironwork on the lower piers. The dark roofs keep the crossing legible against the lava."], ["Gold mine  ·  World’s Edge", "worlds-edge-127-122", "127, 122  ·  Surface", "The gold output is broken up into smaller groups. A darker wheel housing and slatted tray sit at the front of the yard."], ["Combat place  ·  The Singing Stones", "the-singing-stones-47-53", "47, 53  ·  Surface", "The challenge marker is a timber rail over a dirt circle. The blades sit against its posts."], ["Subterranean gate  ·  World’s Edge", "worlds-edge-103-37", "103, 37  ·  Surface", "The gold stair emblem has given way to recessed stone steps and a dark opening. The approach remains clear."], ["Warcry shrine  ·  Riverlands", "riverlands-55-59", "55, 59  ·  Surface", "An asymmetrical timber hood shades one drum. A mounted horn stands out against the woodwork."], ["Sylvan dwelling  ·  World’s Edge", "worlds-edge-20-76", "20, 76  ·  Surface", "A single tree carries the eave. Woven fencing and weathered shingles replace the paired ornamental trees."], ["Crystal cavern  ·  World’s Edge", "worlds-edge-56-28", "56, 28  ·  Surface", "Narrow crystal seams follow rock fractures. The timber crane is supported by dark metal fittings."], ["Chaos shrine  ·  World’s Edge", "worlds-edge-119-84", "119, 84  ·  Surface", "A recessed flame anchors the shrine. The side braziers are darker so the middle opening remains legible."], ["Academy dwelling  ·  World’s Edge", "worlds-edge-68-20", "68, 20  ·  Surface", "A single patinated dome and lancet windows break up the pale masonry. The approach between the supports stays open."], ["Sawmill  ·  World’s Edge", "worlds-edge-117-73", "117, 73  ·  Surface", "Weathered boards and a darker feed ramp separate the workshop from the surrounding rock."], ["Temple  ·  World’s Edge", "worlds-edge-102-18", "102, 18  ·  Surface", "The sun sits inside a rose window. Pointed ribs frame the recessed approach."], ["Eye of the magi  ·  Riverlands", "riverlands-60-54", "60, 54  ·  Surface", "Look just below the striped canopy. The green lens sits within a weathered ring of stone."], ["Road sign  ·  World’s Edge", "worlds-edge-75-30", "75, 30  ·  Surface", "The red seal stays visible against a much denser pattern of ink. The lantern and iron fixings keep the message board readable."], ["Fallen adventurer  ·  World’s Edge", "worlds-edge-62-10", "62, 10  ·  Surface", "Look for the limbs beside the left wall of the hut. The silhouette is legible up close but still easy to miss at travel distance."]],el=s=>document.getElementById(s)
+let zoom=8
+sites.forEach(([name],i)=>el("where").add(new Option(name,i)))
+function show(z){
+zoom=z
+const [name,base,coord,caption]=sites[el('where').selectedIndex]
+el("far").setAttribute("aria-pressed",z===15)
+el("near").setAttribute("aria-pressed",z===8)
+el("coords").textContent=coord
+el("note").textContent=caption
+for(let [id,link] of [["before","ba"],["after","aa"]]){
+const src="maps/"+base+"-"+z+"-"+id+".webp"
+el(id).src=el(link).href=src
+el(id).alt=name+", "+id+" at "+z+" m"
+}}
+el('where').onchange=()=>show(zoom)
+el('far').onclick=()=>show(15)
+el('near').onclick=()=>show(8)
+show(zoom)
+const cards=[...document.querySelectorAll('article')]
+for(const g of [...new Set(cards.map(t=>t.dataset.group))].sort())el("group").add(new Option(g+" · "+cards.filter(t=>t.dataset.group===g).length,g))
+function filter(){
+const q=el("search").value.trim().toLowerCase(),g=el("group").value
+let n=0
+for(const t of cards){
+t.hidden=!!(g&&t.dataset.group!==g)||!(t.textContent+" "+t.dataset.id).toLowerCase().includes(q)
+if(!t.hidden)n++
+}
+el("num").textContent=n+" of "+cards.length+" models"
+}
+el("search").oninput=el("group").onchange=filter
+filter()
+</script></html>

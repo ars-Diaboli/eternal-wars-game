@@ -27,9 +27,11 @@ void fragment() {
 		float streak = smoothstep(0.7, 1.0, wave) * (0.45 + 0.3 * current + 0.25 * braid);
 		float throat = smoothstep(0.11, 0.70, radius);
 		float lip = smoothstep(0.85, 0.99, radius + 0.025 * curl);
-		vec3 depths = mix(vec3(0.003, 0.007, 0.036), vec3(0.032, 0.046, 0.38), throat);
-		ALBEDO = depths + COLOR.rgb * (throat * (0.38 * wave + 1.2 * streak) + lip)
-				+ vec3(0.55, 0.85, 1.0) * (lip * lip + 0.24 * filament * wave);
+		vec3 depths = mix(vec3(0.003, 0.007, 0.036), vec3(0.014, 0.022, 0.13), throat);
+		// Let the moving streaks fall behind the masonry. Pick out the top of the arch.
+		float edge = lip * (0.48 + 0.10 * max(disc.y, 0.0));
+		ALBEDO = depths + COLOR.rgb * (throat * (0.16 * wave + 0.60 * streak) + edge)
+				+ vec3(0.55, 0.85, 1.0) * (0.50 * lip * lip + 0.16 * filament * wave);
 	} else {
 		float mist = smoothstep(0.08, 0.78, radius) * (0.23 + 0.54 * current);
 		float rim = smoothstep(0.76, 0.99, radius + 0.035 * curl);

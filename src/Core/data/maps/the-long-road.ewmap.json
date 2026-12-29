@@ -1340,10 +1340,9 @@
       "level": 0
     },
     {
-      "kind": "pile",
-      "amount": 500,
+      "kind": "chest",
       "id": 111,
-      "definition": "pile.gold",
+      "definition": "chest",
       "x": 7,
       "y": 31,
       "level": 0
@@ -1384,10 +1383,9 @@
       "level": 0
     },
     {
-      "kind": "pile",
-      "amount": 500,
+      "kind": "chest",
       "id": 116,
-      "definition": "pile.gold",
+      "definition": "chest",
       "x": 9,
       "y": 4,
       "level": 0
@@ -2872,7 +2870,7 @@
     {
       "kind": "monster",
       "creature": "stronghold.orc",
-      "count": 16,
+      "count": 25,
       "disposition": "Aggressive",
       "neverFlees": false,
       "mode": "Area",
@@ -9502,8 +9500,16 @@
       "level": 0
     },
     {
-      "kind": "townGate",
+      "kind": "provider",
       "id": 1079,
+      "definition": "provider.windmill",
+      "x": 27,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "townGate",
+      "id": 1080,
       "definition": "town-gate",
       "x": 78,
       "y": 12,

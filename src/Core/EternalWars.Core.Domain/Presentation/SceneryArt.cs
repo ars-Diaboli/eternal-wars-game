@@ -80,6 +80,22 @@ public sealed record SceneryArtModel(
             or "cropland_shoots" or "cropland_rye" or "cropland_lodged"
         || (Role == SceneryRole.Clutter && !Dresses.Contains(SceneryArt.Litter) && !Dresses.Contains(SceneryArt.Pebbles));
 
+    /// <summary>Uniform growth after fitting. Some freestanding trees dress obstacle rows.
+    /// Leave deadwood and mixed rock, building and garden assemblies at their own fit.</summary>
+    public float TreeGrowth => Role == SceneryRole.Tree
+        || Model.StartsWith("wild_pine_", StringComparison.Ordinal)
+        || Model is "farm_apple_tree" or "farm_cherry_tree" or "farm_orchard"
+            or "cropland_bloom" or "cropland_pear" or "cropland_russet" or "cropland_split"
+            or "obstacle_date_palm" or "obstacle_fan_palm" or "obstacle_joshua_fork"
+            or "obstacle_thorn_matriarch" or "obstacle_gale_cedar" or "obstacle_flat_top"
+            or "obstacle_salt_tamarisk" or "obstacle_wind_juniper" or "obstacle_flag_juniper"
+            or "obstacle_weeping_willow" or "obstacle_curtain_willow" or "obstacle_willow_stool"
+            or "obstacle_moss_matriarch" or "obstacle_red_mangrove" or "obstacle_stilt_thicket"
+            or "obstacle_mangrove_islet" or "obstacle_bald_cypress" or "obstacle_copper_cypress"
+            or "obstacle_strangler_fig" or "obstacle_knuckle_hornbeam" or "obstacle_mourning_broom"
+            or "obstacle_pine_scour" or "obstacle_ember_copse" or "obstacle_birch_fan" or "obstacle_amber_larch"
+        ? 1.1f : 1f;
+
     public bool Suits(TerrainType terrain) => Terrains.Contains(terrain);
 }
 

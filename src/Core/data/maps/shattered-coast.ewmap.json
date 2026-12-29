@@ -3077,7 +3077,7 @@
     {
       "kind": "monster",
       "creature": "haven.griffin",
-      "count": 1,
+      "count": 4,
       "disposition": "Aggressive",
       "neverFlees": false,
       "mode": "Area",
@@ -3090,7 +3090,7 @@
     {
       "kind": "artifact",
       "id": 294,
-      "definition": "artifact.treasure",
+      "definition": "artifact.minor",
       "x": 14,
       "y": 91,
       "level": 0
@@ -3105,10 +3105,9 @@
       "level": 0
     },
     {
-      "kind": "pile",
-      "amount": 500,
+      "kind": "chest",
       "id": 296,
-      "definition": "pile.gold",
+      "definition": "chest",
       "x": 14,
       "y": 92,
       "level": 0
@@ -3116,7 +3115,7 @@
     {
       "kind": "monster",
       "creature": "haven.griffin",
-      "count": 1,
+      "count": 4,
       "disposition": "Aggressive",
       "neverFlees": false,
       "mode": "Area",
@@ -3129,7 +3128,7 @@
     {
       "kind": "artifact",
       "id": 298,
-      "definition": "artifact.treasure",
+      "definition": "artifact.minor",
       "x": 28,
       "y": 93,
       "level": 0
@@ -3155,7 +3154,7 @@
     {
       "kind": "monster",
       "creature": "neutral.halfling",
-      "count": 38,
+      "count": 62,
       "disposition": "Aggressive",
       "neverFlees": false,
       "mode": "Area",
@@ -3168,16 +3167,15 @@
     {
       "kind": "artifact",
       "id": 302,
-      "definition": "artifact.treasure",
+      "definition": "artifact.minor",
       "x": 4,
       "y": 81,
       "level": 0
     },
     {
-      "kind": "pile",
-      "amount": 750,
+      "kind": "chest",
       "id": 303,
-      "definition": "pile.gold",
+      "definition": "chest",
       "x": 5,
       "y": 81,
       "level": 0

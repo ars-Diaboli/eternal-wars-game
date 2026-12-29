@@ -84,7 +84,7 @@ def grow(p, kind, whorls):
     h, u = p.spec['height'], p.u
     gale = kind == 'gale'
     phase = u(0, tau)
-    bottom = {'gale': .47, 'black': .22, 'young': .17, 'rime': .26}[kind]
+    bottom = {'gale': .47, 'black': .26, 'young': .17, 'rime': .26}[kind]
 
     def axis(t):
         drift = .26*t*t-.227*sin(t*2.85)-.14*(1-(1-t)**3) if gale else .05*t
@@ -95,7 +95,9 @@ def grow(p, kind, whorls):
     for i in range(7):
         a = phase+tau*i/7+u(-.14, .14)
         root = radial(a)*u(.16, .29)
-        outer = radial(a+u(-.31, .31))*u(.28, .41)
+        # Keep the exposed root flare in one cell after the living tree growth.
+        reach = .365 if gale else .41
+        outer = radial(a+u(-.31, .31))*u(.28, reach)
         p.tube([axis(.072), root*.55+UP*.044, root+UP*.011, outer],
                [.055, .039, .015, .003], BARK*u(.83, 1.12), n=6)
     ages = np.r_[0., .029, .071, np.linspace(.14, 1, 14)]

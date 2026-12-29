@@ -1,11 +1,1 @@
-[
-  {
-    "Model": "objects/object_loot_corpse.glb",
-    "Group": "pickup",
-    "Cap": 3000,
-    "Maximum": 5559,
-    "Sha256": "e11738f58552eacaa59a5037ca25dcc0a82d4e946715eedd63158812aa8d70fd",
-    "Reason": "The torn sleeve and breeches, single greave and articulated hand break up the bare limbs and distinguish the fallen armoured traveller at map scale.",
-    "Evidence": "loot-rework.md"
-  }
-]
+[]

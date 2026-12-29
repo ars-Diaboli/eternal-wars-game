@@ -530,7 +530,15 @@ class ModelPartsTests(unittest.TestCase):
                     vertices = np.vstack([positions(p) for p in primitives])
                     # Check the swept footprint at the largest placement scale, including intermediate turns.
                     turn = np.deg2rad(90 if shape == ["B"] else 15 if row["row"].startswith("scenery.hamlet.") else 7.2)
-                    size = 1.18 * 1.1 * float(row["scale"])
+                    # Mirror SceneryDressing.Own for the enlarged workshop yards.
+                    tight = path.stem.startswith("workshop_") and float(row["scale"]) > .9
+                    if tight:
+                        turn = np.deg2rad(6)
+                    size = 1.18 * (1.04 if tight else 1.1) * float(row["scale"])
+                    fruit = path.stem in {"farm_apple_tree", "farm_cherry_tree", "farm_orchard",
+                                             "cropland_bloom", "cropland_pear", "cropland_russet", "cropland_split"}
+                    if pine or fruit:
+                        size *= 1.1  # SceneryArtModel.TreeGrowth after fitting
                     x, z = np.abs(vertices[:, 0]), np.abs(vertices[:, 2])
                     self.assertTrue(np.isfinite(vertices).all())
                     if (path.stem.startswith(("winter_", "remnant_", "workshop_", "regional_", "wild_", "cropland_"))
@@ -562,7 +570,7 @@ class ModelPartsTests(unittest.TestCase):
                         self.assertLessEqual(size * wood[:, 1].min(), .03)
                         foot = wood[wood[:, 1] < .25]
                         self.assertLessEqual(size * np.hypot(foot[:, 0], foot[:, 2]).max(), .5)
-                        self.assertLessEqual(size * np.hypot(x, z).max(), .75)
+                        self.assertLessEqual(size * np.hypot(x, z).max(), .75 * 1.1)
                         continue
                     if path.stem.startswith("wild_rift_") and len(shape) == 2:
                         self.assertEqual(shape, ["B.", ".B"])
@@ -572,7 +580,12 @@ class ModelPartsTests(unittest.TestCase):
                     for a, b, span in ((x, z, len(shape[0])), (z, x, len(shape))):
                         angle = np.minimum(turn, np.arctan2(b, a))
                         extent = np.max(a * np.cos(angle) + b * np.sin(angle))
-                        self.assertLessEqual(size * extent, span / 2)
+                        if fruit:
+                            # Only the crowns may overhang. Check the lowest quarter tile separately.
+                            foot = vertices[:, 1] * size <= .25
+                            self.assertTrue(foot.any())
+                            self.assertLessEqual(size * np.max((a * np.cos(angle) + b * np.sin(angle))[foot]), span / 2)
+                        self.assertLessEqual(size * extent, span / 2 + (.1 if fruit else 0))
 
     def test_fishing_equipment(self):
         kit = runpy.run_path(str(TOOLS / "fishing-equipment.py"))

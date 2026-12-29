@@ -3,11 +3,11 @@
 from math import cos, sin, tau
 
 import numpy as np
-from site_art import beam, box, face, finish, rand, rng, rod, strip, unit
+from site_art import beam, box, face, faces, finish, rand, rng, rod, strip, unit
 from site_ironwork import panel, plate, roundel
 
 brown = "5c3521"
-red = "bd3822"
+red = "823825"
 gold = "e9b55e"
 dark = "47312b"
 brass = "ab6f35"
@@ -115,15 +115,22 @@ def horn(level):
             ]
         )
     with finish("Timber"):
-        # The horn is nested in two forked cradles, each raised to the underside.
-        for t, rad in ((0.214, 0.063), (0.79, 0.135)):
+        # A pegged oak crosspiece and two hide slings take the weight of the horn.
+        top = 1.38 + 0.092 * (level - 1)
+        for s in (-1, 1):
+            x = s * 0.37
+            box(x, 0.61, -0.775, 0.092, top - 0.59, 0.106, pick(wood))
+            beam((x, top-0.234, -0.78), (0.17*s, top-0.013, -0.78), 0.066, brown)
+            box(x, top-0.141, -0.775, 0.122, 0.076, 0.144, dark)
+            rod((x, top-0.018, -0.674), (x, top-0.018, -0.704), 0.026, brass, 6)
+        box(0, top-0.078, -0.774, 0.877, 0.116, 0.135, "764326")
+        for t, rad in ((0.214, 0.065), (0.79, 0.146)):
             x, y, z = centre(t)
-            box(x, 0.249, z, 0.101, y - rad - 0.237, 0.128, pick(wood))
-            for s in (-1, 1):
-                beam((x, y - rad - 0.103, z), (x + s * rad * 0.55, y - 0.01, z + s * rad), 0.055, brown)
+            beam((x, top-0.026, -0.78), (x, top-0.026, z), 0.055, brown)
             with finish("Alloy"):
-                box(x, y - rad - 0.165, z, 0.119, 0.052, 0.143, brass)
-        beam((-0.25, 0.44, -0.45), (0.12, 0.67, -0.59), 0.078, brown)
+                rod((x, top-0.1, z), (x, top+0.058, z), 0.033, "614637", 6)
+            for s in (-1, 1):
+                beam((x, y, z + s*rad), (x, top - 0.061, z), 0.031, "613422")
 
 
 def tribunal(level):
@@ -152,35 +159,16 @@ def tribunal(level):
             box((i - 3) * 0.089, 0.261, -0.849, 0.084, h - 0.303, 0.054, pick(wood))
         box(0, 0.255, -0.208, 0.618, 0.205, 0.135, brown)
         box(0, 0.445, -0.215, 0.647, 0.049, 0.166, pick(wood))
-    at = panel(0, 0.53, -0.201, 0.641)
+    at = panel(0, 0.521, -0.201, 0.445)
     # A shield of dyed hide under the bell.
     with finish("Alloy"):
-        plate(at, roundel(14, 0.219), -0.022, 0.022, brass, 0.983)
-        plate(at, roundel(14, 0.205), 0.021, 0.034, gold)
-        plate(at, roundel(10, 0.056), 0.06, 0.091, brass, 0.65)
+        plate(at, roundel(14, 0.198), -0.022, 0.022, "483736", 0.983)
+        plate(at, roundel(14, 0.184), 0.021, 0.034, "826247")
+        plate(at, roundel(10, 0.056), 0.045, 0.091, "563f36", 0.65)
     with finish("Weathered"):
-        plate(at, roundel(14, 0.188), 0.033, 0.048, red)
-        for i in range(8):
-            a = i * tau / 8
-            plate(
-                at,
-                [(r * cos(a + b), r * sin(a + b)) for r, b in ((0.063, -0.28), (0.174, 0), (0.063, 0.28))],
-                0.049,
-                0.057,
-                ivory,
-            )
-    # Buckled leather collar from mouthpiece to bell.
-    with finish("Timber"):
-
-        def tie(t):
-            return (
-                -0.26 + 0.433 * t,
-                0.960 + 0.144 * t + 0.317 * sin(t * 3.14) + 0.092 * (level - 1),
-                -0.433 - 0.252 * t - 0.154 * sin(t * 3.14),
-            )
-
-        for i in range(10):
-            beam(tie(0.1 * i), tie(0.1 + 0.1 * i), 0.034, "6b3924")
+        plate(at, roundel(14, 0.164), 0.033, 0.048, red)
+        for i in (-1, 1):
+            beam(at(-0.09, -0.044+i*0.037, 0.052), at(0.088, 0.043+i*0.037, 0.052), 0.013, "a15b32")
     # Broad bronze nail crowns on the shield and post bands.
     with finish("Alloy"):
         for i in range(8):
@@ -189,7 +177,7 @@ def tribunal(level):
                 at(0.151 * cos(a), 0.151 * sin(a), 0.043),
                 at(0.151 * cos(a), 0.151 * sin(a), 0.061),
                 0.017,
-                brass,
+                "554e43",
                 6,
             )
         for s in (-1, 1):
@@ -227,6 +215,7 @@ def tribunal(level):
 def hide_drum(s):
     x, z = s * 0.969, -0.443
     footing(s * 0.948, -0.5, 0.902, 0.859)
+    start = len(faces)
 
     def ring(h, r, c):
         strip((x, h, z), (x, h + 0.035, z), c, [(0, r), (0.34, r + 0.008), (1, r)], 16)
@@ -243,7 +232,7 @@ def hide_drum(s):
         ring(0.28, 0.267, brass)
         ring(0.53, 0.311, brass)
         ring(0.837, 0.344, brass)
-        ring(0.908, 0.354, gold)
+        ring(0.908, 0.354, "a27336")
     with finish("Weathered"):
         # Rope knots and leather lacings.
         for i in range(12):
@@ -251,7 +240,7 @@ def hide_drum(s):
             lo = (x + 0.32 * cos(a), 0.532, z + 0.32 * sin(a))
             for b in (-0.245, 0.245):
                 rod(lo, (x + 0.356 * cos(a + b), 0.886, z + 0.356 * sin(a + b)), 0.013, "e0ac6d", 5)
-        strip((x, 0.937, z), (x, 0.961, z), "d9b17c", [(0, 0.334), (1, 0.299)], 16)
+        strip((x, 0.937, z), (x, 0.961, z), "b38355", [(0, 0.334), (1, 0.299)], 16)
         # Three tapering russet claw cuts on the stretched hide.
         at = panel(x, 0.963, z, tau / 4)
         for i in (-1, 0, 1):
@@ -266,8 +255,36 @@ def hide_drum(s):
                 ],
                 0,
                 0.006,
-                "a52a1c",
+                "783725",
             )
+    if s > 0:
+        # Lean this drum inward on a wooden wedge, with a loose leather tie at the rim.
+        with finish("Timber"):
+            for i in range(3):
+                beam((x+0.128, 0.941, z+0.31), (x+0.141+i*0.024, 0.66+i*0.055, z+0.34), 0.017, "9e6938")
+        pivot = np.array([x, 0.252, z])
+        a = 0.211
+        rotate = np.array([[cos(a), -sin(a), 0], [sin(a), cos(a), 0], [0, 0, 1]])
+        for points, _, _ in faces[start:]:
+            points[:] = (points-pivot) @ rotate.T + pivot
+        box(x+0.125, 0.249, z, 0.21, 0.061, 0.34, brown)
+    else:
+        # Splintered shingle hood shelters the rear half. Leave the drumhead visible.
+        with finish("Timber"):
+            for t in (-1, 1):
+                u = x+t*0.355
+                box(u, 0.251, -0.666, 0.065, 0.785, 0.089, pick(wood))
+                beam((u, 0.853, -0.663), (u, 1.086, -0.488), 0.057, brown)
+            box(x, 1.008, -0.697, 0.816, 0.075, 0.087, brown)
+            for i in range(7):
+                u = x + (i-3)*0.114
+                lip = rand(-0.485, -0.41)
+                edge = [(u-0.055, 1.162, -0.82), (u-0.055, 1.04, lip),
+                        (u+0.055, 1.04, lip), (u+0.055, 1.162, -0.82)]
+                face(edge, pick(wood))
+                for j, a in enumerate(edge):
+                    b = edge[j-1]
+                    face([a, b, (b[0], b[1]-0.037, b[2]), (a[0], a[1]-0.037, a[2])], brown)
 
 
 def standard(s, level):
@@ -341,12 +358,17 @@ def pyre(s):
                 k, m = x + r * cos(a), z + r * sin(a)
                 strip(
                     (k, 0.938, m),
-                    (k + 0.076, 0.934 + h, m - 0.04),
-                    c,
+                    (k + 0.076, 0.934 + h * (0.37 if s < 0 else 1), m - 0.04),
+                    "b34820" if s < 0 else c,
                     [(0, 0.088), (0.45, 0.065), (1, 0.003)],
                     5,
                     rough=0.09,
                 )
+    if s < 0:
+        with finish("Timber"):
+            for j in range(5):
+                box(x + (j-2)*0.123, 0.248, 0.09, 0.115, rand(0.68,0.87), 0.072, "392722")
+            box(x, 0.463, 0.052, 0.693, 0.102, 0.055, "201b19")
 
 
 def draw(level):

@@ -73,9 +73,9 @@ internal static partial class Atlas
             (32, 9, "ruins.authored-forsaken-hall"),
             (32, 6, "ruins.authored-forsaken-fountain"),
             (28, 8, "ruins.authored-forsaken-cage"),
-            (29, 13, "deadwood.authored-forsaken-pears"),
-            (23, 11, "blight.authored-forsaken-sunflowers"),
-            (37, 17, "relic.authored-forsaken-paving"));
+            (29, 11, "deadwood.authored-forsaken-pears"),
+            (25, 12, "blight.authored-forsaken-sunflowers"),
+            (36, 17, "relic.authored-forsaken-paving"));
         // The funeral procession at Lychgate.
         c.Redress(
             (39, 50, "ruins.authored-forsaken-arch"),

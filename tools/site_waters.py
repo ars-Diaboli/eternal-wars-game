@@ -1,6 +1,6 @@
 """Gothic water sites. Y up, south (+Z) is the hero's approach.
 
-Fountains have 6,000 triangles. The spring, well and vortex
+Fountains and the well have 6,000 triangles. The spring and vortex
 have 10,000 triangles each. Keep the low
 pool or well mouth open towards the viewer. Reuse the workshop's stone,
 rope and metal profiles, with separate still, falling and enchanted water.
@@ -237,8 +237,9 @@ def magic_well():
               [(0,.031),(.064,.046),(.281,.053),(.672,.047),(.94,.047),(1,.034)], 9)
         for i in range(9):
             x = -.148+i*.031
-            rod((x,.672,.041), (x+.029,.672,.041), .069, ("b3976c","8e7152","a08157")[i%3], 8)
-        rod((.07,.672,.104), (.07,.394,.104), .015, "a88858", 6)
+            rod((x,.672,.041), (x+.029,.672,.041), .069, ("9b805b","75604b","886842")[i%3], 7)
+        strip((.07,.672,.104),(.07,.507,.104),"967957",[(0,.017),(1,.015)],6)
+        rod((.07,.507,.104), (.07,.394,.104), .016, "534531", 6)
     rod((-.461,.672,.041), (-.461,.598,.223), .022, iron, 6)
     rod((-.466,.598,.223), (-.38,.598,.223), .026, bark, 7)
     for s in (-1,1):
@@ -246,7 +247,7 @@ def magic_well():
     drum(.07,.104,bark,[(.19,.061),(.314,.074)],10)
     drum(.07,.104,"2a251f",[(.314,.062),(.317,.063)],10)
     drum(.07,.104,iron,[(.294,.074),(.31,.075)],10)
-    # Pitched, patinated metal roof, standing seams and pointed timber gables.
+    # Short slate courses leave the windlass exposed below a copper ridge.
     ridge = -.263
     for s in (-1,1):
         edge = ridge+s*.221
@@ -254,20 +255,21 @@ def magic_well():
             x = -.423+i*.094
             a = (x,.84,edge)
             b = (x,1.139,ridge)
-            with finish("Alloy"):
-                beam(a,b,.094,rng.choice(patina),.23)
-                rod((x-.044,.852,edge), (x-.044,1.15,ridge), .009, "837348", 5)
+            mid = (x,.992,ridge+.114*s)
+            upper = (x,1.006,ridge+.123*s)
+            beam(a,mid,.096,rng.choice(("584f4d","565456","534749")),.19)
+            beam(upper,b,.094,rng.choice(("666160","52575d","514946")),.23)
         for x in (-.456,.456):
             beam((x,.825,edge), (x,1.13,ridge), .04, bark)
         beam((-.48,.821,edge), (.48,.821,edge), .046, bark)
         beam((s*.458,.822,-.48),(s*.458,.822,-.046),.045,bark)
         # A small pointed dormer breaks the long roof plane.
-        with finish("Alloy"):
-            for end in (-1,1):
-                face([(0,1.107,edge), (end*.192,.843,edge), (0,1.107,ridge+s*.038)]
-                     [::s*end], "446563")
+        for end in (-1,1):
+            face([(0,1.107,edge), (end*.192,.843,edge), (0,1.107,ridge+s*.038)]
+                 [::s*end], "514249")
         lancet(0,edge+.009*s)
-    rod((-.475,1.14,ridge), (.475,1.14,ridge), .025, bronze, 7)
+    with finish("Alloy"):
+        rod((-.475,1.14,ridge), (.475,1.14,ridge), .033, patina[1], 7)
     wet_masonry(limestone,.411)
     draw_shelf()
     waterline(limestone,.239)
@@ -307,17 +309,23 @@ def fountain(magic):
         if i%2 == 0:
             splash(.335*sin(a), .161, .335*cos(a), .048)
     if magic:
-        # Bronze claw reliquary, pale amethyst centre, tall dark tracery.
+        # A pierced stone finial surrounds the light. Dark mineral stains
+        # follow the runnels cut under the widest jets.
         drum(0,z,colors[1],[(.56,.116),(.708,.096),(.74,.136),(.777,.136)],8)
         with finish("Mana"):
-            drum(0,z,"9c91c8",[(.732,.041),(.842,.12),(.991,.098),(1.198,.003)],7)
-        for i in range(5):
-            a = tau*i/5
-            toe, knee, pointy = [point(0,z,a,r,y) for r,y in ((.08,.67),(.162,.838),(.112,1.067))]
-            strip(toe,knee,"48434c",[(0,.045),(1,.037)],6)
-            strip(knee,pointy,"584d54",[(0,.044),(.77,.019),(1,.002)],6)
-            with finish("Alloy"):
-                strip(knee,pointy,bronze,[(.08,.044),(.168,.046)],6)
+            drum(0,z,"9380be",[(.768,.068),(.865,.053),(.993,.001)],7)
+        for i in range(4):
+            a=tau*i/4
+            foot=point(0,z,a,.113,.723)
+            spring=point(0,z,a,.137,.936)
+            strip(foot,spring,"716770",[(0,.035),(.85,.024),(1,.039)],6)
+            for s in (-1,1):
+                beam(spring,point(0,z,a+s*tau/8,.059,1.069),.043,"827878")
+        drum(0,z,"61575e",[(1.038,.067),(1.094,.088),(1.207,.014)],7)
+        for i in (0,3,6):
+            a=tau*i/8
+            beam(point(0,z,a,.262,.652),point(0,z,a,.276,.577),.034,"49394a")
+            beam(point(0,z,a,.276,.577),point(0,z,a,.131,.503),.026,"453943")
     else:
         drum(0,z,"b9ad92",[(.611,.09),(.725,.077),(.763,.046),(.929,.051),(.978,.098)],10)
         for i in range(6):
@@ -327,9 +335,15 @@ def fountain(magic):
                       rng.choice(patina),[(0,.034),(.57,.049),(1,.003)],6)
             def upper(t):
                 return point(0,z,a,.04+.141*t,.945+.428*t-.733*t*t)
-            flow(upper,.015,"aed3c4",count=6)
+            flow(upper,.015,"aed3c4",count=5)
         with finish("Alloy"):
             drum(0,z,bronze,[(.939,.043),(1.023,.053),(1.138,.004)],8)
+        # Droplets break over a worn joint on the front lip.
+        flow(lambda t:(.078+.024*t,.188-.139*t*t,.365+.113*t),.021,"8db6a9","Cascade",6)
+        for x in (-.033,.132):
+            fringe(x,.393,.021,.141)
+        for i in range(3):
+            stone(-.097+.085*i,.036,.425,.065,rand(.062,.131),"4c5648",n=5)
     wet_masonry(colors,.439)
     # Buttresses support short stone chutes on the four diagonals.
     for i in range(4):
@@ -365,6 +379,19 @@ def vortex():
     course(0,.08,.01,.046,.414,.061,slate,20,.5,1.86)
     course(0,.08,.054,.047,.435,.081,slate,22,depth=1.86)
     water(0,.08,.083,.374,("141329","252449","423d70","251f3d"),1.96,"Mana",.027)
+    # A jagged raised shaft around the rising stream. Cracked ribs brace the
+    # near rim against the two rear piers, leaving the central funnel free.
+    course(0,-.183,.074,.184,.284,.064,slate,11,.5,1.036,chipped=True)
+    drum(0,-.183,"1b1a28",[(.086,.199),(.105,.216)],12)
+    with finish("Mana"):
+        drum(0,-.183,"76649f",[(.093,.09),(.114,.129)],10)
+    for s in (-1,1):
+        arch=[(.323,.126,.177),(.348,.392,.11),(.361,.554,-.047),
+              (.335,.69,-.224),(.305,.78 if s<0 else .646,-.44)]
+        for a,b in zip(arch,arch[1:]):
+            strip((s*a[0],*a[1:]),(s*b[0],*b[1:]),rng.choice(slate),
+                  [(0,.072),(.869,.051),(1,.061)],6,rough=.13)
+        beam((s*.301,.275,.109),(s*.261,.174,-.087),.065,iron)
     # Broken dressed stones at the submerged edge. Narrow splashes against
     # their inner faces take the same animated highlights as the current.
     for i in range(18):

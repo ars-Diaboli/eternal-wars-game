@@ -28,6 +28,43 @@ public class ObstacleFillerTests
         Assert.Contains(catalog.Get("scenery.hamlet.village-oven"), pieces.Definitions);
     }
 
+    [Theory]
+    [InlineData(RuralScenery.Oven, "scenery.hamlet.hearth-cottage", "scenery.rock.medium")]
+    [InlineData(RuralScenery.Rick, "scenery.hamlet.hay-barn", "scenery.rock.small")]
+    public void WorkingPropsTradeOnlyMatchingCellsAndDoNotRepeatAcrossTheLane(string prop, string roof, string stone)
+    {
+        var template = Shipped("duel");
+        var map = GeneratedMap.From(TerrainPainter.Paint(template, ZoneLayouter.Layout(template, 96, 2), 2));
+        Scenery Add(string id, int x, int y)
+        {
+            var item = map.Add(new Scenery(map.NextId(), map.Definition(id), new MapPosition(x, y)));
+            foreach (var (position, _) in item.OccupiedCells()) map.Map.SetTerrain(position, TerrainType.Grass);
+            return item;
+        }
+
+        Add(roof, 12, 12);
+        var target = Add(stone, 12, 16);
+        Add(prop, 12, 23);
+        Add(prop, 15, 23);
+        Add(stone, 14, 16);
+        var well = Add("scenery.farmyard.well-sweep", 12, 26);
+        var cells = map.Objects.SelectMany(o => o.OccupiedCells()).ToArray();
+
+        RuralScenery.Arrange(map);
+
+        Assert.Equal(target.Id, Assert.Single(map.Objects, o => o.Definition.Id == prop).Id);
+        Assert.Equal(cells, map.Objects.SelectMany(o => o.OccupiedCells()).ToArray());
+        Assert.Contains(well, map.Objects);
+    }
+
+    [Fact]
+    public void AStrawStackDoesNotJustifyAnOvenOrAnotherStack()
+    {
+        var rick = MapObjectCatalog.Default.Get(RuralScenery.Rick);
+        Assert.False(RuralScenery.Supports(RuralScenery.Oven, rick));
+        Assert.False(RuralScenery.Supports(RuralScenery.Rick, rick));
+    }
+
     [Fact]
     public void QuarryUsesTheExistingMineAndRejectsAnIsolatedAccent()
     {

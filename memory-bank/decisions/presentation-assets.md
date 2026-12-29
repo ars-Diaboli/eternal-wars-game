@@ -63,8 +63,8 @@
 | [808](#adr-808-model-every-town-building-level-and-join-the-streets-to-the-painted-skyline-2026-12-28) | Model every town building level and join the streets to the painted skyline (2026-12-28) | implemented, superseded in part by ADR-809 |
 | [809](#adr-809-open-the-edges-of-every-town-screen-to-the-landscape-2026-12-28) | Open the edges of every town screen to the landscape (2026-12-28) | implemented |
 | [810](#adr-810-ground-adventure-sites-and-wear-their-approaches-2026-12-28) | Ground adventure sites and wear their approaches (2026-12-28) | implemented |
-| [811](#adr-811-scale-hamlet-scenery-against-the-tree-canopy-2026-12-28) | Scale hamlet scenery against the tree canopy (2026-12-28) | proposed |
-| [812](#adr-812-fit-living-trees-and-rural-scenery-against-towns-2026-12-28) | Fit living trees and rural scenery against towns (2026-12-28) | proposed |
+| [811](#adr-811-scale-hamlet-scenery-against-the-tree-canopy-2026-12-28) | Scale hamlet scenery against the tree canopy (2026-12-28) | implemented |
+| [812](#adr-812-fit-living-trees-and-rural-scenery-against-towns-2026-12-28) | Fit living trees and rural scenery against towns (2026-12-28) | implemented |
 | [817](#adr-817-shape-each-town-around-its-terrain-and-turn-buildings-towards-their-streets-2026-12-28) | Shape each town around its terrain and turn buildings towards their streets (2026-12-28) | partly superseded by ADR-826 |
 
 ### ADR-208: Map objects are drawn in batches; captions show nearby or under the pointer (ADR-031, ADR-207, 2026-11-18)
@@ -1025,15 +1025,24 @@ Footprints, travel rules and authored maps stay unchanged.
 
 ### ADR-811: Scale hamlet scenery against the tree canopy (2026-12-28)
 
-**Status**: proposed
+**Status**: implemented
 
-Compare hamlet roofs with the tree canopy so cottages leave nearby props visible.
+Domestic roofs crowded out mature trees and hid nearby props. Use the
+[reviewed scale and clearance](../../docs/technical/asset-pipeline.md#hamlet-scale) for the 26
+selected scenery pieces. Recalculate blocked cells from source outlines so a smaller roof does
+not leave an invisible yard. Keep the six enlarged workshops inside their existing yards by
+limiting their turn and size variation. The fourteen changed masks affect seeded placement,
+so identify generated maps with version 44. Existing map files retain their anchors and orientations.
 
 ### ADR-812: Fit living trees and rural scenery against towns (2026-12-28)
 
-**Status**: proposed
+**Status**: implemented
 
-Use town walls as a second reference for the scale of living trees and rural buildings.
+Use town walls as a second reference for [rural scale](../../docs/technical/asset-pipeline.md#hamlet-scale).
+Apply the eleven selected fits and increase living tree dimensions uniformly by 10% after fitting.
+Keep the bases inside their cells and let crowns project over the edges. Six smaller masks change
+placement eligibility, so use generator version 45. Preserve early access on The Crownlands by
+shifting two anchors inside their former yards. See the [map review](../../docs/papers/scenery-generation-review/README.md).
 
 ### ADR-817: Shape each town around its terrain and turn buildings towards their streets (2026-12-28)
 

@@ -5,7 +5,10 @@
 
 ## Current work
 
-- [School shrines and warcry sites](../docs/design/adventure-map.md#magic) (ADR-825). Check all 24 [models](../docs/technical/asset-pipeline.md#shrines-training-and-service-landmarks) after footprint edits. Verify random school selection in the editor and its resolved emblem in play.
+- [Hamlet and living tree scale](../docs/technical/asset-pipeline.md#hamlet-scale) (ADR-811, ADR-812). Check [town views and generator results](../docs/papers/scenery-generation-review/README.md) when changing yard masks or village composition.
+- [Working yards](../docs/papers/working-yards/README.md) (ADR-813). Check the paired seeds and compose all 16 recipes when changing settlement scenery.
+
+- [School shrines and warcry sites](../docs/design/adventure-map.md#magic) (ADR-825). Check all 24 [models](../docs/technical/asset-pipeline.md#shrines-training-and-service-landmarks) after footprint edits. Compare the [Shadow III approach at both zooms](../docs/papers/interactable-realism/implemented.html#object_shrine_3_dungeon). Verify random school selection in the editor and its resolved emblem in play.
 
 - [Combat detail](../tools/haven/roster/README.md#fitted-size-and-limits) (ADR-824). All 189 creatures use separate battle and travel meshes. Compare both sets with `preview.gd` using `--studio`, then check the affected roster pages in battle.
 
@@ -42,7 +45,7 @@
 - **Graphics targets** (ADR-748, ADR-750, ADR-752). Use the [short integrated checks](../docs/technical/performance.md#game-timing).
   Review [models over budget and below half](../docs/papers/geometry-cell-trial.md#models-by-budget-use) under the [quarter-cell rates](../docs/technical/geometry.md#cell-budget-trial)
   before deciding on enforcement (ADR-774). Defer guards and artifacts. Keep intake checks unchanged.
-  Check [roadside loot](../docs/papers/loot-rework.md) beside the [resources and treasure](../docs/papers/pickup-rework/README.md) at travel distance. Watch the fallen adventurer’s contrast on lava at 720p. Recheck its individual geometry exception against the capped comparison after any mesh change (ADR-763, ADR-798).
+  Check [roadside loot](../docs/papers/loot-rework.md) beside the [resources and treasure](../docs/papers/pickup-rework/README.md) at travel distance. Watch the fallen adventurer’s contrast on lava at 720p. It fits the intake cap but exceeds the provisional cell budget (ADR-763, ADR-798).
   Use the [solid artifact views](../docs/papers/artifact-depth/README.md) when reviewing other named pickups. Check thin edges at 720p, open bands on a turn and matching inventory paint (ADR-799).
   Check the [removable guards and prison](../docs/papers/gothic-guards/README.md) against permanent gates at travel zoom. Preserve the lock shapes, quest seal and rider clearance on turned placements (ADR-800).
   The [reviewed footprints](../docs/design/adventure-map.md#map-objects) apply to all 16 shipped files and new maps (ADR-803).

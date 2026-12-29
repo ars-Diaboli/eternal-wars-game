@@ -13,12 +13,8 @@ def mantle():
               (.86, .310, -.111, .003, .010), (.915, .305, -.118, .004, .009),
               (.94, .307, -.121, .003, .009), (1, .308, -.124, .002, .005)]
     # A doubled fold inside the binding leaves narrow piping at either edge.
-    extra = [(.052, .149, -.016, .009, .027), (.19, .207, -.026, .012, .028),
-             (.32, .257, -.044, .008, .022), (.46, .291, -.067, .007, .019),
-             (.62, .306, -.087, .006, .013), (.805, .304, -.105, .004, .01),
-             (.90, .306, -.115, .002, .009), (.95, .306, -.121, .002, .006)]
-    course = sorted(course+extra)
-    segments = 22
+    course = sorted(course+[(.052, .149, -.016, .009, .027), (.19, .207, -.026, .012, .028)])
+    segments = 12
     strips = []
     for i in range(segments+1):
         u = 2*i/segments-1
@@ -36,22 +32,33 @@ def mantle():
             z = start+(stop-start)*t+.012*sin(8*u-6*t)*t
             z += tear if t == 1 else min(0,tear)*t**9
             h = y + fold*(.52+.48*ripple) + .002*cos(11*u+7*t)
+            # A rolled pleat under the lower shoulder folds the frayed edge
+            # over itself where the shoulder catches the fabric.
+            tuck = max(0,1-abs(t-.19)*4)*max(0,1-abs(u+.68)*3.6)
+            x += .061*tuck
+            h += .054*tuck
             strip.append((x, max(.0001,h), z))
         strips.append(strip)
     for i,(a,b) in enumerate(zip(strips,strips[1:])):
         for j,(t,*_) in enumerate(course[:-1]):
             hem = t == .915
             wear = .82+.13*cos(i*2.7+j*.38)+.08*sin(i*3.1)
-            hue = "b47d48" if hem else "53192a" if t in (.90,.94) else "85263c"
+            hue = "b47d48" if hem else "53192a" if t == .94 else "85263c"
             if hem and i in (2,6,segments-4):
                 hue = "702232"
             faces.append(([a[j],a[j+1],b[j+1],b[j]],color(hue)*wear,"cloth"))
 
 
-def remains(detailed=True):
+def remains():
     from pickup_remains import armour_and_limbs
     from pickup_skull import fallen_head
 
     mantle()
-    armour_and_limbs(detailed)
-    fallen_head(detailed)
+    armour_and_limbs()
+    fallen_head()
+    # Torn patches of compacted soil skirt the shoulder, hip and heel.
+    for x,z,w,d in ((.126,-.17,.094,.122),(.182,.157,.082,.14),
+                    (.174,.344,.056,.139),(-.113,.447,.072,.054)):
+        rim = [(x+w*cos(i*.785),.001,z+d*sin(i*.785)) for i in range(8)]
+        for i in range(8):
+            faces.append(([rim[i],rim[i-1],(x,.011,z)],color(("46372a","3c3025","564636")[i%3]),"soil"))

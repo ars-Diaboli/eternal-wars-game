@@ -59,18 +59,20 @@ def footing():
     for s in (-1, 1):
         for i in range(3):
             m.rubble(centre+.372+i*.058, 0, s*(.217-i*.024), .044, .079, m.pick(stone))
-    m.rod((centre, 0, 0), (centre, .174, 0), .373, "665953", 12)
+    # Dark mortar shows through the open joints between the two courses.
+    m.rod((centre, 0, 0), (centre, .187, 0), .397, "514840", 12)
     for row in range(2):
         for i in range(bays):
             a = (i-row*.5)*pitch
-            course(a+.006, a+pitch-.006, .305, m.rand(.453, .47)-.031*row,
-                   row*.096, .095, m.pick(stone), .016)
+            high = row and i != 0
+            course(a+.018, a+pitch-.018, .305, m.rand(.453, .47)-.031*row,
+                   row*.116, .184 if high else .109, m.pick(stone), .023)
     # Interior drainage grating visible between the bars.
     with finish("Alloy"):
         for i in range(-3, 4):
             z = i*.08
             x = (.315**2-z*z)**.5
-            m.face([(centre+s*x, .178, z+t*.027) for s, t in ((-1, 1), (1, 1), (1, -1), (-1, -1))],
+            m.face([(centre+s*x, .191, z+t*.027) for s, t in ((-1, 1), (1, 1), (1, -1), (-1, -1))],
                    m.pick(steel))
 
 
@@ -90,14 +92,12 @@ def tracery(a):
 
 def rib(a, main):
     radius = .031 if main else .022
-    # Run each bar into a curved roof rib with a drawn-out return below the lifting eye.
-    m.strip(radial(a, .354, .201), radial(a, .354, .977), m.pick(steel) if main else "95897c",
-            [(0, radius*1.12), (.48, radius*.93), (1, radius)], 5, a, .055)
-    path = [(.354, .936), (.35, 1.016), (.321, 1.103), (.267, 1.189),
-            (.154, 1.292), (.093, 1.36), (.065, 1.432)]
+    # Square bars socket directly into the masonry. The short iron roof
+    # folds at the shoulder and runs straight to the lift eye.
+    m.rod(radial(a,.354,.266),radial(a,.354,.977),radius,m.pick(steel) if main else "877d74",4)
+    path = [(.354, .936), (.354, 1.082), (.194, 1.254), (.065, 1.364)]
     forging([radial(a, r, y) for r, y in path], (-sin(a), 0, cos(a)), radius,
             "a09585" if main else m.pick(steel), 4)
-    m.rod(radial(a, .354, .849), radial(a, .354, .896), radius+.012, m.pick(rust), 4)
     m.rod(radial(a, .388, .929), radial(a, .42, .929), .021, bronze, 4)
     if main:
         # Lancet finials outside the load-bearing shoulder.
@@ -115,9 +115,10 @@ def lock():
         m.rod((-.15, y-.023, -.18), (-.15, y+.089, -.18), .036, edge, 6)
         for s in (-1, 1):
             m.rod((-.119, y+.028, .129*s), (-.098, y+.028, .129*s), .021, gilt, 6)
-    m.box(-.132, .507, 0, .078, .301, .089, "493933")
+    # The hasp passes behind the shackle, clear of the tilted brass face.
+    m.box(-.171, .625, 0, .051, .133, .079, "493933")
     tilt = .61
-    at = panel(-.125, .562, 0, tilt, east=True)
+    at = panel(-.058, .562, 0, tilt, east=True)
     loop = [at(-.079, .098, 0)]
     loop.extend(at(-.079*cos(a), .15+.082*sin(a), 0) for a in np.linspace(0, tau/2, 9))
     loop.append(at(.079, .098, 0))
@@ -126,7 +127,7 @@ def lock():
             (.137, -.077), (.137, .085), (.11, .112), (-.11, .112)]
     plate(at, case, -.035, .031, bronze)
     with finish("Weathered"):
-        plate(at, case, .031, .048, "ffdf89", .87)
+        plate(at, case, .031, .048, "ffe298", .87)
     keyhole(at, 10, .048, .91, "261d1e")
     for s in (-1, 1):
         stud(at, .091*s, .056, .048, .016, bronze)
@@ -136,19 +137,18 @@ def lock():
 def prison():
     footing()
     with finish("Alloy"):
-        for h, r, thick, tint in ((.189, .407, .072, "76665a"), (.891, .407, .09, "948576"),
-                                  (1.245, .231, .039, "aa714b")):
+        for h, r, thick, tint in ((.293, .395, .043, "695947"), (.891, .407, .09, "948576"),
+                                  (1.223, .231, .039, "675b53")):
             hoop(h, r, thick, tint)
         for i in range(1, bays):
             rib(i*pitch, i % 2 == 1)
         for i in range(1, bays-1):
             tracery((i+.5)*pitch)
         lock()
-        m.strip((centre, 1.364, 0), (centre, 1.476, 0), bronze,
-                [(0, .099), (.29, .129), (.67, .123), (1, .071)], 10)
-        m.rod((centre, 1.414, 0), (centre, 1.444, 0), .135, m.pick(steel), 10)
-        loop = [(centre+.12*cos(a), 1.554+.116*sin(a), -.042*cos(a)) for a in np.linspace(-tau/4, 3*tau/4, 15)]
-        forging(loop, m.unit(np.array([.042, 0, .12])), .032, edge, 5)
+        m.strip((centre, 1.314, 0), (centre, 1.395, 0), m.pick(steel),
+                [(0, .119), (.52, .117), (1, .073)], 8)
+        loop = [(centre+.073*cos(a), 1.395+.086*sin(a), -.027*cos(a)) for a in np.linspace(0, tau/2, 9)]
+        forging(loop, m.unit(np.array([.027, 0, .073])), .026, edge, 5)
     for i, (points, tint, material) in enumerate(m.faces):
         x, y, z = np.asarray(points).T
         x = x-centre

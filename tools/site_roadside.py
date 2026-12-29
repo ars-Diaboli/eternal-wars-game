@@ -146,19 +146,24 @@ def canvas(x, z, w, d, y, rise, palette):
     for s in (-1, 1):
         for t in (-1, 1):
             a, b = x+s*(w*.5-.045), z+t*(d*.5-.055)
-            box(a, .056, b, .053, y-.112, .056, post)
-            beam((a, y-.261, b), (a-s*.173, y-.066, b), .039, timber)
+            box(a, .056, b, .053, y-.112+.034*s, .056, post)
+            beam((a, y-.261+.034*s, b), (a-s*.173, y-.066, b), .039, timber)
         box(x, y-.124, z+s*(d*.5-.055), w, .054, .049, wood)
         for i in range(12):
             tint = palette[i//2 % len(palette)]
             def point(u, v, hem=0):
-                return (x+w*(u/12-.5), y+rise*(1-v)**1.43-.063*sin(tau*u/24)
-                        +.011*cos(tau*u/2)-hem, z+s*d*v*.5)
+                sag = (.13 if x > 0 else .069)*sin(tau*u/24)
+                return (x+w*(u/12-.5), y+rise*(1-v)**1.43-sag
+                        +.011*cos(tau*u/2)-hem+.034*(u/6-1), z+s*d*v*.5)
             for j in range(4):
                 a, b = j*.25, (j+1)*.25
                 patch = [point(i, a), point(i, b), point(i+1, b), point(i+1, a)]
                 face(patch[::s], tint)
                 face(patch[::-s], tint, .65)
+                if i in (2, 4, 6, 8, 10):
+                    seam = [point(i, a, -.004), point(i, b, -.004),
+                            point(i+.105, b, -.004), point(i+.105, a, -.004)]
+                    face(seam[::s], "594335")
             drop = rand(.068, .102)
             face([point(i, 1), point(i, 1, drop), point(i+1, 1, drop+.018), point(i+1, 1)][::s], tint)
         beam((x+s*(w*.5-.045), y-.062, z-d*.46), (x+s*(w*.5-.045), y+rise-.073, z), .041, wood)
@@ -205,7 +210,7 @@ def marketplace():
 
     apron()
     counting_house()
-    canvas(0, -.395, 1.844, .985, 1.063, .39, ("a66032", "bf965a", "99422b"))
+    canvas(0, -.395, 1.844, .985, 1.063, .39, ("8a5133", "a4885b", "7c3526"))
     # Project the covered counters into both forward cells. Raise the buyer's side.
     for s in (-1, 1):
         x = s*.481

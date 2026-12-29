@@ -119,6 +119,8 @@ public static class ObstacleFiller
 
             sources[zone] = Scatter(map, zone, target, existing.Count, scenery, random, density, taken.Flooded(zone), largeGoal: target / 2, groups: districts);
         }
+
+        RuralScenery.Arrange(map);
     }
 
     /// <summary>

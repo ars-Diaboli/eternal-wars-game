@@ -5,7 +5,7 @@ from pickup_parts import bark, bronze, color, dark, faces, iron, rand, rotate, r
 
 
 def pandora():
-    shadow, brass, gold, edge = "673d27", "ac7337", "dda450", "ffda84"
+    shadow, brass, gold, edge = "392923", "765741", "ae884b", "e1b572"
 
     def panel(points, tint, finish=bronze):
         faces.append((points, color(tint)*rand(.89, 1.07), finish))
@@ -63,14 +63,14 @@ def pandora():
              (0,.309,.338,.046,.017), (0,.347,.33,.041,.018),
              (0,.403,.277,.023,.023), (0,.499,.182,.014,.017),
              (0,.563,.121,.023,.019)], (shadow, gold, brass, shadow))
-        if i:
+        if i and i != 5:
             for s in sides:
                 rib([(s*.024,.339,.33,.016,.009), (s*.079,.37,.277,.012,.014),
                      (s*.056,.441,.214,.009,.012), (s*.016,.509,.166,.012,.01)],
                     (shadow, brass, gold, shadow))
             # A pointed finial rises from the shoulder of each clasp.
             rib([(0,.283,.347,.018,.011), (0,.351,.344,.037,.016),
-                 (0,.415,.314,.023,.018), (0,.482,.276,.002,.003)],
+                 (0,.415,.314,.023,.018), (.011*sin(i),.455+.035*cos(i*2),.276,.004,.003)],
                 (brass, edge, gold, shadow), raised=True)
         rotate(start, i*pi/4)
 
@@ -78,17 +78,17 @@ def pandora():
     # that the red remains visibly divided at normal travel zoom.
     for j, (y, w, d, tint, finish) in enumerate([
         (.49,.12,.089,"281922",dark), (.568,.186,.118,shadow,bronze),
-        (.606,.202,.131,brass,bronze), (.628,.183,.121,gold,bronze),
-        (.636,.165,.108,edge,bronze), (.627,.151,.093,shadow,bronze),
-        (.631,.143,.087,"301224",dark), (.655,.112,.071,"de0f30",ruby),
-        (.667,.067,.053,"fb3235",ruby)]):
+        (.606,.202,.131,"353336",iron), (.628,.183,.121,"69625a",iron),
+        (.636,.165,.108,"484142",iron), (.647,.151,.048,"30282b",iron),
+        (.631,.143,.046,"301224",dark), (.644,.112,.035,"de0f30",ruby),
+        (.652,.067,.029,"fb3235",ruby)]):
         rim = [(w*sin(a), y, d*cos(a)*(1-.37*sin(a)**2))
                for a in (i*tau/20 for i in range(20))]
         if j:
             band(row, rim, tint, finish)
         row = rim
     panel(row, "e92131", ruby)
-    for j, (y, w, d) in enumerate([(.647,.026,.076),(.67,.022,.054),(.676,.014,.038)]):
+    for j, (y, w, d) in enumerate([(.639,.019,.036),(.654,.014,.027),(.657,.008,.022)]):
         rim = [(w*sin(i*pi/4), y, d*cos(i*pi/4)) for i in range(8)]
         if j:
             band(row, rim, "100b18", dark)
@@ -142,4 +142,5 @@ def pandora():
            (0,-.062,.066)], "422119", bark)
     rotate(mask, -.89, 0)
     for pts, *_ in faces[mask:]:
-        pts += (0,.403,.265)
+        pts *= .75
+        pts += (0,.385,.299)

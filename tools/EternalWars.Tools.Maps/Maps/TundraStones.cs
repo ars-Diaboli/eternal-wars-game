@@ -106,14 +106,14 @@ internal static partial class Atlas
         c.Redress(
             (77, 44, "farmyard.authored-fell-camp"),
             (83, 41, "farmyard.authored-fell-platform"),
-            (81, 41, "farmyard.authored-fell-hide"),
-            (83, 43, "farmyard.authored-fell-herbs"),
+            (79, 40, "farmyard.authored-fell-hide"),
+            (82, 45, "farmyard.authored-fell-herbs"),
             (81, 40, "farmyard.authored-fell-peat"));
         // The abandoned defences of the west camp.
         c.Redress(
-            (8, 38, "ruins.authored-fell-fort"),
+            (5, 38, "ruins.authored-fell-fort"),
             (7, 40, "ruins.authored-fell-palisade"),
-            (10, 40, "ruins.authored-fell-hearth"));
+            (10, 39, "ruins.authored-fell-hearth"));
         // Surveyors test the stones at the moot.
         c.Redress(
             (52, 54, "farmyard.authored-fell-survey"),
@@ -125,7 +125,7 @@ internal static partial class Atlas
         c.Redress(
             (38, 15, "outcrop.authored-fell-slump"),
             (37, 17, "outcrop.authored-fell-stripe"),
-            (39, 12, "thicket.authored-fell-birch"),
+            (39, 11, "thicket.authored-fell-birch"),
             (38, 14, "thicket.authored-fell-juniper"),
             (42, 17, "thicket.authored-fell-crowberry"));
 

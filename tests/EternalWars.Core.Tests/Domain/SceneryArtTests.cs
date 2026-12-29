@@ -16,6 +16,19 @@ public class SceneryArtTests
 
     private static MapObjectDefinition Row(string id) => MapObjectCatalog.Default.Get(id);
 
+    [Theory]
+    [InlineData(BuiltInMapObjects.Arena)]
+    [InlineData(BuiltInMapObjects.DragonCity)]
+    public void LargerSitesLeaveTheOlderWalkInApproachClear(string id)
+    {
+        var current = Row(id);
+        var legacy = BuiltInMapObjects.Legacy(current);
+        Assert.True(current.Footprint.IsAdjacent);
+        Assert.False(legacy.Footprint.IsAdjacent);
+        Assert.Equal(1.1f, MapObjectScale.AfterFit(current));
+        Assert.Equal(1f, MapObjectScale.AfterFit(legacy));
+    }
+
     [Fact]
     public void ResourceSitesTurnBothWaysAndStayClearOfTheApproach()
     {
@@ -506,7 +519,7 @@ public class SceneryArtTests
     public void AFrontFacingModel_TurnsWithin45Degrees_OfTheWayItsPieceLies()
     {
         var map = new AdventureMap(30, 30, fill: TerrainType.Highlands);
-        var front = Art.Models.First(m => m.Row is not null && m.Facing == SceneryFacing.Front && Row(m.Row).Footprint.OccupiedCells.Count == 1);
+        var front = Art.Models.Single(m => m.Model == "rural_warp_loom");
 
         foreach (var turns in new[] { 0, 1, 3 })
         {
@@ -514,6 +527,45 @@ public class SceneryArtTests
             Assert.All(drawn, d => Assert.True(Off(d.Turn, turns / 4f) <= SceneryDressing.FrontJitter + 1e-4f, $"{d.Turn} for {turns}"));
             Assert.All(drawn, d => Assert.Equal(1f, d.Brightness));
             Assert.True(drawn.Max(d => Off(d.Turn, turns / 4f)) > SceneryDressing.FrontJitter / 2, "not all the same way");
+        }
+    }
+
+    [Fact]
+    public void LivingTrees_GrowAfterFittingIncludingObstacleArt()
+    {
+        Assert.All(Art.Models.Where(m => m.Role == SceneryRole.Tree), m => Assert.Equal(1.1f, m.TreeGrowth));
+        Assert.All(Art.Models.Where(m => m.Role is SceneryRole.DeadTree or SceneryRole.Shrub or SceneryRole.Clutter),
+            m => Assert.Equal(1f, m.TreeGrowth));
+        foreach (var name in new[] { "wild_pine_black", "farm_apple_tree", "cropland_pear", "obstacle_flat_top", "obstacle_date_palm" })
+            Assert.Equal(1.1f, Art.Models.Single(m => m.Model == name).TreeGrowth);
+    }
+
+    [Fact]
+    public void HamletYards_KeepTheirFacingAndClearance()
+    {
+        var map = new AdventureMap(32, 32);
+        var workshops = Art.Models.Where(m => m.Model.StartsWith("workshop_", StringComparison.Ordinal) && m.Scale > 0.9f).ToArray();
+        Assert.Equal(8, workshops.Length);
+        foreach (var workshop in workshops)
+        {
+            Assert.Equal(4, Row(workshop.Row!).Footprint.OccupiedCells.Count);
+            for (var x = 0; x < 30; x++)
+            {
+                var piece = Assert.Single(Dress(map, workshop.Row!, x, 5, new Orientation(1, true)));
+                Assert.True(piece.Mirrored);
+                Assert.InRange(piece.Size, 0.96f, 1.04f);
+                Assert.InRange(Off(piece.Turn, 0.25f) * 360, 0f, 6.001f);
+            }
+        }
+
+        foreach (var id in new[] { "scenery.hamlet.charcoal-hut", "scenery.hamlet.woodcutter-lodge" })
+        {
+            Assert.Single(Row(id).Footprint.OccupiedCells);
+            for (var x = 0; x < 30; x++)
+            {
+                var hut = Assert.Single(Dress(map, id, x, 5));
+                Assert.InRange(Off(hut.Turn, 0f) * 360, 2.99f, BuildingLayout.MaxDegrees + 0.001f);
+            }
         }
     }
 

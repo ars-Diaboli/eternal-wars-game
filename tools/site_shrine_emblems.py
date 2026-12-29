@@ -1,4 +1,4 @@
-"""School emblems in relief, with the icon's top pointing up the tilted disk."""
+"""School reliefs for the field shrines, in local coordinates of the recessed panel."""
 
 from math import cos, hypot, sin, tau
 
@@ -47,17 +47,17 @@ def light(at):
     for i in range(12):
         t = tau * i / 12
         c, s = cos(t), sin(t)
-        L = 0.927 if i % 2 == 0 else 0.707
+        L = (0.881 if i % 2 == 0 else 0.667) - 0.026 * (i % 3)
         emboss(
             at,
             [
                 (x * c - y * s, x * s + y * c, -x * c - y * s, -x * s + y * c)
                 for x, y in [(-0.087, 0.334), (-0.121, 0.427), (-0.007, L)]
             ],
-            "fff5b4",
-            "eda129",
-            0.053,
-            0.052,
+            "d5ad5d",
+            "ac6831",
+            0.044,
+            0.027,
         )
     jewel(at, 0, 0, 0.409, 0.409, 18, 0.108, 0.028, "b66828", "ffd04c")
     with finish("Glow"):
@@ -95,8 +95,8 @@ def nature(at):
             (-0.097, 0.627, 0.496, 0.611),
             (0.452, 0.799, 0.478, 0.797),
         ],
-        "9ed849",
-        "569e3b",
+        "8aab50",
+        "476938",
         0.071,
         0.054,
     )
@@ -117,15 +117,15 @@ def nature(at):
 
 
 def arcana(at):
-    n = 28
+    n = 16
     emboss(
         at,
         [
             ((0.59) * cos(t), (0.59) * sin(t), 0.673 * cos(t), 0.673 * sin(t))
             for t in (tau * i / n for i in range(n + 1))
         ],
-        "8acfff",
-        "caecff",
+        "7a93ae",
+        "a1b7cf",
         0.041,
         0.018,
     )
@@ -139,8 +139,8 @@ def arcana(at):
                 (x * c - y * s, x * s + y * c, -x * c - y * s, -x * s + y * c)
                 for x, y in [(-0.091, 0.139), (-0.113, 0.224), (-0.007, L)]
             ],
-            "e0f6ff",
-            "549df6",
+            "dfc785",
+            "83b8dd",
             0.074,
             0.054,
         )
@@ -150,41 +150,40 @@ def arcana(at):
 
 
 def death(at):
-    # The skull has an underhung, upward-curving bone gorget.
-    arc = []
-    for i in range(17):
-        t = -1.42 + 2.84 * i / 16
-        a = 0.655 + 0.155 * (abs(t) / 1.42) ** 2
-        arc.append((a * sin(t), -a * cos(t), 0.838 * sin(t), -0.838 * cos(t)))
-    emboss(at, arc, "c5afa1", "957760", 0.057, 0.031)
+    # A stone death mask with a long cheek plane and a broken edge under the jaw.
+    with finish("Weathered"):
+        mask(at)
+
+
+def mask(at):
     flame(
         at,
         [
-            (-0.53, -0.196, 0.196),
-            (-0.385, -0.273, 0.273),
-            (-0.23, -0.264, 0.264),
-            (-0.143, -0.488, 0.488),
-            (0.038, -0.451, 0.451),
-            (0.277, -0.547, 0.547),
-            (0.534, -0.485, 0.485),
-            (0.736, -0.296, 0.296),
-            (0.80, -0.101, 0.101),
+            (-0.691, -0.149, 0.089),
+            (-0.635, -0.215, 0.194),
+            (-0.486, -0.256, 0.273),
+            (-0.232, -0.277, 0.29),
+            (-0.143, -0.463, 0.463),
+            (0.004, -0.388, 0.388),
+            (0.281, -0.46, 0.46),
+            (0.545, -0.417, 0.417),
+            (0.757, -0.261, 0.261),
+            (0.832, -0.106, 0.106),
         ],
-        "eee7c3",
-        "d3be99",
+        "c8ba94",
+        "aa9c81",
         0.083,
         0.026,
     )
     for side in (-1, 1):
-        x = 0.253 * side
-        jewel(at, x, 0.146, 0.166, 0.155, 8, 0.11, 0.013, "66413b", "241f26")
-        stroke(at, [(0.065 * side, 0.246), (0.208 * side, 0.335), (0.386 * side, 0.341)], 0.047, "e5d6b8", 0.122)
-        with finish("Glow"):
-            jewel(at, x, 0.116, 0.069, 0.061, 6, 0.138, 0.016, "236039", "62dc82")
-    flame(at, [(-0.144, -0.084, 0.084), (0.031, -0.018, 0.018)], "362229", "37262a", 0.121, 0.005)
-    stroke(at, [(-0.216, -0.316), (0, -0.339), (0.216, -0.316)], 0.026, "543d32", 0.128)
-    for x in (-0.123, -0.042, 0.042, 0.123):
-        stroke(at, [(x, -0.243), (x, -0.389)], 0.012, "6b5043", 0.137)
+        x = 0.214 * side
+        jewel(at, x, 0.124, 0.155, 0.181, 7, 0.112, 0.006, "4c3b35", "1a1517")
+        stroke(at, [(0.05 * side, 0.206), (0.208 * side, 0.329), (0.386 * side, 0.341)], 0.063, "cfc1a6", 0.166)
+        stroke(at, [(0.149*side, -0.239), (0.314*side, -0.113), (0.401*side, -0.062)], 0.046, "928569", 0.164)
+    flame(at, [(-0.238, -0.091, 0.091), (-0.007, -0.027, 0.027)], "362229", "37262a", 0.121, 0.005)
+    stroke(at, [(-0.227, -0.424), (0, -0.391), (0.216, -0.411)], 0.025, "422f28", 0.128)
+    for x in (-0.144, -0.035, 0.06, 0.136):
+        stroke(at, [(x, -0.321), (x, -0.453)], 0.015, "5b4d43", 0.137)
 
 
 def chaos(at):
@@ -301,7 +300,7 @@ def shadow(at):
 
 
 def unknown(at):
-    """The editor shows a raised gilded question mark until the school is set."""
+    """Thin metal inlay and a bright stone until the school is set."""
     turns = [
         (-0.425, 0.285),
         (-0.384, 0.513),
@@ -315,9 +314,10 @@ def unknown(at):
         (0, -0.172),
         (0, -0.318),
     ]
-    stroke(at, turns, 0.115, "ffc855", 0.026)
-    stroke(at, turns, 0.058, "fff4b1", 0.059)
-    jewel(at, 0, -0.637, 0.148, 0.148, 10, 0.095, 0.044, "af783a", "ffeb96")
+    stroke(at, turns, 0.115, "ad7c3c", 0.026)
+    stroke(at, turns, 0.058, "dfc37c", 0.051)
+    with finish("Glow"):
+        jewel(at, 0, -0.637, 0.148, 0.148, 8, 0.079, 0.031, "af783a", "ffe085")
 
 
 def draw(school, at):

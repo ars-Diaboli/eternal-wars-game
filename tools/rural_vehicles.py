@@ -278,12 +278,14 @@ def covered(part, spec):
         for sign in (-1, 1):
             beam(part, (x, spec.deck-.14, sign*edge), (x, spec.deck+.64, sign*edge), .101, .074, dark)
     # Bowed canvas with sag between successive hoops and contrasting selvedges.
-    normals = [up*sin(a) + side*cos(a) for a in np.linspace(0, tau/2, 13)]
+    # Eight facets retain the crown and rim without decimating the shared chassis.
+    facets = 8
+    normals = [up*sin(a) + side*cos(a) for a in np.linspace(0, tau/2, facets+1)]
 
     def arch(x, radius):
         centre = np.array([x, spec.deck+.68, 0.])
         sag = sin(tau*(1+x/end))**2
-        return [centre+n*(radius-.128*sag*n[1]+.046*sin(3*x+2.7*j)*sag*sin(j*tau/24))
+        return [centre+n*(radius-.128*sag*n[1]+.046*sin(3*x+2.7*j)*sag*sin(j*tau/(2*facets)))
                 for j, n in enumerate(normals)]
 
     def radius(j):
@@ -312,7 +314,7 @@ def covered(part, spec):
     for sign in (-1, 1):
         x = end*sign
         rim = arch(x, edge+.141)
-        for i in range(12):
+        for i in range(facets):
             part.stem(rim[i], rim[i+1], .026, dark, 5)
         for i in range(4):
             width = edge*(1-.09*abs(i-1))

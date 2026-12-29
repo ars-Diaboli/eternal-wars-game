@@ -1,0 +1,535 @@
+﻿id,base,model,name,mask,W,D,H,direct
+scenery.pond.art-pond-small-green,scenery.pond.small,scenery_pond_small_green,Briar pond (small),BB,1.84832,0.84226,0.81247,0
+scenery.pond.art-pond-medium-green,scenery.pond.medium,scenery_pond_medium_green,Briar pond (medium),BB/BB,1.83078,1.87502,0.7576,0
+scenery.pond.art-pond-large-green,scenery.pond.large,scenery_pond_large_green,Briar pond (large),BBB/BBB,2.87521,1.93239,0.79416,0
+scenery.fissure.art-fissure-short-green,scenery.fissure.short,scenery_fissure_short_green,Briar rift (short),BB,1.914,0.92656,0.39,0
+scenery.fissure.art-fissure-long-green,scenery.fissure.long,scenery_fissure_long_green,Briar rift (long),BBB,2.914,0.94,0.355,0
+scenery.fissure.art-fissure-down-green,scenery.fissure.down,scenery_fissure_down_green,Briar rift (diagonal),B./.B,1.98961,1.97214,0.338,0
+scenery.mound.art-mound-small-green,scenery.mound.small,scenery_mound_small_green,Briar barrow (small),B,0.97057,0.95951,0.739,0
+scenery.mound.art-mound-large-green,scenery.mound.large,scenery_mound_large_green,Briar barrow (large),BB/BB,1.91796,1.90507,0.713,0
+scenery.ruins.art-ruins-small-green,scenery.ruins.small,scenery_ruins_small_green,Briar ruined hut,BB/BB,1.93126,1.98451,1.04,0
+scenery.ruins.art-ruins-medium-green,scenery.ruins.medium,scenery_ruins_medium_green,Briar ruined house,BBB/BBB,2.9281,1.97745,1.21,0
+scenery.ruins.art-ruins-large-green,scenery.ruins.large,scenery_ruins_large_green,Briar ruined keep,BBB/BBB/BBB,2.94338,2.9361,1.21,0
+scenery.wall.art-wall-h2-green,scenery.wall.h2,scenery_wall_h2_green,Briar wall (east-west 2),BB,1.9996,0.54487,1.034,0
+scenery.wall.art-wall-h3-green,scenery.wall.h3,scenery_wall_h3_green,Briar wall (east-west 3),BBB,2.9994,0.54487,1.034,0
+scenery.wall.art-wall-h4-green,scenery.wall.h4,scenery_wall_h4_green,Briar wall (east-west 4),BBBB,3.9992,0.54487,1.034,0
+scenery.wall.art-wall-v2-green,scenery.wall.v2,scenery_wall_v2_green,Briar wall (north-south 2),B/B,0.54487,1.9996,1.034,0
+scenery.wall.art-wall-v3-green,scenery.wall.v3,scenery_wall_v3_green,Briar wall (north-south 3),B/B/B,0.54487,2.9994,1.034,0
+scenery.wall.art-wall-v4-green,scenery.wall.v4,scenery_wall_v4_green,Briar wall (north-south 4),B/B/B/B,0.54487,3.9992,1.034,0
+scenery.wall.art-wall-d2-green,scenery.wall.d2,scenery_wall_d2_green,Briar wall (descending 2),B./.B,2.38488,2.38488,1.034,0
+scenery.wall.art-wall-d3-green,scenery.wall.d3,scenery_wall_d3_green,Briar wall (descending 3),B../.B./..B,3.38468,3.38468,1.034,0
+scenery.wall.art-wall-u2-green,scenery.wall.u2,scenery_wall_u2_green,Briar wall (ascending 2),.B/B.,2.38488,2.38488,1.034,0
+scenery.wall.art-wall-u3-green,scenery.wall.u3,scenery_wall_u3_green,Briar wall (ascending 3),..B/.B./B..,3.38468,3.38468,1.034,0
+scenery.mountain.art-mountain-small-green,scenery.mountain.small,scenery_mountain_small_green,Briar mountain (small),.BB./BBBB/BBB.,3.9482,2.94811,1.22295,0
+scenery.mountain.art-mountain-small-green-spires,scenery.mountain.small,scenery_mountain_small_green_spires,Briar spires (small),.BB./BBBB/BBB.,3.75857,2.9468,1.23701,0
+scenery.mountain.art-mountain-medium-green,scenery.mountain.medium,scenery_mountain_medium_green,Briar mountain (medium),..BB./BBBBB/BBBB.,4.79987,2.99444,1.40345,0
+scenery.mountain.art-mountain-medium-green-spires,scenery.mountain.medium,scenery_mountain_medium_green_spires,Briar spires (medium),..BB./BBBBB/BBBB.,4.9463,2.99444,1.34357,0
+scenery.mountain.art-mountain-large-green,scenery.mountain.large,scenery_mountain_large_green,Briar mountain (large),..BB../.BBBB./BBBBBB/BBBB..,5.85663,3.90268,1.58093,0
+scenery.mountain.art-mountain-large-green-spires,scenery.mountain.large,scenery_mountain_large_green_spires,Briar spires (large),..BB../.BBBB./BBBBBB/BBBB..,5.95088,3.95353,1.64161,0
+scenery.lake.art-lake-medium-green,scenery.lake.medium,scenery_lake_medium_green,Briar lake (medium),.BB./BBBB/.BB.,3.89394,2.91449,0.83461,0
+scenery.lake.art-lake-large-green,scenery.lake.large,scenery_lake_large_green,Briar lake (large),.BBB./BBBBB/BBBBB/.BBB.,4.88503,3.87795,0.87864,0
+scenery.crater.art-crater-medium-green,scenery.crater.medium,scenery_crater_medium_green,Briar crater (medium),BB./BBB/.BB,2.84826,2.8541,0.864,0
+scenery.crater.art-crater-large-green,scenery.crater.large,scenery_crater_large_green,Briar crater (large),.BB./BBBB/BBBB/.BB.,3.8283,3.83871,0.816,0
+scenery.pillars.art-pillars-medium-green,scenery.pillars.medium,scenery_pillars_medium_green,Briar cave pillars (medium),B.B/BBB/B.B,2.97879,2.97927,1.71,0
+scenery.pillars.art-pillars-large-green,scenery.pillars.large,scenery_pillars_large_green,Briar cave pillars (large),B.BB/BBBB/BB.B,3.97239,2.98191,1.77,0
+scenery.mire.art-mire-medium-green,scenery.mire.medium,scenery_mire_medium_green,Briar mire (medium),.BBB/BBBB/BB..,3.90937,2.84461,0.86438,0
+scenery.mire.art-mire-large-green,scenery.mire.large,scenery_mire_large_green,Briar mire (large),.BBB./BBBBB/BB.BB,4.87943,2.89613,0.86604,0
+scenery.pond.art-pond-small-moor,scenery.pond.small,scenery_pond_small_moor,Heather pond (small),BB,1.86884,0.85681,0.73128,0
+scenery.pond.art-pond-medium-moor,scenery.pond.medium,scenery_pond_medium_moor,Heather pond (medium),BB/BB,1.90643,1.89273,0.79949,0
+scenery.pond.art-pond-large-moor,scenery.pond.large,scenery_pond_large_moor,Heather pond (large),BBB/BBB,2.89573,1.93939,0.78461,0
+scenery.fissure.art-fissure-short-moor,scenery.fissure.short,scenery_fissure_short_moor,Heather rift (short),BB,1.914,0.93876,0.359,0
+scenery.fissure.art-fissure-long-moor,scenery.fissure.long,scenery_fissure_long_moor,Heather rift (long),BBB,2.914,0.94,0.355,0
+scenery.fissure.art-fissure-down-moor,scenery.fissure.down,scenery_fissure_down_moor,Heather rift (diagonal),B./.B,1.98931,1.97889,0.408,0
+scenery.mound.art-mound-small-moor,scenery.mound.small,scenery_mound_small_moor,Heather barrow (small),B,0.95518,0.95135,0.698,0
+scenery.mound.art-mound-large-moor,scenery.mound.large,scenery_mound_large_moor,Heather barrow (large),BB/BB,1.90507,1.91796,0.713,0
+scenery.ruins.art-ruins-small-moor,scenery.ruins.small,scenery_ruins_small_moor,Heather ruined hut,BB/BB,1.93126,1.98451,1.04,0
+scenery.ruins.art-ruins-small-moor-tower,scenery.ruins.small,scenery_ruins_small_moor_tower,Heather fallen watchtower (small),BB/BB,1.94339,1.91913,1.21,0
+scenery.ruins.art-ruins-medium-moor,scenery.ruins.medium,scenery_ruins_medium_moor,Heather ruined house,BBB/BBB,2.9281,1.97745,1.21,0
+scenery.ruins.art-ruins-medium-moor-tower,scenery.ruins.medium,scenery_ruins_medium_moor_tower,Heather fallen watchtower (medium),BBB/BBB,2.84408,1.94266,1.21,0
+scenery.ruins.art-ruins-large-moor,scenery.ruins.large,scenery_ruins_large_moor,Heather ruined keep,BBB/BBB/BBB,2.94338,2.9361,1.21,0
+scenery.ruins.art-ruins-large-moor-tower,scenery.ruins.large,scenery_ruins_large_moor_tower,Heather fallen watchtower (large),BBB/BBB/BBB,2.82258,2.9048,1.21,0
+scenery.wall.art-wall-h2-moor,scenery.wall.h2,scenery_wall_h2_moor,Heather wall (east-west 2),BB,1.9996,0.54487,1.034,0
+scenery.wall.art-wall-h3-moor,scenery.wall.h3,scenery_wall_h3_moor,Heather wall (east-west 3),BBB,2.9994,0.54487,1.034,0
+scenery.wall.art-wall-h4-moor,scenery.wall.h4,scenery_wall_h4_moor,Heather wall (east-west 4),BBBB,3.9992,0.54487,1.034,0
+scenery.wall.art-wall-v2-moor,scenery.wall.v2,scenery_wall_v2_moor,Heather wall (north-south 2),B/B,0.54487,1.9996,1.034,0
+scenery.wall.art-wall-v3-moor,scenery.wall.v3,scenery_wall_v3_moor,Heather wall (north-south 3),B/B/B,0.54487,2.9994,1.034,0
+scenery.wall.art-wall-v4-moor,scenery.wall.v4,scenery_wall_v4_moor,Heather wall (north-south 4),B/B/B/B,0.54487,3.9992,1.034,0
+scenery.wall.art-wall-d2-moor,scenery.wall.d2,scenery_wall_d2_moor,Heather wall (descending 2),B./.B,2.38488,2.38488,1.034,0
+scenery.wall.art-wall-d3-moor,scenery.wall.d3,scenery_wall_d3_moor,Heather wall (descending 3),B../.B./..B,3.38468,3.38468,1.034,0
+scenery.wall.art-wall-u2-moor,scenery.wall.u2,scenery_wall_u2_moor,Heather wall (ascending 2),.B/B.,2.38488,2.38488,1.034,0
+scenery.wall.art-wall-u3-moor,scenery.wall.u3,scenery_wall_u3_moor,Heather wall (ascending 3),..B/.B./B..,3.38468,3.38468,1.034,0
+scenery.mountain.art-mountain-small-moor,scenery.mountain.small,scenery_mountain_small_moor,Heather mountain (small),.BB./BBBB/BBB.,3.99375,2.99375,1.23206,0
+scenery.mountain.art-mountain-medium-moor,scenery.mountain.medium,scenery_mountain_medium_moor,Heather mountain (medium),..BB./BBBBB/BBBB.,4.79014,2.9535,1.38418,0
+scenery.mountain.art-mountain-large-moor,scenery.mountain.large,scenery_mountain_large_moor,Heather mountain (large),..BB../.BBBB./BBBBBB/BBBB..,5.85663,3.90268,1.58093,0
+scenery.lake.art-lake-medium-moor,scenery.lake.medium,scenery_lake_medium_moor,Heather lake (medium),.BB./BBBB/.BB.,3.70389,2.77765,0.8256,0
+scenery.lake.art-lake-large-moor,scenery.lake.large,scenery_lake_large_moor,Heather lake (large),.BBB./BBBBB/BBBBB/.BBB.,4.88503,3.87795,0.87864,0
+scenery.crater.art-crater-medium-moor,scenery.crater.medium,scenery_crater_medium_moor,Heather crater (medium),BB./BBB/.BB,2.84826,2.8541,0.864,0
+scenery.crater.art-crater-large-moor,scenery.crater.large,scenery_crater_large_moor,Heather crater (large),.BB./BBBB/BBBB/.BB.,3.8283,3.83871,0.816,0
+scenery.pillars.art-pillars-medium-moor,scenery.pillars.medium,scenery_pillars_medium_moor,Heather cave pillars (medium),B.B/BBB/B.B,2.972,2.9852,1.71,0
+scenery.pillars.art-pillars-large-moor,scenery.pillars.large,scenery_pillars_large_moor,Heather cave pillars (large),B.BB/BBBB/BB.B,3.97239,2.98191,1.77,0
+scenery.mire.art-mire-medium-moor,scenery.mire.medium,scenery_mire_medium_moor,Heather mire (medium),.BBB/BBBB/BB..,3.90937,2.84461,0.86438,0
+scenery.mire.art-mire-large-moor,scenery.mire.large,scenery_mire_large_moor,Heather mire (large),.BBB./BBBBB/BB.BB,4.87943,2.89613,0.86604,0
+scenery.pond.art-pond-small-dry,scenery.pond.small,scenery_pond_small_dry,Amber pond (small),BB,1.88773,0.89635,0.6885,0
+scenery.pond.art-pond-medium-dry,scenery.pond.medium,scenery_pond_medium_dry,Amber pond (medium),BB/BB,1.92617,1.91965,0.77755,0
+scenery.pond.art-pond-large-dry,scenery.pond.large,scenery_pond_large_dry,Amber pond (large),BBB/BBB,2.87521,1.93239,0.79416,0
+scenery.fissure.art-fissure-short-dry,scenery.fissure.short,scenery_fissure_short_dry,Amber rift (short),BB,1.914,0.92362,0.354,0
+scenery.fissure.art-fissure-long-dry,scenery.fissure.long,scenery_fissure_long_dry,Amber rift (long),BBB,2.914,0.94,0.355,0
+scenery.fissure.art-fissure-down-dry,scenery.fissure.down,scenery_fissure_down_dry,Amber rift (diagonal),B./.B,1.98961,1.97214,0.338,0
+scenery.mound.art-mound-small-dry,scenery.mound.small,scenery_mound_small_dry,Amber barrow (small),B,0.95134,0.95604,0.673,0
+scenery.mound.art-mound-large-dry,scenery.mound.large,scenery_mound_large_dry,Amber barrow (large),BB/BB,1.90507,1.91796,0.713,0
+scenery.ruins.art-ruins-small-dry,scenery.ruins.small,scenery_ruins_small_dry,Amber ruined hut,BB/BB,1.93126,1.98451,1.04,0
+scenery.ruins.art-ruins-small-dry-tower,scenery.ruins.small,scenery_ruins_small_dry_tower,Amber fallen watchtower (small),BB/BB,1.94339,1.91913,1.21,0
+scenery.ruins.art-ruins-medium-dry,scenery.ruins.medium,scenery_ruins_medium_dry,Amber ruined house,BBB/BBB,2.9281,1.97745,1.21,0
+scenery.ruins.art-ruins-medium-dry-tower,scenery.ruins.medium,scenery_ruins_medium_dry_tower,Amber fallen watchtower (medium),BBB/BBB,2.84408,1.94266,1.21,0
+scenery.ruins.art-ruins-large-dry,scenery.ruins.large,scenery_ruins_large_dry,Amber ruined keep,BBB/BBB/BBB,2.94338,2.9361,1.21,0
+scenery.ruins.art-ruins-large-dry-tower,scenery.ruins.large,scenery_ruins_large_dry_tower,Amber fallen watchtower (large),BBB/BBB/BBB,2.9048,2.82258,1.21,0
+scenery.wall.art-wall-h2-dry,scenery.wall.h2,scenery_wall_h2_dry,Amber wall (east-west 2),BB,1.9996,0.54487,1.034,0
+scenery.wall.art-wall-h3-dry,scenery.wall.h3,scenery_wall_h3_dry,Amber wall (east-west 3),BBB,2.9994,0.54487,1.034,0
+scenery.wall.art-wall-h4-dry,scenery.wall.h4,scenery_wall_h4_dry,Amber wall (east-west 4),BBBB,3.9992,0.54487,1.034,0
+scenery.wall.art-wall-v2-dry,scenery.wall.v2,scenery_wall_v2_dry,Amber wall (north-south 2),B/B,0.54487,1.9996,1.034,0
+scenery.wall.art-wall-v3-dry,scenery.wall.v3,scenery_wall_v3_dry,Amber wall (north-south 3),B/B/B,0.54487,2.9994,1.034,0
+scenery.wall.art-wall-v4-dry,scenery.wall.v4,scenery_wall_v4_dry,Amber wall (north-south 4),B/B/B/B,0.54487,3.9992,1.034,0
+scenery.wall.art-wall-d2-dry,scenery.wall.d2,scenery_wall_d2_dry,Amber wall (descending 2),B./.B,2.38488,2.38488,1.034,0
+scenery.wall.art-wall-d3-dry,scenery.wall.d3,scenery_wall_d3_dry,Amber wall (descending 3),B../.B./..B,3.38468,3.38468,1.034,0
+scenery.wall.art-wall-u2-dry,scenery.wall.u2,scenery_wall_u2_dry,Amber wall (ascending 2),.B/B.,2.38488,2.38488,1.034,0
+scenery.wall.art-wall-u3-dry,scenery.wall.u3,scenery_wall_u3_dry,Amber wall (ascending 3),..B/.B./B..,3.38468,3.38468,1.034,0
+scenery.mountain.art-mountain-small-dry,scenery.mountain.small,scenery_mountain_small_dry,Amber mountain (small),.BB./BBBB/BBB.,3.99375,2.99375,1.23206,0
+scenery.mountain.art-mountain-medium-dry,scenery.mountain.medium,scenery_mountain_medium_dry,Amber mountain (medium),..BB./BBBBB/BBBB.,4.78949,2.99444,1.36483,0
+scenery.mountain.art-mountain-large-dry,scenery.mountain.large,scenery_mountain_large_dry,Amber mountain (large),..BB../.BBBB./BBBBBB/BBBB..,5.85663,3.90268,1.58093,0
+scenery.lake.art-lake-medium-dry,scenery.lake.medium,scenery_lake_medium_dry,Amber lake (medium),.BB./BBBB/.BB.,3.89394,2.91449,0.83461,0
+scenery.lake.art-lake-large-dry,scenery.lake.large,scenery_lake_large_dry,Amber lake (large),.BBB./BBBBB/BBBBB/.BBB.,4.88503,3.87795,0.87864,0
+scenery.crater.art-crater-medium-dry,scenery.crater.medium,scenery_crater_medium_dry,Amber crater (medium),BB./BBB/.BB,2.84826,2.8541,0.864,0
+scenery.crater.art-crater-large-dry,scenery.crater.large,scenery_crater_large_dry,Amber crater (large),.BB./BBBB/BBBB/.BB.,3.8283,3.83871,0.816,0
+scenery.dune.art-dune-medium-dry,scenery.dune.medium,scenery_dune_medium_dry,Amber dune ridge (medium),BBB../.BBBB,4.83916,1.99444,0.789,0
+scenery.dune.art-dune-large-dry,scenery.dune.large,scenery_dune_large_dry,Amber dune ridge (large),BBB.../.BBBB./...BBB,5.89797,2.95406,0.787,0
+scenery.pillars.art-pillars-medium-dry,scenery.pillars.medium,scenery_pillars_medium_dry,Amber cave pillars (medium),B.B/BBB/B.B,2.9643,2.98459,1.71,0
+scenery.pillars.art-pillars-large-dry,scenery.pillars.large,scenery_pillars_large_dry,Amber cave pillars (large),B.BB/BBBB/BB.B,3.972,2.97513,1.77,0
+scenery.pond.art-pond-small-cold,scenery.pond.small,scenery_pond_small_cold,Rime pond (small),BB,1.85377,0.86761,0.5831,0
+scenery.pond.art-pond-medium-cold,scenery.pond.medium,scenery_pond_medium_cold,Rime pond (medium),BB/BB,1.82253,1.87434,0.70402,0
+scenery.pond.art-pond-large-cold,scenery.pond.large,scenery_pond_large_cold,Rime pond (large),BBB/BBB,2.90141,1.94024,0.7061,0
+scenery.fissure.art-fissure-short-cold,scenery.fissure.short,scenery_fissure_short_cold,Rime rift (short),BB,1.914,0.92362,0.354,0
+scenery.fissure.art-fissure-long-cold,scenery.fissure.long,scenery_fissure_long_cold,Rime rift (long),BBB,2.914,0.94,0.355,0
+scenery.fissure.art-fissure-down-cold,scenery.fissure.down,scenery_fissure_down_cold,Rime rift (diagonal),B./.B,1.98961,1.97214,0.338,0
+scenery.mound.art-mound-small-cold,scenery.mound.small,scenery_mound_small_cold,Rime barrow (small),B,0.9689,0.96718,0.576,0
+scenery.mound.art-mound-large-cold,scenery.mound.large,scenery_mound_large_cold,Rime barrow (large),BB/BB,1.90507,1.91796,0.713,0
+scenery.ruins.art-ruins-small-cold,scenery.ruins.small,scenery_ruins_small_cold,Rime ruined hut,BB/BB,1.98451,1.93126,1.04,0
+scenery.ruins.art-ruins-medium-cold,scenery.ruins.medium,scenery_ruins_medium_cold,Rime ruined house,BBB/BBB,2.9281,1.97745,1.21,0
+scenery.ruins.art-ruins-large-cold,scenery.ruins.large,scenery_ruins_large_cold,Rime ruined keep,BBB/BBB/BBB,2.94338,2.9361,1.21,0
+scenery.wall.art-wall-h2-cold,scenery.wall.h2,scenery_wall_h2_cold,Rime wall (east-west 2),BB,1.9996,0.54487,1.034,0
+scenery.wall.art-wall-h3-cold,scenery.wall.h3,scenery_wall_h3_cold,Rime wall (east-west 3),BBB,2.9994,0.54487,1.034,0
+scenery.wall.art-wall-h4-cold,scenery.wall.h4,scenery_wall_h4_cold,Rime wall (east-west 4),BBBB,3.9992,0.54487,1.034,0
+scenery.wall.art-wall-v2-cold,scenery.wall.v2,scenery_wall_v2_cold,Rime wall (north-south 2),B/B,0.54487,1.9996,1.034,0
+scenery.wall.art-wall-v3-cold,scenery.wall.v3,scenery_wall_v3_cold,Rime wall (north-south 3),B/B/B,0.54487,2.9994,1.034,0
+scenery.wall.art-wall-v4-cold,scenery.wall.v4,scenery_wall_v4_cold,Rime wall (north-south 4),B/B/B/B,0.54487,3.9992,1.034,0
+scenery.wall.art-wall-d2-cold,scenery.wall.d2,scenery_wall_d2_cold,Rime wall (descending 2),B./.B,2.38488,2.38488,1.034,0
+scenery.wall.art-wall-d3-cold,scenery.wall.d3,scenery_wall_d3_cold,Rime wall (descending 3),B../.B./..B,3.38468,3.38468,1.034,0
+scenery.wall.art-wall-u2-cold,scenery.wall.u2,scenery_wall_u2_cold,Rime wall (ascending 2),.B/B.,2.38488,2.38488,1.034,0
+scenery.wall.art-wall-u3-cold,scenery.wall.u3,scenery_wall_u3_cold,Rime wall (ascending 3),..B/.B./B..,3.38468,3.38468,1.034,0
+scenery.mountain.art-mountain-small-cold,scenery.mountain.small,scenery_mountain_small_cold,Rime mountain (small),.BB./BBBB/BBB.,3.70848,2.99375,1.22012,0
+scenery.mountain.art-mountain-small-cold-spires,scenery.mountain.small,scenery_mountain_small_cold_spires,Rime spires (small),.BB./BBBB/BBB.,3.69935,2.99375,1.24834,0
+scenery.mountain.art-mountain-medium-cold,scenery.mountain.medium,scenery_mountain_medium_cold,Rime mountain (medium),..BB./BBBBB/BBBB.,4.79014,2.9535,1.38418,0
+scenery.mountain.art-mountain-medium-cold-spires,scenery.mountain.medium,scenery_mountain_medium_cold_spires,Rime spires (medium),..BB./BBBBB/BBBB.,4.79692,2.99444,1.35639,0
+scenery.mountain.art-mountain-large-cold,scenery.mountain.large,scenery_mountain_large_cold,Rime mountain (large),..BB../.BBBB./BBBBBB/BBBB..,5.79983,3.85436,1.57604,0
+scenery.mountain.art-mountain-large-cold-spires,scenery.mountain.large,scenery_mountain_large_cold_spires,Rime spires (large),..BB../.BBBB./BBBBBB/BBBB..,5.74602,3.89381,1.56222,0
+scenery.lake.art-lake-medium-cold,scenery.lake.medium,scenery_lake_medium_cold,Rime lake (medium),.BB./BBBB/.BB.,3.89394,2.91449,0.83461,0
+scenery.lake.art-lake-large-cold,scenery.lake.large,scenery_lake_large_cold,Rime lake (large),.BBB./BBBBB/BBBBB/.BBB.,4.90999,3.8903,0.72455,0
+scenery.crater.art-crater-medium-cold,scenery.crater.medium,scenery_crater_medium_cold,Rime crater (medium),BB./BBB/.BB,2.84826,2.8541,0.864,0
+scenery.crater.art-crater-large-cold,scenery.crater.large,scenery_crater_large_cold,Rime crater (large),.BB./BBBB/BBBB/.BB.,3.8283,3.83871,0.816,0
+scenery.ice-ridge.art-ice-ridge-medium-cold,scenery.ice-ridge.medium,scenery_ice_ridge_medium_cold,Rime ice ridge (medium),BBB./.BBB,3.97624,1.97527,1.32,0
+scenery.ice-ridge.art-ice-ridge-large-cold,scenery.ice-ridge.large,scenery_ice_ridge_large_cold,Rime ice ridge (large),BBB../.BBBB/...BB,4.972,2.98289,1.32,0
+scenery.pillars.art-pillars-medium-cold,scenery.pillars.medium,scenery_pillars_medium_cold,Rime cave pillars (medium),B.B/BBB/B.B,2.95461,2.95505,1.71,0
+scenery.pillars.art-pillars-large-cold,scenery.pillars.large,scenery_pillars_large_cold,Rime cave pillars (large),B.BB/BBBB/BB.B,3.97239,2.98191,1.77,0
+scenery.pond.art-pond-small-wet,scenery.pond.small,scenery_pond_small_wet,Fen pond (small),BB,1.86769,0.88987,0.7698,0
+scenery.pond.art-pond-small-wet-spring,scenery.pond.small,scenery_pond_small_wet_spring,Fen spring (small),BB,1.92665,0.86547,0.78295,0
+scenery.pond.art-pond-medium-wet,scenery.pond.medium,scenery_pond_medium_wet,Fen pond (medium),BB/BB,1.86932,1.86525,0.81241,0
+scenery.pond.art-pond-medium-wet-spring,scenery.pond.medium,scenery_pond_medium_wet_spring,Fen spring (medium),BB/BB,1.87143,1.8425,0.82361,0
+scenery.pond.art-pond-large-wet,scenery.pond.large,scenery_pond_large_wet,Fen pond (large),BBB/BBB,2.87521,1.93239,0.79416,0
+scenery.pond.art-pond-large-wet-spring,scenery.pond.large,scenery_pond_large_wet_spring,Fen spring (large),BBB/BBB,2.87521,1.93239,0.79416,0
+scenery.fissure.art-fissure-short-wet,scenery.fissure.short,scenery_fissure_short_wet,Fen rift (short),BB,1.914,0.92362,0.354,0
+scenery.fissure.art-fissure-long-wet,scenery.fissure.long,scenery_fissure_long_wet,Fen rift (long),BBB,2.914,0.94,0.355,0
+scenery.fissure.art-fissure-down-wet,scenery.fissure.down,scenery_fissure_down_wet,Fen rift (diagonal),B./.B,1.98895,1.99425,0.407,0
+scenery.mound.art-mound-small-wet,scenery.mound.small,scenery_mound_small_wet,Fen barrow (small),B,0.95151,0.9521,0.687,0
+scenery.mound.art-mound-large-wet,scenery.mound.large,scenery_mound_large_wet,Fen barrow (large),BB/BB,1.92135,1.91154,0.902,0
+scenery.ruins.art-ruins-small-wet,scenery.ruins.small,scenery_ruins_small_wet,Fen ruined hut,BB/BB,1.95472,1.94648,1.21,0
+scenery.ruins.art-ruins-medium-wet,scenery.ruins.medium,scenery_ruins_medium_wet,Fen ruined house,BBB/BBB,2.9281,1.97745,1.21,0
+scenery.ruins.art-ruins-large-wet,scenery.ruins.large,scenery_ruins_large_wet,Fen ruined keep,BBB/BBB/BBB,2.9361,2.94338,1.21,0
+scenery.wall.art-wall-h2-wet,scenery.wall.h2,scenery_wall_h2_wet,Fen wall (east-west 2),BB,1.9996,0.54487,1.034,0
+scenery.wall.art-wall-h3-wet,scenery.wall.h3,scenery_wall_h3_wet,Fen wall (east-west 3),BBB,2.9994,0.54487,1.034,0
+scenery.wall.art-wall-h4-wet,scenery.wall.h4,scenery_wall_h4_wet,Fen wall (east-west 4),BBBB,3.9992,0.54487,1.034,0
+scenery.wall.art-wall-v2-wet,scenery.wall.v2,scenery_wall_v2_wet,Fen wall (north-south 2),B/B,0.54487,1.9996,1.034,0
+scenery.wall.art-wall-v3-wet,scenery.wall.v3,scenery_wall_v3_wet,Fen wall (north-south 3),B/B/B,0.54487,2.9994,1.034,0
+scenery.wall.art-wall-v4-wet,scenery.wall.v4,scenery_wall_v4_wet,Fen wall (north-south 4),B/B/B/B,0.54487,3.9992,1.034,0
+scenery.wall.art-wall-d2-wet,scenery.wall.d2,scenery_wall_d2_wet,Fen wall (descending 2),B./.B,2.38488,2.38488,1.034,0
+scenery.wall.art-wall-d3-wet,scenery.wall.d3,scenery_wall_d3_wet,Fen wall (descending 3),B../.B./..B,3.38468,3.38468,1.034,0
+scenery.wall.art-wall-u2-wet,scenery.wall.u2,scenery_wall_u2_wet,Fen wall (ascending 2),.B/B.,2.38488,2.38488,1.034,0
+scenery.wall.art-wall-u3-wet,scenery.wall.u3,scenery_wall_u3_wet,Fen wall (ascending 3),..B/.B./B..,3.38468,3.38468,1.034,0
+scenery.mountain.art-mountain-small-wet,scenery.mountain.small,scenery_mountain_small_wet,Fen mountain (small),.BB./BBBB/BBB.,3.99375,2.99375,1.23206,0
+scenery.mountain.art-mountain-medium-wet,scenery.mountain.medium,scenery_mountain_medium_wet,Fen mountain (medium),..BB./BBBBB/BBBB.,4.78949,2.99444,1.36483,0
+scenery.mountain.art-mountain-large-wet,scenery.mountain.large,scenery_mountain_large_wet,Fen mountain (large),..BB../.BBBB./BBBBBB/BBBB..,5.95088,3.95353,1.64161,0
+scenery.lake.art-lake-medium-wet,scenery.lake.medium,scenery_lake_medium_wet,Fen lake (medium),.BB./BBBB/.BB.,3.89394,2.91449,0.83461,0
+scenery.lake.art-lake-large-wet,scenery.lake.large,scenery_lake_large_wet,Fen lake (large),.BBB./BBBBB/BBBBB/.BBB.,4.88503,3.87795,0.87864,0
+scenery.crater.art-crater-medium-wet,scenery.crater.medium,scenery_crater_medium_wet,Fen crater (medium),BB./BBB/.BB,2.84826,2.8541,0.864,0
+scenery.crater.art-crater-large-wet,scenery.crater.large,scenery_crater_large_wet,Fen crater (large),.BB./BBBB/BBBB/.BB.,3.83871,3.8283,0.816,0
+scenery.pillars.art-pillars-medium-wet,scenery.pillars.medium,scenery_pillars_medium_wet,Fen cave pillars (medium),B.B/BBB/B.B,2.972,2.95084,1.71,0
+scenery.pillars.art-pillars-large-wet,scenery.pillars.large,scenery_pillars_large_wet,Fen cave pillars (large),B.BB/BBBB/BB.B,3.97239,2.98191,1.77,0
+scenery.mire.art-mire-medium-wet,scenery.mire.medium,scenery_mire_medium_wet,Fen mire (medium),.BBB/BBBB/BB..,3.90937,2.84461,0.86438,0
+scenery.mire.art-mire-large-wet,scenery.mire.large,scenery_mire_large_wet,Fen mire (large),.BBB./BBBBB/BB.BB,4.87943,2.89613,0.86604,0
+scenery.pond.art-pond-small-dead,scenery.pond.small,scenery_pond_small_dead,Ash pond (small),BB,1.81607,0.8397,0.72325,0
+scenery.pond.art-pond-medium-dead,scenery.pond.medium,scenery_pond_medium_dead,Ash pond (medium),BB/BB,1.8928,1.88717,0.78351,0
+scenery.pond.art-pond-large-dead,scenery.pond.large,scenery_pond_large_dead,Ash pond (large),BBB/BBB,2.90358,1.90677,0.70341,0
+scenery.fissure.art-fissure-short-dead,scenery.fissure.short,scenery_fissure_short_dead,Ash rift (short),BB,1.914,0.93539,0.44,0
+scenery.fissure.art-fissure-long-dead,scenery.fissure.long,scenery_fissure_long_dead,Ash rift (long),BBB,2.914,0.94,0.355,0
+scenery.fissure.art-fissure-down-dead,scenery.fissure.down,scenery_fissure_down_dead,Ash rift (diagonal),B./.B,1.98325,1.98731,0.398,0
+scenery.mound.art-mound-small-dead,scenery.mound.small,scenery_mound_small_dead,Ash barrow (small),B,0.94437,0.95849,0.617,0
+scenery.mound.art-mound-large-dead,scenery.mound.large,scenery_mound_large_dead,Ash barrow (large),BB/BB,1.90507,1.91796,0.713,0
+scenery.ruins.art-ruins-small-dead,scenery.ruins.small,scenery_ruins_small_dead,Ash ruined hut,BB/BB,1.98451,1.93126,1.04,0
+scenery.ruins.art-ruins-medium-dead,scenery.ruins.medium,scenery_ruins_medium_dead,Ash ruined house,BBB/BBB,2.9281,1.97745,1.21,0
+scenery.ruins.art-ruins-large-dead,scenery.ruins.large,scenery_ruins_large_dead,Ash ruined keep,BBB/BBB/BBB,2.9361,2.94338,1.21,0
+scenery.wall.art-wall-h2-dead,scenery.wall.h2,scenery_wall_h2_dead,Ash wall (east-west 2),BB,1.9996,0.54487,1.034,0
+scenery.wall.art-wall-h3-dead,scenery.wall.h3,scenery_wall_h3_dead,Ash wall (east-west 3),BBB,2.9994,0.54487,1.034,0
+scenery.wall.art-wall-h4-dead,scenery.wall.h4,scenery_wall_h4_dead,Ash wall (east-west 4),BBBB,3.9992,0.54487,1.034,0
+scenery.wall.art-wall-v2-dead,scenery.wall.v2,scenery_wall_v2_dead,Ash wall (north-south 2),B/B,0.54487,1.9996,1.034,0
+scenery.wall.art-wall-v3-dead,scenery.wall.v3,scenery_wall_v3_dead,Ash wall (north-south 3),B/B/B,0.54487,2.9994,1.034,0
+scenery.wall.art-wall-v4-dead,scenery.wall.v4,scenery_wall_v4_dead,Ash wall (north-south 4),B/B/B/B,0.54487,3.9992,1.034,0
+scenery.wall.art-wall-d2-dead,scenery.wall.d2,scenery_wall_d2_dead,Ash wall (descending 2),B./.B,2.38488,2.38488,1.034,0
+scenery.wall.art-wall-d3-dead,scenery.wall.d3,scenery_wall_d3_dead,Ash wall (descending 3),B../.B./..B,3.38468,3.38468,1.034,0
+scenery.wall.art-wall-u2-dead,scenery.wall.u2,scenery_wall_u2_dead,Ash wall (ascending 2),.B/B.,2.38488,2.38488,1.034,0
+scenery.wall.art-wall-u3-dead,scenery.wall.u3,scenery_wall_u3_dead,Ash wall (ascending 3),..B/.B./B..,3.38468,3.38468,1.034,0
+scenery.mountain.art-mountain-small-dead,scenery.mountain.small,scenery_mountain_small_dead,Ash mountain (small),.BB./BBBB/BBB.,3.99375,2.99375,1.23206,0
+scenery.mountain.art-mountain-small-dead-spires,scenery.mountain.small,scenery_mountain_small_dead_spires,Ash spires (small),.BB./BBBB/BBB.,3.94043,2.94854,1.22432,0
+scenery.mountain.art-mountain-medium-dead,scenery.mountain.medium,scenery_mountain_medium_dead,Ash mountain (medium),..BB./BBBBB/BBBB.,4.78949,2.99444,1.36483,0
+scenery.mountain.art-mountain-medium-dead-spires,scenery.mountain.medium,scenery_mountain_medium_dead_spires,Ash spires (medium),..BB./BBBBB/BBBB.,4.79014,2.9535,1.38418,0
+scenery.mountain.art-mountain-large-dead,scenery.mountain.large,scenery_mountain_large_dead,Ash mountain (large),..BB../.BBBB./BBBBBB/BBBB..,5.95088,3.95353,1.64161,0
+scenery.mountain.art-mountain-large-dead-spires,scenery.mountain.large,scenery_mountain_large_dead_spires,Ash spires (large),..BB../.BBBB./BBBBBB/BBBB..,5.83491,3.99444,1.57226,0
+scenery.lake.art-lake-medium-dead,scenery.lake.medium,scenery_lake_medium_dead,Ash lake (medium),.BB./BBBB/.BB.,3.89394,2.91449,0.83461,0
+scenery.lake.art-lake-large-dead,scenery.lake.large,scenery_lake_large_dead,Ash lake (large),.BBB./BBBBB/BBBBB/.BBB.,4.80372,3.83173,0.84393,0
+scenery.crater.art-crater-medium-dead,scenery.crater.medium,scenery_crater_medium_dead,Ash crater (medium),BB./BBB/.BB,2.84826,2.8541,0.864,0
+scenery.crater.art-crater-large-dead,scenery.crater.large,scenery_crater_large_dead,Ash crater (large),.BB./BBBB/BBBB/.BB.,3.83871,3.8283,0.816,0
+scenery.pillars.art-pillars-medium-dead,scenery.pillars.medium,scenery_pillars_medium_dead,Ash cave pillars (medium),B.B/BBB/B.B,2.9611,2.95185,1.71,0
+scenery.pillars.art-pillars-large-dead,scenery.pillars.large,scenery_pillars_large_dead,Ash cave pillars (large),B.BB/BBBB/BB.B,3.97239,2.98191,1.77,0
+scenery.mire.art-mire-medium-dead,scenery.mire.medium,scenery_mire_medium_dead,Ash mire (medium),.BBB/BBBB/BB..,3.90937,2.84461,0.86438,0
+scenery.mire.art-mire-large-dead,scenery.mire.large,scenery_mire_large_dead,Ash mire (large),.BBB./BBBBB/BB.BB,4.87943,2.89613,0.86604,0
+scenery.fissure.art-fissure-short-fire,scenery.fissure.short,scenery_fissure_short_fire,Ember rift (short),BB,1.914,0.92362,0.354,0
+scenery.fissure.art-fissure-long-fire,scenery.fissure.long,scenery_fissure_long_fire,Ember rift (long),BBB,2.914,0.94,0.355,0
+scenery.fissure.art-fissure-down-fire,scenery.fissure.down,scenery_fissure_down_fire,Ember rift (diagonal),B./.B,1.98961,1.97214,0.338,0
+scenery.mound.art-mound-small-fire,scenery.mound.small,scenery_mound_small_fire,Ember barrow (small),B,0.96256,0.96703,0.545,0
+scenery.mound.art-mound-large-fire,scenery.mound.large,scenery_mound_large_fire,Ember barrow (large),BB/BB,1.91796,1.90507,0.713,0
+scenery.ruins.art-ruins-small-fire,scenery.ruins.small,scenery_ruins_small_fire,Ember ruined hut,BB/BB,1.93126,1.98451,1.04,0
+scenery.ruins.art-ruins-small-fire-tower,scenery.ruins.small,scenery_ruins_small_fire_tower,Ember fallen watchtower (small),BB/BB,1.91913,1.94339,1.21,0
+scenery.ruins.art-ruins-medium-fire,scenery.ruins.medium,scenery_ruins_medium_fire,Ember ruined house,BBB/BBB,2.9281,1.97745,1.21,0
+scenery.ruins.art-ruins-medium-fire-tower,scenery.ruins.medium,scenery_ruins_medium_fire_tower,Ember fallen watchtower (medium),BBB/BBB,2.84408,1.94266,1.21,0
+scenery.ruins.art-ruins-large-fire,scenery.ruins.large,scenery_ruins_large_fire,Ember ruined keep,BBB/BBB/BBB,2.9361,2.94338,1.21,0
+scenery.ruins.art-ruins-large-fire-tower,scenery.ruins.large,scenery_ruins_large_fire_tower,Ember fallen watchtower (large),BBB/BBB/BBB,2.82258,2.9048,1.21,0
+scenery.wall.art-wall-h2-fire,scenery.wall.h2,scenery_wall_h2_fire,Ember wall (east-west 2),BB,1.9996,0.54487,1.034,0
+scenery.wall.art-wall-h3-fire,scenery.wall.h3,scenery_wall_h3_fire,Ember wall (east-west 3),BBB,2.9994,0.54487,1.034,0
+scenery.wall.art-wall-h4-fire,scenery.wall.h4,scenery_wall_h4_fire,Ember wall (east-west 4),BBBB,3.9992,0.54487,1.034,0
+scenery.wall.art-wall-v2-fire,scenery.wall.v2,scenery_wall_v2_fire,Ember wall (north-south 2),B/B,0.54487,1.9996,1.034,0
+scenery.wall.art-wall-v3-fire,scenery.wall.v3,scenery_wall_v3_fire,Ember wall (north-south 3),B/B/B,0.54487,2.9994,1.034,0
+scenery.wall.art-wall-v4-fire,scenery.wall.v4,scenery_wall_v4_fire,Ember wall (north-south 4),B/B/B/B,0.54487,3.9992,1.034,0
+scenery.wall.art-wall-d2-fire,scenery.wall.d2,scenery_wall_d2_fire,Ember wall (descending 2),B./.B,2.38488,2.38488,1.034,0
+scenery.wall.art-wall-d3-fire,scenery.wall.d3,scenery_wall_d3_fire,Ember wall (descending 3),B../.B./..B,3.38468,3.38468,1.034,0
+scenery.wall.art-wall-u2-fire,scenery.wall.u2,scenery_wall_u2_fire,Ember wall (ascending 2),.B/B.,2.38488,2.38488,1.034,0
+scenery.wall.art-wall-u3-fire,scenery.wall.u3,scenery_wall_u3_fire,Ember wall (ascending 3),..B/.B./B..,3.38468,3.38468,1.034,0
+scenery.mountain.art-mountain-small-fire,scenery.mountain.small,scenery_mountain_small_fire,Ember mountain (small),.BB./BBBB/BBB.,3.99375,2.99375,1.23206,0
+scenery.mountain.art-mountain-small-fire-spires,scenery.mountain.small,scenery_mountain_small_fire_spires,Ember spires (small),.BB./BBBB/BBB.,3.93426,2.94574,1.22111,0
+scenery.mountain.art-mountain-medium-fire,scenery.mountain.medium,scenery_mountain_medium_fire,Ember mountain (medium),..BB./BBBBB/BBBB.,4.94759,2.89754,1.37773,0
+scenery.mountain.art-mountain-medium-fire-spires,scenery.mountain.medium,scenery_mountain_medium_fire_spires,Ember spires (medium),..BB./BBBBB/BBBB.,4.79014,2.9535,1.38418,0
+scenery.mountain.art-mountain-large-fire,scenery.mountain.large,scenery_mountain_large_fire,Ember mountain (large),..BB../.BBBB./BBBBBB/BBBB..,5.95088,3.95353,1.64161,0
+scenery.mountain.art-mountain-large-fire-spires,scenery.mountain.large,scenery_mountain_large_fire_spires,Ember spires (large),..BB../.BBBB./BBBBBB/BBBB..,5.95057,3.95104,1.56031,0
+scenery.crater.art-crater-medium-fire,scenery.crater.medium,scenery_crater_medium_fire,Ember crater (medium),BB./BBB/.BB,2.84826,2.8541,0.864,0
+scenery.crater.art-crater-medium-fire-sinkhole,scenery.crater.medium,scenery_crater_medium_fire_sinkhole,Ember sinkhole (medium),BB./BBB/.BB,2.84826,2.8541,0.864,0
+scenery.crater.art-crater-large-fire,scenery.crater.large,scenery_crater_large_fire,Ember crater (large),.BB./BBBB/BBBB/.BB.,3.83871,3.8283,0.816,0
+scenery.crater.art-crater-large-fire-sinkhole,scenery.crater.large,scenery_crater_large_fire_sinkhole,Ember sinkhole (large),.BB./BBBB/BBBB/.BB.,3.83871,3.8283,0.816,0
+scenery.volcano.art-volcano-medium-fire,scenery.volcano.medium,scenery_volcano_medium_fire,Ember volcano (medium),.BB./BBBB/BBBB/.BB.,3.8455,3.9047,1.8239,0
+scenery.volcano.art-volcano-medium-fire-caldera,scenery.volcano.medium,scenery_volcano_medium_fire_caldera,Ember caldera (medium),.BB./BBBB/BBBB/.BB.,3.8413,3.9009,1.9238,0
+scenery.volcano.art-volcano-large-fire,scenery.volcano.large,scenery_volcano_large_fire,Ember volcano (large),.BBB./BBBBB/BBBBB/BBBBB/.BBB.,4.9359,4.8864,2.4181,0
+scenery.volcano.art-volcano-large-fire-caldera,scenery.volcano.large,scenery_volcano_large_fire_caldera,Ember caldera (large),.BBB./BBBBB/BBBBB/BBBBB/.BBB.,4.99444,4.99444,2.266,0
+scenery.pillars.art-pillars-medium-fire,scenery.pillars.medium,scenery_pillars_medium_fire,Ember cave pillars (medium),B.B/BBB/B.B,2.97325,2.96595,1.71,0
+scenery.pillars.art-pillars-medium-fire-crystals,scenery.pillars.medium,scenery_pillars_medium_fire_crystals,Ember crystals (medium),B.B/BBB/B.B,2.972,2.98583,1.71,0
+scenery.pillars.art-pillars-large-fire,scenery.pillars.large,scenery_pillars_large_fire,Ember cave pillars (large),B.BB/BBBB/BB.B,3.97239,2.98191,1.77,0
+scenery.pillars.art-pillars-large-fire-crystals,scenery.pillars.large,scenery_pillars_large_fire_crystals,Ember crystals (large),B.BB/BBBB/BB.B,3.97239,2.98191,1.77,0
+scenery.pond.art-pond-small-deep,scenery.pond.small,scenery_pond_small_deep,Slate pond (small),BB,1.93028,0.88098,0.68007,0
+scenery.pond.art-pond-medium-deep,scenery.pond.medium,scenery_pond_medium_deep,Slate pond (medium),BB/BB,1.84282,1.89293,0.79991,0
+scenery.pond.art-pond-large-deep,scenery.pond.large,scenery_pond_large_deep,Slate pond (large),BBB/BBB,2.87521,1.93239,0.79416,0
+scenery.fissure.art-fissure-short-deep,scenery.fissure.short,scenery_fissure_short_deep,Slate rift (short),BB,1.914,0.92362,0.354,0
+scenery.fissure.art-fissure-long-deep,scenery.fissure.long,scenery_fissure_long_deep,Slate rift (long),BBB,2.914,0.94,0.355,0
+scenery.fissure.art-fissure-down-deep,scenery.fissure.down,scenery_fissure_down_deep,Slate rift (diagonal),B./.B,1.98786,1.99271,0.415,0
+scenery.mound.art-mound-small-deep,scenery.mound.small,scenery_mound_small_deep,Slate barrow (small),B,0.9601,0.97075,0.69,0
+scenery.mound.art-mound-large-deep,scenery.mound.large,scenery_mound_large_deep,Slate barrow (large),BB/BB,1.91796,1.90507,0.713,0
+scenery.ruins.art-ruins-small-deep,scenery.ruins.small,scenery_ruins_small_deep,Slate ruined hut,BB/BB,1.98451,1.93126,1.04,0
+scenery.ruins.art-ruins-medium-deep,scenery.ruins.medium,scenery_ruins_medium_deep,Slate ruined house,BBB/BBB,2.9281,1.97745,1.21,0
+scenery.ruins.art-ruins-large-deep,scenery.ruins.large,scenery_ruins_large_deep,Slate ruined keep,BBB/BBB/BBB,2.9361,2.94338,1.21,0
+scenery.wall.art-wall-h2-deep,scenery.wall.h2,scenery_wall_h2_deep,Slate wall (east-west 2),BB,1.9996,0.54487,1.034,0
+scenery.wall.art-wall-h3-deep,scenery.wall.h3,scenery_wall_h3_deep,Slate wall (east-west 3),BBB,2.9994,0.54487,1.034,0
+scenery.wall.art-wall-h4-deep,scenery.wall.h4,scenery_wall_h4_deep,Slate wall (east-west 4),BBBB,3.9992,0.54487,1.034,0
+scenery.wall.art-wall-v2-deep,scenery.wall.v2,scenery_wall_v2_deep,Slate wall (north-south 2),B/B,0.54487,1.9996,1.034,0
+scenery.wall.art-wall-v3-deep,scenery.wall.v3,scenery_wall_v3_deep,Slate wall (north-south 3),B/B/B,0.54487,2.9994,1.034,0
+scenery.wall.art-wall-v4-deep,scenery.wall.v4,scenery_wall_v4_deep,Slate wall (north-south 4),B/B/B/B,0.54487,3.9992,1.034,0
+scenery.wall.art-wall-d2-deep,scenery.wall.d2,scenery_wall_d2_deep,Slate wall (descending 2),B./.B,2.38488,2.38488,1.034,0
+scenery.wall.art-wall-d3-deep,scenery.wall.d3,scenery_wall_d3_deep,Slate wall (descending 3),B../.B./..B,3.38468,3.38468,1.034,0
+scenery.wall.art-wall-u2-deep,scenery.wall.u2,scenery_wall_u2_deep,Slate wall (ascending 2),.B/B.,2.38488,2.38488,1.034,0
+scenery.wall.art-wall-u3-deep,scenery.wall.u3,scenery_wall_u3_deep,Slate wall (ascending 3),..B/.B./B..,3.38468,3.38468,1.034,0
+scenery.mountain.art-mountain-small-deep,scenery.mountain.small,scenery_mountain_small_deep,Slate mountain (small),.BB./BBBB/BBB.,3.99375,2.99375,1.23206,0
+scenery.mountain.art-mountain-medium-deep,scenery.mountain.medium,scenery_mountain_medium_deep,Slate mountain (medium),..BB./BBBBB/BBBB.,4.79014,2.9535,1.38418,0
+scenery.mountain.art-mountain-large-deep,scenery.mountain.large,scenery_mountain_large_deep,Slate mountain (large),..BB../.BBBB./BBBBBB/BBBB..,5.85663,3.90268,1.58093,0
+scenery.lake.art-lake-medium-deep,scenery.lake.medium,scenery_lake_medium_deep,Slate lake (medium),.BB./BBBB/.BB.,3.88083,2.91062,0.81313,0
+scenery.lake.art-lake-large-deep,scenery.lake.large,scenery_lake_large_deep,Slate lake (large),.BBB./BBBBB/BBBBB/.BBB.,4.88503,3.87795,0.87864,0
+scenery.crater.art-crater-medium-deep,scenery.crater.medium,scenery_crater_medium_deep,Slate crater (medium),BB./BBB/.BB,2.84826,2.8541,0.864,0
+scenery.crater.art-crater-medium-deep-sinkhole,scenery.crater.medium,scenery_crater_medium_deep_sinkhole,Slate sinkhole (medium),BB./BBB/.BB,2.84826,2.8541,0.864,0
+scenery.crater.art-crater-large-deep,scenery.crater.large,scenery_crater_large_deep,Slate crater (large),.BB./BBBB/BBBB/.BB.,3.83871,3.8283,0.816,0
+scenery.crater.art-crater-large-deep-sinkhole,scenery.crater.large,scenery_crater_large_deep_sinkhole,Slate sinkhole (large),.BB./BBBB/BBBB/.BB.,3.8283,3.83871,0.816,0
+scenery.pillars.art-pillars-medium-deep,scenery.pillars.medium,scenery_pillars_medium_deep,Slate cave pillars (medium),B.B/BBB/B.B,2.9676,2.98022,1.71,0
+scenery.pillars.art-pillars-medium-deep-crystals,scenery.pillars.medium,scenery_pillars_medium_deep_crystals,Slate crystals (medium),B.B/BBB/B.B,2.97491,2.98232,1.71,0
+scenery.pillars.art-pillars-large-deep,scenery.pillars.large,scenery_pillars_large_deep,Slate cave pillars (large),B.BB/BBBB/BB.B,3.97239,2.98191,1.77,0
+scenery.pillars.art-pillars-large-deep-crystals,scenery.pillars.large,scenery_pillars_large_deep_crystals,Slate crystals (large),B.BB/BBBB/BB.B,3.97239,2.98191,1.77,0
+scenery.mire.art-mire-medium-deep,scenery.mire.medium,scenery_mire_medium_deep,Slate mire (medium),.BBB/BBBB/BB..,3.90937,2.84461,0.86438,0
+scenery.mire.art-mire-large-deep,scenery.mire.large,scenery_mire_large_deep,Slate mire (large),.BBB./BBBBB/BB.BB,4.87943,2.89613,0.86604,0
+scenery.rock.art-rock-large-cold,scenery.rock.large,scenery_rock_large_cold,Cold rock (large),BB/BB,1.73993,1.68151,1.30068,0
+scenery.rock.art-rock-large-deep,scenery.rock.large,scenery_rock_large_deep,Deep rock (large),BB/BB,1.74119,1.83518,1.30068,0
+scenery.rock.art-rock-large-dry,scenery.rock.large,scenery_rock_large_dry,Dry rock (large),BB/BB,1.73993,1.68151,1.30068,0
+scenery.rock.art-rock-large-fire,scenery.rock.large,scenery_rock_large_fire,Fire rock (large),BB/BB,1.74119,1.83518,1.30068,0
+scenery.rock.art-rock-large-green,scenery.rock.large,scenery_rock_large_green,Green rock (large),BB/BB,1.97727,1.96753,1.48855,0
+scenery.rock.art-rock-large-rock,scenery.rock.large,scenery_rock_large_rock,Rock rock (large),BB/BB,1.97727,1.96753,1.48855,0
+scenery.rock.art-rock-medium-cold,scenery.rock.medium,scenery_rock_medium_cold,Cold rock (medium),BB,1.49844,0.7361,0.83367,0
+scenery.rock.art-rock-medium-deep,scenery.rock.medium,scenery_rock_medium_deep,Deep rock (medium),BB,1.52744,0.87826,0.83367,0
+scenery.rock.art-rock-medium-dry,scenery.rock.medium,scenery_rock_medium_dry,Dry rock (medium),BB,1.49844,0.7361,0.83367,0
+scenery.rock.art-rock-medium-fire,scenery.rock.medium,scenery_rock_medium_fire,Fire rock (medium),BB,1.52744,0.87826,0.83367,0
+scenery.rock.art-rock-medium-green,scenery.rock.medium,scenery_rock_medium_green,Green rock (medium),BB,1.96798,0.961,1.07388,0
+scenery.rock.art-rock-medium-rock,scenery.rock.medium,scenery_rock_medium_rock,Rock rock (medium),BB,1.96798,0.961,1.07388,0
+scenery.rock.art-rock-small-cold,scenery.rock.small,scenery_rock_small_cold,Cold rock (small),B,0.88617,0.9714,0.78437,0
+scenery.rock.art-rock-small-dead,scenery.rock.small,scenery_rock_small_dead,Dead rock (small),B,0.69641,0.71551,0.59716,0
+scenery.rock.art-rock-small-deep,scenery.rock.small,scenery_rock_small_deep,Deep rock (small),B,0.88617,0.9714,0.78437,0
+scenery.rock.art-rock-small-dry,scenery.rock.small,scenery_rock_small_dry,Dry rock (small),B,0.71551,0.69641,0.59716,0
+scenery.rock.art-rock-small-green,scenery.rock.small,scenery_rock_small_green,Green rock (small),B,0.69641,0.71551,0.59716,0
+scenery.rock.art-rock-small-rock,scenery.rock.small,scenery_rock_small_rock,Rock rock (small),B,0.9714,0.88617,0.78437,0
+scenery.rock.art-rock-small-wet,scenery.rock.small,scenery_rock_small_wet,Wet rock (small),B,0.9714,0.88617,0.78437,0
+scenery.rock.art-landmark-calving-cathedral,scenery.rock.large,scenery_landmark_calving_cathedral,Calving cathedral,BB/BB,1.96,1.96,1.79307,2
+scenery.rock.art-landmark-shattered-shelf,scenery.rock.large,scenery_landmark_shattered_shelf,Shattered shelf,BB/BB,1.99,1.99,2.513,0
+scenery.ruins.art-landmark-blue-pressure-wall,scenery.ruins.medium,scenery_landmark_blue_pressure_wall,Blue pressure wall,BBB/BBB,2.90017,1.89278,1.515,0
+scenery.ruins.art-landmark-driftwood-prison,scenery.ruins.large,scenery_landmark_driftwood_prison,Driftwood prison,BBB/BBB/BBB,2.99,2.99,1.497,0
+scenery.ruins.art-landmark-glass-tide,scenery.ruins.medium,scenery_landmark_glass_tide,Glass tide,BBB/BBB,2.9998,1.9998,1.29028,0
+scenery.ruins.art-landmark-frost-gate,scenery.ruins.medium,scenery_landmark_frost_gate,Frost gate,BBB/BBB,2.94,1.96,1.8995,2
+scenery.ruins.art-landmark-hollow-berg,scenery.ruins.medium,scenery_landmark_hollow_berg,Hollow berg,BBB/BBB,2.89268,1.9243,1.922,0
+scenery.ruins.art-landmark-icebound-willow,scenery.ruins.large,scenery_landmark_icebound_willow,Icebound willow,BBB/BBB/BBB,2.8909,2.89044,1.71842,4
+scenery.rock.art-landmark-rime-needles,scenery.rock.large,scenery_landmark_rime_needles,Rime needles,BB/BB,1.99,1.99,2.716,0
+scenery.ruins.art-landmark-winter-jaws,scenery.ruins.large,scenery_landmark_winter_jaws,Winter jaws,BBB/BBB/BBB,2.99,2.99,0.835,2
+scenery.ruins.art-landmark-polar-crown,scenery.ruins.large,scenery_landmark_polar_crown,Polar crown,BBB/BBB/BBB,2.99,2.99,1.518,3
+scenery.rock.art-landmark-floes-at-anchor,scenery.rock.large,scenery_landmark_floes_at_anchor,Floes at anchor,BB/BB,1.99,1.99,0.769,0
+scenery.ruins.art-landmark-frozen-cascade,scenery.ruins.medium,scenery_landmark_frozen_cascade,Frozen cascade,BBB/BBB,2.9998,1.965,1.40549,2
+scenery.rock.art-landmark-brash-ice-field,scenery.rock.large,scenery_landmark_brash_ice_field,Brash ice field,BB/BB,1.9998,1.9689,0.6505,0
+scenery.rock.art-landmark-whitewater-breach,scenery.rock.large,scenery_landmark_whitewater_breach,Whitewater breach,BB/BB,1.99,1.99,2.063,0
+scenery.ruins.art-landmark-glacier-teeth,scenery.ruins.medium,scenery_landmark_glacier_teeth,Glacier teeth,BBB/BBB,2.99,1.99,1.644,0
+scenery.ruins.art-landmark-sealed-spring,scenery.ruins.large,scenery_landmark_sealed_spring,Sealed spring,BBB/BBB/BBB,2.997,2.997,0.641,3
+scenery.mound.art-landmark-hoarfrost-thicket,scenery.mound.large,scenery_landmark_hoarfrost_thicket,Hoarfrost thicket,BB/BB,1.997,1.997,0.644,2
+scenery.ruins.art-landmark-sunken-copse,scenery.ruins.large,scenery_landmark_sunken_copse,Sunken copse,BBB/BBB/BBB,2.99,2.99,1.732,1
+scenery.rock.art-landmark-frozen-rookery,scenery.rock.large,scenery_landmark_frozen_rookery,Frozen rookery,BB/BB,1.89741,1.9101,1.432,0
+scenery.rock.art-landmark-blue-archipelago,scenery.rock.large,scenery_landmark_blue_archipelago,Blue archipelago,BB/BB,1.99,1.99,1.987,0
+scenery.rock.art-landmark-glacial-saddle,scenery.rock.large,scenery_landmark_glacial_saddle,Glacial saddle,BB/BB,1.96,1.96,1.47196,0
+scenery.rock.art-landmark-wind-cut-obelisk,scenery.rock.large,scenery_landmark_wind_cut_obelisk,Wind-cut obelisk,BB/BB,1.99,1.99,2.157,0
+scenery.ruins.art-landmark-stranded-firs,scenery.ruins.large,scenery_landmark_stranded_firs,Stranded firs,BBB/BBB/BBB,2.84164,2.85103,1.98844,2
+scenery.ruins.art-landmark-rimefall-hollow,scenery.ruins.large,scenery_landmark_rimefall_hollow,Rimefall hollow,BBB/BBB/BBB,2.89099,2.87493,2.3076,0
+scenery.ruins.art-landmark-black-organ,scenery.ruins.large,scenery_landmark_black_organ,Black organ,BBB/BBB/BBB,2.89424,2.85861,1.413,3
+scenery.ruins.art-landmark-ember-chapel,scenery.ruins.medium,scenery_landmark_ember_chapel,Ember chapel,BBB/BBB,2.94,1.96,1.8995,1
+scenery.mound.art-landmark-sulphur-throat,scenery.mound.large,scenery_landmark_sulphur_throat,Sulphur throat,BB/BB,1.37076,1.41891,0.6698,3
+scenery.mound.art-landmark-blister-field,scenery.mound.large,scenery_landmark_blister_field,Blister field,BB/BB,1.91546,1.88925,0.631,2
+scenery.ruins.art-landmark-burnt-orchard,scenery.ruins.large,scenery_landmark_burnt_orchard,Burnt orchard,BBB/BBB/BBB,2.83031,2.83776,1.783,1
+scenery.mound.art-landmark-cinderwood-stump,scenery.mound.large,scenery_landmark_cinderwood_stump,Cinderwood stump,BB/BB,1.89955,1.89834,0.686,1
+scenery.ruins.art-landmark-molten-riverbed,scenery.ruins.medium,scenery_landmark_molten_riverbed,Molten riverbed,BBB/BBB,2.9998,1.9998,1.29028,1
+scenery.ruins.art-landmark-basalt-causeway,scenery.ruins.medium,scenery_landmark_basalt_causeway,Basalt causeway,BBB/BBB,2.9998,1.965,1.40549,0
+scenery.rock.art-landmark-obsidian-bloom,scenery.rock.large,scenery_landmark_obsidian_bloom,Obsidian bloom,BB/BB,1.96,1.96,1.62153,1
+scenery.rock.art-landmark-ashen-chimneys,scenery.rock.large,scenery_landmark_ashen_chimneys,Ashen chimneys,BB/BB,1.91532,1.89916,1.525,2
+scenery.ruins.art-landmark-brimstone-spring,scenery.ruins.large,scenery_landmark_brimstone_spring,Brimstone spring,BBB/BBB/BBB,2.9998,2.93866,0.48641,3
+scenery.ruins.art-landmark-broken-caldera,scenery.ruins.large,scenery_landmark_broken_caldera,Broken caldera,BBB/BBB/BBB,2.1728,2.01413,0.8513,2
+scenery.ruins.art-landmark-scoria-fins,scenery.ruins.medium,scenery_landmark_scoria_fins,Scoria fins,BBB/BBB,2.90017,1.89278,1.515,0
+scenery.rock.art-landmark-furnace-crown,scenery.rock.large,scenery_landmark_furnace_crown,Furnace crown,BB/BB,1.91878,1.90346,1.691,1
+scenery.ruins.art-landmark-petrified-grove,scenery.ruins.large,scenery_landmark_petrified_grove,Petrified grove,BBB/BBB/BBB,2.84022,2.84739,1.332,3
+scenery.ruins.art-landmark-charcoal-windfall,scenery.ruins.medium,scenery_landmark_charcoal_windfall,Charcoal windfall,BBB/BBB,2.9998,1.9998,0.88495,0
+scenery.rock.art-landmark-glass-jaws,scenery.rock.large,scenery_landmark_glass_jaws,Glass jaws,BB/BB,1.86692,1.88731,1.983,5
+scenery.mound.art-landmark-sootthorn-brake,scenery.mound.large,scenery_landmark_sootthorn_brake,Sootthorn brake,BB/BB,1.997,1.997,0.525,1
+scenery.ruins.art-landmark-cooled-lava-tongues,scenery.ruins.medium,scenery_landmark_cooled_lava_tongues,Cooled lava tongues,BBB/BBB,2.9998,1.9998,1.29028,1
+scenery.ruins.art-landmark-black-slag-heap,scenery.ruins.large,scenery_landmark_black_slag_heap,Black slag heap,BBB/BBB/BBB,2.87986,2.88777,1.376,3
+scenery.ruins.art-landmark-basalt-bridge,scenery.ruins.medium,scenery_landmark_basalt_bridge,Basalt bridge,BBB/BBB,2.89268,1.9243,1.922,0
+scenery.rock.art-landmark-riven-forge,scenery.rock.large,scenery_landmark_riven_forge,Riven forge,BB/BB,1.92484,1.92266,1.772,1
+scenery.ruins.art-landmark-sulphur-staircase,scenery.ruins.medium,scenery_landmark_sulphur_staircase,Sulphur staircase,BBB/BBB,2.9998,1.965,1.40549,1
+scenery.mound.art-landmark-pyre-of-roots,scenery.mound.large,scenery_landmark_pyre_of_roots,Pyre of roots,BB/BB,1.8961,1.87376,0.769,1
+scenery.rock.art-landmark-vitrified-pinnacle,scenery.rock.large,scenery_landmark_vitrified_pinnacle,Vitrified pinnacle,BB/BB,1.96,1.96,1.79307,2
+scenery.ruins.art-landmark-amethyst-grotto,scenery.ruins.medium,scenery_landmark_amethyst_grotto,Amethyst grotto,BBB/BBB,2.94,1.96,1.8995,11
+scenery.ruins.art-landmark-lantern-caps,scenery.ruins.large,scenery_landmark_lantern_caps,Lantern caps,BBB/BBB/BBB,2.94,2.94,1.45383,8
+scenery.ruins.art-landmark-violet-parasols,scenery.ruins.large,scenery_landmark_violet_parasols,Violet parasols,BBB/BBB/BBB,2.94,2.94,1.45383,7
+scenery.rock.art-landmark-sulphur-shelves,scenery.rock.large,scenery_landmark_sulphur_shelves,Sulphur shelves,BB/BB,1.96,1.96,1.75,5
+scenery.ruins.art-landmark-hanging-roots,scenery.ruins.medium,scenery_landmark_hanging_roots,Hanging roots,BBB/BBB,2.89268,1.9243,1.922,10
+scenery.mound.art-landmark-giant-puffballs,scenery.mound.large,scenery_landmark_giant_puffballs,Giant puffballs,BB/BB,1.96,1.96,0.96,5
+scenery.rock.art-landmark-blue-crystal-spray,scenery.rock.large,scenery_landmark_blue_crystal_spray,Blue crystal spray,BB/BB,1.99,1.99,1.505,2
+scenery.ruins.art-landmark-dripstone-organ,scenery.ruins.large,scenery_landmark_dripstone_organ,Dripstone organ,BBB/BBB/BBB,2.99,2.99,1.763,9
+scenery.ruins.art-landmark-opal-well,scenery.ruins.large,scenery_landmark_opal_well,Opal well,BBB/BBB/BBB,2.94,2.94,1.22243,5
+scenery.ruins.art-landmark-cave-pearls,scenery.ruins.large,scenery_landmark_cave_pearls,Cave pearls,BBB/BBB/BBB,2.94,2.94,0.86,8
+scenery.rock.art-landmark-stone-forest,scenery.rock.large,scenery_landmark_stone_forest,Stone forest,BB/BB,1.96,1.96,1.79307,5
+scenery.rock.art-landmark-veiled-columns,scenery.rock.large,scenery_landmark_veiled_columns,Veiled columns,BB/BB,1.96,1.96,1.67394,4
+scenery.ruins.art-landmark-glowcap-court,scenery.ruins.large,scenery_landmark_glowcap_court,Glowcap court,BBB/BBB/BBB,2.94,2.94,1.45383,9
+scenery.mound.art-landmark-mycelium-throne,scenery.mound.large,scenery_landmark_mycelium_throne,Mycelium throne,BB/BB,1.96,1.96,1.42,7
+scenery.ruins.art-landmark-deepwater-lip,scenery.ruins.medium,scenery_landmark_deepwater_lip,Deepwater lip,BBB/BBB,2.9998,1.965,1.40549,10
+scenery.rock.art-landmark-glass-fault,scenery.rock.large,scenery_landmark_glass_fault,Glass fault,BB/BB,1.89094,1.94425,1.236,1
+scenery.ruins.art-landmark-blind-grove,scenery.ruins.large,scenery_landmark_blind_grove,Blind grove,BBB/BBB/BBB,2.94,2.94,1.14,8
+scenery.mound.art-landmark-fungal-nursery,scenery.mound.large,scenery_landmark_fungal_nursery,Fungal nursery,BB/BB,1.96,1.96,1.65,4
+scenery.ruins.art-landmark-quartz-sanctuary,scenery.ruins.large,scenery_landmark_quartz_sanctuary,Quartz sanctuary,BBB/BBB/BBB,2.99,2.99,1.918,8
+scenery.ruins.art-landmark-flowstone-cataract,scenery.ruins.medium,scenery_landmark_flowstone_cataract,Flowstone cataract,BBB/BBB,2.99,1.99,1.716,9
+scenery.ruins.art-landmark-toadstool-bridge,scenery.ruins.medium,scenery_landmark_toadstool_bridge,Toadstool bridge,BBB/BBB,2.94,1.96,1.92,7
+scenery.rock.art-landmark-spore-chimney,scenery.rock.large,scenery_landmark_spore_chimney,Spore chimney,BB/BB,1.96,1.96,1.51,4
+scenery.ruins.art-landmark-chalice-colony,scenery.ruins.large,scenery_landmark_chalice_colony,Chalice colony,BBB/BBB/BBB,2.94,2.94,1.82,7
+scenery.rock.art-landmark-geode-cluster,scenery.rock.large,scenery_landmark_geode_cluster,Geode cluster,BB/BB,1.99,1.99,2.168,2
+scenery.rock.art-landmark-rootbound-cairn,scenery.rock.large,scenery_landmark_rootbound_cairn,Rootbound cairn,BB/BB,1.9101,1.89741,1.432,2
+scenery.ruins.art-landmark-abandoned-drift,scenery.ruins.medium,scenery_landmark_abandoned_drift,Abandoned drift,BBB/BBB,2.9998,1.95907,1.82752,0
+scenery.ruins.art-landmark-broken-winch,scenery.ruins.medium,scenery_landmark_broken_winch,Broken winch,BBB/BBB,2.93485,1.95139,2.538,2
+scenery.ruins.art-landmark-lost-ore-tram,scenery.ruins.medium,scenery_landmark_lost_ore_tram,Lost ore tram,BBB/BBB,2.9046,1.95027,1.538,3
+scenery.rock.art-landmark-black-seam,scenery.rock.large,scenery_landmark_black_seam,Black seam,BB/BB,1.94425,1.89094,1.236,1
+scenery.ruins.art-landmark-pithead-gallows,scenery.ruins.medium,scenery_landmark_pithead_gallows,Pithead gallows,BBB/BBB,2.9089,1.93904,2.538,1
+scenery.ruins.art-landmark-slack-mountain,scenery.ruins.large,scenery_landmark_slack_mountain,Slack mountain,BBB/BBB/BBB,3.0,2.9509,1.0201,6
+scenery.mound.art-landmark-timber-crib,scenery.mound.large,scenery_landmark_timber_crib,Timber crib,BB/BB,1.9998,1.95907,1.46261,3
+scenery.ruins.art-landmark-buried-rails,scenery.ruins.medium,scenery_landmark_buried_rails,Buried rails,BBB/BBB,2.9998,1.9998,0.4175,1
+scenery.ruins.art-landmark-braced-tunnel,scenery.ruins.medium,scenery_landmark_braced_tunnel,Braced tunnel,BBB/BBB,2.9998,1.95907,1.82752,0
+scenery.ruins.art-landmark-collapse-at-the-adit,scenery.ruins.medium,scenery_landmark_collapse_at_the_adit,Collapse at the adit,BBB/BBB,2.9998,1.95907,1.82752,3
+scenery.ruins.art-landmark-coalwood-skeletons,scenery.ruins.large,scenery_landmark_coalwood_skeletons,Coalwood skeletons,BBB/BBB/BBB,2.80572,2.87425,1.363,4
+scenery.mound.art-landmark-charred-coppice,scenery.mound.large,scenery_landmark_charred_coppice,Charred coppice,BB/BB,1.9998,1.9591,0.513,3
+scenery.ruins.art-landmark-broken-incline,scenery.ruins.medium,scenery_landmark_broken_incline,Broken incline,BBB/BBB,2.89876,1.92485,1.393,0
+scenery.mound.art-landmark-ore-loading-dock,scenery.mound.large,scenery_landmark_ore_loading_dock,Ore loading dock,BB/BB,1.9998,1.95907,1.46261,3
+scenery.ruins.art-landmark-derelict-trestle,scenery.ruins.medium,scenery_landmark_derelict_trestle,Derelict trestle,BBB/BBB,2.96619,1.9664,1.391,2
+scenery.ruins.art-landmark-flooded-pit,scenery.ruins.large,scenery_landmark_flooded_pit,Flooded pit,BBB/BBB/BBB,2.94,2.94,1.22243,4
+scenery.ruins.art-landmark-mine-tailings,scenery.ruins.medium,scenery_landmark_mine_tailings,Mine tailings,BBB/BBB,2.9998,1.965,1.40549,1
+scenery.rock.art-landmark-smothered-hearth,scenery.rock.large,scenery_landmark_smothered_hearth,Smothered hearth,BB/BB,1.91798,1.91724,2.2,2
+scenery.ruins.art-landmark-anthracite-fins,scenery.ruins.medium,scenery_landmark_anthracite_fins,Anthracite fins,BBB/BBB,2.90017,1.89278,1.515,1
+scenery.ruins.art-landmark-pit-pond,scenery.ruins.large,scenery_landmark_pit_pond,Pit pond,BBB/BBB/BBB,2.94,2.94,1.22243,3
+scenery.mound.art-landmark-sootbriar,scenery.mound.large,scenery_landmark_sootbriar,Sootbriar,BB/BB,1.9998,1.9898,0.4931,2
+scenery.ruins.art-landmark-twin-wagons,scenery.ruins.medium,scenery_landmark_twin_wagons,Twin wagons,BBB/BBB,2.88745,1.91853,1.067,2
+scenery.ruins.art-landmark-blackstone-span,scenery.ruins.medium,scenery_landmark_blackstone_span,Blackstone span,BBB/BBB,2.94832,1.93185,1.908,2
+scenery.ruins.art-landmark-pit-props-stockpile,scenery.ruins.medium,scenery_landmark_pit_props_stockpile,Pit props stockpile,BBB/BBB,2.92287,1.97533,1.443,3
+scenery.ruins.art-landmark-ruined-hoist,scenery.ruins.medium,scenery_landmark_ruined_hoist,Ruined hoist,BBB/BBB,2.90096,1.95387,1.718,2
+scenery.ruins.art-landmark-old-council,scenery.ruins.large,scenery_landmark_old_council,Old council,BBB/BBB/BBB,2.87156,2.86834,2.141,9
+scenery.ruins.art-landmark-willow-ring,scenery.ruins.large,scenery_landmark_willow_ring,Willow ring,BBB/BBB/BBB,2.87856,2.7985,2.1603,1
+scenery.rock.art-landmark-runestone-twins,scenery.rock.large,scenery_landmark_runestone_twins,Runestone twins,BB/BB,1.93765,1.94017,1.873,0
+scenery.rock.art-landmark-cairn-of-the-north,scenery.rock.large,scenery_landmark_cairn_of_the_north,Cairn of the north,BB/BB,1.91423,1.92921,1.907,0
+scenery.mound.art-landmark-heather-court,scenery.mound.large,scenery_landmark_heather_court,Heather court,BB/BB,1.997,1.997,0.779,0
+scenery.ruins.art-landmark-dwarf-birch-grove,scenery.ruins.large,scenery_landmark_dwarf_birch_grove,Dwarf birch grove,BBB/BBB/BBB,2.8426,2.85275,1.57953,0
+scenery.ruins.art-landmark-windbent-willows,scenery.ruins.large,scenery_landmark_windbent_willows,Windbent willows,BBB/BBB/BBB,2.998,2.90635,1.58774,2
+scenery.ruins.art-landmark-lichen-teeth,scenery.ruins.medium,scenery_landmark_lichen_teeth,Lichen teeth,BBB/BBB,2.90017,1.89278,1.515,1
+scenery.ruins.art-landmark-tumbled-henge,scenery.ruins.large,scenery_landmark_tumbled_henge,Tumbled henge,BBB/BBB/BBB,2.8917,2.84558,0.869,3
+scenery.ruins.art-landmark-burial-gate,scenery.ruins.medium,scenery_landmark_burial_gate,Burial gate,BBB/BBB,2.87104,1.89988,1.897,2
+scenery.mound.art-landmark-crows-nest,scenery.mound.large,scenery_landmark_crows_nest,Crows nest,BB/BB,1.997,1.997,0.614,1
+scenery.ruins.art-landmark-crown-of-stones,scenery.ruins.large,scenery_landmark_crown_of_stones,Crown of stones,BBB/BBB/BBB,2.85861,2.89424,1.413,5
+scenery.ruins.art-landmark-first-dolmen,scenery.ruins.large,scenery_landmark_first_dolmen,First dolmen,BBB/BBB/BBB,2.87471,2.81568,1.498,1
+scenery.rock.art-landmark-three-sisters,scenery.rock.large,scenery_landmark_three_sisters,Three sisters,BB/BB,1.86444,1.89158,1.317,0
+scenery.ruins.art-landmark-broken-causeway,scenery.ruins.medium,scenery_landmark_broken_causeway,Broken causeway,BBB/BBB,2.998,1.998,2.11578,1
+scenery.mound.art-landmark-bearberry-bank,scenery.mound.large,scenery_landmark_bearberry_bank,Bearberry slope,BB/BB,1.997,1.997,0.513,1
+scenery.ruins.art-landmark-rime-shrine,scenery.ruins.large,scenery_landmark_rime_shrine,Rime shrine,BBB/BBB/BBB,2.83433,2.97621,1.91236,2
+scenery.rock.art-landmark-frost-heave,scenery.rock.large,scenery_landmark_frost_heave,Frost heave,BB/BB,1.88962,1.92971,1.477,0
+scenery.rock.art-landmark-tall-watch,scenery.rock.large,scenery_landmark_tall_watch,Tall watch,BB/BB,1.87018,1.93073,1.55,13
+scenery.ruins.art-landmark-windthrow-hollow,scenery.ruins.medium,scenery_landmark_windthrow_hollow,Windthrow hollow,BBB/BBB,2.91074,1.93976,1.94242,0
+scenery.ruins.art-landmark-cold-spring,scenery.ruins.large,scenery_landmark_cold_spring,Cold spring,BBB/BBB/BBB,2.997,2.997,0.497,0
+scenery.ruins.art-landmark-lichen-arch,scenery.ruins.medium,scenery_landmark_lichen_arch,Lichen arch,BBB/BBB,2.89268,1.9243,1.922,1
+scenery.rock.art-landmark-fallen-giants,scenery.rock.large,scenery_landmark_fallen_giants,Fallen giants,BB/BB,1.998,1.998,1.60811,0
+scenery.ruins.art-landmark-crowberry-verge,scenery.ruins.large,scenery_landmark_crowberry_verge,Crowberry verge,BBB/BBB/BBB,2.86645,2.93276,1.86494,1
+scenery.rock.art-landmark-moorland-steps,scenery.rock.large,scenery_landmark_moorland_steps,Moorland steps,BB/BB,1.997,1.997,0.947,1
+scenery.ruins.art-landmark-snowbound-fir,scenery.ruins.large,scenery_landmark_snowbound_fir,Snowbound fir,BBB/BBB/BBB,2.87424,2.80264,1.99539,2
+scenery.ruins.art-landmark-whitewood-stand,scenery.ruins.large,scenery_landmark_whitewood_stand,Whitewood stand,BBB/BBB/BBB,2.89062,2.87343,1.83841,0
+scenery.ruins.art-landmark-avalanche-scar,scenery.ruins.medium,scenery_landmark_avalanche_scar,Avalanche scar,BBB/BBB,2.9998,1.9998,0.88495,3
+scenery.mound.art-landmark-red-winterberries,scenery.mound.large,scenery_landmark_red_winterberries,Red winterberries,BB/BB,1.997,1.997,0.696,0
+scenery.ruins.art-landmark-rime-birches,scenery.ruins.large,scenery_landmark_rime_birches,Rime birches,BBB/BBB/BBB,2.93253,2.95312,1.88914,4
+scenery.ruins.art-landmark-frost-hollow,scenery.ruins.large,scenery_landmark_frost_hollow,Frost hollow,BBB/BBB/BBB,2.997,2.997,0.488,4
+scenery.mound.art-landmark-pinecone-field,scenery.mound.large,scenery_landmark_pinecone_field,Pinecone field,BB/BB,1.91721,1.94136,2.29049,1
+scenery.mound.art-landmark-snowshoe-thicket,scenery.mound.large,scenery_landmark_snowshoe_thicket,Snowshoe thicket,BB/BB,1.997,1.997,0.71,0
+scenery.rock.art-landmark-pale-sentinels,scenery.rock.large,scenery_landmark_pale_sentinels,Pale sentinels,BB/BB,1.998,1.90952,2.37999,4
+scenery.mound.art-landmark-frozen-rootball,scenery.mound.large,scenery_landmark_frozen_rootball,Frozen rootball,BB/BB,1.9998,1.9998,0.71,1
+scenery.ruins.art-landmark-powder-drifts,scenery.ruins.medium,scenery_landmark_powder_drifts,Powder drifts,BBB/BBB,2.9998,1.9998,1.29028,0
+scenery.ruins.art-landmark-sheltered-copse,scenery.ruins.large,scenery_landmark_sheltered_copse,Sheltered copse,BBB/BBB/BBB,2.83453,2.86672,1.97717,1
+scenery.ruins.art-landmark-glittering-escarpment,scenery.ruins.medium,scenery_landmark_glittering_escarpment,Glittering escarpment,BBB/BBB,2.998,1.8947,2.21009,1
+scenery.ruins.art-landmark-white-antlers,scenery.ruins.large,scenery_landmark_white_antlers,White antlers,BBB/BBB/BBB,2.997,2.997,1.723,4
+scenery.ruins.art-landmark-snow-bridge,scenery.ruins.medium,scenery_landmark_snow_bridge,Snow bridge,BBB/BBB,2.86474,1.91634,2.05672,1
+scenery.ruins.art-landmark-pine-nursery,scenery.ruins.large,scenery_landmark_pine_nursery,Pine nursery,BBB/BBB/BBB,2.84732,2.86387,1.82841,1
+scenery.ruins.art-landmark-buried-dolmen,scenery.ruins.large,scenery_landmark_buried_dolmen,Buried dolmen,BBB/BBB/BBB,2.87471,2.81568,1.498,3
+scenery.mound.art-landmark-winter-nest,scenery.mound.large,scenery_landmark_winter_nest,Winter nest,BB/BB,1.997,1.997,0.739,1
+scenery.ruins.art-landmark-frosted-spruce-ridge,scenery.ruins.medium,scenery_landmark_frosted_spruce_ridge,Frosted spruce ridge,BBB/BBB,2.998,1.87356,1.81728,1
+scenery.ruins.art-landmark-snowbank-willows,scenery.ruins.large,scenery_landmark_snowbank_willows,Snowdrift willows,BBB/BBB/BBB,2.92009,2.93443,1.53259,2
+scenery.rock.art-landmark-hoary-cairn,scenery.rock.large,scenery_landmark_hoary_cairn,Hoary cairn,BB/BB,1.96,1.96,1.6865,2
+scenery.rock.art-landmark-snow-squall,scenery.rock.large,scenery_landmark_snow_squall,Snow squall,BB/BB,1.94425,1.89094,1.236,2
+scenery.ruins.art-landmark-evergreen-circle,scenery.ruins.large,scenery_landmark_evergreen_circle,Evergreen circle,BBB/BBB/BBB,2.89089,2.87449,2.01754,0
+scenery.ruins.art-landmark-scarlet-hollow,scenery.ruins.large,scenery_landmark_scarlet_hollow,Scarlet hollow,BBB/BBB/BBB,2.87966,2.94101,2.08725,1
+scenery.rock.art-landmark-winter-chasm,scenery.rock.large,scenery_landmark_winter_chasm,Winter chasm,BB/BB,1.96,1.96,1.47196,2
+scenery.rock.art-landmark-bramble-cleft-boulders,scenery.rock.large,scenery_landmark_bramble_cleft_boulders,Bramble cleft boulders,BB/BB,1.89784,1.8744,1.983,17
+scenery.rock.art-landmark-bramble-balancing-tor,scenery.rock.large,scenery_landmark_bramble_balancing_tor,Bramble balancing tor,BB/BB,1.89741,1.9101,1.432,26
+scenery.rock.art-landmark-bramble-stone-fins,scenery.rock.large,scenery_landmark_bramble_stone_fins,Bramble stone fins,BB/BB,1.94164,1.87204,1.496,17
+scenery.rock.art-landmark-bramble-stepped-ledges,scenery.rock.large,scenery_landmark_bramble_stepped_ledges,Bramble stepped ledges,BB/BB,1.92155,1.91915,1.382,19
+scenery.rock.art-landmark-bramble-erratic-field,scenery.rock.large,scenery_landmark_bramble_erratic_field,Bramble erratic field,BB/BB,1.87957,1.89798,0.742,19
+scenery.rock.art-landmark-bramble-stone-arch,scenery.rock.large,scenery_landmark_bramble_stone_arch,Bramble stone arch,BB/BB,1.96847,1.90373,1.905,17
+scenery.rock.art-landmark-bramble-river-stones,scenery.rock.small,scenery_landmark_bramble_river_stones,Bramble river stones,B,0.997,0.997,0.444,55
+scenery.rock.art-landmark-bramble-lone-boulder,scenery.rock.small,scenery_landmark_bramble_lone_boulder,Bramble lone boulder,B,0.98,0.98,0.96523,57
+scenery.rock.art-landmark-bramble-scree-bank,scenery.rock.medium,scenery_landmark_bramble_scree_bank,Bramble talus,BB,1.9998,0.9998,0.54532,47
+scenery.rock.art-landmark-bramble-paired-stones,scenery.rock.medium,scenery_landmark_bramble_paired_stones,Bramble paired stones,BB,1.91724,0.94159,0.94,39
+scenery.rock.art-landmark-windswept-cleft-boulders,scenery.rock.large,scenery_landmark_windswept_cleft_boulders,Windswept cleft boulders,BB/BB,1.96,1.96,1.74939,6
+scenery.rock.art-landmark-windswept-balancing-tor,scenery.rock.large,scenery_landmark_windswept_balancing_tor,Windswept balancing tor,BB/BB,1.9101,1.89741,1.432,2
+scenery.rock.art-landmark-windswept-stone-fins,scenery.rock.large,scenery_landmark_windswept_stone_fins,Windswept stone fins,BB/BB,1.87204,1.94164,1.496,6
+scenery.rock.art-landmark-windswept-stepped-ledges,scenery.rock.large,scenery_landmark_windswept_stepped_ledges,Windswept stepped ledges,BB/BB,1.91915,1.92155,1.382,3
+scenery.rock.art-landmark-windswept-erratic-field,scenery.rock.large,scenery_landmark_windswept_erratic_field,Windswept erratic field,BB/BB,1.92876,1.92246,0.737,3
+scenery.rock.art-landmark-windswept-stone-arch,scenery.rock.large,scenery_landmark_windswept_stone_arch,Windswept stone arch,BB/BB,1.90373,1.96847,1.905,4
+scenery.rock.art-landmark-windswept-river-stones,scenery.rock.small,scenery_landmark_windswept_river_stones,Windswept river stones,B,0.9999,0.9998,0.41855,16
+scenery.rock.art-landmark-windswept-lone-boulder,scenery.rock.small,scenery_landmark_windswept_lone_boulder,Windswept lone boulder,B,0.9998,0.9998,0.79733,17
+scenery.rock.art-landmark-windswept-scree-bank,scenery.rock.medium,scenery_landmark_windswept_scree_bank,Windswept talus,BB,1.9998,0.9998,0.54532,9
+scenery.rock.art-landmark-windswept-paired-stones,scenery.rock.medium,scenery_landmark_windswept_paired_stones,Windswept paired stones,BB,1.91724,0.94159,0.94,10
+scenery.rock.art-landmark-ochre-cleft-boulders,scenery.rock.large,scenery_landmark_ochre_cleft_boulders,Ochre cleft boulders,BB/BB,1.96,1.96,1.74939,9
+scenery.rock.art-landmark-ochre-balancing-tor,scenery.rock.large,scenery_landmark_ochre_balancing_tor,Ochre balancing tor,BB/BB,1.89741,1.9101,1.432,7
+scenery.rock.art-landmark-ochre-stone-fins,scenery.rock.large,scenery_landmark_ochre_stone_fins,Ochre stone fins,BB/BB,1.94164,1.87204,1.496,9
+scenery.rock.art-landmark-ochre-stepped-ledges,scenery.rock.large,scenery_landmark_ochre_stepped_ledges,Ochre stepped ledges,BB/BB,1.92155,1.91915,1.382,3
+scenery.rock.art-landmark-ochre-erratic-field,scenery.rock.large,scenery_landmark_ochre_erratic_field,Ochre erratic field,BB/BB,1.37076,1.41891,0.7148,8
+scenery.rock.art-landmark-ochre-stone-arch,scenery.rock.large,scenery_landmark_ochre_stone_arch,Ochre stone arch,BB/BB,1.96847,1.90373,1.905,12
+scenery.rock.art-landmark-ochre-river-stones,scenery.rock.small,scenery_landmark_ochre_river_stones,Ochre river stones,B,0.9998,0.9895,0.4423,23
+scenery.rock.art-landmark-ochre-lone-boulder,scenery.rock.small,scenery_landmark_ochre_lone_boulder,Ochre lone boulder,B,0.98,0.98,0.96523,22
+scenery.rock.art-landmark-ochre-scree-bank,scenery.rock.medium,scenery_landmark_ochre_scree_bank,Ochre talus,BB,1.9998,0.9998,0.54532,19
+scenery.rock.art-landmark-ochre-paired-stones,scenery.rock.medium,scenery_landmark_ochre_paired_stones,Ochre paired stones,BB,1.91724,0.94159,0.94,15
+scenery.rock.art-landmark-glacial-cleft-boulders,scenery.rock.large,scenery_landmark_glacial_cleft_boulders,Glacial cleft boulders,BB/BB,1.96,1.96,1.74939,3
+scenery.rock.art-landmark-glacial-balancing-tor,scenery.rock.large,scenery_landmark_glacial_balancing_tor,Glacial balancing tor,BB/BB,1.9101,1.89741,1.432,4
+scenery.rock.art-landmark-glacial-stone-fins,scenery.rock.large,scenery_landmark_glacial_stone_fins,Glacial stone fins,BB/BB,1.94164,1.87204,1.496,3
+scenery.rock.art-landmark-glacial-stepped-ledges,scenery.rock.large,scenery_landmark_glacial_stepped_ledges,Glacial stepped ledges,BB/BB,1.96,1.96,1.38434,1
+scenery.rock.art-landmark-glacial-erratic-field,scenery.rock.large,scenery_landmark_glacial_erratic_field,Glacial erratic field,BB/BB,1.89798,1.87957,0.742,1
+scenery.rock.art-landmark-glacial-stone-arch,scenery.rock.large,scenery_landmark_glacial_stone_arch,Glacial stone arch,BB/BB,1.90373,1.96847,1.905,3
+scenery.rock.art-landmark-glacial-river-stones,scenery.rock.small,scenery_landmark_glacial_river_stones,Glacial river stones,B,0.9998,0.9998,0.32798,13
+scenery.rock.art-landmark-glacial-lone-boulder,scenery.rock.small,scenery_landmark_glacial_lone_boulder,Glacial lone boulder,B,0.9998,0.9998,0.79733,16
+scenery.rock.art-landmark-glacial-scree-bank,scenery.rock.medium,scenery_landmark_glacial_scree_bank,Glacial talus,BB,1.9998,0.9998,0.54532,11
+scenery.rock.art-landmark-glacial-paired-stones,scenery.rock.medium,scenery_landmark_glacial_paired_stones,Glacial paired stones,BB,1.91724,0.94159,0.94,12
+scenery.rock.art-landmark-reed-cleft-boulders,scenery.rock.large,scenery_landmark_reed_cleft_boulders,Reed cleft boulders,BB/BB,1.96,1.96,1.74939,4
+scenery.rock.art-landmark-reed-balancing-tor,scenery.rock.large,scenery_landmark_reed_balancing_tor,Reed balancing tor,BB/BB,1.89741,1.9101,1.432,1
+scenery.rock.art-landmark-reed-stone-fins,scenery.rock.large,scenery_landmark_reed_stone_fins,Reed stone fins,BB/BB,1.87204,1.94164,1.496,0
+scenery.rock.art-landmark-reed-stepped-ledges,scenery.rock.large,scenery_landmark_reed_stepped_ledges,Reed stepped ledges,BB/BB,1.91915,1.92155,1.382,3
+scenery.rock.art-landmark-reed-erratic-field,scenery.rock.large,scenery_landmark_reed_erratic_field,Reed erratic field,BB/BB,1.87957,1.89798,0.742,2
+scenery.rock.art-landmark-reed-stone-arch,scenery.rock.large,scenery_landmark_reed_stone_arch,Reed stone arch,BB/BB,1.96847,1.90373,1.905,0
+scenery.rock.art-landmark-reed-river-stones,scenery.rock.small,scenery_landmark_reed_river_stones,Reed river stones,B,0.9998,0.9999,0.41855,15
+scenery.rock.art-landmark-reed-lone-boulder,scenery.rock.small,scenery_landmark_reed_lone_boulder,Reed lone boulder,B,0.9998,0.9998,0.79733,15
+scenery.rock.art-landmark-reed-scree-bank,scenery.rock.medium,scenery_landmark_reed_scree_bank,Reed talus,BB,1.9998,0.9998,0.54532,13
+scenery.rock.art-landmark-reed-paired-stones,scenery.rock.medium,scenery_landmark_reed_paired_stones,Reed paired stones,BB,1.93248,0.95076,1.15,9
+scenery.rock.art-landmark-blighted-cleft-boulders,scenery.rock.large,scenery_landmark_blighted_cleft_boulders,Blighted cleft boulders,BB/BB,1.96,1.96,1.74939,2
+scenery.rock.art-landmark-blighted-balancing-tor,scenery.rock.large,scenery_landmark_blighted_balancing_tor,Blighted balancing tor,BB/BB,1.9101,1.89741,1.432,4
+scenery.rock.art-landmark-blighted-stone-fins,scenery.rock.large,scenery_landmark_blighted_stone_fins,Blighted stone fins,BB/BB,1.87204,1.94164,1.496,5
+scenery.rock.art-landmark-blighted-stepped-ledges,scenery.rock.large,scenery_landmark_blighted_stepped_ledges,Blighted stepped ledges,BB/BB,1.96,1.96,1.38434,2
+scenery.rock.art-landmark-blighted-erratic-field,scenery.rock.large,scenery_landmark_blighted_erratic_field,Blighted erratic field,BB/BB,1.89798,1.87957,0.742,4
+scenery.rock.art-landmark-blighted-stone-arch,scenery.rock.large,scenery_landmark_blighted_stone_arch,Blighted stone arch,BB/BB,1.90373,1.96847,1.905,3
+scenery.rock.art-landmark-blighted-river-stones,scenery.rock.small,scenery_landmark_blighted_river_stones,Blighted river stones,B,0.9998,0.9999,0.41855,18
+scenery.rock.art-landmark-blighted-lone-boulder,scenery.rock.small,scenery_landmark_blighted_lone_boulder,Blighted lone boulder,B,0.98,0.98,0.96523,16
+scenery.rock.art-landmark-blighted-scree-bank,scenery.rock.medium,scenery_landmark_blighted_scree_bank,Blighted talus,BB,1.9998,0.9998,0.54532,10
+scenery.rock.art-landmark-blighted-paired-stones,scenery.rock.medium,scenery_landmark_blighted_paired_stones,Blighted paired stones,BB,1.91724,0.94159,0.94,8
+scenery.rock.art-landmark-smoky-cleft-boulders,scenery.rock.large,scenery_landmark_smoky_cleft_boulders,Smoky cleft boulders,BB/BB,1.96,1.96,1.74939,3
+scenery.rock.art-landmark-smoky-balancing-tor,scenery.rock.large,scenery_landmark_smoky_balancing_tor,Smoky balancing tor,BB/BB,1.89741,1.9101,1.432,6
+scenery.rock.art-landmark-smoky-stone-fins,scenery.rock.large,scenery_landmark_smoky_stone_fins,Smoky stone fins,BB/BB,1.94164,1.87204,1.496,6
+scenery.rock.art-landmark-smoky-stepped-ledges,scenery.rock.large,scenery_landmark_smoky_stepped_ledges,Smoky stepped ledges,BB/BB,1.96,1.96,1.38434,3
+scenery.rock.art-landmark-smoky-erratic-field,scenery.rock.large,scenery_landmark_smoky_erratic_field,Smoky erratic field,BB/BB,1.90936,1.92124,0.753,4
+scenery.rock.art-landmark-smoky-stone-arch,scenery.rock.large,scenery_landmark_smoky_stone_arch,Smoky stone arch,BB/BB,1.96847,1.90373,1.905,3
+scenery.rock.art-landmark-smoky-river-stones,scenery.rock.small,scenery_landmark_smoky_river_stones,Smoky river stones,B,0.9998,0.9998,0.32798,13
+scenery.rock.art-landmark-smoky-lone-boulder,scenery.rock.small,scenery_landmark_smoky_lone_boulder,Smoky lone boulder,B,0.98,0.98,0.96523,14
+scenery.rock.art-landmark-smoky-scree-bank,scenery.rock.medium,scenery_landmark_smoky_scree_bank,Smoky talus,BB,1.9998,0.9998,0.54532,14
+scenery.rock.art-landmark-smoky-paired-stones,scenery.rock.medium,scenery_landmark_smoky_paired_stones,Smoky paired stones,BB,1.89415,0.94343,0.973,12
+scenery.rock.art-landmark-veined-cleft-boulders,scenery.rock.large,scenery_landmark_veined_cleft_boulders,Veined cleft boulders,BB/BB,1.96,1.96,1.74939,6
+scenery.rock.art-landmark-veined-balancing-tor,scenery.rock.large,scenery_landmark_veined_balancing_tor,Veined balancing tor,BB/BB,1.9101,1.89741,1.432,5
+scenery.rock.art-landmark-veined-stone-fins,scenery.rock.large,scenery_landmark_veined_stone_fins,Veined stone fins,BB/BB,1.87204,1.94164,1.496,4
+scenery.rock.art-landmark-veined-stepped-ledges,scenery.rock.large,scenery_landmark_veined_stepped_ledges,Veined stepped ledges,BB/BB,1.92155,1.91915,1.382,1
+scenery.rock.art-landmark-veined-erratic-field,scenery.rock.large,scenery_landmark_veined_erratic_field,Veined erratic field,BB/BB,1.87957,1.89798,0.742,4
+scenery.rock.art-landmark-veined-stone-arch,scenery.rock.large,scenery_landmark_veined_stone_arch,Veined stone arch,BB/BB,1.90373,1.96847,1.905,5
+scenery.rock.art-landmark-veined-river-stones,scenery.rock.small,scenery_landmark_veined_river_stones,Veined river stones,B,0.9998,0.9998,0.32798,24
+scenery.rock.art-landmark-veined-lone-boulder,scenery.rock.small,scenery_landmark_veined_lone_boulder,Veined lone boulder,B,0.9998,0.9998,0.79733,23
+scenery.rock.art-landmark-veined-scree-bank,scenery.rock.medium,scenery_landmark_veined_scree_bank,Veined talus,BB,1.9998,0.9998,0.54532,18
+scenery.rock.art-landmark-veined-paired-stones,scenery.rock.medium,scenery_landmark_veined_paired_stones,Veined paired stones,BB,1.91724,0.94159,0.94,17

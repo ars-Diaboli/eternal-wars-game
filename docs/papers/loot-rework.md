@@ -77,15 +77,14 @@ The torn sleeve and breeches vary the widths of the limbs. The other knee and fo
 stay bare so the skeletal figure is recognisable. Close views show a recessed face,
 an uneven collar, a ridged breastplate and a curled hand.
 
-The [exception](../../tools/geometry-exceptions.json) applies to that exact model at 5,559
-triangles (185.3% of the ordinary limit). Retest the comparison if its geometry changes.
-The [existing intake rules](../technical/geometry.md#reviewed-interactable-exceptions)
-apply to every other pickup.
+The exception in this comparison applied only to the 5,559-triangle mesh
+(185.3% of the ordinary limit). The current fallen adventurer meets the
+[ordinary intake limit](../technical/geometry.md#reviewed-interactable-exceptions).
 
 ### Cost of repeated placements
 
-Stage the regular comparison with `python tools/pickup-models.py .shots/capped/objects --capped-corpse`.
-Its levels are 2,825 / 2,102 / 1,384. Rebuild the indices for each variant before comparing.
+The comparison mesh used levels of 2,825 / 2,102 / 1,384 triangles.
+Rebuild the indices for each variant before comparing.
 Use a revealed map with 54 placements of the same model, seed 42, no opponents and
 the same stationary camera for each run. Some placements fall outside the close view.
 

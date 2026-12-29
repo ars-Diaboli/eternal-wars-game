@@ -54,7 +54,7 @@ def key_counter():
 
 def pavilion_roof(pigment, dye, n):
     """Four cloth panels meet on one short ridge above the open counter."""
-    trim = "d3ac69"
+    trim = "97784c" if n != 10 else "907149"
     corners = [(-.856, .336), (.856, .336), (.856, -.857), (-.856, -.857)]
     ridge = [(-.337, -.294), (.337, -.294), (.337, -.294), (-.337, -.294)]
 
@@ -88,14 +88,19 @@ def pavilion_roof(pigment, dye, n):
                 elif i in (2, count-3):
                     m.face(points, pigment, .51*dye*wear)
                 else:
-                    m.face(points, pigment, dye*wear*(.72 if k == 0 else .97))
+                    # Pigment bleaches first on the convex ridges. Preserve the
+                    # clear central field behind each matching cut of the key.
+                    crest = cos((u+v)*tau*(3 if side%2 else 4))
+                    fade = 1+(.28 if n == 10 else .17)*crest*(1-a)
+                    m.face(points, pigment, dye*wear*(.72 if k == 0 else .97)*fade)
             def hem(w, r):
                 x, y, z = cloth(side, w, 0)
                 fall = .084+.05*sin(w*tau*count/8)**2
                 return x*(1+.012*r), y-r*fall, z+(z+.26)*.021*r
             for top, bottom, c in ((0, .74, pigment), (.74, 1, trim)):
                 m.face([hem(u, bottom), hem(v, bottom), hem(v, top), hem(u, top)],
-                       c, dye*.88 if c == pigment else .87)
+                       c, (dye*.88 if c == pigment else .87) if n == 10 else
+                       (.51 if c == pigment else .64)*(.91+.15*sin(7*i)))
         # Bound corners are continuous with the ridge, even at the short ends.
         for j in range(9):
             m.rod(cloth(side, 0, j/9), cloth(side, 0, (j+1)/9), .012, bronze, 4)
@@ -111,13 +116,36 @@ def pavilion_roof(pigment, dye, n):
     def bow(j, r, lift):
         a = tau*j/n
         return stitch(sin(a)*r, .65-cos(a)*r, lift)
+    if n == 10:
+        # A double thickness of smoke-black canvas takes the strain of the
+        # round bow. Fold both edges back under the rows of saddle stitches.
+        for i in range(9):
+            a, b = i/9, (i+1)/9
+            def tape(t, u):
+                return stitch((.222-.012*t)*u, t, .005 if abs(u) < 1 else .012)
+            for u, v, c in ((-1, -.93, "715344"), (-.93, .93, "3d3944"), (.93, 1, "695041")):
+                m.face([tape(a, u), tape(a, v), tape(b, v), tape(b, u)], c, .86+.16*cos(i))
+        # The four leather loops turn over the bevel and tuck under the cloth.
+        with finish("Timber"):
+            for i in (1, 4, 6, 9):
+                m.beam(bow(i, .09, .006), bow(i, .106, .032), .023, m.bark)
+                m.beam(bow(i, .106, .032), bow(i, .172, .032), .023, "ac7846")
+                m.beam(bow(i, .172, .032), bow(i, .195, .009), .023, m.bark)
+    with finish("Timber"):
+        for side in (-1, 1):
+            for j in range(13):
+                u = .09+.061*j
+                x = side*(.221-.013*u)
+                m.beam(stitch(x, u, .02), stitch(x, u+.041, .02), .012, "b9976b")
     with finish("Alloy"):
         # A narrow highlight along the bevel, a darker turned inner edge and
         # two wards low on the shank keep the outline distinct on pale cloth.
-        profile = [(.204, .006), (.19, .023), (.127, .023), (.114, .006)]
+        profile = ([(.174, .007), (.161, .024), (.112, .024), (.098, .007)] if n == 10 else
+                   [(.204, .006), (.19, .023), (.127, .023), (.114, .006)])
         for i in range(n):
             for (r, h), (s, k), metal in zip(profile, profile[1:], ("cb924a", "efc16b", "875128")):
-                m.face([bow(i, r, h), bow(i+1, r, h), bow(i+1, s, k), bow(i, s, k)], metal)
+                m.face([bow(i, r, h), bow(i+1, r, h), bow(i+1, s, k), bow(i, s, k)],
+                       metal, (.85 if n == 10 else .72)+.12*cos(tau*i/n))
         for t, u in ((.119, .263), (.263, .375), (.375, .483)):
             m.rod(stitch(0, t, .026), stitch(0, u, .026), .033, "e3af5b", 8)
         for t, a, b, w in ((.195, 0, .158, .049), (.127, 0, .095, .039),
@@ -201,8 +229,9 @@ def tent(pigment, n):
                     tip = (u+.078*sin(d), m.rand(.109, .208), v+.091*cos(d))
                     m.face([(u-.021, .034, v), (u+.028, .038, v), tip], m.pick(m.moss))
 
-    pavilion_walls(pigment, dye)
-    pavilion_roof(pigment, dye, n)
+    cloth = {3: "a5403b", 4: "4c679d", 6: "467253"}.get(n, pigment)
+    pavilion_walls(cloth, dye)
+    pavilion_roof(cloth, dye, n)
     # A forked pennon flies from the windward end of the ridge.
     mast, z = -.337, -.294
     m.strip((mast, 1.602, z), (mast, 1.718, z), m.brass,
@@ -215,7 +244,8 @@ def tent(pigment, n):
                 z+.095*sin(.86*t*tau)+.04*t*v)
     for i in range(12):
         a, b = i/12, (i+1)/12
-        for u, v, tint in ((0, .11, linen), (.11, .5, pigment), (.5, 1, pigment)):
+        flag = "ad2020" if n == 3 else pigment
+        for u, v, tint in ((0, .11, linen), (.11, .5, flag), (.5, 1, flag)):
             ribbon = [pennon(a, u), pennon(a, v), pennon(b, v), pennon(b, u)]
             m.face(ribbon, tint)
             m.face(ribbon[::-1], tint, .74)
@@ -255,55 +285,65 @@ def eye_inlay(x, y, z, radius, tilt, pigment, n):
     def ring(t, r, d):
         return point(r*cos(t), r*sin(t), d)
 
-    # Jewel-coloured lights separated by dark lead cames, with a burnished rim.
-    m.rod(point(0, 0, -.082), point(0, 0, -.017), 1.074*radius, ink, 20)
-    for i in range(20):
-        a, b = tau*i/20, tau*(i+1)/20
+    # Keep bright enamel inside the iris. The outer panes sit deeper than
+    # the raised stone brow, with a pair of cusps in each traceried light.
+    glass = {3: "732627", 4: "284c79", 6: "2b674e", 10: "393445"}[n]
+    stone = {3: "68544b", 4: "887d70", 6: "747454", 10: "928674"}[n]
+    m.rod(point(0, 0, -.082), point(0, 0, -.017), 1.074*radius, ink, 16)
+    for i in range(12):
+        a, b = tau*i/12, tau*(i+1)/12
         # Set each bevel into its lead socket. The ridges catch light on opposite
         # sides of the rose while the narrow seams stay in shadow.
-        c = pigment if i%5 else "45605a"
+        c = glass if i%4 else "435351"
         mid = (a+b)/2
         root = ring(mid, .389, -.011)
-        left, right = ring(a+.029, .812, -.01), ring(b-.029, .812, -.01)
+        left, right = ring(a+.053, .765, -.01), ring(b-.053, .765, -.01)
         tip = ring(mid, 1.006, -.004)
-        ridge = ring(mid, .764, .054+.012*cos(i*2.7))
+        ridge = ring(mid, .733, .021+.012*cos(i*2.7))
         m.face([root, left, ridge], c, .76)
         m.face([root, ridge, right], c, .5)
         m.face([left, tip, ridge], c, 1.12)
         m.face([right, ridge, tip], c, .71)
         with finish("Alloy"):
-            m.face([ring(a-.016, .487, .007), ring(a-.021, .841, .016),
-                    ring(a+.021, .841, .016), ring(a+.016, .487, .007)], "403932")
-            for t, u, v, w in ((a+.017, .81, (a+b)/2, 1.005), ((a+b)/2, 1.005, b, .81)):
-                m.face([ring(t, u-.023, 0), ring(t, u+.023, 0), ring(v, w+.023, 0),
-                        ring(v, w-.023, 0)], bronze)
-            for r, h, u, k, tint in ((1.014, 0, 1.044, .073, "574330"),
-                                     (1.044, .073, 1.091, .065, bronze if i%4 else "647267"),
-                                     (1.091, .065, 1.113, -.055, "503d32")):
-                m.face([ring(a, r, h), ring(a, u, k), ring(b, u, k), ring(b, r, h)], tint)
-    # Curved ivory panels fitted between two separate bevels of the bezel.
+            for t, u, v, w in ((a,.45,a,.787),(a,.787,mid,1.005),(mid,1.005,b,.787)):
+                for sign, value in ((1, .6), (-1, 1.17)):
+                    def came(theta, r):
+                        return ring(theta+sign*.044,r,.004)
+                    m.face([ring(t,u,.056),ring(v,w,.056),came(v,w),came(t,u)][::sign],
+                           "4c514d" if n != 6 else "2c3936", value)
+        for r, h, u, k, tint in ((1.004, 0, 1.045, .087, "423833"),
+                                 (1.045, .087, 1.092, .074, stone),
+                                 (1.092, .074, 1.115, -.055, "453932")):
+            m.face([ring(a, r, h), ring(a, u, k), ring(b, u, k), ring(b, r, h)], tint)
+    # Cut stone eyelids rise above the lens. Narrow the brilliant area so
+    # that the rose reads as part of the floor rather than an applied sign.
     def lid(i, side, r, depth):
         t = i/6-1
-        return point(t*r, side*.565*(1-abs(t)**1.57)*r, depth)
+        return point(t*r, side*.614*(1-abs(t)**1.57)*r, depth)
     for i in range(12):
-        corners = [lid(j, s, 1, .008) for j, s in ((i, 1), (i, -1), (i+1, -1), (i+1, 1))]
-        m.face(corners[1:] if i == 0 else corners[:3] if i == 11 else corners, "ddd1aa", m.rand(.81, 1))
+        corners = [lid(j, s, 1, .052) for j, s in ((i, 1), (i, -1), (i+1, -1), (i+1, 1))]
+        m.face(corners[1:] if i == 0 else corners[:3] if i == 11 else corners, "b8a987", m.rand(.7, 1))
         for s in (-1, 1):
-            with finish("Alloy"):
-                for r, u, h, k, tint in ((.889, .946, .012, .064, bronze), (.946, 1.014, .064, .005, m.brass)):
-                    m.face([lid(i, s, r, h), lid(i+1, s, r, h), lid(i+1, s, u, k), lid(i, s, u, k)][::s],
-                           tint, m.rand(.77, 1.14))
+            for r, u, h, k, tint in ((.781,.892,.053,.136,"413b38"), (.892,1.006,.136,.105,stone),
+                                       (1.006,1.074,.105,.038,"514743")):
+                m.face([lid(i, s, r, h), lid(i+1, s, r, h), lid(i+1, s, u, k), lid(i, s, u, k)][::s],
+                       tint, m.rand(.77, 1.14))
     # Preserve the polygonal cut of the key family around the dark pupil.
-    m.rod(point(0, 0, .009), point(0, 0, .027), .468*radius, ink, 16)
+    m.rod(point(0, 0, .041), point(0, 0, .066), .457*radius, ink, 16)
     for i in range(16):
         a, b = tau*i/16, tau*(i+1)/16
-        m.face([ring(a+.114, .15, .076), ring(a, .428, .028), ring(b, .428, .028), ring(b+.114, .15, .076)],
+        m.face([ring(a+.114, .174, .098), ring(a, .412, .067), ring(b, .412, .067), ring(b+.114, .174, .098)],
                pigment, m.rand(.54, 1.23))
     with finish("Alloy"):
-        m.rod(point(0, 0, .062), point(0, 0, .083), .303*radius, gold, n)
-    m.rod(point(0, 0, .082), point(0, 0, .095), .154*radius, "161623", 10)
+        # A tapered reveal around the key family aperture, oriented toward the road.
+        for i in range(n):
+            a,b = tau*(i/n+.25),tau*((i+1)/n+.25)
+            for outer,inner,h,k,tint in ((.326,.254,.123,.123,"d4ab66"),
+                                         (.254,.213,.123,.072,"23202b")):
+                m.face([ring(a,outer,h),ring(b,outer,h),ring(b,inner,k),ring(a,inner,k)],tint)
+    m.strip(point(0,0,.069),point(0,0,.099),"0e111a",[(0,.215*radius),(1,.215*radius)],n,tau/4)
     with finish("Glow"):
-        m.rod(point(-.093, .077, .094), point(-.093, .077, .106), .061*radius, "dbefec", 6)
+        m.rod(point(-.052, .06, .098), point(-.052, .06, .115), .053*radius, "dbefec", 6)
 
 
 def eye_plinth(pigment):
@@ -311,26 +351,28 @@ def eye_plinth(pigment):
     with finish("Earth"):
         m.strip((0, 0, 0), (0, .035, 0), "605440", [(0, .469), (1, .431)], 18, rough=.047)
     m.rod((0, 0, 0), (0, .044, 0), .401, ink, 18)
+    seams = [i*tau/16+.042*cos(4*i) for i in range(16)]
+    seams.append(seams[0]+tau)
     for i in range(16):
-        a, b = i*tau/16, (i+m.rand(.9, .978))*tau/16
-        h, r = m.rand(.062, .08), m.rand(.418, .467)
+        a, b = seams[i], seams[i+1]-(.058 if i in (0,10) else .015)
+        h, r = m.rand(.052, .094), m.rand(.414, .467)
         chip = .053 if i in (2, 7, 11) else m.rand(.008, .024)
         def block(t):
             corner = chip if t == a else .012
             return [(d*cos(t), y, d*sin(t)) for d, y in (
                 (.35, .027), (r, .011), (r, h-.031), (r-corner, h), (.351, h-.006))]
         left, right = block(a), block(b)
-        tint = m.pick(m.granite)
+        tint = m.pick(("48413d", "625447", "716559")) if pigment == families["red"][0] else m.pick(m.granite)
         for j in range(5):
             m.face([left[j-1], left[j], right[j], right[j-1]], tint, m.rand(.76, 1.16))
         m.face(left[::-1], tint)
         m.face(right, tint)
-        if i%4 == 0:
+        if i in (3, 10):
             with finish("Alloy"):
                 m.rod((.367*cos(a), h, .367*sin(a)), (.43*cos(a), h, .43*sin(a)), .014, m.brass, 5)
         if i in (1, 2, 6, 8, 11, 12, 13):
             with finish("Earth"):
-                for j in range(3):
+                for j in range(3 if pigment == families["green"][0] else 2):
                     t = a+.104*j
                     m.rubble(.426*cos(t), .021, .426*sin(t), .061,
                              m.rand(.042, .068), m.pick(m.moss))
@@ -344,16 +386,16 @@ def window_cradle(pigment, n):
         return r*cos(a), 1.016+r*sin(a)*cos(tilt)+d*sin(tilt), -.493-r*sin(a)*sin(tilt)+d*cos(tilt)
     for i in range(20):
         a, b = tau*i/20, tau*(i+1)/20
-        m.beam(point(a, .398, .023), point(b, .398, .023), .094, m.pick(m.granite), 1.49)
+        m.beam(point(a, .398, .023), point(b, .398, .023), .104, m.pick(m.granite), 1.49)
         with finish("Alloy"):
-            m.beam(point(a, .36, .094), point(b, .36, .094), .037,
-                   "627264" if i in (2, 5, 6, 12, 14) else bronze)
+            m.beam(point(a, .36, .106), point(b, .36, .106), .043,
+                   "3a3b42" if n==4 else "627264" if i in (2,5,6,12,14) else bronze)
             if i%5 == 0:
                 m.beam(point(a, .348, .083), point(a, .445, .083), .044, m.brass)
     for s in (-1, 1):
         # The arch follows the tilt of the glazing, returning to the sill behind it.
         def arch(t):
-            h = .562*t
+            h = (.676 if n == 10 else .592)*t
             return s*.417*(1-t*t), 1.016+h, -.511-h*sin(tilt)/cos(tilt)
         for i in range(7):
             m.beam(arch(i/7), arch((i+1)/7), .085, m.pick(m.limestone), 1.35)
@@ -365,7 +407,13 @@ def window_cradle(pigment, n):
             m.rod((x, y, -.408-y*.094), (x, y+.044, -.408-y*.094), .094, m.brass)
         jewel(x, -.513, 1.151, .068, pigment, n)
         m.beam((x, .311, -.499), (.117*s, .674, -.301), .108, m.pick(m.granite))
-    jewel(0, -.853, 1.556, .09, pigment, n)
+    jewel(0, -.892, 1.659 if n == 10 else 1.576, .064, pigment, n)
+    if n == 6:
+        # Lichen follows the wetter western jamb up to its spring line.
+        with finish("Earth"):
+            for j in range(11):
+                m.rubble(-.373+.031*cos(j*2.7), .222+j*.076, -.35-j*.006,
+                         m.rand(.047,.075),m.rand(.06,.109),m.pick(m.moss))
     for i in range(3):
         m.box(0, .091*i, -.492, .912-.062*i, .103, .812-.082*i, m.pick(m.granite), .028)
     m.strip((0, .24, -.408), (0, .717, -.345), "796e60",
@@ -381,11 +429,11 @@ def window_cradle(pigment, n):
             for i in range(9):
                 m.rubble(m.rand(.309, .406)*s, .013, -.066+i*.094, .068,
                          m.rand(.067, .136) if s < 0 else .075, m.pick(m.moss))
-    return point(0, 0, .052) + (.317, tilt)
+    return point(0, 0, .012) + (.317, tilt)
 
 
 def viewing_dial(pigment, n):
-    """A pivoted sight points to the engraved brass scale on a ring of twelve stones."""
+    """Low incised compass set into the split step below the lancet."""
     z = .462
     for s in (-1, 1):
         x = .331*s
@@ -410,24 +458,21 @@ def viewing_dial(pigment, n):
             for u, order in ((.017, 1), (.98, -1)):
                 m.face([segment(u, a, y), segment(u, b, y), segment(u, d, h), segment(u, c, h)][::order], tint, .71)
         m.face([segment(.017, c, h), segment(.017, d, h), segment(.98, d, h), segment(.98, c, h)], tint)
-    m.strip((0, .091, z), (0, .421, z), "736957",
-            [(0, .298), (.24, .316), (.39, .244), (.82, .208), (1, .354)], 12)
-    m.strip((0, .389, z), (0, .468, z), m.iron,
-            [(0, .348), (.59, .388), (.8, .373), (1, .318)], 24)
-    m.rod((0, .457, z), (0, .479, z), .291, "373c35", 24)
+        m.face([segment(.017, c, h),segment(.98, c, h),segment(.98,c,.081),segment(.017,c,.081)],
+               tint, .52)
+    m.strip((0, .055, z), (0, .166, z), "60594c",
+            [(0,.325),(.74,.306),(1,.234)],12)
+    m.rod((0,.149,z),(0,.169,z),.19,"4a514c" if n==6 else "655c50",16)
     with finish("Alloy"):
-        for i in range(24):
-            a = tau*i/24
-            r = .268 if i%3 else .221
-            m.beam((r*sin(a), .479, z+r*cos(a)), (.314*sin(a), .479, z+.314*cos(a)),
-                   .012 if i%3 else .023, "5f5140" if i%3 else bronze)
+        for i in range(16):
+            a = tau*i/16
+            r = .143 if i%4 else .099
+            m.beam((r*sin(a), .17, z+r*cos(a)), (.194*sin(a), .17, z+.194*cos(a)),
+                   .011 if i%4 else .02, "393633")
         a = n*.293
-        x, v = .266*cos(a), .266*sin(a)
-        m.beam((-x, .506, z-v), (x, .506, z+v), .042, m.brass)
-        for s in (-1, 1):
-            m.strip((s*x, .481, z+s*v), (s*x, .591, z+s*v), bronze,[(0, .049), (.43, .025), (1, .039)], 7)
-    m.rod((0, .476, z), (0, .539, z), .086, m.brass, 10)
-    jewel(0, z, .525, .038, pigment, n)
+        x, v = .17*cos(a), .17*sin(a)
+        m.strip((-x,.183,z-v),(x,.183,z+v),"ab8654",[(0,.014),(.63,.024),(1,.004)],4)
+        m.rod((0,.172,z),(0,.202,z),.034,"655234",8)
     with finish("Earth"):
         for i in range(30):
             a = i*tau/30
@@ -447,14 +492,16 @@ def gate_roof(x, pigment, quest):
     """Courses of overlapping coloured slate below a bronze lantern."""
     from site_ironwork import bronze, steel
 
-    slate = {"dd3931": "a63e36", "3ab653": "3f8954", "4277ef": "4669ab",
+    slate = {"dd3931": "443631", "3ab653": "38665d", "4277ef": "485363",
              "262433": "33313d", amber: "af6b38"}[pigment]
     # Compensate for the transverse stretch on a three-cell crossing.
     def at(side, u, t, lip=0):
         # A slight bellcast over the lowest course sheds water clear of the arms.
         r = .122-.091*t+.009*(1-t)**5+lip
         a = side*tau/4
-        return (x+r*(cos(a)-u*sin(a)), .823+t*(.239 if quest else .348),
+        # Keep the bronze hip flashings out of the legacy rider lane at full yaw.
+        width = r if quest else .95*r
+        return (x+width*(cos(a)-u*sin(a)), .823+t*(.239 if quest else .348),
                 r*1.41*(sin(a)+u*cos(a)))
     for side in range(4):
         m.face([at(side, -1, 0), at(side, -1, 1), at(side, 1, 1), at(side, 1, 0)], slate, .57)
@@ -480,6 +527,16 @@ def gate_roof(x, pigment, quest):
     for i in range(6):
         a = tau*i/6
         m.rod((x+.047*cos(a), h, .055*sin(a)), (x+.047*cos(a), h+.122, .055*sin(a)), .007, m.iron, 4)
+    if pigment == families["red"][0]:
+        # The split red wind pennon stays beside the lantern, clear of the lane.
+        with finish("Weathered"):
+            for j in range(5):
+                def fly(t, fall):
+                    return x+.038+.102*t, h+.109-.039*t-fall, .017*sin(5*t)
+                a, b = j/5, (j+1)/5
+                p = [fly(a, 0), fly(a, .066), fly(b, .066 if j < 4 else .031), fly(b, 0)]
+                m.face(p, "b1362c")
+                m.face(p[::-1], "942726")
 
 
 def hinge_socket(x, side):
@@ -536,10 +593,10 @@ def gate_jamb(x, pigment, n, quest):
                         [(0, .025), (.147, .017), (.757, .017), (.819, .024), (.932, .021), (1, .002)], 6)
         # A rider sees the same lock from either approach, even on a turned gate.
         # Keep the entire tilted crown in front of the mounting plate.
-        face = panel(0, .448, .228, .128, width=.616)
+        face = panel(0, .448, .201, .128, width=.524)
         def mounted(u, v, d):
             dx, y, z = face(u, v, d)
-            return x+s*dx, y, z*s
+            return x+s*dx, .448+.82*(y-.448), z*s
         # Overhanging stone brow and recessed mounts frame the emblem.
         for j in (-1, 1):
             for i in range(5):
@@ -547,7 +604,24 @@ def gate_jamb(x, pigment, n, quest):
                       .131-.012*i, m.pick(stone), .026)
         with finish("Alloy"):
             m.box(x, .259, s*.158, .158, .372, .069, m.pick(steel))
-            (writ if quest else escutcheon)(mounted, pigment, n)
+            if not quest:
+                escutcheon(mounted, pigment, n)
+            elif x < 0:
+                writ(mounted, pigment, n)
+            else:
+                # The matching half is an iron-bound wicket without a second seal.
+                with finish("Timber"):
+                    for j in range(-2, 3):
+                        m.box(x+j*.029, .204, s*.202, .027, .451-.017*j*j, .034, m.pick(m.roof_oak))
+                for y in (.281, .505):
+                    m.box(x, y, s*.224, .155, .028, .016, m.iron)
+            for side in (-1, 1):
+                m.box(x+side*.082, .214, s*.202, .018, .424, .058, "4d4743")
+                m.beam((x+side*.082, .627, s*.202), (x, .718, s*.202), .026, m.pick(steel))
+            if n == 3:
+                # Portcullis runners cut into the inner jamb.
+                for j in range(-2, 3):
+                    m.box(x+j*.037, .769, s*.225, .016, .043, .013, "251e1a")
         with finish("Earth"):
             for j in range(5):
                 m.rubble(x+m.rand(-.094, .094), .006, s*m.rand(.183, .248),
@@ -556,9 +630,29 @@ def gate_jamb(x, pigment, n, quest):
 
 
 def gate(pigment, n, quest=False):
-    """Permanent paired gatehouses flank a worn sill. Nothing bridges the rider lane."""
+    """Permanent gatehouses. Drop the connecting chain into the worn sill."""
     for s in (-1, 1):
         gate_jamb(.35*s, pigment, n, quest)
+    if quest or n == 10:
+        # The carriage passes over the lowered links. Upright links turn
+        # edge-on to meet the horizontal ones inside each recessed socket.
+        with finish("Alloy"):
+            for s in (-1, 1):
+                m.box(s*.223, .039, .182, .049, .066, .053, "302a26")
+                m.rod((s*.226, .061, .147), (s*.226, .061, .219), .015, bronze, 6)
+            for i in range(-6, 7):
+                x = .035*i
+                def link(j, k):
+                    u = j*tau/8
+                    offset = .005*cos(tau*k/3)
+                    r = (.014+offset)*sin(u)
+                    w = .005*sin(tau*k/3)
+                    y, z = (r,w) if i%2 else (-w,r)
+                    return x+(.024+offset)*cos(u), .054+.66*y, .182+z
+                for j in range(8):
+                    for k in range(3):
+                        m.face([link(j,k),link(j+1,k),link(j+1,k+1),link(j,k+1)],
+                               "695345" if i%2 else "413c38")
     # Stagger the joints, wear the two wheel tracks and leave chipped margins.
     m.box(0, 0, 0, .412, .021, .424, "493f36")
     joints = [-.21, -.13, -.069, .071, .128, .21]
@@ -639,21 +733,25 @@ def sign():
         for t in (-.218, .219):
             m.rod(board(x, t, .014), board(x, t, .032), .019, m.brass, 7)
 
-    # Slightly curled vellum, rolled at both ends.
+    # Curl the vellum around a top bar and leave its bottom edge ragged.
+    edge = (-.223, -.197, -.219, -.182, -.215, -.224, -.222, -.198, -.221)
     for j in range(8):
         x = -.849+j*.067
         a, b = .018+.004*sin(j*1.7), .018+.004*sin((j+1)*1.7)
-        m.face([board(x, -.23, a), board(x+.067, -.23, b),
-                board(x+.067, .23, b), board(x, .23, a)], ivory)
-    for v in (-.226, .226):
-        m.rod(board(-.864, v, .031), board(-.298, v, .031), .031, "e0b577", 9)
-        for x in (-.864, -.298):
-            m.rod(board(x-.009, v, .031), board(x+.009, v, .031), .034, m.brass, 7)
-    for i, length in enumerate((.309, .426, .38, .235, .179)):
-        x = -.804 if i else -.737
-        v = .147-.061*i
-        m.face([board(x, v, .027), board(x+length, v-.004, .027),
-                board(x+length, v+.018, .027), board(x-.004, v+.023, .027)], ink)
+        m.face([board(x, edge[j], a), board(x+.067, edge[j+1], b),
+                board(x+.067, .23, b), board(x, .23, a)], "d3b480")
+    m.rod(board(-.864, .226, .031), board(-.298, .226, .031), .031, "e0b577", 9)
+    for x in (-.864, -.298):
+        m.rod(board(x-.009, .226, .031), board(x+.009, .226, .031), .034, m.brass, 7)
+    for i, length in enumerate((.31, .428, .381, .418, .374, .235, .219, .193, .137)):
+        x = -.803 if i else -.737
+        v = .151-.034*i
+        for a,b in ((0, .37), (.422, .72), (.751, 1)):
+            m.face([board(x+a*length, v, .027), board(x+b*length, v-.004, .027),
+                    board(x+b*length, v+.007, .027), board(x+a*length, v+.011, .027)],
+                   "822e1b" if i == 0 else "4e3929")
+    for x in (-.808, -.364):
+        m.rod(board(x, -.167, .018), board(x, -.167, .046), .018, m.iron, 6)
     for s in (-1, 1):
         x = -.435+s*.054
         m.face([board(x-.023, -.265, .068), board(x+.024, -.251, .068),
@@ -695,7 +793,8 @@ def lean_to():
         m.rod((x, .678, .168), (x, .012, .407), .013, m.oak, 5)
         for j in range(2):
             m.rod((x, .683+.027*j, .152), (x, .703+.027*j, .152), .056, "ceb683", 8)
-    m.rod((-.925, .736, .144), (-.083, .736, .144), .039, m.oak)
+    m.rod((-.925, .736, .144), (-.507, .684, .161), .039, m.oak, 6)
+    m.rod((-.507, .684, .161), (-.083, .736, .144), .039, m.oak, 6)
     # Warped split shakes, overlapping at the knees of the rafters.
     with finish("Timber"):
         for i in range(8):
@@ -706,13 +805,21 @@ def lean_to():
             for j in range(3):
                 m.shingle(tile((j+1)/3, .011), tile((j-.094)/3, m.rand(.031, .056)),
                           .108, m.pick(("937355", "866c4e", "776450", "675340")))
-        m.beam((-.927, .788, .242), (-.08, .805, .242), .087, m.bark)
+        m.beam((-.927, .788, .242), (-.507, .729, .248), .087, m.bark)
+        m.beam((-.507, .729, .248), (-.08, .805, .242), .087, m.bark)
         for s in (-1, 1):
             x = -.502+s*.344
             m.beam((x, .467, .155), (x-s*.207, .737, .154), .058, m.post)
+            # The guy line pulls the ends into the pegs at either corner.
+            m.rod((x, .821, .247), (x+s*.051, .071, .407), .012, "b69a66", 5)
+            m.rod((x+s*.051, .015, .408),(x+s*.064,.144,.419),.024,m.wood,5)
     m.barrel(-.233, .236, .131, .068)
-    m.strip((-.79, .182, .237), (-.436, .182, .237), "767454",
-            [(0, .113), (.44, .101), (1, .108)], 8, rough=.084)
+    m.strip((-.79, .174, .237), (-.436, .178, .237), "676646",
+            [(0,.106),(.208,.091),(.423,.112),(.596,.098),(.848,.088),(1,.106)],8,rough=.084)
+    for j in range(5):
+        x = -.789+.068*j
+        m.face([(x,.154,.318),(x-.014,.064,.412),(x+.076,.048,.383),(x+.068,.149,.322)],
+               "847e51" if j%2 else "6b6245")
     for x in (-.719, -.501):
         m.rod((x, .182, .237), (x+.041, .182, .237), .114, m.bark, 8)
     # Stacked firewood behind the roll and brushwood woven between two stakes.

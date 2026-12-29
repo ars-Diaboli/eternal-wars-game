@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working yards · Eternal Wars</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1540px;padding:2vw 3vw;background:#14211e;color:#f5efdd;font:16px/1.5 system-ui}a,small,em{color:#ecca8e}header,nav,footer{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1{font:normal clamp(30px,4vw,48px) Georgia;margin:0}p{margin:9px 0 17px}select,button{padding:9px 13px;background:#233530;color:inherit;border:1px solid #6b837a;border-radius:6px;max-width:100%;font:inherit;cursor:pointer}button[aria-pressed=true]{color:#102321;background:#ecca8e}figure{position:relative;margin:12px 0 8px}img{width:100%;display:block}#old{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}input{accent-color:#ecca8e;width:100%;margin:0}figure input{position:absolute;inset:0;height:100%;opacity:0;cursor:ew-resize}#edge{position:absolute;inset:0 auto 0 50%;border-left:2px solid ivory;pointer-events:none}article{max-width:980px}h2{font:normal 26px Georgia;margin-bottom:6px}strong{color:#f1d29e}
+</style>
+<header><h1>Working yards</h1><a href="README.md">Full map review</a></header>
+<p>12 game-camera comparisons · 16 shipped maps checked · 48 matched seeds · generator v46</p>
+<nav><select id="where" aria-label="Map"></select><div><button id="far">Travel</button> <button id="near">Close</button></div><small id="pos"></small></nav>
+<figure><img id="fresh" alt="After"><img id="old" alt="Before"><div id="edge"></div><input id="drag" type="range" aria-label="Drag to compare"></figure>
+<footer><a id="left">Before ↗</a><span>Drag to compare</span><a id="right">After ↗</a></footer>
+<input id="slide" type="range" aria-label="Percentage of original view">
+<p id="note"></p>
+<article><h2>What changed in play</h2>
+<p>In 48 paired exports, <strong>38 ovens and 51 straw stacks</strong> previously stood outside suitable yards. All 35 ovens and 65 stacks in the updated maps had a nearby use. Carts and wells can still stand alone alongside roads.</p>
+<p>The four shipped locations show edits to the actual maps. The six seeded examples show what a new game generates. The last two pairs are fresh recipe builds for map authors. Those builds have their own placement changes and do not replace the shipped maps.</p>
+<a href="pairs.csv">Compare all 48 seeds</a></article>
+<script>
+const views=[["west", "World\u2019s Edge \u00b7 Longacre", "77, 124", "The straw stack moved three tiles east and one south. Look between the town road and the granary. The yellow pickup is still in place."], ["coast", "World\u2019s Edge \u00b7 river mouth", "103, 100", "The bakehouse at the waterline gave way to a low hedge. The outlines of the lake and river have not changed."], ["glacier", "Glacier Crown \u00b7 tundra approach", "8, 66", "Heather and stones replace a lone straw stack below the gate. The approach and the treasure keep their positions."], ["river", "Riverlands \u00b7 riverbank", "51, 75", "A low bush replaces the stack on the point between the river and the crossing. The farm plots on the other bank stay intact."], ["deep-roots-4", "Deep Roots \u00b7 seed 4", "52, 69", "The brook mill now has a bakehouse on its right and a straw stack near the granary on its left. Compare the road along the bottom."], ["2v2-3", "Two against two \u00b7 seed 3", "86, 69", "A bakehouse moves into the space between the clay house and the crossroads. The market remains across the road."], ["2v2-1", "Two against two \u00b7 seed 1", "29, 83", "A rack and stack form a small yard south of the stream. The bridge and the path are still visible."], ["mirror-duel-1", "Mirror Duel \u00b7 seed 1", "33, 42", "The isolated oven at the cliff becomes a rock outcrop. The road alone no longer qualifies a site for a bakehouse."], ["duel-3", "Duel \u00b7 seed 3", "27, 36", "This oven seemed plausible beside water, but the nearby site is outside the working settlement rule. The new rocky bank illustrates the trade-off."], ["three-crowns-2", "Three Crowns \u00b7 seed 2", "90, 68", "The changed village stamp also affects later draws. The barn and stack become a longhall and flower bed. The bend remains open."], ["recipe-harvest-vale", "Harvest Vale \u00b7 village", "32, 19", "The oven and weaver now sit on a common lane below the town. Look for the cluster of roofs above the lakeshore."], ["recipe-worlds-edge", "World\u2019s Edge \u00b7 village", "81, 127", "The chapel and equipment follow the lane east of Longacre. Rebuilding the recipe changes additional objects beyond the edited yard."]];
+const get=id=>document.getElementById(id),pick=get("where");
+const group=i=>i<4?"Shipped map":i<10?"Random map":"Recipe rebuild";
+views.forEach(([key,title],i)=>pick.add(new Option(group(i)+" · "+title,i)));
+let near=true;
+function show(){
+ const i=+pick.value,[k,t,xy,n]=views[i],base=k+(near?"-near":"");
+ get("old").src=get("left").href=base+"-before.jpg";
+ get("fresh").src=get("right").href=base+"-after.jpg";
+ get("note").textContent=n;get("pos").textContent=group(i)+" · "+xy;
+ get("near").setAttribute("aria-pressed",near);get("far").setAttribute("aria-pressed",!near);
+}
+function move(e){const x=e.target.value;get("edge").style.left=x+"%";get("old").style.clipPath="inset(0 "+(100-x)+"% 0 0)";get("drag").value=get("slide").value=x}
+pick.onchange=show;get("near").onclick=()=>{near=true;show()};get("far").onclick=()=>{near=false;show()};get("drag").oninput=get("slide").oninput=move;show();
+</script></html>

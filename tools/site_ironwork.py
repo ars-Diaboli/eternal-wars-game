@@ -107,27 +107,58 @@ def writ(at, tint, sides):
 
 
 def lock_shield(tint, sides):
-    """One full-size embossed lock plate. Its cut matches the corresponding tent."""
-    at = panel(0, 1.601, .344, .222, width=.906)
-    shield = [(0, .353), (-.316, .258), (-.293, -.045), (-.212, -.194),
-              (0, -.328), (.212, -.194), (.293, -.045), (.316, .258)]
+    """Hinged shutter under a pointed hood. A pierced lock reads even at dusk."""
+    at = panel(0, 1.603, .327, .22)
+    outline = [(-.175,.113),(-.175,-.192),(.175,-.192),(.175,.113),(0,.269)]
+    dark = "211c21"
     with finish("Alloy"):
-        plate(at, shield, -.029, .001, "393336", .982)
-        plate(at, shield, 0, .02, bronze, .96)
-        plate(at, [(u*.964, v*.964) for u, v in shield], .019, .025, gilt, .975)
-        with finish("Weathered"):
-            field = [(u*.879, v*.879) for u, v in shield]
-            for i, uv in enumerate(field):
-                m.face([at(*field[i-1], .026), at(*uv, .026), at(0, 0, .041)],
-                       tint, (1.09, 1.24, .93, .71, .76, .9, 1.18, 1.03)[i])
+        # A sunken central slot, sitting well behind the glazed surround.
+        plate(at, outline, -.05, 0, dark)
         for s in (-1, 1):
-            for x, y in ((.253, .203), (.235, -.03), (.171, -.149)):
-                stud(at, s*x, y, .027, .018, gilt)
-        # Recess the cut in a wide brass surround, with a glint inside the lock.
-        keyhole(at, sides, .041, 2.45, "ffdb86")
-        keyhole(at, sides, .053, 1.68, "180f14")
-        with finish("Glow"):
-            plate(at, roundel(sides, .019, 0, .087), .065, .069, "ffb041")
+            m.beam(at(s*.183,-.217,.026),at(s*.183,.123,.026),.043,m.pick(steel))
+            m.beam(at(s*.193,.112,.026),at(0,.285,.026),.046,m.pick(steel))
+            for j in range(3):
+                y = -.182+.11*j
+                m.beam(at(s*.197,y,.026),at(s*.212,y+.102,.026),
+                       .069,m.pick(stone if sides != 6 else steel))
+            for j in range(2):
+                a, b = .5*j, .5*(j+1)
+                m.beam(at(s*.215*(1-a),.128+a*.189,.028),
+                       at(s*.215*(1-b),.128+b*.189,.028),.077,m.pick(stone))
+            if sides == 10:
+                m.beam(at(s*.268,-.271,.028),at(s*.268,.226,.028),.085,"786f68")
+            if sides == 4:
+                m.rod(at(s*.101,.104,.074),at(s*.102,.252,.07),.016,bronze,5)
+        if sides == 4:
+            m.beam(at(-.267,.236,.069),at(.267,.236,.069),.043,bronze)
+        # Pigmented wings leave the slit below the key head open to shadow.
+        with finish("Weathered"):
+            for s in (-1, 1):
+                wing = [(.027,-.166),(.147,-.166),(.147,.098),(.066,.159),(.084,.014),(.017,-.015)]
+                for j in range(1,4):
+                    m.face([at(x*s,y,.039) for x,y in
+                            [wing[0],wing[j],wing[j+1]]][::s],tint,.62+.08*j)
+                m.face([at(x*s,y,.039) for x,y in (wing[0],wing[4],wing[5])][::s],tint,.64)
+            # Build the polygonal reveal in depth and cap only its outer margin.
+            head = roundel(sides,.097)
+            if sides == 3:
+                head = [(u,-v) for u,v in reversed(head)]
+            def cut(i,r,d):
+                x,y = head[i]
+                return at(x*r,.05+y*r,d)
+            for i in range(sides):
+                for r,t,d,e,col in ((1.38,1.15,.039,.043,tint),
+                                    (1.15,1,.043,.05,gilt),(1,1,.05,.002,bronze)):
+                    m.face([cut(i-1,r,d),cut(i,r,d),cut(i,t,e),cut(i-1,t,e)],col)
+        for s in (-1,1):
+            for y in (-.123,.067):
+                m.beam(at(.223*s,y,.053),at(.108*s,y,.053),.029,"3b3431")
+                stud(at,.131*s,y,.067,.017,bronze)
+            m.beam(at(.026*s,-.165,.04),at(.019*s,-.018,.04),.012,bronze)
+            if sides == 6:
+                m.face([at(s*.038,-.052,.041),at(s*.09,-.065,.041),at(s*.042,-.104,.041)],"665644")
+    with finish("Glow"):
+        plate(at,roundel(sides,.014,0,.056),.002,.007,"dda555")
 
 
 def watchtower():
@@ -284,108 +315,60 @@ def scriptorium():
         m.box(0, 1.635, -.342, .669, .074, .089, m.post)
 
 
-def codex():
-    """The two sides of the roof are the leaves of a gilded book."""
-    at = panel(0, 1.565, -.036, 1.04)
-    for s in (-1, 1):
-        def leaf(u, v, d):
-            return at(s*u, v, d)
-
-        def band(a, b, low, high, tint):
-            corners = [(a, -.451), (b, -.451), (b, .451), (a, .451)][::s]
-            plate(leaf, corners, low, high, tint)
-
-        with finish("Timber"):
-            band(.006, .46, -.059, .014, "71252a")
-            m.beam(leaf(.438, -.432, .014), leaf(.438, .425, .014), .018, "b18954")
-            for v in (-.433, .433):
-                m.beam(leaf(.023, v, .014), leaf(.439, v, .014), .017, bronze)
-        with finish("Alloy"):
-            for v in (-.398, .398):
-                uv = [(.363, v-.06), (.466, v-.06), (.466, v+.06), (.363, v+.06)]
-                plate(leaf, uv[::s], -.073, .029, bronze, .99)
-                stud(leaf, .44, v, .028, .016, gilt)
-        with finish("Weathered"):
-            for j in range(4):
-                t = .012+.019*j
-                edge = .423-j*.004
-                uv = [(.009, -edge), (.407, -edge), (.407, edge), (.009, edge)]
-                plate(leaf, uv[::s], t, t+.019, ("ba8442", "efc57c", "ba8743", "efd395")[j])
-            profile = [(.008, .088), (.049, .128), (.154, .15), (.237, .147), (.342, .13), (.407, .122)]
-            for (u, h), (v, k) in zip(profile, profile[1:]):
-                a, b = leaf(u, -.41, h), leaf(v, -.41, k)
-                c, d = leaf(v, .41, k), leaf(u, .41, h)
-                m.face([a, b, c, d][::s], "ffe8b6", .95 if u < .05 else 1.04)
-                for side in (-1, 1):
-                    end = side*.41
-                    m.face([leaf(u, end, .085), leaf(v, end, .085), leaf(v, end, k), leaf(u, end, h)][::s*(-side)], "d5b075")
-            m.face([leaf(.407, -.41, .085), leaf(.407, .41, .085), leaf(.407, .41, .122), leaf(.407, -.41, .122)][::s], "ebc88e")
-            # Rubric, lines of iron gall ink and a red initial.
-            for j in range(8):
-                v = .313-j*.088
-                a = .076 if j in (0, 7) else .221
-                b = .351 if j%3 != 1 else .308
-                if s == 1 and j < 2:
-                    continue
-                m.beam(leaf(a, v, .146), leaf(b, v, .135), .021 if j else .032, "774636" if j else "a53024")
-            if s == -1:
-                for v in (-.245, -.349):
-                    m.beam(leaf(.071, v, .158), leaf(.161, v, .157), .024, "ad3524")
-                for u in (.072, .16):
-                    m.beam(leaf(u, -.35, .158), leaf(u, -.244, .158), .026, "ad3524")
+def petition_house():
+    """Keep the writing loft and its slate canopy above the road-facing wall, clear of the rider."""
     with finish("Timber"):
-        m.rod(at(0, -.469, .006), at(0, .468, .006), .057, "84372a", 10)
-        for v in (-.433, -.373, .319, .43):
-            m.rod(at(0, v-.018, .006), at(0, v+.018, .006), .062, bronze, 10)
-
-
-def bookmark():
-    """A red satin marker drops over the fore edge, held by a wax seal."""
-    with finish("Weathered"):
-        path = [(1.575, .262), (1.473, .379), (1.391, .455), (1.04, .45), (.913, .453)]
-        for (h, z), (h2, z2) in zip(path, path[1:]):
-            m.face([(-.083, h, z), (-.083, h2, z2), (.083, h2, z2), (.083, h, z)], "b02322")
-            for s in (-1, 1):
-                m.beam((s*.068, h, z), (s*.068, h2, z2), .012, "e2a35a")
-        at = panel(0, 1.243, .448, .033)
-        plate(at, roundel(12, .133), 0, .031, "bd261b", .91)
-        plate(at, roundel(12, .09), .031, .04, "8a2119")
-        plate(at, roundel(4, .05), .04, .048, gilt)
-        plate(at, roundel(4, .026), .048, .052, "8a2119")
-
-
-def quill():
-    """Raked pale feather in a bronze-footed inkwell."""
-    with finish("Alloy"):
-        m.strip((.268, 1.79, -.274), (.268, 2.035, -.274), "292535",
-                [(0, .106), (.2, .107), (.56, .09), (.73, .06), (1, .062)], 9)
-        for y, r in ((1.88, .092), (1.997, .073)):
-            m.rod((.268, y, -.274), (.268, y+.024, -.274), r, bronze, 9)
-    with finish("Weathered"):
-        def vane(t, w=0):
-            return (.268-.46*t+.52*w, 2.021+.392*t+.32*w, -.274-.122*t-.81*w)
-        m.rod(vane(0), vane(.28), .014, gilt, 6)
-        profile = [(.219, .012), (.38, .112), (.614, .125), (.776, .094), (.922, .047), (1, .002)]
-        for (u, a), (v, b) in zip(profile, profile[1:]):
-            m.rod(vane(u), vane(v), .014, "9b652e", 6)
-            for s in (-1, 1):
-                pts = [vane(u), vane(v), vane(v, s*b), vane(u+.035, s*a)]
-                for face in (pts, pts[::-1]):
-                    m.face(face, "fff5cc" if s == 1 else "cf9952")
+        for j in range(7):
+            m.box((j-3)*.102,1.278,.335,.101,.044,.202,m.pick(m.roof_oak))
+        for s in (-1,1):
+            m.beam((s*.331,1.275,.326),(s*.331,1.673,.326),.068,m.post)
+            m.beam((s*.343,1.363,.336),(s*.194,1.669,.336),.047,m.wood)
+            m.beam((s*.308,1.644,.28),(s*.302,1.689,-.276),.068,m.post)
+        m.box(0,1.647,.291,.694,.055,.107,m.post)
+        # Desk, its leg supports and a small open ledger with an ink pot.
+        m.box(.015,1.402,.337,.508,.038,.192,m.wood)
+        for s in (-1,1):
+            m.box(.016+s*.205,1.297,.312,.052,.121,.137,m.post)
+        m.box(.066,1.441,.329,.299,.028,.163,"653425")
+        for s in (-1,1):
+            m.box(.066+s*.071,1.469,.329,.133,.019,.146,"d5b77b")
+            for j in range(3):
+                m.box(.066+s*.071,1.488,.286+j*.036,.086,.004,.01,"744c28")
+        m.rod((-.155,1.439,.304),(-.155,1.523,.304),.038,"252124",7)
+    for s in (-1,1):
+        def tile(u,z,h):
+            return s*.444*u,2.127-.519*u+h,z
+        m.beam(tile(0,.302,-.041),tile(1,.302,-.041),.13,"423833")
+        for j in range(5):
+            for i in range(2):
+                a, b = .242+.098*i, .336+.098*i
+                t, u = .2*j, .203*(j+1)
+                m.face([tile(t,a,0),tile(t,b,0),tile(u,b,.021),tile(u,a,.021)][::s],
+                       m.pick(("454556","5c5b66","534f4a","625e5e")))
+        for z in (.268,.427):
+            m.beam(tile(0,z,.014),tile(1,z,.014),.049,m.post)
+        m.beam((s*.33,1.633,.325),(0,2.035,.328),.06,m.wood)
+    m.beam((0,2.138,.24),(0,2.138,.45),.066,bronze)
+    # A cantilever anchors the notice to the loft. A large red seal
+    # hangs over the edge with the much smaller ledger just below.
+    at = panel(0,1.787,.342,.216)
+    def notice(u,v,d):
+        return at(1.33*u,1.08*v,d)
+    writ(notice,"d6a957",8)
+    plate(notice,roundel(10,.071,.025,-.065),.066,.084,"b92c24",.91)
+    stud(notice,.025,-.065,.083,.026,gilt)
 
 
 def guard(tint, sides, quest=False):
-    """The book or shield replaces the two small signs on the permanent gates."""
+    """Keep the one-cell wardens distinct from the paired permanent jambs."""
     if quest:
         scriptorium()
         threshold()
-        codex()
-        bookmark()
-        quill()
+        petition_house()
     else:
         watchtower()
         threshold()
-        battlements(tint)
+        battlements("586966" if sides == 6 else "534e4d")
         for side in (-1, 1):
             wall_lantern(side*.36)
         lock_shield(tint, sides)

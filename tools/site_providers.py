@@ -11,9 +11,6 @@ from site_art import (
     rand, rod, roof, rubble, stone, strip, timber, wood,
 )
 
-russet = "92392c"
-
-
 def mill_house(x, width, eave, tiles):
     """Limewashed timber frame on wet, worn courses with a hoist gable above the door."""
     from site_gothic import creeper
@@ -133,21 +130,29 @@ def windmill():
             def pt(r, w=0, d=0):
                 return x+cos(t)*r-sin(t)*w, 1.373+sin(t)*r+cos(t)*w, d-.052
             def cloth(k, f):
-                r = .174+.542*k/8
-                belly = .029*sin(f*tau*.5)+.011*sin(k*tau/4)
-                return pt(r, .009+(.135+.054*k/8)*f, -.018+belly-.034*f)
-            beam(pt(0), pt(.738), .049, bark)
-            beam(pt(.155, .134, -.044), pt(.723, .191, -.052), .021, timber)
+                r = .141+.59*k/8
+                belly = .025*sin(f*tau*.5)+.008*sin(k*tau/4)
+                return pt(r, .007+(.087+.04*k/8)*f, -.013+belly-.032*f)
+            # Keep the outer rail inside the original rotating disc. The
+            # reefing points leave the root and tip of each lattice bare.
+            beam(pt(0), pt(.751), .044, bark)
+            beam(pt(.124, .094, -.043), pt(.731, .134, -.045), .018, timber)
+            reef = 4 if i == 1 else 2
             for k in range(8):
-                if k%2 == 0:
-                    beam(pt(.174+k*.06775, -.031), cloth(k, 1), .019, wood)
+                beam(pt(.141+k*.07375, -.024), cloth(k, 1), .015, wood)
+                if k < reef or k == 7:
+                    continue
                 for j in range(4):
                     a, b = j/4, (j+1)/4
                     panel = [cloth(k, a), cloth(k+1, a), cloth(k+1, b), cloth(k, b)]
-                    tint = russet if k in (0, 7) else pick(("e5cda9", "dec698", "d7be92"))
+                    tint = "93553e" if k == 6 else pick(("c2ad8b", "c4ae80", "baa273"))
                     m.face(panel, tint)
                     m.face(panel[::-1], tint, .83)
-            beam(pt(.716, -.024), cloth(8, 1), .026, timber)
+            beam(pt(.731, -.024), cloth(8, 1), .022, timber)
+            # Bind the bundled cloth to the first covered crossbar.
+            rod(cloth(reef, 0), cloth(reef, 1), .019, "c8ae81", 6)
+            for f in (.24, .79):
+                rod(cloth(reef, f-.05), cloth(reef, f+.05), .022, bark, 5)
         strip((x, 1.373, -.105), (x, 1.373, .021), iron,
               [(0, .088), (.671, .119), (1, .082)], 12)
         rod((x, 1.373, .015), (x, 1.373, .042), .051, brass)
@@ -232,35 +237,58 @@ def water_wheel():
 
 
 def garden():
-    for x, z in ((-.468, -.47), (-.468, .479), (.48, -.47)):
+    for x, z, height in ((-.468, -.47, .127), (-.468, .479, .215), (.48, -.47, .159)):
         for side in (-1, 1):
-            box(x, 0, z+.374*side, .845, .154, .095, pick(m.limestone), .044)
-            box(x+.368*side, 0, z, .088, .149, .686, pick(m.limestone), .049)
+            box(x, 0, z+.374*side, .845, height+.011*side, .095, pick(m.limestone), .044)
+            box(x+.368*side, 0, z, .088, height-.009*side, .686, pick(m.limestone), .049)
+        soil = height-.044
         with finish("Earth"):
-            box(x, 0, z, .71, .107, .71, "614633")
+            box(x, 0, z, .71, soil, .71, "463627")
         for i in range(10):
-            a, b = x+rand(-.274, .274), z+rand(-.265, .265)
-            size = rand(.117, .196)
-            grove.tuft(a, .097, b, size, grove.fern if i%3 else grove.oak)
+            # Group herbs by the wetter corners instead of spacing blooms evenly.
+            a = x+(.132 if i < 6 else -.145)+rand(-.135, .135)
+            b = z+rand(-.205, .258)
+            size = rand(.09, .203)
+            grove.tuft(a, soil-.014, b, size, grove.fern if i%3 else grove.oak)
             if i%2:
-                with finish("Glow"):
-                    stone(a, size+.043, b, .046, .078, pick(("c899b8", "ec9789", "f7cc63")), n=5)
+                flower = i in (1, 3) or (i == 7 and z > 0)
+                with finish("Glow" if flower else "Earth"):
+                    stone(a, soil+size*.62 if flower else soil-.008, b, .038, .054,
+                          pick(("ad7593", "d68879", "d9ad54") if flower else m.moss), n=5)
     grove.elder(-.447, -.461, 1.908, .423, enchanted=True)
-    # A flowering timber trellis over the east bed.
+    # A broken front arch leaves the runner hanging from the two snapped ends.
     with finish("Bark"):
         for z in (-.726, -.206):
             arch = [(.48+.354*cos(i*tau/20), .591+.373*sin(i*tau/20), z) for i in range(11)]
             for foot in (arch[0], arch[-1]):
                 beam((foot[0], .1, z), foot, .071, timber)
-            for a, b in zip(arch, arch[1:]):
-                beam(a, b, .067, oak)
+            for j, (a, b) in enumerate(zip(arch, arch[1:])):
+                if z < -.3 or j not in (4, 5):
+                    beam(a, b, .062, post)
+        left, right = np.array(arch[6]), np.array(arch[4])
+        for end, sign in ((left, 1), (right, -1)):
+            beam(end, end+[.046*sign, -.022, .014], .037, timber)
+        def vine(t):
+            return (1-t)*left+t*right+[0, -.238*sin(t*tau/2), .046*sin(t*tau/2)]
+        for j in range(8):
+            rod(vine(j/8), vine((j+1)/8), .013, "594732", 5)
+            grove.spray(vine(j/8), .52+j*2.7, .093, -.061, grove.fern, 4)
         for i in range(1, 10, 2):
             t = i*tau/20
             x, y = .48+.354*cos(t), .591+.373*sin(t)
-            beam((x, y, -.8), (x, y, -.132), .05, timber)
-            for z in (-.72, -.45, -.19):
-                grove.tuft(x, y, z, .143, count=5)
-            grove.ivy(x, y, -.181, rand(.186, .492))
+            beam((x, y, -.8), (x, y-.043*(i==5), -.451 if i==5 else -.132), .05, timber)
+            for z in ((-.72,) if i==5 else (-.72, -.45, -.19)):
+                grove.tuft(x, y, z, .143, count=4)
+            if i != 5:
+                grove.ivy(x, y, -.181, rand(.186, .492))
+    # A trailing herb spills over the front coping away from the path.
+    for j in range(6):
+        x = -.742+.047*j
+        grove.spray(np.array([x,.196,.772]), 1.46, .116, .063, grove.fern, 4)
+        grove.spray(np.array([x,.243,.875]), 1.57, .048, -.157, grove.fern, 4)
+    with finish("Earth"):
+        for j in range(4):
+            rubble(-.795+j*.115,.213,.865,.045,.028,pick(m.moss))
     # A stone-paved potting shed, with seedlings and hanging bunches of
     # herbs drying on the open frame. Keep the fruiting beds in view.
     for i in range(4):
@@ -283,13 +311,13 @@ def garden():
                   pick(("786046","a29559","818048","72744f")),
                   [(0,.011),(.72,.029),(1,.013)],4)
     for x,z,y,r in ((.233,.463,.402,.096),(.547,.414,.402,.114),(.754,.514,.402,.065),
-                    (.165,.783,.047,.145),(.769,.768,.047,.119)):
+                    (.165,.758,.047,.145),(.769,.756,.047,.119)):
         top = y+1.79*r
         strip((x,y,z),(x,top,z),pick(("a4563f","bd7154","87493a")),
               [(0,r*.58),(.79,r),(.86,r*1.1),(1,r*1.09)],9,rough=.037)
         with finish("Earth"):
             rod((x,top,z),(x,top+.011,z),r*.879,"483f34",9)
-        grove.tuft(x,top,z,r*1.46,grove.fern,count=5)
+        grove.tuft(x,top,z,r*1.46,grove.fern,count=4)
 
 
 # The receiving yard lies west of the projecting delivery bay.
@@ -353,13 +381,13 @@ def store_hoist():
     for y in (.282, .687, 1.408):
         box(x, y, -.239, .13, .045, .139, iron)
     beam((x, .755, -.218), (x, 1.293, .363), .087, bark)
-    beam((x, 1.317, -.453), (x, 1.317, .603), .102, wood)
+    beam((x, 1.317, -.453), (x, 1.317, .603), .102, "af7948")
     for z in (-.276, .391, .538):
         box(x, 1.254, z, .113, .125, .036, iron)
     rod((x-.069, 1.217, .484), (x+.069, 1.217, .484), .089, iron, 10)
     rod((x-.083, 1.217, .484), (x+.083, 1.217, .484), .03, brass)
     for s in (-1, 1):
-        m.cords((x, 1.218, .484+s*.083), (x, .796, .48+s*.029))
+        rod((x, 1.218, .484+s*.083), (x, .796, .48+s*.029), .013, "c1a473", 5)
     def link(i):
         return x+.061*sin(tau*i/7), .724+.061*cos(tau*i/7), .482
 
@@ -367,43 +395,103 @@ def store_hoist():
         rod(link(j), link(j+1), .016, iron, 5)
 
 
+def oilcloth(crystal):
+    """A lashed back edge, loose side flap and split hem over the ore."""
+    def fold(k, edge):
+        length = (.435 if crystal else .468) + .026*sin(3*k) + (.124 if k==1 else 0)
+        spread = edge/3
+        dip = (.048 if k in (0,8) else 0) + .014*sin(k*2)
+        return (-.811+.084*k, .357+.129*sin(spread*2.7)-dip, .263+spread*(length-.238))
+
+    for i in range(8):
+        x = -.811+.084*i
+        shade = pick(("3a3934","484a41","4c4438","434238"))
+        for j in range(3):
+            m.face([fold(i,j),fold(i,j+1),fold(i+1,j+1),fold(i+1,j)],shade)
+        if i in (0,4,7):
+            rod((x,.249,.279),fold(i,2),.009,"956f45",5)
+        a,b = fold(i,3),fold(i+1,3)
+        tip = (x+.023,.298 if i in (1,6) else .351,a[2]+.057)
+        m.face([a,tip,b],shade)
+
+
 def store_stock(resource):
     if resource == "lumber":
         # Stagger the end grain and retain the growth rings on the delivery side.
+        first = len(m.faces)
         with finish("Timber"):
-            m.log_lot(-.474, .443, 4, .724, .092, -.045)
+            m.log_lot(-.474, .443, 4, .724, .092, -.045, braced=True)
+        for _, tint, pigment in m.faces[first:]:
+            if pigment == m.log_tints[1]:
+                tint *= [1.32, 1.48, 1.62]
         for s in (-1, 1):
             box(-.47+s*.362, .085, .534, .062, .36, .061, timber)
             box(-.47+s*.362, .348, .534, .074, .063, .074, iron)
         return
     m.crate_frame(-.473, .083, .531, .666, .542, False)
-    box(-.473, .144, .531, .636, .106, .518, "4d4136")
+    box(-.473, .144, .531, .636, .106, .518, "292125" if resource=="mercury" else "4d4136")
     for s in (-1, 1):
         box(-.473+.257*s, .13, .825, .053, .178, .023, iron)
         for y in (.16, .276):
-            rod((-.473+.257*s, y, .828), (-.473+.257*s, y, .849), .016, brass, 5)
+            rod((-.473+.257*s, y, .828), (-.473+.257*s, y, .849), .016,
+                iron if resource == "ore" else brass, 5)
     if resource == "crystal":
-        for i in range(16):
-            rubble(rand(-.733, -.223), .248, rand(.337, .748), .074, rand(.065, .142), pick(m.dark_shards))
+        for i in range(19):
+            rubble(rand(-.733, -.223), .248, rand(.419, .748), .087, rand(.065, .143),
+                   pick(("746768","988b7c","ac9f8c","665d58")))
         with finish("Alloy"):
-            m.shards(-.473, .256, .535, .31)
+            strip((-.467,.257,.638),(-.401,.587,.614),"8f1b34",
+                  [(0,.106),(.712,.089),(1,.006)],6)
+            strip((-.419,.309,.622),(-.311,.477,.656),"581632",
+                  [(0,.059),(.732,.053),(1,.006)],5)
+        oilcloth(True)
     elif resource == "mercury":
         for i in range(3):
             for j in range(2):
-                with finish("Alloy"):
-                    m.flask(-.473+(i-1)*.211, .241, .417+j*.236, rand(.084, .103), False)
+                x,z = -.473+(i-1)*.211, .417+j*.236
+                if (i,j) in ((0,0),(1,1),(2,1)):
+                    h = rand(.478,.558)
+                    strip((x,.242,z),(x,h,z),pick(("774939","b99873","a57350")),
+                          [(0,.069),(.18,.087),(.67,.092),(.81,.048),(.92,.044),(1,.054)],8)
+                    rod((x,h,z),(x,h+.041,z),.038,oak,7)
+                else:
+                    with finish("Alloy"):
+                        m.flask(x, .241, z, rand(.084, .103), False)
         for x in (-.58, -.37):
             box(x, .227, .531, .023, .149, .539, oak)
+        with finish("Alloy"):
+            for x in (-.777,-.169):
+                box(x,.238,.531,.036,.087,.531,"322b26")
+            for z in (.279,.78):
+                box(-.473,.238,z,.629,.087,.036,"322b26")
     elif resource == "gold":
         with finish("Alloy"):
-            for i in range(3):
-                for j in range(4-i):
-                    x = -.476+(j-1.5+i*.5)*.151+rand(-.009,.009)
-                    strip((x, .248+i*.076, .547), (x, .324+i*.076, .547),
-                          pick(("de9b3d", "f7bf58", "dd983a")),
-                          [(0, .103), (.82, .084), (1, .073)], 4, tau/8, .016, 2.74)
+            for i in range(2):
+                for j in range(3-i):
+                    x = -.626+(j-1+i*.5)*.116
+                    strip((x, .248+i*.077, .513), (x, .325+i*.077, .513),
+                          pick(("b37b32", "b99754", "bd8c3d")),
+                          [(0, .075), (1, .058)], 4, tau/8, .016, 2.72)
+            # A locked cage and a single bar awaiting assay.
+            for j in range(5):
+                z = .31+.104*j
+                for x in (-.807,-.436):
+                    box(x,.251,z,.027,.24,.023,iron)
+                box(-.621,.47,z,.392,.026,.023,iron)
+            for x in (-.797,-.629,-.436):
+                box(x,.483,.518,.032,.03,.454,iron)
+                box(x,.25,.718,.034,.239,.041,iron)
+            strip((-.291,.25,.697),(-.291,.323,.697),"d9ab55",
+                  [(0,.079),(1,.062)],4,tau/8,aspect=.91)
+            rod((-.283,.253,.441),(-.283,.642,.441),.026,iron,7)
+            beam((-.431,.601,.441),(-.138,.557,.441),.021,"997743")
+            for s in (-1,1):
+                x,y = -.283+.126*s,.578-.019*s
+                for z in (.378,.504):
+                    rod((x,y,.441),(x,y-.131,z),.008,iron,4)
+                strip((x,y-.159,.441),(x,y-.124,.441),"956837",[(0,.034),(1,.074)],8)
     else:
-        palette = (("d8b63d", "c1983a", "ddc154", "a48046", "e2cd6b") if resource == "sulfur"
+        palette = (("a38a58", "b4a371", "d7c693", "887960", "b5a680") if resource == "sulfur"
                    else ("556171", "775345", "464450", "696c7d", "a15d3b"))
         # Set the largest fragments back from the slats. Break up the top
         # with smaller chips, keeping the base inside the crate.
@@ -413,6 +501,35 @@ def store_stock(resource):
                 h = .092+.09*(1-14*(x*x+z*z))
                 stone(-.473+x, .233, .531+z, .084, h*rand(.89, 1.28), pick(palette), .88, 6)
         m.load(-.473, .338, .531, .398, .303, palette, 17, .059)
+        if resource == "sulfur":
+            stone(-.404,.298,.631,.149,.143,"e1d09e",.92,7)
+            m.face([(-.506,.418,.669),(-.428,.443,.703),(-.311,.418,.626),
+                    (-.424,.451,.563)], "ebc335")
+            oilcloth(False)
+        if resource == "ore":
+            # Keep these small details independent of the rear wing layout.
+            state = m.rng.getstate()
+            # Friction strips the scale from the riveted corners.
+            with finish("Alloy"):
+                for s in (-1, 1):
+                    x = -.473+.327*s
+                    box(x,.119,.813,.049,.223,.055,"433837")
+                    box(x-.027*s,.317,.827,.095,.023,.042,"9c9690")
+                    beam((x+.024*s,.141,.839),(x+.019*s,.328,.839),.013,"948877")
+                    beam((x,.334,.808),(x,.334,.741),.022,"7d7774")
+            # Rust and fines collect beneath the hook, settling through the
+            # forward slats onto the receiving platform.
+            with finish("Earth"):
+                for j in range(17):
+                    a = j*2.39
+                    r = .036+.008*j
+                    rubble(-.421+r*cos(a), .331, .482+r*sin(a), .043,
+                           .132-.24*r, pick(("a26844","84533b","6a4735","b07a4e")))
+                for j in range(17):
+                    x = -.474+rand(-.205,.257)
+                    rubble(x,.083,rand(.819,.851),rand(.019,.046),rand(.021,.055),
+                           pick(("674334","926142","5a4337")), .63)
+            m.rng.setstate(state)
 
 
 def warehouse(resource):
@@ -426,8 +543,9 @@ def warehouse(resource):
     fortified = resource in ("gold", "crystal")
     x, width = (.448, .746) if open_bay else (0, 1.662)
     eave = {"gold": 1.049, "crystal": .89, "mercury": .831, "sulfur": .719}.get(resource, .786)
-    tiles = {"ore": slate, "lumber": m.roof_oak, "gold": brick, "mercury": patina,
-             "sulfur": ochre, "crystal": ("474057","5f495d","674662","584355")}[resource]
+    tiles = {"ore": slate, "lumber": ("84624c","946e4c","756052","a57b55","947256"),
+             "gold": brick, "mercury": patina,
+             "sulfur": ochre, "crystal": slate}[resource]
     store_wall(x, width, eave, fortified)
     roof(x, -.509, width+.151, .841, eave, .341, tiles)
     if open_bay:
@@ -439,7 +557,7 @@ def warehouse(resource):
             for y in (.211,.414):
                 box(-.46, y, -.661, .842, .05, .051, post)
         else:
-            m.trestle(-.489, -.334, .67, .861, .703, .179, m.roof_oak)
+            m.trestle(-.489, -.334, .67, .861, .703, .179, tiles)
             for side in (-1, 1):
                 box(-.458+.207*side, 0, -.357, .093, .125, .686, bark)
             for i in range(6):
@@ -483,6 +601,14 @@ def warehouse(resource):
     eastern_wing(resource, eave, tiles)
     delivery_bay(resource, eave, tiles, fortified)
     creeper(-.385, eave-.091, .235, .342)
+    if resource == "lumber":
+        # A wet course marks the floor below the louvres. Darken the runoff
+        # at the two exposed eaves without obscuring the newly sawn stock.
+        for polygon, tint, pigment in m.faces[west:]:
+            x,y,z = np.mean(polygon,axis=0)
+            if y < .29 and pigment not in m.log_tints:
+                wet = min(1., .48+.37*cos(x*11+z*2)+.18*sin(z*31))
+                tint *= 1-(.29-y)*wet*np.array([1.59,1.08,.94])
 
 
 MODELS = {

@@ -336,7 +336,7 @@ $scenarios = @(
     # The turn timer (ADR-091, ADR-225): tick it on the new-game screen and type 1 minute, start, open the hero screen and wait. The warnings come,
     # the turn passes to Red with the full time and the hero screen closes. At 2 frames a second, so the minute takes 120 frames instead of 600.
     @{ Name = 'game-turn-timer'; App = 'EternalWars.Game'; Frames = 140; Fps = 2
-       Input = '2:press:Details;4:press:Turn timer;6:text:1;8:key:Enter;10:click:@Start;14:key:H' },
+       Input = '4:click:@Details;9:click:@Turn timer;12:text:1;14:key:Enter;17:click:@Start;22:key:H' },
     # The screens over the map on the towns map, each opened, closed with Escape, opened again and closed: the town screen (ADR-050) with T,
     # the kingdom overview (ADR-084) with K, the hero screen (ADR-050) with H. Then a garrison hero (ADR-112): step into the own town,
     # "Orrin into the garrison", "Lead Orrin out", close the town screen.
@@ -388,7 +388,7 @@ $scenarios = @(
        Input = '3:key:Enter;12:key:T;48:press:No governor;58:key:Escape;62:key:Escape' },
     # Right clicks on controls without a sheet prime local hover without warping the shared desktop cursor.
     @{ Name = 'game-town-tooltips'; App = 'EternalWars.Game'; Frames = 60; Map = $townsMap
-       Input = '3:key:Enter;12:key:T;20:rclick:1516,725;29:expect:No eligible upgrades fit your budget;32:rclick:1325,725;41:expect:Footman +18 · Pikeman +16;44:rclick:841,727;56:key:Escape' },
+       Input = '3:key:Enter;12:key:T;20:rclick:1572,788;29:expect:No eligible upgrades fit your budget;32:rclick:1370,748;41:expect:Footman +18 · Pikeman +16;44:rclick:841,727;56:key:Escape' },
     # The town scene's budget (ADR-308): the overlay shown from the start and the 3D rendered 2560 wide, as at 1440p (--budget=2560x1440: its
     # numbers in the log every ten frames, each line naming the town type); T opens the first of the layouts map's towns, all fully built, ]
     # goes through the other seven, a while at each, then round them all again; Escape leaves. With the memory setting's Keep less (ADR-558) one
@@ -633,7 +633,7 @@ $scenarios = @(
        Input = '3:key:Enter;10:key:H;16:expect:Siege only;17:expect:Missing;18:key:Tab;22:expect:Treasury · Basic;23:expect:Secondary skills;24:joy:DpadRight;28:expect:Prospecting · Not learned;29:expect:Secondary skills;30:click:@Tight;32:move:68,476;34:expect:Treasury · Basic;34:expect:Secondary skills;36:click:@10 | Footman;40:press:One;45:click:@Dismiss hero;50:expect:Dismiss Elodie Marsh?;51:expect:Healing Tent;52:expect:Backpack (6);53:expect:Spell book;55:key:Enter;60:expect:Secondary skills;62:key:H' },
     # An explicit target swaps different creatures or puts the displaced axe in the receiver's backpack.
     @{ Name = 'game-exchange-targets'; App = 'EternalWars.Game'; Frames = 84; Map = $exchangeMap
-       Input = '3:key:Enter;10:key:Right;16:click:@10 | Footman;19:move:1024,812;20:move:1028,814;21:move:1030,816;23:expect:10 Footman → 8 Archer;24:expect:8 Archer → 10 Footman;26:click:@8 | Archer;31:click:@Undo;36:click:@Rusted Blade;40:move:1022,256;41:move:1024,258;42:move:1028,260;44:expect:Equip Rusted Blade · Pack Centaur''s Axe;46:click:@Centaur''s Axe;51:key:Ctrl+Z;56:drag:@Iron Band>@Ring: —;61:hold:Shift,5;62:drag:@10 | Footman>1180,812;68:expect:Footman   10 → 5;69:expect:Footman   0 → 5;70:expect:Orrin 5   ·   Valeska 5;72:key:Escape;78:click:@Done' },
+       Input = '3:key:Enter;10:key:Right;16:click:@10 | Footman;19:move:934,800;20:move:936,800;21:move:938,800;23:expect:10 Footman → 8 Archer;24:expect:8 Archer → 10 Footman;26:click:@8 | Archer;31:click:@Undo;36:click:@Rusted Blade;40:move:1022,256;41:move:1024,258;42:move:1028,260;44:expect:Equip Rusted Blade · Pack Centaur''s Axe;46:click:@Centaur''s Axe;51:key:Ctrl+Z;56:drag:@Iron Band>@Ring: —;61:hold:Shift,5;62:drag:@10 | Footman>1180,812;68:expect:Footman   10 → 5;69:expect:Footman   0 → 5;70:expect:Orrin 5   ·   Valeska 5;72:key:Escape;78:click:@Done' },
     # The exchange screen (ADR-407): Orrin steps onto Valeska. The footmen's hover badge; Alt + → gives his whole army
     # (one footman stays), Space swaps the armies, Alt + ← is refused (her one footman stays); give every artifact right, Ctrl +
     # Space swaps the worn sets, the hover badge on his axe; her Iron Band dragged onto his ring, Shift + ← gives hers back, Ctrl + → gives
@@ -664,7 +664,7 @@ $scenarios = @(
     # sends every footman back; the badge on his blade gives it to her (carried: her weapon slot is taken); Shift + the badge on her axe puts
     # it into his backpack; Escape ends the exchange.
     @{ Name = 'game-exchange-gestures'; App = 'EternalWars.Game'; Frames = 70; Map = $exchangeMap
-       Input = '3:key:Enter;10:key:Right;16:move:60,812;17:move:32,794;18:click:32,794;24:move:1008,812;25:move:980,792;26:hold:Shift,4;27:click:980,792;32:press:Half;35:press:Send;39:expect:Troops 5   ·;40:hold:Alt,6;41:drag:@9 | Footman>@—#2;48:move:416,259;49:move:403,254;50:click:403,254;54:expect:Backpack 1/50;56:move:1032,259;57:move:1019,254;58:hold:Shift,4;59:click:1019,254;62:expect:Backpack 2/50;64:key:Escape' },
+       Input = '3:key:Enter;10:key:Right;16:move:64,800;17:move:24,769;18:click:24,769;24:move:938,800;25:move:899,769;26:hold:Shift,4;27:click:899,769;32:press:Half;35:press:Send;39:expect:Troops 5   ·;40:hold:Alt,6;41:drag:@9 | Footman>@—#2;48:move:472,272;49:move:448,256;50:click:448,256;54:expect:Backpack 1/50;56:move:1046,272;57:move:1022,256;58:hold:Shift,4;59:click:1022,256;62:expect:Backpack 2/50;64:key:Escape' },
     # The exchange in a town (HXS-6): Orrin walks into Castlebridge and into the garrison; Escape, Valeska is picked in the hero list and walks
     # in; the bottom bar's Exchange (X) opens the exchange screen, Valeska on the left and Orrin, whose army is the garrison, on the right.
     # Alt + → gives her army to the garrison (one creature stays), Shift + → her axe; Ctrl + Z reverts both; Ctrl + ← gives her the whole
@@ -795,7 +795,7 @@ $scenarios = @(
        Input = '3:key:Enter;10:press:End turn;14:key:Enter;78:expect:Defeat;78:expect:Blue;78:expect:Winners: Red;80:click:@Statistics;84:expect:Turns;87:press:Watch replay;99:expect:Play from here' },
     # The existing name and preview appear before either replacing or deleting a manual save.
     @{ Name = 'game-record-confirm'; App = 'EternalWars.Game'; Frames = 48; Map = $townsMap; Resolution = '1280x720'
-       Input = '3:key:Enter;8:key:F10;11:click:390,450;14:text:night;17:press:Save;21:click:640,212;24:press:Save;27:expect:Replace “night” with the current game?;28:expect:Map: Two Towns;30:press:Cancel;34:press:Delete;37:expect:Delete “night” permanently?;40:press:Delete save;44:expect:Deleted.' },
+       Input = '3:key:Enter;8:key:F10;11:click:390,467;14:text:night;17:press:Save;21:click:640,232;24:press:Save;27:expect:Replace “night” with the current game?;28:expect:Map: Two Towns;30:press:Cancel;34:press:Delete;37:expect:Delete “night” permanently?;40:press:Delete save;44:expect:Deleted.' },
     # The person's records (ADR-491) under Leaderboard: the achievements (none earned in a fresh run: its records are its own, beside its
     # saves), then the lifetime statistics.
     @{ Name = 'game-records'; App = 'EternalWars.Game'; Frames = 26; MainMenu = $true
@@ -849,9 +849,9 @@ $scenarios = @(
        Input = '3:press:Settings;6:click:@Layout;9:click:@100 %;12:choose:150 %;15:expect:Effective UI scale: 150 %;17:click:@Minimap on the right;20:choose:Mirrored: minimap on the left;23:expect:Mirrored layout;26:click:@Reset category;29:expect:Effective UI scale: 100 %;32:click:@Graphics;35:expect:Atmosphere: Off;37:click:@Reset category;40:expect:Atmosphere: On;43:click:@Sound;46:click:@Reset category;49:press:Apply;52:key:Escape' },
     # The F10 footer's Resume action stays in the same place across every preference category at both sizes. Inspect the actual autosave before switching tabs.
     @{ Name = 'game-menu-footer-720p'; App = 'EternalWars.Game'; Frames = 48; Map = $townsMap; Resolution = '1280x720'
-       Input = '3:key:Enter;8:key:F10;11:expect:Resume;11:click:640,212;12:click:@Details;14:expect:Map: Two Towns;16:click:@Settings;19:expect:Resume;20:click:@Sound;23:expect:Resume;24:click:@Layout;27:expect:Resume;28:click:@Graphics;31:expect:Resume;32:click:@Battle;35:expect:Resume;38:click:@Reset category;42:press:Apply;46:key:Escape' },
+       Input = '3:key:Enter;8:key:F10;11:expect:Resume;11:click:640,232;12:click:@Details;14:expect:Map: Two Towns;16:click:@Settings;19:expect:Resume;20:click:@Sound;23:expect:Resume;24:click:@Layout;27:expect:Resume;28:click:@Graphics;31:expect:Resume;32:click:@Battle;35:expect:Resume;38:click:@Reset category;42:press:Apply;46:key:Escape' },
     @{ Name = 'game-menu-footer-hd'; App = 'EternalWars.Game'; Frames = 48; Map = $townsMap; Resolution = '1920x1080'
-       Input = '3:key:Enter;8:key:F10;11:expect:Resume;11:click:960,392;12:click:@Details;14:expect:Map: Two Towns;16:click:@Settings;19:expect:Resume;20:click:@Sound;23:expect:Resume;24:click:@Layout;27:expect:Resume;28:click:@Graphics;31:expect:Resume;32:click:@Battle;35:expect:Resume;38:click:@Reset category;42:press:Apply;46:key:Escape' },
+       Input = '3:key:Enter;8:key:F10;11:expect:Resume;11:click:960,412;12:click:@Details;14:expect:Map: Two Towns;16:click:@Settings;19:expect:Resume;20:click:@Sound;23:expect:Resume;24:click:@Layout;27:expect:Resume;28:click:@Graphics;31:expect:Resume;32:click:@Battle;35:expect:Resume;38:click:@Reset category;42:press:Apply;46:key:Escape' },
     # A battle only the computer fights taken over (ADR-233): the same record and steps as game-replay-viewer, then Play from here in Red's battle
     # with the wolves: it starts again from its start with Red commanded by hand; quick combat, Enter on the result: back to the replay, paused.
     @{ Name = 'game-replay-take-over'; App = 'EternalWars.Game'; Frames = 130; Replay = $replayFile
@@ -907,7 +907,7 @@ $scenarios = @(
     # saved-game screen, Start; Main menu again, Load opens the save list over the main menu (no message left from the game), "smoke" picked and
     # loaded: the saved-game screen with both colours played here, Start: Blue's day 1 with the hero before the dwelling.
     @{ Name = 'game-save-load'; App = 'EternalWars.Game'; Frames = 170; Map = $caravanMap
-       Input = '3:key:Enter;8:key:F5;12:key:Up;24:key:Escape;30:key:F9;40:key:F10;46:click:600,540;48:text:smoke;56:press:Save;60:key:Escape;64:press:End turn;68:key:Enter;76:key:Enter;84:key:F10;88:press:Main menu;98:press:Continue;112:press:Start;122:key:F10;126:press:Main menu;132:press:Load;138:click:800,326;140:expect:smoke;142:click:@Load#1;154:press:Start' },
+       Input = '3:key:Enter;8:key:F5;12:key:Up;24:key:Escape;30:key:F9;40:key:F10;46:click:550,558;48:text:smoke;56:press:Save;60:key:Escape;64:press:End turn;68:key:Enter;76:key:Enter;84:key:F10;88:press:Main menu;98:press:Continue;112:press:Start;122:key:F10;126:press:Main menu;132:press:Load;138:click:800,326;140:expect:smoke;142:click:@Load#1;154:press:Start' },
     # Ember March (ADR-114): start, end the turn (the computer plays Red, then day 2 comes by itself), open
     # the town screen with its building tree, close it.
     @{ Name = 'game-ember-march'; App = 'EternalWars.Game'; Frames = 80; Map = $emberMap
@@ -1040,7 +1040,7 @@ $scenarios = @(
     # Each B backs out one layer. The same Griffin must still be able to cast Teleport from the first aim.
     @{ Name = 'game-battle-pad-spell'; App = 'EternalWars.Game'; Frames = 198; Map = $magicMap
        ExpectedLog = 'Teleport takes Footman across the field'
-       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;109:press:Next page;115:press:Teleport;121:click:442,192;124:expect:click where Footman goes;126:click:@Combat settings;129:expect:Battle animations;131:joy:B;134:expect-focus:Combat settings;134:expect:click where Footman goes;136:joy:B;139:expect:Griffin to act;141:key:C;144:joy:B;147:expect-focus:Spell book;149:joy:A;152:expect-focus:Slow;153:joy:LeftShoulder;157:expect-focus:Bless;158:joy:RightShoulder;163:expect-focus:Slow;165:joy:DpadRight;168:joy:DpadDown;171:expect-focus:Teleport;173:joy:A;176:expect:click the stack;178:click:442,192;181:expect:click where Footman goes;183:click:663,216;191:key:D' },
+       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;109:press:Next page;115:press:Teleport;121:click:442,192;124:expect:click where Footman goes;126:click:@Combat settings;129:expect:Battle animations;131:joy:B;134:expect-focus:Combat settings;135:move:10,110;137:expect:click where Footman goes;138:joy:B;139:expect:Griffin to act;141:key:C;144:joy:B;147:expect-focus:Spell book;149:joy:A;152:expect-focus:Slow;153:joy:LeftShoulder;157:expect-focus:Bless;158:joy:RightShoulder;163:expect-focus:Slow;165:joy:DpadRight;168:joy:DpadDown;171:expect-focus:Teleport;173:joy:A;176:expect:click the stack;178:click:442,192;181:expect:click where Footman goes;183:click:663,216;191:key:D' },
     # A copy (ADR-152): the same battle, Mirror Image cast on Magus' footmen; the copy stands next to them; the Footman then defends.
     # Then the victory screen (ADR-103): quick combat beats the last enemy hero; the screen shows the score (nothing is pressed, so the
     # ranking and the replays folder stay as they are), the achievements the win earned (ADR-491; the run's records are its own), then the
