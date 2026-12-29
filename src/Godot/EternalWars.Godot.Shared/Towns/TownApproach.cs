@@ -95,6 +95,10 @@ internal static partial class TownApproach
         hillside.AddTo(mesh);
 
         plots.AddChild(new MeshInstance3D { Name = "CastleApproach", Transform = bed, Mesh = mesh });
+        // The ramp lives in the scaled fort frame. Fit the stonework in metres
+        // so the railings stay at the same height as those on the hall stair.
+        TownApproachRails.Dress(plots, bed.Orthonormalized(), townType, height,
+            route.HalfWidth / route.Metre, t => route.Point(t) / route.Metre, hall: false);
         rise.Visible = false;
         if (marsh)
         {
@@ -218,7 +222,7 @@ internal static partial class TownApproach
             if (name == "plot_town-hall")
             {
                 var size = (Vector3)marker.GetMeta("size");
-                TownHallSteps.Dress(plots, marker, size.Z * marker.Scale.Z, ground.Road, ground.Crag);
+                TownHallSteps.Dress(plots, marker, size.Z * marker.Scale.Z, ground.Road, route.Town);
             }
         }
 
@@ -354,13 +358,6 @@ internal static partial class TownApproach
                 var stone = worn ? ground.Crag.Lerp(ground.Shelf, Variation(i + side)) : road.Darkened(.29f);
                 var kerb = worn ? .16f * Variation(i) : .11f;
                 m.Block(At(edge, y + kerb), new(.39f * unit, .49f, run + .031f), stone, yaw, taper: .97f);
-                if (i % 8 == 0 || i == count - 1)
-                {
-                    var spike = route.Town is TownIds.Dungeon or TownIds.Inferno;
-                    m.Block(At(edge, y + .42f), new(.54f * unit, 1.02f, .55f * unit), stone.Darkened(.09f), yaw);
-                    m.Block(At(edge, y + (spike ? 1.34f : 1)), new(.63f * unit, spike ? .93f : .18f, .62f * unit),
-                        spike ? stone : road, yaw, taper: spike ? .037f : .91f);
-                }
             }
         }
     }

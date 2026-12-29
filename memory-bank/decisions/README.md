@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-829**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-830**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -27,7 +27,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 93 |
 | [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 60 |
-| [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 25 |
+| [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 26 |
 | [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 84 |
 
 ## All decisions
@@ -861,4 +861,5 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [825](magic.md#adr-825-school-shrines-and-warcry-sites-on-the-adventure-map-2026-12-28) | magic | School shrines and warcry sites on the adventure map (2026-12-28) | implemented |
 | [826](presentation-towns.md#adr-826-widen-the-far-side-of-the-town-and-scale-the-castle-to-its-streets-2026-12-28) | presentation-towns | Widen the far side of the town and scale the castle to its streets (2026-12-28) | implemented |
 | [827](presentation-towns.md#adr-827-layer-town-landscapes-around-the-playable-plots-2026-12-29) | presentation-towns | Layer town landscapes around the playable plots (2026-12-29) | implemented |
-| [828](presentation-towns.md#adr-828-grade-the-town-terrain-and-allow-32-million-triangles-per-town-2026-12-29) | presentation-towns | Grade the town terrain and allow 3.2 million triangles per town (2026-12-29) | implemented |
+| [828](presentation-towns.md#adr-828-grade-the-town-terrain-and-allow-32-million-triangles-per-town-2026-12-29) | presentation-towns | Grade the town terrain and allow 3.2 million triangles per town (2026-12-29) | implemented, triangle limits superseded by ADR-829 |
+| [829](presentation-towns.md#adr-829-allow-four-million-triangles-for-town-architecture-and-its-surroundings-2026-12-29) | presentation-towns | Allow four million triangles for town architecture and its surroundings (2026-12-29) | implemented |

@@ -86,9 +86,9 @@ def finish(town, p, ns, colors, slots, uv):
     uv[deck, :, 1] = x[deck] * .2
 
 
-def export(folder, name):
+def export(folder, name, cap):
     p, ns, colors, slots, uv = WORKSHOP.surfaces()
-    if not np.isfinite(p).all() or not 0 < len(p) <= 20000:
+    if not np.isfinite(p).all() or not 0 < len(p) <= cap:
         raise ValueError(f"{folder.name}/{name}: check geometry ({len(p)} triangles)")
     finish(folder.name, p, ns, colors, slots, uv)
 
@@ -153,12 +153,15 @@ def draw(town, plot, level):
     if plot in ("mage-guild", "war-lodge", "stables", "hall-of-records", "shell-wall", "undead-transformer"):
         import town_wonders
         town_wonders.draw(town, plot, level)
+        return "guild"
     elif plot in ("marketplace", "tavern", "blacksmith", "caravan"):
         import town_trades
         town_trades.draw(town, plot, level)
+        return "trade"
     elif plot.startswith(("school-", "growth-")):
         import town_schools
         town_schools.draw(town, plot, level)
+        return "guild"
     elif plot == "fort" and level == 1:
         import town_forts
         town_forts.build(town)
@@ -167,22 +170,70 @@ def draw(town, plot, level):
         town_citadels.draw(town, plot, level)
     elif plot.startswith("dwelling-") or (plot == "town-hall" and level > 1):
         importlib.import_module(f"town_{QUARTERS[town]}_quarters").draw(town, plot, level)
+        return "quarters"
     else:
         import town_masonry
         module = importlib.import_module("town_" + town.removeprefix("swamp-"))
         module.BUILDINGS[plot]()
         town_masonry.courses(town, plot == "town-hall")
+    return "citadel"
+
+
+def plot_caps(town):
+    """Fit the undecorated silhouette at 1440p. Never use extra trim to earn a larger band."""
+    scene = (LAYOUTS / f"{town}.tscn").read_text(encoding="utf-8")
+    markers = {key: np.fromstring(pose, sep=",") for key, pose in re.findall(
+        r'\[node name="plot_([^"]+)" type="Marker3D" parent="Town"\]\ntransform = Transform3D\(([^)]+)\)', scene)}
+    pivot = np.mean([p[9:] for p in markers.values()], axis=0)
+    camera = re.search(r'\[node name="Camera" [^\]]+\]\ntransform = Transform3D\(([^)]+)\)([^\[]+)', scene)
+    view = np.fromstring(camera[1], sep=",")
+    fov = float(re.search(r'^fov = (.+)$', camera[2], re.M)[1])
+    focal = 720 / np.tan(np.radians(fov / 2))
+
+    def cap(plot):
+        # Match TownView.Project in geometry-audit.cs at both extremes of the orbit.
+        pose = markers[plot.replace(".", "_")]
+        points = np.concatenate([poly for poly, *_ in art.faces]) @ pose[:9].reshape(3, 3).T + pose[9:]
+        sizes = []
+        for angle in np.radians([-25, 0, 25]):
+            c, s = np.cos(angle), np.sin(angle)
+            rotated = (points - pivot) @ [[c, 0, -s], [0, 1, 0], [s, 0, c]] + pivot
+            eye = (rotated - view[9:]) @ view[:9].reshape(3, 3)
+            span = np.ptp(eye[:, :2] * focal / -eye[:, 2:], axis=0)
+            sizes.append(np.sqrt(span[0] * span[1]))
+        band = np.searchsorted([12, 20, 32, 48, 72, 110, 160], np.mean(sizes), side="right")
+        return (256, 640, 1500, 3000, 6000, 24000, 36000, 48000)[band]
+    return cap
+
+
+def target(plot, level):
+    """Reserve room for the rest of the town and repeated depth and shadow draws."""
+    if plot == "fort":
+        return 42000 + 2000 * level
+    if plot == "town-hall":
+        return 34000 + 2000 * level
+    if plot in ("mage-guild", "war-lodge"):
+        return 36000
+    if plot.startswith(("school-", "growth-")):
+        return 29000
+    if plot.startswith("dwelling-"):
+        return 27000 + 2000 * level
+    return 33000
 
 
 def build(root, town, selected=None):
     plots = catalogue(town)
+    cap_for = plot_caps(town)
     folder = root / town
     folder.mkdir(parents=True, exist_ok=True)
     print(town)
     for plot in selected or plots:
         for level in sorted(plots[plot]):
-            draw(town, plot, level)
-            export(folder, f"{plot}_{level}")
+            workshop = draw(town, plot, level)
+            cap = cap_for(plot)
+            room = min(cap, target(plot, level)) - sum(len(poly) - 2 for poly, *_ in art.faces)
+            importlib.import_module(f"town_{workshop}_craft").draw(town, plot, level, room)
+            export(folder, f"{plot}_{level}", cap)
 
 
 if __name__ == "__main__":

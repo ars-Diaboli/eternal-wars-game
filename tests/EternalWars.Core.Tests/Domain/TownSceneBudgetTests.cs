@@ -35,12 +35,12 @@ public class TownSceneBudgetTests
     [Fact]
     public void Only_an_open_town_uses_the_larger_triangle_budget()
     {
-        var town = Haven with { Triangles = 3_200_000, OpenMilliseconds = 0 };
+        var town = Haven with { Triangles = 4_000_000, OpenMilliseconds = 0 };
         var limit = TownSceneBudget.Lines(town, BudgetTarget.ReferencePc, GraphicsQuality.High)[0];
-        Assert.Equal("3,200,000", limit.Limit);
+        Assert.Equal("4,000,000", limit.Limit);
         Assert.Equal(1d, limit.Share);
         Assert.False(limit.Over);
-        Assert.True(TownSceneBudget.Lines(town with { Triangles = 3_200_001 }, BudgetTarget.SteamDeck, GraphicsQuality.Low)[0].Over);
+        Assert.True(TownSceneBudget.Lines(town with { Triangles = 4_000_001 }, BudgetTarget.SteamDeck, GraphicsQuality.Low)[0].Over);
         Assert.True(TownSceneBudget.Lines(town with { OpenMilliseconds = null }, BudgetTarget.ReferencePc, GraphicsQuality.High)[0].Over);
     }
 

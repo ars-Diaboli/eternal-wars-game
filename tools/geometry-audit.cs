@@ -257,6 +257,10 @@ static class Budget
             "source" => 0, // Unbudgeted bake input. Check the named meshes in ground_cover.glb instead.
             "mine" => Math.Min(10000, max),
             "site" => Math.Min(12000, max),
+            "town-screen" when pixels >= 72 => pixels switch
+            {
+                < 110 => 24_000, < 160 => 36_000, _ => TownView.LargestModel,
+            },
             _ => max,
         };
     }
@@ -427,7 +431,8 @@ class Placements
 record TownView(string Name, Matrix4x4 Marker, Matrix4x4 View, Vector3 Pivot, float Fov)
 {
     public const long Limit = TownSceneBudget.Triangles;
-    public const int Reserved = 2 * 20_000;
+    public const int LargestModel = 48_000;
+    public const int Reserved = 2 * LargestModel;
     public static bool Fits(long plotTriangles) => plotTriangles <= Limit - Reserved;
 
     // Only one level of a building can stand at a time. Include every plot, even optional ones.
@@ -787,7 +792,10 @@ static class Tests
         var plot = Result.Measure("test", building, hall, review: true);
         Check(plot.Far == plot.Travel && plot.Play!.Side == plot.Side && Math.Abs(plot.Close.Side * .56 - plot.Side) < .001);
         Check(TownView.PlotTriangles([plot, plot with { Triangles = 10 }, plot with { Pose = hall with { Use = "fort" } }]) == 11);
-        Check(TownView.Fits(3_160_000) && !TownView.Fits(3_160_001));
+        Check(TownView.Fits(3_904_000) && !TownView.Fits(3_904_001));
+        Check(Budget.Cap(71.99, hall.Group) == 6000 && Budget.Cap(72, hall.Group) == 24_000);
+        Check(Budget.Cap(109.99, hall.Group) == 24_000 && Budget.Cap(110, hall.Group) == 36_000);
+        Check(Budget.Cap(159.99, hall.Group) == 36_000 && Budget.Cap(160, hall.Group) == 48_000);
         // A metre square at 10 m spans 72 px at 90° vertical FOV. The right edge recedes or
         // approaches by sin(25°) metres on the two turns around its offset lower left corner.
         var probe = new TownView("test", Matrix4x4.CreateTranslation(2, 0, 0),

@@ -51,8 +51,8 @@ public sealed record BudgetLine(string Label, string Value, string Limit, double
 /// </summary>
 public static class TownSceneBudget
 {
-    /// <summary>Independent ceilings for a town's source models and its complete rendered frame (ADR-828).</summary>
-    public const long Triangles = 3_200_000;
+    /// <summary>Independent ceilings for a town's source models and its complete rendered frame (ADR-829).</summary>
+    public const long Triangles = 4_000_000;
 
     // The F3 overlay also measures map and battle frames (ADR-521).
     private const long OtherSceneTriangles = 1_500_000;

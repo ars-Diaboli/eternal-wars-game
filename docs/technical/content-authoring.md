@@ -192,6 +192,12 @@ create the Godot sidecars, then run the generator again to bind the shared struc
 Import in all three apps and run `python tools/test_town_models.py` and the
 [geometry audit](geometry.md#town-screen-models) before the rendered checks.
 
+The generator fits each plot in the town camera before assigning its triangle cap.
+The `town_*_craft.py` modules add relief to the base geometry within the remaining
+allowance for each level. Check the roofline, doorways and open yards at both turn
+limits. The game builds the rails and lamps along the hall and castle approaches
+separately so they follow the terrain. Include them in the frame measurement.
+
 The town type's painting `textures/ui/backgrounds/towns/bg_town_<town>.jpg`, once it exists, is the sky of a layout whose
 `WorldEnvironment` has a sky (`shaders/town_sky.gdshader`): its middle where the hero shot looks and its horizon on the horizon. The root's
 metadata `sky_span` (the painting's width in radians, 2.1) and `sky_horizon` (its horizon's height from the bottom, 0.35) adjust the fit.

@@ -46,6 +46,12 @@ domes and brass fittings, or the carved tracery around Necropolis’s rose windo
 Around a forge or a lit window, the colour of the light carries onto nearby stone
 and timber.
 
+Follow the lamps and balustrades up to the castle gate. Compare the gatehouses
+and galleries at each fort level, then look for projecting windows on the inns,
+iron fittings at the smithies and loaded wagons at the caravan yards. In the
+game views, snow gathers on the ledges in Academy and damp stone darkens near
+the ground in Bestiary. The isolated catalogue shows the underlying meshes.
+
 The keep shows the fort level. The same stretches of landscape remain visible from a
 village to a Capitol. Follow Haven’s lake past the jetty to the waterfall. Compare
 its mossy shore with Academy’s broken ice, Sylvan’s footbridge with Bestiary’s
@@ -85,20 +91,20 @@ No reference game assets enter the models.
 
 The triangle column takes the most expensive level on each plot, including mutually
 exclusive dwellings. Each town keeps two 5 × 5 m sites with 6 m of clearance and
-40,000 source triangles between them. The coordinates are local X, Z in metres.
+96,000 source triangles between them. The coordinates are local X, Z in metres.
 **Reserved sites** projects both volumes through the foreground. Check the ground,
 sightlines and picking again when a new building takes a site.
 
 | In game | All buildings | Plots | Models | Triangles | Site A | Site B |
 |---|---|---:|---:|---:|---|---|
-| [Haven](haven-game.webp) | [Catalogue](haven-catalogue.webp) | 22 | 41 | 373,400 | −20, −5 | 40, −2 |
-| [Sylvan](sylvan-game.webp) | [Catalogue](sylvan-catalogue.webp) | 22 | 41 | 355,820 | −31, −5 | 31, −5 |
-| [Academy](academy-game.webp) | [Catalogue](academy-catalogue.webp) | 23 | 42 | 379,576 | −26, −2 | 41, −5 |
-| [Necropolis](necropolis-game.webp) | [Catalogue](necropolis-catalogue.webp) | 23 | 42 | 399,037 | −29, −5 | 30, −5 |
-| [Inferno](inferno-game.webp) | [Catalogue](inferno-catalogue.webp) | 22 | 41 | 368,028 | −29, −4 | 26, −5 |
-| [Dungeon](dungeon-game.webp) | [Catalogue](dungeon-catalogue.webp) | 22 | 41 | 375,820 | −41, −5 | 11, −4 |
-| [Stronghold](stronghold-game.webp) | [Catalogue](stronghold-catalogue.webp) | 20 | 38 | 338,481 | −26, −5 | 22, −5 |
-| [Bestiary](swamp-bestiary-game.webp) | [Catalogue](swamp-bestiary-catalogue.webp) | 20 | 38 | 350,339 | −31, −1 | 31, −5 |
+| [Haven](haven-game.webp) | [Catalogue](haven-catalogue.webp) | 22 | 41 | 690,734 | −20, −5 | 40, −2 |
+| [Sylvan](sylvan-game.webp) | [Catalogue](sylvan-catalogue.webp) | 22 | 41 | 668,814 | −31, −5 | 31, −5 |
+| [Academy](academy-game.webp) | [Catalogue](academy-catalogue.webp) | 23 | 42 | 717,887 | −26, −2 | 41, −5 |
+| [Necropolis](necropolis-game.webp) | [Catalogue](necropolis-catalogue.webp) | 23 | 42 | 717,465 | −29, −5 | 30, −5 |
+| [Inferno](inferno-game.webp) | [Catalogue](inferno-catalogue.webp) | 22 | 41 | 679,612 | −29, −4 | 26, −5 |
+| [Dungeon](dungeon-game.webp) | [Catalogue](dungeon-catalogue.webp) | 22 | 41 | 681,048 | −41, −5 | 11, −4 |
+| [Stronghold](stronghold-game.webp) | [Catalogue](stronghold-catalogue.webp) | 20 | 38 | 626,004 | −26, −5 | 22, −5 |
+| [Bestiary](swamp-bestiary-game.webp) | [Catalogue](swamp-bestiary-catalogue.webp) | 20 | 38 | 634,835 | −31, −1 | 31, −5 |
 
 [Conflux](conflux-left.webp) and [Dragon Utopia](dragon-utopia-left.webp) show enlarged adventure
 exteriors. Their town screens remain proposals. At Conflux, vary the height of the elemental
@@ -108,12 +114,12 @@ diagonal fault above the rib gate and allow for ledges by the watchtower and spr
 ## Checking the models
 
 The 174 plots have 150 additional levels, including an upgrade for each of the 72
-dwelling lines. Each model has 8,066–19,759 triangles. The average share below 2 px²
-at the three 2560 × 1440 camera angles ranges from 21.49% to 76.98% per model. Keep
+dwelling lines. Each model has 20,266–43,596 triangles. The average share below 2 px²
+at the three 2560 × 1440 camera angles ranges from 25.60% to 83.43% per model. Keep
 fine details that help the close view. Check whether a change to the roof, silhouette
-or entrance would read better at normal zoom before spending more of the 3.2 million
+or entrance would read better at normal zoom before spending more of the 4 million
 source triangles available per town. The size limits on individual buildings allow
-388,000–448,000 triangles across the existing plots, depending on the town.
+936,000–1,080,000 triangles across the existing plots, depending on the town.
 
 Follow [town authoring](../../technical/content-authoring.md#town-layouts) to regenerate the meshes
 and [geometry](../../technical/geometry.md#town-screen-models) for source and frame limits.
@@ -130,17 +136,16 @@ town runs. The Haven settlement comparison takes the first four from `game-town-
 For the full-size upgraded views, set `Resolution = '2560x1440'` on the
 `game-town-upgrades` scenario in a local copy of the script. The other views use 1600 × 900.
 The frame probe counts the whole scene including the ground, houses, trees, outcrops,
-depth and shadow passes. It has a separate limit of 3.2 million submitted triangles.
+depth and shadow passes. It has a separate limit of 4 million submitted triangles.
 
-On the 150 m frontage with the new lighting and shadows, both 1440p runs passed
+On the 150 m frontage with all building upgrades, both 1440p runs passed
 the count and memory checks on a Radeon RX 7900 XT at High with Direct3D 12.
-Across 56 town samples including transitions, separate peaks were 2,955,243
-submitted triangles, 671 draws and 2,568 MB. GPU time reached 8.4 ms.
-CPU time exceeded 16.7 ms in 51 samples. Measure frame pacing outside movie
-capture before drawing conclusions about 60 fps. Other rendering processes were
-active during both runs.
+Across 56 town samples including transitions, separate peaks were 3,936,823
+submitted triangles, 677 draws and 2,792 MB. GPU time reached 6.8 ms.
+CPU time exceeded 16.7 ms in 35 samples. Measure frame pacing outside movie
+capture before drawing conclusions about 60 fps.
 
-With **Keep less**, the slowest switch took 1.72 s and exceeded the one-second target.
-The second circuit took 869.2–970 ms per town.
-With **Auto**, the slowest switch took 0.87 s within the one-second target.
-The second circuit took 1.8–2.7 ms per town.
+With **Keep less**, the slowest switch took 1.40 s and exceeded the one-second target.
+The second circuit took 707.1–856.2 ms per town.
+With **Auto**, the slowest switch took 0.88 s within the one-second target.
+The second circuit took 1.3–2 ms per town.

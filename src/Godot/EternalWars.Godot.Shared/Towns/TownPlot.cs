@@ -123,6 +123,9 @@ internal sealed class TownPlot
         {
             foreach (var mesh in Meshes(model).OfType<MeshInstance3D>())
             {
+                // Let the imported LODs simplify subpixel trim on the rear terraces.
+                // Keep the full mesh available when the camera moves in.
+                mesh.LodBias = .65f;
                 dressing.Finishes.Apply(mesh);
             }
 

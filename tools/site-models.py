@@ -142,7 +142,7 @@ def write_model(folder, name, p, ns, colors, slots, uv, *,
     def attr(arr, typ, component=5126):
         data.extend(bytes(-len(data) % 4))
         index = len(doc["accessors"])
-        buffer = arr.astype({5126: "<f4", 5123: "<u2", 5121: "u1"}[component])
+        buffer = arr.astype({5126: "<f4", 5125: "<u4", 5123: "<u2", 5121: "u1"}[component])
         doc["bufferViews"].append(dict(buffer=0, byteLength=buffer.nbytes, byteOffset=len(data)))
         data.extend(buffer.tobytes())
         accessor = dict(bufferView=index, componentType=component, count=len(arr), type=typ)
@@ -160,11 +160,11 @@ def write_model(folder, name, p, ns, colors, slots, uv, *,
         rgba = np.column_stack([np.clip(colors[mask].reshape(-1, 3)*255, 0, 255), np.full(len(coords), 255)])
         values = np.column_stack([coords, normal, uv[mask].reshape(-1, 2), rgba])
         v, ind = np.unique(values.round(6), axis=0, return_inverse=True)
-        if len(v) > 65535:
-            raise ValueError(f"{name}: exceeds 16-bit index range")
+        # glTF reserves the maximum value of each index type for primitive restart.
+        index_type = 5123 if len(v) <= 65535 else 5125
         attrs = dict(POSITION=attr(v[:, :3], "VEC3"), NORMAL=attr(v[:, 3:6], "VEC3"),
                      TEXCOORD_0=attr(v[:, 6:8], "VEC2"), COLOR_0=attr(v[:, 8:12], "VEC4", 5121))
-        prim = dict(attributes=attrs, indices=attr(ind.ravel(), "SCALAR", 5123), material=len(doc["materials"]))
+        prim = dict(attributes=attrs, indices=attr(ind.ravel(), "SCALAR", index_type), material=len(doc["materials"]))
         doc["meshes"][0]["primitives"].append(prim)
         doc["materials"].append(materials[slot] if materials is not None else object_finishes.material("site", slot))
     data.extend(bytes(-len(data) % 4))

@@ -30,7 +30,8 @@
 | [784](#adr-784-keep-tavern-hiring-visible-at-720p-2026-12-27) | Keep Tavern hiring visible at 720p (2026-12-27) | implemented |
 | [826](#adr-826-widen-the-far-side-of-the-town-and-scale-the-castle-to-its-streets-2026-12-28) | Widen the far side of the town and scale the castle to its streets (2026-12-28) | implemented |
 | [827](#adr-827-layer-town-landscapes-around-the-playable-plots-2026-12-29) | Layer town landscapes around the playable plots (2026-12-29) | implemented |
-| [828](#adr-828-grade-the-town-terrain-and-allow-32-million-triangles-per-town-2026-12-29) | Grade the town terrain and allow 3.2 million triangles per town (2026-12-29) | implemented |
+| [828](#adr-828-grade-the-town-terrain-and-allow-32-million-triangles-per-town-2026-12-29) | Grade the town terrain and allow 3.2 million triangles per town (2026-12-29) | implemented, triangle limits superseded by ADR-829 |
+| [829](#adr-829-allow-four-million-triangles-for-town-architecture-and-its-surroundings-2026-12-29) | Allow four million triangles for town architecture and its surroundings (2026-12-29) | implemented |
 
 ### ADR-246: Town screen overhaul: a 3D town scene with full town windows, planned in six steps (owner, ADR-050, ADR-114, ADR-223, 2026-11-20)
 **Status**: accepted (the direction and the plan); nothing built. Supersedes ADR-050's "the town screen is 2D, also in the 3D game"
@@ -558,7 +559,7 @@ the [rendered views](../../docs/papers/town-models/README.md) against the town f
 
 ### ADR-828: Grade the town terrain and allow 3.2 million triangles per town (2026-12-29)
 
-**Status**: implemented
+**Status**: implemented, triangle limits superseded by ADR-829
 
 Build a continuous [town surface](../../docs/technical/content-authoring.md#town-layouts)
 from the plot elevations, waterways and paths. Lead the eye from the lower streets
@@ -571,3 +572,17 @@ Check the source buildings and the complete rendered frame independently. Includ
 the cost of depth and shadows in the latter. Keep the two reserved plots, individual
 asset caps, non-town frame budgets and timing targets. This supersedes only the
 triangle totals in ADR-807 and ADR-308.
+
+### ADR-829: Allow four million triangles for town architecture and its surroundings (2026-12-29)
+
+**Status**: implemented
+
+Give the architecture room for visible relief, built approaches and street furniture across
+building levels. Set independent [source and submitted frame limits](../../docs/technical/geometry.md#town-screen-models)
+of four million triangles per town. The first includes the most expensive model on each plot
+and space for two future buildings. The second includes the scenery, depth and shadow passes.
+Raise the three largest town screen model caps to 24,000, 36,000 and 48,000 triangles
+for detail at entrances, roof edges and upgrade silhouettes. Reserve two full-size models.
+Verify both totals at 1440p. Keep the triangle area threshold, draw call and memory budgets,
+timing targets and all non-town limits unchanged. This supersedes the town triangle totals
+in ADR-828 and the individual town screen limits retained in ADR-807 and ADR-828.
