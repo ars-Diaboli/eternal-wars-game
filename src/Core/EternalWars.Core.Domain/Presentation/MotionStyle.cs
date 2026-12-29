@@ -23,10 +23,12 @@ public readonly record struct MotionStyle(Gait Gait, Gesture Gesture, AttackForm
     float Period, float Energy, float Weight, float Lead, float BladeLift = 0, Habit Habit = Habit.None)
 {
     internal MotionRig? Rig { get; private init; }
+    internal FootLandmark[]? Feet { get; init; }
+    public bool PlantsFeet => Rig?.Ground != null;
 
     /// <summary>Bind once to the global rest pivots in model space. Body_C defines the unit scale.</summary>
     public MotionStyle Bind(IReadOnlyDictionary<string, Vector3> pivots) =>
-        this with { Rig = new MotionRig(pivots) };
+        this with { Rig = new MotionRig(pivots, Feet) };
 }
 
 /// <summary>Sample one joint without allocating a track or storing playback state on the model.</summary>
@@ -59,7 +61,7 @@ public readonly record struct MotionChannel(CreatureJoint Joint, float Side, flo
             if (parts.Length == 3)
                 channels[i] = new(joint, side, parts[2] switch
                 {
-                    "low" or "rear" => -1, "high" or "fore" => 1, _ => 0,
+                    "low" or "rear" => -1, "high" or "fore" or "front" => 1, _ => 0,
                 });
             if (parts.Length == 3 && int.TryParse(parts[2], CultureInfo.InvariantCulture, out var rank))
             {

@@ -9,8 +9,7 @@ public readonly record struct CreatureTravel : ICreatureMovement
     private readonly float _strength;
     private readonly float _glide;
     private readonly float _beat;
-    private readonly FootPose _left, _right;
-    private readonly float _plant;
+    private readonly GroundStride _ground;
     private readonly float _fold;
 
     public float Advance { get; }
@@ -30,8 +29,11 @@ public readonly record struct CreatureTravel : ICreatureMovement
         _glide = flying ? blend : 0;
         var gait = style.Gait;
         var cycles = flying ? WingCycles(gait, seconds, style) : Strides(gait, distance, seconds, style);
+        var ground = flying ? null : style.Rig?.Ground;
+        if (ground != null) cycles = Math.Max(1, MathF.Round(cycles));
         var lead = style.Lead < .5f ? 0 : .5f;
-        _phase = MathF.Tau * (cycles * (flying ? progress : Advance) + .13f * style.Lead + lead);
+        var cue = ground == null ? .13f * style.Lead : .5f;
+        _phase = MathF.Tau * (cycles * (flying ? progress : Advance) + cue + lead);
         _wave = MathF.Sin(_phase);
         // A quick downstroke and a longer folded recovery. Airborne spiders tuck their legs instead.
         var power = _phase + (.28f - .12f * style.Weight) * MathF.Sin(_phase);
@@ -49,45 +51,12 @@ public readonly record struct CreatureTravel : ICreatureMovement
             _ => .021f,
         };
         Sway = _strength * sway * MathF.Cos(_phase - .18f);
-        if (!flying && style.Rig is { HasFeet: true } rig)
+        if (ground != null)
         {
-            _plant = blend;
-            var run = gait == Gait.Run;
-            var duty = run ? .39f : .52f + .07f * style.Weight;
-            var length = Math.Min(distance / cycles, rig.Reach * (run ? 1.23f : .84f));
-            var cycle = _phase / MathF.Tau + duty / 2 + .5f;
-            // Lower the hips at double support. Limit the reach before solving either
-            // knee, so a short leg doesn't snap straight at the end of the step.
-            var contact = MathF.Sin(_phase);
-            var reach = Math.Min(rig.Left.Length, rig.Right.Length);
-            var slack = Math.Min(rig.Left.Slack, rig.Right.Slack);
-            var sink = .14f * length * length * duty * duty / reach;
-            // Compress under load, then let the push-off extend the knee without
-            // hitting full extension. Short runners have less clearance to spare.
-            var bob = run ? -.024f * (1 - contact * contact) : 0;
-            var lift = Math.Min(.012f, slack - (run ? .019f : .009f)) + bob - sink * contact * contact;
-            Lift = blend * lift;
-            _left = Step(rig.Left, cycle + .5f, duty, length, lift, run, blend);
-            _right = Step(rig.Right, cycle, duty, length, lift, run, blend);
+            _ground = new GroundStride(ground, style, Advance, distance, cycles, blend);
+            Lift = _ground.Lift;
+            Sway = 0;
         }
-    }
-
-    private static FootPose Step(MotionRig.Leg leg, float phase, float duty, float stride, float lift, bool run, float blend)
-    {
-        var u = phase - MathF.Floor(phase);
-        var x = stride * (duty * .5f - u);
-        var up = 0f;
-        var roll = 0f;
-        if (u > duty)
-        {
-            // A cubic return matches the backward velocity at both contacts.
-            var t = (u - duty) / (1 - duty);
-            x += stride * StepEasing.Smooth(t);
-            var arch = 16 * t * t * (1 - t) * (1 - t);
-            up = leg.Length * (run ? .32f : .16f) * arch * (1.35f - .7f * t);
-            roll = arch * (1.4f * t - .87f) * (run ? 1.6f : 1);
-        }
-        return leg.Place(x, lift - up, roll, blend);
     }
 
     // Accelerate into a steady run. The two short parabolas meet the straight
@@ -150,6 +119,7 @@ public readonly record struct CreatureTravel : ICreatureMovement
     public JointAngles Rotation(CreatureJoint joint, float side, float offset = 0)
     {
         if (_strength == 0) return default;
+        if (_ground.TryRotation(new(joint, side, offset), out var planted)) return planted;
         var gait = _style.Gait;
         if (gait == Gait.Scuttle && joint is CreatureJoint.Shoulder or CreatureJoint.Wrist or CreatureJoint.Toe
             or CreatureJoint.Thigh or CreatureJoint.Shin or CreatureJoint.Haunch or CreatureJoint.Hock)
@@ -209,8 +179,6 @@ public readonly record struct CreatureTravel : ICreatureMovement
 
     private JointAngles Legs(CreatureJoint joint, float side, float offset)
     {
-        if (_plant > 0 && joint is CreatureJoint.Thigh or CreatureJoint.Shin or CreatureJoint.Hoof)
-            return (side < 0 ? _left : _right).Rotation(joint);
         if (_style.Rig is { Tentacles: true })
             return new(side * .18f * _strength * MathF.Cos(_phase - 2 * offset),
                 Pitch: _strength * (-.35f + .22f * MathF.Sin(_phase - 3 * offset)));
@@ -282,7 +250,7 @@ public readonly record struct CreatureTravel : ICreatureMovement
         var back = _style.Gait is Gait.Gallop or Gait.Bound ? .079f * swing : -.081f * _glide;
         return joint switch
         {
-            CreatureJoint.Body => new(bank * (_plant > 0 ? .28f : .55f), turn * (flow ? .21f : .055f), back),
+            CreatureJoint.Body => new(bank * .55f, turn * (flow ? .21f : .055f), back),
             CreatureJoint.Spine => new(-bank, -.15f * swing, -lean + .023f * swing),
             CreatureJoint.Rider => new(-bank, -.066f * swing, -lean - .72f * back + .057f * _strength * MathF.Sin(2 * _phase - .67f)),
             CreatureJoint.Neck or CreatureJoint.Bite or CreatureJoint.Ram =>

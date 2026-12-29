@@ -24,18 +24,22 @@ public sealed class BattleAnimations(BattleFieldBuilder field)
         var distance = delta.Length();
         var flying = view.Creature.IsFlying;
         var scale = flying ? 1 : view.TravelScale;
+        // Turn on the spot at each end. During a plant the rig's +X axis must
+        // stay parallel to the path, including for mirrored defenders.
+        var pivot = !flying && view.Style.PlantsFeet ? .12f * view.TurnFraction(delta) : 0;
         var cycles = Mathf.Clamp(Mathf.CeilToInt(distance / 1.5f), 1, 4);
         t.TweenMethod(Callable.From<float>(u =>
         {
-            var travel = new CreatureTravel(view.Style, u, distance / scale, seconds, flying);
+            var progress = Mathf.Clamp((u - pivot) / (1 - 2 * pivot), 0, 1);
+            var travel = new CreatureTravel(view.Style, progress, distance / scale, seconds * (1 - 2 * pivot), flying);
             view.Position = start.Lerp(end, travel.Advance);
             var rhythm = flying ? CreaturePose.Wingbeat(u, seconds) : u == 1 ? 0 : Mathf.Sin(u * Mathf.Tau * cycles);
             var lean = BattleMotion.Arc(u) * 0.11f;
-            view.FaceTravel(delta, Mathf.SmoothStep(0, 0.30f, Math.Min(u, 1 - u)));
+            view.FaceTravel(delta, Mathf.SmoothStep(0, pivot > 0 ? pivot : .30f, Math.Min(u, 1 - u)));
             var lateral = delta.Normalized().Cross(Vector3.Up) * travel.Sway;
             view.Pose((Vector3.Up * travel.Lift + lateral) * scale, rhythm * 0.14f + delta.Normalized().Z * lean,
                 flying ? 0 : rhythm, flying ? rhythm * 0.95f : 0);
-            view.Animate(travel, Math.Min(u, 1 - u) * 6);
+            view.Animate(travel, Math.Min(progress, 1 - progress) * 6);
         }), 0f, 1f, seconds);
         t.TweenCallback(Callable.From(() => BattleEffects.Footfall(field.Effects!, end, field.Scenery?.Footing(end.X),
             view.Width * BattleSpace.CellSize, flying)));

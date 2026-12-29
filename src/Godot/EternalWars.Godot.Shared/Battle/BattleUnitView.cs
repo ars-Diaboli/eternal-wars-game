@@ -246,6 +246,8 @@ public partial class BattleUnitView : Node3D
 
     internal MotionStyle Style => _rig?.Style ?? default;
     internal float TravelScale => _rig?.TravelScale ?? 1;
+    internal float TurnFraction(Vector3 direction) =>
+        Mathf.Abs(Mathf.Atan2(-direction.Z, direction.X * _standing.X.X)) / Mathf.Pi;
 
     public override void _Process(double delta)
     {

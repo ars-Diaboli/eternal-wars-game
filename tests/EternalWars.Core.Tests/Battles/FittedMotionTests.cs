@@ -67,6 +67,54 @@ public class FittedMotionTests
         Assert.Equal(tall.Rotation(CreatureJoint.Thigh, 1), rescaled.Rotation(CreatureJoint.Thigh, 1));
     }
 
+    [Theory]
+    [InlineData(.36f, 6f, .60f)]
+    [InlineData(.57f, 12f, .45f)]
+    [InlineData(.70f, 3f, .15f)]
+    public void FastSupportStaysFixedInWorldSpace(float length, float distance, float seconds)
+    {
+        var style = Walker(length);
+        foreach (var side in new[] { -1, 1 })
+        {
+            var last = 0f;
+            var supported = false;
+            var held = 0;
+            var lifted = false;
+            for (var i = 0; i <= 600; i++)
+            {
+                var move = new CreatureTravel(style, i / 600f, distance, seconds, false);
+                var hip = move.Rotation(CreatureJoint.Thigh, side).Pitch;
+                var knee = hip + move.Rotation(CreatureJoint.Shin, side).Pitch;
+                var sole = knee + move.Rotation(CreatureJoint.Hoof, side).Pitch;
+                var height = length + move.Lift + .06f * (MathF.Sin(hip) - MathF.Sin(knee))
+                    - length / 2 * (MathF.Cos(hip) + MathF.Cos(knee));
+                var world = distance * move.Advance + .06f * (MathF.Cos(hip) - MathF.Cos(knee))
+                    + length / 2 * (MathF.Sin(hip) + MathF.Sin(knee));
+                var planted = Math.Abs(height) < .000001f && Math.Abs(sole) < .000001f;
+                if (planted && supported)
+                {
+                    Assert.InRange(Math.Abs(world - last), 0, .00001f);
+                    held++;
+                }
+                Assert.Equal(default, move.Rotation(CreatureJoint.Body, 0));
+                Assert.Equal(0f, move.Sway);
+                lifted |= height > .025f;
+                last = world;
+                supported = planted;
+            }
+            Assert.True(held > 12);
+            Assert.True(lifted);
+        }
+    }
+
+    [Fact]
+    public void FrontAndRearHingesStayDistinctWhenTheSameJointKindIsReused()
+    {
+        var channels = MotionChannel.Read(["Hock_L", "Hock_L_front", "Hoof_R", "Hoof_R_front"]);
+        Assert.NotEqual(channels[0], channels[1]);
+        Assert.NotEqual(channels[2], channels[3]);
+    }
+
     [Fact]
     public void NumberedTendrilsUndulateAtRestWithoutMovingWalkingFeet()
     {

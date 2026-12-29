@@ -61,7 +61,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Match [resting poses and fitted cloaks](../docs/content/prompts/creature-icon-prompts.md#resting-poses) across portraits, combat models and adventure guards (ADR-831).
 - [x] Fit 132 creatures to the [human reference](../tools/haven/README.md#humanoid-proportions) across combat and guard skins (ADR-833).
 - [x] Fit the other 57 creatures to [animal and mechanical frames](../tools/haven/README.md#non-humanoid-proportions) on both mesh tiers (ADR-834).
-- [x] Fit [movement and idle gestures](../tools/haven/README.md#motion) to all 189 creature skeletons in combat and on the adventure map (ADR-835).
+- [x] Fit [movement and idle gestures](../tools/haven/README.md#motion) to all 189 creature skeletons and anchor all 328 walking legs during fast travel (ADR-835).
 - [x] Fit all 189 models to their [portrait designs](../tools/haven/README.md#portrait-materials) and inspect five views and an attack pose per creature (ADR-820).
 - [x] Give all 189 creatures individual [motion profiles](../tools/haven/README.md#motion) for combat, map guards and exported clips (ADR-821).
 - [x] Refine silhouettes and [portrait materials](../tools/haven/README.md#portrait-materials) for all 189 creatures and review movement alongside the paintings (ADR-822).

@@ -194,12 +194,19 @@ limbs and heads so they can move in sequence. Check the impact at 0.24 seconds a
 full draw at 0.12 seconds in the exported clips. The travel clip shows a 1.5-unit move
 in place. In combat the distance and duration determine stride count and wing cadence.
 
-The two-link foot solve uses the measured hip, knee and ankle on each side. Blend the
-foot target from its sculpted stance, keeping the support sole level through the transfer.
-Legs with a single lower hinge use paired fore and hind phases. Preserve the walking
-parity of spider legs, separate rows of arms, and the fore and rear labels on dragon
-ankles. Long wings beat more slowly. Neck, arm and weapon follow-through use the
-fitted levers and the weight of the creature.
+For the 125 ground walkers, measure each footprint along the path. During support,
+the leg reaches back by the exact distance travelled. At speed the swing covers more
+ground between contacts. The first and last footprints match the sculpted stance.
+Keep the supporting joints aligned with the path and turn at the ends. Long wings
+beat more slowly. Neck, arm and weapon follow-through use the fitted levers and the
+weight of the creature.
+
+Biped ankles come directly from the fitted rest pose. For other legs, preserve parent
+links and numeric suffixes, including reversed gait labels. After changing one of these
+meshes or rigs, run `python tools/haven/foot_contacts.py` on the fitted combat models.
+This measures fused paws, hooves and insect feet and updates the [landmarks](../../src/Core/EternalWars.Core.Domain/Presentation/FootLandmarks.cs).
+Then resample the clips and run `python tools/haven/test_ground_travel.py` to check
+stationary support in path space on both tiers.
 
 For movement edits, run `python tools/haven/generate.py --motion-only` with the workshop
 Python. This samples both installed tiers with their existing binds, geometry and paint.
