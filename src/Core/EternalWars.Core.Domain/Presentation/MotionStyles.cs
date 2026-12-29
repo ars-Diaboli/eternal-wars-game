@@ -221,6 +221,6 @@ public static class MotionStyles
     };
 
     public static MotionStyle For(string id) =>
-        Styles.TryGetValue(id, out var style) ? style with { Feet = FootLandmarks.For(id) } :
+        Styles.TryGetValue(id, out var style) ? style with { Feet = FootLandmarks.For(id), Travel = TravelProfile.For(id) } :
             new MotionStyle(Gait.Walk, Gesture.Watch, AttackForm.Slash, 6.4f, 1f, 0.5f, 0.5f);
 }

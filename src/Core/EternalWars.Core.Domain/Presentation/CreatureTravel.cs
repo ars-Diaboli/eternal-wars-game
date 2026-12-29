@@ -10,6 +10,7 @@ public readonly record struct CreatureTravel : ICreatureMovement
     private readonly float _glide;
     private readonly float _beat;
     private readonly GroundStride _ground;
+    private readonly TravelPose _pose;
     private readonly float _fold;
 
     public float Advance { get; }
@@ -21,6 +22,15 @@ public readonly record struct CreatureTravel : ICreatureMovement
         _style = style;
         Advance = PathFraction(progress);
         if (progress is <= 0 or >= 1) return;
+
+        // A zero-distance beat is also used during resurrection.
+        if (style.Travel is { } profile && distance > 0)
+        {
+            _pose = new(profile, style, progress, Advance, distance, seconds, flying);
+            Lift = _pose.Lift;
+            Sway = _pose.Sway;
+            return;
+        }
 
         // Blend into motion over the first push and plant before returning to idle.
         // Legs follow distance while wings keep beating even as the body brakes.
@@ -118,6 +128,7 @@ public readonly record struct CreatureTravel : ICreatureMovement
 
     public JointAngles Rotation(CreatureJoint joint, float side, float offset = 0)
     {
+        if (_pose.Active) return _pose.Rotation(joint, side, offset);
         if (_strength == 0) return default;
         if (_ground.TryRotation(new(joint, side, offset), out var planted)) return planted;
         var gait = _style.Gait;

@@ -201,6 +201,14 @@ Keep the supporting joints aligned with the path and turn at the ends. Long wing
 beat more slowly. Neck, arm and weapon follow-through use the fitted levers and the
 weight of the creature.
 
+The [travel profiles](../../src/Core/EternalWars.Core.Domain/Presentation/TravelProfile.cs) cover
+the 49 flyers, nine ground-path floaters and six serpents. For winged rigs, check the
+downstroke, delayed wrist and feather fan, leg tuck and braking flare. Keep the upper
+and lower faerie wings on separate channels. Check tail clearance at both ends of a
+flight, especially when the tip curves back towards the chest. Wingless creatures
+lead with the torso and trail cloth, rings, feet or tendrils. For serpents, measure
+the wave along the path and rotate the grounded coils only around the vertical axis.
+
 Biped ankles come directly from the fitted rest pose. For other legs, preserve parent
 links and numeric suffixes, including reversed gait labels. After changing one of these
 meshes or rigs, run `python tools/haven/foot_contacts.py` on the fitted combat models.

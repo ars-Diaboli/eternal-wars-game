@@ -95,8 +95,12 @@ public static class BattleMotion
     // Match the exact endpoints, including for a shot into a tower or a stack in flight.
     public static float Arc(float t) => 4 * t * (1 - t);
 
-    public static float Flight(float distance, float t) =>
-        Arc(t) * Math.Clamp(distance * 0.26f, 0.35f, 1.65f);
+    public static float Flight(float distance, float t)
+    {
+        // Ease the vertical speed to zero at liftoff and touchdown, keeping the apex.
+        var arc = Arc(t);
+        return arc * arc * (2 - arc) * Math.Clamp(distance * 0.26f, 0.35f, 1.65f);
+    }
 
     public static float ShotRise(WarMachineKind? kind, float distance) => kind switch
     {
