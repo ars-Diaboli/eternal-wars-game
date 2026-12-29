@@ -13,34 +13,34 @@ sky_material = SubResource("sky_material")
 [sub_resource type="Environment" id="environment"]
 background_mode = 2
 sky = SubResource("sky")
-ambient_light_source = 3
-ambient_light_color = Color(0.54, 0.44, 0.4, 1)
-ambient_light_sky_contribution = 0.55
+ambient_light_source = 2
+ambient_light_color = Color(0.67451, 0.764706, 0.933333, 1)
+ambient_light_energy = 0.35
 reflected_light_source = 2
-ambient_light_energy = 0.96
-adjustment_enabled = true
-adjustment_contrast = 1.1
-adjustment_saturation = 0.84
 tonemap_mode = 2
-tonemap_exposure = 1
+tonemap_exposure = 0.96
 tonemap_white = 6.0
 ssao_enabled = true
-ssao_radius = 1.85
-ssao_intensity = 2.25
+ssao_radius = 2.45
+ssao_intensity = 2.7
+ssao_power = 1.65
+ssao_detail = 0.67
+ssao_light_affect = 0.27
 glow_enabled = true
-glow_intensity = 0.4
-glow_bloom = 0.05
+glow_intensity = 0.34
+glow_bloom = 0.012
 fog_enabled = true
-fog_mode = 0
-fog_light_color = Color(0.74, 0.663, 0.57, 1)
-fog_light_energy = 1.0
-fog_sun_scatter = 0.3
-fog_density = 0.000341
-fog_aerial_perspective = 0.35
-fog_sky_affect = 0.15
+fog_mode = 1
+fog_light_color = Color(0.760784, 0.67451, 0.611765, 1)
+fog_sun_scatter = 0.055
+fog_density = 0.187
+fog_depth_begin = 185.0
+fog_depth_end = 845.0
+fog_depth_curve = 1.55
+fog_sky_affect = 0.0
 adjustment_enabled = true
-adjustment_contrast = 1.1
-adjustment_saturation = 1.08
+adjustment_contrast = 1.136
+adjustment_saturation = 0.75
 
 [sub_resource type="StandardMaterial3D" id="mat_ochre"]
 albedo_color = Color(0.6, 0.44, 0.26, 1)
@@ -855,14 +855,27 @@ metadata/sky_horizon = 0.742563
 environment = SubResource("environment")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.46947, 0.35913, -0.80661, 0, 0.91355, 0.40674, 0.88295, -0.19095, 0.42888, 0, 40, 0)
-light_color = Color(1, 0.855, 0.67, 1)
-light_energy = 1.61
+transform = Transform3D(0.390731, 0.389022, -0.834261, 0, 0.906308, 0.422618, 0.920505, -0.16513, 0.354123, 0, 40, 0)
+light_color = Color(1, 0.890196, 0.772549, 1)
+light_energy = 1.96
 shadow_enabled = true
 directional_shadow_max_distance = 740.0
-shadow_blur = 1.35
-shadow_normal_bias = 1.1
+directional_shadow_split_1 = 0.275
+directional_shadow_split_2 = 0.45
+directional_shadow_split_3 = 0.685
+shadow_blur = 1.1
+shadow_bias = 0.023
+shadow_normal_bias = 0.68
 directional_shadow_blend_splits = true
+directional_shadow_fade_start = 0.925
+
+[node name="SkyRim" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.891007, -0.102126, 0.442355, 0, 0.97437, 0.224951, -0.45399, 0.200433, -0.86817, 0, 40, 0)
+light_color = Color(1, 0.890196, 0.764706, 1)
+light_energy = 0.19
+light_specular = 0.66
+light_energy = 0.24
+light_specular = 0.66
 
 [node name="Camera" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.9945219, 0.10452846, 0, -0.10452846, 0.9945219, 3, 45, 171)
@@ -886,6 +899,13 @@ metadata/size = Vector3(12.5, 15.9, 10.2)
 
 [node name="Model" type="Node3D" parent="Town/plot_town-hall"]
 
+[node name="LanternSpill" type="OmniLight3D" parent="Town/plot_town-hall/Model"]
+position = Vector3(0, 4.1, 5.3)
+light_color = Color(1, 0.631, 0.243, 1)
+light_energy = 3
+light_specular = 0.4
+omni_range = 11
+
 [node name="Hover" type="Area3D" parent="Town/plot_town-hall"]
 monitoring = false
 monitorable = false
@@ -904,6 +924,13 @@ metadata/size = Vector3(25.4, 10.5, 18.3)
 metadata/stair_foot = Vector2(-33, -221)
 
 [node name="Model" type="Node3D" parent="Town/plot_fort"]
+
+[node name="LanternSpill" type="OmniLight3D" parent="Town/plot_fort/Model"]
+position = Vector3(2, 2.1, 8.6)
+light_color = Color(1, 0.612, 0.286, 1)
+light_energy = 6
+light_specular = 0.4
+omni_range = 21
 
 [node name="Hover" type="Area3D" parent="Town/plot_fort"]
 monitoring = false
@@ -1125,6 +1152,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 [node name="plot_tavern" type="Marker3D" parent="Town"]
 transform = Transform3D(1.7343466, 0, -1.16983155, 0, 2.092, 0, 1.16983155, 0, 1.7343466, 9, 0, -87)
 metadata/size = Vector3(7.5, 8.2, 6)
+
+[node name="Lights" type="Node3D" parent="Town/plot_tavern"]
+visible = false
+
+[node name="Hearth" type="OmniLight3D" parent="Town/plot_tavern/Lights"]
+position = Vector3(0, 1.65, 3.32)
+light_color = Color(1, 0.604, 0.286, 1)
+light_energy = 2.1
+light_specular = 0.32
+omni_range = 6
 
 [node name="Focus" type="Marker3D" parent="Town/plot_tavern"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)

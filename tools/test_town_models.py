@@ -99,6 +99,25 @@ class TownModels(unittest.TestCase):
                     positions[name].add(site)
             self.assertGreater(np.ptp(facings), 45, scene.stem)
 
+    def test_town_shadow_coverage(self):
+        # A cascade spent entirely in front of the nearest plot can't resolve
+        # its shadows. The farthest building should still be inside the fade.
+        for scene in sorted(workshop.LAYOUTS.glob("*.tscn")):
+            with self.subTest(town=scene.stem):
+                text = scene.read_text(encoding="utf-8")
+                lights = dict(re.findall(r'\[node name="([^"]+)" type="DirectionalLight3D" parent="\."\]\n([^\[]+)', text))
+                self.assertEqual([name for name, light in lights.items() if "shadow_enabled = true" in light], ["Sun"])
+                sun = dict(re.findall(r'^([\w]+) = (.+)$', lights["Sun"], re.M))
+                camera = re.search(r'\[node name="Camera" [^\]]+\]\ntransform = Transform3D\(([^)]+)\)', text)
+                pose = np.fromstring(camera[1], sep=",")
+                forward = -pose[:9].reshape(3, 3)[:, 2]
+                plots = re.findall(r'\[node name="plot_[^"]+" type="Marker3D" parent="Town"\]\n'
+                                   r'transform = Transform3D\(([^)]+)\)', text)
+                depths = [(np.fromstring(p, sep=",")[-3:] - pose[9:]) @ forward for p in plots]
+                reach = float(sun["directional_shadow_max_distance"])
+                self.assertGreater(reach * float(sun["directional_shadow_split_1"]), min(depths))
+                self.assertGreater(reach * float(sun["directional_shadow_fade_start"]), max(depths))
+
     def test_deep_town_layout_and_castle_scale(self):
         # Include the rotated eaves at each plot. The harbour pier projects over water.
         with (workshop.DATA / "creatures.csv").open(encoding="utf-8-sig", newline="") as src:

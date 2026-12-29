@@ -361,7 +361,14 @@ public partial class TownScene3D : Node3D
     /// <summary>The graphics level on the shown layout's environment (as authored where the level draws it).</summary>
     private void ApplyGraphics()
     {
-        foreach (var node in _layout!.Root.FindChildren("*", nameof(WorldEnvironment), recursive: false, owned: false))
+        // The layout's key casts the long shadows. Trace only its small contact gaps,
+        // never the rim or the lanterns. Reapply on a cached layout or preset change.
+        if (_layout!.Root.GetNodeOrNull<DirectionalLight3D>("Sun") is { } sun)
+        {
+            sun.ShadowContactShadowsAllow = _graphics.Occlusion && !LaunchArguments.NoContactShadows;
+        }
+
+        foreach (var node in _layout.Root.FindChildren("*", nameof(WorldEnvironment), recursive: false, owned: false))
         {
             if (node is WorldEnvironment world)
             {

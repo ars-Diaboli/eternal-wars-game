@@ -11,6 +11,7 @@ internal static class TownGround
     {
         var finish = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/town_rock.gdshader") };
         finish.SetShaderParameter("cliff", GD.Load<Texture2D>("res://shared/textures/terrain/cliff.png"));
+        finish.SetShaderParameter("cliff_ao", GD.Load<Texture2D>("res://shared/textures/terrain/cliff_ao.png"));
         return finish;
     }
 
@@ -41,6 +42,7 @@ internal static class TownGround
         mat.SetShaderParameter("frozen", town == TownIds.Academy);
         mat.SetShaderParameter("marsh", town == TownIds.SwampBestiary);
         mat.SetShaderParameter("lava", town == TownIds.Inferno);
+        mat.SetShaderParameter("cavern", town == TownIds.Dungeon);
         if (town is TownIds.Academy or TownIds.Necropolis or TownIds.Dungeon or TownIds.Inferno &&
             root.GetNodeOrNull<Marker3D>("Town/plot_fort") is { } fort)
         {
@@ -49,6 +51,9 @@ internal static class TownGround
         }
 
         mat.SetShaderParameter("earth", GD.Load<Texture2D>($"res://shared/textures/terrain/{terrain}.png"));
+        mat.SetShaderParameter("earth_normal", GD.Load<Texture2D>($"res://shared/textures/terrain/{terrain}_normal.png"));
+        mat.SetShaderParameter("earth_ao", GD.Load<Texture2D>($"res://shared/textures/terrain/{terrain}_ao.png"));
+        mat.SetShaderParameter("earth_roughness", GD.Load<Texture2D>($"res://shared/textures/terrain/{terrain}_roughness.png"));
         mat.SetShaderParameter("gravel", GD.Load<Texture2D>("res://shared/textures/terrain/rocky_ground.png"));
         mat.SetShaderParameter("relief", GD.Load<Texture2D>("res://shared/textures/terrain/rocky_ground_normal.png"));
         mat.SetShaderParameter("cliff", GD.Load<Texture2D>("res://shared/textures/terrain/cliff.png"));

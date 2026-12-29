@@ -1,6 +1,7 @@
 // Project one continuous layer over adjoining crags, keeping the snow and moss painted at their crests.
 shader_type spatial;
 uniform sampler2D cliff : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D cliff_ao : filter_linear_mipmap, repeat_enable;
 // Terrain passes the local shelf colour. Masonry uses the same grain without geological layers.
 uniform vec4 shelf : source_color = vec4(0.0);
 uniform float cover = 0.0;
@@ -22,11 +23,15 @@ void vertex() {
 void fragment() {
     vec3 p = world / vec3(5.4, -4.4, 5.4);
     float grain = dot(weights, vec3(texture(cliff, p.zy).g, texture(cliff, p.xz).g, texture(cliff, p.xy).g));
+    // Keep fine fractures aligned with the triplanar stone. The crevices
+    // retain dampness longer than a dry exposed face.
+    float cavity = 1.0 - dot(weights, vec3(texture(cliff_ao, p.zy).r, texture(cliff_ao, p.xz).r, texture(cliff_ao, p.xy).r));
+    cavity *= 1.0 - smoothstep(.04, .22, length(fwidth(p)));
     vec3 scree = p * 3.13;
     float detail = dot(weights, vec3(texture(cliff, scree.zy).r, texture(cliff, scree.xz).r, texture(cliff, scree.xy).r));
     float face = clamp(.09 + grain * 3.75 + detail * 1.28, .29, 1.63);
     vec3 stone = COLOR.rgb;
-    float relief = .052 * grain + .013 * detail;
+    float relief = .052 * grain + .013 * detail - .026 * cavity;
     float wet = 0.0;
     if (shelf.a > .5 && COLOR.a > .5) {
         // A second, much larger exposure breaks the repeat across neighbouring cliff faces.
@@ -45,7 +50,7 @@ void fragment() {
         stone = mix(stone, shelf.rgb, deposit);
         face = clamp(.68 * face + .32 + .59 * fracture + .54 * ledge, .25, 1.75);
         relief += (.055 * fracture + .028 * ledge) * (1.0 - .78 * deposit);
-        wet = (1.0 - smoothstep(.0, 2.8, world.y + fracture)) * (1.0 - deposit);
+        wet = (1.0 - smoothstep(.0, 2.8, world.y + fracture - 1.6 * cavity)) * (1.0 - deposit);
         stone *= 1.0 - .23 * wet;
     }
     float base = mix(.62, 1.0, smoothstep(-.1, 1.2, world.y));
@@ -61,6 +66,9 @@ void fragment() {
     // away from the light. Limit the bump slope, particularly on snow and ice.
     float strength = mix(.29, .095, smoothstep(.16, .69, stone.b));
     NORMAL = normalize(NORMAL - sign(det) * grad * strength / (strength + length(grad)));
+    // Diffuse bounce falls away under the overhangs and at the foot of the scarp.
+    AO = 1.0 - clamp(.86 * cavity + .24 * (1.0 - smoothstep(-.64, .08, upward)) + .48 * (1.0 - base), .0, .56);
+    AO_LIGHT_AFFECT = .29;
     ROUGHNESS = clamp(.97 - .38*grain, .68, .96) - .26 * wet;
     SPECULAR = .16 + .18 * wet;
 }

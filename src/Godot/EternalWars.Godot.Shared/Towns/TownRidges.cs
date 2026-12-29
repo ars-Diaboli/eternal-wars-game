@@ -106,6 +106,13 @@ internal static class TownRidges
         mat.SetShaderParameter("stone", new Color(range.Stone));
         mat.SetShaderParameter("cover", new Color(range.Cover));
         mat.SetShaderParameter("haze", new Color(range.Haze));
+        // The distant ranges are outside the shadow maps. Light their folds from
+        // the same direction as the rooftops, including the eastern swamp clearing.
+        if (layout.GetNodeOrNull<DirectionalLight3D>("Sun") is { } sun)
+        {
+            mat.SetShaderParameter("sun_direction", sun.Basis.Z.Normalized());
+            mat.SetShaderParameter("sun_tint", sun.LightColor);
+        }
         mat.SetShaderParameter("volcanic", town == TownIds.Inferno);
         mat.SetShaderParameter("cavern", town == TownIds.Dungeon);
         mat.SetShaderParameter("terracing", range.Terraces);

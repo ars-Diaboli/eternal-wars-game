@@ -222,10 +222,10 @@ internal sealed class TownRelief
             float occlusion = 0;
             if (i >= 12 && i <= Columns - 12 && j >= 12 && j <= Rows - 12)
             {
-                // Estimate how much of the sky the enclosing hillside masks at two
-                // scales. A constant incline cancels out across opposite samples.
-                float basin = Enclosure(k, 4) + Enclosure(k, 12);
-                occlusion = Mathf.Clamp(.13f * basin, 0, .38f);
+                // Near gullies and broad slopes occlude different parts of the sky.
+                // Include diagonals to avoid stripes across oblique spurs.
+                float basin = .86f * Enclosure(k, 2) + Enclosure(k, 5) + .82f * Enclosure(k, 12);
+                occlusion = Mathf.Min(.41f, .14f * basin);
             }
             shade[k] = new Color(1 - occlusion, 1 - .86f * occlusion, 1 - .7f * occlusion);
             var dx = _heights[i == 0 ? k : k - 1] - _heights[i == Columns ? k : k + 1];
@@ -254,8 +254,16 @@ internal sealed class TownRelief
         });
     }
 
-    private float Enclosure(int k, int d) => (_heights[k - d] + _heights[k + d]
-        + _heights[k - d * Stride] + _heights[k + d * Stride] - 4 * _heights[k]) / (d * Step);
+    // Cancel a constant incline in each opposing pair, keeping the shelter of
+    // a ridge even where the perpendicular slope falls away into an open valley.
+    private float Enclosure(int k, int d)
+    {
+        float centre = 2 * _heights[k];
+        float Pair(int offset) => Mathf.Max(0, _heights[k - offset] + _heights[k + offset] - centre);
+        float axes = Pair(d) + Pair(d * Stride);
+        float diagonals = Pair(d * (Stride - 1)) + Pair(d * (Stride + 1));
+        return (axes + .707107f * diagonals) / (2 * d * Step);
+    }
 
     private static float Field(float x, float z)
     {

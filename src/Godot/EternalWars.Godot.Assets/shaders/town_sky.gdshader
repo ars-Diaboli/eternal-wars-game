@@ -11,6 +11,8 @@ uniform vec3 above : source_color = vec3(0.3, 0.45, 0.7);
 uniform vec2 break_angle;
 uniform vec3 radiance_tint : source_color;
 uniform float strength;
+uniform vec3 zenith : source_color;
+uniform float clarity;
 uniform bool open_sky;
 
 float cloud_seed(vec2 i) {
@@ -56,10 +58,16 @@ void sky() {
         vec2 p = a * vec2(8., 21.) + vec2(5., 12.);
         float mist = vapour(p + 1.6 * cloud(p * .61));
         float mantle = smoothstep(.3, .72, mist);
+        float gap = smoothstep(.045, .134, elevation) * clarity;
+        // Reflect the sky colour through the cloud. Under a volcanic ash ceiling
+        // only the red light from the vent can reach the lower folds.
+        vec3 silver = min(vec3(.94), zenith * 2.45 + vec3(.19, .16, .14) * length(zenith));
+        vec3 high_sky = mix(zenith, silver, .52 * smoothstep(.46, .71, mist));
+        lit = mix(lit, high_sky, gap);
         float ray = cloud(vec2(atan(q.x, -q.y) * 13., .7));
         float beams = .34 * outer * ray * smoothstep(.02, .10, -q.y);
         float overcast = smoothstep(.048, .17, elevation) * (open_sky ? 1. : .14);
-        vec3 cloud_light = mix(lit * .48, lit * 1.52, mantle);
+        vec3 cloud_light = mix(lit * .57, lit * 1.53, mantle);
         lit = mix(lit, cloud_light, overcast);
         float rim = smoothstep(.2, .54, mist) * (1. - smoothstep(.54, .69, mist));
         lit += radiance_tint * strength * ((.17 * outer + .84 * halo) * (1. - .86 * mantle)

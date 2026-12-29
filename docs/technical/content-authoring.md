@@ -157,7 +157,8 @@ at both turn limits. Ship a separate mesh for each plot and level (ADR-807, ADR-
 For dwellings, use the base creature's ID with its dot in the filename, for example
 `dwelling-haven.archer_2.glb`. Only the marker replaces that dot with an underscore.
 Fit the hall with and without the fort. Put local lights directly under the plot's `Model`
-so the built mesh inherits them during construction. Preview ghosts stay unlit.
+so the built mesh inherits them during construction. On plots without a `Model`,
+use a hidden `Lights` group under the marker. Preview ghosts stay unlit.
 
 Use the painting for the light, materials and degree of wear. Preserve the layout's
 street plan. Model the details that break a silhouette or cast a shadow, such as a
@@ -165,6 +166,19 @@ roof lip, a gallery rail or a projecting window. For fine grain use the shared
 finishes. The town workshop bakes reflected colour from nearby glass and fire onto
 wood and masonry. Mark luminous faces with `Glow` and keep the frames separate.
 When details change the footprint, measure all levels before updating the marker.
+
+Light the town against its [faction painting](../content/faction-art.md). In the
+layout, place the shadow-casting `Sun` to rake across the main façades. Its direction
+also lights the distant ridges. Use `SkyRim` sparingly to separate silhouettes, with
+cool ambient light in the recesses. Keep the start of the depth fog behind the first
+street. Check shadow contact at the doors, on the steps and beneath the trees at
+both limits of the camera turn.
+
+The town renderer uses the `Weathered`, `Timber` and `Alloy` surface names to apply
+the local finishes to the built model at every level. Preserve the face UVs and
+vertex colours. The same UVs anchor the mortar joints, bevels and weathering as
+construction raises the building. Keep glass and fire on separate surfaces so
+their emission survives the material override.
 
 Keep the `Town/ReserveA` and `Town/ReserveB` markers clear for future unique buildings.
 Each marks the ground centre of a 5 × 5 m footprint with 6 m of height. Without the `plot_`

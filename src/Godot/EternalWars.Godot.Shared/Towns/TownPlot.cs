@@ -121,14 +121,21 @@ internal sealed class TownPlot
         Aabb bounds;
         if (LoadModel(townType, info) is { } model)
         {
+            foreach (var mesh in Meshes(model).OfType<MeshInstance3D>())
+            {
+                dressing.Finishes.Apply(mesh);
+            }
+
             // Keep the layout's pool of light with the built landmark, including during its rise.
             // The fallback stays hidden. A ghost should never illuminate an empty plot.
-            if (_model is not null)
+            // Some streets have no fallback mesh. Their hidden Lights group
+            // stores the hearth positions without replacing the procedural block.
+            if ((_model ?? Marker.GetNodeOrNull<Node3D>("Lights")) is { } lights)
             {
-                foreach (var light in _model.GetChildren().OfType<Light3D>())
+                foreach (var light in lights.GetChildren().OfType<Light3D>())
                 {
                     var copy = (Light3D)light.Duplicate();
-                    copy.Transform = _model.Transform * light.Transform;
+                    copy.Transform = lights.Transform * light.Transform;
                     model.AddChild(copy);
                 }
             }

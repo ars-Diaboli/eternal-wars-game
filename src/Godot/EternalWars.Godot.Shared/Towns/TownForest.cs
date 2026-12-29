@@ -14,6 +14,7 @@ internal sealed class TownForest
     private readonly List<Vector3> _normals = new(310000);
     private readonly List<Color> _colours = new(310000);
     private readonly List<int> _indices = new(798000);
+    private readonly TownWoodland.Shadows _shadows = new(540);
     private uint _seed;
     private readonly Color _dark;
     private readonly Color _light;
@@ -29,10 +30,10 @@ internal sealed class TownForest
         _broad = town is TownIds.Sylvan or TownIds.SwampBestiary;
         (_seed, _dark, _light) = town switch
         {
-            TownIds.Sylvan => (859u, new Color("1f3a29"), new Color("8ba84d")),
-            TownIds.SwampBestiary => (603u, new Color("1e382b"), new Color("899641")),
+            TownIds.Sylvan => (859u, new Color("162e2c"), new Color("81904d")),
+            TownIds.SwampBestiary => (603u, new Color("162d25"), new Color("828945")),
             TownIds.Academy => (541u, new Color("263844"), new Color("bed0d9")),
-            _ => (341u, new Color("172e27"), new Color("6b844a")),
+            _ => (341u, new Color("14292a"), new Color("718747")),
         };
     }
 
@@ -113,9 +114,10 @@ internal sealed class TownForest
         _trees++;
         var root = new Vector3(p.X, _lanes.Height(p.X, p.Y) - .55f, p.Y);
         var up = new Vector3(.084f * (Next() - .5f), 1, .084f * (Next() - .5f));
-        var tint = _dark.Lerp(_light, .24f + Next() * .42f);
+        var tint = _dark.Lerp(_light, .12f + Next() * .38f);
         var bark = new Color("49382c");
         float width = (_broad ? .24f : .155f) * (.8f + Next() * .45f);
+        _shadows.Crown(root, root + up * h, width * h, _broad);
         _lanes.Shade(p, h * width * 2.3f);
         int start = _points.Count;
         for (int i = 0; i < 6; i++)
@@ -141,18 +143,23 @@ internal sealed class TownForest
             var right = axis.Cross(Vector3.Up);
             var stem = root + up * h * (skirt + (1 - skirt) * t);
             var end = stem + reach * (axis - Vector3.Up * (.2f + .38f * Next()));
-            var normal = (Vector3.Up + axis * 1.25f).Normalized();
-            var light = tint.Lerp(_light, .17f + .57f * t);
-            if (_snow) light = light.Lerp(new Color("e4edf4"), Next() * .62f);
+            // Lower whorls sit under their neighbours. Lift the ridge of each
+            // branch towards the sky and turn the two drooping edges apart.
+            var normal = (Vector3.Up * (.59f + .58f * t) + axis).Normalized();
+            var ridge = (normal + .65f * Vector3.Up).Normalized();
+            var shade = _dark.Lerp(tint, .36f + .64f * t);
+            var light = tint.Lerp(_light, .14f + .72f * t);
+            if (_snow) light = light.Lerp(new Color("e4edf4"), .22f + Next() * .56f);
             int k = _points.Count;
-            Point(stem, normal, tint.Darkened(.38f));
-            Point(stem.Lerp(end, .55f) + Vector3.Up * reach * .14f, normal, light);
-            Point(end, normal, light.Lerp(tint, .36f));
+            Point(stem, normal, shade.Darkened(.31f));
+            Point(stem.Lerp(end, .55f) + Vector3.Up * reach * .14f, ridge, light);
+            Point(end, normal, light.Lerp(shade, .24f));
             for (int sign = -1; sign <= 1; sign += 2)
             {
                 var spread = right * (sign * reach);
-                Point(stem.Lerp(end, .47f) + spread * .39f - Vector3.Up * (.13f * reach), normal, tint);
-                Point(stem.Lerp(end, .89f) + spread * .24f - Vector3.Up * (.18f * reach), normal, light);
+                var edge = (normal + right * (.84f * sign)).Normalized();
+                Point(stem.Lerp(end, .47f) + spread * .39f - Vector3.Up * (.13f * reach), edge, shade);
+                Point(stem.Lerp(end, .89f) + spread * .24f - Vector3.Up * (.18f * reach), edge, light.Lerp(shade, .36f));
             }
             Triangle(k, k + 1, k + 3);
             Triangle(k, k + 5, k + 1);
@@ -184,6 +191,7 @@ internal sealed class TownForest
     private void Attach(Node3D layout)
     {
         if (_points.Count == 0) return;
+        _shadows.Attach(layout, "HillsideShadows");
         using var foliage = new StandardMaterial3D
         {
             VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true,

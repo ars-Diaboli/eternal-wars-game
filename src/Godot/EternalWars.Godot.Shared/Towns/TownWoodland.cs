@@ -105,6 +105,7 @@ internal static class TownWoodland
                 (124,-152,15,5), (-74,-104,14,5), (46,-96,11,3), (-21,-71,9,4)],
         };
         var places = new List<Transform3D>();
+        var shadows = new Shadows(42);
         foreach (var (x, z, height, count) in stands)
         {
             for (int i = 0; i < count; i++)
@@ -114,12 +115,80 @@ internal static class TownWoodland
                 float h = height * (i == 0 ? 1 : .65f + .2f * Mathf.Sin(angle * 2));
                 float r = .5f * aspect * h;
                 if (!lanes.Clear(p, r)) continue;
-                places.Add(Place(model, new Vector3(p.X, lanes.Height(p.X, p.Y) - .18f, p.Y), 2 * r, h, angle));
+                var foot = new Vector3(p.X, lanes.Height(p.X, p.Y) - .18f, p.Y);
+                places.Add(Place(model, foot, 2 * r, h, angle));
                 lanes.Shade(p, 2.6f * r);
-                lanes.Shade(p + new Vector2(.31f, -.21f) * h, 2.1f * r);
+                // A skeletal oak casts mostly trunk shadow. Avoid solid crowns over bare branches.
+                if (town == TownIds.Necropolis) r *= .28f;
+                shadows.Crown(foot, foot + Vector3.Up * h, r, town is not (TownIds.Haven or TownIds.Academy));
             }
         }
         Plant(layout, model, places);
+        shadows.Attach(layout, "GroveShadows");
+    }
+
+    // At 1440p a tree spans 20–180 px and a nearby outcrop 8–60 px. Use twenty
+    // triangles per closed shadow volume. A town has either 540 firs or 580 stacks,
+    // plus up to 42 grove trees and 300 large stones (18,440 triangles maximum).
+    internal sealed class Shadows(int capacity)
+    {
+        private const int Sides = 5;
+        private readonly List<Vector3> _points = new(capacity * 12);
+        private readonly List<int> _indices = new(capacity * 60);
+
+        public void Crown(Vector3 root, Vector3 tip, float radius, bool broad)
+        {
+            Volume(root, root.Lerp(tip, .96f), radius * .77f, 1, broad ? .32f : .19f,
+                broad ? .71f : .54f, broad ? .94f : .54f);
+        }
+
+        public void Rock(Vector3 basePoint, Vector3 tip, float radius, float aspect, float taper)
+        {
+            Volume(basePoint, basePoint.Lerp(tip, .94f), radius * .89f, aspect, 0, .73f, 1 - taper);
+        }
+
+        private void Volume(Vector3 foot, Vector3 tip, float radius, float aspect, float lower, float upper, float taper)
+        {
+            if (_points.Count >= capacity * 12) return;
+            int bottom = _points.Count;
+            _points.Add(foot - Vector3.Up * (.15f * radius));
+            _points.Add(tip);
+            float phase = .21f * foot.X + .39f * foot.Z;
+            for (int i = 0; i < Sides; i++)
+            {
+                var v = Vector2.FromAngle(phase + i * Mathf.Tau / Sides);
+                var ray = new Vector3(v.X, 0, v.Y * aspect) * radius;
+                _points.Add(foot.Lerp(tip, lower) + ray);
+                _points.Add(foot.Lerp(tip, upper) + ray * taper);
+                int a = bottom + 2 + i * 2, b = bottom + 2 + (i + 1) % Sides * 2;
+                Face(bottom, b, a);
+                Face(a, b, a + 1);
+                Face(a + 1, b, b + 1);
+                Face(a + 1, b + 1, bottom + 1);
+            }
+        }
+
+        private void Face(int a, int b, int c)
+        {
+            _indices.Add(a);
+            _indices.Add(b);
+            _indices.Add(c);
+        }
+
+        public void Attach(Node3D layout, string name)
+        {
+            if (_points.Count == 0) return;
+            using var mesh = new ArrayMesh();
+            using var arrays = new global::Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex] = _points.ToArray();
+            arrays[(int)Mesh.ArrayType.Index] = _indices.ToArray();
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            layout.AddChild(new MeshInstance3D
+            {
+                Name = name, Mesh = mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly,
+            });
+        }
     }
 
     // Break the line of the front plots, and anchor the bottom of the stair. Each batch

@@ -3,6 +3,9 @@ shader_type spatial;
 render_mode depth_prepass_alpha;
 uniform sampler2D gravel : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D earth : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D earth_normal : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D earth_ao : filter_linear_mipmap, repeat_enable;
+uniform sampler2D earth_roughness : filter_linear_mipmap, repeat_enable;
 uniform sampler2D cliff : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D relief : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D lanes : filter_linear, repeat_disable;
@@ -15,6 +18,7 @@ uniform bool river;
 uniform bool frozen;
 uniform bool marsh;
 uniform bool lava;
+uniform bool cavern;
 varying vec3 world;
 varying float slope;
 
@@ -82,7 +86,8 @@ void fragment() {
     float traffic = mix(plot.r, trail, .76);
     traffic += smoothstep(.0, .22, traffic) * (.72 * (grain - .22) + .86 * (wear - .22));
     float lane = smoothstep(.08, .73, traffic);
-    vec3 ground = texture(earth, (p + bends + basin * 6.0) / 76.0).rgb;
+    vec2 soil_uv = (p + bends + basin * 6.0) / 76.0;
+    vec3 ground = texture(earth, soil_uv).rgb;
     float drainage = .51 * basin + .32 * outcrop + .17 * fleck;
     // Stony ledges emerge through thinner soil from about 8 to 22 degrees.
     // Carry a scattering of the same fragments down onto the lower slopes.
@@ -110,24 +115,55 @@ void fragment() {
     }
     surface = mix(surface, mineral, exposure);
     vec3 path = track * clamp(.39 + 1.15 * grain + .94 * wear + .31 * fracture, .39, 1.32);
+    // The worn bed sits below its grassy shoulders. Compacted wheel ruts get
+    // a second, narrower cut, while the crowns of the paving catch the light.
+    float bed = -.085 * smoothstep(.06, .82, plot.r);
+    float joint = .0;
     if (dot(paving, paving) > .5) {
-        path *= mix(1.0, setts(p, grain), smoothstep(.25, .65, traffic));
+        float blocks = mix(1.0, setts(p, grain), smoothstep(.25, .65, traffic));
+        path *= blocks;
+        joint = max(.0, 1.0 - blocks);
     } else {
         // Two lighter wheel marks and a narrow, darker verge on the earthen ways.
         float rut = 1.0 - smoothstep(.025, .18, abs(trail - .76 + .25 * (wear - .22)));
         path *= .83 + .45 * rut;
+        bed -= .032 * rut;
     }
     float verge = (1.0 - lane) * smoothstep(.0, .38, shoulder);
     surface = mix(surface, mix(mineral, path, .52), verge * (.34 + .55 * fleck));
     surface = mix(surface, path, lane) * (1.0 - .24 * verge);
     // Broad breaks in cloud cover cross roads, grass and rock together.
     float sun = smoothstep(.25, .71, .7 * cloud + .24 * basin + .06 * outcrop);
-    surface *= mix(vec3(.64,.71,.83), vec3(1.19,1.12,1.02), sun);
+    // Let the lower streets fall into cool shade at the feet of the hills.
+    // Snow carries the blue of the overcast into sheltered areas.
+    float flank = abs(p.x - 3.) / (75. + .37 * (36. - min(36., p.y)));
+    float frame = smoothstep(.38, 1.14, flank + .28 * (basin - .5));
+    float near_bank = smoothstep(-85., 56., p.y + 32. * (basin - .5));
+    float open = (1. - .43 * frame) * (1. - .34 * near_bank);
+    surface *= mix(vec3(.42,.52,.67), vec3(1.13,1.085,1.02), sun) * open;
+    if (frozen) {
+        float shade = 1. - smoothstep(.34, .78, cloud + .31 * (basin - .5));
+        surface *= mix(vec3(.97,.96,1.), vec3(.28,.39,.61), shade);
+    }
+    if (fertile) {
+        // Smaller breaks in the canopy inside the forest, open meadow at the lake.
+        float shaft = smoothstep(.34, .72, .45 * outcrop + .39 * basin + .16 * fleck);
+        surface *= mix(vec3(.64, .77, .87), vec3(1.28, 1.13, .97), shaft) * (coast ? 1.07 : 1.0);
+    }
     float foot = smoothstep(.0, .94, plot.g + plot.g * (grain - .22));
-    surface *= 1.0 - foot * (.47 - .17 * lane);
+    // Under an eave, reflected skylight is cooler than the exposed soil.
+    surface *= mix(vec3(1.0), vec3(.56, .605, .68), foot * (1.0 - .28 * lane));
     float damp = fertile ? 1.0 - smoothstep(.21, .46, drainage) : .0;
     surface *= 1.0 - .22 * damp;
     float dry = clamp(.97 - .18 * lane - .21 * wear - .29 * damp, .38, .98);
+    if (cavern) {
+        // Water seeps into the joints and collects in the lower streets.
+        // Keep the tops of the steps dry and the path legible.
+        float seep = (1. - smoothstep(.18, .53, drainage + slope + .22 * fleck - .17 * joint))
+            * (1. - smoothstep(1., 5., world.y));
+        surface *= mix(vec3(.78, .82, .86), vec3(.32, .39, .49), seep);
+        dry = mix(dry, .19, seep);
+    }
     float wet = 0.0;
     vec2 current = p * vec2(.007, .026);
     if (!frozen) {
@@ -204,10 +240,22 @@ void fragment() {
             wet = water;
         }
     }
-    // Project the world-space texture axes onto the actual hillside. This also
-    // works for meshes with no tangent array and for the flat editor fallback.
+    // Carry the local soil's normal, porosity and roughness into the verges.
+    // Gravel takes over on worn paths and exposed slopes. Fade subpixel grit.
+    float soil_weight = (1.0 - lane) * (1.0 - exposure);
+    vec2 loam = texture(earth_normal, soil_uv).xy - vec2(.5);
     vec2 rocks = texture(relief, (strata + bends * .3) / 62.0).xy - vec2(.5);
     vec2 bump = mat2(vec2(.8,-.6), vec2(.6,.8)) * rocks;
+    bump = mix(bump, loam, .84 * soil_weight) * (.28 + .72 * detail);
+    float pore = (1.0 - texture(earth_ao, soil_uv).r) * soil_weight * detail;
+    dry = mix(dry, texture(earth_roughness, soil_uv).r, .48 * soil_weight);
+    // Cross the screen differentials to recover a world-space slope for the
+    // road cut at any camera angle. Suppress unresolved ruts near the horizon.
+    vec2 du = dFdx(p), dv = dFdy(p);
+    float det = du.x * dv.y - du.y * dv.x;
+    vec2 grad = dFdx(bed) * vec2(dv.y, -dv.x) + dFdy(bed) * vec2(-du.y, du.x);
+    grad *= sign(det) / max(abs(det), .00001);
+    bump += vec2(-grad.x, grad.y) * (.53 * detail / (1.0 + length(grad)));
     if (river || coast || marsh) {
         bump = mix(bump, texture(relief, current).xy - vec2(.5), wet);
     }
@@ -216,6 +264,8 @@ void fragment() {
     NORMAL = normalize(NORMAL + (offset - NORMAL * dot(offset, NORMAL)) * (2.0 * depth));
     ROUGHNESS = mix(dry, frozen ? .42 : .29, wet);
     SPECULAR = .2 + .2 * wet;
+    AO = 1.0 - (1.0 - wet) * min(.54, .38 * foot + .81 * pore + .56 * joint);
+    AO_LIGHT_AFFECT = .34;
     ALBEDO = surface * mix(COLOR.rgb, vec3(1.), wet);
     // Begin the fade beyond the last terraces and the channel following their curve.
     float rim = max(abs(p.x - 3.0) - half_rear, rear - p.y);

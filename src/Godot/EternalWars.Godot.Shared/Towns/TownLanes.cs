@@ -109,7 +109,8 @@ internal sealed class TownLanes
         return _pixels[i] == 0;
     }
 
-    // Reuse the foundation channel for soft contact under clumps and talus.
+    // A dense root or boulder contact inside a softer canopy. Combine by maximum
+    // so plants grouped beneath the same tree never compound into black circles.
     internal void Shade(Vector2 point, float radius)
     {
         var c = (point - Origin) * Samples;
@@ -120,7 +121,9 @@ internal sealed class TownLanes
             {
                 var weight = 1 - c.DistanceSquaredTo(new Vector2(x, z)) / (r * r);
                 var i = (z * Width * Samples + x) * 2 + 1;
-                if (weight > 0) _pixels[i] = Math.Max(_pixels[i], (byte)(205 * weight * weight));
+                if (weight <= 0) continue;
+                var core = Mathf.Max(0, 4 * weight - 3);
+                _pixels[i] = Math.Max(_pixels[i], (byte)(weight * (164 * weight + 78 * core)));
             }
         }
     }
@@ -242,8 +245,12 @@ internal sealed class TownLanes
                 if (shade)
                 {
                     var i = (z * Width * Samples + x) * 2 + 1;
-                    var light = Mathf.SmoothStep(-1.35f, 2.85f, gap + .25f * Math.Max(0, Math.Min(dx, dz) + 1));
-                    _pixels[i] = Math.Max(_pixels[i], (byte)(255 * (1 - light)));
+                    // Ambient light reaches around corners. A narrow skirt at the wall
+                    // gives way to a broader penumbra under the eaves.
+                    var distance = dx > 0 && dz > 0 ? Mathf.Sqrt(dx * dx + dz * dz) : gap;
+                    var wall = 1 - Mathf.SmoothStep(-.58f, 1.36f, distance);
+                    var eaves = 1 - Mathf.SmoothStep(-.12f, 2.95f, distance);
+                    _pixels[i] = Math.Max(_pixels[i], (byte)(135 * wall + 120 * eaves));
                 }
             }
         }

@@ -34,6 +34,7 @@ internal sealed class TownDressing
     public TownDressing(Node3D layout, string townType)
     {
         _townType = townType;
+        Finishes = new TownFinishes(layout, townType);
         _look = SiegeLook.Of(townType);
         TownWoodland.Dress(layout, townType, _houses);
         TownApproach.Dress(layout, townType);
@@ -54,6 +55,8 @@ internal sealed class TownDressing
 
         _heroMarker = layout.FindChild("HeroBanner", recursive: true, owned: false) as Marker3D;
     }
+
+    public TownFinishes Finishes { get; }
 
     // Keep a layout's own horizon and ground when the painting is unavailable.
     public void Landscape(Node3D layout)

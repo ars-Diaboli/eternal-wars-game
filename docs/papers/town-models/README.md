@@ -132,14 +132,15 @@ For the full-size upgraded views, set `Resolution = '2560x1440'` on the
 The frame probe counts the whole scene including the ground, houses, trees, outcrops,
 depth and shadow passes. It has a separate limit of 3.2 million submitted triangles.
 
-On the 150 m frontage with the landscape layers enabled, both 1440p runs passed
+On the 150 m frontage with the new lighting and shadows, both 1440p runs passed
 the count and memory checks on a Radeon RX 7900 XT at High with Direct3D 12.
-Across 56 town samples including transitions, separate peaks were 2,532,381
-submitted triangles, 562 draws and 2,531 MB. GPU time reached 7.4 ms.
-CPU time exceeded 16.7 ms in 52 samples. Measure frame pacing outside movie
-capture before drawing conclusions about 60 fps.
+Across 56 town samples including transitions, separate peaks were 2,955,243
+submitted triangles, 671 draws and 2,568 MB. GPU time reached 8.4 ms.
+CPU time exceeded 16.7 ms in 51 samples. Measure frame pacing outside movie
+capture before drawing conclusions about 60 fps. Other rendering processes were
+active during both runs.
 
-With **Keep less**, the slowest switch took 1.58 s and exceeded the one-second target.
-The second circuit took 758–914.2 ms per town.
-With **Auto**, the slowest switch took 0.96 s within the one-second target.
-The second circuit took 1.4–2.6 ms per town.
+With **Keep less**, the slowest switch took 1.72 s and exceeded the one-second target.
+The second circuit took 869.2–970 ms per town.
+With **Auto**, the slowest switch took 0.87 s within the one-second target.
+The second circuit took 1.8–2.7 ms per town.

@@ -6,7 +6,8 @@ namespace EternalWars.Godot.Shared.Towns;
 /// <summary>
 /// Low cover between the named plots. At 1440p a 0.4–3 m tussock fills about 6–24 px.
 /// Use up to 36 triangles for a fan of bent blades, 5 for a flower and 30 for a 1–5 m
-/// boulder. Two shadowless batches share a ceiling of 186k triangles per town.
+/// boulder. Two visible batches share a ceiling of 186k triangles per town and
+/// the largest boulders use up to 6k additional shadow triangles.
 /// </summary>
 internal static class TownUnderstory
 {
@@ -38,6 +39,7 @@ internal static class TownUnderstory
         private bool Dry => town is TownIds.Necropolis or TownIds.Academy;
         private readonly Batch _rocks = new(habitat.RockBudget);
         private readonly Batch _leaves = new(186_000 - habitat.RockBudget);
+        private readonly TownWoodland.Shadows _shadows = new(300);
         private readonly float _scree = habitat.RockBudget / 131000f;
         private uint _seed = (uint)habitat.Seed;
 
@@ -77,6 +79,7 @@ internal static class TownUnderstory
             };
             _rocks.AddTo(layout, rock, "Talus");
             _leaves.AddTo(layout, brush, "Meadow");
+            _shadows.Attach(layout, "TalusShadows");
         }
 
         private void Drift(Vector2 centre, float scale, bool bank)
@@ -139,11 +142,14 @@ internal static class TownUnderstory
                 float h = height * (1.1f - .71f * outward + .19f * Signed());
                 var middle = foot + .32f * reach + Vector3.Up * (.8f * h);
                 var end = foot + reach + Vector3.Up * h;
-                var normal = (Vector3.Up + .56f * dir).Normalized();
+                // Blades turn outwards from a darker upright core. The arched
+                // tips receive more skylight than the lower, tightly packed stems.
+                var normal = (dir + Vector3.Up * (.42f + .49f * outward)).Normalized();
+                var tipNormal = (normal + Vector3.Up).Normalized();
                 var colour = tint.Lerp(tips, .15f + .35f * Next());
                 _leaves.Face(foot - edge * .48f, foot + edge * .48f, middle + edge, normal, dark, colour);
                 _leaves.Face(middle + edge, middle - edge, foot - edge * .48f, normal, colour, dark);
-                _leaves.Face(middle - edge, middle + edge, end, normal, colour, tips);
+                _leaves.Face(middle - edge, middle + edge, end, tipNormal, colour, tips);
                 if (k == 0 && flowering && Next() < .68f) Flower(end, edge.Normalized(), size, reeds);
             }
         }
@@ -201,6 +207,8 @@ internal static class TownUnderstory
             float height = r * (.41f + .46f * Next()) * (crystal ? 3.2f : tall ? 1.43f : 1);
             var lean = new Vector3(.37f * Signed(), 0, .22f * Signed()) * r;
             var top = centre + lean + Vector3.Up * height;
+            if (r > 1.1f || height > 1.6f)
+                _shadows.Rock(centre, top, r, .8f, crystal ? .61f : basalt ? .12f : .38f);
             var colour = _stone.Lightened(.11f * Next());
             var cap = town switch
             {
@@ -234,7 +242,7 @@ internal static class TownUnderstory
                 var baseB = foot[n];
                 if (sides == 6)
                 {
-                    var shade = colour.Darkened(.24f);
+                    var shade = colour.Darkened(.31f);
                     Face(baseA, baseB, belt[n], shade);
                     Face(baseA, belt[n], belt[k], shade);
                     baseA = belt[k];

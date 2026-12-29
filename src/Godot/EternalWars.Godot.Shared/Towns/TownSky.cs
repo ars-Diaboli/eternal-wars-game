@@ -92,21 +92,32 @@ internal static class TownSky
         material.SetShaderParameter("horizon", horizon + lift);
         material.SetShaderParameter("above", above);
         // A break in the overcast beyond the passes. Keep it tied to world azimuth
-        // through a turn, with the original panorama as the ambient light source.
+        // through a turn, with the original panorama reflected in polished surfaces.
         var (bearing, altitude, tint, energy) = townType switch
         {
-            "haven" => (-.095f, .151f, "ffe9bc", .72f),
-            "academy" => (.007f, .137f, "fff4e6", .58f),
-            "stronghold" => (-.347f, .108f, "ffca78", .81f),
-            "inferno" => (-.34f, .088f, "ff7341", .84f),
-            "necropolis" => (.287f, .144f, "9fc2db", .28f),
-            "dungeon" => (-.265f, .143f, "9980ef", .14f),
-            "sylvan" => (.086f, .164f, "ffedac", .31f),
-            _ => (-.051f, .158f, "bcd2ac", .21f),
+            "haven" => (-.282f, .154f, "fff6da", .71f),
+            "academy" => (-.361f, .124f, "fff0cf", 1.65f),
+            "stronghold" => (.344f, .127f, "ffe5bb", .84f),
+            "inferno" => (-.272f, .068f, "ff4b11", .91f),
+            "necropolis" => (-.312f, .061f, "d79084", .24f),
+            "dungeon" => (-.153f, .068f, "9980ef", .20f),
+            "sylvan" => (-.218f, .164f, "ffedac", .47f),
+            _ => (.309f, .154f, "ffc15d", .87f),
         };
         material.SetShaderParameter("break_angle", new Vector2(bearing, altitude));
         material.SetShaderParameter("radiance_tint", new Color(tint));
         material.SetShaderParameter("strength", energy);
+        // Clear blue gaps, a cold alpine sky or reflected ash above the caldera.
+        var (zenith, clarity) = townType switch
+        {
+            "haven" => ("4987d0", .94f),
+            "academy" => ("527fae", .76f),
+            "stronghold" => ("8da5bf", .89f),
+            "inferno" => ("2e2429", .74f),
+            _ => ("000000", 0f),
+        };
+        material.SetShaderParameter("zenith", new Color(zenith));
+        material.SetShaderParameter("clarity", clarity);
         material.SetShaderParameter("open_sky", townType is not ("sylvan" or "swamp-bestiary" or "dungeon"));
         using var sky = new Sky { SkyMaterial = material };
         environment.Sky = sky;
