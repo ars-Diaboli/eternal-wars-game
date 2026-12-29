@@ -39,8 +39,9 @@ class Buffer:
                 + pack('<I4s', len(self.binary), b'BIN\0') + self.binary)
 
 
-def fit_humanoid(data):
+def fit_skeleton(data):
     """Retarget an unfitted workshop export before making its guard mesh."""
+    from fauna_rig import FRAMES, Fauna
     from human_rig import BUILDS, Skeleton
     from skin import Skin
 
@@ -48,8 +49,8 @@ def fit_humanoid(data):
     scene = json.loads(data[20:end])
     nodes = scene['nodes']
     name = nodes[0]['name']
-    if name not in BUILDS:
-        return data
+    if (name in BUILDS) == (name in FRAMES):
+        raise ValueError(f'{name} needs exactly one reference skeleton')
     skin, = scene['skins']
     if 'extras' in skin:
         raise ValueError(f'{name} already fitted')
@@ -76,7 +77,12 @@ def fit_humanoid(data):
         if p is not None:
             pivot += joints[p-1][2]
         joints.append((node['name'], nodes[p]['name'] if p is not None else None, pivot))
-    rig = Skeleton(name, joints)
+    if name in FRAMES:
+        rig = Fauna(name, joints)
+        reference = {'reference': FRAMES[name].reference}
+    else:
+        rig = Skeleton(name, joints)
+        reference = {'reference': 'Rigify human', 'stature': rig.h*scale}
     points = values(attrs['POSITION'])
     xyz, rest = rig.apply(points.astype(float)/scale, values(attrs['JOINTS_0']), values(attrs['WEIGHTS_0']))
     if not np.isfinite(xyz).all() or not np.isfinite(rest).all():
@@ -99,8 +105,9 @@ def fit_humanoid(data):
                     output = clip['samplers'][channel['sampler']]['output']
                     values(output)[:] += local-node['translation']
         node['translation'] = local.tolist()
-    skin['extras'] = {'reference': 'Rigify human', 'stature': rig.h*scale}
+    skin['extras'] = reference
     return buf.finish(scene)
+
 
 def guard(source):
     """Reduce a detailed GLB from this exporter, keeping its entire animated rig."""

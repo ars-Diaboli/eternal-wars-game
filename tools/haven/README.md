@@ -235,13 +235,45 @@ These are rest measurements. A bent knee lowers the hip and a closed grip ends a
 Choose stature, shoulder line and unadorned head length per sculpt. Adjust breadth, reach,
 leg length and hand scale for the race. Keep the rider's seat and the feet of the mount
 fixed. Fit the upper body of hybrids above the waist, retaining secondary arms, wings and tails.
-Leave animal and crawling rigs, trees, the Kappa pair and the Behemoth pair on their own frames.
+Use the [other reference frames](#non-humanoid-proportions) for animal and crawling rigs,
+trees, the Kappa pair and the Behemoth pair.
 
 The export step fits the existing animated joints and weighted vertices together, rebuilds
 normals and inverse binds, and preserves each translation relative to its new rest position.
 Reduce the fitted combat mesh once for the guard. Use the existing motion names and parents
 for both tiers. Check boot contact, cuffs, necklines, the draw and release, and both grips
 on shared weapons from multiple angles. Run `python tools/haven/test_human_rig.py` with NumPy.
+
+## Non-humanoid proportions
+
+[The frame catalogue](fauna_rig.py) assigns the remaining 57 designs to 30 references
+(ADR-834). Use the standing or crouching pose of the portrait. Fit the joints and
+weighted surface in the same coordinate system as the human rigs. Keep the existing
+parents and motion axes, including alternating leg labels and all extra heads. A limb
+with only two controllers can still have an intermediate bend in its skin.
+
+| Designs, including upgrades | Reference and fit |
+|---|---|
+| Wolves, Hell Hound, Cerberus | [Rigify wolf](https://docs.blender.org/manual/en/2.90/addons/rigging/rigify/basics.html), with a lower hunting stance and separate bite chains for the hellhounds |
+| Moon Doe, Unicorn, Hell Charger | Rigify horse, with a higher hip and narrower build for the doe |
+| Jungle cats, Manticores, Griffins | Rigify cat hindquarters, with the appropriate front paws or talons and separate bat or eagle wings |
+| Gorgons, Owlbears, Mammoth | [Bovine and mammalian limb landmarks](https://carta.anthropogeny.org/sites/default/files/file_fields/pubexchange/pubexchange/Quadruped_Skeleton_Manual.pdf), plantigrade bear paws and [elephant limbs](https://pubmed.ncbi.nlm.nih.gov/18723530/) with an articulated trunk |
+| Roc, Fire Bird | Rigify bird, with different hip, poll and wing heights for the raptor and long-tailed forms |
+| Ghouls, Behemoths, Treants | [Great ape](https://apeanatomyevolution.com/wp-content/uploads/2019/03/2011-Gorilla-Orang-Anat-Record.pdf) forelimbs for the crawlers and clawed giants. Use a planted root spread, trunk forks and crown for the trees |
+| Kappa and Kappa Shaman | [Folded frog hind limbs](https://content.ucpress.edu/chapters/11098.ch01.pdf#page=9) and a terrapin vault. Turn the shell over the spine before placing hanging moss |
+| Weavers, Mantis, Serpent Fly | [Spider](https://www.uky.edu/Ag/CritterFiles/casefile/spiders/anatomy/spideranatomy.htm) leg pairs around the prosoma, or [mantid](https://extension.usu.edu/planthealth/research/beneficial-insects-mantids) grasping forelegs over walking legs or a coiled abdomen |
+| Basilisks, Hydras, Haspids | [Sprawling reptile](https://pubmed.ncbi.nlm.nih.gov/14581602/) limb pairs and [serpentine](https://etc.usf.edu/clipart/25900/25937/snake_skelet_25937.htm) necks or coils. Preserve independent jaws and the cobra hood |
+| Wyverns, dragons | [Pterosaur](https://www.geol.umd.edu/~tholtz/G204/lectures/204wings.html) wrist support for the Wyverns. Four supporting limbs for drakes with bat, butterfly, exposed skeletal or absent wings |
+| Spectator, Beholder, Wisp, Worldwatcher | [Flexible arms](https://pmc.ncbi.nlm.nih.gov/articles/PMC10755184/) around a central bell for the floating eyes. Concentric rotating bands around a suspended core for both orbs |
+
+The four Rigify measurements come from Blender 5.3's `rigify/metarigs/Animals`.
+Normalise the quadrupeds by hip-to-shoulder distance, and the bird by hip height.
+The other references guide the joint layout. Their dimensions are art-directed for each
+fantasy shape. Ground the lowest pad, claw, root or coil while retaining clearance for
+the four suspended designs. Check the head, back, belly, wing folds and contact points
+from both sides and during travel and attack. Run `python tools/haven/test_fauna_rig.py`
+with NumPy and the Git LFS models checked out to compare both tiers' inverse bind
+matrices, action samples and floor heights.
 
 ## Editing the skeleton
 

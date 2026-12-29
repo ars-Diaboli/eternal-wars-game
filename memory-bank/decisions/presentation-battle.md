@@ -25,6 +25,7 @@
 | [822](#adr-822-tailored-creature-surfaces-and-movement-previews-2026-12-28) | Tailored creature surfaces and movement previews (2026-12-28) | implemented |
 | [824](#adr-824-separate-close-combat-meshes-from-the-travel-budget-2026-12-28) | Separate close combat meshes from the travel budget (2026-12-28) | implemented |
 | [833](#adr-833-use-a-shared-humanoid-reference-for-creature-bind-poses-2026-12-29) | Use a shared humanoid reference for creature bind poses (2026-12-29) | implemented |
+| [834](#adr-834-fit-non-humanoid-creatures-to-body-specific-reference-skeletons-2026-12-30) | Fit non-humanoid creatures to body-specific reference skeletons (2026-12-30) | implemented |
 
 ### ADR-314: The battle HUD restyle: side plates, a bottom row of the stack panel, the timeline and a 4 × 2 action grid; spells and warcries in a battle spell book; an attack estimate with kills and the return blow (ADR-110, ADR-156, ADR-195, ADR-309, owner, 2026-11-26)
 
@@ -270,3 +271,13 @@ skinned surface and its rest pivots before guard reduction. Keep racial proporti
 fit only the human parts of mounted and hybrid creatures. Changing the motion hierarchy
 would disconnect weapon and release controls, so keep each actor's channels, attachments
 and animation timing. Share the fitted skeleton between combat and adventure.
+
+### ADR-834: Fit non-humanoid creatures to body-specific reference skeletons (2026-12-30)
+
+**Status**: implemented
+
+The biped landmarks in ADR-833 do not describe digitigrade legs, wing wrists, coils or
+orbital bands. Assign each remaining design an [anatomical or mechanical frame](../../tools/haven/README.md#non-humanoid-proportions)
+and fit its weighted mesh and rest joints together. Keep the existing animation hierarchy,
+timing and sockets so the same motion still works in combat and on the adventure map.
+Derive fantasy hybrids from the structures they actually use to stand, fly or grasp.

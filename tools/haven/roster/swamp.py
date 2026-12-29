@@ -1065,12 +1065,13 @@ def kappa(name, detail=False):
            smooth=4 if detail else 1)
     base = v(-.167, .674)
     k = 1.13 if elder else .93
+    shell_start = len(m.xyz)
     m.loft(spine, shell, [(base+k*v(x, y), ry*k, rz*k, col)
             for x, y, ry, rz, col in ((-.313, 0, .109, .11, MOSS), (-.215, .021, .329, .26, shell),
                     (-.048, 0, .419, .339, shell), (0, 0, .422, .356, '716343'), (.07, 0, .354, .306, shell))],
            25 if detail else 12, SCALE, X, Y, smooth=4 if detail else 1)
     if detail:
-        fauna.shell(m, spine, base, k, elder, paint, shell)
+        fauna.shell(m, spine, base, k, elder, paint, shell, shell_start)
     for i in range(0 if detail else 10):
         a = i*tau/10
         d = cos(a)*Y+sin(a)*Z
@@ -1170,18 +1171,13 @@ def kappa(name, detail=False):
             m.vane(hand, q-.049*X+.067*Y, q+v(.069, -.066, .034*s), .052, z, paint, shell, SCALE, .45)
         m.vane(hand, elbow+.061*z, elbow+.47*(foot-elbow)+.101*z, .036, z, SEA, paint, TEAM)
         clawed(m, hand, foot, paint, 1.19, not elder)
-    # The turtle leans forward on the planted forelegs. Tilt its shell along the back.
-    def squat(q):
-        x, y, z = q
-        return v(x*1.12-.14*y+.39*y*x, y*(.784 if elder else .697)+.142*x*y, z*1.11)
-    # Lift the blunt nose above the belly and compress the shell's rear.
+    # Project the joints through the same throat lift as the detailed skin.
     if detail:
         fauna.terrapin(m, spine, neck, h, jaw, paint, elder)
-        fauna.turtle_fit(m, elder)
-    else:
-        m.xyz = [squat(q)+Y*.29*np.clip(q[0]+.12,0,.61)*np.clip((q[1]-.29)*2.,0,1)
-                 for q in m.xyz]
-    m.joints = [(n, b, squat(q) if b is not None else q) for n, b, q in m.joints]
+    m.xyz = list(fauna.turtle_fit(m.xyz, elder))
+    rest = fauna.turtle_fit([q for _, _, q in m.joints], elder)
+    m.joints = [(n, b, p if b is not None else q)
+                for (n, b, q), p in zip(m.joints, rest)]
     return m
 
 

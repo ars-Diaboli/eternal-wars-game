@@ -275,9 +275,10 @@ def insect_build(m, fly):
     m.xyz=list(p)
 
 
-def shell(m, spine, base, k, elder, paint, shell):
+def shell(m, spine, base, k, elder, paint, shell, start):
     # Vaulted shell covered with a central series of worn vertebral plates and
     # two concentric rows of marginal scutes. Wet moss hangs from the outer rim.
+    tufts = []
     scute(m,spine,base-.309*k*X,-X,Y,.206*k,.146*k,shell,'81764e',SCALE,21)
     for i in range(18):
         t=tau*i/18
@@ -287,7 +288,7 @@ def shell(m, spine, base, k, elder, paint, shell):
         scute(m,spine,q,n,X,.121*k,.091*k,shell,'756342',SCALE,17)
         if elder and d[1]>-.87:
             side=1 if d[2]>0 else -1
-            moss(m,spine,q+.057*k*n,.26+.068*sin(i*1.62),side,6)
+            tufts.append((q+.057*k*n,.26+.068*sin(i*1.62),side,6))
     # Interlocking carapace panels span the previously bare equatorial
     # seam. Raised rings trace successive years of shell growth.
     for layer in range(2):
@@ -307,7 +308,7 @@ def shell(m, spine, base, k, elder, paint, shell):
                     path.append((p,.004*k))
                 horn(m,spine,path,'5e4d32','91825b',METAL,6)
             if elder and d[1]>.11 and i%2:
-                moss(m,spine,q+.05*n,.231+.076*sin(a),1 if d[2]>0 else -1,3)
+                tufts.append((q+.05*n,.231+.076*sin(a),1 if d[2]>0 else -1,3))
     for i in range(11):
         t=tau*i/11
         d=cos(t)*Y+sin(t)*Z
@@ -318,7 +319,17 @@ def shell(m, spine, base, k, elder, paint, shell):
             a=q+k*(.049*n+(.063-.055*j)*np.cross(X,d))
             scute(m,spine,a,n,d,.104*k,.021*k,'514633','716243')
         if elder:
-            moss(m,spine,q+.054*n,.197+.093*cos(i),1 if d[2]>0 else -1)
+            tufts.append((q+.054*n,.197+.093*cos(i),1 if d[2]>0 else -1,4))
+    # The scute rings were built around -X. Turn their vault onto the back
+    # before adding the ventral plates, keeping the rim clear of the knees.
+    def vault(points):
+        x, y, z = (points-base).T
+        return np.stack((.53*x+.76*y-.065, .56*y-1.19*x+.585, z), axis=-1)
+
+    m.xyz[start:] = list(vault(np.asarray(m.xyz[start:])))
+    # Keep the moss hanging vertically as the dorsal plates tilt.
+    for anchor, length, side, count in tufts:
+        moss(m, spine, vault(anchor), length, side, count)
     for s in SIDES:
         for i in range(5):
             q=v(.178,.341+.051*i)+.161*s*Z
@@ -468,16 +479,16 @@ def terrapin(m, spine, neck, h, jaw, paint, elder):
     m.xyz=list(positions)
 
 
-def turtle_fit(m, elder):
+def turtle_fit(vertices, elder):
     # Retain the tall circular eyes, while the top of the shell domes
     # over the hind limbs and the webbed feet stay planted.
-    points=np.asarray(m.xyz)
+    points=np.array(vertices, dtype=float)
     x,y,z=points.T
     y*=.88 if elder else .85
     x*=1.08
     z*=1.13
     y+=.128*np.clip((x+.08)/.51,0,1)*np.clip((y-.4)/.29,0,1)
-    m.xyz=list(points)
+    return points
 
 
 def forearm(m, hand, elbow, foot, s, elder, paint):
