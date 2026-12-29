@@ -89,10 +89,12 @@ void fragment() {
     vec2 soil_uv = (p + bends + basin * 6.0) / 76.0;
     vec3 ground = texture(earth, soil_uv).rgb;
     float drainage = .51 * basin + .32 * outcrop + .17 * fleck;
-    // Stony ledges emerge through thinner soil from about 8 to 22 degrees.
-    // Carry a scattering of the same fragments down onto the lower slopes.
-    float scree = texture(cliff, (strata + bends - world.y * vec2(.2, .8)) / vec2(54.0, 32.0)).g;
-    float fracture = clamp((scree - .17) * 4.0, -.62, .76);
+    // Sample loose stones independently of the fine gravel. Projecting the cliff's
+    // parallel beds across rolling soil leaves long stripes through grass and paths.
+    vec2 rubble_uv = (vec2(-p.y, p.x) + .47 * bends + vec2(basin, outcrop)) / 96.0;
+    float scree = texture(gravel, rubble_uv).g;
+    float fracture = clamp((scree - .21) * (1.3 + .8 * detail)
+        + .29 * (fleck - .5) + .16 * (outcrop - .5), -.62, .76);
     float ledge = smoothstep(.14, .38, slope + .12 * fracture + .14 * (fleck - .5));
     float debris = smoothstep(.56, .86, drainage + .16 * fracture + .65 * (grain - .22));
     float exposure = mix(debris * (frozen ? .16 : .58), 1.0, ledge);

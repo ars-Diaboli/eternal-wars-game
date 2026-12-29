@@ -12,6 +12,7 @@ internal static class TownGround
         var finish = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/town_rock.gdshader") };
         finish.SetShaderParameter("cliff", GD.Load<Texture2D>("res://shared/textures/terrain/cliff.png"));
         finish.SetShaderParameter("cliff_ao", GD.Load<Texture2D>("res://shared/textures/terrain/cliff_ao.png"));
+        finish.SetShaderParameter("gravel", GD.Load<Texture2D>("res://shared/textures/terrain/rocky_ground.png"));
         return finish;
     }
 

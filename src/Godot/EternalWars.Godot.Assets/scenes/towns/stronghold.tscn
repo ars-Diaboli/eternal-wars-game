@@ -872,8 +872,6 @@ directional_shadow_fade_start = 0.925
 [node name="SkyRim" type="DirectionalLight3D" parent="."]
 transform = Transform3D(-0.891007, -0.102126, 0.442355, 0, 0.97437, 0.224951, -0.45399, 0.200433, -0.86817, 0, 40, 0)
 light_color = Color(1, 0.890196, 0.764706, 1)
-light_energy = 0.19
-light_specular = 0.66
 light_energy = 0.24
 light_specular = 0.66
 
@@ -881,6 +879,7 @@ light_specular = 0.66
 transform = Transform3D(1, 0, 0, 0, 0.9945219, 0.10452846, 0, -0.10452846, 0.9945219, 3, 45, 171)
 current = true
 fov = 30.0
+near = 5.0
 far = 1500.0
 
 [node name="Town" type="Node3D" parent="."]

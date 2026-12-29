@@ -2,6 +2,7 @@
 shader_type spatial;
 uniform sampler2D cliff : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D cliff_ao : filter_linear_mipmap, repeat_enable;
+uniform sampler2D gravel : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 // Terrain passes the local shelf colour. Masonry uses the same grain without geological layers.
 uniform vec4 shelf : source_color = vec4(0.0);
 uniform float cover = 0.0;
@@ -27,11 +28,13 @@ void fragment() {
     // retain dampness longer than a dry exposed face.
     float cavity = 1.0 - dot(weights, vec3(texture(cliff_ao, p.zy).r, texture(cliff_ao, p.xz).r, texture(cliff_ao, p.xy).r));
     cavity *= 1.0 - smoothstep(.04, .22, length(fwidth(p)));
-    vec3 scree = p * 3.13;
-    float detail = dot(weights, vec3(texture(cliff, scree.zy).r, texture(cliff, scree.xz).r, texture(cliff, scree.xy).r));
-    float face = clamp(.09 + grain * 3.75 + detail * 1.28, .29, 1.63);
+    // At town distances the fine strata merge. Keep mottled inclusions large
+    // enough to resolve without repeating the same horizontal strata at two scales.
+    vec3 scree = world / 85.0;
+    float detail = dot(weights, vec3(texture(gravel, scree.zy).g, texture(gravel, scree.xz).g, texture(gravel, scree.xy).g));
+    float face = clamp(.34 + grain * 3.75 + (detail - .21) * 1.85, .29, 1.63);
     vec3 stone = COLOR.rgb;
-    float relief = .052 * grain + .013 * detail - .026 * cavity;
+    float relief = .052 * grain + .07 * detail - .026 * cavity;
     float wet = 0.0;
     if (shelf.a > .5 && COLOR.a > .5) {
         // A second, much larger exposure breaks the repeat across neighbouring cliff faces.
@@ -39,12 +42,13 @@ void fragment() {
         vec3 q = world / vec3(24.6, -mix(31.0, 12.0, bedding), 24.6);
         float erosion = dot(weights, vec3(texture(cliff, q.zy).g, texture(cliff, q.xz).g, texture(cliff, q.xy).g));
         float fracture = clamp((erosion - .17) * 4.0, -.62, .76);
-        float layer = (world.y + dot(world.xz, vec2(.108, -.047)) + .86 * fracture) * .32;
-        // Filter out unresolved strata at distance and on oblique surfaces.
-        float seam = abs(fract(layer) - .5);
-        float resolved = 1.0 - smoothstep(.15, .55, fwidth(layer));
-        float ledge = resolved * bedding * (smoothstep(.0, .14, seam) - .81);
+        // Beds outcrop on steep faces and break up at eroded edges. Keep them
+        // off the grassy caps and avoid ruling a line through every neighbouring crag.
         float exposure = texture(cliff, (world.xz + world.y * vec2(.31, .75)) * .017).r;
+        float layer = (world.y + 1.4 * fracture + 3.2 * exposure) * .32;
+        float seam = abs(fract(layer) - .5);
+        float resolved = (1.0 - smoothstep(.10, .45, fwidth(layer))) * (1.0 - smoothstep(.3, .8, upward));
+        float ledge = resolved * bedding * smoothstep(.09, .24, exposure) * (smoothstep(.0, .14, seam) - .86);
         float deposit = cover * smoothstep(.35, .91, upward + .45 * fracture + .34 * (.18 - grain)
             + clamp(.37 - 2.4 * exposure, -.42, .25));
         stone = mix(stone, shelf.rgb, deposit);
