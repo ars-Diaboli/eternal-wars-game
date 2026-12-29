@@ -5,7 +5,7 @@ namespace EternalWars.Godot.Shared.Towns;
 
 /// <summary>
 /// Rock spurs at the sides of the basin. At 1440p frame roughly 340 x 1200 px on either
-/// flank. Allow 320k triangles including talus and ceiling pendants, plus up to
+/// flank. Allow 320k triangles including talus, plus up to
 /// 11,600 triangles for the silhouettes at the centre of each outcrop.
 /// </summary>
 internal sealed class TownEscarpments(string town, TownLanes lanes)
@@ -61,11 +61,6 @@ internal sealed class TownEscarpments(string town, TownLanes lanes)
             case TownIds.Dungeon:
                 Spur(-290, -504, 37, 137, 152);
                 Spur(304, -532, 46, 118, 164);
-                // Reverse the growth direction for ceiling calcite.
-                Spur(-257, -421, 32, -98, 102);
-                Spur(-183, -467, 22, -52, 74);
-                Spur(278, -463, 33, -117, 106);
-                Spur(173, -504, 17, -48, 68);
                 break;
         }
 
@@ -119,7 +114,7 @@ internal sealed class TownEscarpments(string town, TownLanes lanes)
                 lanes.Shade(point, radius * 2.9f);
             }
 
-            float baseY = height < 0 ? 171 : lanes.Height(px, pz);
+            float baseY = lanes.Height(px, pz);
             var centre = new Vector3(px, baseY, pz);
             Column(centre, radius, top, seed + 347 * i, tilt, d);
         }
@@ -129,17 +124,16 @@ internal sealed class TownEscarpments(string town, TownLanes lanes)
     // flared cap. Joints share a dip across the group but fracture independently.
     private void Column(Vector3 centre, float radius, float height, int seed, float dip, float distance)
     {
-        bool pendant = height < 0;
         bool quartz = town == TownIds.Dungeon && Sample(seed, 17) > .84f;
         float turn = dip + Sample(seed, 19) * .81f;
         float slant = (dip + Sample(seed, 12) - .5f) * _stone.Lean;
         var lean = new Vector3(slant, 0, dip * .23f) * radius;
         var hue = quartz ? new Color("9678b2") : _stone.Base.Lerp(_stone.Cap, Sample(seed, 45) * .47f);
         float seam = .32f + Sample(seed, 7) * .28f;
-        float taper = pendant || quartz ? .96f : _stone.Taper;
+        float taper = quartz ? .96f : _stone.Taper;
         // The large inner stacks cast the group's silhouette. The broken skirt
         // under them keeps short-range shading even with sun shadows disabled.
-        if (!pendant && distance < .47f)
+        if (distance < .47f)
             _shadows.Rock(centre, centre + lean + Vector3.Up * height, radius, _stone.Aspect, .85f * taper);
         float exposure = Mathf.Lerp(.64f, 1, distance);
         ReadOnlySpan<float> levels = [0, .17f, seam - .04f, seam, seam + .04f, .8f, .91f, 1];
@@ -159,7 +153,7 @@ internal sealed class TownEscarpments(string town, TownLanes lanes)
                 float w = profile[j] * joint * (1 - taper * t) * (.93f + .14f * Sample(seed + i, j));
                 var point = centre + lean * t + ray * (radius * w);
                 float rise = t * (1 + bevel + dx * dip * .15f);
-                point.Y += j == 0 ? (pendant ? radius : -1.65f * radius) : height * rise;
+                point.Y += j == 0 ? -1.65f * radius : height * rise;
                 float light = j switch { 0 => .49f, 3 => .61f, 7 => 1.18f, _ => 1 };
                 light *= Mathf.Lerp(exposure, 1, t) * (.77f + .28f * joint);
                 var colour = hue * light;
@@ -168,25 +162,25 @@ internal sealed class TownEscarpments(string town, TownLanes lanes)
                 _colours.Add(colour);
             }
 
-            // The ring winds clockwise in the XZ plane. Pendants face the other way.
+            // The ring winds clockwise in the XZ plane.
             int next = start + (i + 1) % Sides * levels.Length;
             for (int j = 0; j < levels.Length - 1; j++)
             {
-                Face(first + j, next + j, first + j + 1, pendant);
-                Face(first + j + 1, next + j, next + j + 1, pendant);
+                Face(first + j, next + j, first + j + 1);
+                Face(first + j + 1, next + j, next + j + 1);
             }
-            Face(first + levels.Length - 1, next + levels.Length - 1, start + levels.Length * Sides, pendant);
+            Face(first + levels.Length - 1, next + levels.Length - 1, start + levels.Length * Sides);
         }
 
         _points.Add(centre + lean + Vector3.Up * height * (quartz ? 1.09f : 1.015f));
         _colours.Add(hue.Lerp(_stone.Cap, .41f));
     }
 
-    private void Face(int a, int b, int c, bool flip)
+    private void Face(int a, int b, int c)
     {
         _indices.Add(a);
-        _indices.Add(flip ? c : b);
-        _indices.Add(flip ? b : c);
+        _indices.Add(b);
+        _indices.Add(c);
     }
 
     private void Finish(Node3D layout)

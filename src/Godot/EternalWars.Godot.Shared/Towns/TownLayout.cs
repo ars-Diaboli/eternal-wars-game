@@ -6,7 +6,7 @@ namespace EternalWars.Godot.Shared.Towns;
 /// <summary>
 /// A town type's layout as the town scene has loaded it (ADR-297, ADR-456): its nodes, built out of the tree (<see cref="TownScene3D"/> adds
 /// them while a town of the type is open), its plots by node name, its scenery, and its hero shot. The layout's <c>Camera</c> is the hero
-/// shot, taken out of it; a layout without its own camera, environment or sun gets defaults, and the type's painting is its sky (<see cref="TownSky"/>).
+/// shot, taken out of it; a layout without its own camera, environment or sun gets defaults, and the town sky uses its own cloud lighting (<see cref="TownSky"/>).
 /// </summary>
 internal sealed class TownLayout
 {

@@ -205,14 +205,28 @@ allowance for each level. Check the roofline, doorways and open yards at both tu
 limits. The game builds the rails and lamps along the hall and castle approaches
 separately so they follow the terrain. Include them in the frame measurement.
 
-The town type's painting `textures/ui/backgrounds/towns/bg_town_<town>.jpg`, once it exists, is the sky of a layout whose
-`WorldEnvironment` has a sky (`shaders/town_sky.gdshader`): its middle where the hero shot looks and its horizon on the horizon. The root's
-metadata `sky_span` (the painting's width in radians, 2.1) and `sky_horizon` (its horizon's height from the bottom, 0.35) adjust the fit.
-Without the painting the layout's own sky shows.
+Keep the sky and its reflections free of scenery (ADR-830). Use only clouds,
+atmospheric colour and light. Trees, towers and mountain silhouettes belong in the 3D
+landscape so they move with the ground as the camera turns. Keep the key painting
+for the 2D fallback. A layout without a cloud texture retains its own environment.
 
-When a painting is in use, `TownGround` blends the ground into the same panorama beyond
-the buildings. Keep fallback scenery under the land node in the `TownBackdrop` group so that
+The [cloud baker](../../tools/town-clouds.gd) integrates light through a volume
+on the GPU. Its 4096 × 768 PNGs store opacity, direct light and diffuse skylight
+in linear RGB. Keep lossless import and disable automatic 3D compression.
+To rebuild the layers on Windows, run this from the repository root. The shipped
+textures use Direct3D 12. Results can vary slightly across GPU drivers.
+Append a town ID to bake only that town. Import the changed textures in each app.
+
+```powershell
+& $env:GODOT --path src/Apps/EternalWars.Game --rendering-driver d3d12 --audio-driver Dummy --minimized --script "$PWD/tools/town-clouds.gd" -- "$PWD/src/Godot/EternalWars.Godot.Assets/textures/towns"
+```
+
+Set the town palette and the direction of the break in the clouds in `TownSky`.
+Keep the sun clear of the top bar and check the rim light on both sides of the
+town. `town_sky.gdshader` samples the same cloud layers for the view and reflections.
+Keep fallback scenery under the land node in the `TownBackdrop` group so that
 the editor landscape gives way to the finished scene in play.
+
 Centre each [town plan](../papers/town-models/layouts.svg) on X = 3 m with its front
 at Z = 36 m (ADR-826). The front spans 150 m. Both 500 m sides run 175 m out and
 468.37 m back. A parabola spans the 500 m rear and extends 50 m beyond the corners,
@@ -244,7 +258,7 @@ The layout root's optional `metadata/verges` is a PackedVector3Array. Each entry
 the X coordinate, spread in metres and Z coordinate of one shrub or outcrop. Leave
 the two reserved sites clear. The layout's town type determines the species or stone.
 
-Use the painting for the far skyline behind four layers of terrain (ADR-828).
+Build the far skyline from four layers of terrain (ADR-828, ADR-830).
 `TownRidges` shapes the valley and its haze. `TownCascades` places the Haven
 waterfall and Inferno lava spill on the left bank. When changing a bank, match
 the channel in `town_ground.gdshader` and the dry interval in `TownLanes.BanksAt`.

@@ -58,7 +58,7 @@ internal sealed class TownDressing
 
     public TownFinishes Finishes { get; }
 
-    // Keep a layout's own horizon and ground when the painting is unavailable.
+    // Keep a layout's own horizon and ground when the town sky is unavailable.
     public void Landscape(Node3D layout)
     {
         TownRidges.Dress(layout, _townType);

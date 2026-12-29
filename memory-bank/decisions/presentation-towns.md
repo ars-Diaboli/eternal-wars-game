@@ -32,6 +32,7 @@
 | [827](#adr-827-layer-town-landscapes-around-the-playable-plots-2026-12-29) | Layer town landscapes around the playable plots (2026-12-29) | implemented |
 | [828](#adr-828-grade-the-town-terrain-and-allow-32-million-triangles-per-town-2026-12-29) | Grade the town terrain and allow 3.2 million triangles per town (2026-12-29) | implemented, triangle limits superseded by ADR-829 |
 | [829](#adr-829-allow-four-million-triangles-for-town-architecture-and-its-surroundings-2026-12-29) | Allow four million triangles for town architecture and its surroundings (2026-12-29) | implemented |
+| [830](#adr-830-keep-scenery-out-of-3d-town-skies-and-reflections-2026-12-29) | Keep scenery out of 3D town skies and reflections (2026-12-29) | implemented |
 
 ### ADR-246: Town screen overhaul: a 3D town scene with full town windows, planned in six steps (owner, ADR-050, ADR-114, ADR-223, 2026-11-20)
 **Status**: accepted (the direction and the plan); nothing built. Supersedes ADR-050's "the town screen is 2D, also in the 3D game"
@@ -181,7 +182,7 @@ TOWN-15 is ADR-291. The plan's step-by-step implementation is in its [roadmap](.
   `game-town-open` and the other town smokes now open Haven's scene.
 
 ### ADR-300: Town screen step 3, task 2: greybox layouts for the eight towns after their key paintings, the layout check in the game, the town's painting as the sky (ADR-246, ADR-292, ADR-297, 2026-11-22)
-**Status**: implemented. The [town screen plan](../../docs/papers/town-screen-plan.md#implementation-plan)'s step 3, task 2.
+**Status**: implemented, sky treatment superseded by ADR-830. The [town screen plan](../../docs/papers/town-screen-plan.md#implementation-plan)'s step 3, task 2.
 
 - **Eight layouts**: Sylvan, Academy, Necropolis, Inferno, Dungeon, Stronghold and Swamp Bestiary join Haven's (ADR-297) in
   `scenes/towns/`, each after its key painting and [faction-art.md](../../docs/content/faction-art.md): the faction's ground, sky, fog and
@@ -547,7 +548,7 @@ This supersedes the hall placement in ADR-301 and the faction-specific opening c
 
 ### ADR-827: Layer town landscapes around the playable plots (2026-12-29)
 
-**Status**: implemented
+**Status**: implemented, sky treatment superseded by ADR-830
 
 Keep the faction paintings as the far sky. Give the player depth cues when
 turning the camera by placing ridges and wooded slopes between the skyline
@@ -559,7 +560,7 @@ the [rendered views](../../docs/papers/town-models/README.md) against the town f
 
 ### ADR-828: Grade the town terrain and allow 3.2 million triangles per town (2026-12-29)
 
-**Status**: implemented, triangle limits superseded by ADR-829
+**Status**: implemented, triangle limits superseded by ADR-829 and sky treatment by ADR-830
 
 Build a continuous [town surface](../../docs/technical/content-authoring.md#town-layouts)
 from the plot elevations, waterways and paths. Lead the eye from the lower streets
@@ -586,3 +587,17 @@ for detail at entrances, roof edges and upgrade silhouettes. Reserve two full-si
 Verify both totals at 1440p. Keep the triangle area threshold, draw call and memory budgets,
 timing targets and all non-town limits unchanged. This supersedes the town triangle totals
 in ADR-828 and the individual town screen limits retained in ADR-807 and ADR-828.
+
+### ADR-830: Keep scenery out of 3D town skies and reflections (2026-12-29)
+
+**Status**: implemented
+
+Keep the [3D town sky](../../docs/technical/content-authoring.md#town-layouts) and its
+reflections free of painted scenery. A tree or tower in the sky moves differently
+from the real ground when the camera turns and can duplicate a landmark. Draw only
+sky, clouds and atmospheric light there. Keep ridges, trees and buildings in the
+scene. Use the faction paintings as colour references and preserve the 2D fallback.
+
+Precompute the cloud lighting so it fits the existing background load and frame
+budget. Check the horizon, highlights and silhouettes in the opening view and at
+both turn limits. This supersedes the painted sky in ADR-300, ADR-827 and ADR-828.

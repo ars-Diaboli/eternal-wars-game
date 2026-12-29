@@ -4,7 +4,7 @@ using Godot;
 namespace EternalWars.Godot.Shared.Towns;
 
 /// <summary>
-/// The town scene's background loads (TOWN-23, ADR-306, ADR-456, ADR-558): a town type's layout and its sky painting on loader threads, so that its
+/// The town scene's background loads (TOWN-23, ADR-306, ADR-456, ADR-558): a town type's layout and its cloud texture on loader threads, so that its
 /// town screen opens at once. While the scene keeps one layout (<see cref="Many"/> off) the latest town wins: a load no longer wanted is let go once
 /// it is in, so the loader keeps nothing for it. While it keeps more, the loads wanted wait in a queue, the one asked for last first and those
 /// asked for <c>later</c> at its end, the first in the queue loading (and one asked for ahead of a load already running beside it).
@@ -47,7 +47,7 @@ internal sealed class TownLayoutLoader
     public bool IsWanted(string townType) => _wanted.Exists(w => w.Type == townType);
 
     /// <summary>
-    /// Loads the layout of <paramref name="townType"/> (for <paramref name="town"/>) and its painting in the background; nothing for a type without
+    /// Loads the layout of <paramref name="townType"/> (for <paramref name="town"/>) and its cloud texture in the background; nothing for a type without
     /// a layout, one that failed, or one <paramref name="held"/> (built already). With one layout kept the load before is let go (only that for a
     /// type held); with more, the load goes first in the queue, or last when asked for <paramref name="later"/>.
     /// </summary>
@@ -117,7 +117,7 @@ internal sealed class TownLayoutLoader
     }
 
     /// <summary>
-    /// Lets go of the loads no longer wanted that are in; once a layout loading and its painting are in, the type and town it was for (the loader
+    /// Lets go of the loads no longer wanted that are in; once a layout loading and its cloud texture are in, the type and town it was for (the loader
     /// has done with it), else null. A layout that failed to load is let go and not asked for again: an open loads it then, and reports why.
     /// </summary>
     public (string Type, MapObjectId Town)? Poll()
@@ -166,7 +166,7 @@ internal sealed class TownLayoutLoader
         return null;
     }
 
-    /// <summary>Whether the background load of <paramref name="townType"/>'s layout and painting is in (building it waits for nothing).</summary>
+    /// <summary>Whether the background load of <paramref name="townType"/>'s layout and cloud texture is in (building it waits for nothing).</summary>
     public static bool IsIn(string townType) =>
         ResourceLoader.LoadThreadedGetStatus(TownScene3D.LayoutPath(townType)) == ResourceLoader.ThreadLoadStatus.Loaded
         && (!ResourceLoader.Exists(TownScene3D.SkyPath(townType))
@@ -244,7 +244,7 @@ internal sealed class TownLayoutLoader
 
     /// <summary>
     /// Takes a finished background load from the loader and drops it, so the loader keeps nothing for it; true. Its C# wrapper is disposed at once:
-    /// left to the garbage collector, it would keep the resource (a painting, a layout's meshes) in video memory until a collection (ADR-308).
+    /// left to the garbage collector, it would keep the resource (a cloud texture, a layout's meshes) in video memory until a collection (ADR-308).
     /// </summary>
     private static bool Collect(string path)
     {

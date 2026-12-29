@@ -209,7 +209,8 @@ The [faction groups](../design/factions.md) keep the colours already given to th
 
 ## Painting more
 
-New faction paintings (a building sheet, another season, the town scene's sky) follow the same recipe:
+Use the same recipe for new faction paintings such as building sheets or seasonal views.
+For 3D town skies, follow the [cloud lighting guide](../technical/content-authoring.md#town-layouts).
 
 1. **Camera first**: "Fantasy strategy game town screen. A single wide view from one camera: eye level slightly above the ground, one
    consistent horizon, all structures on one continuous ground level that recedes into the distance, getting smaller with distance.

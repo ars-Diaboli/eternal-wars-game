@@ -366,8 +366,8 @@ writes each candidate in its viewer's projection and reuses the bytes used for h
   leave with them; the one used longest ago goes first, past the count or when the video memory has no room for one more: `KeptTownLayouts`) and shows each plot (`TownPlot`) as `TownOverview.PlotsOf` has it: the
   building's model for its level, the layout's own `Model`, or a `PlotBlock`. It refreshes its plots on the building events and the new
   day. Picking is a ray against the plots' hover boxes, not physics, so it works in the frame a plot appears. A layout missing a
-  plot reports an error when it loads; the town type's `bg_town_<town>` painting, when there is one, replaces the layout's sky
-  (`town_sky.gdshader`, ADR-300). `TownDressing` builds the surrounding landscape when loading the layout.
+  plot reports an error when it loads. `TownSky` combines the town's cloud lighting with its atmospheric colours and
+  backlight (`town_sky.gdshader`, ADR-830). `TownDressing` builds the surrounding landscape when loading the layout.
   The core's `TownScenery` supplies the settlement level and banner details (ADR-301, ADR-809).
   The fort's plot shows its upgrade level. Siege geometry stays in battle. `TownPlot` adds scaffolding the day
   a building goes up and places citizens' homes on closed plots at Capitol level. The camera
@@ -385,7 +385,7 @@ writes each candidate in its viewer's projection and reuses the bytes used for h
   built nor in from the loader says `TownSceneShow.Loading`: the town screen shows `TownLoadingPanel` over its backdrop, the scene builds
   the layout on the game's thread in its next frame but one (the loader's threads finish a layout a frame at a time) and raises
   `LayoutLoaded`, and the screen opens the town again. What the scene loads or makes in C# (the layout's packed scene, the
-  sky's painting and material) is disposed once the scene holds it, so a replaced layout's resources go at once rather than at a garbage
+  sky's cloud texture and material) is disposed once the scene holds it, so a replaced layout's resources go at once rather than at a garbage
   collection (ADR-308). The game app's `BudgetOverlay` (F3) reads the renderer's counts against `TownSceneBudget`.
 
 ### Map objects

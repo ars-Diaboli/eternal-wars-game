@@ -4,7 +4,7 @@ using Godot;
 
 namespace EternalWars.Godot.Shared.Towns;
 
-/// <summary>Carry the town's paths into the painted distance. Keep the old horizon when no painting loads.</summary>
+/// <summary>Carry the town’s paths out to the 3D horizon.</summary>
 internal static class TownGround
 {
     internal static ShaderMaterial Rock()
@@ -63,7 +63,7 @@ internal static class TownGround
         TownLakeside.Dress(root, town, models, lanes);
         floor.Visible = false;
 
-        // The artist can still see the fallback landscape in the editor and without a painting.
+        // The artist can still see the fallback landscape in the editor and without the town sky.
         foreach (var piece in land.GetChildren().OfType<Node3D>())
         {
             if (piece.IsInGroup("TownBackdrop"))

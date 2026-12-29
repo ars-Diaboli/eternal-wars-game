@@ -1,77 +1,94 @@
-// The town screen's sky (the town screen plan's step 3, task 2): a town type's painting (bg_town_<town>) spread over the part of the sky the
-// hero shot sees. Its middle faces `azimuth` (radians, 0 toward -Z), it is `span` radians wide and as tall as its shape says, and its
-// horizon (`horizon`, from the bottom) lies on the true horizon; above the painting the sky fades to `above`.
+// The same sky lights the reflection probe and the view. Terrain, trees and
+// architecture belong to the 3D scene, including at the limits of a turn.
 shader_type sky;
 
-uniform sampler2D picture : source_color, filter_linear, repeat_disable;
-uniform float azimuth = 0.0;
-uniform float span = 2.1;
-uniform float horizon = 0.35;
-uniform vec3 above : source_color = vec3(0.3, 0.45, 0.7);
-uniform vec2 break_angle;
-uniform vec3 radiance_tint : source_color;
-uniform float strength;
+// Linear RGB from tools/town-clouds.glsl: opacity, direct light, sky fill.
+// Both light terms are already premultiplied by the opacity.
+uniform sampler2D weather : filter_linear, repeat_disable;
 uniform vec3 zenith : source_color;
-uniform float clarity;
-uniform bool open_sky;
+uniform vec3 haze : source_color;
+uniform vec3 shade : source_color;
+uniform vec3 radiance_tint : source_color;
+uniform vec2 break_angle;
+uniform float strength;
+uniform bool clear_sun;
+uniform float azimuth;
 
-float cloud_seed(vec2 i) {
-    vec3 n = fract(i.xyx * vec3(.1031, .1030, .0973));
+vec3 bank(vec2 angles) {
+    vec2 uv = vec2(angles.x / 2.4 + .5, (.36 - angles.y) / .45);
+    float edge = max(abs(uv.x - .5), abs(uv.y - .5));
+    return texture(weather, uv).rgb * (1. - smoothstep(.44, .5, edge));
+}
+
+float hash(vec2 p) {
+    vec3 n = fract(p.xyx * vec3(.1031, .1030, .0973));
     n += dot(n, n.yzx + 33.33);
     return fract((n.x + n.y) * n.z);
 }
 
-float cloud(vec2 p) {
+float noise_at(vec2 p) {
     vec2 i = floor(p);
     vec2 t = smoothstep(vec2(0.), vec2(1.), fract(p));
-    return mix(mix(cloud_seed(i), cloud_seed(i + vec2(1., 0.)), t.x),
-               mix(cloud_seed(i + vec2(0., 1.)), cloud_seed(i + vec2(1.)), t.x), t.y);
+    return mix(mix(hash(i), hash(i + vec2(1., 0.)), t.x),
+               mix(hash(i + vec2(0., 1.)), hash(i + vec2(1.)), t.x), t.y);
 }
 
-// Broken high cloud above the painted mountains. Rotate each octave to avoid
-// stretching the small wisps in the same direction as the cloud banks.
-float vapour(vec2 p) {
-    float v = 0.;
+// Wind shears ice crystals into fine high-altitude streaks. Keep these out
+// of the low-resolution probe and away from the pole and azimuth seam.
+float cirrus(vec2 p) {
+    p *= vec2(10., 32.);
+    p.y += noise_at(p * .31) * 2.8 + .35 * p.x;
+    float f = 0.;
     float weight = .53;
-    for (int i = 0; i < 6; i++) {
-        v += weight * cloud(p);
-        p = mat2(vec2(1.71, 1.22), vec2(-1.22, 1.71)) * p + vec2(3.2, 1.1);
+    for (int i = 0; i < 6; ++i) {
+        f += weight * noise_at(p);
+        p = mat2(vec2(1.86, .86), vec2(-.86, 1.86)) * p + vec2(1., 3.2);
         weight *= .49;
     }
-    return v;
+    return smoothstep(.34, .81, f);
 }
 
 void sky() {
-	vec2 size = vec2(textureSize(picture, 0));
-	float turn = mod(atan(EYEDIR.x, -EYEDIR.z) - azimuth + PI, TAU) - PI;
-	float elevation = asin(clamp(EYEDIR.y, -1.0, 1.0));
-	float u = 0.5 + turn / span;
-	float v = horizon + elevation / (span * size.y / size.x);
-	vec3 painted = texture(picture, vec2(clamp(u, 0.0, 1.0), 1.0 - clamp(v, 0.0, 1.0))).rgb;
-    vec3 lit = mix(painted, above, smoothstep(0.97, 1.2, v));
-    if (!AT_CUBEMAP_PASS && elevation > -.11) {
-        vec2 a = vec2(turn + azimuth, elevation);
-        vec2 q = a - break_angle;
-        float distance_sq = dot(q, q);
-        float outer = exp(-distance_sq * 23.);
-        float halo = exp(-distance_sq * 292.);
-        vec2 p = a * vec2(8., 21.) + vec2(5., 12.);
-        float mist = vapour(p + 1.6 * cloud(p * .61));
-        float mantle = smoothstep(.3, .72, mist);
-        float gap = smoothstep(.045, .134, elevation) * clarity;
-        // Reflect the sky colour through the cloud. Under a volcanic ash ceiling
-        // only the red light from the vent can reach the lower folds.
-        vec3 silver = min(vec3(.94), zenith * 2.45 + vec3(.19, .16, .14) * length(zenith));
-        vec3 high_sky = mix(zenith, silver, .52 * smoothstep(.46, .71, mist));
-        lit = mix(lit, high_sky, gap);
-        float ray = cloud(vec2(atan(q.x, -q.y) * 13., .7));
-        float beams = .34 * outer * ray * smoothstep(.02, .10, -q.y);
-        float overcast = smoothstep(.048, .17, elevation) * (open_sky ? 1. : .14);
-        vec3 cloud_light = mix(lit * .57, lit * 1.53, mantle);
-        lit = mix(lit, cloud_light, overcast);
-        float rim = smoothstep(.2, .54, mist) * (1. - smoothstep(.54, .69, mist));
-        lit += radiance_tint * strength * ((.17 * outer + .84 * halo) * (1. - .86 * mantle)
-            + .24 * rim * outer + .41 * beams);
+    float turn = mod(atan(EYEDIR.x, -EYEDIR.z) - azimuth + PI, TAU) - PI;
+    float altitude = asin(clamp(EYEDIR.y, -1., 1.));
+    vec2 a = vec2(turn, altitude);
+    vec2 delta = a - break_angle;
+    float d2 = dot(delta, delta);
+    float halo = exp(-d2 * 120.);
+    float sunrise = exp(-d2 * 17.);
+    vec3 sun = radiance_tint * strength;
+    vec3 air = mix(zenith, haze, exp(-max(altitude, 0.) * 19.));
+    vec3 result = air;
+    if (altitude > -.09 && altitude < .36 && abs(turn) < 1.2) {
+        // A high, thin veil behind the cumulus. Shear it across the view
+        // to keep the smaller wisps separate from the main billows.
+        vec3 high = bank(vec2(-a.x * 1.32, a.y * .79 + a.x * .035 - .035));
+        vec3 cloud = bank(a);
+        float fibre = AT_CUBEMAP_PASS ? .43 : cirrus(a);
+        float opacity = cloud.r;
+        float thin = (1. - opacity) * opacity;
+        vec3 veil = shade * (.55 * high.r + high.b) + sun * high.g;
+        result = mix(result, result * (1. - high.r) + veil, .65 * fibre);
+        result += .146 * fibre * (zenith + .42 * sun);
+        // The near bank blocks the bright core. Light leaks through its
+        // thinner edges and strikes the upper faces of the cloud.
+        float through = 1. - .94 * opacity;
+        float glow = .081 * sunrise + .21 * halo + (clear_sun ? .88 : .43) * exp(-d2 * 1620.);
+        float core = clear_sun ? 1. - smoothstep(.005, .006, sqrt(d2)) : 0.;
+        vec3 body = shade * (.31 * opacity + .96 * cloud.b);
+        body += sun * (.95 * cloud.g + .047 * cloud.b);
+        body += sun * (.23 * sunrise + .58 * halo) * (thin + cloud.g);
+        result = result * (1. - opacity) + body;
+        result += sun * (glow + 2.5 * core * through) * through;
+        // Project narrow openings in the cloud down toward the horizon.
+        float slope = delta.x / max(.014, -delta.y + .014);
+        float rays = .68 * noise_at(vec2(slope * 6., 4.)) + .32 * noise_at(vec2(slope * 28., 9.));
+        float scatter = .29 * smoothstep(.012, .075, -delta.y) * exp(-slope * slope * .31);
+        scatter *= .37 + .63 * smoothstep(.3, .92, rays);
+        result += sun * scatter * sunrise * rays * (.42 + .58 * through);
+        result = mix(air, result, smoothstep(-.047, .058, altitude)
+            * (1. - smoothstep(.23, .36, altitude)) * (1. - smoothstep(1.05, 1.2, abs(turn))));
     }
-    COLOR = lit;
+    // The lower hemisphere only contributes to reflections below the ridges.
+    COLOR = mix(shade * .19, result, smoothstep(-.32, .0, altitude));
 }

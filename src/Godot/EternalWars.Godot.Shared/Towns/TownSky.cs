@@ -1,12 +1,9 @@
+using EternalWars.Core.Domain.Towns;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Towns;
 
-/// <summary>
-/// A town layout's sky and light (ADR-297, ADR-456): an environment and a sun for a layout without its own, and the town type's painting
-/// (<c>bg_town_&lt;town&gt;</c>), when there is one, as the sky of a layout with a sky, spread over the part of it the hero shot sees
-/// (<c>town_sky.gdshader</c>).
-/// </summary>
+/// <summary>Town sky, reflected light and the sun for layouts without one (ADR-297, ADR-456).</summary>
 internal static class TownSky
 {
     private const string SkyShader = "res://shared/shaders/town_sky.gdshader";
@@ -32,11 +29,7 @@ internal static class TownSky
         }
     }
 
-    /// <summary>
-    /// The town type's painting as <paramref name="layout"/>'s sky, when both exist: the middle of the painting where <paramref name="shot"/> (the
-    /// hero shot) looks, its horizon on the horizon (the layout's <c>sky_span</c> and <c>sky_horizon</c> metadata: the painting's width in radians,
-    /// its horizon from the bottom).
-    /// </summary>
+    /// <summary>Light the sky of a 3D layout. Leave a custom background or an unrecognised layout alone.</summary>
     public static bool Paint(Node3D layout, string townType, Transform3D shot)
     {
         if (!ResourceLoader.Exists(TownScene3D.SkyPath(townType))
@@ -46,84 +39,50 @@ internal static class TownSky
             return false;
         }
 
-        // Every wrapper made or fetched here is disposed once the scene holds what it wraps: a wrapper left to the garbage collector keeps its
-        // resource alive after the layout is gone, the painting in video memory with it (ADR-308).
-        using var environment = (global::Godot.Environment)shared.Duplicate(); // the loaded scene's own environment stays as authored
-        using var authoredSky = shared.Sky;
-        using var authoredMaterial = authoredSky?.SkyMaterial;
-        var above = (authoredMaterial as ProceduralSkyMaterial)?.SkyTopColor ?? new Color(0.3f, 0.45f, 0.7f);
-        var forward = -shot.Basis.Z;
-        using var material = new ShaderMaterial { Shader = GD.Load<Shader>(SkyShader) };
-        var azimuth = Mathf.Atan2(forward.X, -forward.Z);
-        var span = (float)layout.GetMeta("sky_span", 2.1f);
-        var horizon = (float)layout.GetMeta("sky_horizon", 0.35f);
-        using (var picture = TownLayoutLoader.Fetch<Texture2D>(TownScene3D.SkyPath(townType)))
+        // Sky colours in sRGB. Bearing and altitude in radians from the original shot.
+        // Match the backlight to the brightest break in the cloud. The shadow-casting
+        // key still lights the visible side of the buildings from behind the camera.
+        var (zenith, haze, shadow, sun, bearing, altitude, power, rim) = townType switch
         {
-            material.SetShaderParameter("picture", picture);
-        }
+            TownIds.Haven => ("165ab3", "dde4e3", "456198", "fff0cd", -.294f, .103f, 1.14f, .38f),
+            TownIds.Sylvan => ("203e51", "87b7a3", "314c55", "fff1b3", -.212f, .116f, .54f, .34f),
+            TownIds.Academy => ("1d518d", "c8dcf3", "5a759b", "fff2d6", -.325f, .111f, 1.14f, .38f),
+            TownIds.Necropolis => ("141627", "865e5d", "252438", "d5a19a", -.302f, .091f, .18f, .21f),
+            TownIds.Inferno => ("251622", "d74117", "251726", "ff541e", -.269f, .101f, .60f, .44f),
+            TownIds.Dungeon => ("0b1021", "482f68", "211c3e", "a583ee", .202f, .108f, .15f, .32f),
+            TownIds.Stronghold => ("2e507b", "f1b878", "805c50", "ffdd94", .256f, .101f, 1.06f, .36f),
+            _ => ("233d42", "858759", "414843", "ffc15e", .253f, .125f, .50f, .44f),
+        };
 
-        // Keep Haven's painted tower beyond the left turn limit. In Inferno face
-        // the lit cloud bank to leave the castle outlined against the smoke.
-        if (townType == "haven")
-        {
-            span = 2.42f;
-            azimuth -= .36f;
-        }
-        else if (townType is "academy" or "stronghold")
-        {
-            span = 3.2f;
-            azimuth += .59f;
-        }
-        else if (townType == "inferno")
-        {
-            span = 2.85f;
-            azimuth += .47f;
-        }
+        // Keep per-layout ownership of both the sky and its data texture (ADR-308).
+        using var environment = (global::Godot.Environment)shared.Duplicate();
+        using var shader = GD.Load<Shader>(SkyShader);
+        using var material = new ShaderMaterial { Shader = shader };
+        using var clouds = TownLayoutLoader.Fetch<Texture2D>(TownScene3D.SkyPath(townType));
+        var forward = -shot.Basis.Z;
+        float azimuth = Mathf.Atan2(forward.X, -forward.Z);
+        material.SetShaderParameter("weather", clouds);
         material.SetShaderParameter("azimuth", azimuth);
-        material.SetShaderParameter("span", span);
-        // Frame the upper landscape above the 3D ridges. Keep the painted settlement
-        // below the skyline and leave the canopy intact for enclosed forest towns.
-        float lift = townType switch
-        {
-            "sylvan" or "dungeon" => .035f,
-            "swamp-bestiary" => .115f,
-            "haven" or "academy" => .067f,
-            _ => .12f,
-        };
-        material.SetShaderParameter("horizon", horizon + lift);
-        material.SetShaderParameter("above", above);
-        // A break in the overcast beyond the passes. Keep it tied to world azimuth
-        // through a turn, with the original panorama reflected in polished surfaces.
-        var (bearing, altitude, tint, energy) = townType switch
-        {
-            "haven" => (-.282f, .154f, "fff6da", .71f),
-            "academy" => (-.361f, .124f, "fff0cf", 1.65f),
-            "stronghold" => (.344f, .127f, "ffe5bb", .84f),
-            "inferno" => (-.272f, .068f, "ff4b11", .91f),
-            "necropolis" => (-.312f, .061f, "d79084", .24f),
-            "dungeon" => (-.153f, .068f, "9980ef", .20f),
-            "sylvan" => (-.218f, .164f, "ffedac", .47f),
-            _ => (.309f, .154f, "ffc15d", .87f),
-        };
-        material.SetShaderParameter("break_angle", new Vector2(bearing, altitude));
-        material.SetShaderParameter("radiance_tint", new Color(tint));
-        material.SetShaderParameter("strength", energy);
-        // Clear blue gaps, a cold alpine sky or reflected ash above the caldera.
-        var (zenith, clarity) = townType switch
-        {
-            "haven" => ("4987d0", .94f),
-            "academy" => ("527fae", .76f),
-            "stronghold" => ("8da5bf", .89f),
-            "inferno" => ("2e2429", .74f),
-            _ => ("000000", 0f),
-        };
         material.SetShaderParameter("zenith", new Color(zenith));
-        material.SetShaderParameter("clarity", clarity);
-        material.SetShaderParameter("open_sky", townType is not ("sylvan" or "swamp-bestiary" or "dungeon"));
+        material.SetShaderParameter("haze", new Color(haze));
+        material.SetShaderParameter("shade", new Color(shadow));
+        material.SetShaderParameter("radiance_tint", new Color(sun));
+        material.SetShaderParameter("break_angle", new Vector2(bearing, altitude));
+        material.SetShaderParameter("strength", power);
+        material.SetShaderParameter("clear_sun", townType is TownIds.Haven or TownIds.Stronghold or TownIds.Academy);
         using var sky = new Sky { SkyMaterial = material };
         environment.Sky = sky;
         world.Environment = environment;
         shared.Dispose();
+
+        if (layout.GetNodeOrNull<DirectionalLight3D>("SkyRim") is { } light)
+        {
+            var angle = azimuth + bearing;
+            var direction = new Vector3(Mathf.Sin(angle), Mathf.Tan(altitude), -Mathf.Cos(angle));
+            light.Basis = Basis.LookingAt(-direction.Normalized());
+            light.LightColor = new Color(sun);
+            light.LightEnergy = rim;
+        }
         return true;
     }
 

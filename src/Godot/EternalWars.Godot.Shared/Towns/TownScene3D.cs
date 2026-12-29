@@ -41,8 +41,8 @@ public partial class TownScene3D : Node3D
     /// <summary>Where the layouts are: one scene per town type.</summary>
     public const string LayoutFolder = "res://shared/scenes/towns/";
 
-    /// <summary>Where the town types' sky paintings are (<c>bg_town_&lt;town&gt;.jpg</c>, ui-element-prompts.md).</summary>
-    public const string SkyFolder = "res://shared/textures/ui/backgrounds/towns/";
+    /// <summary>Cloud lighting data for the 3D town environments.</summary>
+    public const string SkyFolder = "res://shared/textures/towns/";
 
     /// <summary>How far the player may turn the hero shot either way (TOWN-14).</summary>
     public const float MaxTurnDegrees = TownCamera.MaxTurnDegrees;
@@ -208,7 +208,7 @@ public partial class TownScene3D : Node3D
 
     public static string LayoutPath(string townType) => $"{LayoutFolder}{townType}.tscn";
 
-    public static string SkyPath(string townType) => $"{SkyFolder}bg_town_{townType}.jpg";
+    public static string SkyPath(string townType) => $"{SkyFolder}{townType}.png";
 
     public void Bind(GameSession session)
     {
@@ -322,7 +322,7 @@ public partial class TownScene3D : Node3D
 
     /// <summary>
     /// Loads the layout of <paramref name="town"/>'s type in the background (TOWN-23, ADR-306) so that its town screen opens at once: the scene and
-    /// its sky painting on loader threads, then, once they are in and the scene is still closed, the layout built out of the tree as the one used
+    /// its cloud texture on loader threads, then, once they are in and the scene is still closed, the layout built out of the tree as the one used
     /// last (the one used longest ago going when <see cref="KeptLayouts"/> are built), and in the next frame its plots dressed as the town has them.
     /// A layout built already becomes the one used last and has its plots dressed in the next frame. Nothing happens while the scene is open or a
     /// town waits for its layout, or for a type without a layout.
@@ -770,7 +770,7 @@ public partial class TownScene3D : Node3D
         }
 
         var layout = new TownLayout(townType, root);
-        TownLayoutLoader.Drop(SkyPath(townType)); // a painting loaded for a layout without a sky: the loader lets it go
+        TownLayoutLoader.Drop(SkyPath(townType)); // a cloud texture loaded for a layout without a sky: the loader lets it go
         return layout;
     }
 

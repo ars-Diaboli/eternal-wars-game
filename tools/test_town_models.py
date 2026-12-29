@@ -126,6 +126,22 @@ class TownModels(unittest.TestCase):
                 settings = (terrain / f"{layer}.png.import").read_text(encoding="utf-8")
                 self.assertIn("mipmaps/generate=true", settings.splitlines())
 
+    def test_cloud_layers_cover_each_town_and_keep_linear_light_channels(self):
+        # The baker projects 2.4 by .45 radians into this 8-bit RGB strip.
+        # A missing file would silently leave a layout on its editor backdrop.
+        folder = workshop.LAYOUTS.parents[1] / "textures/towns"
+        for scene in sorted(workshop.LAYOUTS.glob("*.tscn")):
+            with self.subTest(town=scene.stem):
+                with (folder / f"{scene.stem}.png").open("rb") as stream:
+                    header = stream.read(26)
+                self.assertEqual(header[:8], b"\x89PNG\r\n\x1a\n")
+                self.assertEqual(int.from_bytes(header[16:20], "big"), 4096)
+                self.assertEqual(int.from_bytes(header[20:24], "big"), 768)
+                self.assertEqual(header[24:26], bytes([8, 2]))  # RGB, 8 bits per channel
+                settings = (folder / f"{scene.stem}.png.import").read_text(encoding="utf-8").splitlines()
+                self.assertIn("compress/mode=0", settings)
+                self.assertIn("detect_3d/compress_to=0", settings)
+
     def test_town_shadow_coverage(self):
         # A cascade spent entirely in front of the nearest plot can't resolve
         # its shadows. The farthest building should still be inside the fade.
