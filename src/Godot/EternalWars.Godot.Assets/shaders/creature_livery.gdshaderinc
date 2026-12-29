@@ -319,23 +319,5 @@ void portrait_surface(float id, int field, vec3 p, vec3 paint, vec3 n, vec3 view
         paint = mix(paint,vec3(.55,.29,.097),thread*.76);
         reflected = vec3(.061,.053,.106)*rim;
     }
-#ifdef COMBAT_SURFACE
-    // Sample one quadrant of a unit's 2048 sheet. Clamp to the current mip's
-    // texel centres so brushed steel never bleeds into cloth or exposed skin.
-    if (textureSize(combat_surface, 0).x == 2048) {
-        vec2 cell = flesh ? vec2(0.,1.) : (iron || mail ? vec2(1.,0.)
-                    : (leather || hair || plume || field == 6 ? vec2(1.) : vec2(0.)));
-        vec2 uv = (face || shield || shirt || plume || membrane || (snake && field == 17))
-                    ? st : plane * (flesh ? 6. : 2.3);
-        float level = clamp(log2(max(.01, 1024.*max(length(dFdx(uv)),length(dFdy(uv))))),0.,9.);
-        float inset = exp2(ceil(level)) / 2048.;
-        vec2 local = clamp(turn_back(uv),vec2(inset),vec2(1.-inset));
-        vec3 surface = textureLod(combat_surface,(cell+local)*.5,level).rgb-.5;
-        dye += surface.r * (flesh ? .68 : 1.37);
-        rough = clamp(rough+surface.b*(iron ? .86 : .43),.2,.96);
-        height += surface.g * (flesh ? .26 : .69);
-        if (aura) reflected *= 1.+surface.r*.64;
-    }
-#endif
     base = paint * clamp(1.+dye,vec3(.19),vec3(2.18));
 }

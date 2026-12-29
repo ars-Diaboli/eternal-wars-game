@@ -44,6 +44,20 @@ metal, skin, feather grain, scales, bone, bark and elemental patterns.
 The RGB channels modulate colour, relief and roughness in bind space. Import as linear
 data with VRAM compression and mipmaps. The map uses the shared atlases alone.
 
+To bake selected factions, use
+`python -B tools/haven/combat_textures.py --faction sylvan --faction conflux --jobs 4`.
+Use `--out <folder>` for a test bake. Each region has its own seed so the results
+stay stable when changing the number of workers or the selected factions.
+
+The detailed combat mesh supplies base colours and bind coordinates. Keep the
+pixel regions in `portrait_finish.py` and `portrait_finish.gdshaderinc` in sync.
+The three 1024 px regions hold the main surface, metal or ice, and skin or
+a second body material. The lower right holds four 512 px regions for hair,
+leather, and two details chosen for the creature. For example, a wyvern has
+wing membrane and bone where a Thane has wood and mail. Keep dedicated UVs
+on vanes, wings and wrapped scales. Check the generated material against
+the portrait at close range and in a moving pose from the battle camera.
+
 Follow the [approved portraits](../../docs/content/art/creature-portrait-review-2026-12-28-haven.csv)
 for adult proportions, stances, equipment and the difference between ranks. Footman, Pikeman
 and Archer wear mail beneath their tunics. Reserve plate for the armoured ranks. Model the
