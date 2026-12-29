@@ -155,6 +155,11 @@ def catalogue(town):
 def draw(town, plot, level):
     # Keep the seed stable so an upgrade preserves the underlying masonry and fittings.
     art.reset(town + "/" + plot)
+    if town == "haven" and plot == "town-hall":
+        # The market arcade and council chambers have their own fitted details.
+        import town_haven_hall
+        town_haven_hall.draw(level)
+        return None
     if plot in ("mage-guild", "war-lodge", "stables", "hall-of-records", "shell-wall", "undead-transformer"):
         import town_wonders
         town_wonders.draw(town, plot, level)
@@ -236,8 +241,9 @@ def build(root, town, selected=None):
         for level in sorted(plots[plot]):
             workshop = draw(town, plot, level)
             cap = cap_for(plot)
-            room = min(cap, target(plot, level)) - sum(len(poly) - 2 for poly, *_ in art.faces)
-            importlib.import_module(f"town_{workshop}_craft").draw(town, plot, level, room)
+            if workshop is not None:
+                room = min(cap, target(plot, level)) - sum(len(poly) - 2 for poly, *_ in art.faces)
+                importlib.import_module(f"town_{workshop}_craft").draw(town, plot, level, room)
             export(folder, f"{plot}_{level}", cap)
 
 

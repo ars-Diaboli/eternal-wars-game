@@ -54,6 +54,11 @@ iron fittings at the smithies and loaded wagons at the caravan yards. In the
 game views, snow gathers on the ledges in Academy and damp stone darkens near
 the ground in Bestiary. The isolated catalogue shows the underlying meshes.
 
+In Haven, look for the market arcade under the Village Hall’s timber-framed council
+chamber. The Town Hall adds a stepped gable and a balcony for proclamations. A
+gilded clock takes the place of the sun medallion at City Hall, beside the open bell
+tower. The Capitol has a second row of windows and a taller belfry with a gold vane.
+
 The keep shows the fort level. The same stretches of landscape remain visible from a
 village to a Capitol. Follow Haven’s lake past the jetty to the waterfall. Compare
 its mossy shore with Academy’s broken ice, Sylvan’s footbridge with Bestiary’s
@@ -105,7 +110,7 @@ sightlines and picking again when a new building takes a site.
 
 | In game | All buildings | Plots | Models | Triangles | Site A | Site B |
 |---|---|---:|---:|---:|---|---|
-| [Haven](haven-game.webp) | [Catalogue](haven-catalogue.webp) | 22 | 41 | 690,734 | −20, −5 | 40, −2 |
+| [Haven](haven-game.webp) | [Catalogue](haven-catalogue.webp) | 22 | 41 | 687,896 | −20, −5 | 40, −2 |
 | [Sylvan](sylvan-game.webp) | [Catalogue](sylvan-catalogue.webp) | 22 | 41 | 668,814 | −31, −5 | 31, −5 |
 | [Academy](academy-game.webp) | [Catalogue](academy-catalogue.webp) | 23 | 42 | 717,887 | −26, −2 | 41, −5 |
 | [Necropolis](necropolis-game.webp) | [Catalogue](necropolis-catalogue.webp) | 23 | 42 | 717,465 | −29, −5 | 30, −5 |

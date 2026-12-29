@@ -508,22 +508,13 @@ def academy_details(key, up):
                     m.box(x, 3.94, z, .325, .099, .325, north.snow)
 
 
-def council(town, level):
+def academy_council(level):
     if level == 2:
-        keepers(1.236, 3.694 if town == 'academy' else 2.839, 2.52, town == 'academy')
-    if town == 'academy':
-        h = (0, 0, 3.46, 4.31, 5.32)[level]
-        cornice(0, -.32, 9.65+h-.11, 2.92, north.granite, 24)
-        if level < 4:
-            for i in range(12):
-                a = (i+.5)*tau/12
-                casement(2.39*sin(a), 9.65+h*.29, -.32+2.39*cos(a), a, .726, h*.49, north.granite)
-            cornice(3.05, 2.85, 11.19 if level == 2 else 12.59, 1.59, north.granite)
-    else:
-        y = 8.82 if level == 2 else 10.83
-        for s in (-1, 1):
-            for j in range(9):
-                k = (j-4)*.635
-                casement(k, y+.48, -.41+2.928*s, tau/4*(1-s), .315, .99, parish.stone)
-                if level < 4:
-                    casement(2.88*s, y+.48, -.41+k, tau/4*s, .315, .99, parish.stone)
+        keepers(1.236, 3.694, 2.52, True)
+    h = (0, 0, 3.46, 4.31, 5.32)[level]
+    cornice(0, -.32, 9.65+h-.11, 2.92, north.granite, 24)
+    if level < 4:
+        for i in range(12):
+            a = (i+.5)*tau/12
+            casement(2.39*sin(a), 9.65+h*.29, -.32+2.39*cos(a), a, .726, h*.49, north.granite)
+        cornice(3.05, 2.85, 11.19 if level == 2 else 12.59, 1.59, north.granite)

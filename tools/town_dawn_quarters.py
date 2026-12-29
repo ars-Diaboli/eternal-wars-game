@@ -397,75 +397,6 @@ def _dawn(up):
         _sun(0, 6.19, -.74, .83)
 
 
-def _council(town, level):
-    """Haven adds a square gatehouse and raised walk. Academy opens a curved loggia."""
-    if town == "academy":
-        north.hall(level)
-        return
-    stones = parish.stone
-    parish.hall(level)
-    parish.lookout(-2.34, 2.02, .989, 8.17 if level == 2 else 11.61, 2.92)
-    parish.lookout(2.41, -2.37, .896, 10.36 if level == 2 else 13.99, 2.84)
-    z, width = 3.05, 3.24
-    for s in (-1, 1):
-        x = .34+2.6*s
-        _shield(x, 6.46, z+.23, .486)
-        for j in range(10):
-            m.box(x, .11+j*.39, z-.28, .53, .37, .411, pick(stones))
-    if level < 3:
-        return
-    for s in (-1, 1):
-        x = width*.45*s
-        _column(x, z, 0, 4.83, .243, haven.wall)
-        m.box(x, 0, z-.41, .34, 4.8, .97, haven.foot)
-    m.arch(0, 3.23, z, width*.45, 19, stones, .32)
-    for y, h, w, tint in ((4.86, .34, 1.12, haven.foot), (5.20, .14, 1.16, haven.trim),
-                          (7.5, .21, 1.12, haven.wall)):
-        m.box(0, y, z-.36, width*w, h, 1.57, tint)
-    for j in range(6):
-        _column((j-2.5)*width*.19, z+.25, 5.32, 2.22, .113, haven.trim)
-    for j in range(15):
-        m.box((j-7)*width*.069, 5.34, z+.34, .091, .63, .112, pick(stones))
-    m.box(0, 5.91, z+.34, width*1.05, .128, .15, haven.wall)
-    for j in range(9):
-        m.box((j-4)*width*.127, 7.71, z+.22, .287, .48, .25, pick(stones))
-    if level < 4:
-        return
-    for s in (-1, 1):
-        for i in range(9):
-            u = s*(1.34+.204*i)
-            for y in (4.72, 7.77):
-                m.box(u, y, z-.34, .196, .253, 1.06, pick(stones))
-        for j in range(8):
-            m.box(1.74*s, .11+j*.48, z+.22, .47, .45, .29, pick(stones))
-        m.beam((s*1.64, 4.52, z-.29), (s*2.88, 7.87, z-.27), .283, haven.trim)
-        _column(s*2.69, z-.41, 5, 2.7, .163, haven.trim)
-    for s in (-1, 1):
-        x = 1.57*s
-        m.strip((x, 7.61, z-.17), (x, 12.62, z-.17), haven.wall,
-                [(0, .53), (.65, .48), (.77, .59), (1, .59)], 10)
-        for j in range(8):
-            a = tau*j/8
-            lancet(x+.59*sin(a), 11.55, z-.17+.59*cos(a), .22, .76, "7b482b", a)
-        for j in range(7):
-            taper((x, 12.61+j*.34, z-.17), (x, 12.96+j*.34, z-.17),
-                  .738-j*.1, .64-j*.1, pick(parish.slate), 12)
-        parish.pennant(x, 14.96, z-.17, 1.82, haven.trim)
-        for j in range(12):
-            a = tau*j/12
-            u, v = x+.49*sin(a), z-.17+.49*cos(a)
-            m.box(u, 10.77, v, .103, .593, .104, pick(stones))
-            for y in (8.12, 10.21):
-                m.box(u, y, v, .142, .18, .144, pick(stones))
-        for j in range(9):
-            m.box(s*2.04, j*.47, z-.021, .24, .45, .37, pick(stones))
-            m.box(s*1.50, j*.47, z-.021, .24, .45, .37, pick(stones))
-    parish.standard(0, 7.72, z+.40, 1.32, 2.93)
-    _sun(0, 8.83, z+.44, 1.04)
-    for s in (-1, 1):
-        parish.lookout(s*2.975, -.67, .529, 13.42, 2.51)
-
-
 def _flue(x, z, h):
     m.box(x, 0, z, .63, h, .67, pick(north.granite))
     for j in range(10):
@@ -849,8 +780,8 @@ def _verge(style, radius):
 
 def draw(town, plot, level):
     if plot == "town-hall":
-        _council(town, level)
-        detail.council(town, level)
+        north.hall(level)
+        detail.academy_council(level)
     else:
         key = plot.removeprefix(f"dwelling-{town}.")
         if key in ("footman", "pikeman", "zealot", "paladin", "lancer", "gremlin", "dwarf", "gargoyle",

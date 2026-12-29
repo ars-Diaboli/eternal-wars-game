@@ -11,6 +11,7 @@ var studio := SubViewport.new()
 var camera := Camera3D.new()
 var labels := {}
 var views := {}
+var hall_scales := {}
 
 func _initialize():
     run.call_deferred()
@@ -133,6 +134,7 @@ func run():
             }
             model(fort, town, "fort", 3)
             model(capitol, town, "town-hall", 4).scale = hall.scale / ward.scale
+            hall_scales[town] = hall.scale / hall.scale.x
             var landmark: Node3D = plots.get_node("plot_" + TOWNS[town])
             beacon.scale = landmark.scale / ward.scale
             layout.free()
@@ -200,6 +202,10 @@ func catalogue(town: String, folder: String) -> Array:
         var bounds := AABB()
         for n in range(1, levels[plot] + 1):
             var variant := model(studio, town, plot, n)
+            # Halls have non-uniform plot scales. Keep the same proportions as
+            # the town view so circular dials and arches stay round.
+            if plot == "town-hall":
+                variant.scale = hall_scales[town]
             variant.visible = false
             variants.append(variant)
             for mesh in variant.find_children("*", "MeshInstance3D", true, false):
