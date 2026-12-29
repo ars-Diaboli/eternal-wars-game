@@ -218,12 +218,15 @@ def talons(m, joint, palm, s, stone, rim, dark, front):
               [.004,.01,.009,.006,.003],6,edge=rim)
         # Cast each talon with a raised ridge and a dark cuticle.
         start = len(m.xyz)
-        sweep(m,joint,dark,[tip,tip+v(.013,.003),tip+v(.024,.004),
-              tip+v(.042,-.005),tip+v(.054,-.02),tip+v(.061,-.045,.076*spread)],
-              [(.027,.027),(.026,.026),(.022,.023),(.016,.017),(.01,.012),.001],
-              10,edge=rim,across=Y)
+        sweep(m,joint,dark,[tip,tip+v(.013,.003),tip+v(.028,.004),
+              tip+v(.048,-.005),tip+v(.062,-.02),tip+v(.069,-.045,.076*spread)],
+              [(.027,.027),(.026,.026),(.024,.023),(.019,.017),(.012,.012),.001],
+              14,edge=rim,across=Y)
         p = np.array(m.xyz[start:])-tip
-        p[:,1] += .005*np.exp(-(p[:,2]/.005)**2)*np.clip(p[:,1]/.014,0,1)
+        ridge = np.maximum(0,1-np.abs(p[:,2])/.012)*np.clip(p[:,1]/.014,0,1)
+        p[:,1] += .008*ridge
+        shine = np.array(m.colours[start:])
+        m.colours[start:] = list(shine+(.09*ridge)[:,None])
         m.xyz[start:] = list(p+tip)
         seam = [tip+v(.008,.028*sin(t),.027*cos(t)) for t in np.linspace(-.3,3.54,8)]
         sweep(m,joint,stone,seam,[.003,.004,.005,.006,.006,.005,.004,.003],5,edge=rim)
@@ -240,6 +243,33 @@ def talons(m, joint, palm, s, stone, rim, dark, front):
 def tool_marks(m, black):
     """Sample the same fractured rock at seams shared by independent carvings."""
     points = np.asarray(m.xyz)
+    pigment = np.array(m.colours)
+    # Cut broad irregular planes across the deltoid, patella and outer
+    # forearm. The faults and the tendons must follow the same cut.
+    anchors = np.asarray(m.bones)[:,0]
+    rng = np.random.default_rng(413)
+    planes = rng.normal(size=(30 if black else 39,3))
+    planes /= np.linalg.norm(planes,axis=1)[:,None]
+    planes = np.vstack((planes,-planes))
+    for j,(name,_,origin) in enumerate(m.joints):
+        joint = name.split('_')[0]
+        if joint not in ('Fist','Forearm','Shin'):
+            continue
+        s = np.sign(origin[2])
+        center,scale = {
+            'Fist':(v(-.009,.013,.004*s),v(.142,.147,.122)),
+            'Forearm':(v(.04,-.09,.009*s),v(.108,.151,.093)),
+            'Shin':(v(.038,-.012,.07*s),v(.106,.13,.092)),
+        }[joint]
+        ids = anchors == j
+        q = (points[ids]-origin-center)/scale
+        radial = np.linalg.norm(q,axis=1)
+        facets = np.partition(q@planes.T,-2,axis=1)[:,-2:]
+        falloff = np.clip(1-2.2*abs(radial-1),0,1)
+        depth = (radial-facets[:,1]-.015)*falloff
+        points[ids] += scale*q*depth[:,None]*(1.21 if black else .88)
+        edge = np.maximum(0,1-(facets[:,1]-facets[:,0])/.022)*falloff
+        pigment[ids] *= (1+.45*edge-2.6*depth)[:,None]
     # Obsidian takes long angular flakes. Old limestone pits more evenly.
     mask = np.array([f[0]==STONE for f in m.finish])
     p = points[mask]
@@ -248,11 +278,10 @@ def tool_marks(m, black):
         x,y,z = p.T*scale
         chips = np.sin(2.4*x+1.6*y-z)+np.sin(y+2*z-.7*x)+np.cos(2.6*z-1.6*y+1.5*x)
         rock += amp*(np.abs(chips)-1 if black else chips*.63)
-    pigment = np.array(m.colours)
-    pigment[mask] *= np.clip(1+rock*(.41 if black else .31),.48,1.58)[:,None]
+    pigment[mask] *= np.clip(.92+rock*(.55 if black else .43),.31,1.68)[:,None]
     m.colours = list(pigment)
     # A position-dependent vector keeps intersecting planes moving together.
-    relief = (.0026 if black else .0019)*np.clip(p[:,1]/.09,0,1)*rock
+    relief = (.0032 if black else .0029)*np.clip(p[:,1]/.09,0,1)*rock
     points[mask] += relief[:,None]*np.sin(p[:,[2,0,1]]*44+p*22)
     m.xyz = list(points)
 
@@ -261,8 +290,8 @@ def stone_wings(m, wing, fan, s, black, stone, rim, dark):
     root, hub = m.joints[wing][2], m.joints[fan][2]
     sweep(m, wing, stone, [root, root*.64+hub*.36-.052*X, .37*root+.63*hub-.062*X,
           hub-.07*Y, hub], [.084, .082, .066, .054, .044], 10, edge=rim)
-    sweep(m, fan, stone, [hub, hub+v(.042, .047), hub+v(.082, .048), hub+v(.115, .021)],
-          [.049, .038, .017, .002], 10, edge=rim)
+    sweep(m, fan, stone, [hub, hub+v(.032,.036),hub+v(.061, .044), hub+v(.097,.039),
+          hub+v(.128, .008)], [.046,.039,.025,.014,.001], 11, edge=rim,across=Y)
     tips = [(-.154, .604, .142), (-.356, .411, .594), (-.376, .232, .891),
             (-.343, .421, 1.045), (-.239, .777, 1.036)] if black else [
             (-.158, .506, .146), (-.463, .125, .236), (-.546, .279, .33),
@@ -275,7 +304,11 @@ def stone_wings(m, wing, fan, s, black, stone, rim, dark):
 
     for i in range(5):
         sweep(m, fan, stone, [rib(i, j/8) for j in range(9)],
-              [.039, .042, .038, .033, .032, .026, .022, .016, .003], 8, edge=rim)
+              [.037, .038, .031, .027, .025, .022, .018, .013, .002], 8, edge=rim)
+        # A raised blade of fresh stone along each worn wing rib.
+        sweep(m,fan,stone,[rib(i,j/8)+X*r for j,r in enumerate(
+              (.033,.035,.029,.026,.023,.021,.017,.012,.001))],
+              [.005,.009,.009,.008,.007,.006,.005,.004,.001],6,edge=rim)
         if i == 0:
             continue
         def web(u, t):
@@ -322,7 +355,7 @@ def stone_wings(m, wing, fan, s, black, stone, rim, dark):
 
 
 def stone_sentinel(m, spine, c, head, jaw, limbs, tail, black):
-    stone, rim, dark = ('393a49', '7c8294', '181623') if black else ('928981', 'beb6ab', '564e4a')
+    stone, rim, dark = ('343543', '9299ae', '161622') if black else ('848080', 'cbc6bf', '514c4c')
     # Sculpt the sternum, obliques and pectorals into the ribcage. Keep the
     # shoulder insertions behind the deltoid through the downstroke.
     trunk = [(-.18,.155,.084,.093),(-.181,.288,.157,.148),(-.143,.416,.146,.131),
@@ -418,6 +451,12 @@ def stone_sentinel(m, spine, c, head, jaw, limbs, tail, black):
         talons(m, claw, hand, s, stone, rim, dark, True)
         talons(m, foot, ankle, s, stone, rim, dark, False)
         if black:
+            vein(m,spine,X,[v(.2,.8,.111*s),v(.23,.777,.065*s),v(.25,.762,.048*s),
+                            v(.21,.733),v(.21,.68)])
+            vein(m,upper,side,[a+v(.074,.042),a+v(.054,.019),a+v(.019,-.008),
+                                a+v(-.028,-.041)])
+            vein(m,fore,side,[b+v(.011,-.102),b+v(.05,-.101),b+v(.061,-.129),
+                              b+v(.117,-.149)])
             vein(m, spine, X, [v(.25, .769, .127*s), v(.266, .732, .087*s), v(.263, .722, .066*s),
                                v(.227, .689, .042*s), v(.19, .681), v(.164, .617)])
             vein(m, upper, side, [a+v(-.087, .069, .096*s), a+v(-.047, .043, .126*s),
@@ -789,39 +828,63 @@ def gauntlet(f, s, fore, grip, carry):
 
 
 def sword(f, grip, hand, d, across, normal):
+    """The animated suit's short, broad blade has two ground bevels and a
+    raised central ridge. The gilt guard follows the lobes in the portrait."""
     m = f.m
-    guard = hand+.152*d
-    m.tube(grip, '482419', hand-.183*d, guard, .026, n=18)
-    for j in range(9):
-        a = hand+(-.144+.033*j)*d
-        m.tube(grip, BRONZE, a, a+.009*d, .027, n=12, finish=METAL)
-    m.loft(grip, GOLD, [(hand+t*d, r, r, col) for t,r,col in [
-            (-.227,.012,BRONZE), (-.219,.032,EDGE), (-.206,.037,GOLD),
-            (-.187,.052,GOLD), (-.171,.051,EDGE), (-.159,.034,BRONZE),
-            (-.126,.031,GOLD), (-.112,.032,EDGE)]], 16, POLISHED, d, across, .09)
-    # Wide double-edged blade, narrow fuller, raised flats and two ground
-    # bevels running into a diamond point. Keep the crossguard perpendicular.
-    section = [(-1,0),(-.83,-.64),(-.31,-.98),(-.18,-.99),(-.129,-.65),(0,-.57),
-               (.129,-.65),(.18,-.99),(.31,-.98),(.83,-.64),(1,0)]
+    guard = hand+.144*d
+    m.tube(grip,'412014',hand-.167*d,guard,.028,n=28)
+    for j in range(13):
+        a = hand+(-.135+.021*j)*d
+        m.tube(grip,BRONZE,a,a+.004*d,.029,n=22,finish=METAL)
+    pommel = [(-.225,.006,BRONZE),(-.222,.014,EDGE),(-.217,.019,GOLD),
+              (-.212,.022,GOLD),(-.207,.021,BRONZE),(-.205,.023,GOLD),
+              (-.197,.039,EDGE),(-.187,.046,GOLD),(-.181,.047,GOLD),
+              (-.177,.046,BRONZE),(-.169,.049,GOLD),(-.165,.05,EDGE),
+              (-.159,.047,GOLD),(-.149,.033,BRONZE),(-.142,.032,BRONZE),
+              (-.136,.037,GOLD),(-.129,.037,EDGE),(-.125,.03,BRONZE)]
+    m.loft(grip,GOLD,[(hand+t*d,r,r,col) for t,r,col in pommel],
+           40,POLISHED,d,across,.081)
+    # The flats catch a darker reflection than the silver cutting edges.
+    section = [(-1,0),(-.986,-.06),(-.752,-.52),(-.735,-.54),(-.718,-.53),
+               (-.105,-.919),(-.027,-.958),(0,-1),(.027,-.958),(.105,-.919),
+               (.718,-.53),(.735,-.54),(.752,-.52),(.986,-.06),(1,0)]
     section += [(x,-y) for x,y in section[-2:0:-1]]
     start = len(m.xyz)
-    for i, (offset, width, depth) in enumerate([(0,.047,.018),(.049,.052,.018),(.064,.052,.018),
-                   (.096,.045,.016),(.318,.038,.012),(.402,.031,.011),(.487,.001,.001)]):
+    stations = [(0,.048,.015),(.036,.054,.017),(.054,.055,.018),
+                (.069,.055,.018),(.081,.054,.018),(.093,.053,.018),
+                (.186,.052,.017),(.282,.051,.016),(.396,.049,.015),
+                (.439,.047,.014),(.453,.045,.013),(.473,.038,.011),
+                (.528,.015,.006),(.553,.001,.001)]
+    for i,(offset,width,depth) in enumerate(stations):
         for x,y in section:
-            color = 'f7f5ea' if abs(x) > .84 else '92868a' if abs(x) < .166 else SILVER
-            m.point(grip, guard+offset*d+x*width*across+y*depth*normal, color, POLISHED)
+            color = ('fffdf4' if abs(x)>.75 else '9b9495' if abs(x)>.7 else
+                     'e6edf9' if abs(x)<.03 else 'c4bdbe')
+            m.point(grip,guard+offset*d+x*width*across+y*depth*normal,color,POLISHED)
         if i:
-            m.join(start+(i-1)*len(section), len(section))
-    for i in range(1, len(section)-1):
-        end = start+6*len(section)
+            m.join(start+(i-1)*len(section),len(section))
+    for i in range(1,len(section)-1):
+        end = start+(len(stations)-1)*len(section)
         m.tris.extend([(start,start+i+1,start+i),(end,end+i,end+i+1)])
+    # Cast diamond langets on both sides. A swept, collared quillon sits
+    # close to the fist, with a returned finial at each end.
+    m.loft(grip,GOLD,[(guard+h*d,a,b,col) for h,a,b,col in [
+           (-.053,.032,.031,BRONZE),(-.044,.039,.037,EDGE),(-.037,.04,.038,GOLD),
+           (-.016,.063,.041,GOLD),(-.008,.076,.039,EDGE),(.003,.084,.037,GOLD),
+           (.022,.073,.03,BRONZE),(.029,.069,.027,EDGE),(.033,.063,.023,GOLD)]],
+           36,POLISHED,d,across)
     for s in SIDES:
-        path = [guard+t*d+w*s*across for t,w in [(0,0),(.002,.047),(.017,.097),
-               (.029,.127),(.013,.146),(-.008,.138)]]
-        sweep(m, grip, GOLD, path, [.042,.033,.019,.02,.017,.007], 14, POLISHED, EDGE)
-        f.boss(grip, path[3]+.013*normal, normal, .013)
-        f.boss(grip, guard+.041*s*normal, s*normal, .029)
-        f.foliage(grip, guard+.051*s*normal, s*normal, .104, rise=d)
+        path = [guard+t*d+w*s*across for t,w in [(0,0),(.002,.047),(.004,.069),
+               (.011,.091),(.021,.111),(.019,.126),(.007,.131),(-.002,.125)]]
+        sweep(m,grip,GOLD,path,[.034,.03,.021,.015,.019,.016,.009,.004],
+              22,POLISHED,EDGE,normal)
+        for t in SIDES:
+            f.boss(grip,path[4]+.017*t*normal,t*normal,.009)
+            scroll = [(0,.012,.043),(.022,.028,.034),(.026,.049,.026),
+                      (.017,.072,.022),(.004,.078,.018),(-.004,.07,.018)]
+            sweep(m,grip,GOLD,[guard+x*d+y*t*across+z*s*normal for x,y,z in scroll],
+                  [.009,.01,.009,.011,.008,.004],10,POLISHED,EDGE)
+        f.boss(grip,guard+.041*s*normal,s*normal,.026)
+        f.boss(grip,guard+.064*s*normal,s*normal,.011)
 
 
 def visor(f, head):
@@ -968,34 +1031,8 @@ def articulated_glove(f,s,fore,grip,carry):
 
 
 def forged_suit(m, spine, head, limbs, royal):
-    f = Forge(m, royal)
-    breastplate(f, spine)
-    visor(f, head)
-    if not royal:
-        f.shell(spine, v(0,.919), [(-.027,.158,.183,f.dark),(-.019,.175,.184,f.trim),
-                (-.014,.18,.184,f.plate),(.004,.178,.182,f.plate),
-                (.007,.169,.176,f.dark)], -.027, n=48)
-    for s in SIDES:
-        thigh, shin, foot, upper, fore, grip = limbs[s]
-        sabaton(f, s, thigh, shin, foot)
-        pauldron(f, s, upper, fore, grip)
-        articulated_glove(f, s, fore, grip, royal and s == 1)
-        # The overlapping plates of the greave run from the knee down to a
-        # narrow fluted ankle. Keep the hinge at the existing shin pivot.
-        ankle, knee = m.joints[foot][2], m.joints[shin][2]
-        f.shell(shin, .58*ankle+.42*knee, [(-.049,.069,.069,f.dark),
-                (-.047,.082,.084,f.trim),(-.038,.085,.084,f.plate),
-                (-.019,.085,.087,f.plate),(.003,.088,.091,f.plate),
-                (.032,.094,.1,f.plate),(.053,.102,.107,f.plate),
-                (.066,.103,.106,f.trim),(.07,.089,.092,f.dark)],
-                peak=-.018, keel=.008, axis=unit(knee-ankle))
-        f.boss(shin, .46*ankle+.54*knee+.103*s*Z, Z*s, .012)
-        if royal:
-            f.foliage(shin, .53*ankle+.47*knee+v(.087,0,.053*s), X+.45*s*Z, .08)
-        else:
-            shoulder = m.joints[upper][2]
-            f.studs(upper, shoulder+v(0,-.124,.053*s), .127,.112,11,.021)
-    plate_fit(m, head, limbs, royal)
+    from roster.academy_plate import harness
+    harness(m, spine, head, limbs, royal)
 
 
 def plate_fit(m, head, limbs, royal):
@@ -1027,7 +1064,7 @@ def plate_fit(m, head, limbs, royal):
         pts[:,2] *= taper
     points[skull] = pts
     badge = np.asarray([f[0] == TEAM for f in m.finish])
-    points[badge,0] = -.172 + .36*(points[badge,0]+.17)
+    points[badge,0] = np.interp(h[badge],[.55,.65,.75,.84,.91],[-.168,-.164,-.195,-.205,-.178]) + .29*(points[badge,0]+.17)
     for s in SIDES:
         thigh, shin, foot, upper, fore, grip = limbs[s]
         # A human elbow tapers inward toward the waist. The iron hands

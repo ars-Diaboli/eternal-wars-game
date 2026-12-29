@@ -123,7 +123,7 @@ def stride(m,s,thigh,shin,foot,hip,knee,ankle,flesh,cloth,size):
         ball(m,shin,knee+.022*X,(.018,.031,.023),LINEN,BONE_SURFACE)
     else:
         d = knee-hip
-        m.loft(thigh,flesh if heavy else cloth,[(hip+t*d+X*o,r*size,q*size)
+        m.loft(thigh,flesh if heavy else BOOT if name=='halfling' else cloth,[(hip+t*d+X*o,r*size,q*size)
                for t,o,r,q in ((-.12,-.019,.051,.056),(.03,-.008,.08,.092),
                (.24,.006,.088,.098),(.5,.008,.078,.092),(.77,.003,.065,.076),
                (.93,0,.057,.058),(1.06,0,.048,.045))],18,
@@ -150,6 +150,11 @@ def stride(m,s,thigh,shin,foot,hip,knee,ankle,flesh,cloth,size):
                 direction = v(cos(a),0,sin(a))
                 p = hip+.59*d+.069*size*direction
                 tatter(m,thigh,p,knee+.097*direction-.082*Y,direction,.046,cloth,BOOT)
+        if name=='halfling':
+            for j in range(4):
+                t=.55+.117*j
+                collar(m,thigh,hip+t*d,d,(.082-.006*j)*size,.037,
+                       BOOT,7,BELT,20)
         if name in ('peasant','bandit','mummy'):
             winding(m,shin,ankle+.016*Y,knee-.023*Y,.048,.063,
                     WRAP if name=='mummy' else '685340')
@@ -197,16 +202,42 @@ def stride(m,s,thigh,shin,foot,hip,knee,ankle,flesh,cloth,size):
 
 
 def pauldron(m,arm,shoulder,s,metal,trim,size=1.,spikes=False):
+    # Flatten the crown and lift the inside edge over the collarbone.
+    # Each overlapping shell has a pointed lateral flange and a rolled rim.
+    old = m.name in ('skeleton-warrior','lich','arch-lich')
+    dark = IRON if old else BLACK
     for i in range(3):
-        base = shoulder+v(-.02,-.096+.045*i,s*(.024-.012*i))*size
-        m.loft(arm,metal,[(base+Y*y*size,x*size,z*size,col) for y,x,z,col in (
-               (0,.134,.112,trim),(.006,.137,.116,trim),(.012,.134,.114,metal),
-               (.047,.112,.101,metal),(.071,.086,.084,metal),(.093,.04,.045,IRON))],
-               22,METAL,smooth=2)
-        for j in range(8):
-            a = tau*j/14
-            m.oval(arm,trim,base+v(.131*cos(a),.014,s*.111*sin(a))*size,
-                   (.005,.005,.005),7,METAL)
+        base = shoulder+v(-.017,-.101+.048*i,s*(.033-.014*i))*size
+        n=40
+        start=len(m.xyz)
+        for k,(h,w,d,tint) in enumerate((
+              (0,.123,.114,dark),(.004,.139,.129,trim),
+              (.008,.14,.132,trim),(.013,.136,.128,dark),
+              (.016,.137,.127,metal),(.036,.122,.111,metal),
+              (.052,.096,.084,metal),(.064,.058,.056,dark),
+              (.071,.022,.021,dark))):
+            for j in range(n):
+                a=tau*j/n
+                flare=max(0,-s*sin(a))**4
+                raised=max(0,1-k/8)
+                y=h+raised*(.026-.052*flare-.014*cos(6*a)*flare)
+                z=-d*sin(a)+s*.044*flare*raised**2
+                p=base+size*v(w*cos(a),y,z)
+                m.point(arm,p,tint,METAL)
+            if k:
+                m.join(start+n*(k-1),n)
+        last=len(m.xyz)-n
+        for j in range(1,n-1):
+            m.tris.extend([(start,start+j+1,start+j),(last,last+j,last+j+1)])
+        for j in range(1,20,3):
+            idx=(-s*j)%n
+            p=m.xyz[start+4*n+idx]
+            ball(m,arm,p,(.005,.005,.005),trim,METAL,8,4)
+        for j in (5,10,15):
+            idx=(-s*j)%n
+            path=[m.xyz[start+n*k+idx] for k in range(2,8)]
+            curve(m,arm,path,(1,3,4,4,3,1),trim if i==2 else dark,
+                  METAL,Z,n=7,smooth=2)
     if spikes:
         for i in range(4):
             p = shoulder+v(.081-.056*i,.033,.049*s)
@@ -321,23 +352,39 @@ def sword(m,joint,hand,axis,length,steel,trim):
     wide = length>.6
     guard = hand+(.15 if wide else .085)*axis
     end = hand-(.19 if wide else .11)*axis
-    w = .06 if wide else .037
+    w = .045 if wide else .024 if m.name=='bandit' else .029
     m.tube(joint,BOOT,end,guard,.022,n=14)
     winding(m,joint,end,guard,.023,.023,'62312c',13 if wide else 9)
     ball(m,joint,end,(w*.62,w*.84,w*.63),trim,METAL)
     collar(m,joint,end+.025*axis,axis,.033,.033,trim,METAL,IRON)
     base = len(m.xyz)
-    section = ((1,0,STEEL),(.83,.57,STEEL),(.69,.85,steel),(.31,1.,steel),(.24,.62,IRON),
-               (0,.55,IRON),(-.24,.62,IRON),(-.31,1.,steel),(-.69,.85,steel),(-.83,.57,STEEL))
+    section = ((1,0,'ebe3d2'),(.86,.43,STEEL),(.78,.56,'d0c6b7'),
+               (.74,.6,steel),(.34,1.,steel),(.29,.98,STEEL),(.23,.66,IRON),
+               (0,.53,DARK),(-.23,.66,IRON),(-.29,.98,STEEL),(-.34,1.,steel),
+               (-.74,.6,steel),(-.78,.56,'d0c6b7'),(-.86,.43,STEEL))
     n = len(section)*2
-    for k,(t,width) in enumerate(((0,.94),(.07,1.08),(.114,1.06),(.143,.97),
-                                  (.34,.91),(.58,.85),(.82,.76),(.93,.49),(.981,.16),(1,.013))):
+    for k,(t,width) in enumerate(((0,1.03),(.056,1.11),(.071,1.09),
+            (.087,1.03),(.127,.99),(.236,.94),(.34,.91),(.58,.85),(.71,.81),
+            (.76,.78),(.82,.72),(.91,.49),(.96,.27),(.981,.16),(1,.022))):
         for s in SIDES:
             for x,z,col in section:
-                p = guard+axis*t*length+s*w*width*(edge*x-.31*z*Z)
+                z *= 1+max(0.,1-abs(x)*3.3)*min(1.,max(0.,(t-.71)*11))
+                p = guard+axis*t*length+s*w*width*(edge*x-.28*z*Z)
                 m.point(joint,p,col,METAL)
         if k:
             m.join(base+n*(k-1),n)
+    last = len(m.xyz)-n
+    for k in range(1,n-1):
+        m.tris.extend([(base,base+k+1,base+k),(last,last+k,last+k+1)])
+    collar(m,joint,guard-.032*axis,axis,.026,.015,trim,METAL,IRON)
+    if not wide:
+        # Straight crosspieces match the short infantry swords.
+        for s in SIDES:
+            tip=guard+s*edge*w*3.1
+            collar(m,joint,tip,s*edge,.021,.022,trim,METAL,IRON)
+            curve(m,joint,[guard,guard+s*edge*w,tip],(21,17,14),
+                  trim,METAL,Z,n=16,smooth=4)
+        return
     for s in SIDES:
         curve(m,joint,[guard,guard+edge*w*s,guard+edge*w*s*2.7+.021*axis,
                        guard+edge*w*s*3.1+.069*axis,guard+edge*w*s*3.4+.096*axis],
@@ -346,7 +393,11 @@ def sword(m,joint,hand,axis,length,steel,trim):
         ball(m,joint,p,(.031,.034,.014),IRON,METAL)
         ring(m,joint,p+s*.01*Z,X,Y,.023,.024,4,trim)
         ball(m,joint,p+s*.013*Z,(.017,.021,.011),BLOOD if wide else BRASS,METAL)
-        for i in range(5 if wide else 2):
+        for j in SIDES:
+            path=[guard+s*.01*Z+edge*j*x*w+axis*y for x,y in (
+                   (.33,.016),(.36,.052),(.57,.074),(.45,.094),(.29,.12))]
+            curve(m,joint,path,(1,2.7,2.3,1.6,.6),BRASS,METAL,Z,n=8,smooth=5)
+        for i in range(5):
             a = guard+axis*(.048+.036*i)+s*w*.216*Z
             m.vane(joint,a,a+axis*.028,.008,s*Z,BRASS,IRON,METAL,.46)
 
@@ -356,7 +407,8 @@ def axe(m,joint,hand,top):
     m.tube(joint,WOOD,hand-v(.126,-.056),top+.038*X,.022,.019,18)
     winding(m,joint,hand-.102*shaft,hand+.063*shaft,.023,.021,BOOT,10)
     collar(m,joint,top-.074*shaft,shaft,.028,.049,RUST,METAL,ASH)
-    ring(m,joint,top+v(-.102,.079),X,Y,.032,.039,6,BOOT,7)
+    collar(m,joint,top-.036*shaft,shaft,.032,.043,IRON,METAL,RUST)
+    collar(m,joint,hand-.113*shaft,shaft,.024,.021,IRON,METAL,RUST)
     # Flared beard and the crescent cutting edge.
     n = 27
     start = len(m.xyz)
@@ -376,7 +428,13 @@ def axe(m,joint,hand,top):
             m.join(start+2*n*(k-1),2*n)
     for s in SIDES:
         ball(m,joint,top+s*.035*Z,(.021,.021,.009),IRON,METAL)
-        curl(m,joint,top+.033*Y,top+v(.033,.098),v(-.013,.018),18,RUST,ASH,13)
+        path = [top+v(x,y,s*z) for x,y,z in
+                ((.009,-.03,.035),(.064,-.054,.031),(.096,-.09,.024),
+                 (.123,-.058,.019),(.134,-.002,.018),(.112,.064,.019))]
+        curve(m,joint,path,(1,3,2,2,3,1),IRON,METAL,Z,n=9,smooth=4)
+        for i in range(6):
+            p=top+v(.043+.012*i,.015*sin(5*i),(.034-.002*i)*s)
+            m.spike(joint,ASH,p,p+v(-.004,.012*sin(i*3),s*.001),.003,13,6)
     for k in range(n-1):
         a,b = start+k,start+2*n-1-k
         m.tris.extend([(a,b,a+1),(b,b-1,a+1)])
@@ -406,7 +464,20 @@ def kite(m,arm,p):
         if k:
             m.join(start+2*n*(k-1),2*n)
     for s in SIDES:
-        line = [p+v(.023,h,s*w) for h,w in zip(heights,widths)]
+        line = [p+v(.021,h,s*w) for h,w in zip(heights,widths)]
+        # Hammered, inset brass scrolls frame the skeletal device.
+        for f in (.86,.91):
+            rail = [p+v(.02+.027*(1-f*f),h*.95,f*s*w)
+                    for h,w in zip(heights,widths)]
+            curve(m,arm,rail,3.8,BRASS if f==.86 else IRON,METAL,X,n=8,smooth=3)
+        for h,w in ((.215,.06),(-.119,.053)):
+            scroll = []
+            for t in np.linspace(0,1,29):
+                r=.046*(1-.82*t)
+                z=w+r*cos(tau*t)
+                dist = .17 if h>0 else .128
+                scroll.append(p+v(.047-.027*(z/dist)**2,h+r*sin(tau*t),z*s))
+            curve(m,arm,scroll,3.3,BRASS,METAL,X,n=8,smooth=1)
         curve(m,arm,line,12,RUST,METAL,X,n=12)
         for a,b in zip(line,line[1:]):
             for t in (0,.5):
@@ -429,6 +500,12 @@ def reliquary(m,joint,p,hand,arch):
     winding(m,joint,hand-.126*axis,hand+.161*axis,.023,.024,BOOT,12)
     for i in range(4):
         collar(m,joint,p-axis*(.026+.066*i),axis,.041-.002*i,.032,trim,METAL,ASH)
+    for j in range(6):
+        d = v(cos(j*tau/6),0,sin(j*tau/6))
+        path = [p-h*axis+d*w for h,w in
+                ((.24,.025),(.188,.038),(.126,.038),(.07,.042),(0,.035))]
+        curve(m,joint,path,(3,6,4,7,3),trim,METAL,Y,n=9,smooth=3)
+        curl(m,joint,path[1],path[1]+d*.036+.04*Y,-.018*d,9,IRON,trim,METAL)
     if arch:
         ball(m,joint,top,(.068,.102,.069),CYAN,LIGHT,22,12)
         for j in range(9):
@@ -539,6 +616,8 @@ def vestment(m,chest,hem,cloth,trim):
 
 
 def costume(m,chest,cloth,flesh):
+    from .necro_garb import regalia
+    regalia(m,chest,cloth)
     name = m.name
     if name in SHADE:
         return
@@ -579,12 +658,20 @@ def costume(m,chest,cloth,flesh):
             if name in VAMPIRE:
                 p = v(.103,.607,.084*s)
                 q = v(.166,.144,.212*s)
+                # Pin the braid and embroidery to the sampled folds of the
+                # moving cutaway, including the pointed tips of the train.
+                start=len(m.xyz)
                 ribbon(m,0,[p,p+v(.079,-.139,.058*s),q+.232*Y,q],
-                       [.087,.088,.106,.091],X,cloth,BLACK,fray=.016,piping=RUST)
-                for j in range(5):
-                    a = v(.176,.411+.091*j,(.14-.014*j)*s)
-                    line = [a+v(.009*cos(t),.042*sin(t),s*.022*cos(t)) for t in np.linspace(0,5.6,15)]
-                    curve(m,0 if j<2 else chest,line,2,BRASS if name=='vampire-lord' else IRON,7,Y,n=6,smooth=1)
+                       [.087,.088,.106,.091],X,cloth,BLACK,steps=36,fray=.016,piping=RUST)
+                trim=BRASS if name=='vampire-lord' else ASH
+                for j in (1,11):
+                    line=[m.xyz[start+13*k+j]+.001*X for k in range(37)]
+                    curve(m,0,line,2.6,trim,7,X,n=6,smooth=1)
+                for k in range(1,34,4):
+                    for t in SIDES:
+                        line=[m.xyz[start+13*(k+i)+6+t*j]+.002*X
+                              for i,j in ((0,0),(1,2),(2,3),(3,2),(3,1))]
+                        curve(m,0,line,(1,1.8,2,1.4,.5),trim,7,X,n=6,smooth=2)
             else:
                 p = v(.043,.484,s*.178)
                 ball(m,0,p,(.084,.093,.074),BELT,7,15,9)
@@ -650,6 +737,10 @@ def costume(m,chest,cloth,flesh):
 def pitchfork(m,grip,fork,axis,edge):
     collar(m,grip,fork-.055*axis,axis,.028,.108,IRON,METAL,RUST)
     winding(m,grip,fork-.183*axis,fork-.097*axis,.023,.024,BOOT,5)
+    for s in SIDES:
+        for i in range(4):
+            q=fork-(.015+i*.021)*axis+.027*s*Z
+            ball(m,grip,q,(.004,.004,.004),RUST,METAL,7,4)
     for i in (-1,0,1):
         d = edge*i
         path = [fork-.009*axis,fork+.044*d+.012*axis,

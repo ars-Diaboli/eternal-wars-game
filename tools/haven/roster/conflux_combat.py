@@ -155,7 +155,7 @@ def armillary(m,j):
         w = unit(w-u*(u@w))
         normal = np.cross(u,w)
         radius = .387+i*.019 if large else .356
-        n = 120 if large else 76
+        n = 152 if large else 96
         start = len(m.xyz)
         lips = [[],[]]
         stamps = []
@@ -165,7 +165,7 @@ def armillary(m,j):
             direction = u*cos(a)+w*sin(a)
             tangent = -u*sin(a)+w*cos(a)
             p = c+direction*radius
-            width = .036 if large else .004+.089*sin(t*tau/2)**1.39
+            width = .034 if large else .004+.107*sin(t*tau/2)**1.39
             sections = ((-1,0,BRONZE),(-.94,.008,GOLD),(-.84,.011,EDGE),(-.76,.007,BRONZE),
                         (-.65,.006,'6e412b'),(0,.009,'975f33'),(.65,.006,'8a5123'),
                         (.76,.007,BRONZE),(.84,.011,EDGE),(.94,.008,GOLD),(1,0,BRONZE),
@@ -176,19 +176,43 @@ def armillary(m,j):
                 m.join(start+(k-1)*len(sections),len(sections))
             for s in SIDES:
                 lips[int(s>0)].append(p+direction*.01+normal*s*width*.84)
-            if k%(10 if large else 8)==5 and width>.023:
-                stamps.append((p+.011*direction,tangent,normal,min(.028,width*.75)))
+            if k%(12 if large else 9)==5 and width>.023:
+                stamps.append((p+.012*direction,tangent,normal,min(.032,width*.75)))
         if not large:
             end = len(m.xyz)-len(sections)
             for k in range(1,len(sections)-1):
                 m.tris.extend([(start,start+k+1,start+k),(end,end+k,end+k+1)])
         for stamp in stamps:
             fleuron(m,band,*stamp)
-        for lip in lips:
-            path(m,band,lip,.0023,'ffdc8a',METAL,6,1)
+        # Recessed gold knotwork follows each curved plate, with curled edges
+        # and a bright rolled lip. Keep every detail on its rotating band.
+        for s,lip in zip(SIDES,lips):
+            path(m,band,lip,.0023,'ffdc8a',13,6,1)
+            scroll = []
+            for k,pt in enumerate(lip):
+                t = k/n
+                width = .034 if large else .004+.107*sin(t*tau/2)**1.39
+                a = t*tau*(18 if large else 6)
+                scroll.append(pt-s*width*(.32+.177*cos(a))*normal)
+                if width>.022 and k%6==0:
+                    bulb(m,band,pt-s*.148*width*normal,.0036,EDGE,13,8)
+            path(m,band,scroll,.00185,EDGE,13,6,2)
+            if not large:
+                # The Wisp keeps three broken fragments of the same cage.
+                root = 42
+                line = lip[root:root+13]
+                path(m,band,line,.0052,BRONZE,13,10,2,GOLD)
         p = c+radius*(u*cos(i*tau/3)+w*sin(i*tau/3))
-        bulb(m,band,p,.032,GOLD,METAL)
-        bulb(m,band,p+.024*unit(p-c),.016,EDGE,TEAM)
+        axis = unit(p-c)
+        m.loft(band,BRONZE,[(p+x*axis,d,d,h) for x,d,h in
+               ((-.009,.021,BRONZE),(.007,.032,BRONZE),(.012,.036,GOLD),
+                (.017,.033,EDGE),(.018,.022,BRONZE),(.025,.022,GOLD))],
+               28,13,axis,normal)
+        bulb(m,band,p+.024*axis,.018,EDGE,TEAM,18)
+        for k in range(6):
+            a = tau*k/6
+            out = cos(a)*normal+sin(a)*np.cross(normal,axis)
+            bulb(m,band,p+.018*axis+.026*out,.0043,EDGE,13,9)
         axis = unit(v(0,.48*(-1)**i,1))
         path(m,band,[c+(r+.033+i*.036)*(X*cos(a)+axis*sin(a))
                       for a in np.linspace(i*2.08,i*2.08+2.01,48)],.0037,IVORY,LIGHT,8,1)
@@ -197,8 +221,10 @@ def armillary(m,j):
 
 def cloth_panel(m,b,rows,paint,trim,frayed=False,body=False,braid=False):
     """Gravity folds tapering into the shoulders. Additional silhouette tabs share the hem."""
-    n = 104 if body else 76
-    layers = 5
+    wail = m.name=='banshee'
+    ghost = wail or m.name=='specter'
+    n = (104 if body else 76) if wail else (152 if body else 122)
+    layers = 5 if wail else 7
     start = len(m.xyz)
     rows = np.array(rows)
     slope = np.gradient(rows,axis=0)
@@ -212,20 +238,44 @@ def cloth_panel(m,b,rows,paint,trim,frayed=False,body=False,braid=False):
         for i in range(n+1):
             u = i/n
             a = slit+(tau-2*slit)*u
-            sway = sin(a*3+2*y)+.72*sin(a*5+5*y)
-            k = 15*a+1.01*sway
-            ridge = .074*cos(k)+.055*cos(2*k+.4)-.041*sin(a*8+y*3)
-            twist = a+.12*(1-y)*sin(a*2+3*y)*sin(u*tau/2)
+            sway = sin(a*3+2*y)+.62*sin(a*5+5*y)
+            k = 15*a+1.12*sway+.52*sin(y*8)
+            pinch = (.5-.5*cos(k))**3
+            ridge = .076*cos(k)-.054*pinch-.044*sin(a*8+y*3)+.019*sin(2*k+.4)
+            twist = a+.21*(1-y)*sin(a*2+3*y)*sin(u*tau/2)
             hem = (1-h/count)**4
             height = y+hem*(.025*sin(k*.5)**2+.02*sin(a*3)**2)
             if frayed:
-                height += hem*(.097*sin(1.12*i)**4+.034*sin(.68*i)**2)
+                height += hem*(.064*sin(.44*i)**6+.036*sin(.83*i)**2)
             p = v(x+r*(1+ridge)*cos(twist),height,w*(1+ridge)*sin(twist))
-            m.point(bone,p,trim if h==0 or (not body and i in (0,n)) else paint,CLOTH)
-            m.colours[-1] *= .83+2.63*ridge
+            if ghost:
+                p[0] -= (.196 if frayed else .088)*(1-y)**2
+            edge = not body and min(i,n-i) in (0,2)
+            m.point(bone,p,trim if h==0 or edge else paint,CLOTH)
+            m.colours[-1] *= .86+2.07*ridge-.131*pinch+.054*sin(8*y+5*a)
             if h and i:
                 a0 = start+(h-1)*(n+1)+i-1
                 m.tris.extend([(a0,a0+n+1,a0+1),(a0+1,a0+n+1,a0+n+2)])
+    if body and not wail:
+        # A diagonal fold falls beneath the clasp into a pointed front panel.
+        # Trace the surface through each row so the brow of the pleat remains
+        # attached while the chest leans independently of the skirt.
+        first = len(m.xyz)
+        width = 17
+        for h in range(3,count-4):
+            t = (h-3)/(count-8)
+            for i in range(width):
+                u = 2*i/(width-1)-1
+                col = (n*(.039*u+.012*sin(6*t)))%n
+                idx = start+h*(n+1)+int(col)
+                p = m.xyz[idx]+(col-int(col))*(m.xyz[idx+1]-m.xyz[idx])
+                out = v(cos(tau*col/n),0,sin(tau*col/n))
+                p = p+out*(.01+.009*cos(8*u+t*4))+Y*(.109*abs(u)**1.3*(1-t)**3)
+                dye = '89716a' if not ghost and i in (0,width-1) else paint
+                m.point(blend(0,b,min(1,p[1]/.61)),p,dye,CLOTH)
+                if i and h>3:
+                    j = first+(h-4)*width+i-1
+                    m.tris.extend([(j,j+width,j+1),(j+1,j+width,j+width+1)])
     if not body:
         edges = [m.xyz[start:start+n+1]]
         for k in (0,n):
@@ -234,8 +284,17 @@ def cloth_panel(m,b,rows,paint,trim,frayed=False,body=False,braid=False):
             if frayed and i==0:
                 continue
             path(m,b,line,.0039 if braid else .0027,trim,13 if braid else CLOTH,8,2)
+        if braid and not wail:
+            for s in SIDES:
+                scroll = []
+                for i in range(n+1):
+                    p = m.xyz[start+i]
+                    q = m.xyz[start+i+n+1]
+                    out = unit(v(p[0]-rows[0,1],0,p[2]))
+                    scroll.append(p+.005*out+(.58+.23*s*sin(tau*i/12))*(q-p))
+                path(m,b,scroll,.00165,trim,13,6,1,GOLD)
         if braid:
-            for i in range(3,n-2,3):
+            for i in range(3,n-2,6 if wail else 4):
                 p = m.xyz[start+i+n+1]
                 up = unit(m.xyz[start+i+2*(n+1)]-p)
                 right = unit(m.xyz[start+i+n+2]-p)
@@ -255,6 +314,15 @@ def stone(m,b,c,paint,magic=False):
             m.vane(b,c+.051*X,p,.014,X,('2c96f9','82ffaf','ffde48','f78d1b',
                                          'd11141','763ce6','3f1cd1','f34ab1')[i],IVORY,LIGHT,.13)
         bulb(m,b,p,.006,EDGE,13,9)
+    # Pierced bezels and radiating filigree between the gemstone and cloak.
+    for s in SIDES:
+        path(m,b,[c+v(.025,-.111,0),c+v(.025,0,s*.081),c+v(.025,.111)],
+             [.003,.005,.003],GOLD,13,8,2)
+        for i in range(5):
+            p = c+v(.02,.019*(i-2),s*(.083-.011*abs(i-2)))
+            line = [p,p+v(-.009,.013,s*.024),p+v(-.024,.031,s*.029),
+                    p+v(-.019,.044,s*.019),p+v(-.015,.035,s*.013)]
+            path(m,b,line,[.002,.003,.003,.002,.001],BRONZE,13,7,5,GOLD)
     bulb(m,b,c+v(.03,-.103),(.009,.025,.013),IVORY,TEAM)
 
 
@@ -436,8 +504,13 @@ def vestments(m,j):
             m.spike(head,'8c5a35',p,p+v(-.026,.041+.042*(i%2)),.013,13,12)
         for s in SIDES:
             p = v(.02,.933,.15*s)
-            m.loft(cape,'76462c',[(p-.033*Y,.126,.115),(p,.12,.099,BRONZE),
-                   (p+.05*Y,.089,.073),(p+.07*Y,.033,.031)],24,13,smooth=3)
+            # Shingled iron with a weathered bronze roll at the shoulder.
+            m.loft(cape,'54372f',[(p-.047*Y,.128,.129),(p-.037*Y,.129,.124,BRONZE),
+                   (p-.028*Y,.124,.119),(p,.119,.108,'56312b'),
+                   (p+.043*Y,.088,.078),(p+.063*Y,.031,.029)],24,13,smooth=3)
+            for i in range(8):
+                a = tau*i/8
+                bulb(m,cape,p+v(.128*cos(a),-.032,.121*sin(a)),.0056,BRONZE,13,8)
             fleuron(m,cape,p+.125*X,Z,Y,.035)
     else:
         hood = '61575b' if ghost else '837370' if mage else trim
@@ -471,6 +544,19 @@ def vestments(m,j):
                     path(m,head,braid,.002,border if ghost else 'b3824b',13 if mage else 7,7,1)
                 for p in lip[2:-1:4]:
                     bulb(m,head,p+.014*X,.0039,border,13 if mage else 7,9)
+        # Draped welts fan over the hood; on the plated helm they become
+        # fine raised flutes and two flanged visor rails.
+        for s in SIDES:
+            for k in range(4):
+                line = [c+v(.095-.012*k,.072-.022*k,.059*s),
+                        c+v(.061,.087-.022*k,s*(.064+.011*k)),
+                        c+v(-.014,.085-.025*k,s*(.078+.011*k)),
+                        c+v(-.076,.016-.026*k,s*(.098+.006*k)),
+                        c+v(-.139,-.086-.015*k,s*.102)]
+                size = .0052 if mage else .012
+                path(m,head,line,size*np.array([.22,.91,1,.84,.13]),
+                     BRONZE if mage else hood,13 if mage else CLOTH,10,7,
+                     GOLD if mage else border,.66)
         if mage:
             for s in SIDES:
                 for i in range(-5,6):
@@ -610,7 +696,7 @@ def tornado(m,j,kind,broad):
     base = {'air':'afb9c4','storm':'413851','efreet':'3c3140','fire':'ec4204'}[kind]
     lit = {'air':'f9f2ed','storm':'8a8493','efreet':'754233','fire':'ffb214'}[kind]
     samples = 84
-    slices = 68
+    slices = 96 if smoke else 68
     first = len(m.xyz)
     for k,t in enumerate(np.linspace(0,1,slices)):
         u = 14.7*t if smoke else 9.2*t
@@ -622,7 +708,7 @@ def tornado(m,j,kind,broad):
             fold = sin(4*a+sin(7*t))+.26*sin(11*a-4*t)+.18*cos(9*a+10*t)
             r = radius*(1+.168*fold)
             q = center+r*v(cos(twist),.097*cos(4*a),sin(twist))
-            m.point(blend(tail,chest,t*t),q,lit if fold>.76 else base,CLOTH)
+            m.point(blend(tail,chest,t*t),q,lit if fold>.76 else base,18 if smoke else CLOTH)
             m.colours[-1] *= .91+.18*fold
         if k:
             m.join(first+(k-1)*samples,samples)
@@ -637,8 +723,8 @@ def tornado(m,j,kind,broad):
             line.append(q)
             widths.append(.0005+.024*t*(.83+.24*sin(i*1.4+k*.63)))
         root = len(m.xyz)
-        hue = 'ff6012' if smoke and i%3==0 else lit
-        finish = LIGHT if hot or (smoke and i%3==0) else CLOTH
+        hue = 'ff671d' if smoke and i%2==0 else lit
+        finish = LIGHT if hot or (smoke and i%2==0) else CLOTH
         path(m,tail,line,np.array(widths)*(.24 if finish==LIGHT else .68),hue,finish,7,1,
              'ffdd49' if finish==LIGHT else base)
         # Distribute every longitudinal sample onto the same joints as the vortex.
@@ -648,7 +734,7 @@ def tornado(m,j,kind,broad):
             m.weights[idx] = (1-t*t,t*t,0,0)
     if smoke or air:
         for i in range(32 if broad else 17):
-            tier = 9+i*53//(32 if broad else 17)
+            tier = 9+i*(slices-15)//(32 if broad else 17)
             p = m.xyz[first+tier*samples+(i*31)%samples]
             swirl(m,blend(tail,chest,(tier/slices)**2),p,
                   width*tier/slices*(.32+.34*cos(i)**2),i,kind)
@@ -663,22 +749,53 @@ def breaker(m,j):
     m.loft(tail,'08717a',[(v(.012,.009),.473,.357),(v(-.063,.036),.328,.258),
            (v(-.089,.143),.158,.213),(v(-.104,.263),.125,.159),(v(-.077,.371),.088,.143),
            (v(-.043,.467),.119,.162),(v(-.043,.587),.162,.184)],44,15,smooth=5)
-    for i in range(38):
-        s = 2*i/37-1
-        z = s*.309
-        p = v(.403-.069*s*s,.015,z)
-        line = [p,v(.24,.044,z),v(.081,.116,z*.92),v(.093,.205,z*.82),
-                v(.158,.252,z*.73),v(.246,.232,z*.61),v(.277,.174,z*.53)]
-        for k,pt in enumerate(line):
-            pt[1] += .017*sin(i*1.59+k*.74)**2-.091*abs(s)*(k/6)**2
-        path(m,tail,line,[.006,.019,.042,.041,.032,.019,.001],
-             '0d8885' if i%2 else '0e656e',15,9,4,'a2fff5',.7)
+    # Sweep a breaking crest along the back of the advancing wave. The leading
+    # edge of the surge is a thin sheet, split into asymmetric fingers of foam.
+    def wave(u,t):
+        roll = .41+3.46*t+.26*sin(4*u+7*t)
+        radius = (.148-.056*t)*(1-.32*u*u)
+        dx = .025*sin(7*u+2*t)+.014*cos(16*u-t)
+        x = -.071-.069*cos(roll)-radius*sin(roll)+dx
+        y = .023+(.12+.082*sin(4*u+1.4)**2)*(1-.41*u*u)*sin(2.26*t)
+        y += .064*sin(t*3.1)+.011*t*sin(19*u+4*t)
+        z = (.327-.059*t)*u+.022*sin(7*t+3*u)
+        return v(x,y,z)
+    for i in range(41):
+        u = 2*i/40-1
+        line = [wave(u,t) for t in np.linspace(0,1,18)]
+        widths = [.002+.033*sin(.66+2.42*t)**.86*(1-.37*u*u)
+                  for t in np.linspace(0,1,18)]
+        path(m,tail,line,widths,'076970',15,10,2,'84d9ce',.87)
         if i%2:
-            bulb(m,tail,line[-1]+v(.02,-.029,.017*sin(i)),.008+.012*cos(i*4)**2,'85d5d4',15,10)
-    for i in range(13):
-        a = tau*i/13
-        path(m,blend(tail,chest,.26),[v(-.1+.12*cos(a+t*3),.106+.531*t,.164*sin(a+t*3))
-             for t in np.linspace(0,1,19)],.023,'056374',15,8,2,'1ce0c7')
+            tip = line[-1]
+            spray = [line[-3],tip,tip+v(.029,.011,.007*sin(i)),
+                     tip+v(.062,-.017,.014*sin(i)),tip+v(.079,-.048,.02*sin(i))]
+            path(m,tail,spray,[.009,.013,.008,.003,.0004],'26afa5',15,7,3,'b5fff8')
+            bulb(m,tail,spray[-1]+v(.01,-.023),.004+.005*cos(i)**2,'85d5d4',15,10)
+    for i in range(11):
+        a = i*tau/11
+        line = []
+        for t in np.linspace(0,1,32):
+            r = .073+.347*t
+            angle = a+.86*(1-t)+.19*sin(t*5+i)
+            line.append(v(-.067+.04*t,.023+.093*(1-t)**2)+r*v(cos(angle),0,.76*sin(angle)))
+        widths = .001+.011*np.sin(np.linspace(.02,3.14,32))
+        path(m,tail,line,widths,'0d827d',15,8,1,'93ece6',.55)
+    for i in range(19):
+        line = []
+        rim = []
+        width = []
+        for t in np.linspace(0,1,33):
+            a = tau*i/19+2.7*t+.31*sin(6*t+i)
+            outward = v(cos(a),0,sin(a))
+            r = .127+.042*cos(5.8*t)+.014*cos(16*t+i)+.022*t
+            p = v(-.105+.094*t,.096+.65*t)+r*outward
+            w = .00064+(.016+.032*sin(4*i)**2)*sin(3.14*t)**1.11
+            line.append(p)
+            rim.append(p+.9*w*outward)
+            width.append(w)
+        path(m,blend(tail,chest,.26),line,width,'056374',15,10,1,'1ce0c7',.63)
+        path(m,blend(tail,chest,.26),rim,np.array(width)*.105,'35bcb6',15,6,1,'a2f5e1')
 
 
 def rock(m,b,c,r,i,ice):
@@ -827,6 +944,12 @@ def torso(m,chest,r,h,kind,paint,lit,finish):
            (v(-.016,.698),r*.83,r*1.02),(v(-.012,h-.071),r*1.02,r*1.33),
            (v(-.008,h-.013),r*1.05,r*1.52,lit),(v(.008,h+.036),r*.83,r*1.13),
            (v(.018,h+.074),r*.52,r*.64),(v(.028,h+.114),r*.38,r*.39)],88,finish,smooth=8)
+    if kind in ('water','storm'):
+        # Ease the coalescing lower ribs into the wave or storm funnel.
+        for point in m.xyz[first:]:
+            taper = 1-.34*np.exp(-((point[1]-.488)/.149)**2)
+            point[0] *= taper
+            point[2] *= taper
     if kind not in ('fire','efreet','void','energy'):
         return
     x,y,z = np.array(m.xyz[first:]).T
@@ -911,6 +1034,125 @@ def crags(m,head,c,ice):
                     for j in range(3):
                         drift = r*(.71*d+.38*(j-1)*t+.26*Y*sin(k*3+j))
                         rock(m,head,p+drift,r*.28,j+5*k,False)
+
+
+def elemental_mantle(m,b,c,r,s,kind,paint,lit,finish):
+    """Build the shoulder defence from the substance of the elemental."""
+    side = s*Z
+    if kind in ('ice','earth'):
+        ice = kind=='ice'
+        # Overlapping strata break over the deltoid. The vertical faces of the
+        # shelves are darker than the wind-worn or ice-cleaved edges.
+        for layer in range(3):
+            start = len(m.xyz)
+            n = 72
+            for k,(h,radius,dye) in enumerate((
+                    (-.25,.78,paint),(-.19,1.08,paint),(-.089,1.12,lit),
+                    (.03,.98,paint),(.22,.88,lit),(.41,.44,lit))):
+                for i in range(n):
+                    a = -tau*i/n
+                    d = cos(a)*X+sin(a)*Z
+                    drift = .078*sin(5*a+layer)+.059*sin(11*a+.6*k)+.027*cos(23*a)
+                    center = c+r*(Y*(.84-.5*layer)+side*.23*layer-X*.24)
+                    p = center+r*(d*(radius+drift)+Y*(h-.32*s*sin(a)+drift+.04*cos(9*a)))
+                    m.point(b,p,dye,finish)
+                    m.colours[-1] *= .86+.17*cos(a*7+layer)+.1*sin(17*a)
+                if k:
+                    m.join(start+n*(k-1),n)
+            end = len(m.xyz)-n
+            for i in range(1,n-1):
+                m.tris.extend([(start,start+i+1,start+i),(end,end+i,end+i+1)])
+            for i in range(15):
+                a = i*tau/15+.73*layer
+                root = m.xyz[start+n+round(i*n/15)]
+                d = unit(v(cos(a),0,-sin(a)))
+                if ice:
+                    axis = unit(d+v(-.68,1.33+.36*sin(i*7),.38*s))
+                    length = r*(.64+.47*sin(3*i+layer)**2)
+                    m.loft(b,'398eb3',[(root-r*.18*axis,.32*r,.28*r),
+                           (root+.46*length*axis,.26*r,.23*r,'81d1dd'),
+                           (root+.76*length*axis,.14*r,.15*r,'bdf5ff'),
+                           (root+length*axis,.01*r,.01*r,'f9ffff')],6,15,axis,d)
+                else:
+                    for k in range(3):
+                        p = root+r*(.081*k*d+.12*Y*sin(k*2+i))
+                        rock(m,b,p,r*(.31-.093*k),i+layer*7+k,False)
+        return
+    if kind in ('air','storm','water'):
+        # Windward shoulder flows into a bank of cloud rather than a stack of
+        # round boulders. Water crests over the same bank in ripples of spray.
+        water = kind=='water'
+        for i in range(15):
+            phase = i*.49
+            strip = []
+            rim = []
+            widths = []
+            for t in np.linspace(0,1,25):
+                a = .71+2.01*t+.23*sin(6*t+phase)
+                direction = cos(phase*.42)*Y+sin(phase*.42)*side
+                p = c+r*(1.68*cos(a)*X+sin(a)*1.21*direction)
+                p += r*v(-1.04*t*t,-.34*t+.29*sin(7*t+phase),s*.32*t)
+                radius = .00045+r*(.14+.15*cos(i)**2)*sin(3.14*t)**.86
+                strip.append(p)
+                rim.append(p+.84*radius*direction)
+                widths.append(radius)
+            path(m,b,strip,widths,paint,finish,9,2,lit,.68)
+            path(m,b,rim,np.array(widths)*.15,lit,finish,6,1,'b6fbf3' if water else paint)
+        return
+    if kind in ('energy','void'):
+        # Fractured circlets follow the upper arm. Preserve the negative space
+        # through each arc and expose a bright edge at the two broken ends.
+        for j in range(2):
+            axis = unit(v(.22,-1,.48*s))
+            u = unit(np.cross(axis,X))
+            w = np.cross(axis,u)
+            hub = c+r*axis*(.61+1.41*j)
+            for i in range(3):
+                start = len(m.xyz)
+                edges = [[],[]]
+                n = 8
+                for k in range(25):
+                    t = k/24
+                    a = i*tau/3+1.58*t+.74*j
+                    out = cos(a)*u+sin(a)*w
+                    p = hub+r*(1.37-.17*j)*out
+                    section = ((-.21,.0),(-.19,.06),(-.16,.038),(.16,.038),
+                               (.19,.06),(.21,.0),(.17,-.045),(-.17,-.045))
+                    for h,d in reversed(section):
+                        q = p+r*(axis*(h+.046*sin(8*t+i))+d*out)
+                        m.point(b,q,BRONZE if abs(h)<.17 else GOLD,13)
+                    if k:
+                        m.join(start+n*(k-1),n)
+                    for edge,sign in zip(edges,SIDES):
+                        edge.append(p+r*(.061*out+(.19*sign+.046*sin(8*t+i))*axis))
+                end = len(m.xyz)-n
+                for k in range(1,n-1):
+                    m.tris.extend([(start,start+k+1,start+k),(end,end+k,end+k+1)])
+                for edge in edges:
+                    path(m,b,edge,.0017,EDGE,13,6,1)
+                glint = [(p+q)*.5 for p,q in zip(*edges)]
+                path(m,b,glint,.0017,'8bcdff' if kind=='energy' else 'c998f3',LIGHT,6,1)
+        return
+    if kind in ('fire','efreet'):
+        # A guard of updrafts streams from the elbow and shoulder into the
+        # flame crest. Efreet keeps a bank of cinders behind his bare torso.
+        smoke = kind=='efreet'
+        for k in range(19):
+            a = tau*k/19
+            d = cos(a)*X+sin(a)*Z
+            trail = []
+            for t in np.linspace(0,1,22):
+                p = c+r*(d*(.89+.31*sin(4*t+k)) + Y*(-.61+1.79*t))
+                p += r*t*v(-.87-.26*sin(11*t+a),.43*cos(7*t+a),.21*sin(k+11*t))
+                if smoke:
+                    p -= .98*r*X
+                trail.append(p)
+            widths = .00048+r*(.09+.18*sin(2*k)**2)*np.sin(np.linspace(.1,3.14,22))**1.23
+            path(m,b,trail,widths,'463641' if smoke else 'fca512',
+                 CLOTH if smoke else LIGHT,8,2,'81412b' if smoke else 'f4430a',.57)
+            if not smoke or k%4==0:
+                path(m,b,[p+w*d for p,w in zip(trail,widths)],widths*.099,
+                     'fff6ac',LIGHT,6,1,'ff5403')
 
 
 def incarnate(m,j):
@@ -1034,6 +1276,7 @@ def incarnate(m,j):
         t = r*(.66 if giant else .52 if spectral or hot else .59)
         bulb(m,arm,a,(1.09*t,1.14*t,1.03*t),lit,finish,24)
         bulb(m,hand,b,(.67*t,.74*t,.68*t),paint,finish,16)
+        elemental_mantle(m,arm,a,t,s,kind,paint,lit,finish)
         contours(m,arm,a,b,t,kind,paint,lit,finish)
         contours(m,hand,b,palm,t*.91,kind,paint,lit,finish,True)
         if kind in ('earth','ice'):
@@ -1087,9 +1330,24 @@ def incarnate(m,j):
                     (-.04,.086,'278fa1'),(.025,.081,'176574'),(.03,.081,BRONZE),
                     (.031,.091,GOLD),(.039,.091,EDGE),(.044,.075,BRONZE))],32,METAL,d,Z)
             across = unit(np.cross(d,Z))
+            # Raised cloisonné bands frame the turquoise enamel and sit
+            # proud of the chain's articulated eye.
+            tangent = np.cross(d,across)
+            for k in SIDES:
+                line = []
+                for theta in np.linspace(0,tau,181):
+                    out = cos(theta)*across+sin(theta)*tangent
+                    height = .018*k*sin(10*theta)-.007
+                    line.append(p+(.084-.084*height)*out+height*d)
+                path(m,hand,line,.0028,GOLD,13,7,1)
+                hoop(m,hand,p+(.028*k-.007)*d,across,tangent,.085-.002*k,.003,GOLD,13,58)
             for i in range(10):
-                out = cos(i*tau/10)*across+sin(i*tau/10)*np.cross(d,across)
-                bulb(m,hand,p+.084*out,.008,EDGE,13,9)
+                out = cos(i*tau/10)*across+sin(i*tau/10)*tangent
+                u = np.cross(d,out)
+                hub = p+.086*out-.007*d
+                bulb(m,hand,hub,.008,EDGE,13,12)
+                hoop(m,hand,hub,u,d,.011,.002,BRONZE,13,18)
+            hoop(m,chain,p-.082*Y,Y,X,.027,.008,GOLD,13,24)
             for i in range(5):
                 hoop(m,chain,p-Y*(.097+.041*i),Y,X if i%2 else Z,.028,.006,BRONZE,13,19)
                 if i%2==0:
@@ -1323,12 +1581,42 @@ def artillery(m,j):
             for t in np.linspace(0,tau,7)[:-1]:
                 fleuron(m,arm,.433*elbow+.567*hand+.056*(w*cos(t)+y*sin(t)),
                         y*cos(t)-w*sin(t),u,.036)
+            # Fine rolled edges, peened studs and deep umber patina.
+            for k in range(10):
+                a = tau*k/10
+                out = w*cos(a)+y*sin(a)
+                for t in (.36,.76):
+                    p = elbow+t*(hand-elbow)+(.065-.014*t)*out
+                    bulb(m,arm,p,.0047,EDGE,13,8)
             path(m,chest,[v(-.012,.799,s*.151),v(.071,.729,s*.133),v(.119,.683)],
                  [.016,.024,.017],BRONZE,METAL,13,8,GOLD)
+        else:
+            # Sinewy forearm, with bony hooked guards on the outer edge.
+            axis = unit(hand-elbow)
+            out = unit(s*Z-axis*(axis@(s*Z)))
+            cross = np.cross(axis,out)
+            for tooth in range(5):
+                p = elbow+.097*tooth*(hand-elbow)+.039*out
+                q = p-.071*axis+.026*out+.02*sin(2*tooth)*cross
+                path(m,arm,[p+.023*axis,p,.56*p+.44*q,q],
+                     [.008,.015,.008,.001],paint,16,9,5,shade)
     if large:
         hoop(m,chest,v(.133,.652),Y,Z,.039,.008,GOLD)
-    # Twisted cord and staggered strips of tanned hide.
+    # A heavily worn leather belt supports the weighted strips. Its wide
+    # outline follows the hips, leaving room for the high forward thigh.
     waist = v(-.096,.44)
+    m.loft(0,'402820',[(waist+Y*h,x,z,paint) for h,x,z,paint in
+           ((-.061,.159,.162,'301c17'),(-.055,.165,.161,'7b4d2e'),
+            (-.042,.156,.154,'604331'),(-.014,.14,.139,'493123'),
+            (.009,.131,.126,'72432e'),(.016,.123,.114,'342117'))],32,7,smooth=2)
+    for k in range(14):
+        a = tau*k/14
+        out = v(cos(a),0,sin(a))
+        p = waist+.151*out-.031*Y
+        m.tube(0,BRONZE,p-.006*out,p+.006*out,.009,.006,8,13)
+    for k in (0,1):
+        p = waist+v(.157,-.038,.052*k-.026)
+        hoop(m,0,p,Y,Z,.023,.004,BRONZE,13,16)
     for i in range(3):
         line = [waist+.137*v(cos(t),0,sin(t))+.009*Y*sin(18*t+i*tau/3)
                 for t in np.linspace(0,tau,121)]
@@ -1338,11 +1626,38 @@ def artillery(m,j):
         d,w = v(cos(t),0,sin(t)),v(-sin(t),0,cos(t))
         line = [waist+d*(.132+.058*u)+Y*u*(-.192+.07*sin(3*i))+w*.02*sin(i+5*u)
                 for u in np.linspace(0,1,9)]
-        path(m,0,line,[.022,.031,.034,.032,.034,.026,.021,.012,.001],
-             '6b4732',TEAM if i in (0,10) else 7,10,3,'2f201c',.41)
+        # With the grain of the hide: convex fluting, a curled return at
+        # each side, a split point, and darkened edges cut by hand.
+        start = len(m.xyz)
+        section = ((-1,0),(-.83,.12),(0,.22),(.83,.12),(1,0),(.72,-.09),(-.72,-.09))
+        for k,p in enumerate(line):
+            width = (.027+.009*sin(2*i+1)**2)*(1-.91*(k/8)**5)
+            direction = unit(w+.37*sin(2*i+k*.41)*d)
+            for x,z in section:
+                col = '43281e' if z<=0 else '815337' if i%2 else '64402b'
+                m.point(0,p+width*(x*direction+z*d)+.021*abs(x)*Y*(k/8)**4,
+                        col,TEAM if i in (0,10) else 7)
+            if k:
+                m.join(start+(k-1)*len(section),len(section))
+        last = len(m.xyz)-len(section)
+        for k in range(1,len(section)-1):
+            m.tris.extend([(start,start+k+1,start+k),(last,last+k,last+k+1)])
+        if i%2:
+            path(m,0,[p+.009*d for p in line],.0017,'8b6441',7,5,1,'523024')
     r = .127 if large else .079
     bulb(m,throw,ball,r,'ff9816',LIGHT,32)
-    embers(m,throw,ball-.58*r*Y,r*2.35,21)
+    # Flames sweep around the cupped palm and lash outwards toward the shot.
+    # Limit the highest tongues near the Magog's lower jaw.
+    embers(m,throw,ball-.52*r*Y,r*(1.55 if large else 2.45),15)
+    for i in range(17):
+        line = []
+        for t in np.linspace(0,1,16):
+            a = 2.4*i+1.6*t+.31*sin(t*7+i)
+            d = v(cos(a),0,sin(a))
+            q = ball+r*(d*(.82+.26*sin(t*3.14))+(.02+.39*t)*X+(1.45*t-.6)*Y)
+            line.append(q+r*t*t*v(.27*sin(2*i),.31*sin(i),.42*sin(i+6*t)))
+        widths = .0004+r*(.022+.101*sin(i*7)**2)*np.sin(np.linspace(.03,3.14,16))**1.31
+        path(m,throw,line,widths,'ffe8a3',LIGHT,7,1,'ff3b0a',.58)
     for k in range(8):
         line = [ball+r*v(cos(t)*sin(u),-cos(u),sin(t)*sin(u))
                 for u in np.linspace(.1,2.95,30) for t in (tau*k/8+u*1.41,)]
@@ -1406,6 +1721,12 @@ def brood(m,j):
         t = k/6
         line = [surface(t,a) for a in np.linspace(0,tau,71)]
         path(m,sac,line,.009,'704422' if fel else '824036',METAL if fel else 14,9,1)
+        # Paired ridges protect the flexible membrane between successive
+        # lobes. The Fel variant carries linked bronze collars and eyelets.
+        for side in SIDES:
+            line = [surface(t+.013*side,a)+.005*v(0,-sin(a),cos(a))
+                    for a in np.linspace(0,tau,71)]
+            path(m,sac,line,.0045,GOLD if fel else shell,13 if fel else 14,6,1)
         if fel:
             for s in SIDES:
                 p = surface(t,0 if s>0 else tau/2)+.016*s*Z
@@ -1448,7 +1769,28 @@ def brood(m,j):
             p = v(x,y)
             line = [p,p+v(-.016,.021,s*r*.56),p+v(-.067,.049,s*r*.92),
                     p+v(-.119,.067,s*r),p+v(-.183,.074,s*r*.82)]
-            path(m,chest,line,[.011,.02,.018,.016,.004],shell,16,14,5,paint,.67)
+            # Each ridge caps a scalloped thoracic plate. The suture below
+            # stays visible between plates, narrowing as the carapace bends.
+            first = len(m.xyz)
+            n = 21
+            for y in range(8):
+                t = y/7
+                for x in range(n):
+                    u = x/(n-1)
+                    a = min(3,int(4*u))
+                    q = line[a]+(line[a+1]-line[a])*(4*u-a)
+                    out = v(cos(1.95*u),0,s*sin(1.95*u))
+                    crest = sin(t*3.14)
+                    lift = .007+.009*crest+.003*sin(5*u+i)+.002*cos(34*u+i)
+                    q += lift*out+v(0,-t*(.049+.008*cos(6*u+i)+.014*(1-u)**5))
+                    q += .019*t*(1-u)*X*(1 if i>3 and i<8 else -.44)
+                    m.point(chest,q,shell if y in (0,7) else paint,16)
+                    m.colours[-1] *= .57+.39*crest+.11*cos(21*u+i)
+                    if x and y:
+                        k = first+(y-1)*n+x-1
+                        faces = [(k,k+1,k+n),(k+1,k+n+1,k+n)]
+                        m.tris.extend(faces if s>0 else [f[::-1] for f in faces])
+            path(m,chest,line,[.009,.014,.013,.012,.004],shell,16,14,5,paint,.67)
             path(m,chest,[u+v(.012,-.009,s*.006) for u in line],
                  [.004,.007,.006,.004,.001],light,16,8,5,shell)
             if fel and i%2==0:
@@ -1463,6 +1805,16 @@ def brood(m,j):
         contours(m,upper,a,b,.039,'demon',paint,light,10)
         contours(m,hand,b,wrist,.031,'demon',paint,light,10)
         fingers(m,hand,wrist,s,shell,16,.041,True)
+        # Shell epaulettes follow the deltoid and crook of the elbow.
+        for joint,p,q,r in ((upper,a,b,.052),(hand,b,wrist,.037)):
+            axis = unit(q-p)
+            for k in range(7):
+                angle = tau*k/7
+                u = unit(np.cross(axis,X))
+                out = u*cos(angle)+np.cross(axis,u)*sin(angle)
+                line = [p+r*(.4*out-.57*axis),p+r*out,
+                        p+.27*(q-p)+.96*r*out,p+.46*(q-p)+.69*r*out]
+                path(m,joint,line,[.006,.013,.011,.0007],shell,16,9,5,light,.59)
         # Each pair has its own diagonal stride. The centre pair alternates
         # left and right labels on the inherited rig.
         for i in range(3):
@@ -1474,6 +1826,19 @@ def brood(m,j):
             path(m,joint,[a,.57*a+.43*b+.026*Y,b],
                  [.05,.046,.032],shell,16,18,6,paint)
             bulb(m,shin,b,.042,shell,16,16)
+            # Joined carapace plates taper towards the spurred insect feet.
+            axis = unit(d-b)
+            out = unit(s*Z-axis*(axis@(s*Z)))
+            for k in range(5):
+                t = .027+.113*k
+                point = b+t*(d-b)
+                size = .047-.0041*k
+                m.loft(shin,shell,[(point+axis*h,size*r,size*r,col) for h,r,col in
+                       ((-.022,.88,shell),(-.006,1.04,shell),(.004,1.1,light),
+                        (.022,1.,paint),(.05,.71,shell))],14,16,axis,out)
+                path(m,shin,[point+.7*size*out,point+size*out,
+                     point+1.52*size*out-.019*axis],
+                     [.009,.012,.0006],shell,16,8,4,light)
             path(m,shin,[b,.71*b+.29*d,.33*b+.67*d,d,tip],
                  [.041,.043,.019,.023,.008],paint,16,18,6,shell)
             for k in SIDES:

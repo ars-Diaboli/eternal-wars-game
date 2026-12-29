@@ -3,8 +3,8 @@ from math import cos, exp, sin, tau
 
 import numpy as np
 
-from roster.academy_sculpt import (Forge, articulated_glove, breastplate, plate_fit,
-                                   pauldron, sabaton, sweep)
+from roster.academy_plate import arm, cuirass, leg
+from roster.academy_sculpt import Forge, articulated_glove, plate_fit, sweep
 from skin import (BRONZE, EDGE, FUR, GOLD, LIGHT, METAL, SIDES, X, Y, Z,
                   colour, curved_sections, unit, v)
 
@@ -13,10 +13,10 @@ ICE, SILVER, WOOL, IRON = '85ceff', 'd4deeb', '938e92', '59515d'
 
 
 def golden_guardian(m, spine, head, limbs):
-    forge = Forge(m, False)
+    forge = Forge(m, True)
     forge.mat = BRASS
     forge.plate, forge.trim, forge.dark, forge.bright = 'da9738','f5ba52','4a2817','ffde78'
-    breastplate(forge, spine)
+    cuirass(forge, spine)
     c = v(.031, 1.063)
     # Bell-shaped dome drawn in at the temples. The rolled edge casts a
     # shadow on the enamel and the blue slit ends at two raised hinge pins.
@@ -47,30 +47,25 @@ def golden_guardian(m, spine, head, limbs):
     forge.shell(head, c, [(-.094,.124,.121,BRONZE),(-.081,.126,.124,EDGE),
                 (-.075,.125,.122,forge.plate),(-.006,.118,.115,forge.plate),
                 (.0,.118,.115,GOLD),(.002,.109,.106,forge.dark)], n=56)
-    forge.shell(spine, v(0,.935), [(-.039,.176,.175,BRONZE),(-.027,.179,.182,GOLD),
-                (-.02,.18,.18,EDGE),(.018,.156,.159,forge.plate),(.021,.158,.162,GOLD),
-                (.028,.157,.16,EDGE),(.032,.144,.147,BRONZE)], peak=-.018, n=56)
     forge.studs(head, c-.053*Y, .124,.121,18)
-    forge.studs(spine, v(0,.714), .206,.223,24,.042)
+    forge.studs(spine, v(0,.939), .184,.19,20,-.021)
+    forge.studs(spine, v(0,.559), .184,.199,20,-.019)
     for s in SIDES:
         thigh, shin, foot, upper, fore, grip = limbs[s]
-        sabaton(forge, s, thigh, shin, foot)
-        pauldron(forge, s, upper, fore, grip)
+        leg(forge, s, thigh, shin, foot)
+        arm(forge, s, upper, fore, grip)
         articulated_glove(forge, s, fore, grip, False)
-        forge.foliage(spine,v(.185,.84,.127*s),unit(X+s*.53*Z),.104)
-        a,b = m.joints[upper][2],m.joints[fore][2]
-        forge.foliage(upper,a+v(.149,.003,s*.046),X,.106)
-        forge.foliage(fore,b+v(.144,-.118,s*.016),unit(X+.53*Y),.112)
     # Blue enamel in a raised, eight-pointed compass, curved to the cuirass.
-    p = v(.225,.822)
+    p = v(.249,.817)
     for j in range(8):
         a = tau*j/8
         u = cos(a)*Z+sin(a)*Y
         length = .111 if j%2 == 0 else .069
-        tip = p+u*length-.026*(length/.111)**2*X
+        tip = p+u*length-.046*(length/.111)**2*X
         m.vane(spine,p-.021*u,tip,.027,X,BRONZE,EDGE,BRASS,.26)
         m.vane(spine,p-.014*u+.012*X,tip+.006*X,.019,X,'20377b','437ad2',METAL,.29)
-    forge.boss(spine,p+.017*X,X,.016)
+    forge.boss(spine,p+.015*X,X,.017)
+    m.oval(spine,'294ca1',p+.03*X,(.008,.013,.013),14,METAL)
     plate_fit(m, head, limbs, False)
     # The gold sentinel has longer legs, a cylindrical helm and less of
     # a brim than the iron sentinel. Keep the brow clear of the collar.
@@ -347,10 +342,6 @@ def regalia(m, spine, sash, mantle, weapon, pivot, axis, storm):
                 scale = 1 if t<0 else .69
                 p = center+.032*s*normal+.147*scale*t*edge-.091*scale*axis
                 knot(m,weapon,p,axis,edge,normal*s,.025*scale,.18*scale)
-        if storm:
-            # Engraved edging falls with the animated cloak.
-            path = [v(-.115-.28*t,.935-.72*t,(.195+.108*t)*s) for t in np.linspace(0,1,22)]
-            sweep(m,mantle,'c4964c',path,[.007]*22,8,BRASS,EDGE)
     fit_clansman(m, spine, weapon, storm)
 
 

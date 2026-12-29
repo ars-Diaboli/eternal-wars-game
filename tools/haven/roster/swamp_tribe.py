@@ -1,11 +1,11 @@
 """Marsh hunters and ritualists, their carved masks, shellwork and equipment."""
-from math import cos, sin, tau
+from math import cos, pi, sin, tau
 
 import numpy as np
 
 from skin import (BELT, BOOT, BRONZE, CLOTH, DARK, EDGE, FUR, IVORY, LIGHT, LINEN, METAL,
                   SHADOW, SIDES, X, Y, Z, blend, unit, v)
-from .swamp_anatomy import BLOOD, INK, MOSS, SCALE, eye, fang, horn, moss, plume, scute, stud
+from .swamp_anatomy import strip, BLOOD, INK, MOSS, SCALE, eye, fang, horn, moss, plume, scute, stud
 
 TIMBER, LEATHER = 6, 7
 
@@ -15,15 +15,15 @@ def shell(m, bone, p, d, r, shield=False):
     d=unit(d)
     w=unit(np.cross(d,Y))
     def surface(t,a):
-        depth=.61-.44*t*t+.029*sin(23*a+5*t)*t
+        depth=.62-.48*t*t+(.034*sin(17*a+6*t)+.014*cos(29*a+7*t))*t
         return p+r*(depth*d+t*(1.12*cos(a)*Y+sin(a)*w))
-    steps=96 if shield else 52
-    for i in range(17):
-        t=.024+.061*i
+    steps=144 if shield else 76
+    for i in range(33):
+        t=.012+.031*i
         for j in range(steps):
             a=tau*j/steps
             q=surface(t,a)
-            shade='ded4ae' if i%4!=3 else 'b9a880'
+            shade=('b5a27c' if sin(17*a+6*t)<-.45 else 'd7c6a6') if t<.79 else ('6f6b3b' if cos(7*a)>0 else '908559')
             m.point(bone,q,shade,CLOTH)
         if i:
             m.join(len(m.xyz)-2*steps,steps)
@@ -36,17 +36,21 @@ def shell(m, bone, p, d, r, shield=False):
         a=t*2.39*tau
         radius=.038+.89*t*t
         q=surface(radius,a)
-        spiral.append((q,r*(.038+.091*t*t)))
-    horn(m,bone,spiral,'b09360','f6e2b9',CLOTH,12)
+        spiral.append((q,r*(.027+.046*t*t)))
+    horn(m,bone,spiral,'967e56','eadabc',CLOTH,12)
     if shield:
-        for i in range(22):
-            a=tau*i/22
-            path=[(surface(t,a+.46*t),.003+.008*t) for t in (.23,.49,.73,.96)]
+        for i in range(17):
+            a=tau*i/17
+            path=[(surface(t,a-.35*t),.001+.006*t) for t in np.linspace(.31,1,7)]
             horn(m,bone,path,'8b8454','c8af7b')
             q=surface(.94,a)
             fang(m,bone,q,q+.143*(q-p)+.011*d,.014,'bdb08e',.006*d)
-            if i%4==0:
-                moss(m,bone,q,.089,1,3)
+            if q[1]<p[1]+.045:
+                moss(m,bone,q,.086+.051*sin(3*a),1,4)
+            for k in range(5):
+                t=.58+.079*k
+                q=surface(t,a-.35*t+.091)
+                scute(m,bone,q,d,Y,.014,.011,'b5a483','e1d1a2',CLOTH)
 
 
 def spear(m,bone,base,end,barbed):
@@ -74,6 +78,20 @@ def spear(m,bone,base,end,barbed):
             for side in SIDES:
                 fang(m,bone,q,q-.049*axis+side*(.053-.009*i)*w,.014,'ddc696',
                      .009*side*w,METAL)
+    # Turned ferrule, twisted sinew and a bevel forged down the central rib.
+    for sign in SIDES:
+        path=[]
+        for t,r in rings[1:-1]:
+            path.append((end+t*axis+sign*.5*r*z,.102*r))
+        horn(m,bone,path,'866e40','ecdda9',METAL,8)
+    for t in (-.105,-.014):
+        q=end+t*axis
+        m.loft(bone,BRONZE,[(q+b*axis,r,r,c) for b,r,c in
+               [(-.009,.014,BOOT),(-.007,.021,'c39b59'),(.002,.021,'81613b'),
+                (.004,.022,'dbbc74'),(.007,.017,BOOT)]],18,METAL,axis,z)
+    path=[(end+(-.101+.088*t)*axis+.021*(cos(27*t)*w+sin(27*t)*z),.0025)
+          for t in np.linspace(0,1,43)]
+    horn(m,bone,path,'8b6734','caa76a',LEATHER,6)
     moss(m,bone,end-.089*axis,.138,1,4)
     return end+.169*axis
 
@@ -123,6 +141,21 @@ def relic(m,joint,hand,fork,head,doctor):
                     13,CLOTH,smooth=3)
                 fang(m,joint,q-.021*Y,q-.092*Y,.016,IVORY,.013*s*X)
     shell(m,joint,head,unit(.67*X+Z),.104)
+    for i in range(4):
+        t=.21+i*.209
+        q=(1-t)*base+t*fork
+        path=[(q+(.033*u-.012)*axis+.031*(cos(15*u)*X+sin(15*u)*Z),.004)
+              for u in np.linspace(0,1,26)]
+        horn(m,joint,path,'6d472b','c49d5b',LEATHER,6)
+    # Braided branches grip the shell. Bone charms hang from the fork.
+    for s in SIDES:
+        for i in range(3):
+            path=[]
+            for t in np.linspace(0,1,14):
+                a=t*3.23-1.6
+                q=head+v(.109*s*cos(a),.13*sin(a),.042+.013*sin(12*t+i))
+                path.append((q+.01*v(s*cos(12*t+i),.19,i-1),.01*(1-.83*t*t)))
+            horn(m,joint,path,'52391f','c8a265',TIMBER,7)
 
 
 def hood(m,h,spine,doctor):
@@ -230,9 +263,48 @@ def hood(m,h,spine,doctor):
 
 def attire(m,spine,mantle,doctor,warrior):
     caster=mantle is not None
+    # Ragged hanging panels, stitched at the belt and split for the stride.
+    for j in range(18):
+        a=tau*(j+.37)/18
+        d=cos(a)*X+sin(a)*Z
+        u=np.cross(Y,d)
+        p=v(-.036,.502)+.159*d
+        length=.287+.043*sin(j*2.7)+(.083 if caster else 0)-.101*abs(d[2])
+        for i in range(14):
+            t=i/13
+            q=p+(.103*sin(2*t)+.021*t)*d-length*t*Y+.017*sin(6*t+j)*u
+            for k in range(11):
+                x=k/5-1
+                pleat=.007*cos(6*x+t*2)+.003*cos(12*x+j)
+                r=.041+.013*sin(pi*t)-.028*t**3
+                fringe=(.009*cos(16*x+j)+.024*abs(x))*t**6
+                c='783931' if doctor else '66512f' if caster else '554b2f'
+                tone='aa8959' if k in (1,9) or i==12 else c
+                m.point(spine, q-x*r*u+pleat*d+fringe*Y,tone,LEATHER)
+            if i:
+                strip(m,11)
+        if warrior:
+            for i in range(4):
+                t=i/4
+                q=p+(.028+.102*sin(2*t))*d-(.009+.18*t)*Y
+                scute(m,spine,q,d,Y,.063,.048,'495752','928868',METAL,13)
     for s in SIDES:
         z=s*Z
         if caster:
+            # A wide gathered shoulder fan with a strand of carved skulls.
+            for j in range(10):
+                a=.27*j
+                d=cos(a)*X+sin(a)*z
+                p=v(-.028,.815)+.213*d
+                for row in range(3):
+                    q=p-.062*row*Y+.018*row*d
+                    tip=q-.158*Y-.092*X+.048*d+.023*sin(j+row)*Y
+                    plume(m,mantle,q,tip,.05,d,'463530' if doctor else '534940',
+                          '8e3b37' if doctor else 'b4a797',.55)
+                if doctor and j%2==0:
+                    skull(m,mantle,p+.028*d,.037,d)
+                elif not doctor:
+                    moss(m,mantle,p+.022*d,.194+.057*cos(j),s,3)
             # Frayed hems, woven bindings, shell charms and a hanging gourd.
             for j in range(14):
                 a=v(.083-.026*j,.799)+(.169+.037*sin(j*2.4))*z
@@ -317,7 +389,17 @@ def hunter(m, spine, paint, warrior):
             path.append((q,.019,.009))
             if i%3==0:
                 stud(m,spine,q+.008*X,X,.009,'926e43','614f2f')
-        m.loft(spine,'533b22',path,10,LEATHER,Y+.8*z,z)
+        m.loft(spine,'533b22',path,16,LEATHER,Y+.8*z,z)
+        for side in SIDES:
+            edge=[(q+.016*side*unit(z-.8*Y)+.008*X,.0025) for q,_,_ in path]
+            horn(m,spine,edge,'8d6840','b08a55',LEATHER,6)
+        if warrior:
+            for i in range(4):
+                for j in range(6):
+                    a=.47*j-.8
+                    q=v(.032,.845-.04*i)+(.149+.023*i)*z
+                    d=unit(cos(a)*X+sin(a)*z+.78*Y)
+                    scute(m,spine,q+.092*d,d,Y-.12*X,.055,.041,'50645e','a49670',METAL,14)
 
 
 def build(m, caster, doctor, warrior):

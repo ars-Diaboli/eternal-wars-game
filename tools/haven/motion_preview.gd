@@ -1,4 +1,4 @@
-# Run from Game after importing. Pass an output directory and optionally six creature IDs.
+# Run from Game after importing. Optionally pass groups of six IDs after the directory.
 # Encode frame%04d.jpg from frame 0 at 24 fps. Each group takes ten seconds.
 extends SceneTree
 
@@ -196,15 +196,19 @@ func record_group(ids: Array, page: int, destination: String, paint: ShaderMater
 
 func render():
     var args := OS.get_cmdline_user_args()
-    if args.size() != 1 and args.size() != 7:
-        push_error("Pass an output directory and optionally six catalogue IDs")
+    if args.is_empty() or (args.size() - 1) % 6 != 0:
+        push_error("Pass an output directory and optionally groups of six catalogue IDs")
         quit(1)
         return
     var paint := ShaderMaterial.new()
     paint.shader = load("res://shared/shaders/battle_creature.gdshader")
     paint.set_shader_parameter("creature_livery", load("res://shared/textures/creature_livery.png"))
     paint.set_shader_parameter("creature_panels", load("res://shared/textures/creature_panels.png"))
-    var groups := GROUPS if args.size() == 1 else [Array(args.slice(1))]
+    var groups: Array = []
+    for offset in range(1, args.size(), 6):
+        groups.append(Array(args.slice(offset, offset + 6)))
+    if groups.is_empty():
+        groups = GROUPS
     for page in groups.size():
         if not await record_group(groups[page], page, args[0], paint):
             quit(1)

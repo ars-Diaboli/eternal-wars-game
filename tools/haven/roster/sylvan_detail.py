@@ -134,35 +134,80 @@ def membrane(m, joint, high, upper, root, axis, width, across, normal, edge):
             cord(m, joint, edge, vein, [.004,.003,.003,.002,.0017,.0012], METAL, 5, 2, MALT)
 
 
+def shoulder_wrap(m,chest,green,trim,high,druid,archer):
+    """Bias-cut shoulder yoke, split to allow each bow arm to clear the cloak."""
+    fur = druid and high
+    paint = colour('5e4331' if fur else green)
+    for s in SIDES:
+        def surface(t,h):
+            a = (.86 if archer else .17)+(2.28 if archer else 2.97)*t
+            d = v(cos(a),0,s*sin(a))
+            edge = .754+.121*cos(a)-.024*sin(9*t)
+            if archer:
+                edge += .124*(1-t)**3
+            ripple = sin(29*t+1.6*h)+.38*cos(51*t+3*h)
+            r = (.193+.061*sin(a)+.016*ripple)*(1-h)+.088*h
+            r += .039*sin(3.14*h)+.008*cos(6*tau*h+2*t)
+            y = edge*(1-h)+(.932-.015*cos(a))*h
+            return v(r*d[0],y+.051*sin(3.14*h)-.007*ripple*(1-h),r*d[2])
+        for i in range(53):
+            for j in range(23):
+                p = surface(i/52,j/22)
+                hue = trim if not fur and (j in (0,2,21) or i==0) else paint*(.93+.18*cos(j*1.6))
+                k = m.point(chest,p,hue,FUR if fur else CLOTH)
+                if i and j:
+                    m.tris.extend([(k-24,k-1,k),(k-24,k,k-23)] if s>0 else
+                                  [(k-24,k,k-1),(k-24,k-23,k)])
+        if not fur:
+            for h in (.014,.131,.49):
+                cord(m,chest,trim if h<.1 else green,[surface(i/52,h) for i in range(53)],
+                     .004 if h<.1 else .008,CLOTH,8,1,LINEN if h<.1 else None)
+            for i in range(13):
+                p = surface((i+.24)/13,.181)
+                q = surface((i+.8)/13,.058)
+                m.vane(chest,p,q,.008,unit(v(p[0],.1,p[2])),trim,LINEN,CLOTH)
+        if not archer:
+            d = unit(X+.48*s*Z)
+            p = v(.127,.867,.079*s)
+            jewel(m,chest,p,d,.029,trim,MALT if not high else EMERALD)
+            cord(m,chest,trim,[p,p+v(.009,-.016,-.037*s),v(.145,.841)],.004,METAL)
+
+
 def mantle(m, bone, green, trim, high, druid):
     """Let the embroidery follow the waves and the raised hem of the cape."""
     def fold(u, t):
-        hem = .052+.122*u*u+.032*sin(11*u)
-        rib = .022*cos(16.75*u+1.4*t)+.009*sin(35*u-2.7*t)
-        return v(-.113-(.265-.44*u*u)*(1-t)**1.39+rib+.142*t*u*u,
-                 hem+t*(.938-hem), u*(.322-.171*t+rib))
+        hem = .062+.122*u*u+.032*sin(11*u)
+        rib = .032*cos(16.75*u+1.4*t)+.014*sin(35*u-2.7*t)+.006*cos(57*u+4*t)
+        wrap = .21 if druid else .117
+        x = -.103-(.312-.43*u*u)*(1-t)**1.39+rib+wrap*u**6*(1-.31*t)
+        return v(x,hem+t*(.921-hem)+.021*sin(14*u+4*t)*(1-t),
+                 u*(.349-.165*t+rib)-.054*u**9)
     base = colour(green)
     braid = GOLD if high and druid else trim
-    for i in range(65):
-        u = i/32-1
+    for i in range(97):
+        u = i/48-1
         start = len(m.xyz)
-        for j in range(25):
-            t = j/24
-            tint = braid if (i in (1,63) or j == 1) else base*(.89+.19*cos(16.75*u+1.4*t))
+        for j in range(35):
+            t = j/34
+            tint = braid if (i in (0,3,93,96) or j in (0,2)) else base*(.89+.19*cos(16.75*u+1.4*t))
             m.point(bone, fold(u,t), tint, CLOTH)
         if i:
-            for b in range(start, start+24):
-                a = b-25
+            for b in range(start, start+34):
+                a = b-35
                 m.tris.extend([(a,b,b+1),(a,b+1,a+1)])
     cord(m, bone, braid, [fold(i/32-1,0) for i in range(65)], .0035, CLOTH, 6, 1)
     for s in SIDES:
         cord(m, bone, braid, [fold(s,i/24) for i in range(25)], .0047, CLOTH)
-        for i in range(13):
-            p = fold(.947*s,.052+i*.056)
-            q = fold(.861*s,.096+i*.056)
-            m.vane(bone,p,q,.008,-X,braid,LINEN,CLOTH,.61)
-            if high:
-                m.vane(bone,p,p+v(.004,.031,-.018*s),.007,-X,braid,GOLD,CLOTH,-.39)
+        for i in range(20):
+            t = .015+i*.046
+            p = fold(.967*s,t)+.003*s*Z
+            for sign in SIDES:
+                q = fold((.967+.027*sign)*s,t+.038)+.003*s*Z
+                m.vane(bone,p,q,.009,s*Z,braid,LINEN,CLOTH,.61)
+        for i in range(19):
+            p = fold(s*(i+.1)/19,.017)-.003*X
+            q = fold(s*(i+.9)/19,.043)-.003*X
+            m.vane(bone,p,q,.008,-X,braid,LINEN,CLOTH,.39)
 
 
 def abdomen(m, chest, torso):
@@ -238,6 +283,17 @@ def dress_torso(m, chest, waist, breadth, coat, trim, high, raw, fey, druid):
             lens(m,0,trim,v((waist+.028)*cos(a),.565,.131*sin(a)),
                  n,.006,.007,.004,METAL,sides=12)
     if raw:
+        # A rough overlapping hide apron below the broad leather belt.
+        for i in range(-5,6):
+            a = .275*i
+            d = v(cos(a),0,sin(a))
+            root = v(0,.543)+.129*d
+            tip = v(-.018,.304+.037*sin(i*3.1)+.035*abs(sin(a)))+.212*d
+            leaf_panel(m,0,root,tip,d,.053,'6d5842' if i%2 else '564834','918064',LEATHER,.022)
+            for j in range(5):
+                q = tip+.009*(j-2)*np.cross(Y,d)
+                cord(m,0,'70563d',[.43*root+.57*q+.027*d,q,q-.023*Y+.004*d],
+                     [.007,.005,.0004],FUR,6,3,MALT)
         for s in SIDES:
             cord(m,chest,'ce9975',[v(.016,.916,.029*s),v(.071,.873,.054*s),
                  v(.064,.875,.125*s),v(.009,.878,.178*s)],
@@ -249,6 +305,18 @@ def dress_torso(m, chest, waist, breadth, coat, trim, high, raw, fey, druid):
     jewel(m,chest,v(waist+.056,.772),X,.025 if fey else .032,trim)
     if fey:
         for s in SIDES:
+            hue = 'b7c4d2' if high else '657426'
+            for i in range(4):
+                q = v(.018,.845-.032*i,(.116-.006*i)*s)
+                tip = v(.117-.008*i,.768-.038*i,.007*s)
+                leaf_panel(m,chest,q,tip,unit(X+.64*s*Z),.031,hue,trim,
+                           METAL if high else CLOTH,.042)
+            for i in range(6):
+                a = .159+i*.497
+                d = v(cos(a),0,s*sin(a))
+                q = v(.003,.627)+.092*d
+                tip = v(-.008,.468+.022*cos(4*a))+.173*d
+                leaf_panel(m,0,q,tip,d,.041,hue,trim,METAL if high else CLOTH,.013)
             path = [v(-.046,.85,.079*s),v(-.032,.887,.082*s),v(.004,.903,.086*s),
                     v(.047,.883,.079*s),v(.069,.857,.065*s),v(.092,.817,.032*s)]
             cord(m,chest,coat,path,[.008,.011,.011,.01,.009,.004],CLOTH,12,4)
@@ -258,14 +326,49 @@ def dress_torso(m, chest, waist, breadth, coat, trim, high, raw, fey, druid):
                 m.tube(chest,trim,a,a+v(.011,-.049,-.09*s),.003,n=12,finish=METAL)
     if not druid:
         for s in SIDES:
+            if not fey:
+                # The harness follows the rib cage. Its flared lower edge
+                # slides behind the belt when the spine twists.
+                body = {'blade-dancer':'615849','war-dancer':'44523b',
+                        'satyr-warrior':'72503a','hunter':'95694a',
+                        'arcane-archer':'a4a594'}[m.name]
+                for i in range(4):
+                    a = v(.012,.865-.052*i,(breadth+.017-.012*i)*s)
+                    tip = v(waist+.066-.013*i,.769-.049*i,.005*s)
+                    n = unit(X+.64*s*Z)
+                    leaf_panel(m,chest,a,tip,n,.049,body,trim,METAL if high else LEATHER,.046)
+                    for j in (1,2):
+                        t = .15*j
+                        q = a+t*(tip-a)+n*(.046*sin(3.14*t)+.008)
+                        lens(m,chest,trim,q,n,.0044,.0044,.003,METAL,sides=8)
+                for i in range(4):
+                    a = .19+i*.523
+                    d = v(cos(a),0,s*sin(a))
+                    root = v(0,.553)+.14*d
+                    tip = v(-.031*s,.397+.041*sin(a*4))+.218*d-.038*s*Z
+                    leaf_panel(m,0,root,tip,d,.068,body,trim,METAL if high else LEATHER,.027)
             for i in range(3):
                 p = v(.022,.854-.049*i,breadth*.91*s)
                 end = v(waist+.038-.007*i,.768-.039*i,.018*s)
                 cord(m,chest,trim,[p,(p+end)*.5+v(.023,.007,.024*s),end],
                      [.002,.0036,.001],METAL,7,5)
         return
+    for i in range(113):
+        a = tau*i/112
+        d = v(cos(a),0,sin(a))
+        for j in range(23):
+            t = j/22
+            r = .127+.124*t+.014*sin(17*a+1.4*t)+.009*cos(29*a-2*t)
+            q = v(-.029*t,.558-.498*t+.013*cos(a*7)*t)+r*d
+            k = m.point(0,q,trim if j==21 else '746046' if high else '826647',CLOTH)
+            if i and j:
+                m.tris.extend([(k-24,k-23,k),(k-24,k,k-1)])
     for s in SIDES:
         path = [v(.113,.574,.039*s),v(.15,.417,.052*s),v(.183,.249,.086*s),v(.213,.087,.104*s)]
+        for i in range(3):
+            root = v(.144-.031*i,.571,(.044+.044*i)*s)
+            q = v(.219-.036*i,.061+.01*i,(.096+.051*i)*s)
+            leaf_panel(m,0,root,q,unit(X+.46*i*s*Z),.067,coat,trim,CLOTH,.028)
         cord(m,0,trim,path,.006,CLOTH,8,7)
         for i in range(11):
             p = sample(path,i/12)
@@ -517,8 +620,8 @@ def blade(m, grip, hand, axis, length, trim):
     # A fullered blade. Follow both steel bevels through the rising tip.
     profile = [v(0,0,.024),v(.33,-.01,.022),v(.64,-.006,.023),v(.79,.002,.021),
                v(.935,.027,.013),v(1,.058,.0008)]
-    for i in range(38):
-        x,y,w = sample(profile,i/37)
+    for i in range(64):
+        x,y,w = sample(profile,i/63)
         p = hilt+axis*x*length+up*y
         k = len(m.xyz)
         for s in SIDES:
@@ -528,6 +631,16 @@ def blade(m, grip, hand, axis, length, trim):
                 m.point(grip,p+s*(w*u*up+thick*side*min(1,w/.019)),paint,METAL)
         if i:
             m.join(k-14,14)
+    for s in SIDES:
+        edge = []
+        for j in range(46):
+            x,y,w = sample(profile,j/46)
+            edge.append(hilt+x*axis*length+up*(y+.43*w)+s*.0085*side*min(1,w/.019))
+        cord(m,grip,GOLD if gold else PALE,edge,.0017,METAL,6,1)
+        leaf_panel(m,grip,hilt+.017*side*s,hilt+.111*axis+.011*s*side,
+                   s*side,.019,BRONZE if gold else STEEL,trim,METAL,.004)
+        leaf_panel(m,grip,hilt-.019*axis,hilt+.035*axis+.081*s*up,side,
+                   .017,trim,IVORY,METAL,.009)
     if gold:
         for s in SIDES:
             for i in range(8):
@@ -566,6 +679,11 @@ def satyr_weapon(m,chest,grip,h,s,high):
                 m.vane(grip,mid+.029*normal+.068*d,mid+.027*normal+.15*d,
                        .015,normal,BRONZE,MALT,METAL,.33)
         lens(m,grip,BRONZE,mid+.024*normal,normal,.079,.079,.051,METAL,sides=32)
+        for i in range(8):
+            a = i*tau/8
+            d = Y*cos(a)+side*sin(a)
+            leaf_panel(m,grip,mid+.039*normal+.056*d,mid+.038*normal+.169*d,
+                       normal,.021,'87643b',GOLD,METAL,.008)
         jewel(m,grip,mid+.073*normal,normal,.024,GOLD,MALT)
         return
     axis = unit(X-.49*Y)
@@ -597,6 +715,8 @@ def satyr_weapon(m,chest,grip,h,s,high):
             cord(m,grip,UMBER,[end-.106*axis+.022*d,p+.044*d,p+.065*d+.017*axis],
                  [.006,.02,.011],TIMBER,9,4,MALT)
             band(m,grip,'9f7652',p+.066*d+.017*axis,d,.008,.0018,count=10)
+            cord(m,grip,'50311d',[end-.064*axis+.035*d,p+.057*d,end+.151*axis+.047*d],
+                 [.003,.005,.002],TIMBER,7,5,'855834')
 
 
 def bow_limb(m,bow,nock,string,centre,curve,bend,tip,axis,up,high):
@@ -613,6 +733,12 @@ def bow_limb(m,bow,nock,string,centre,curve,bend,tip,axis,up,high):
         line = [p+.98*s*w*Z for p,depth,w in profile]
         cord(m,bow,GOLD,line,.0025,METAL,7,5)
         jewel(m,bow,line[3],s*Z,.009,trim)
+        for i in (2,3,4):
+            q = line[i]
+            finish = SILVER if high else MALT
+            leaf_panel(m,bow,q,line[i+1],s*Z,.014,finish,GOLD,METAL,.004)
+            cord(m,bow,trim,[q,q+.031*axis+.029*up,q+.057*up],
+                 [.004,.003,.001],METAL,7,4)
     for p,r in ((curve+.021*axis,.024),(tip,.008),(centre+.077*up,.016)):
         band(m,bow,trim,p,up,r,.0035)
     m.tube(bow,LINEN,tip,string,.0018,n=12,tip=nock)
@@ -654,3 +780,11 @@ def totem(m,grip,hand,axis,crown,tip,high):
                  [.014,.023,.013,.001],TIMBER,12,5,IVORY)
     for i in range(3):
         band(m,grip,GOLD if high else BRONZE,crown-i*.029*Y,axis,.054-.005*i,.005)
+    for i in range(7):
+        a = i*tau/7
+        d = v(cos(a),0,sin(a))
+        root = crown-.131*Y+.026*d
+        q = crown+.017*Y+.064*d
+        leaf_panel(m,grip,root,q,d,.032,IVORY if high else WOOD,GOLD if high else MALT,TIMBER,.024)
+        cord(m,grip,PALE if high else WOOD,[root,q,q+.041*Y-.005*d,q+.078*Y+.019*d],
+             [.005,.015,.008,.001],TIMBER,12,4,EDGE if high else LINEN)

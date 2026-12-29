@@ -130,6 +130,8 @@ weapons and wings out of the frame. Check full figures as well to judge head
 size, neck placement and the balance of shoulders, waist and legs.
 Use `--hands` for a close view of the posed right grip or talon. Inspect it
 from both sides and during the strike to check the weapon contact.
+Use `--equipment` to compare the torso, belt, weapon grips and hanging cloth
+at a consistent scale. Mounted knights are framed around the rider's seat.
 
 Check the game and editor from the adventure camera after changing meshes or joints. The editor
 fixture loads the full catalogue. The two game fixtures include a repeated archer and both camera turns.
@@ -149,7 +151,7 @@ full draw at 0.12 seconds in the exported clips. The travel clip shows a 1.5-uni
 in place. In combat the distance and duration determine stride count and wing cadence.
 
 After importing, render a 24 fps contact sheet sequence. The default groups show 18 creatures.
-Append six space-separated catalogue IDs to review a specific group. Idle plays at its
+Append space-separated catalogue IDs in groups of six to review specific creatures. Idle plays at its
 authored speed. The other actions play slowly for inspection.
 
 ```powershell

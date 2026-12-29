@@ -789,7 +789,7 @@ def bat_wing(m, wing, fore, fan, root, elbow, hub, s, elite):
             t=t*(1-.18*f*t**4)
             return (1-u)*rib(i-1,t)+u*rib(i,t)-v(.016,.017,.052*s)*f*sin(2.94*t)
         n=unit(np.cross(web(1,.59)-web(0,.59),web(.5,.9)-hub))
-        nu,nt=12,19
+        nu,nt=24,30
         start=len(m.xyz)
         stride=(nu+1)*(nt+1)
         for sign in SIDES:
@@ -797,12 +797,21 @@ def bat_wing(m, wing, fore, fan, root, elbow, hub, s, elite):
                 for k in range(nu+1):
                     u,t=k/nu,.042+.958*j/nt
                     p=web(u,t)
+                    # Longitudinal folds follow the pull of each finger,
+                    # thinning and fraying at the free edge of the web.
+                    ripple=sin(u*32+2.7*t+.82*sin(13*t+u))
+                    tension=sin(17*u+1.6*t+.6*i)
+                    fold=ripple*.003+tension*.006
+                    p+=n*(fold*4*u*(1-u)*t)
+                    if i<5:
+                        p+=Y*(t**9*.012*sin(19*u+2.7*i)*sin(u*tau*.5))
                     if i==5:
                         joint=blend(fan,fore,u*t*1.74) if t<.51 else blend(fan,wing,u*t)
                     else:
                         joint=fan
                     dye=membrane if 1<k<nu-1 else '362328'
-                    m.point(joint,p+.006*sign*n,dye,9)
+                    jx=m.point(joint,p+.004*sign*n,dye,9)
+                    m.colours[jx]*=.78+.11*ripple+.14*tension+.27*t*t
         for j in range(nt):
             for k in range(nu):
                 a=start+j*(nu+1)+k
@@ -814,6 +823,18 @@ def bat_wing(m, wing, fore, fan, root, elbow, hub, s, elite):
         for a,b in zip(border,border[1:]+border[:1]):
             m.tris.extend([(a,b,a+stride),(b,b+stride,a+stride)])
         if i<5:
+            for sign in SIDES:
+                # Smaller veins branch toward the curved trailing edge.
+                for j in range(3):
+                    u=.19+.26*j
+                    path=[web(.04+.014*j,.18),web(.12*u,.34),web(.58*u,.59),
+                          web(.81*u,.74),web(u,.96)]
+                    cord(m,fan,[p+.004*sign*n for p in path],
+                         [.004,.004,.003,.002,.00043],'492b30',SKIN,7,'754441')
+                    q=path[2]+.004*sign*n
+                    cord(m,fan,[q,web(.62*u+.12,.69)+.005*sign*n,
+                         web(.73*u+.17,.86)+.004*sign*n],
+                         [.0024,.0016,.00039],'543034',SKIN,6,'7b4c42')
             for k in range(4):
                 t=.244+.12*k
                 cord(m,fan,[web(.02,t),web(.158,t+.091),web(.27,t+.127),web(.386,t+.241)],
@@ -831,3 +852,16 @@ def sting_plate(m, bone, a, b, r, venom):
         out=s*Z
         cord(m,bone,[a+.88*r*out,.5*(a+b)+1.16*r*out,b+1.23*r*out],
              [.005,.013,.002],INK,SCALES,9,venom)
+    d=unit(b-a)
+    across=np.cross(d,Z)
+    for i in range(10):
+        angle=tau*i/10
+        out=Z*cos(angle)+across*sin(angle)
+        path=[a+.83*r*out,a+.26*(b-a)+1.068*r*out,
+              a+.59*(b-a)+1.19*r*out,a+.84*(b-a)+1.127*r*out,
+              b+.89*r*out]
+        cord(m,bone,path,[.002,.005,.007,.004,.001],INK,SCALES,8,'945442')
+        if i%2==0:
+            p=path[2]
+            cord(m,bone,[p-.016*out,p+.012*out,p+.044*d+.028*out],
+                 [.019,.013,.0007],venom,SCALES,10,'a57e65')

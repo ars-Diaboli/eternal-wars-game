@@ -2392,6 +2392,10 @@ def thane_face(m, spine, skin, storm):
 
 
 def thane_weapon(m, joint, p, axis, storm):
+    if m.detail:
+        from roster.clan_gear import polearm
+        polearm(m, joint, p, axis, storm)
+        return
     # The edge lies in the same inclined plane as the haft and its two grips.
     normal = unit(np.cross(axis, Y))
     edge = unit(np.cross(normal, axis))
@@ -2539,6 +2543,13 @@ def thane(m, spine):
         m.vane(sash,v(.198,.567,.042*s),v(.237,.226,.043*s),
                .012,X,hem,GOLD,METAL,.77)
     mantle = m.bone('Mantle', spine, v(-.113,.989))
+    if m.detail:
+        from roster.clan_gear import outfit
+        from roster.highlands import regalia
+        m.round_lofts()
+        outfit(m, mantle, storm)
+        regalia(m, spine, sash, mantle, weapon, pivot, axis, storm)
+        return
     base = v(-.371,.17) if storm else v(-.231,.697)
     m.loft(mantle, coat if storm else '81746f',
            [(base,.071,.32,hem if storm else '534b4a'),
@@ -2548,7 +2559,3 @@ def thane(m, spine):
             (.55*base+v(-.073,.407),.082,.255),
             (v(-.108,.983),.061,.208)],18,CLOTH if storm else FUR,folds=.26)
     m.vane(mantle,v(-.17,.958),base-.083*X+.034*Y,.071,-X,ROYAL,COBALT,TEAM,.37)
-    if m.detail:
-        from roster.highlands import regalia
-        m.round_lofts()
-        regalia(m, spine, sash, mantle, weapon, pivot, axis, storm)

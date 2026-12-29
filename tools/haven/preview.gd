@@ -8,6 +8,7 @@ const HEIGHT := 2.12
 var palettes := {}
 var busts := false
 var hands := false
+var equipment := false
 
 func _initialize():
     var source := FileAccess.open(get_script().resource_path.get_base_dir().path_join("panels.csv"), FileAccess.READ)
@@ -101,7 +102,7 @@ func fit(model: Node3D, camera: Camera3D, center: Vector2):
     var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
     var transforms: Array[Transform3D] = []
     var skull := -1
-    if busts:
+    if busts and not equipment:
         # Use the central head of a hydra and the near head of a twin dragon.
         for joint in ["Skull_C", "Skull_C_elf", "Skull_C_0", "Skull_R", "Ram_C", "Bite_C", "Gaze_C"]:
             skull = rig.find_bone(joint)
@@ -176,6 +177,22 @@ func fit(model: Node3D, camera: Camera3D, center: Vector2):
             var point := view * position
             bounds = Rect2(Vector2(point.x, point.y) - Vector2.ONE * width * .5, Vector2.ONE * width)
             break
+    if equipment:
+        # A constant bind-space window keeps clothing at the same scale before
+        # and after a sculpt, even when the weapon extends past the figure.
+        var battle_unit := rig.get_bone_global_rest(0).origin.y / .39
+        var rider := rig.find_bone("Rider_C")
+        var neck := rig.find_bone("Neck_C")
+        # Follow a lunge or leap without zooming out to fit the full weapon.
+        var focus := rig.get_bone_global_pose(0) * (Vector3(.045, .287, 0.) * battle_unit)
+        var span := .86 * battle_unit
+        if rider >= 0:
+            focus = rig.get_bone_global_pose(rider).origin + Vector3(.045, .16, 0.) * battle_unit
+            span = .72 * battle_unit
+        elif neck >= 0 and rig.find_bone("Haunch_L") >= 0:
+            focus = rig.get_bone_global_pose(neck) * (Vector3(.055, .09, 0.) * battle_unit)
+        var point := view * focus
+        bounds = Rect2(Vector2(point.x, point.y) - Vector2.ONE * span * .5, Vector2.ONE * span)
     var scale_factor := minf(1.75 / bounds.size.x, 1.65 / bounds.size.y)
     model.scale = Vector3.ONE * scale_factor
     var offset := center - bounds.get_center() * scale_factor
@@ -189,7 +206,10 @@ func render():
     busts = args.has("--busts")
     if busts:
         args.remove_at(args.find("--busts"))
-    busts = busts or hands
+    equipment = args.has("--equipment")
+    if equipment:
+        args.remove_at(args.find("--equipment"))
+    busts = busts or hands or equipment
     var tiers := ["", "detail/"]
     for flag in ["--guards", "--combat"]:
         if args.has(flag):

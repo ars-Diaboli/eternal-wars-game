@@ -162,58 +162,115 @@ def fastener(m, bone, p, normal, radius=.004, metal=GOLD):
 
 
 def shoe(m, foot, ankle, s, steel, plated):
-    # Transverse sections follow the instep. A separate welt runs around the toe.
-    first = len(m.xyz)
-    m.loft(foot, BOOT, [(ankle+v(.043, y), x, z, col) for y, x, z, col in [
-        (-.055,.097,.043,SHADOW), (-.052,.101,.046,'35251c'),
-        (-.046,.102,.046,'483729'), (-.043,.101,.046,'906645'),
-        (-.041,.099,.044,'4e3929')]], 40, LEATHER)
+    """Last, layered welt, heel and upper. Dimensions in millimetres before fitting."""
+    base = ankle-.055*Y
+    angel = m.name in ('radiant-spirit', 'seraph')
+    gilded = angel or m.name == 'sacred-warrior'
+    leather, edge = {
+        'monk': ('62412c','846042'), 'priest': ('4f3428','9f7243'),
+        'archer': ('734c31','a97449'), 'marksman': ('633d25','996746'),
+        'crusader': ('684630','8a5a38'), 'zealot': ('452f22','74523a'),
+    }.get(m.name, ('583b29','8d6546'))
+    # x, height above ground and width across the last. The ball extends a
+    # little farther on the great-toe side. The toe stays almost level.
+    profile = np.array([
+        (-56,27,4),(-54,42,15),(-49,57,25),(-39,78,33),(-23,96,39),
+        (-7,104,40),(10,100,39),(23,91,37),(34,80,36),(43,71,35),
+        (54,62,36),(64,56,39),(73,52,42),(85,49,44),(96,48,44),
+        (108,47,43),(119,46,39),(130,44,32),(137,41,24),(142,36,13),(144,29,5)])
+    def measure(x):
+        return (np.interp(x,profile[:,0],profile[:,1]), np.interp(x,profile[:,0],profile[:,2]))
+
+    def point(x, a, k=1., rise=0):
+        h,w = measure(x)
+        top = max(0,cos(a))
+        # A rounded top transitions into nearly vertical sides above the welt.
+        y = 16+(h-16)*top**1.13 + min(0,cos(a))*6
+        return base+.001*v(x,y+top*rise,w*k*sin(a)*(1+.103*min(0,cos(a))))
+
+    # Separate sole layers, slightly raised through the instep. Keeping the
+    # heel and ball as level contact patches avoids balancing on a single edge.
     start = len(m.xyz)
-    shape = [(-.054,-.02,.022,.012),(-.044,-.008,.037,.031),
-             (-.019,.001,.044,.04),(.012,.008,.051,.041),
-             (.041,-.005,.039,.037),(.068,-.014,.028,.039),
-             (.10,-.021,.021,.042),(.127,-.024,.018,.032),
-             (.14,-.024,.013,.017),(.142,-.024,.009,.005)]
-    m.loft(foot, '684930', [(ankle+v(x,y), ry, rz) for x,y,ry,rz in shape],
-           24, LEATHER, X, Y, smooth=4)
-    for p in m.xyz[start:]:
-        p[1] = max(p[1], ankle[1]-.044)
+    n = 48
+    m.loft(foot,SHADOW,[(base+.001*v(44,y),.001*(101+d),.001*(44+d),c)
+        for y,d,c in ((0,-2,'251918'),(2,0,'39251e'),(6,.5,'422f22'),(7,0,SHADOW),
+                      (9,.4,'5e4129'),(11,.8,edge),(13,.7,edge),(15,-.4,BOOT))],n,LEATHER)
+    for i,p in enumerate(m.xyz[start:]):
+        x = (p[0]-base[0])*1000
+        # Broader heel and ball, pinched waist, sloping heel breast.
+        p[2] += (p[2]-base[2])*(.41*np.exp(-((x+38)/28)**2)
+                -.155*np.exp(-((x-34)/27)**2)+.212*np.exp(-((x-111)/28)**2))
+        u = np.clip((x-3)/10,0.,1.)*np.clip((72-x)/39,0.,1.)
+        p[1] += .007*u*(1-.83*(i//n)/7)
+
+    def shell(rows, finish, n=24):
+        start = len(m.xyz)
+        for j,(x,k,rise,col) in enumerate(rows):
+            for i in range(n):
+                a = tau*i/n
+                pos = point(x,a,k,rise)
+                if finish==METAL:
+                    # Flared instep. Each plate's narrow binding turns down
+                    # toward the sole. Give the crown a slight central arris.
+                    pos[0] += .0028*max(0,cos(a))**3
+                    pos[1] += .0022*max(0,cos(a))**14
+                m.point(foot,pos,col,finish)
+            if j:
+                m.join(start+n*(j-1),n)
+        last = len(m.xyz)-n
+        for i in range(1,n-1):
+            m.tris.extend([(start,start+i+1,start+i),(last,last+i,last+i+1)])
+
+    shell([(x,1.,0,leather if not plated else DARK) for x in profile[:,0]],LEATHER)
     if plated:
-        for i in range(5):
-            x = .023+i*.021
-            y = .005-.009*i
-            h = .051-.008*i
-            w = .045-.002*cos(i)
-            m.loft(foot, steel, [(ankle+v(x+dx,y-.005*j), h*k, w*k, tint)
-                                 for j,(dx,k,tint) in enumerate([
-                                     (-.008,.92,DARK),(-.005,1,steel),
-                                     (.011,1.04,steel),(.015,1.05,GOLD),(.017,.99,BRONZE)])],
-                   28, METAL, X, Y)
-            fastener(m, foot, ankle+v(x,y-.006,s*w), s*Z, .003)
-        m.loft(foot, steel, [(ankle+v(.117,-.026),.019,.043,BRONZE),
-                             (ankle+v(.135,-.024),.017,.036),
-                             (ankle+v(.145,-.022),.013,.018),
-                             (ankle+v(.149,-.021),.008,.004)], 26, METAL, X, Y, smooth=3)
+        if angel:
+            steel = 'd2b178'
+        bright = 'ebce88' if gilded else 'd7c6a9'
+        rim = 'bb8a4d' if gilded else '948066'
+        # One enclosing heel cup and six progressively flatter sliding lames.
+        # All are measured on the same last so leather cannot break through.
+        shell([(x,1.052,3,steel if x<4 else rim) for x in (-56,-54,-49,-39,-23,-7,4,8)],METAL)
+        for i,(rear,front) in enumerate(((1,33),(28,51),(46,70),(65,89),(84,108),(103,126))):
+            shell([(rear,1.019,1,DARK),(rear+2,1.036,2,steel),
+                   ((rear+front)/2,1.065,4,steel),(front-3.1,1.087,5,steel),
+                   (front-2.3,1.093,5.6,rim),(front-.6,1.093,5.6,bright),
+                   (front,1.063,4,BRONZE),(front+.4,1.02,1,DARK)],METAL,22)
+            if i<5:
+                fastener(m,foot,point(front-7,1.39*s,1.073,4),s*Z,.0028,rim)
+        shell([(x,k,d,col) for x,k,d,col in (
+            (120,1.024,2,DARK),(124,1.049,3,steel),(130,1.08,4,steel),
+            (137,1.105,4,steel),(142,1.128,4,steel),(144,1.13,3,rim))],METAL)
     else:
-        for i in range(4):
-            x, y = .038+.01*i, .036-.008*i
-            for sign in SIDES:
-                m.tube(foot,'ad865a',ankle+v(x,y-.009,.023*sign),
-                       ankle+v(x+.01,y-.015,-.022*sign),.0025,n=8,finish=LEATHER)
-        for i in range(28):
-            a = tau*i/28
-            p = ankle + v(.043+.101*cos(a),-.043,.046*sin(a))
-            u = v(-.101*sin(a),0,.046*cos(a))
-            m.tube(foot,'c09c71',p-.052*u,p+.052*u,.0013,n=6)
-    if plated:
-        # Roll the lower edge of articulated sabatons under the welt. Compress
-        # the hidden portion instead of flattening its cap into zero-area faces.
-        for p in m.xyz[start:]:
-            p[1] += .87*max(ankle[1]-.041-p[1],0)
-    for p in m.xyz[first:]:
+        # A folded tongue beneath two stitched eyestays. The laces cross
+        # in three sections following the curvature of the vamp.
+        for sign in SIDES:
+            for a,b in zip((22,32,43,54,65),(32,43,54,65,77)):
+                m.tube(foot,edge,point(a,sign*.679),point(b,sign*.679),
+                       .0025,n=7,finish=LEATHER)
+            for i in range(4):
+                x = 26+10*i
+                a = point(x,.55*sign,1.032,2)
+                b = point(x+4,.28*sign,1.03,4)
+                c = point(x+7,-.21*sign,1.03,4)
+                d = point(x+10,-.55*sign,1.032,2)
+                for u,vv in ((a,b),(b,c),(c,d)):
+                    m.tube(foot,'af8053' if sign>0 else '815c3d',u,vv,.0019,n=6,finish=LEATHER)
+                fastener(m,foot,a,unit(Y+sign*Z),.0027,'8d6949')
+        for i in range(2):
+            for j in range(14):
+                a = -1.42+.2*j
+                x = 89+i*3-9*cos(a)
+                m.tube(foot,edge if i else BOOT,point(x,a,1.01,1),
+                       point(89+i*3-9*cos(a+.2),a+.2,1.01,1),.0014,n=5,finish=LEATHER)
+        # Short contrasting stitches sit on the welt, not on the floor.
+        for i in range(n):
+            a = m.xyz[start+5*n+i]
+            b = m.xyz[start+5*n+(i+1)%n]
+            m.tube(foot,'bf9464',a+.19*(b-a),b-.19*(b-a),.00115,n=4,finish=LEATHER)
+    for p in m.xyz[start:]:
         t = p[0]-ankle[0]
-        p[2] += (.36 if s > 0 else -.13)*t
-        p[1] += .008*max(0,(t-.088)/.06)
+        p[2] += (.36 if s > 0 else -.13)*t - s*.004*np.exp(-((t-.108)/.033)**2)
+        p[1] += .005*max(0,(t-.096)/.056)**2
 
 
 def lame(m, bone, p, axis, depth, width, length, steel, flare=.008):
@@ -274,74 +331,184 @@ def leg(m, thigh, shin, s, steel, plate, angel, great, monk, hip, knee, ankle):
     calf = knee-ankle
     axis = unit(calf)
     upper = unit(hip-knee)
+    front = unit(X-axis*(X@axis))
+    outside = unit(np.cross(front,axis))*s
     if plate:
+        # Keep the gold to rolled bindings on ordinary armour. Celestial
+        # harnesses carry a larger field of warm, chased metal.
+        gilt = angel or m.name=='sacred-warrior'
+        rim = 'dfb35c' if gilt else 'cfa971'
+        base = 'cfab6b' if angel else steel
         m.loft(thigh, steel, [(knee+t*(hip-knee), x, z, tint) for t,x,z,tint in [
             (-.06,.044,.042,DARK),(.14,.055,.052,steel),(.38,.063,.057,steel),
-            (.72,.067,.062,steel),(1,.06,.062,DARK)]], 32, METAL, upper, smooth=4)
+            (.72,.067,.062,steel),(1,.06,.062,DARK)]], 24, METAL, upper, smooth=3)
         start = len(m.xyz)
-        m.loft(shin, steel, [(ankle+t*calf+dx*X, x, z, tint) for t,dx,x,z,tint in [
-            (-.03,0,.053,.045,DARK),(.0,0,.055,.047,BRONZE),(.022,0,.054,.047,GOLD),
-            (.05,0,.051,.045,steel),(.23,0,.041,.035,steel),(.44,-.004,.05,.042,steel),
-            (.62,-.008,.059,.048,steel),(.76,-.006,.058,.048,steel),(.92,0,.05,.047,DARK),
-            (1,0,.047,.046,DARK)]], 40, METAL, axis, smooth=3)
-        for i, p in enumerate(m.xyz[start:]):
-            a = tau*i/40
-            p[0] += .008*max(0,cos(a))**14 + .002*cos(a*8)
-            m.colours[start+i] *= .94+.12*cos(8*a)
+        # The calf rises behind an almost straight shin. A flared bell
+        # sweeps over the instep and dips to cover the ankle at each side.
+        n = 36
+        m.loft(shin,base,[(ankle+calf*t+dx*front,r,w,c) for t,dx,r,w,c in (
+            (-.021,0,.052,.045,DARK),(-.009,0,.057,.048,BRONZE),
+            (.004,0,.058,.049,rim),(.017,0,.058,.048,rim),
+            (.026,0,.057,.047,BRONZE),(.041,0,.054,.045,base),
+            (.096,0,.049,.043,base),(.172,0,.044,.039,base),
+            (.227,0,.043,.037,base),(.34,-.001,.046,.039,base),
+            (.48,-.004,.052,.044,base),(.605,-.007,.06,.049,base),
+            (.697,-.007,.062,.05,base),(.756,-.005,.059,.049,base),
+            (.819,-.003,.055,.047,base),(.903,0,.05,.046,DARK),
+            (1,0,.047,.046,DARK))], n,METAL,axis,front,smooth=2)
+        for i,p in enumerate(m.xyz[start:]):
+            a = tau*i/n
+            u = max(0,cos(a))
+            rim_weight = max(0,1-(i//n)/14)**2
+            # The ridge narrows into a long central keel. Shallow channels
+            # on either side pick up the reflected light of adjacent armour.
+            ridge = .006*u**16-.0017*u**5+.0014*cos(a*8)
+            p += front*ridge + axis*rim_weight*(.016*u**3-.009*sin(a)**6)
+            m.colours[start+i] *= .97+.07*cos(8*a)
         for i in range(3 if great or angel else 2):
-            lame(m, thigh, knee+(.18+i*.185)*(hip-knee), upper,
-                 .06+i*.003,.056+i*.003,.062,steel)
-        lame(m,shin,knee-.066*axis,axis,.055,.052,.04,steel)
-        # Domed poleyn with an outer wing at the hinge.
-        hub = knee+.015*X
+            lame(m,thigh,knee+(.18+i*.185)*(hip-knee),upper,
+                 .06+i*.003,.056+i*.003,.062,base)
+        lame(m,shin,knee-.066*axis,axis,.055,.052,.04,base)
+        # The upper and lower lames nest beneath a sculpted poleyn. Lift
+        # the leading point and taper the back to clear a flexed knee.
+        hub = knee+.011*front
         start = len(m.xyz)
-        m.loft(shin, steel, [(hub+axis*t, d,w,col) for t,d,w,col in [
-            (-.049,.043,.046,BRONZE),(-.046,.048,.051,GOLD),(-.042,.048,.051,steel),
-            (-.016,.059,.062,steel),(.006,.061,.064,steel),(.032,.056,.06,steel),
-            (.046,.048,.055,BRONZE),(.049,.049,.056,GOLD),(.052,.047,.055,EDGE)]],
-            36, METAL,axis,smooth=3)
-        for j, p in enumerate(m.xyz[start:]):
-            a = tau*j/36
-            p[0] += .01*max(0,cos(a))**9
-            p[2] -= .015*sin(a)**9
-        pivot = hub+s*.076*Z
-        fastener(m,shin,pivot,s*Z,.014)
+        m.loft(shin,base,[(hub+axis*t,d,w,col) for t,d,w,col in (
+            (-.05,.043,.045,DARK),(-.048,.047,.051,BRONZE),(-.045,.049,.053,rim),
+            (-.043,.049,.053,rim),(-.04,.049,.053,base),(-.026,.055,.059,base),
+            (-.01,.062,.064,base),(.002,.065,.065,base),(.017,.062,.064,base),
+            (.033,.056,.06,base),(.044,.049,.055,base),(.047,.05,.056,BRONZE),
+            (.049,.05,.056,rim),(.051,.049,.055,rim),(.054,.046,.052,DARK))],
+            n,METAL,axis,front,smooth=2)
+        for i,p in enumerate(m.xyz[start:]):
+            a = tau*i/n
+            u = max(0,cos(a))
+            t = (i//n)/28
+            p += front*(.011*u**11+.003*u**3)
+            p += axis*(-.019*u**6*(1-t)**2+.013*u**5*t*t+.004*sin(a)**4)
+        # Articulated side wing, folded away from the head of the hinge.
+        pivot = hub+.062*outside
+        start = len(m.xyz)
+        m.loft(shin,base,[(pivot+t*outside-.031*front,d,w,c) for t,d,w,c in (
+            (-.011,.052,.036,DARK),(-.001,.063,.044,BRONZE),
+            (.003,.064,.045,rim),(.005,.061,.042,rim),(.006,.057,.039,base),
+            (.012,.044,.03,base),(.015,.021,.014,base))],24,METAL,outside,front)
+        for p in m.xyz[start:]:
+            aft = max(0,(pivot-p)@front/.095)
+            p += outside*.007*aft - axis*.012*aft*aft - front*.014*aft**6
+        fastener(m,shin,pivot+.012*outside,outside,.012,BRONZE)
+        fastener(m,shin,pivot+.02*outside,outside,.006,rim)
+        # A long back seam and its two catches sit on the lateral edge.
+        seam = [ankle+t*calf+dx*front+r*outside for t,dx,r in (
+            (.046,0,.045),(.096,0,.043),(.172,0,.039),(.227,0,.037),
+            (.34,-.001,.039),(.48,-.004,.044),(.605,-.007,.049),
+            (.697,-.007,.05),(.756,-.005,.049),(.795,-.004,.048))]
+        for a,b in zip(seam,seam[1:]):
+            m.tube(shin,BRONZE if gilt else DARK,a,b,.0016,n=6,finish=METAL)
+        for t,dx,r in ((.202,0,.038),(.636,-.007,.05)):
+            p = ankle+t*calf+dx*front+r*outside
+            for z in (-.011,.011):
+                a = p+z*front
+                m.tube(shin,BRONZE,a-.009*axis,a+.009*axis,.0034,n=8,finish=METAL)
+                fastener(m,shin,a+.002*outside,outside,.0027,rim)
+            m.tube(shin,BRONZE,p-.012*front,p+.012*front,.0031,n=8,finish=METAL)
         if great or angel:
             for i in range(5):
-                m.vane(shin,pivot,pivot+v(-.057-.008*cos(i),.019*(i-2),-.007*s),
-                       .009,s*Z,GOLD,BRONZE,METAL,.24)
+                p = pivot+.013*outside
+                m.vane(shin,p,p-(.06+.008*cos(i))*front+.014*(i-2)*axis,
+                       .008,outside,GOLD,BRONZE,METAL,.24)
             for sign in SIDES:
-                m.vane(shin,ankle+.049*X+.04*calf,ankle+.048*X+.79*calf+.023*sign*Z,
-                       .004,X,BRONZE,GOLD,METAL,1.6)
+                # Palm-like engraving branches out of the embossed rib.
+                for j in range(7 if gilt else 3):
+                    t = .25+.056*j
+                    a = ankle+t*calf+(.048+.011*(t-.25))*front
+                    b = a+.026*axis+.026*sign*outside-.005*front
+                    m.vane(shin,a,b,.0045,front,BRONZE,rim,METAL,.67)
         return
-    bare = m.name == 'zealot'
-    wrap = m.name == 'pikeman'
-    m.loft(thigh, SKIN if bare else '524033', [(knee+t*(hip-knee),x,w) for t,x,w in [
-        (-.15,.046,.043),(.0,.055,.049),(.25,.054,.052),(.69,.069,.061),(1,.061,.06)]],
-        24, 10 if bare else CLOTH, upper, smooth=4)
+
+    bare = m.name=='zealot'
+    wrap = m.name=='pikeman'
+    cloth = '4d3e35' if m.name in ('footman','pikeman') else '473529'
+    # Keep the thigh light under the tunic. Gathers over the knees and
+    # ankles carry the silhouette when the stride opens.
+    m.loft(thigh, SKIN if bare else cloth, [(knee+t*(hip-knee),x,w) for t,x,w in (
+        (-.11,.043,.038),(.01,.056,.049),(.14,.054,.049),(.29,.057,.053),
+        (.62,.064,.057),(1,.061,.06))],16,10 if bare else CLOTH,upper,smooth=2)
+    if monk:
+        m.loft(shin,cloth,[(ankle+t*calf,r,w) for t,r,w in (
+            (0,.043,.038),(.29,.04,.034),(.57,.049,.044),(1,.052,.046))],
+            16,CLOTH,axis,smooth=2)
+    else:
+        start = len(m.xyz)
+        n = 24
+        m.loft(shin,SKIN if bare else cloth,[(ankle+t*calf+d*front,r,w) for t,d,r,w in (
+            (.03,0,.038,.033),(.17,0,.041,.035),(.29,0,.046,.041),
+            (.44,-.002,.048,.043),(.56,-.004,.053,.046),(.635,-.005,.055,.048),
+            (.7,-.004,.053,.047),(.77,-.002,.049,.044),(.835,0,.048,.044),
+            (.93,.003,.052,.047),(1,.005,.054,.049),(1.04,.005,.051,.047),
+            (1.089,.001,.04,.039))],n,10 if bare else CLOTH,axis,front,smooth=3)
+        for i,p in enumerate(m.xyz[start:]):
+            a = tau*i/n
+            u = (p-ankle)@axis/np.linalg.norm(calf)
+            if bare:
+                # Patella above a shallow tendon hollow.
+                p += front*max(0,cos(a))**4*(.006*np.exp(-((u-.983)/.088)**2)
+                                            -.004*np.exp(-((u-.861)/.064)**2))
+            else:
+                crease = sin(46*u+2.7*cos(a+5*u)+.31*s)
+                pinch = (.64*crease+.44*sin(41*u-2.27*cos(a-4*u))+.13*cos(9*a))
+                p += .0048*pinch*(front*cos(a)-outside*s*sin(a))
+                m.colours[start+i] *= .92+.26*pinch
+    if wrap:
+        # Bias-cut linen spirals, each turn overlapping the one below it.
+        for i in range(8):
+            t = .16+.079*i
+            r = .044+.014*t
+            start = len(m.xyz)
+            col = 'ae9572' if i%2 else 'bba47f'
+            n = 16
+            m.loft(shin,col,[(ankle+t*calf+d*axis,r+dr,r-.003+dr,c) for d,dr,c in (
+                (-.014,-.001,'69553c'),(-.012,.003,'826748'),(-.009,.004,'d1b993'),
+                (.013,.003,col),(.02,.001,'937351'))],n,CLOTH,axis,front)
+            for j,q in enumerate(m.xyz[start:]):
+                a = tau*j/n
+                q += axis*(.008*sin(a+i*.93)+.002*cos(3*a+i*.37))
+                q -= front*(.005*i/7)
+    # The boot shaft has a wrapped cuff and two gathered folds. Keep
+    # its upper edge low enough to expose linen or trouser cloth above it.
+    height = {'footman':.24,'pikeman':.19,'archer':.32,'marksman':.47,
+              'zealot':.457,'monk':.39,'priest':.43}[m.name]
+    n = 22
+    boot = '724b30' if m.name in ('archer','marksman') else '573a27'
     start = len(m.xyz)
-    m.loft(shin,BOOT,[(ankle+calf*t,rx,rz,col) for t,rx,rz,col in [
-        (-.01,.047,.042,BOOT), (.12,.043,.039,'77543b'),(.28,.044,.038,BOOT),
-        (.51,.051,.044,'694d39'),(.65,.056,.048,'4e3928'),(.83,.049,.042,SKIN if bare else BOOT),
-        (1,.054,.049,SKIN if bare else '534132')]],32,LEATHER,axis,smooth=5)
-    for j,p in enumerate(m.xyz[start:]):
-        a = tau*j/32
-        t = (j//32)/30
-        pinch = sin(33*t+.91*sin(2*a+11*t)+.2*s)
-        p += .0038*pinch*v(cos(a),0,-sin(a))
-        m.colours[start+j] *= .85+.21*pinch
+    m.loft(shin,boot,[(ankle+t*height*calf,r,w,c) for t,r,w,c in (
+        (-.085,.041,.038,BOOT),(.003,.047,.042,boot),(.161,.048,.043,boot),
+        (.23,.045,.041,BOOT),(.36,.049,.044,boot),(.49,.047,.042,BOOT),
+        (.59,.05,.045,boot),(.722,.052,.046,boot),(.76,.054,.048,SHADOW),
+        (.785,.056,.049,'835636'),(.91,.055,.048,boot),
+        (.952,.056,.05,'956947'),(1,.055,.048,BOOT),(1.014,.05,.044,SHADOW))],
+        n,LEATHER,axis,front)
+    for i,p in enumerate(m.xyz[start:]):
+        a = tau*i/n
+        row = i//n
+        p += axis*(.0047*sin(2*a+.42*row)+.002*cos(5*a))
+        if row>7:
+            p += axis*.005*sin(a+.84*s)
     if monk:
         return
-    for i in range(7 if wrap else 4):
-        t = .09+.093*i if wrap else (.09,.2,.39,.61)[i]
-        p = ankle+t*calf
-        r = .046+.014*t
+    # A thin crossing ankle tie sits on the leather ridges.
+    for sign in SIDES:
         start = len(m.xyz)
-        tint = 'b29979' if wrap else '77543a'
-        m.loft(shin,tint,[(p-.011*axis,r+.002,r-.002,'604935'),(p-.008*axis,r+.003,r-.001),
-                           (p+.008*axis,r+.001,r-.002),(p+.011*axis,r,r-.004)],28,
-               CLOTH if wrap else LEATHER,axis)
+        m.loft(shin,'8e6544',[(ankle+height*.425*calf+t*axis,r,r-.005,c) for t,r,c in (
+            (-.004,.05,BOOT),(-.002,.052,'966648'),(.002,.052,'855436'),(.004,.05,BOOT))],
+            n,LEATHER,axis,front)
         for j,q in enumerate(m.xyz[start:]):
-            q += axis*(.009*sin(tau*j/28+i*.84)+.002*cos(tau*j/7))
-        if not wrap:
-            fastener(m,shin,p+(r-.001)*s*Z,s*Z,.004,BRONZE)
+            q += axis*height*.056*sin(tau*j/n)*sign
+    if m.name in ('zealot','marksman','archer'):
+        center = ankle+height*.875*calf+.049*outside
+        for sign in SIDES:
+            p = center+.011*sign*front
+            m.tube(shin,BRONZE,p-.009*axis,p+.009*axis,.002,n=8,finish=METAL)
+            q = center+.008*sign*axis
+            m.tube(shin,BRONZE,q-.012*front,q+.012*front,.002,n=8,finish=METAL)
+        m.tube(shin,BRONZE,center-.011*front,center+.006*front,.002,n=8,finish=METAL)

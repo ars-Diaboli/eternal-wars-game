@@ -95,6 +95,18 @@ def sickle(m, limb, blade, bend, hinge, arc, tip, s, paint, trim):
     for side in SIDES:
         path=[(p+side*d*z,.53*d) for p,r,d,_ in rings]
         horn(m,blade,path,'865027','c5954a',METAL)
+    # Split the outer edge into small backward teeth, leaving the long
+    # interior hooks free. Reinforce the cutting face with an amber keel.
+    for sign in SIDES:
+        path=[(p+.73*r*X+.61*d*sign*z,.19*d) for p,r,d,_ in rings[:-1]]
+        horn(m,blade,path,'6b331f','dcad4d',METAL,9)
+    for i in range(12):
+        t=i/3
+        j=int(t)+1
+        a,r,d,_=rings[j]
+        b,r1,d1,_=rings[j+1]
+        q=a+(t%1)*(b-a)+(.8*r+.2*r1)*X
+        fang(m,blade,q,q+v(.029-.001*i,-.039),.008,trim,.007*X,METAL)
     for i in range(14):
         j=1+i//3
         t=(i%3)/3
@@ -179,6 +191,37 @@ def insect_legs(m, leg, lower, a, b, c, z, paint, trim, s):
 
 
 def insect_build(m, fly):
+    # The pronotum forms a spined collar above the folding scythes.
+    spine=next(i for i,(name,_,_) in enumerate(m.joints) if name.startswith('Spine_'))
+    tail=next(i for i,(name,_,_) in enumerate(m.joints) if name.startswith('Tail_'))
+    shade='7d4d2d' if fly else '5d5e28'
+    edge='c99554' if fly else 'b3a050'
+    for s in SIDES:
+        z=s*Z
+        for row in range(8):
+            t=row/7
+            center=v(-.099+.171*t,.538+.316*t)
+            for k in range(4):
+                a=.85*k-1.42
+                d=unit(cos(a)*z+sin(a)*(X-.51*Y))
+                r=.101-.061*t+.027*t**8
+                q=center+.96*r*d
+                scute(m,spine,q,d,Y+.57*X,.057,.039,shade,edge,METAL,13)
+                if k==1:
+                    tip=q+v(-.049,.057)+.042*z
+                    fang(m,spine,q,tip,.021,edge,-.015*X,METAL)
+        if not fly:
+            for i in range(6):
+                a=.242*i
+                d=cos(a)*Y+sin(a)*z
+                path=[]
+                for j in range(11):
+                    t=j/10
+                    q=v(-.119-.55*t,.505-.219*t*t)+(.104+.059*sin(t*3.14)-.1*t**4)*d
+                    path.append((q,.008-.006*t))
+                    if j in (2,4,6,8):
+                        scute(m,tail,q,d,-X-.4*Y,.108,.042,shade,edge,METAL,12)
+                horn(m,tail,path,shade,edge,METAL,7)
     p=np.asarray(m.xyz)
     names=np.array([n.split('_')[0] for n,_,_ in m.joints])
     bone=names[np.asarray(m.bones)[:,0]]
@@ -222,6 +265,26 @@ def shell(m, spine, base, k, elder, paint, shell):
         if elder and d[1]>-.87:
             side=1 if d[2]>0 else -1
             moss(m,spine,q+.057*k*n,.26+.068*sin(i*1.62),side,6)
+    # Interlocking carapace panels span the previously bare equatorial
+    # seam. Raised rings trace successive years of shell growth.
+    for layer in range(2):
+        for i in range(15):
+            a=tau*(i+.48*layer)/15
+            d=cos(a)*Y+sin(a)*Z
+            q=base+k*v(-.097-.084*layer,(.407-.046*layer)*cos(a),(.348-.044*layer)*sin(a))
+            n=unit(d-(.22+.48*layer)*X)
+            u=unit(X-n[0]*n)
+            w=np.cross(n,u)
+            scute(m,spine,q,n,u,.137*k,.112*k,shell,'8e7c55',METAL,18)
+            for j in range(2):
+                path=[]
+                for t in np.linspace(0,tau,14):
+                    r=(.69-.24*j)*(1+.045*cos(6*t))
+                    p=q+k*((.033+.01*j)*n+r*(.132*cos(t)*u+.108*sin(t)*w))
+                    path.append((p,.004*k))
+                horn(m,spine,path,'5e4d32','91825b',METAL,6)
+            if elder and d[1]>.11 and i%2:
+                moss(m,spine,q+.05*n,.231+.076*sin(a),1 if d[2]>0 else -1,3)
     for i in range(11):
         t=tau*i/11
         d=cos(t)*Y+sin(t)*Z
@@ -410,6 +473,11 @@ def forearm(m, hand, elbow, foot, s, elder, paint):
                 r=.018+.009*cos(3*i+6*j)
                 m.oval(hand,'7c613e' if j%2 else '5d432e',q-.019*d,(r,r,r),8,SCALE)
     if elder:
+        for i in range(4):
+            q=elbow+(.22+.17*i)*(foot-elbow)
+            for j in range(5):
+                d=unit(z*cos(.57*j-.87)+normal*sin(.57*j-.87))
+                shield_plate(m,hand,q+.119*d,d,axis,.056,.046,paint,'95855f')
         path=[]
         for i in range(20):
             a=.54*i
@@ -553,6 +621,18 @@ def bear_paw(m,leg,bend,foot,s,front,elder,fur,coat):
             shade=fur if i%4 or not elder else '795741'
             plume(m,leg,p,q,.04,d,coat if row==0 or elder else fur,shade,.51)
     if front:
+        # Distinct barred ivory sleeves on elders. Short guard hairs
+        # gather around the wrist and frame the claw roots in both ranks.
+        for i in range(24):
+            a=tau*i/24
+            d=cos(a)*z+sin(a)*tangent
+            for row in range(4):
+                t=.05+.19*row+.028*sin(3*i)
+                q=bend+t*(foot-bend)+(.146+.017*sin(4*t))*d
+                tip=q+.27*(foot-bend)+.031*d+.012*sin(6*i+row)*tangent
+                shade='eadac2' if elder else 'b0825a'
+                base='634736' if elder else '603726'
+                plume(m,leg,q,tip,.024,d,base,shade,.38)
         m.tube(leg,'8c4122',bend,bend+.125*(foot-bend),.132,.131,17,TEAM)
 
 
@@ -562,6 +642,17 @@ def shoulder_ruff(m,limb,root,bend,s,coat,elder):
                       (root+.099*Y,.191,.159),(root,.209,.179),
                       (.56*root+.44*bend,.182,.153),(bend,.122,.114)],
            24,FUR,-Y,X,smooth=3)
+    # Layered scapular feathers overlap the leading shoulder to protect
+    # the upper arm. Backward rake lets the forepaw swing underneath.
+    for row in range(4):
+        for j in range(17):
+            a=.18*j-1.41
+            d=cos(a)*s*Z+sin(a)*X
+            wave=sin(j*3.71+row*7.26)
+            p=root+(.235-.054*row)*Y+(.122+.035*row+.017*wave)*d
+            end=p+v(-.137,-.174+.028*wave)+.066*d
+            tint='ad6334' if j%3 else '643426'
+            plume(m,limb,p,end,.048+.007*wave,d,'432924',tint,.62)
     for row in range(6):
         for j in range(14):
             a=.21*(j+.48*(row%2))-.91
@@ -605,7 +696,17 @@ def shield_plate(m,bone,p,d,tangent,reach,width,paint,edge):
     for t,b,h in controls:
         q=p+reach*t*u+h*width*d+.104*width*t*t*w
         rings.append((q,width*b,width*(.19*b+.002),edge if t>.79 else paint))
-    m.loft(bone,paint,rings,12,METAL,u,w)
+    start=len(m.xyz)
+    m.loft(bone,paint,rings,16,METAL,u,w,smooth=2)
+    # Fold the shoulder crest, dish each edge and raise a contrasting lip.
+    for idx in range(start,len(m.xyz)):
+        a=tau*(idx-start)/16
+        t=((idx-start)//16)/14
+        m.xyz[idx]+=width*sin(3.14*t)*(.12-.28*cos(a)**2)*d
+    shell=np.asarray(m.xyz[start:]).reshape(-1,16,3)
+    for j in (1,7):
+        path=[(q,.052*width*(1-.82*t)) for q,t in zip(shell[::2,j],np.linspace(0,1,len(rings)))]
+        m.loft(bone,edge,[(q,r,r) for q,r in path],6,METAL,u,w)
     path=[(q+(r*.93)*d,.27*r) for q,_,r,_ in rings]
     m.loft(bone,edge,[(q,r,r) for q,r in path],7,METAL,u,w,smooth=2)
 
@@ -735,6 +836,17 @@ def bull_leg(m,leg,shin,root,knee,ankle,s,plate,coat,mighty):
             m.loft(bone,plate,[(a-.061*Y,r*.88,r*.89,coat),(a-.051*Y,r*.99,r*.98),
                                (a-.028*Y,r*1.14,r*1.15),(a+.009*Y,r*1.12,r*1.1),
                                (a+.044*Y,r*.83,r*.82,coat)],21,METAL,smooth=2)
+    # Tuck successively smaller protective scales over the shin and fetlock.
+    for i in range(4):
+        t=.089+.23*i
+        for j in range(5):
+            a=.84*(j-2)
+            d=unit(cos(a)*z+sin(a)*X)
+            q=knee+t*(ankle-knee)+(.09-.023*t)*d
+            if mighty:
+                scute(m,shin,q,d,Y,.061,.041,plate,'737d70',METAL,10)
+            else:
+                scute(m,shin,q,d,Y,.061,.049,plate,'89784c',METAL,14)
     for j in SIDES:
         p=ankle+.039*j*Z
         m.loft(shin,'332b24',[(p+v(.049,-.097),.109,.046),(p+v(.05,-.09),.112,.046,'59483b'),

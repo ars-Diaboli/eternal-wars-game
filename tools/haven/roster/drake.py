@@ -87,6 +87,84 @@ def thorn(m, bone, root, delta, radius, base, tip, finish=BONE, bend=Y, n=9):
             (root+delta, .0014, tip)], finish, n=n)
 
 
+# Worn cutting edge, pigment beneath the edge, width and height of a shield.
+# Dragonyte's broad overlapping shields stand higher than the fine faerie hide.
+CARAPACE = {
+    'red':       ('a36950', '3b1715', .99, .90),
+    'green':     ('969263', '1d2b1d', 1., .87),
+    'azure':     ('93a9c5', '16253f', 1.06, 1.04),
+    'gold':      ('ffda86', '56341f', 1.10, 1.03),
+    'black':     ('716f7c', '0e0e14', 1.02, 1.10),
+    'dragonyte': ('b3a493', '2b2526', 1.14, 1.24),
+    'faerie':    ('a062ac', '2e112e', .89, .78),
+}
+
+
+def shield(m, kind, bone, seat, run, normal, width, seed):
+    """A convex shield embedded in the underlying hide, with a folded rim.
+    Draw each half up to a raised midrib, then bevel back under the free edge.
+    Stagger the facets and tip wear so rows do not read as stamped metal."""
+    worn, shade, breadth, height = CARAPACE[kind]
+    light, dark, base = map(colour, (worn, shade, PAINT[kind][0]))
+    axis = unit(run)
+    across = unit(np.cross(axis, normal))
+    out = np.cross(across, axis)
+    width *= breadth*(1+.07*sin(8.43*seed))
+    crest = height*width
+    drift = .11*sin(seed*3.59)
+    first = len(m.xyz)
+    # Cross-section runs from a chipped lip across the crown and back
+    # underneath. Keep the underside dark where the next scale emerges.
+    section = ((-1,-.19,.04),(-.98,-.054,.45),(-.84,.01,.14),
+               (-.55,.063,.03),(-.16,.19,.09),(0,.31,.36),
+               (.16,.19,.08),(.55,.063,.02),(.84,.01,.13),
+               (.98,-.054,.45),(1,-.19,.04),(.58,-.32,-1),
+               (0,-.43,-1),(-.58,-.32,-1))
+    for i,(t,w,h) in enumerate(((0,.24,-.44),(.22,.75,-.10),(.45,1,.054),
+                                (.67,.89,.13),(.86,.48,.21),(.96,.18,.27),(1,.028,.35))):
+        center = seat+(t-.43)*run+crest*h*out+drift*t*t*width*across
+        for u,y,f in section:
+            p = center+w*(width*u*across+crest*y*out)
+            wear = .65+.29*cos(seed*2.7+u*5+t*4)
+            tone = dark if f < 0 else base+(light-base)*wear*(f+.31*t**9)
+            m.point(bone,p,tone*(.45+.53*min(1,t*1.93)+.1*sin(seed)),SCALES)
+        if i:
+            m.join(first+(i-1)*len(section),len(section))
+    close(m,first,len(section))
+
+
+def limb_shields(m, kind, s, rows, first, n, leg, shin, bulk, front):
+    # Sample the actual deltoid and extensor surfaces including their
+    # tendons. Drape the rows back over the rounded leg instead of floating
+    # a flat plate across the belly of the muscle.
+    surface = np.array(m.xyz[first:]).reshape(len(rows),n,3)
+    for i,k in enumerate((5,8,11,14,17,20,23,26,29,32,35)):
+        joint = blend(shin,leg,np.clip((k/3-5)/2,0,1))
+        p = rows[k][0]
+        upper = k >= 20
+        for j in range(6 if upper else 5):
+            angle = -.35+.535*j+.23*(i%2)
+            index = round(-angle*s*n/tau)%n
+            q = surface[k,index]
+            depth = np.linalg.norm(q-p)
+            normal = unit(q-p)
+            # Angle each plate down the limb towards the back of the hock.
+            tangent = v(-sin(angle),0,s*cos(angle))
+            direction = surface[k-2,index]-surface[k+2,index]
+            run = unit(unit(direction)+tangent*(.43 if upper else .21))
+            width = max(.022*bulk,.32*depth)
+            shield(m,kind,joint,q,run*width*(2.5 if upper else 2.95),
+                   normal,width,19*i+7*j+s*.37)
+    # Ivory spurs grow out of the side of the radius in diminishing pairs.
+    # Faerie has a single delicate hook, while Dragonyte has heavy short ones.
+    for i in range(1 if kind == 'faerie' else 3 if front else 2):
+        k = 16-3*i
+        q = surface[k,(-s*10)%n]
+        size = bulk*(1-.18*i)*(.71 if kind in MEDIUM else 1)
+        thorn(m,shin,q-.018*Z*s,v(-.12,.071,.061*s)*size,.032*size,
+              PAINT[kind][0],CARAPACE[kind][0],bend=-Y,n=11)
+
+
 def trunk(m, kind):
     hide, belly, horn, web, eye, edge = PAINT[kind]
     dead = kind in DEAD
@@ -119,15 +197,17 @@ def trunk(m, kind):
             if i:
                 m.join(first+n*(i-1), n)
         close(m, first, n)
+        surface = np.asarray(m.xyz[first:]).reshape(len(rows),n,3)
         for s in SIDES:
-            for i in range(11):
-                p, r, w, _ = rows[6+i*3]
-                for j in range(5):
-                    a = -.63+.417*j+.103*(i%2)
-                    normal = v(0, sin(a), s*cos(a))
-                    q = p+v(.021*(j%2), r*sin(a), s*w*cos(a))
-                    scute(m, 0, q+.025*X-.014*normal, q-.101*X+.022*normal,
-                          normal, .052*thin, hide, edge)
+            for i in range(12):
+                for j in range(7):
+                    k = 3+i*3+j%2
+                    p, r, w, _ = rows[k]
+                    idx = (s*(18-3*j-i%2))%n
+                    normal = unit(surface[k,idx]-p)
+                    run = unit(surface[k-2,idx]-surface[k+2,idx]-.025*Y)
+                    shield(m,kind,0,surface[k,idx],.144*run,normal,
+                           .266*(r+w)/2,i*11+j+3*s)
     for i in range(11):
         x = -.472+i*.067
         y = .682+.34*x if dead else .738+x*.29+.031*cos(i*.702)
@@ -136,12 +216,18 @@ def trunk(m, kind):
         a = v(x, y)
         length = .231 if kind == 'dragonyte' else .103 if not dead else .143
         height = (.119+.039*cos(i*.58))*(.47 if kind == 'faerie' else 1.38 if kind == 'dragonyte' else 1)
-        thorn(m, 0, a-.046*Y, v(-length, height+.036), .072 if kind == 'dragonyte' else .041,
-              hide, edge, BONE if dead else SCALES, n=12)
         if kind == 'dragonyte':
+            spline(m,0,hide,[(a-.054*Y,.079),(a+v(-.015,.035),.076),
+                   (a+v(-.094,height*.84),.041,edge),
+                   (a+v(-.176,height+.028),.02,horn),
+                   (a+v(-length,height+.018),.001,edge)],BONE,n=16,steps=7,
+                   aspect=1.28,ridges=6)
             for s in SIDES:
-                scute(m, 0, a+v(.01, -.076, s*.053), a+v(-.173, .058, .097*s),
-                      v(0, .71, s*.71), .064, hide, edge)
+                shield(m,kind,0,a+v(-.035,.001,.061*s),v(-.179,.055,.054*s),
+                       v(0,.71,s*.71),.064,i*s)
+            continue
+        thorn(m, 0, a-.046*Y, v(-length, height+.036), .041,
+              hide, edge, BONE if dead else SCALES, n=12)
 
 
 def reliquary(m):
@@ -154,35 +240,67 @@ def reliquary(m):
               [(-.122, .008, '6e4531'), (-.087, .026, 'a28054'), (-.01, .066, '6e4531'),
                (.018, .068, 'cab082'), (.074, .042, 'a28054'), (.107, .011, '6e4531')]], METAL, n=7)
     for s in SIDES:
-        for i in range(12):
-            t = i/11
-            q = p+v(-.113*t*t, .105+.131*t, s*.153*t)
-            d = Z if i%2 else X
-            m.loft(0, '937448', [(q-.004*d, .014, .009), (q+.004*d, .013, .008)], 8, METAL, d, Y)
+        def collar(t):
+            return p+v(-.113*t*t, .105+.131*t, s*.153*t)
+        chain(m,collar,13,.014,X)
         # A frayed brocade mantle sweeps back from the radius of the wing.
         def cloth(u, t):
-            wave = .023*sin(43*u+4*t)+.014*sin(76*u-2*t)
-            drop = .49+.069*cos(14*u)+.033*sin(54*u)
-            fall = t*drop-.072*abs(sin(pi*u*8))*t**5
-            return v(.23-.6*u-.36*t-.042*t*sin(12*u+4*t),
-                     .771-.046*u-.112*u*u-fall,
-                     s*(.14+.206*sin(t*1.81)+wave))
-        for i in range(65):
-            u = i/64
-            for j in range(23):
-                t = j/22
-                tone = '572627' if sin(43*u+4*t) > .39 else '251924'
-                if i%16 == 0 or j == 20:
-                    tone = '825340'
+            wave = .031*sin(43*u+4*t)+.011*sin(76*u-2*t)
+            drop = .648-.09*u+.027*cos(14*u)+.016*sin(54*u)
+            cut = abs(sin(pi*u*8))**5*(.128+.076*cos(21*u))
+            fall = t*drop-(cut+.027*sin(181*u))*t**6
+            # Lift the outer fold off the iliac crest and trailing hock.
+            x = .261-.62*u-.48*t+.045*t*sin(12*u+4*t)
+            lift = .062*exp(-((x+.317)/.186)**2-((t-.46)/.33)**2)
+            return v(x,
+                     .792-.054*u-.079*u*u-fall,
+                     s*(.157+.241*sin(t*1.92)+wave+lift))
+        for i in range(129):
+            u = i/128
+            for j in range(37):
+                t = j/36
+                tone = '54252a' if cos(26*u) > .41 else '231b22'
+                if i%32 in (0,2) or j in (32,34):
+                    tone = '926049'
                 k = m.point(0, cloth(u, t), tone, 0)
                 if i and j:
-                    m.tris.extend([(k-24, k-23, k), (k-24, k, k-1)])
+                    if s == 1:
+                        m.tris.extend([(k-38,k-1,k), (k-38,k,k-37)])
+                    else:
+                        m.tris.extend([(k-38,k,k-1), (k-38,k-37,k)])
         for i in range(5):
             path = [(cloth(i/4, t)+.008*s*Z, .004-.002*t) for t in np.linspace(.1, 1, 18)]
             spline(m, 0, 'ab8358', path, METAL, n=7, steps=1)
-        for i in range(4):
-            a = cloth(.14+.135*i, .27)
-            scute(m, 0, a+.116*Y, a+v(-.261, -.157, .056*s), s*Z, .097, '4d3936', 'a28463', BONE)
+        # A long loose chain drapes onto the outer fold. Split iron scales
+        # shade the lining, leaving the phylactery clear between the ribs.
+        def drape(t):
+            return cloth(.031+.50*t,.237+.56*t+.151*sin(pi*t))+.016*s*Z
+        chain(m,drape,33,.018,Z)
+        for i in reversed(range(5)):
+            a = cloth(.054+.143*i, .242)+.026*s*Z
+            tip = a+v(-.205, -.129+.015*i, .039*s)
+            scute(m,0,a+v(.072,.103,-.026*s),tip,s*Z,.099,'16161b','585051',METAL,.33)
+            spline(m,0,'70523b',[(a+v(.017,.044,.018*s),.007),
+                   (a+v(-.092,.007,.063*s),.006,'ba9763'),
+                   (tip,.003)],METAL,n=7)
+            thorn(m,0,a+.037*s*Z,v(-.164,.089-.011*i,.026*s),
+                  .028,'322729','82705d',BONE,bend=-Y)
+            m.oval(0,'bb8850',a+v(-.031,.02,.061*s),(.011,.013,.008),10,METAL)
+
+
+def chain(m,path,count,radius,guide):
+    """Interlocking elliptical links following the hanging cloth."""
+    for i in range(count):
+        t = i/(count-1)
+        p = path(t)
+        tangent = unit(path(t+.005)-path(t-.005))
+        across = unit(np.cross(tangent,guide))
+        if i%2:
+            across = np.cross(across,tangent)
+        outline = [(p+radius*(cos(a)*tangent+.61*sin(a)*across),
+                    radius*.211,'b9956c' if sin(a)>.6 else '796044')
+                   for a in np.linspace(0,tau,13)]
+        spline(m,0,'73533c',outline,METAL,n=6,steps=1,guide=np.cross(tangent,across))
 
 
 def vertebra(m, bone, p, axis, r, kind):
@@ -263,6 +381,72 @@ def tail_skin(m, kind, base, tip, rings):
                (p+v(-.102, .067, -.057), .001)], BONE, n=12, steps=4)
 
 
+def shoulder_bone(m,kind,s,front,hip,knee,leg):
+    """A flared acetabulum over the femur and a scapular shelf in front.
+    Leave the centre of the socket recessed between the two bony lips."""
+    hide, belly, horn, web, eye, edge = PAINT[kind]
+    center = hip+s*.077*Z
+    axis = unit(knee-hip)
+    side = unit(np.cross(Z,axis))
+    radius = .11 if front else .09
+    first = len(m.xyz)
+    count = 40
+    for i,(r,h,c) in enumerate(((.14,-.26,belly),(.61,-.58,hide),(.93,-.33,hide),
+              (1,-.12,horn),(.99,.06,hide),(.91,.18,edge),(.78,.24,edge),
+              (.66,.20,hide),(.57,.037,horn),(.49,-.066,belly),(.2,-.12,belly))):
+        for j in range(count):
+            a = s*tau*j/count
+            u = cos(a)
+            bulge = 1+.08*cos(4*a)+.026*sin(9*a)
+            rim = .07*cos(a*3+1.6)+.11*u
+            q = center+radius*(r*bulge*(axis*u*(.88-.17*u)+side*sin(a))+s*(h+rim*r)*Z)
+            m.point(leg,q,c,BONE)
+        if i:
+            m.join(first+(i-1)*count,count)
+    close(m,first,count)
+    # The long crest runs beyond the articular surface and forks over
+    # the upper arm. Shallow grooves edge the broad chalk-white lobe.
+    for j in (-1,0,1):
+        outer = center+.067*axis+.052*j*side
+        end = .41*hip+.59*knee+s*.051*Z+j*.022*side
+        spline(m,leg,hide,[(outer,.022,horn),
+               (.69*outer+.31*end+.008*s*Z,.023,edge),
+               (.34*outer+.66*end,.012,hide),(end,.005,horn)],
+               BONE,n=10,steps=4,guide=side,aspect=.51)
+    if kind == 'bone':
+        for j in range(3):
+            p = center+v(-.039-.019*j,.07-.048*j,-.014*s)
+            thorn(m,leg,p,v(-.117+.011*j,.068-.031*j,.033*s),.029,hide,horn,bend=-Y)
+    elif kind == 'ghost':
+        # Two layers of smoke roll off the socket and curl back around
+        # the arm. Keep a window to the underlying bones.
+        for j in range(5):
+            path = []
+            for i in range(30):
+                t = i/29
+                phase = t*9+1.1*j
+                q = center+v(.054-.031*j-.126*t+.042*sin(phase)*t,
+                        .079-.025*j-.285*t+.056*sin(phase)*t*t,
+                        s*(.093*sin(pi*t)+.018*cos(phase)-.021*t))
+                path.append((q,.021*(1-t*t)+.001,edge if i>17 else web))
+            spline(m,leg,web,path,ICE,n=9,steps=1,guide=X,aspect=.38)
+            spline(m,leg,edge,[(q+r*s*.37*Z,.19*r) for q,r,c in path],
+                   ICE,n=5,steps=1,guide=X)
+    elif front:
+        # Antique embossed boss that closes the outer mantle strap.
+        p = center+.034*s*Z
+        m.loft(leg,'8a6946',[(p+d*s*Z,r,r,c) for d,r,c in
+               ((-.05,.069,'251d21'),(-.016,.098,'462e28'),(-.004,.096,'b39669'),
+                (.002,.084,'5b4235'),(.009,.058,'312328'),(.027,.021,'876746'))],
+               24,METAL,s*Z,X,smooth=2)
+        for j in range(8):
+            a = j*tau/8
+            direction = X*sin(a)+Y*cos(a)
+            scute(m,leg,p+.021*s*Z,p+.085*direction+.004*s*Z,s*Z,
+                  .014,'59362c','d2ad71',METAL)
+        m.oval(leg,eye,p+.026*s*Z,(.017,.02,.012),10,LIGHT)
+
+
 def limb(m, kind, s, front, hip, knee, ankle, leg, shin, paw, bulk):
     hide, belly, horn, web, eye, edge = PAINT[kind]
     dead = kind in DEAD
@@ -277,6 +461,7 @@ def limb(m, kind, s, front, hip, knee, ankle, leg, shin, paw, bulk):
     if kind != 'dragonyte':
         bulk *= .88 if front else .94
     if dead:
+        shoulder_bone(m,kind,s,front,hip,knee,leg)
         for a, b, bone in ((hip, knee, leg), (knee, ankle, shin)):
             axis = unit(b-a)
             out = s*Z
@@ -340,22 +525,7 @@ def limb(m, kind, s, front, hip, knee, ankle, leg, shin, paw, bulk):
             if i:
                 m.join(first+n*(i-1), n)
         close(m, first, n)
-        for i in range(2, 8):
-            p, rx, rz, _ = rows[i*3]
-            bone = blend(shin, leg, np.clip((i-5)/2, 0, 1))
-            for j in range(3):
-                a = .71*j+.28*(i%2)-.08
-                normal = v(cos(a), 0, s*sin(a))
-                q = p+v(rx*normal[0], 0, rz*normal[2])
-                scute(m, bone, q+.033*Y-.015*normal, q-.045*Y+.009*normal,
-                      normal, .034*bulk, hide, edge, arch=.12)
-        for i in range(1 if kind == 'faerie' else 4 if front else 2):
-            q = .24*hock+.76*knee+.062*bulk*s*Z-.028*i*Y
-            thorn(m, shin, q, v(-.115+.012*i, .097-.016*i, .059*s)*bulk, .027*bulk, hide, edge)
-        if kind in ('azure', 'gold', 'dragonyte'):
-            for i in range(5):
-                p = hip+v(.013-.036*i, .093-.019*i, s*.081)
-                scute(m, leg, p, p+v(-.142, .052, .034*s), s*Z, .052, hide, edge)
+        limb_shields(m,kind,s,rows,first,n,leg,shin,bulk,front)
     paw_skin(m, kind, s, paw, ankle, bulk)
     if front:
         m.tube(shin, '4789a6', .30*knee+.70*ankle, .251*knee+.749*ankle,
@@ -411,14 +581,23 @@ def paw_skin(m, kind, s, paw, ankle, bulk):
                    (knuckle+.027*w*Y,.01*w)],coat,n=9,guide=side,aspect=.67)
         # A recurved keratin sheath grows out of a dark cuticle. Section depth
         # follows the arc rather than cutting a cone through the floor.
-        tip = toe+(.083-.008*abs(i))*bulk*axis
-        ivory = 'b1b8c2' if kind in ('ghost','azure') else 'c8b59c' if dead else '654d3c'
+        tip = toe+(.094-.009*abs(i))*bulk*axis
+        ivory = {'ghost':'cadada','azure':'bec4ca','gold':'daba7e',
+                 'black':'655e6a','faerie':'896b75'}.get(kind,'c8b59c' if dead else '967960')
+        # A dark socket and hooked tip contrast with the abraded ivory belly.
+        # Carry the hard dorsal ridge down into the curled, cutting point.
+        start = len(m.xyz)
         spline(m,paw,horn,[(toe-.012*w*axis,.023*w,web),
                (toe,.024*w,edge),(toe+.008*w*axis,.022*w,web),
-               (.68*toe+.32*tip+.009*Y,.021*w,horn),
-               (.34*toe+.66*tip+.003*Y,.016*w,ivory),
-               (.09*toe+.91*tip-.016*Y,.009*w,horn),
+               (.68*toe+.32*tip+.012*Y,.023*w,horn),
+               (.34*toe+.66*tip+.008*Y,.017*w,ivory),
+               (.07*toe+.93*tip-.013*Y,.009*w,horn),
                (tip-.039*Y,.0014,'261e1b')], BONE,n=16,steps=4,guide=side,aspect=1.18,ridges=5)
+        claw = np.array(m.xyz[start:])
+        crest = np.exp(-(((claw-toe)@side)/(.005*w))**2)*np.clip((claw[:,1]-.035)/.022,0,1)
+        claw += (.008*w*crest)[:,None]*(Y+.32*axis)
+        m.xyz[start:] = list(claw)
+        m.colours[start:] = list(np.array(m.colours[start:])+.34*colour(ivory)*crest[:,None])
     q = ankle-.03*w*X+.043*w*s*Z
     spline(m,paw,hide,[(q,.023*w),(q+v(-.03,.01,.024*s)*w,.028*w,edge),
            (q+v(-.057,.005,.041*s)*w,.018*w,horn),
@@ -465,7 +644,9 @@ def throat(m, kind, neck, skull, spine, side):
     def radius(t):
         return .096*poll+(.263*thin-.096*poll)*max(0, 1-t)**2.1
     def joint(t):
-        return blend(neck, skull, max(0, (t-.81)*3))
+        # A flared breast shield can reach past the top of the neck.
+        # Finish the handoff at the skull rather than extrapolating its weight.
+        return blend(neck, skull, np.clip((t-.81)*3,0,1))
     def point(t, a, lift=0):
         r = radius(t)
         x = cos(a)*(r+lift)
@@ -493,8 +674,13 @@ def throat(m, kind, neck, skull, spine, side):
                (-.035, .014, horn), (-.038, -.007, hide))):
             for j in range(width):
                 a = (j/12-1)*1.23
-                u = t+offset+.114*abs(a)**.83
-                k = height*(.65+.38*cos(a))-.007*abs(a)**4
+                # The exposed edge angles down into a separate spear point
+                # below each collar. Two flutes flank its raised midrib.
+                peak = exp(-(a/.19)**2)
+                flute = exp(-((abs(a)-.36)/.12)**2)
+                roll = max(0,1-abs(offset+.021)/.064)
+                u = t+offset+.146*abs(a)**.81-.024*peak*roll
+                k = height*(.65+.38*cos(a))-.007*abs(a)**4+(.017*peak-.006*flute)*roll
                 if u < .05:
                     # The keel turns under the chest between the front legs.
                     z = .05-u
@@ -508,7 +694,7 @@ def throat(m, kind, neck, skull, spine, side):
                 keel = .136 if kind == 'faerie' else .069
                 p += X*keel*exp(-((u-.024)/.215)**2)*cos(a)**1.4
                 c = tone if j not in (0, width-1) else hide
-                shade = .42+.43*cos(a)**2
+                shade = (.32+.47*cos(a)**2+.21*peak-.16*flute)*(.8 if row == 5 else 1)
                 m.point(joint(u), p, colour(c)*shade, BONE)
                 if j and row:
                     f = len(m.xyz)-1
@@ -523,8 +709,8 @@ def throat(m, kind, neck, skull, spine, side):
                 angle = s*(1.09+j*.68+.2*(i%2))
                 out = v(cos(angle), 0, sin(angle))
                 p = point(t, angle)
-                scute(m, neck, p-.011*out+.038*Y, p+v(-.096, -.027-.021*j, .021*s)*thin,
-                      out, .038*thin, hide, edge, arch=.13)
+                run = v(-.105, -.075-.018*j, .024*s)*thin
+                shield(m,kind,joint(t),p+.012*Y,run,out,.041*thin,i*8+j+.3*s)
             if kind == 'black':
                 p = point(t, 2.38*s)
                 thorn(m, neck, p, v(-.153, -.092, .047*s), .029, hide, horn)
@@ -1030,11 +1216,23 @@ def pinion(m, kind, s, shoulder, ulna, fan, joints, root, elbow, wrist, lift):
             coat, n=14, steps=4)
     spline(m, ulna, hide, [(elbow-.02*X, .026), (.63*elbow+.37*wrist-.054*X, .018, edge),
             (.28*elbow+.72*wrist-.05*X, .014), (wrist-.019*X, .031)], coat, n=10)
-    spline(m, ulna, horn, [(wrist-.018*Y, .039), (wrist+v(.038, .062), .033, edge),
-            (wrist+v(.086, .069), .021), (wrist+v(.117, .044), .012),
-            (wrist+v(.122, -.012), .001)], BONE, n=12, steps=4)
+    spline(m, ulna, horn, [(wrist-.018*Y, .041), (wrist+v(.028,.039),.038,hide),
+            (wrist+v(.051, .059), .029,edge),(wrist+v(.089,.062),.018),
+            (wrist+v(.128, .045), .011),(wrist+v(.15, .009), .001)],
+            BONE, n=16, steps=8,ridges=6)
     thorn(m, ulna, elbow, v(-.164, -.054, .047*s), .051, hide, horn)
     if not dead:
+        # Interlocking carpal plates wrap around the exposed leading edge.
+        for i in range(10):
+            t = .078+.092*i
+            q = (1-t)*elbow+t*wrist
+            r = .065-.031*t
+            direction = unit(elbow-wrist)
+            for j in range(3):
+                normal = unit(s*Z*cos(.94*j)+X*sin(.94*j))
+                normal = unit(normal-direction*(normal@direction))
+                shield(m,kind,ulna,q+r*normal,.101*direction+.011*normal,
+                       normal,r*.61,i+5*j)
         for i in range(7):
             t = .16+.117*i
             q = (1-t)*root+t*elbow+.053*s*Z
@@ -1078,10 +1276,21 @@ def pinion(m, kind, s, shoulder, ulna, fan, joints, root, elbow, wrist, lift):
     fingers.append(ulna)
     for i in range(4 if dead else 5):
         if kind == 'bone' and i != 0:
-            for j in range(3):
-                q = curve(i, .24+j*.26)
-                scute(m, fingers[i], q, q+v(-.046, -.13-.054*cos(i*3+j), .051*s),
-                      s*Z, .024, '745b49', '392f2b', BONE, .42)
+            # A few petrified tendons still span the weathered knuckles.
+            # Each attaches to its own digit as the wing folds.
+            for t in (.36,.73):
+                if i == 3 and t > .5:
+                    continue
+                a = curve(i,t)
+                b = curve(i+1,t+.021)
+                def tendon(u):
+                    return (1-u)*a+u*b+v(-.016,-.026,.018*s)*sin(u*pi)
+                path = [(tendon(u),.004+.023*(2*u-1)**6,edge if u<.1 else hide)
+                        for u in np.linspace(0,1,17)]
+                spline(m,lambda u: blend(fingers[i],fingers[i+1],u),hide,
+                       path,BONE,n=8,steps=1,aspect=.42)
+                scute(m,fingers[i],a,a+v(-.046,-.104-.037*cos(12*t+i),.021*s),
+                      s*Z,.019,hide,horn,BONE,.28)
             continue
         def surface(t, f):
             arc = sin(t*pi)
@@ -1131,7 +1340,13 @@ def pinion(m, kind, s, shoulder, ulna, fan, joints, root, elbow, wrist, lift):
                     tone = belly if kind == 'gold' else web
                 if kind == 'ghost' and (k in (1, 19) or j > 18):
                     tone = 'aedddb'
-                u = m.point(weight(t), surface(t, f), tone, VEINS)
+                # Thin amber light between heavy fingers. Darken the roots
+                # and the bands of fibrous web adjacent to each arm.
+                tint = colour(tone)
+                if not dead:
+                    light = sin(pi*t)**.73*sin(pi*f*.86)
+                    tint *= .23+.49*light+.05*sin(43*t+6*f)
+                u = m.point(weight(t), surface(t, f), tint, VEINS)
                 if not k:
                     continue
                 m.tris.append((u-steps, apex if j == 1 else u-1, u))
@@ -1151,6 +1366,18 @@ def pinion(m, kind, s, shoulder, ulna, fan, joints, root, elbow, wrist, lift):
                    path, VEINS, n=5, steps=1)
         path = [(surface(t, 1), .004+.002*abs(sin(5*pi*t))) for t in np.linspace(0, 1, 21)]
         spline(m, weight, edge if kind == 'ghost' else horn, path, VEINS, n=6, steps=1)
+        if kind == 'ghost':
+            for j in range(1+i%2):
+                k = (.25,.51,.73,.47)[i]-.25*j
+                q = surface(k,1)
+                phase = 2.71*i+1.81*j
+                reach = .127+.051*cos(phase)
+                path = []
+                for t in np.linspace(0,1,27):
+                    wave = sin(7*t+phase)
+                    p = q+v(-reach*t-.021*t*wave,.028*t*wave-.036*t,.034*s*t)
+                    path.append((p,.024*(1-t*t)+.0009,edge if t>.77 else web))
+                spline(m,weight(k),web,path,ICE,n=8,steps=1,guide=Y,aspect=.28)
 
 
 def moth(m, bone, pos, face, lobe):

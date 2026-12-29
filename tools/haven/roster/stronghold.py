@@ -5,6 +5,7 @@ import numpy as np
 
 from beasts import barrel, horse_leg, lion_leg
 from roster import stronghold_detail as fine
+from roster import stronghold_gear
 from roster.sylvan_heads import features, sweep
 from skin import (BELT, BLUE, BOOT, BRONZE, CLOTH, DARK, FUR, GOLD, IVORY,
                   LIGHT, LINEN, METAL, PALE, SHADOW, SIDES, SKIN, STEEL, TEAM,
@@ -1257,6 +1258,7 @@ def model(name, detail=False):
     else:
         brute(m)
     if detail:
+        stronghold_gear.equip(m)
         m.round_lofts()
         fine.proportions(m)
     return m

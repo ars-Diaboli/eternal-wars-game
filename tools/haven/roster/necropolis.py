@@ -395,10 +395,14 @@ def weapon(m, s, arm, hand):
         staff(m, m.bone('Relic', arm, hand), hand, name == 'arch-lich')
     elif name == 'halfling':
         stone = hand+v(.526, .174)
-        for side in SIDES:
-            m.tube(arm, BELT, hand, stone+.039*side*Z, .009, .013, 5)
-        m.oval(arm, BOOT, stone, (.063, .039, .071), 6)
-        m.oval(arm, ASH, stone+.029*Y, (.048, .046, .043), 6)
+        if m.detail:
+            from .necro_garb import sling
+            sling(m,arm,hand,stone)
+        else:
+            for side in SIDES:
+                m.tube(arm, BELT, hand, stone+.039*side*Z, .009, .013, 5)
+            m.oval(arm, BOOT, stone, (.063, .039, .071), 6)
+            m.oval(arm, ASH, stone+.029*Y, (.048, .046, .043), 6)
         m.bone('Grip', arm, stone+.029*Y, label='muzzle')
 
 
@@ -696,12 +700,13 @@ def walker(name, detail):
                 p = v(.152, .882-.114*i, .065*s)
                 m.vane(chest, p, p+v(-.306, -.235, .168*s), .043, s*Z, WRAP, ASH, bend=.73)
     if name == 'halfling':
-        for s in SIDES:
-            m.vane(chest, v(.072, .913, s*.127), v(.158, .61, -.069*s),
-                   .069, X, '98734e', BELT, 7, .69)
-            for i in range(3):
-                p = v(.146, .78-.052*i, s*(.112-.033*i))
-                m.tube(chest, BRASS, p, p+.025*X, .014, .011, 5, METAL)
+        if not detail:
+            for s in SIDES:
+                m.vane(chest, v(.072, .913, s*.127), v(.158, .61, -.069*s),
+                       .069, X, '98734e', BELT, 7, .69)
+                for i in range(3):
+                    p = v(.146, .78-.052*i, s*(.112-.033*i))
+                    m.tube(chest, BRASS, p, p+.025*X, .014, .011, 5, METAL)
         for i in range(0 if detail else 11):
             a = i*tau/12
             m.oval(head, '603824', c+v(.072*cos(a), .083+.014*cos(i*4), .067*sin(a)),

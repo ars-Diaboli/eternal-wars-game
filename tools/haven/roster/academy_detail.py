@@ -132,7 +132,7 @@ def hoop(m, bone, centre, u, w, radius, wall, colour=GOLD, finish=BRASS, n=20, s
         for i in range(sides):
             b = tau*i/sides
             dye = EDGE if colour == GOLD and i == 1 else colour
-            m.point(bone, p+wall*(out*cos(b)+normal*sin(b)), dye, finish)
+            m.point(bone, p+wall*(out*cos(b)-normal*sin(b)), dye, finish)
         if j:
             m.join(start+(j-1)*sides, sides)
     end = start+(n-1)*sides
@@ -684,11 +684,42 @@ def staff(m, wrist, base, p, queen):
                 x, y, w = outline[i+1]
                 q = p+v(x, y, s*.016)
                 m.vane(wrist, q, q+v(w*.88, .025), .004, s*Z, ICE, SNOW, CRYSTAL)
+        # Refracting ribs run from the tang to the fine edge. Smaller frost
+        # branches connect adjacent ribs and disappear at the blade bevel.
+        profile = smooth_samples(np.array(outline),5)
+        for side in SIDES:
+            for u in (-.62,0,.62):
+                line = [p+v(x+w*u,y,side*min(.018,.53*w)*(1-.61*abs(u)))
+                        for x,y,w in profile]
+                cord(m,wrist,line,[.0018]*len(line),SNOW if u==0 else ICE,CRYSTAL,5)
+            for x,y,w in profile[8:34:3]:
+                for j in SIDES:
+                    root = p+v(x,y,side*.018)
+                    tip = p+v(x+j*w*.81,y+.02,side*.009)
+                    cord(m,wrist,[root,.5*(root+tip)+.006*Y,tip],
+                         [.0019,.0015,.0004],ICE,CRYSTAL,5)
+        for k in range(8):
+            a = tau*k/8
+            normal = cos(a)*cross+sin(a)*Z
+            crystal(m,wrist,p-.078*d+.011*normal,p+.052*d+.04*normal,.009)
         for i in range(4):
             root = p+v(-.026-.01*i, .023+.04*i)
             m.spike(wrist, ICE, root, root+v(.067+.013*(i % 2), .061), .018, CRYSTAL, 7)
-        m.spike(wrist, ICE, base+.089*d, base, .023, CRYSTAL, 8)
+        m.loft(wrist,GLASS,[(base+d*t,r,r,tint) for t,r,tint in
+               ((-.004,.001,SNOW),(.057,.018,ICE),(.072,.019,GLASS),(.116,.013,ICE))],
+               12,CRYSTAL,d,Z)
     else:
+        # Eight chased flutes rise through the walnut shaft to the brass
+        # socket. Incised helical bands and a weighted spike finish the foot.
+        for j in range(8):
+            line = []
+            for t in np.linspace(.035,.954,29):
+                angle = tau*j/8+.74*sin(t*6.28)+2*t
+                line.append(base+(p-base)*t+(.014-.002*t)*(cos(angle)*cross+sin(angle)*Z))
+            cord(m,wrist,line,[.0015]*29,'975c29' if j%2 else GOLD,BRASS,5)
+        m.loft(wrist,BRONZE,[(base+d*t,r,r,tint) for t,r,tint in
+               ((-.004,.001,GOLD),(.031,.017,BRONZE),(.041,.018,EDGE),(.05,.013,GOLD))],
+               12,BRASS,d,Z)
         for t in (.059, .213, .581, .874, .962):
             q = base+(p-base)*t
             m.loft(wrist, BRONZE, [(q-.029*Y, .018, .018), (q-.02*Y, .024, .024, GOLD),
@@ -698,14 +729,21 @@ def staff(m, wrist, base, p, queen):
                              (p+.005*Y, .048, .048), (p+.017*Y, .039, .039, EDGE)], 12, BRASS)
         centre = p+.111*Y
         # Three canted brass meridians, the polar axle and its turning handles.
-        hoop(m, wrist, centre, Y, unit(X-Z), .097, .006, n=24)
-        hoop(m, wrist, centre, unit(Y+.6*Z), X, .076, .005, n=19)
-        hoop(m, wrist, centre, unit(Z+.33*Y), X, .067, .004, n=18)
+        hoop(m,wrist,centre,Y,unit(X-Z),.097,.007,n=48)
+        hoop(m,wrist,centre,unit(Y+.6*Z),X,.081,.005,n=36)
+        hoop(m,wrist,centre,unit(Z+.33*Y),X,.067,.004,n=32)
+        hoop(m,wrist,centre,unit(Z-.26*Y),X,.092,.006,n=42)
+        for k in range(18):
+            a = tau*k/18
+            radial = Y*cos(a)+unit(X-Z)*sin(a)
+            m.tube(wrist,EDGE,centre+.091*radial,centre+.104*radial,
+                   .004,.002,6,BRASS)
         axle = unit(X-Z+.22*Y)
         m.tube(wrist, GOLD, centre-.119*axle, centre+.119*axle, .005, n=7, finish=BRASS)
         for s in SIDES:
             m.oval(wrist, GOLD, centre+.12*s*axle, (.014, .018, .014), 7, BRASS)
-        m.oval(wrist, EDGE, centre, (.034, .042, .034), 10, BRASS)
+        m.oval(wrist,GOLD,centre,(.042,.043,.042),16,BRASS)
+        hoop(m,wrist,centre,X,Z,.043,.003,EDGE,BRASS,n=30)
         m.sun(wrist, centre+.103*Y, unit(X+Z), .024)
 
 
@@ -897,25 +935,47 @@ def skirt(m, hem, steps, coat, trim, snow, mage):
                         m.tris.extend([(a0, a0+1, a0+2), (a0+1, a0+3, a0+2)])
         return
 
-    # Overlapping spirals end in crystals rather than a straight cloth edge.
-    for j in range(14):
-        for layer in range(3):
-            a = j*tau/14+layer*.072
-            t0 = .93-.275*layer
-            t1 = t0-.301-.051*sin(j*2.7+layer)
-            path = []
-            for t in np.linspace(t0, max(.06, t1), 13):
-                p, _, _, _ = surface(a-(t0-t)*.85, t, .009)
-                path.append(p)
-            cord(m, hem, path, [.004+.014*sin(i*tau/24) for i in range(13)],
-                 ICE if queen else SNOW, CRYSTAL, 7)
-            for i in (4, 6, 8, 10):
-                p = path[i]
-                q = path[i+2]
-                length = (.041 if queen else .022)*(.86+.21*sin(5*j+i))
-                tip = q+length*unit(q-p)+.014*v(cos(a), 0, sin(a))
-                tip[1] = max(.013, tip[1])
-                crystal(m, hem, p, tip, .013 if queen else .009, snow=not queen)
+    # Each tier grows into a broad overlapping flounce. The hanging corners
+    # are part of the embroidered surface, sharing its exact skin assignment.
+    # Trace the leading edge down from the hips, widening towards the train.
+    for side in SIDES:
+        for j in range(6):
+            for layer in range(3):
+                top = 1.-.292*layer
+                drop = .366+.028*sin(2.4*j+layer)
+                start = len(m.xyz)
+                rows, n = 27, 11
+                tips = []
+                for i in range(rows):
+                    u = i/(rows-1)
+                    for k in range(n):
+                        w = 2*k/(n-1)-1
+                        t = max(.012,top-drop*u*(1-.39*abs(w)**1.16))
+                        angle = .042+.506*j+.224*w+.18*layer+.33*u
+                        angle += .067*sin(4*u+1.6*j)+.034*sin(8*u+.5*j)
+                        a = side*angle-1.025*t
+                        lip = (.5+.5*cos(w*3.14))**.61
+                        drape = sin(1.71*u)**1.41
+                        ridge = .63+.37*cos(3*w+u*.44)**2
+                        p,bone,_,normal = surface(a,t)
+                        p += normal*(.004+lip*ridge*(.015+.025*drape)-.008*abs(w)**5)
+                        p[1] += .017*(1-abs(w))*sin(u*6.28)
+                        if k==5:
+                            tips.append((p,bone,normal))
+                        paint = ('6991b8' if queen else 'afbed4') if k in (0,10) else (
+                                 SNOW if k in (4,5,8) else ICE if queen else 'd7e4f2')
+                        idx = m.point(bone,p,paint,CRYSTAL if queen else CLOTH)
+                        m.colours[idx] *= .66+.31*lip+.13*sin(12*u+4*w+j)
+                        if i and k:
+                            a0 = start+(i-1)*n+k-1
+                            faces = [(a0,a0+1,a0+n),(a0+1,a0+n+1,a0+n)]
+                            m.tris.extend(faces if side>0 else [f[::-1] for f in faces])
+                for i in (9,14,18,22):
+                    p,bone,normal = tips[i]
+                    q = tips[min(i+4,rows-1)][0].copy()
+                    q += (.025 if queen else .014)*normal
+                    q[1] = max(.009,q[1]-(.041 if queen else .029))
+                    crystal(m,bone,p,q,.012 if queen else .007,snow=not queen)
 
 
 def frost_mantle(m, spine, head, c, queen):
@@ -924,8 +984,16 @@ def frost_mantle(m, spine, head, c, queen):
         for i in range(9):
             p = v(.087-.018*i, .842+.013*sin(2*i), .079*s)
             q = p+v(-.109-.029*sin(i*.91), .061+.043*sin(i*.56), s*(.145-.002*i))
-            crystal(m, spine, p, q, .026, X, not queen)
-            crystal(m, spine, p+.012*X, q-.042*Y, .016, X, not queen)
+            if not queen:
+                q = p+.74*(q-p)-.018*Y
+            crystal(m,spine,p,q,.026,X,not queen)
+            crystal(m,spine,p+.012*X,q-.042*Y,.016,X,not queen)
+            # Fine hoarfrost feathers overlap the larger split shoulder spines.
+            for k in range(3):
+                root = p+.019*X-.011*k*Y
+                end = q+v(.021,.016*cos(i*4)-.012*k,.019*s)
+                line = [root,.64*root+.36*end+.013*Y,.31*root+.69*end+.008*Y,end]
+                cord(m,spine,line,[.003,.006,.003,.0004],ICE if queen else SNOW,CRYSTAL,5,.55)
         for j in range(6):
             path = [v(.048-.008*j, .902, .089*s), v(.095-.007*j, .858, .073*s),
                     v(.128-.003*j, .806-.009*j, .045*s), v(.101, .731-.005*j, .017*s),
@@ -948,27 +1016,42 @@ def frost_mantle(m, spine, head, c, queen):
 
 def fur(m, spine, mage):
     """Three descending rows of overlapping guard hairs follow the collar."""
+    # A continuous undercoat supports the longer, uneven outer guard hairs.
+    # A dark divide at centre front keeps the V neckline clear.
+    n = 64
+    start = len(m.xyz)
+    for i in range(n):
+        a = .16+(tau-.32)*i/(n-1)
+        for k in range(9):
+            t = k/8
+            slope = .055*sin(2.42*t)+.019*t
+            h = .95-.153*t-.116*max(0,cos(a))**4-.017*sin(a)**4
+            p = v(.009+(.104+slope)*cos(a),h,(.17+slope)*sin(a))
+            m.point(spine,p,'736762' if mage else '554c49',FUR)
+            if i and k:
+                j = start+(i-1)*9+k-1
+                m.tris.extend([(j,j+9,j+1),(j+1,j+9,j+10)])
     for k in range(4):
-        for i in range(52):
-            a = tau*(i+.33*k)/52
+        for i in range(42):
+            a = .145+(tau-.29)*(i+.35*(k%2))/42
             forward = max(0, cos(a))
             normal = v(cos(a), 0, sin(a))
             tangent = v(-sin(a), 0, cos(a))
-            h = .967-.04*k-.083*forward**6-.021*sin(a)**4
-            p = v(.12*cos(a)+.009, h+.003*sin(5*i), .174*sin(a))
-            p += (.014*k+.007*sin(9*a))*normal
-            drift = .009*sin(2.61*i+k)
-            reach = .068+.017*sin(7*a+.38*k)+.009*cos(i*2.73)
+            h = .962-.037*k-.112*forward**4-.023*sin(a)**4
+            p = v(.108*cos(a)+.009, h+.009*sin(5*i), .175*sin(a))
+            p += (.014*k+.011*sin(9*a))*normal
+            drift = .021*sin(2.61*i+k)+.016*sin(3*a)
+            reach = .063+.013*sin(7*a+.38*k)+.015*cos(i*2.73)
             path = [p, p+.026*normal-.019*Y+drift*tangent,
                     p+.041*normal-.046*Y+drift*.51*tangent,
                     p+.04*normal-reach*Y+drift*2*tangent]
             col = ('a7988c', 'c5b9ab') if mage else ('85796f', '998f84')
-            cord(m, spine, path, [.009, .013, .009, .0009],
-                 ['675f5e', col[i%2], col[(i+k)%2], '534947'], FUR, 6, .87)
+            cord(m, spine, path, [.012, .019, .012, .0005],
+                 ['413938', col[i%2], col[(i+k)%2], '60514a'], FUR, 5, .76)
             for j in SIDES:
-                q = path[1]+.005*j*tangent
-                m.vane(spine, q, path[-1]+.009*j*tangent-.011*Y, .005,
-                       normal, col[i%2], '796a5e', FUR, .78)
+                q = path[1]+.01*j*tangent
+                m.vane(spine, q, path[-1]+.013*j*tangent-.013*Y, .009,
+                       normal, col[i%2], '847569', FUR, .76)
                 cord(m, spine, [q+.011*normal, path[2]+.01*normal+.005*j*tangent,
                                 path[3]+.012*normal+.012*j*tangent-.007*Y],
                      [.002, .003, .00045], col[(i+k)%2], FUR, 4)
@@ -1115,30 +1198,55 @@ def cloud(m, skin, royal, path, radius, follow):
         end = start+(rows-1)*n
         m.tris.extend([(start, start+j+1, start+j), (end, end+j, end+j+1)])
     # Curved streaks have the skin weight of each station along the spiral.
-    for j in range(29):
+    for j in range(32):
         start = len(m.xyz)
+        track = []
+        stations = []
         for i in range(43):
             u = i/42
-            t = .019+.0186*j+(.38+.047*sin(1.71*j))*u
+            t = .019+.017*j+(.38+.047*sin(1.71*j))*u
             a = 2.48*j-6.12*u+.46*sin(7*u+j)
             outward = v(cos(a), 0, -sin(a))
             p = path(t)+radius(t)*(.904+.111*sin(7*u+.76*j))*outward
-            p += min(1., j*.19)*(1-u)**1.85*v(-.128, .042*sin(u*11+j), .076*sin(7*j))
+            p += min(1., j*.145)*(1-u)**1.85*v(-.079,.042*sin(u*11+j),.042*sin(7*j))
             # The outer edge rolls back into the body of the cloud.
-            rad = (.001+.039*sin(u*tau/2)**.88)*(.54+t)*(.95+.29*sin(16*u+j))
-            n = 10
+            rad = (.001+.038*sin(u*tau/2)**.88)*(.48+t)*(.95+.19*sin(16*u+j))
+            track.append(p)
+            stations.append((u,t,rad))
+        # A transported cross section keeps the wisps round as the vortex
+        # changes direction. Shade the crest facing the light, not the underside.
+        radial = Y
+        n = 16
+        for i,(p,d) in enumerate(zip(track,np.gradient(track,axis=0))):
+            u,t,rad = stations[i]
+            direction = unit(d)
+            radial = unit(radial-direction*(direction@radial))
+            back = np.cross(direction,radial)
             for k in range(n):
                 b = k*tau/n
-                paint = light if 1 <= k <= 3 and j % 3 == 0 else mid if k <= 6 else base
-                off = cos(b)*Y+.88*sin(b)*outward
-                off *= 1+.183*sin(3*b+34*u+j)+.109*cos(4*b-27*u)
-                idx = m.point(follow(t), p+rad*off, paint, CLOUD)
-                m.colours[idx] *= .94+.16*cos(3*b+21*u)
+                off = cos(b)*radial+.82*sin(b)*back
+                off *= 1+.122*sin(3*b+23*u+j)+.08*cos(4*b-18*u)
+                brightness = np.clip(off[1]+.17*sin(3*b+21*u),-1.,1.)
+                paint = colour(mid)
+                paint += abs(brightness)*(colour(light if brightness>0 else base)-paint)*.53
+                m.point(follow(t),p+rad*off,paint,CLOUD)
             if i:
-                m.join(start+n*(i-1), n)
+                m.join(start+n*(i-1),n)
         last = len(m.xyz)-n
         for i in range(1, n-1):
             m.tris.extend([(start, start+i+1, start+i), (last, last+i, last+i+1)])
+        if j%2==0:
+            # Fine wisps trace the same stations, with a shallower root that
+            # blows off to one side before the silhouette rolls inward.
+            for k in (3,7):
+                trail = [m.xyz[start+n*i+k]+.008*Y*sin(i*.27+j) for i in range(43)]
+                widths = [.00036+.0043*sin(3.14*i/42)**.71 for i in range(43)]
+                first = len(m.xyz)
+                cord(m,follow(stations[0][1]),trail,widths,mid if k==3 else light,CLOUD,6)
+                for i in range(43):
+                    j0 = start+n*i
+                    for a in range(first+6*i,first+6*i+6):
+                        m.bones[a],m.weights[a] = m.bones[j0],m.weights[j0]
     # Strands briefly separate from the central spiral before curling back.
     for j in range(14):
         u = .133+.046*j
@@ -1201,6 +1309,15 @@ def cuff(m, upper, fore, shoulder, elbow, s, royal, axis, band, r):
         (.046, .995, edge), (.051, .889, centre)]], 34, material, axis, Z, smooth=3)
     u = unit(np.cross(axis, X))
     w = np.cross(axis, u)
+    # Retaining grooves and raised rope seams sit against the tapered cuff.
+    for sign in SIDES:
+        for i in range(3):
+            line = []
+            for t in np.linspace(0,tau,95):
+                offset = sign*(.023+.0022*i)+.0016*sin(27*t+i*tau/3)
+                rad = r*(.986-2.45*offset)+.0016*cos(27*t+i*tau/3)
+                line.append(band+offset*axis+rad*(cos(t)*u+sin(t)*w))
+            cord(m,fore,line,[.0018]*len(line),edge if i==0 else centre,material,5)
     for k in range(14 if royal else 10):
         a = tau*k/(14 if royal else 10)
         out = cos(a)*u+sin(a)*w
@@ -1215,7 +1332,11 @@ def cuff(m, upper, fore, shoulder, elbow, s, royal, axis, band, r):
                 pts = [at(x, y*(-1)**k) for x, y in line]
                 cord(m, fore, pts, [.0027]*len(pts), 'ffe2a3', LIGHT, 6)
         else:
-            m.tube(fore, '9c8670', p-.004*out, p+.007*out, .006, .004, 9, METAL)
+            m.tube(fore,'9c8670',p-.004*out,p+.007*out,.006,.004,9,METAL)
+            hoop(m,fore,p+.001*out,tangent,axis,.009,.0019,'7e6a56',METAL,n=16)
+            for sign in SIDES:
+                rivet = p+.041*sign*axis+r*(.092-.078*sign)*out
+                m.tube(fore,'8e7c68',rivet-.005*out,rivet+.005*out,.004,.003,8,METAL)
     if royal:
         d = unit(elbow-shoulder)
         hub = shoulder+.092*d
@@ -1232,6 +1353,11 @@ def cuff(m, upper, fore, shoulder, elbow, s, royal, axis, band, r):
     down = unit(v(-.28, -1, .07*s))
     across = unit(np.cross(down, Z))
     root = band-.069*Y
+    # Hinged eye through the bottom of the iron shackle.
+    m.loft(fore,STEEL,[(root+h*Y,r0,r0,tint) for h,r0,tint in
+           ((-.016,.011,edge),(-.009,.019,centre),(.018,.021,centre),(.033,.014,edge))],
+           16,METAL)
+    hoop(m,fore,root-.006*Y,down,across,.023,.006,'82796f',METAL,28,8)
     for i in range(5):
         p = root+.047*i*down
         hoop(m, fore, p, 1.61*down, across if i%2 else Z,
@@ -1262,7 +1388,15 @@ def sultan(m, spine, head, hair, c):
         cord(m,hair,edge,.15*np.array(radii)+.00013,'514252',FUR,5)
     for i, rad in enumerate((.157, .198, .117, .068)):
         p = c+(.103+i*.033)*Y
-        hoop(m, head, p, X, unit(Z+.128*Y*(-1)**i), rad*.85, .005, n=47, sides=8)
+        u = unit(Z+.128*Y*(-1)**i)
+        hoop(m,head,p,X,u,rad*.85,.0055,n=64,sides=8)
+        if i<3:
+            hoop(m,head,p+.005*Y,X,u,rad*.84,.0025,EDGE,BRASS,64)
+            for j in range(14):
+                a = tau*j/14
+                out = cos(a)*X+sin(a)*u
+                q = p+rad*.853*out
+                m.vane(head,q-.009*Y,q+.008*Y,.006,out,GOLD,EDGE,BRASS)
     hoop(m, head, c+.039*Y, X, .92*Z, .09, .009, n=34)
     for i in range(-6, 7):
         a = .213*i
@@ -1276,21 +1410,46 @@ def sultan(m, spine, head, hair, c):
         m.loft(head, GOLD, [(q-.073*Y, .004, .004), (q-.055*Y, .018, .011),
                             (q-.044*Y, .015, .009), (q-.023*Y, .005, .004)], 12, BRASS)
         m.oval(head, GLASS, q+v(0, -.052, s*.011), (.011, .017, .007), 8, CRYSTAL)
-        # Repeated gold petals trace the upper and lower edges of the corslet.
-        for j in range(8):
-            t = j/7
-            p = v(.19-.054*t*t, .759+.059*t*t, (.023+.129*t)*s)
-            out = unit(X+s*t*Z)
-            cord(m, spine, [p-.01*Y, p+.012*out, p+.031*Y+.022*s*Z, p+.059*Y+.03*s*Z],
-                 [.003, .008, .006, .001], GOLD if j%2 else EDGE, BRASS, 7)
-        for i in range(7):
-            a = (i-3)*.361
-            p = v(.113+.093*cos(a), .785+.031*sin(a), s*(.08+.076*sin(a)))
-            m.oval(spine, GOLD, p, (.009, .01, .01), 10, BRASS)
-        p = v(.184, .79, s*.09)
-        for j in range(3):
-            arc = [p+v(.025*cos(t), .05*sin(t)+.008*j, s*.079*cos(t)) for t in np.linspace(3.35, 6.37, 17)]
-            cord(m, spine, arc, [.002+.004*sin(i*tau/32) for i in range(17)], GOLD, BRASS, 7)
+        # Fit the raised scrolls to the changing radius of the actual cuirass
+        # rather than suspending the gold leaves in front of the metal shell.
+        rows = np.array([(-.069,.029,.028),(-.056,.061,.055),(-.047,.079,.067),
+                         (-.028,.093,.079),(-.006,.098,.083),(.016,.089,.08),
+                         (.034,.079,.077),(.046,.068,.069),(.053,.042,.046)])
+        def shell(a,h,offset=.003):
+            x = np.interp(h,rows[:,0],rows[:,1])
+            z = np.interp(h,rows[:,0],rows[:,2])
+            return v(.101+(x+offset)*cos(a),.8+h,s*(.077+(z+offset)*sin(a)))
+        for k in range(3):
+            line = []
+            for t in np.linspace(0,1,39):
+                a = -1.32+3.26*t
+                h = -.029-.012*k+.021*sin(a+.7)**2
+                line.append(shell(a,h,.003))
+            cord(m,spine,line,[.004]*39,GOLD if k!=1 else BRONZE,BRASS,8)
+        for k in range(8):
+            a = -.99+.349*k
+            h = -.019+.013*sin(a+.7)**2
+            # A dark bronze bed separates the gilt acanthus leaves.
+            line = []
+            for t in np.linspace(0,1,18):
+                b = a+.29*sin(t*3.14)+.13*t
+                line.append(shell(b,h+(.049-h)*t,.004))
+            widths = [.001+.011*sin(3.14*i/17)**.71 for i in range(18)]
+            cord(m,spine,line,widths,'724426',BRASS,8,.51)
+            for j in SIDES:
+                line = []
+                for t in np.linspace(0,1,18):
+                    b = a+(.29+.119*j)*sin(t*3.14)+.13*t
+                    line.append(shell(b,h+(.049-h)*t,.008))
+                cord(m,spine,line,[.001+.0035*sin(3.14*i/17) for i in range(18)],
+                     GOLD if j<0 else 'be8533',BRASS,6)
+            m.oval(spine,GLASS,shell(a,h-.001,.007),(.006,.009,.006),8,CRYSTAL)
+        # Diagonal returning straps meet at the back below the shoulder blade.
+        arc = [v(.113,.769,s*.145),v(.032,.777,s*.176),v(-.048,.786,s*.163),
+               v(-.105,.802,s*.133),v(-.143,.814,s*.062),v(-.147,.82,0)]
+        cord(m,spine,arc,[.016,.019,.018,.018,.015,.013],BRONZE,BRASS,11,.62)
+        for j in SIDES:
+            cord(m,spine,[p+.013*j*Y for p in arc],[.004]*len(arc),GOLD,BRASS,7)
         for i in range(8):
             t = i/7
             p = v(.136-.104*t, .883+.059*t, s*(.091*sin(t*tau/4)))
@@ -1305,29 +1464,57 @@ def sultan(m, spine, head, hair, c):
 
 def drapery(m, spine, hem, coat, trim, mage):
     """Open cloak falling from the shoulder pins and lined in warm brocade."""
-    n = 66
-    rows = 36
+    n, rows = 85, 37
     start = len(m.xyz)
     for k in range(rows):
         t = k/(rows-1)
         for j in range(n):
-            angle = tau*(.157+.686*j/(n-1))
-            ripple = sin(13*angle+3.42*t+.73*sin(5*angle-5*t))
-            edge = abs(j*2/(n-1)-1)
-            fold = .933+.06*ripple+.037*sin(21*angle-5*t)
-            radius = .122+.176*t**1.19
-            x = -.019+radius*fold*cos(angle)-.074*t+.073*edge**5
-            z = (.212+.112*t)*fold*sin(angle)
-            y = .903-(.772-.134*edge**4)*t+.046*sin(6*angle)*t**3
+            # Pin the mantle at the shoulders. Its bias falls around the elbows
+            # and bunches behind the hips before the lower folds fan out again.
+            u = j/(n-1)
+            edge = abs(2*u-1)
+            angle = tau*(.14+.72*u)+(.12*sin(t*9.1)-.05)*(2*u-1)
+            ripple = cos(15*angle+2.8*t+1.12*sin(5*angle-5*t))
+            crease = (.5-.5*ripple)**3
+            fold = .986-.168*crease+.054*sin(21*angle-5*t)
+            radius = .143+.221*t**1.19
+            x = -.019+radius*fold*cos(angle)-.093*t+.043*edge**5
+            z = (.206+.135*t+.042*sin(3.14*t))*fold*sin(angle)
+            y = .904-(.809-.204*edge**4)*t+.035*sin(6*angle)*t**3
+            y += .022*edge**3*sin(t*17)-.015*crease*t**2
             p = v(x, y, z)
             bone = blend(spine, hem, min(1., t*1.52))
-            dye = trim if j in (0, n-1, 2, n-3) or k in (rows-1, rows-3) else coat
+            selvedge = min(j,n-1-j,rows-1-k)
+            dye = trim if selvedge==0 or mage and selvedge==2 else coat
             idx = m.point(bone, p, dye, CLOTH)
-            m.colours[idx] *= .83+.21*ripple
+            m.colours[idx] *= .91+.16*ripple-.25*crease
         if k:
             for j in range(n-1):
                 a = start+(k-1)*n+j
-                m.tris.extend([(a, a+n, a+1), (a+1, a+n, a+n+1)])
+                m.tris.extend([(a, a+1, a+n), (a+1, a+n+1, a+n)])
+    # Fold the open borders under. Follow the mantle's actual skin weights,
+    # including the braided leaves curling out from the embroidered edge.
+    for side in SIDES:
+        first = len(m.xyz)
+        for k in range(rows):
+            t = k/(rows-1)
+            for i in range(7):
+                j = i if side>0 else n-1-i
+                p = m.xyz[start+k*n+j]
+                bone = blend(spine, hem, min(1.,t*1.52))
+                m.point(bone,p+v(-.003,0,-.005*side),
+                        'd7c6a9' if mage else '292535',CLOTH)
+                if i and k:
+                    a = first+(k-1)*7+i-1
+                    faces = [(a,a+7,a+1),(a+1,a+7,a+8)]
+                    m.tris.extend(faces if side>0 else [f[::-1] for f in faces])
+        if mage:
+            for k in range(4,rows-2,2):
+                j = 1 if side>0 else n-2
+                p = m.xyz[start+k*n+j]
+                q = m.xyz[start+(k+1)*n+j]
+                bone = blend(spine,hem,min(1.,k*1.52/(rows-1)))
+                m.vane(bone,p+.002*X,q+.003*X,.007,unit(v(.5,0,side)),GOLD,EDGE,BRASS)
     for s in SIDES:
         # The lapels curve in over the sternum before flaring to the belt.
         path = [v(.077, .904, s*.104), v(.147, .841, s*.127),
@@ -1417,8 +1604,9 @@ def caster_arm(m, upper, fore, root, elbow, hand, skin, coat, trim, snow, queen,
             folds = .96+.057*sin(8*a+3*t)+.028*cos(13*a-t)
             d = across*(.074+.014*t)*cos(a)+fall*(.091+.031*t)*sin(a)
             hang = (.065+(.149 if mage else .097)*t)*(.5+.5*sin(a))
+            folds -= .119*(.5-.5*cos(6*a-2*t))**4
             q = p+folds*d-hang*Y
-            q -= .077*axis*(.5+.5*sin(a))**2
+            q -= (.029+.086*(1-t)) *axis*(.5+.5*sin(a))**2
             pattern = i in (rows-1, rows-2, rows-5) or i == rows-3 and j % 3 == 0
             idx = m.point(fore, q, trim if pattern else coat, CLOTH)
             m.colours[idx] *= .89+.18*sin(8*a+3*t)
@@ -1432,6 +1620,16 @@ def caster_arm(m, upper, fore, root, elbow, hand, skin, coat, trim, snow, queen,
             m.point(fore, q-.007*axis-.022*t*axis+t*.09*(hand-q),
                     'b69e73' if mage else '28202a', CLOTH)
         m.join(last+n*i, n)
+    # The inward-facing lining returns up the sleeve to the elbow, avoiding a
+    # paper-thin edge when the lifted arm is seen from the front.
+    for k in range(1,9):
+        for j in range(n):
+            t = k/8
+            q = m.xyz[start+round((1-t)*(rows-1))*n+j]
+            centre = (1-t)*hand+t*elbow
+            p = q+.092*(centre-q)-.025*(1-t)*axis
+            m.point(fore,p,('a28a69' if k<3 else '533d32') if mage else '241f29',CLOTH)
+        m.join(last+n*(k+2),n)
     if mage:
         for i in range(14):
             a = last+4*i

@@ -52,6 +52,33 @@ def talons(m,bone,p,s,flesh,reach):
               (4,4,3,1),BONE,field,Y,n=7)
 
 
+def horn(m,bone,p,tip,bend,r,paint):
+    """A hooked dorsal process with longitudinal fluting and irregular growth rings."""
+    axis = unit(tip-p)
+    u=unit(np.cross(axis,Z))
+    first = len(m.xyz)
+    n=22
+    end = 23
+    for i in range(end+1):
+        t=i/end
+        q=p+t*(tip-p)+4*t*(1-t)*bend
+        d=unit(tip-p+4*(1-2*t)*bend)
+        u=unit(u-d*np.dot(d,u))
+        w=np.cross(d,u)
+        thick = r*(1-t)**.81+.00094
+        swell = 1+.08*sin(41*t)*(1-t)
+        for j in range(n):
+            angle=tau*j/n+.4*t
+            radius=thick*swell*(1+.075*cos(angle*6+t))
+            body='534434' if i in (0,3,7) or j%4==0 else ASH if i<end*.56 else paint
+            m.point(bone,q+radius*(u*cos(angle)+.71*w*sin(angle)),body,14)
+        if i:
+            m.join(first+(i-1)*n,n)
+    for i in range(1,n-1):
+        a=first+n*end
+        m.tris.extend([(first,first+i+1,first+i),(a,a+i,a+i+1)])
+
+
 def haunches(m,chest,neck,head,c,flesh,savage):
     field = SKIN_SURFACE
     # Raised dorsal processes follow the arched back into the neck.
@@ -60,9 +87,10 @@ def haunches(m,chest,neck,head,c,flesh,savage):
         p = v(.287-.596*t,.909-.208*t+.063*sin(t*4.3))
         ball(m,chest,p,(.047,.048,.057),flesh,field,15)
         if savage:
-            curl(m,chest,p,p+v(-.167,.126+.059*cos(i*.8)),v(.035,.068),26,ASH,BONE)
+            tip=p+v(-.182-.017*sin(i),.112+.075*cos(i*.61),.043*sin(7*i))
+            horn(m,chest,p,tip,v(.041,.045,.009*sin(i)),.031,BONE)
         else:
-            curl(m,chest,p,p+v(-.046,.054),v(.008,.002),21,ASH,BONE)
+            horn(m,chest,p,p+v(-.048,.033+.015*sin(i*3)),v(.007,.009),.021,ASH)
     for i in range(5):
         p = c+v(-.129+.053*i,.071)
         curl(m,head,p,p+v(-.089,.053-.006*i),v(.011,.013),18,ASH,BONE,field)
@@ -136,12 +164,30 @@ def haunches(m,chest,neck,head,c,flesh,savage):
             curve(m,wrist,path,(13,21,17,9,4),flesh if i%2 else ASH,field,Z,n=10,smooth=3)
             if savage and i<4:
                 p = hinge+v(.056-.036*i,.073,s*(.064+.019*i))
-                curl(m,arm,p,p+v(-.116,.162-.017*i,.122*s),v(.024,.039),34,ASH,BONE)
-                p = elbow+.029*side
-                curl(m,wrist,p,p+v(-.142,.092,.062*s),v(.031,.024),24,ASH,BONE)
+                horn(m,arm,p,p+v(-.149,.172-.026*i,.107*s),v(.019,.032),.033,BONE)
+                p = elbow+.053*side
+                horn(m,wrist,p,p+v(-.162+.018*i,.084-.032*i,.065*s),
+                     v(.008,.018),.024,BONE)
+        # Raised tendons, cracked skin and smaller spurs climb the ulna.
+        for j in range(6):
+            t=.071+j*.11
+            n=unit(v(-.24,.12,.87*s))
+            p=elbow+t*(hand-elbow)+(.069-.039*t)*n
+            across=unit(np.cross(hand-elbow,n))
+            curve(m,wrist,[p-.027*across,p+.006*n,p+.021*across],
+                  (1,3,1),'654f45',field,Z,n=7,smooth=3)
+            if savage:
+                curl(m,wrist,p,p+v(-.083+.007*j,.018,.058*s),.024*n,
+                     13-j,ASH,BONE,14)
         taper(m,start,hinge,elbow,((0,.95),(.45,.87 if savage else .77),(.91,.97),(1,1)))
         talons(m,wrist,hand,s,flesh,reach)
         m.vane(arm,hinge+.11*s*Z,elbow+.06*s*Z,.017,s*Z,BLUE,BLUE,TEAM,.48)
+    # Muted ash and blue bruising distinguish the fainter tissue on the ribs
+    # from the heavier callused skin over the elbow, wrist and spine.
+    for i,(p,finish) in enumerate(zip(m.xyz,m.finish)):
+        if finish[0] == SKIN_SURFACE:
+            shade=.82+.08*sin(p[0]*59+p[1]*23)+.035*sin(p[2]*112)
+            m.colours[i] *= (shade,shade*1.08,shade*1.18)
 
 
 def carapace(m,thorax,belly,head,plate,rim,pale):
@@ -161,6 +207,19 @@ def carapace(m,thorax,belly,head,plate,rim,pale):
         x,y,z = p
         p[:] = origin+(x*1.41-.025)*normal-y*2.35*axis+z*2.76*Z
     ring(m,belly,origin-.034*normal,axis,Z,.245,.247,12,border,METAL,44)
+    # Raised arches encircle the skull, like the ironwork on the knights'
+    # cuirasses. Irregular notches split the rim into eight scutes.
+    for j in range(16):
+        path=[]
+        for t in np.linspace(0,1,14):
+            a=tau*(j+t)/16
+            r=.242+.031*sin(3.14*t)**2
+            path.append(origin+(r*cos(a))*axis+r*sin(a)*Z-.025*normal)
+        curve(m,belly,path,6,border if pale else ASH,METAL,normal,n=8,smooth=1)
+        if pale:
+            ball(m,belly,path[0],(.012,.012,.012),BRASS,METAL)
+            q=path[7]
+            curl(m,belly,q,q+.049*normal+.018*Y,.008*X,11,BRASS,BONE,14)
     for s in SIDES:
         for i in range(6):
             p = v(.453-.076*i,.629+.041*i-.007*i*i,s*(.102+.014*i))
@@ -181,7 +240,13 @@ def carapace(m,thorax,belly,head,plate,rim,pale):
             if pale or i%2==0:
                 curve(m,belly,[p+.021*s*Z for p in line],(4,7,9,6,6,1),rim,METAL,X)
             p = line[2]
-            curl(m,belly,p,p+v(-.086,.109,.089*s),v(.034,.009),31,rim,border)
+            curl(m,belly,p,p+v(-.086,.064,.061*s),v(.034,.009),21,rim,border)
+            if pale:
+                a=line[2]
+                q=line[5]-.167*Y+.045*s*Z-.028*X
+                ribbon(m,belly,[a,line[3]+.025*s*Z,line[4]+.026*s*Z,q],
+                       [.022,.062,.047,.016],s*Z,BLOOD,VOID,steps=23,fray=.072,
+                       piping=BRASS)
             if i<6:
                 q = v(x-.062,.337+.082*sin(i),s*(w+.016))
                 tatter(m,belly,line[3],q,s*Z,.061,BLOOD if pale else BLACK,VOID,.083)
@@ -266,11 +331,27 @@ def carapace(m,thorax,belly,head,plate,rim,pale):
             path = [knee+t*(end-knee)+s*z0*Z for t,z0 in ((0,.051),(.09,.089),
                     (.36,.061),(.48,.111),(.71,.079),(.96,.034))]
             curve(m,shank,path,(8,13,9,17,8,2),rim,METAL,X)
+            # A second seam below the joint, pointed brow and a dark bend
+            # between the upper and lower shields of each leg.
+            for j in SIDES:
+                path=[knee+t*(end-knee)+s*y*Z+j*x*X for t,y,x in
+                      ((.12,.068,.053),(.21,.054,.041),(.37,.061,.039),
+                       (.47,.094,.059),(.56,.075,.039),(.68,.077,.016))]
+                curve(m,shank,path,(2,6,6,8,7,2),border,METAL,X,n=8,smooth=3)
+            line=[knee+v(-.061,.012,.025*s),knee+v(-.032,.053,.041*s),
+                  knee+v(.006,.078,.018*s),knee+v(.049,.041,.045*s),
+                  knee+v(.064,.002,.033*s)]
+            curve(m,shank,line,(4,9,13,9,3),border,14,Y,n=9,smooth=3)
+            if pale:
+                for t in (.11,.44):
+                    p=knee+t*(end-knee)+.093*s*Z
+                    ball(m,shank,p,(.017,.017,.019),BRASS,METAL)
+                    ball(m,shank,p+.013*s*Z,(.011,.011,.009),BLOOD,METAL)
             taper(m,start,knee,end,((0,.96),(.15,.83),(.31,.73),(.49,.84),(.79,.65),(1,.83)))
             p = knee*.81+hip*.19
             if pale:
                 tatter(m,leg,p,p+v(-.107,-.463,.031*s),s*Z,.055,BLOOD,VOID,.036,.048)
-                curl(m,shank,knee,knee+v(-.067,.14,.077*s),v(.023,.017),43,plate,border)
+                horn(m,shank,knee,knee+v(-.059,.119,.067*s),v(.014,.019),.044,border)
             else:
                 for j in range(11):
                     p = hip+(.25+.051*j)*(knee-hip)+s*.049*Z
@@ -285,6 +366,28 @@ def carapace(m,thorax,belly,head,plate,rim,pale):
 
 def knight(m,rider,helm,neck,tail,head,throat,muzzle,seat,trim,coat,death):
     cape(m,rider,throat-.069*X,trim if death else BLACK,True)
+    # Pointed breastplate ribs meet at the central ridge above the waist.
+    for s in SIDES:
+        for i in range(5):
+            p=seat+v(.167+.009*i,.043+.041*i)
+            line=[p-.023*Y,p+v(-.006,.004,.064*s),p+v(-.039,.021,.113*s),
+                  p+v(-.074,.039,.148*s),p+v(-.159,.022,.171*s)]
+            curve(m,rider,line,(7,19,21,17,7),BLACK,METAL,Y,.56,13,4)
+            curve(m,rider,[a+.009*X-.013*Y for a in line],3.8,IRON,METAL,Y,n=8,smooth=3)
+        # Segmented cheek plates frame the eyes without covering them.
+        for j in range(4):
+            q=muzzle+v(-.113-.028*j,.029+.045*j,(.09+.012*j)*s)
+            path=[q+.03*Y+.037*X,q+.032*s*Z,q-.068*X+.022*s*Z,
+                  q+v(-.124,.016,.005*s)]
+            ribbon(m,head,path,[.022,.049,.043,.005],s*Z,IRON,BLACK,
+                   METAL,19,0,1,trim)
+            curve(m,head,[p-.029*Y for p in path],(2,7,6,1),IRON,METAL,Z,n=9,smooth=4)
+        for j in range(7):
+            p=throat+v(.081-.039*j,-.046-.002*j,.169*s)
+            q=p+v(-.288,-.518+.031*j,.155*s)
+            ribbon(m,rider,[p,p+.061*Y+.138*s*Z,q+.28*Y+.028*s*Z,q],
+                   [.044,.071,.104,.056],s*Z,trim if death else BLACK,VOID,
+                   steps=22,fray=.142,piping=IRON if not j else None)
     # Lobstered cuirass and articulated ridges just above the saddle.
     for j in range(5):
         p = seat+v(.015,.039+.043*j)
@@ -447,6 +550,12 @@ def knight(m,rider,helm,neck,tail,head,throat,muzzle,seat,trim,coat,death):
                    8,METAL,axis,Z)
             winding(m,lance,hand-.17*axis,hand+.073*axis,.031,.033,BOOT,10)
             collar(m,lance,hand+.097*axis,axis,.073,.085,IRON,METAL,BLACK)
+            for h in (.014,.044,.074):
+                collar(m,lance,tip-axis*h,axis,.026,.015,IRON,METAL,STEEL)
+            for k in SIDES:
+                path=[tip+h*axis+k*w*Z for h,w in
+                      ((.004,.033),(.049,.042),(.104,.032),(.179,.017),(.247,.003))]
+                curve(m,lance,path,(3,6,5,3,.8),STEEL,METAL,X,n=9,smooth=5)
             flag = m.bone('Pennon',lance,tip)
             tatter(m,flag,tip,tip-v(.342,.171),Z,.059,BLACK,IRON,.042)
     # Match the rider's helm to his seated height, taper the horse's muzzle.

@@ -130,13 +130,17 @@ def woodland(name, detail):
                 leaf(chest,v(.031,.71-.046*i,s*.105),v(.127,.61-.023*i,-.023*s),
                      X,.027,coat,trim,7,.035)
     if fey:
-        for i in range(10):
+        petals = 14 if detail else 10
+        for i in range(petals):
             for k in range(3):
-                a = (i+.5*(k%2))*tau/10
+                a = (i+.5*(k%2))*tau/petals
                 d = v(cos(a), 0, sin(a))
                 tip = v(-.018,.38+.05*k+.017*(i%2)) + (.169-.009*k)*d
                 colour = ('93a3b8','adbedd','858dac')[k] if high else ('a34d4b','bd6350','526e25')[k]
-                leaf(0,v(-.009,.489+.048*k)+(.121-.008*k)*d,tip,d,.057,colour,trim,
+                if detail:
+                    tip += (.027*sin(3.1*i+2*k)-.01)*Y+.015*np.cross(d,Y)
+                    tip += (.018+.007*cos(6*a))*d
+                leaf(0,v(-.009,.489+.048*k)+(.121-.008*k)*d,tip,d,.045 if detail else .057,colour,trim,
                      METAL if high else CLOTH,.011)
         gossamer(m, chest, high)
     elif druid:
@@ -174,7 +178,10 @@ def woodland(name, detail):
     if archer or goat and high or druid:
         cloak = m.bone('Mantle', chest, v(-.071, .911))
         green = '576e2f' if archer and not high else '4e5034' if druid and not high else '304529'
-        if not archer:
+        if detail:
+            from .sylvan_detail import shoulder_wrap
+            shoulder_wrap(m,chest,green,trim,high,druid,archer)
+        elif not archer:
             # Shoulder wrap tapers toward the throat, exposing the undercoat.
             fur = druid and high
             mantle = '6b4631' if fur else green
@@ -195,7 +202,7 @@ def woodland(name, detail):
                         leaf(chest,root,hem-.057*Y,unit(v(cos(a),.3,s*sin(a))),
                              .069,HIDE,BOOT,FUR,.052)
                 m.tube(chest,trim,v(.103,.872,.085*s),v(.148,.87,.088*s),.029,.025,6,METAL)
-        if archer:
+        if archer and not detail:
             for s in SIDES:
                 leaf(cloak,v(-.04,.927,s*.079),v(-.129,.565,s*.232),s*Z,.105,green,trim,curve=.028)
                 leaf(cloak,v(-.049,.896,s*.133),v(-.213,.297,s*.318),s*Z,.09,green,trim,curve=.02)
@@ -1056,6 +1063,9 @@ def phoenix(name, detail):
             end[1] += .033*sin(i*8+k)-.018*cos(a*3)
             pinion(neck if k >= 3 else 0, start, end, d, (.044, .052, .052, .043, .035)[k],
                    (down if gold else core, quill if gold else down, feather), d*.033)
+    if detail:
+        from .sylvan_beasts import breast_feathers
+        breast_feathers(m,neck,high)
     m.loft(head, down, [(v(.061, 1.046), .047, .043), (v(.147, 1.046), .098, .087),
                         (v(.226, 1.062), .092, .089, quill), (v(.306, 1.058), .068, .068, down),
                         (v(.346, 1.035), .042, .047, quill)], 11, FUR, X, Y)
@@ -1234,6 +1244,9 @@ def treant(name, detail):
     widths = np.array([.084, .14, .108, .099, .111, .101, .063])*girth
     joints = [0, 0, trunk, trunk, blend(trunk, crown, .54), crown, crown]
     bough(trunk, spine, widths, 13, joints=joints)
+    if detail:
+        from .sylvan_beasts import bark_plates
+        bark_plates(m,spine[:5],widths[:5],joints[:5],ancient)
     for i in range(11):
         points = []
         for j, p in enumerate(spine):
@@ -1285,6 +1298,8 @@ def treant(name, detail):
         radii = np.array([.062, .047, .041, .037, .033, .027])*(1.81 if ancient else 1)
         bones = [trunk, arm, elbow, elbow, fist, fist]
         bough(arm, line, radii, 9, joints=bones)
+        if detail:
+            bark_plates(m,line,radii,bones,ancient)
         for i in range(3):
             twist = [p+r*.81*v(cos(i*2+j*1.12), sin(i*2+j*1.12), s*.26)
                      for j, (p, r) in enumerate(zip(line, radii))]

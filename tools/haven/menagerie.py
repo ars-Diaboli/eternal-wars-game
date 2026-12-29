@@ -19,18 +19,46 @@ def boss(m, bone, p, d, r, metal=GOLD):
            10, METAL, d, Y)
 
 
+def solar_face(m, bone, p, d, r):
+    """Repoussé sun on the breast clasp and the champion's caparison."""
+    side = np.cross(d,Y)
+    m.loft(bone,GOLD,[(p+r*h*d,r*w,r*w,c) for h,w,c in (
+           (-.15,.88,BRONZE), (0,1,'805428'),(.09,1.02,'fac978'),(.16,.97,GOLD),
+           (.17,.88,'8c511c'),(.22,.85,'edb84f'),(.32,.68,'d09642'),
+           (.38,.52,'d5a248'),(.43,.17,'f0be65'))],36,METAL,d,Y,smooth=2)
+    for s in SIDES:
+        for offset, colour, radius in ((.035,'79451b',.073),(.144,'f6cf73',.091)):
+            rings = []
+            for i in range(11):
+                t = i/10
+                q = p+r*((.078+.557*t)*s*side+(.41-.09*t*t)*d+
+                         (offset+.098*sin(2.94*t)+.06*t)*Y)
+                w = r*(.021+radius*sin(3.14*t))
+                rings.append((q,w,.66*w))
+            m.loft(bone,colour,rings,8,METAL,s*side,Y)
+        m.oval(bone,'f3c664',p+r*(.369*s*side+.41*d+.084*Y),r*v(.085,.085,.085),10,METAL)
+    m.loft(bone,GOLD,[(p+r*(a*Y+b*d),r*w,r*h,c) for a,b,w,h,c in (
+           (-.196,.41,.074,.054,BRONZE),(-.138,.463,.145,.164,EDGE),
+           (.03,.448,.083,.086,'f1bc64'),(.224,.378,.06,.044,GOLD))],
+           12,METAL,Y,side,smooth=3)
+    m.loft(bone,BRONZE,[(p+r*(x*side-(.372+.061*cos(4*x))*Y+.391*d),
+           .038*r,.044*r) for x in np.linspace(-.317,.317,15)],8,METAL,side,Y)
+
+
 def sunburst(m, bone, p, d, r):
-    # Slightly serpentine rays surrounding a repoussé central boss.
-    for i in range(12):
-        a = tau*i/12
+    # Broad, folded rays rise from a dark chased backing rather than thin wires.
+    m.loft(bone,BRONZE,[(p-.084*r*d,.69*r,.69*r),(p,.71*r,.71*r),
+           (p+.036*r*d,.68*r,.68*r,'936527')],32,METAL,d,Y)
+    for i in range(16):
+        a = tau*i/16
         u = cos(a)*Y + sin(a)*np.cross(d, Y)
         w = np.cross(d, u)
-        m.loft(bone, GOLD, [(p+.24*r*u, .095*r, .07*r, BRONZE),
-                              (p+r*(.46*u+.03*w), .068*r, .067*r, EDGE),
-                              (p+r*(.65*u-.03*w), .048*r, .038*r),
-                              (p+r*(.82*u+.024*w), .031*r, .026*r),
-                              (p+r*(u-.019*w), .005*r, .004*r, EDGE)], 4, METAL, u, w)
-    boss(m, bone, p+.032*r*d, d, .375*r)
+        u *= .76 if i%2 else 1.08
+        m.loft(bone,GOLD,[(p+r*(h*u+.056*d),r*b,r*k,c) for h,b,k,c in (
+               (.31,.061,.042,BRONZE),(.49,.096,.109,'eeb558'),
+               (.57,.084,.093,'f7c868'),(.92,.018,.026,GOLD),(1,.004,.004,EDGE))],
+               4,METAL,u,w,smooth=3)
+    solar_face(m,bone,p+.071*r*d,d,.423*r)
 
 
 def gorget(m):
@@ -38,33 +66,54 @@ def gorget(m):
     # its upper and lower edges, while the cloth pleats fan out beneath.
     for s in SIDES:
         nails = []
-        for i in range(37):
-            t = i/36
+        for i in range(109):
+            t = i/108
             a = 2.11*t
             d = cos(a)*X + s*sin(a)*Z
             drop = .129*(1-t)**3
-            wave = .014*sin(31*t)+.006*sin(54*t)
-            for h, shade in ((0, GOLD), (.023, GOLD), (.036, '1b304c'), (.163, '294775'),
-                             (.18, GOLD), (.202, GOLD), (.211, IVORY), (.4, IVORY),
-                             (.61, 'ebdec5'), (.86, LINEN), (1, LINEN)):
-                p = v(.23, .343+.209*h-drop+.39*wave*(1-h))
-                m.point(0, p+d*(.262-.024*h+(1-h)*wave), shade, CLOTH)
+            for h, shade in ((0, BRONZE),(.012,EDGE),(.023,GOLD),(.036,'1b304c'),
+                             (.061,'375478'),(.163,'294775'),(.18,GOLD),(.202,GOLD),
+                             (.211,IVORY),(.28,IVORY),(.36,IVORY),(.44,IVORY),
+                             (.52,IVORY),(.61,'ebdec5'),(.7,LINEN),(.76,LINEN),
+                             (.82,LINEN),(.88,LINEN),(.94,LINEN),(1,LINEN)):
+                wave = .016*cos(39*t+2*h*t)+.008*cos(82*t-1.6*t*h)+.005*cos(58*t)
+                p = v(.23, .329+.234*h-drop+(.016*cos(t*12)+.43*wave)*(1-h))
+                m.point(0,p+d*(.272-.034*h+(1-h)*wave),shade,CLOTH)
             for h, r, shade in ((0, .261, BRONZE), (.006, .266, EDGE), (.014, .265, GOLD),
                                 (.019, .255, BRONZE), (.025, .253, '1e344c'), (.072, .243, '31557e'),
                                 (.119, .231, '1f3a5f'), (.124, .235, BRONZE), (.128, .239, GOLD),
                                 (.136, .239, EDGE), (.14, .233, BRONZE)):
                 m.point(0, v(.23, .523+h-drop)+r*d, shade, METAL)
             if i:
-                strip(m, 22, s, gap=11)
-            if i % 2 == 1:
+                strip(m,31,s,gap=20)
+            if i%6 == 3:
                 for h, radius in ((.035, .253), (.11, .234)):
                     p = v(.23, .523+h-drop)+radius*d
                     nails.append((p, d))
-        for p, d in nails:
-            m.spike(0, GOLD, p, p+.009*d, .006, METAL, 6)
-        m.vane(0, v(.2, .53, .244*s), v(.16, .338, .268*s), .052, s*Z, BLUE, BLUE, TEAM)
-    m.tube(0, BRONZE, v(.445, .49), v(.505, .49), .076, .049, 14, METAL)
-    sunburst(m, 0, v(.503, .49), X, .112)
+        for p,d in nails:
+            boss(m,0,p+.002*d,d,.0058)
+        for i in range(1,13):
+            t = i/14
+            a = 2.11*t
+            d = cos(a)*X+s*sin(a)*Z
+            w = unit(np.cross(d,Y))
+            p = v(.23,.595-.129*(1-t)**3)+.244*d
+            for direction in (w,-w,Y,-Y):
+                m.loft(0,GOLD,[(p,.002,.001,BRONZE),
+                       (p+.008*direction+.002*d,.004,.002,EDGE),
+                       (p+.017*direction,.0007,.0007)],6,METAL,direction,d)
+        # A rolled edge turns out over the shoulder and sweeps down the flank.
+        for h in (.014,.131):
+            rings = []
+            for i in range(49):
+                t = i/48
+                d = cos(t*2.11)*X+s*sin(t*2.11)*Z
+                q = v(.23,.523+h-.129*(1-t)**3)+(.269-.21*h)*d
+                rings.append((q,.005,.006,GOLD if i%3 else 'ecc477'))
+            m.loft(0,GOLD,rings,10,METAL,s*Z-X,Y)
+        m.vane(0,v(.196,.538,.244*s),v(.117,.375,.264*s),.033,s*Z,BLUE,BLUE,TEAM)
+    m.tube(0,BRONZE,v(.445,.489),v(.505,.489),.072,.066,28,METAL)
+    sunburst(m,0,v(.508,.489),X,.117)
 
 
 def strip(m, width, s, gap=0):
@@ -92,7 +141,7 @@ def hackles(m, neck, royal):
     for row in range(5 if royal else 9):
         x,y,r = stations[row]
         x2,y2,r2 = stations[row+2]
-        count = round(285*r)
+        count = round(326*r)
         bone = neck if row < 3 else blend(0, neck, .58) if row < 5 else 0
         for i in range(count):
             a = tau*(i+.47*row+.093*sin(3*i))/count
@@ -102,10 +151,28 @@ def hackles(m, neck, royal):
             fall = .017*cos(3*a+.6*row)+.013*sin(t)
             p = v(x,y+fall)+r*d
             q = v(x2, y2+fall+.013*cos(2*t))+(r2+.013+.008*sin(t))*d
-            q += (.072*sin(a)+.01*cos(t))*tangent
+            q += (.075*sin(a)+.01*cos(t))*tangent
             if royal and row >= 3 and cos(a) > -.4:
-                q += (.048-.04*max(0,cos(a))**5)*Y
-            feather(m,bone,p,q,.018+.003*sin(t),d,.011*d,palette[int(cos(a)+.37*sin(t) > .3)],True)
+                q += (.083-.053*max(0,cos(a))**5)*Y
+            else:
+                q = .24*p+.76*q
+            feather(m,bone,p,q,.019+.003*sin(t),d,.009*d,palette[int(cos(a)+.37*sin(t) > .3)],True)
+    # A saddle of pointed scapulars leads the shoulder into the darker wing.
+    # Keep the outer tips free of the royal gorget.
+    vanes = (('453e39','71624d','9b8b76','d8c6ae','fae6c6') if royal else
+             ('342929','493832','70584b','90755c','bd9d78'))
+    for s in SIDES:
+        for layer in range(3 if royal else 5):
+            for i in range(10):
+                t = i/9
+                y = .692-.036*layer+.023*cos(2*t)-.047*t*t
+                z = .194+.066*t-.008*layer
+                p = v(.123-.281*t,y,z*s)
+                q = p+v(-.157-.043*t,-.067-.018*cos(i*4.1),(.043+.016*t)*s)
+                if royal:
+                    p += v(.003,.084*t,.121*t*s)
+                    q += v(.003,.098*t,.173*t*s)
+                feather(m,0,p,q,.033,s*Z+.51*Y,v(0,.026,.008*s),vanes,True)
 
 
 def raptor_profile(m, neck):
@@ -241,19 +308,31 @@ def talon(m, arm, hand, root, wrist, palm, lifted, down, quill):
             d = cos(a)*X+sin(a)*Z
             p = root+(.105-.012*row)*d+.195*row*(wrist-root)
             q = wrist+(.094-.014*row)*d+(.51-.18*row)*(root-wrist)-.012*sin(i*2.7)*Y
-            feather(m, arm, p, q, .021-.002*row, d, .011*d, ('50372b', down, down, quill, quill), True)
+            q += v(-.022+.009*sin(3*i),-.015*cos(i*3),.007*sin(i))
+            shade = 'd8cbb7' if m.name == 'royal-griffin' else '96816d'
+            feather(m,arm,p,q,.024-.002*row,d,.011*d,('50372b',down,shade,quill,shade),True)
     delta = palm-wrist
     m.loft(hand, '9d6330', [(wrist-.045*delta, .034, .032), (wrist+.2*delta,.036,.034),
                             (wrist+.55*delta,.032,.031), (wrist+.85*delta,.039,.037),
                             (palm,.05,.034)], 22, CLOTH, delta, Z, smooth=4)
     if m.name == 'griffin':
         m.tube(hand, BLUE, wrist, wrist+.124*delta, .041, .04, 18, TEAM)
-    for j in range(11):
-        t = .13+j*.069
-        p = wrist+t*delta
-        r = .034+.005*cos(t*tau)
-        m.loft(hand, 'cf9247', [(p, r, r, '815028'), (p+.025*delta, r+.005, r+.006),
-                                 (p+.063*delta, r+.004, r+.003, 'deb45a')], 22, CLOTH, delta, Z)
+    # Stagger the small lateral scales beside broad shields on the front
+    # of the tarsus. Their edges roll into the flexor tendons behind.
+    forward = unit(np.cross(Z,delta)) if not lifted else unit(np.cross(delta,Z))
+    for row in range(9):
+        for side in (-2,-1,0,1,2):
+            t = .137+.085*row+.035*(side%2)
+            a = side*.989+.044*sin(row*2.7)
+            out = cos(a)*forward+sin(a)*Z
+            across = unit(np.cross(out,delta))
+            p = wrist+t*delta+(.033+.003*cos(t*tau))*out
+            width = .029 if not side else .019
+            m.loft(hand,'b47736',[(p+u*delta+h*out,width*w,r,c)
+                   for u,h,w,r,c in ((-.041,-.002,.59,.004,'81411e'),
+                   (-.014,.001,.89,.006,'b77a38'),(.023,.002,1,.007,'d89844'),
+                   (.049,.004,.86,.005,'e7b463'),(.062,.001,.46,.003,'b67833'))],
+                   10,CLOTH,delta,across,smooth=2)
     m.loft(hand, 'ac703a', [(palm-.05*Y,.021,.022,'694020'), (palm-.031*Y,.042,.053),
                             (palm,.055,.064), (palm+.022*Y,.048,.045,'c48745'),
                             (palm+.039*Y,.017,.024)], 24, CLOTH, smooth=4)
@@ -286,10 +365,10 @@ def talon(m, arm, hand, root, wrist, palm, lifted, down, quill):
             d = unit(tip-end+(4-8*t)*arc)
             face = unit(np.cross(d,Z))
             side = np.cross(face,d)
-            radius = .019*(1-t**1.55)+.0006
+            radius = (.021+.0018*cos(9*t))*(1-t**1.29)+.0006
             for k in range(16):
                 a = k*tau/16
-                edge = cos(a)*side+1.16*sin(a)*face
+                edge = cos(a)*side*(.83+.13*sin(a))+1.16*sin(a)*face
                 shade = '34251e' if j < 3 else '79614a' if k in (3,4,11) else '332a26'
                 m.point(hand,p+radius*edge,shade if j < 21 else '181311',CLOTH)
             if j:
@@ -383,41 +462,61 @@ def leg(m, leg, shank, hip, knee, ankle, front, charge, s, coat, bend):
                6, FUR, q-p-.04*Y, Z, smooth=2)
 
 
+def annulus(m,bone,p,u,w,rx,ry,r,shade,n=9):
+    """Oval forged links, including their inner surfaces."""
+    normal = unit(np.cross(u,w))
+    w = np.cross(normal,u)
+    start = len(m.xyz)
+    for i in range(n):
+        a = i*tau/n
+        q = p+rx*cos(a)*u+ry*sin(a)*w
+        out = unit(ry*cos(a)*u+rx*sin(a)*w)
+        for j in range(5):
+            b = tau*j/5
+            m.point(bone,q+r*(cos(b)*out-sin(b)*normal),shade,METAL)
+        if i:
+            m.join(start+5*(i-1),5)
+    for i in range(5):
+        a,b = start+i,start+(i+1)%5
+        c,d = a+5*(n-1),b+5*(n-1)
+        m.tris.extend([(c,d,a),(d,b,a)])
+
+
 def barding(m, charge, train):
     # Evaluate embroidery, tack and cloth on the same curved, skinned surface.
-    cloth = 'f7edd6' if charge else '9b938a'
+    cloth = 'efe2c5' if charge else 'aba7a0'
     trim = GOLD if charge else '715741'
     for s in SIDES:
         z = s*Z
 
         def panel(t, h):
-            wave = sin(4*tau*t+1.23*h) + .43*cos(7*tau*t+1.8*h)
-            hem = .322-.114*t-.051*cos(1.33*tau*t)+.011*wave
+            wave = sin(4*tau*t+1.23*h) + .43*cos(7*tau*t+1.8*h)+.21*cos(13*tau*t+4*h)
+            hem = .315-.114*t-.051*cos(1.33*tau*t)+.011*wave
             if charge:
-                hem += .115*t**5+.05*wave*t+.039*cos(3.24*tau*t)
+                hem += .115*t**5+.049*wave*t+.032*cos(3.24*tau*t)
             else:
-                hem += .007*sin(23*tau*t)
-            x = .32-.79*t-(.33 if charge else .032)*t**2*(1-h)
-            width = (.205+.036*cos(1.49*tau*t)+.026*(1-h)
+                hem += .004*sin(26*tau*t)
+            x = .325-.805*t-(.403 if charge else .042)*t**2*(1-h)
+            width = (.216+.033*cos(1.49*tau*t)+.026*(1-h)
                      +(.038 if charge else .016)*wave*(1-h)**1.37)*(1-h**13)
-            p = v(x, hem*(1-h)+(.671-.031*sin(t*4.8))*h, s*width)
+            p = v(x,hem*(1-h)+(.705-.029*sin(t*4.8)-.059*t**11)*h,s*width)
             return p, blend(0, train, max(0, (t-.67)*3)*(1-h))
 
         border = ((0, trim), (.007, EDGE), (.015, GOLD), (.021, '284b65'), (.057, '346b8f'),
                   (.107, '376883'), (.116, '254864'), (.123, GOLD), (.132, EDGE), (.136, cloth))
         if not charge:
             border = ((0, trim), (.013, 'b18f6d'), (.027, '67523c'), (.042, cloth), (.11, cloth))
-        for j in range(97):
-            t = j/96
+        for j in range(129):
+            t = j/128
             for h, shade in border:
                 p, bone = panel(t, h)
                 m.point(bone, p, shade, CLOTH if charge else MAIL)
-            for k in range(1, 21):
-                h = .136+.864*k/20
+            for k in range(1, 28):
+                h = .136+.864*k/27
                 p, bone = panel(t, h)
                 m.point(bone, p, cloth, CLOTH if charge else MAIL)
             if j:
-                strip(m, 20+len(border), s)
+                strip(m,27+len(border),s)
 
         if charge:
             # Alternating gold foliate stitches on the blue woven band.
@@ -445,8 +544,17 @@ def barding(m, charge, train):
                     rings.append((p+.005*z, .012-.011*u, .004, GOLD if j%3 else EDGE, bone))
                 m.loft(0, GOLD, rings, 6, METAL, -cos(a)*X+sin(a)*Y, sin(a)*X+cos(a)*Y)
             p, bone = panel(.712, .49)
-            boss(m, bone, p+.012*z, z, .052)
+            solar_face(m,bone,p+.011*z,z,.05)
         else:
+            # Individual interlocked rows finish the scalloped lower mail edge.
+            for i in range(85):
+                for row in (0,1,2):
+                    t = (i+.2+.5*(row%2))/85
+                    p,bone = panel(t,.014*row)
+                    q,_ = panel(t+.001,.014*row)
+                    u = unit(q-p)
+                    a = unit(u+(.49 if row%2 else -.49)*z)
+                    annulus(m,bone,p+.003*z,a,Y,.0059,.0076,.00142,STEEL)
             for path in range(2):
                 rings = []
                 for i in range(31):
@@ -459,23 +567,47 @@ def barding(m, charge, train):
                     if i % 4 == 2:
                         boss(m, bone, p+.008*z, z, .012 if i % 8 == 2 else .006, 'be9c72')
                 m.loft(0, BELT, rings, 8, LEATHER, -X-.51*Y, Y)
-        strap = [v(.048, .672, .213*s), v(.16, .578, .251*s), v(.244, .55, .253*s),
-                 v(.305, .53, .259*s), v(.383, .504, .156*s), v(.414, .491, .07*s), v(.423, .488)]
+        strap = [v(.048,.697,.201*s),v(.135,.631,.242*s),v(.226,.586,.263*s),
+                 v(.318,.543,.279*s),v(.39,.515,.183*s),v(.436,.494,.085*s),v(.445,.481)]
         for i, (a, b) in enumerate(zip(strap, strap[1:])):
-            d = unit(np.cross(b-a, Y)*s)
+            d = unit(np.cross(b-a,Y)*s)
             r = .031 if charge else .019
-            m.loft(0, '315a72' if charge else '614530',
+            m.loft(0, '43748b' if charge else '67472e',
                    [(a, r, .012), (b, r, .012)], 10, LEATHER, b-a, Y)
             for h in SIDES:
-                m.tube(0, trim, a+.87*r*h*Y, b+.87*r*h*Y, .004, n=7, finish=METAL)
-            if i:
-                boss(m, 0, a+.014*d, d, r*1.12, GOLD if charge else 'b69a73')
+                m.tube(0,trim,a+.87*r*h*Y,b+.87*r*h*Y,.0035,n=7,finish=METAL)
+                for k in range(4):
+                    q = a+(.125+.25*k)*(b-a)+.012*d+.61*r*h*Y
+                    m.oval(0,'e4c47f' if charge else 'bba37d',q,(.0026,.0026,.0026),7,METAL)
+            if i in (1,3,5):
+                boss(m,0,a+.014*d,d,r*1.12,GOLD if charge else 'b69a73')
     m.loft(0, BOOT, [(v(-.062, .61), .235, .204), (v(-.071, .698), .204, .163, BELT),
                      (v(-.071, .731), .153, .123)], 24, LEATHER, smooth=3)
-    m.loft(0, cloth, [(v(.222, .295), .16, .186, trim), (v(.222, .312), .16, .186),
-                      (v(.222, .488), .179, .202), (v(.204, .637), .141, .155)],
-           28, CLOTH if charge else MAIL, folds=.047, smooth=3)
-    boss(m, 0, v(.431, .491), X, .046, trim)
+    # Split the front skirt over the two forelegs. Curved hems connect to the
+    # outer panels just behind the shoulder, above the extended knee.
+    for s in SIDES:
+        for i in range(41):
+            t = i/40
+            a = 1.19*t
+            for j in range(19):
+                h = j/18
+                bottom = .266+.083*(1-t)**5+.026*t+.013*cos(13*t)
+                if charge:
+                    bottom += .17*t*(s < 0)+.032*t*(s > 0)
+                y = bottom*(1-h)+(.661-.076*t)*h
+                pleat = (.013*cos(24*t+h)+.006*sin(45*t-2*h))*(1-h)
+                p = v(.218+(.211+pleat+.016*h)*cos(a),y,
+                      s*((.283+pleat-.047*h)*sin(a)+.028*(1-h)**3))
+                shade = trim if j == 0 else '375e76' if charge and j == 1 else cloth
+                m.point(0,p,shade,CLOTH if charge else MAIL)
+            if i:
+                strip(m,19,s)
+    if not charge:
+        m.loft(0,BELT,[(v(.428,.306),.016,.005,BOOT),(v(.444,.377),.018,.006),
+               (v(.446,.489),.019,.005)],12,LEATHER,Y,Z,smooth=5)
+        annulus(m,0,v(.454,.481),Y,Z,.028,.028,.005,'b1916e')
+    else:
+        solar_face(m,0,v(.453,.481),X,.035)
 
 
 def mane_tress(m, joint, p, q, arc, width, phase):
@@ -532,7 +664,7 @@ def ear_shell(m, head, ear, s, hide):
 def horse(m, neck, charge, coat, mane, trim):
     hide = 'f1ebd8' if charge else '9b9085'
     crest = len(m.xyz)
-    m.loft(neck, hide if charge else '938a7f',
+    m.loft(neck, hide if charge else 'a7a4a0',
            [(v(.212, .513), .128, .145), (v(.237, .644), .184, .155),
             (v(.253, .738), .169, .139), (v(.281, .831), .148, .119),
             (v(.338, .922), .134, .106), (v(.396,.972),.116,.098),
@@ -596,7 +728,8 @@ def horse(m, neck, charge, coat, mane, trim):
                     for t in (.23,.66,.82):
                         m.oval(head,trim,a+t*(b-a)+.006*z,(.0038,.0038,.003),8,METAL)
         boss(m, head, cheek+.006*z, z, .019, trim)
-        boss(m, head, bit+.092*z, z, .027, trim)
+        annulus(m,head,bit+.092*z,X,Y,.026,.028,.0046,trim,22)
+        m.tube(head,trim,bit+.061*z,bit+.101*z,.009,.007,14,METAL)
         eye_socket(m,head,eye+.098*z,s,hide,False)
         # Zygomatic arch and angled orbital ridge, continuous with the cheek.
         m.loft(head,hide,[(eye+v(-.066,.028,.102*s),.007,.011),
@@ -640,6 +773,11 @@ def horse(m, neck, charge, coat, mane, trim):
             p = v(.401, 1.006, .043*sin(2.4*i))
             q = v(.567+.017*cos(i), .927+.039*cos(i*1.7), .076*sin(i*2.4))
             mane_tress(m,head,p,q,v(.022,.048+.01*sin(i),.01*cos(i*2)),.014,2.4*i)
+        m.loft(head,trim,[(bit+u*(X-Y),w,r,col) for u,w,r,col in (
+               (-.011,.082,.085,trim),(-.009,.083,.086,EDGE),(-.006,.082,.085,BOOT),
+               (.009,.082,.085,BELT),(.012,.083,.086,GOLD),(.014,.081,.084,trim))],
+               32,METAL,X-Y,Z)
+        boss(m,head,v(.535,.988),unit(X+Y),.025,GOLD)
     else:
         # Riveted chamfron, with scooped side openings around the eyes.
         m.loft(head, 'a39d92', [(v(.426, 1.001), .105, .055, trim),
@@ -655,6 +793,30 @@ def horse(m, neck, charge, coat, mane, trim):
             for i in range(5):
                 p = v(.55+.024*i, .97-.042*i, s*(.06-.009*sin(i)))
                 m.oval(head, trim, p, (.008,.009,.009), 8, METAL)
+            # A dished eye opening turns out into a visor above the socket,
+            # then tapers into the narrow sloping cheek piece.
+            z = s*Z
+            margins = []
+            for j in range(33):
+                a = -.36+3.51*j/32
+                q = eye+v(.054*cos(a),.039*sin(a),s*(.113-.019*cos(a)))
+                rim = v(.037*cos(a),.047*sin(a),-.023*s)
+                margins.append((q,.005,.006,trim))
+                for u,col in ((0,trim),(.09,PALE),(.17,STEEL),(.43,'aea99f'),(.91,STEEL),(1,DARK)):
+                    p = q+rim*u+.006*sin(3.14*u)*z
+                    m.point(head,p,col,METAL)
+                if j:
+                    strip(m,6,s)
+            m.loft(head,trim,margins,12,METAL,-X,Y)
+            m.loft(head,STEEL,[(v(.414,.868,s*.137),.023,.008,trim),
+                   (v(.418,.895,s*.143),.046,.01),
+                   (v(.421,.932,s*.133),.046,.012),
+                   (v(.431,.983,s*.119),.053,.009,trim)],24,METAL,Y,X,smooth=4)
+            boss(m,head,v(.425,.936,.147*s),z,.011,trim)
+        m.loft(head,STEEL,[(v(.454,1.046),.004,.003,trim),
+               (v(.524,1.015),.008,.009,PALE),(v(.594,.938),.007,.009),
+               (v(.639,.853),.006,.006),(v(.667,.815),.003,.003,trim)],
+               10,METAL,X-Y,Z,smooth=5)
     def profile(p):
         x,y,z = p
         # A long narrow bridge above the mobile lips, with the ears upright.
@@ -759,27 +921,37 @@ def helmet(m, helm, throat, plate, trim, charge):
 
 
 def cape(m, mantle, throat, trim):
-    # Continuous ripples from each shoulder to the torn, wind-swept corners.
+    # Pleats radiate from a narrow clasp. The blue lining folds back under
+    # the gold selvage and shares the same wind-swept trailing points.
     for s in SIDES:
-        for i in range(45):
-            t = i/44
-            for j in range(24):
-                u = j/23
-                phase = tau*(1.71*u-.54*t)
-                x = -.019-.56*t-.124*t*t*(1-u)+.029*t*sin(phase)
-                y = -.067*t-.299*t*u+.026*sin(phase)+.053*t*t*sin(5*u)
-                z = (.049+.134*u)+.101*t+.037*t*sin(phase*1.5)
-                p = throat+v(x, y, z*s)
-                colour = (trim if j in (0, 3, 22) or i in (40,44) else
-                          '2f526e' if j < 3 or i > 40 else 'e6d9bb')
-                m.point(mantle, p, colour, CLOTH)
+        def surface(t,u):
+            phase = tau*(2.15*u-.49*t)
+            fold = .031*sin(phase)+.014*cos(phase*2.15)
+            x = -.052-.571*t-.133*t*t*(1-u)+.041*t*sin(phase)
+            y = -.051-.061*t-.413*t*u+fold+.047*t*t*sin(5*u)
+            z = .114*u+.237*t**.68*u+.04*t*sin(phase*1.3)*u
+            return throat+v(x,y,z*s)
+        for i in range(65):
+            t = i/64
+            for j in range(41):
+                u = j/40
+                p = surface(t,u)
+                colour = (trim if j in (4,35,40) or i in (58,64) else
+                          '335574' if j < 4 or j > 35 or i > 58 else 'e9dcbf')
+                m.point(mantle,p,colour,CLOTH)
             if i:
-                strip(m, 24, -s)
-        m.loft(mantle, BLUE, [(throat+v(-.57,-.27,.262*s), .017,.054),
-                              (throat+v(-.47,-.177,.221*s), .023,.107),
-                              (throat+v(-.28,-.091,.191*s), .029,.084),
-                              (throat+v(-.071,-.011,.092*s), .031,.086)],
-               14, TEAM, X, Z, smooth=3)
+                strip(m,41,-s)
+        for i in range(65):
+            t = i/64
+            for j in range(7):
+                p = surface(t,.74+.16*j/6)
+                m.point(mantle,p+.005*s*Z,BLUE,TEAM)
+            if i:
+                strip(m,7,-s)
+        for i in range(19):
+            t = .25+.652*i/18
+            a,b = surface(t,.929),surface(t+.016,.966)
+            m.tube(mantle,trim,a+.003*s*Z,b+.003*s*Z,.0025,.0018,n=7,finish=METAL)
 
 
 def greaves(m, seat, s, plate, trim):
@@ -813,7 +985,18 @@ def greaves(m, seat, s, plate, trim):
     m.loft(0, plate, [(knee-.056*Y,.039,.041,trim), (knee-.031*Y,.064,.058),
                       (knee+.009*X,.071,.064), (knee+.033*Y,.063,.056),
                       (knee+.057*Y,.043,.041,trim)], 20, METAL, smooth=3)
-    boss(m, 0, knee+.065*z, z, .024, trim)
+    boss(m,0,knee+.065*z,z,.021,trim)
+    # The poleyn's swept wing guards the tendon behind the knee.
+    m.loft(0,plate,[(knee+v(-.116,.016,.045*s),.007,.004,trim),
+           (knee+v(-.091,.009,.054*s),.031,.006),
+           (knee+v(-.061,.005,.061*s),.027,.007),
+           (knee+v(-.025,.002,.066*s),.023,.008,trim),
+           (knee+.062*z,.015,.006)],18,METAL,X,Y,smooth=3)
+    m.loft(0,plate,[(foot+.039*X,.004,.004,trim),
+           (foot+.041*X+.04*Y,.008,.005,STEEL),
+           (.52*foot+.48*knee+.054*X,.012,.007,PALE),
+           (.32*foot+.68*knee+.055*X,.01,.006),
+           (knee-.051*Y+.047*X,.003,.003,trim)],12,METAL,Y,Z,smooth=4)
     # Overlapping sabaton lames, spur, stirrup iron and leathers.
     m.loft(0, BOOT, [(foot-.047*X,.039,.041), (foot,.054,.042),
                       (foot+v(.097,-.015),.031,.043),
@@ -823,7 +1006,13 @@ def greaves(m, seat, s, plate, trim):
         w = .058-.006*i
         m.loft(0, plate, [(p,w,.052,DARK), (p+.011*X,w,.051), (p+.029*X,w-.003,.049),
                           (p+.032*X,w-.004,.048,trim)], 15, METAL, X, Y)
-    m.spike(0, trim, foot-.035*X, foot-.097*X+.006*Y, .011, METAL, 9)
+    m.tube(0,trim,foot-.035*X,foot-.092*X+.006*Y,.011,.006,12,METAL)
+    c = foot-.096*X+.006*Y
+    m.tube(0,trim,c-.006*Z,c+.006*Z,.01,.01,14,METAL)
+    for i in range(8):
+        a = i*tau/8
+        out = cos(a)*X+sin(a)*Y
+        m.spike(0,trim,c+.007*out,c+.018*out,.004,METAL,7)
     for side in SIDES:
         a = foot+v(.057, -.046, side*.061)
         b = foot+v(.031, .056, side*.047)
@@ -865,14 +1054,98 @@ def gauntlet(m, arm, grasp, grip_axis, plate, trim, s):
            10, METAL, u, grip_axis, smooth=3)
 
 
+def cuirass(m,rider,seat,line,charge,plate,trim):
+    """Keep the back straight and raise a pronounced keel over the breastbone."""
+    m.loft(rider,DARK,[(seat-.023*Y,.108,.13),(seat+.32*line,.093,.106),
+           (seat+.73*line,.11,.134),(seat+line,.09,.13),
+           (seat+line+v(.018,.056),.077,.084)],28,MAIL,smooth=3)
+    for i in range(3):
+        p = seat+(.026+.076*i)*line
+        w = .136-.01*i
+        m.loft(rider,plate,[(p-.011*Y,w,w+.014,DARK),(p-.008*Y,w+.003,w+.015,trim),
+               (p-.003*Y,w+.002,w+.015),(p+.02*Y,w-.009,w+.009),
+               (p+.036*Y,w-.019,w-.006)],38,METAL,smooth=2)
+    profile = ((.319,.094,.114,DARK),(.344,.104,.119,trim),(.36,.105,.118,plate),
+               (.421,.099,.113,plate),(.438,.104,.12,trim),(.454,.108,.123,PALE),
+               (.47,.102,.119,DARK),(.49,.117,.13,trim),(.507,.118,.133,plate),
+               (.59,.127,.14,plate),(.68,.135,.145,plate),(.76,.137,.148,plate),
+               (.82,.131,.149,plate),(.89,.123,.147,plate),(.95,.11,.142,plate),
+               (1,.093,.13,plate),(1.04,.086,.107,trim),(1.06,.08,.096,DARK))
+    start = len(m.xyz)
+    n = 96
+    for j,(t,rx,rz,colour) in enumerate(profile):
+        for i in range(n):
+            a = tau*i/n
+            c = cos(a)
+            front = max(0,c)
+            rise = min(1,max(0,(t-.35)*4))*min(1,max(0,(1.08-t)*6))
+            y = .023*front**4*max(0,1-abs(t-.46)*7)
+            y -= .012*max(0,t-.84)*5*front**2
+            r = rx*(1-.16*max(0,-c))
+            x = r*c+rise*(.013*front**16+.006*front**64)
+            if charge:
+                x += rise*.002*cos(20*a)*front**2
+            shade = trim if i == 0 and charge else colour
+            m.point(rider,seat+t*line+v(x,y,-rz*sin(a)),shade,METAL)
+        if j:
+            m.join(start+n*(j-1),n)
+    last = len(m.xyz)-n
+    for j in range(1,n-1):
+        m.tris.extend([(start,start+j+1,start+j),(last,last+j,last+j+1)])
+    for s in SIDES:
+        for i in range(4):
+            a = .44+.61*i
+            p = seat+.28*line+v(.109*cos(a),0,s*.12*sin(a))
+            boss(m,rider,p,cos(a)*X+s*sin(a)*Z,.008,trim)
+        for i in range(2):
+            t = .16+.079*i
+            p = seat+t*line+v(.074,-.005,.111*s)
+            boss(m,rider,p,unit(X+s*Z),.006,trim)
+    annulus(m,rider,seat+.287*line+.115*X,Z,Y,.025,.019,.004,trim,16)
+    m.tube(rider,trim,seat+.287*line+v(.117,0,-.026),seat+.287*line+v(.117,0,.012),
+           .0028,n=9,finish=METAL)
+
+
+def pauldron(m,arm,hinge,elbow,plate,trim,s,charge):
+    """Overlapping spaulders, swept down at the back over the upper arm."""
+    for i in range(5):
+        p = hinge+(.55-.137*i)*(elbow-hinge)
+        w = .061+.007*i
+        rings = [(-.019,1,DARK),(-.016,1.02,trim),(-.013,1.024,EDGE if charge else PALE),
+                 (-.009,1.015,trim),(-.006,1,plate),(.008,.96,plate)]
+        if i == 4:
+            rings += [(.023,.912,plate),(.041,.81,plate),(.058,.593,plate),
+                      (.069,.354,plate),(.073,.131,plate)]
+        else:
+            rings.append((.023,.77,plate))
+        n = 44
+        start = len(m.xyz)
+        for j,(y,r,c) in enumerate(rings):
+            for k in range(n):
+                a = k*tau/n
+                sweep = max(0,1-max(0,y)/.072)
+                back = max(0,-cos(a))
+                x = w*r*cos(a)*(1+.12*back)
+                h = y+sweep*(.009*cos(a)-.013*back**3+.013*s*sin(a))
+                z = -.978*w*r*sin(a)
+                m.point(arm,p+v(x,h,z),c,METAL)
+            if j:
+                m.join(start+n*(j-1),n)
+        last = len(m.xyz)-n
+        for j in range(1,n-1):
+            m.tris.extend([(start,start+j+1,start+j),(last,last+j,last+j+1)])
+        for side in SIDES:
+            q = p+v(side*w*.618,-.013+.006*side,s*w*.799)
+            boss(m,arm,q,unit(side*.61*X+s*Z),.0058,trim)
+    if charge:
+        boss(m,arm,hinge+v(.003,.012,.09*s),s*Z,.023,GOLD)
+
+
 def knight(m, rider, helm, seat, shoulder, throat, charge, plate, trim, bridle, bit):
     line = shoulder-seat
-    m.loft(rider, plate, [(seat-.024*Y, .113, .132, DARK), (seat+.041*Y, .117, .132, trim),
-                          (seat+.29*line, .089, .105), (seat+.42*line, .097, .112, trim),
-                          (seat+.45*line, .102, .119, DARK), (seat+.49*line, .113, .131, trim),
-                          (seat+.63*line, .123, .139), (seat+.8*line, .125, .146),
-                          (seat+.92*line, .108, .142), (shoulder, .092, .129),
-                          (throat, .077, .084, trim)], 32, METAL, smooth=3)
+    plate = 'c8c8c3' if charge else 'bcbaba'
+    trim = 'd8a552' if charge else 'b5aba1'
+    cuirass(m,rider,seat,line,charge,plate,trim)
     m.loft(rider, BELT, [(seat+.24*line, .108,.121,BOOT), (seat+.25*line,.109,.123),
                          (seat+.317*line,.106,.12), (seat+.328*line,.105,.119,BOOT)], 26, LEATHER)
     for i in range(3):
@@ -880,9 +1153,6 @@ def knight(m, rider, helm, seat, shoulder, throat, charge, plate, trim, bridle, 
         r = .092+.009*i
         m.loft(rider, plate, [(p-.007*Y,r,r,trim), (p,r,r), (p+.018*Y,r-.015,r-.013,DARK)],
                27, METAL)
-    m.loft(rider, trim, [(seat+.49*line+.109*X,.003,.006), (seat+.7*line+.126*X,.004,.006),
-                         (seat+.88*line+.116*X,.004,.006), (shoulder+.092*X,.003,.004)],
-           8, METAL, Y, Z, smooth=3)
     for s in SIDES:
         for i in range(6):
             a = .22+.169*i
@@ -903,21 +1173,7 @@ def knight(m, rider, helm, seat, shoulder, throat, charge, plate, trim, bridle, 
         grasp = elbow+v(.15, .023 if charge else .057, .045*s if s==1 else .131)
         arm = m.bone('Arm', rider, hinge, s) if s == 1 else rider
         m.tube(arm, DARK, hinge, elbow, .058, .046, 17, MAIL)
-        for i in range(5):
-            p = hinge+(.53-.14*i)*(elbow-hinge)
-            w = .064+.006*i
-            rings = [(p-.028*Y, w, w*.91, DARK), (p-.024*Y, w+.001, w*.92, trim),
-                     (p-.019*Y, w, w*.91, trim), (p-.015*Y, w-.001, w*.9)]
-            if i == 4:
-                rings.extend([(p+.013*Y, w*.94,w*.87), (p+.034*Y,w*.84,w*.78),
-                              (p+.055*Y,w*.64,w*.59), (p+.068*Y,w*.39,w*.34),
-                              (p+.072*Y,w*.17,w*.19, trim)])
-            else:
-                rings.extend([(p+.006*Y,w*.92,w*.87), (p+.018*Y,w*.77,w*.74)])
-            m.loft(arm, plate, rings, 22, METAL, smooth=2)
-            for x in SIDES:
-                rivet = p+v(x*w*.52,-.009,s*w*.77)
-                m.oval(arm, trim, rivet, (.005,.005,.006), 7, METAL)
+        pauldron(m,arm,hinge,elbow,plate,trim,s,charge)
         boss(m, arm, hinge+v(.073, -.018, .046*s), unit(X+.65*s*Z), .023, trim)
         m.loft(arm, plate, [(elbow-.054*Y,.034,.031,trim), (elbow-.025*Y,.062,.054),
                              (elbow,.067,.057), (elbow+.041*Y,.059,.055,trim),
@@ -949,12 +1205,13 @@ def knight(m, rider, helm, seat, shoulder, throat, charge, plate, trim, bridle, 
 def lance(m, arm, grip, axis, charge, trim):
     joint = m.bone('Couch' if charge else 'Joust', arm, grip)
     reach = 1.553 if charge else 1.191
-    rear = -.573 if charge else -.741
+    rear = -.573 if charge else -.832
     butt = grip+rear*axis
     tip = grip+reach*axis
-    m.loft(joint, '765337', [(butt,.022,.022), (grip-.13*axis,.021,.021),
-                             (grip,.018,.018), (grip+.13*axis,.024,.024),
-                             (tip,.012,.012)], 20, TIMBER, axis, Z)
+    m.loft(joint,'885a39',[(butt,.022,.022),(grip-.24*axis,.022,.022),
+                           (grip-.13*axis,.021,.021),(grip,.018,.018),
+                           (grip+.13*axis,.023,.023),(grip+.61*axis,.019,.019),
+                           (tip,.012,.012)],28,TIMBER,axis,Z,smooth=3)
     m.loft(joint, trim, [(butt-.071*axis,.003,.003,STEEL), (butt-.029*axis,.023,.023),
                          (butt-.011*axis,.031,.031,PALE), (butt,.031,.031),
                          (butt+.014*axis,.029,.029,DARK), (butt+.077*axis,.025,.025),
@@ -965,24 +1222,50 @@ def lance(m, arm, grip, axis, charge, trim):
                          (tip-.004*axis,.023,.023), (tip,.022,.022)],
            19, METAL, axis, Z, smooth=2)
     # Lenticular spearhead with a raised medial rib, fullers and ground edges.
-    w = unit(np.cross(axis,Z))
-    for j, (h, r) in enumerate(((0,.014), (.027,.027), (.052,.029), (.091,.025),
-                                (.132,.017), (.167,.009), (.21,.0009))):
+    w = unit(np.cross(Z,axis))
+    for j,(h,r) in enumerate(((0,.014),(.009,.015),(.019,.024),(.028,.03),
+                              (.053,.034),(.076,.033),(.107,.029),(.135,.023),
+                              (.166,.015),(.193,.007),(.212,.0009))):
         for face in SIDES:
-            for u, depth, colour in ((-1,0,PALE),(-.83,.08,STEEL),(-.23,.27,DARK),
-                                     (0,.49,PALE),(.23,.27,DARK),(.83,.08,STEEL)):
+            for u,depth,colour in ((-1,0,PALE),(-.965,.04,'e8eaf2'),(-.83,.11,STEEL),
+                                    (-.74,.139,'c0c5d0'),(-.33,.183,'66707e'),
+                                    (-.23,.191,DARK),(-.17,.23,STEEL),(-.08,.41,PALE),
+                                    (0,.48,'d7dbe0'),(.08,.41,STEEL),(.17,.23,STEEL),
+                                    (.23,.191,DARK),(.33,.183,'66707e'),(.74,.139,'c0c5d0'),
+                                    (.83,.11,STEEL),(.965,.04,'e8eaf2')):
                 p = tip+axis*h+(u*w+depth*Z)*r*face
                 m.point(joint, p, colour, METAL)
         if j:
-            m.join(len(m.xyz)-24,12)
+            m.join(len(m.xyz)-64,32)
     m.spike(joint, PALE, tip+.207*axis, tip+.216*axis, .0017, METAL, 8)
+    for t,r in ((-.122,.021),(-.059,.02),(.062,.021),(.19,.023)):
+        q = grip+t*axis
+        m.loft(joint,trim,[(q-.005*axis,r,r,DARK),(q-.003*axis,r+.002,r+.002),
+               (q+.003*axis,r+.002,r+.002,PALE),(q+.005*axis,r,r,DARK)],
+               24,METAL,axis,Z)
+    for s in SIDES:
+        p = tip-.051*axis+s*.022*Z
+        boss(m,joint,p,s*Z,.0057,trim)
     if charge:
-        m.loft(joint, trim, [(grip+.049*axis,.027,.027), (grip+.064*axis,.036,.036),
-                             (grip+.073*axis,.036,.036,EDGE), (grip+.091*axis,.029,.029),
-                             (grip+.144*axis,.024,.024)], 19, METAL, axis, Z, smooth=3)
-        for i in range(6):
-            p = grip+axis*(.153+.042*i)
-            m.tube(joint, trim, p, p+.009*axis, .026, .026, 16, METAL)
+        # A bronze sleeve, a small flared hand stop and chased ferrules.
+        m.loft(joint,trim,[(grip+h*axis,r,r,c) for h,r,c in (
+               (.047,.025,BRONZE),(.057,.041,GOLD),(.061,.043,EDGE),
+               (.067,.042,trim),(.073,.037,BRONZE),(.093,.031,trim),
+               (.113,.026,GOLD),(.123,.025,BRONZE),(.124,.024,BOOT))],
+               28,METAL,axis,Z,smooth=3)
+        for i in range(9):
+            p = grip+axis*(.137+.031*i)
+            m.loft(joint,trim,[(p,.026,.026,BOOT),(p+.003*axis,.027,.027,trim),
+                   (p+.007*axis,.027,.027,GOLD),(p+.009*axis,.026,.026,BRONZE)],
+                   24,METAL,axis,Z)
+        for i in range(8):
+            a = tau*i/8
+            d = cos(a)*Z+sin(a)*w
+            m.loft(joint,trim,[(butt+.026*d,.004,.004,BRONZE),
+                   (butt+.048*axis+.026*d,.005,.004,EDGE),
+                   (butt+.091*axis+.027*d,.004,.004),
+                   (butt+.169*axis+.021*d,.001,.001,BRONZE)],
+                   8,METAL,axis,d,smooth=3)
     else:
         pos = tip-.044*axis
         flag = m.bone('Pennon', joint, pos)

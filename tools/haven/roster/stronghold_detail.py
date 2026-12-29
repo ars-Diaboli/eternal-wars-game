@@ -582,15 +582,37 @@ def plate(m, joint, p, scale, s, layers=3, iron=False):
     """Lapped rawhide or blackened metal, rolled edges, peened rivets."""
     col,trim,mat = ('5a5350','987050',METAL) if iron else ('61422f','966747',LEATHER)
     for i in range(layers):
-        a = p+scale*v(0,-.041*i,.018*s*i)
+        a = p+scale*v(-.004*i,-.041*i,.037*s*i)
         r = scale*(1-.056*i)
+        start = len(m.xyz)
         m.loft(joint,col,[(a+r*v(0,y),r*d,r*w,c) for y,d,w,c in (
-            (-.055,.128,.116,TAR),(-.048,.137,.125,trim),(-.041,.139,.124,trim),
-            (-.034,.137,.122,col),(-.016,.134,.119,col),(.025,.121,.113,col),
-            (.053,.09,.09,col),(.066,.051,.056,trim))],26,mat,smooth=2)
-        for t in np.linspace(-1.26,1.26,7):
+            (-.051,.119,.108,TAR),(-.048,.143,.132,TAR),(-.044,.146,.133,trim),
+            (-.039,.146,.133,trim),(-.035,.142,.13,tint(col,.69)),
+            (-.029,.141,.129,col),(-.016,.136,.123,col),(.025,.122,.114,col),
+            (.053,.097,.097,tint(col,1.11)),(.074,.065,.067,col),
+            (.08,.039,.042,col),(.082,.008,.01,col))],40,mat,smooth=2)
+        # A downward sweeping outer skirt leaves the armpit free. Distinct
+        # scallops on the piece nearest the elbow cover the fastening holes.
+        def drop(t):
+            return .029*cos(t)+.008*cos(t*5+i)+.006*sin(t*7)
+        for j,q in enumerate(m.xyz[start:]):
+            t = tau*j/40
+            q[1] -= drop(s*t+tau*.25)*r*(1-(j//40)/22)
+        for j,t in enumerate(np.linspace(-1.61,1.61,11)):
             normal = v(sin(t),0,s*cos(t))
-            stud(m,joint,a+r*v(.138*sin(t),-.029,.12*s*cos(t)),normal,.007*r)
+            q = a+r*v(.138*sin(t),-.022-.72*drop(t),.127*s*cos(t))
+            stud(m,joint,q,normal,.0067*r,BRONZE if iron else 'a07852')
+            if not iron:
+                # Blanket stitching across the cut edge.
+                for u in (-.06,.06):
+                    e = a+r*v(.146*sin(t+u),-.043-.866*drop(t+u),.133*s*cos(t+u))
+                    m.tube(joint,CORD,e-.007*r*Y,e+.01*r*Y,.00195*r,n=5,finish=LEATHER)
+        if i==0:
+            for t in (-.86,0,.86):
+                normal = v(sin(t),0,s*cos(t))
+                trail(m,joint,[(a+r*(d*normal+y*Y),r*w,trim) for d,y,w in (
+                    (.017,.081,.002),(.071,.064,.004),(.106,.037,.005),
+                    (.124,.004,.004),(.129,-.018,.002))],mat,8,2,Y)
 
 
 def chest(m, spine, hide, w, gob, gnoll, fat):
@@ -821,13 +843,27 @@ def arm(m, upper, lower, wrist, a, elbow, hand, s, hide, w, bracer):
         for i in range(count):
             t = .328+i*.123
             r = (1.184-.096*i)*w
+            iron = name in ('cyclops-king','wolf-raider')
             band(m,lower,elbow+t*d,axis,r,.139*np.linalg.norm(d),
-                 '64402b' if i%2 else '704d37','916a4b',LEATHER)
+                 IRON if iron else '64402b' if i%2 else '704d37','916a4b',METAL if iron else LEATHER)
             if i%2==0:
                 for j in range(7):
                     q = j*tau/7
                     normal = norm*cos(q)+across*sin(q)
-                    stud(m,lower,elbow+t*d+normal*r,normal,.086*w,IRON)
+                    stud(m,lower,elbow+t*d+normal*r,normal,.086*w,BRONZE if iron else IRON)
+        # A backing strip and two rows of crossed lashings join all bands.
+        def strap(t, angle):
+            return elbow+t*d+w*(1.459-.783*t)*(norm*cos(angle)+across*sin(angle))
+        for angle in (-.239,.239):
+            trail(m,lower,[(strap(t,angle),w*.071,'a67c58') for t in np.linspace(.283,.856,8)],
+                  LEATHER,7,1,axis)
+        for j in range(4):
+            t = .293+.126*j
+            for sign in SIDES:
+                a = strap(t,.21*sign)
+                b = strap(t+.106,-.21*sign)
+                trail(m,lower,[(a,.036*w,TAR),(.5*(a+b)+.059*w*norm,.044*w,CORD),
+                               (b,.038*w,'8b6744')],LEATHER,7,2,axis)
     if name in ('hobgoblin','orc-berserker','ogre-mage','troll'):
         for i in range(3):
             p = a+(.11+.059*i)*(elbow-a)+w*(1.15*s*Z+.52*X)
@@ -875,15 +911,25 @@ def blade(m, joint, p, axis, edge, rows, width, colour):
     """Forged plate with a fuller and two distinct grind bevels."""
     normal = unit(np.cross(axis,edge))
     start = len(m.xyz)
-    for i,(t,b,a) in enumerate(rows):
-        for u,w,col in ((0,0,STEEL),(.07,-.6,IRON),(.23,-.81,colour),(.49,-1,IRON),
-                        (.8,-.81,colour),(.85,-.76,STEEL),(1,0,PALE),
-                        (.85,.76,STEEL),(.8,.81,colour),(.49,1,IRON),(.23,.81,colour),(.07,.6,IRON)):
-            m.point(joint,p+t*axis+edge*(b+(a-b)*u)+normal*width*w,col,METAL)
+    row = ((.018,.32,STEEL),(.091,.98,colour),(.179,.97,IRON),
+           (.215,.74,'564337'),(.266,.739,IRON),(.311,1,colour),(.49,1.03,colour),
+           (.765,.88,colour),(.816,.84,IRON),(.832,.83,STEEL),(.965,.238,STEEL))
+    section = [(0,0,STEEL)]+[(u,-r,c) for u,r,c in row]+[(1,0,PALE)]+list(reversed(row))
+    n = len(section)
+    stations = np.linspace(rows[0][0],rows[-1][0],67)
+    xs,backs,edges = np.array(rows).T
+    for i,t in enumerate(np.unique(np.concatenate([xs,stations]))):
+        b,a = np.interp(t,xs,backs),np.interp(t,xs,edges)
+        loss = .054 if i%19==8 else .025 if i%17==2 else .006*abs(sin(i*3))
+        for u,w,col in section:
+            wear = .037*cos(i*3.1+u*12)*sin(u*tau)
+            depth = min(width,(a-b)*.397)
+            pt = p+t*axis+edge*(b+(a-b)*(u-loss*u**24))+normal*depth*w*(1+wear)
+            m.point(joint,pt,col,METAL)
         if i:
-            m.join(start+12*(i-1),12)
-    end = len(m.xyz)-12
-    for i in range(1,11):
+            m.join(start+n*(i-1),n)
+    end = len(m.xyz)-n
+    for i in range(1,n-1):
         m.tris.extend([(start,start+i+1,start+i),(end,end+i,end+i+1)])
 
 

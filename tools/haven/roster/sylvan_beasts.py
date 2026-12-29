@@ -201,13 +201,35 @@ def features(m, neck, head, jaw, eye, nose, coat, w, mounted, deer, silver):
             jewel(m,head,temple+.007*n,n,.023,GOLD if silver else MALT)
         elif deer:
             p = ear+.045*X
-            limb = [p+d for d in (v(0,0),v(-.003,.068,.089*s),v(-.017,.117,.177*s),
-                    v(-.026,.193,.208*s),v(-.017,.274,.182*s),v(.013,.337,.078*s))]
-            cord(m,head,SILVER,limb,[.024,.022,.02,.017,.011,.0006],FUR,20,7,PALE)
-            for t, d in ((.28,v(.028,.077,-.018*s)),(.43,v(-.025,.049,.064*s))):
+            limb = [p+d for d in (v(0,0),v(-.015,.063,.083*s),v(-.073,.108,.174*s),
+                    v(-.116,.177,.221*s),v(-.111,.233,.226*s),
+                    v(-.073,.292,.191*s),v(.015,.341,.087*s))]
+            cord(m,head,'a4b7cf',limb,[.023,.022,.02,.017,.013,.008,.0006],FUR,28,12,PALE)
+            for t, d in ((.237,v(.027,.059,.006*s)),(.395,v(-.011,.088,-.028*s)),
+                         (.579,v(-.039,.044,.036*s))):
                 q = sample(limb,t)
-                cord(m,head,PALE,[q,q+.31*d+.011*n,q+d],[.016,.01,.0008],FUR,14,6,IVORY)
-            cord(m,head,PALE,[p+.016*X for p in limb[:4]],[.004,.003,.002,.001],LIGHT,8,6)
+                cord(m,head,PALE,[q,q+.31*d+.011*n,q+d],[.013,.009,.0008],FUR,16,8,IVORY)
+            for i in range(6):
+                a = tau*i/6
+                rib = []
+                for j,q in enumerate(limb):
+                    d = unit(limb[min(j+1,6)]-limb[max(j-1,0)])
+                    out = unit(np.cross(d,X))
+                    rim = cos(a)*out+sin(a)*np.cross(d,out)
+                    rib.append(q+(.022,.021,.019,.016,.012,.007,.0004)[j]*rim)
+                cord(m,head,PALE,rib,[.003,.003,.0025,.002,.0016,.001,.0003],
+                     LIGHT if i==0 else FUR,8,9)
+            # Narrow ribbons lift from the nape, unfurl and vanish over the withers.
+            for j in range(8):
+                points = []
+                for i in range(24):
+                    t = i/23
+                    u = j/7
+                    q = v(.339-.164*u-.441*t,.951-.274*u-.242*t+.058*t*sin(9*t+2*u),
+                          s*(.067+.083*u+.096*t+.024*sin(7*t+u)))
+                    points.append(q)
+                cord(m,neck,'b2c8e4',points,[.0004+.006*sin(3.14*i/23)**1.4 for i in range(24)],
+                     FUR,8,1,PALE)
             for j in range(7):
                 p = v(.273,.561+.012*j,.126*s)
                 q = v(-.364,.504+.019*j,.109*s)
@@ -217,17 +239,30 @@ def features(m, neck, head, jaw, eye, nose, coat, w, mounted, deer, silver):
     if m.name == 'unicorn':
         base = v(.488,1.004)
         axis = unit(v(.76,1))
-        m.loft(head,EDGE,[(base+t*axis,r,r) for t,r in
-               ((0,.034),(.026,.028),(.137,.024),(.324,.012),(.415,.002),(.423,.0004))],
-               26,METAL,axis,Z,smooth=4)
-        for k in range(2):
-            path = []
-            for i in range(156):
-                t = i/155
-                a = t*tau*6.4+k*tau*.5
+        # A continuous spiral of ivory dentine with shallow golden growth
+        # ridges. Increase the pitch as the flutes converge at the point.
+        n = 36
+        start = len(m.xyz)
+        for i in range(157):
+            t = i/156
+            q = base+.431*t*axis
+            for j in range(n):
+                a = tau*j/n
                 d = Z*cos(a)+np.cross(axis,Z)*sin(a)
-                path.append(base+.417*t*axis+d*.029*(1-t**1.67))
-            cord(m,head,GOLD if k else IVORY,path,[.0064*(1-i/162) for i in range(156)],METAL,10,1,EDGE)
+                ridge = (.5+.5*cos(a-tau*(9.4*t+2.6*t*t)))**2
+                r = (.027*(1-t)**.81+.00034)*(1+.173*ridge)
+                shade = colour('c39249')*(1-ridge)+colour('ffe4a3')*ridge
+                m.point(head,q+r*d,shade,METAL)
+            if i:
+                m.join(start+n*(i-1),n)
+        tip = len(m.xyz)-n
+        for j in range(1,n-1):
+            m.tris.extend([(start,start+j+1,start+j),(tip,tip+j,tip+j+1)])
+        for j in range(13):
+            d = cos(tau*j/13)*Z+sin(tau*j/13)*np.cross(axis,Z)
+            q = base+.029*d
+            cord(m,head,'ede7dc',[q-.012*axis,q+.014*axis,q+.047*axis+.011*d],
+                 [.008,.006,.0004],FUR,7,4,IVORY)
 
 
 def courser_leg_detail(m, leg, hock, hip, knee, ankle, coat, s, front, deer, raised, silver):
@@ -305,6 +340,61 @@ def mane(m,bone,nodes,radius,normal,moon,mounted):
              LIGHT if moon and i == 1 else FUR,6,1,PALE if moon else IVORY)
 
 
+def caparison(m,s,plate,trim,cloth,silver):
+    """Fringed saddle-cloth and a graduated fan of silver flank lames."""
+    z = s*Z
+    def panel(t,h):
+        x = .118-.578*t-.141*t*t*(1-h)
+        wave = .025*sin(23*t+2*h)+.012*cos(42*t-3*h)
+        hem = .285+.078*t+.049*cos(9*t)+wave
+        y = hem+(.675-hem)*h
+        w = .205+.026*cos(6*t)+.043*(1-h)+wave*(1-h)
+        return v(x,y,s*w*(1-h**11))
+    for i in range(73):
+        for j in range(27):
+            p = panel(i/72,j/26)
+            shade = trim if j in (0,3) or i in (0,72) else '26482b' if j<3 else cloth
+            k = m.point(0,p,shade,CLOTH)
+            if i and j:
+                m.tris.extend([(k-28,k-27,k),(k-28,k,k-1)] if s>0 else
+                              [(k-28,k,k-27),(k-28,k-1,k)])
+    for i in range(20):
+        q = panel((i+.5)/20,.05)+.004*z
+        for sign in SIDES:
+            p = panel((i+.5+.42*sign)/20,.095)+.004*z
+            m.vane(0,q,p,.007,z,trim,IVORY,METAL,.42)
+    if silver:
+        for row in range(2):
+            for i in range(6):
+                t = .092+.147*i
+                p = panel(t,.74+.16*row)+.004*z
+                q = panel(t+.081,.16+.28*row)+.037*z-.045*X
+                leaf_panel(m,0,p,q,z,.083-.006*row,plate,trim,METAL,.041)
+    # Gilt leather harness with silver lamellae turning round the breast.
+    for i in range(51):
+        t = i/50
+        a = 1.94*t
+        d = X*cos(a)+z*sin(a)
+        q = v(.211,.444+.162*t)+d*(.218+.019*t)
+        for j in range(9):
+            h = j/8
+            p = q+(h-.5)*.084*Y+.011*sin(3.14*h)*d
+            k = m.point(0,p,trim if j in (0,1,7,8) else plate if silver else UMBER,
+                        METAL if silver else LEATHER)
+            if i and j:
+                m.tris.extend([(k-10,k-1,k),(k-10,k,k-9)] if s>0 else
+                              [(k-10,k,k-1),(k-10,k-9,k)])
+    for i in range(8):
+        t = (i+.5)/8
+        a = 1.94*t
+        d = X*cos(a)+z*sin(a)
+        q = v(.211,.444+.162*t)+d*(.231+.019*t)
+        if silver:
+            p = q-.116*Y+.02*d+.043*np.cross(Y,d)*s
+            leaf_panel(m,0,q,p,d,.05,plate,trim,METAL,.02)
+        lens(m,0,trim,q,d,.012,.012,.007,METAL)
+
+
 def knight_detail(m, knight, head, bridle, nose, hinge, seat, plate, trim, cloth, silver):
     from .sylvan_heads import features as face
     c = hinge+v(.018,.056)
@@ -319,7 +409,15 @@ def knight_detail(m, knight, head, bridle, nose, hinge, seat, plate, trim, cloth
     band(m,head,trim,c+v(-.007,.033),Y,.069,.004,METAL,32,.063)
     m.tube(knight,UMBER,hinge-.047*Y,hinge+.024*Y,.047,.034,18,LEATHER)
     jewel(m,knight,hinge+v(.081,-.079),X,.025,trim)
+    for j in range(4):
+        q = seat+Y*(.063+.029*j)
+        r = .103-.006*j
+        m.loft(knight,plate,[(q+h*Y,r*k,(r+.014)*k,c0) for h,k,c0 in (
+               (-.011,.98,BRONZE),(-.007,1,trim),(-.003,1.02,IVORY),
+               (.004,1,plate),(.027,.91,plate),(.032,.88,UMBER))],
+               28,METAL,smooth=2)
     for s in SIDES:
+        caparison(m,s,plate,trim,cloth,silver)
         from haven_hair import lock
         for i in range(7):
             lock(m,head,c,[(41-9*i,37,5*s),(27-9*i,53,36*s),
@@ -341,6 +439,14 @@ def knight_detail(m, knight, head, bridle, nose, hinge, seat, plate, trim, cloth
             leaf_panel(m,knight,hinge+v(.017,-.057-.036*i,.106*s),
                        hinge+v(.082,-.143-.031*i),unit(X+.52*s*Z),.043,plate,trim,METAL,.021)
         knee,foot = seat+v(.12,-.114,.189*s),seat+v(.028,-.295,.208*s)
+        lens(m,0,plate,knee+.039*s*Z,s*Z,.055,.063,.029,METAL)
+        jewel(m,0,knee+.065*s*Z,s*Z,.014,trim,MALT)
+        for i in range(4):
+            q = knee+i*.17*(foot-knee)
+            r = .056-.005*i
+            m.loft(0,plate,[(q+t*(foot-knee),r*w,.88*r*w,c0) for t,w,c0 in (
+                   (0,.97,UMBER),(.022,1,trim),(.059,.991,plate),(.244,.83,plate))],
+                   22,METAL,foot-knee,Z,smooth=2)
         cord(m,0,'443e37',[seat+.089*s*Z,seat+v(.078,-.059,.178*s),knee],
              [.066,.059,.047],LEATHER,16,5)
         cord(m,0,UMBER,[knee,knee*.67+foot*.33,foot],[.046,.048,.03],LEATHER,16,5)
@@ -386,27 +492,39 @@ def knight_detail(m, knight, head, bridle, nose, hinge, seat, plate, trim, cloth
             m.loft(grip,trim,[(top+t*axis,r,r) for t,r in
                    ((-.069,.017),(-.035,.021),(-.031,.029),(.009,.028),(.042,.014))],
                    16,METAL,axis,Z,smooth=3)
-            leaf_panel(m,grip,top,top+axis*.298+.029*X,Z,.044,SILVER,PALE,METAL,.016)
+            # A double-edged steel head with a central diamond section.
+            across = unit(np.cross(Z,axis))
+            for j in range(41):
+                t = j/40
+                width = .0008+(.022+.046*sin(t*3.14))*(1-t)**.74
+                q = top+t*axis*.283+.016*X*t
+                for sign in SIDES:
+                    for x,h,c0 in ((-1,0,IVORY),(-.86,.09,PALE),(-.47,.117,STEEL),
+                                   (-.26,.14,SHADOW),(-.12,.28,STEEL),(0,.44,PALE),
+                                   (.17,.26,SILVER),(.29,.144,STEEL),(.84,.087,PALE)):
+                        m.point(grip,q+sign*width*(x*across+h*Z),c0,METAL)
+                if j:
+                    m.join(len(m.xyz)-36,18)
+            for i in range(4):
+                p = top-axis*(.026+.014*i)
+                band(m,grip,trim,p,axis,.028-.003*i,.0032)
             for j in SIDES:
                 leaf_panel(m,grip,top+.051*j*X,top+.183*axis,Z,.019,GOLD,EDGE,METAL,.006)
         # Two embroidered trains curve round the raised roots of the wings.
         m.vane(knight,hinge+.071*s*Z,seat+v(-.333,.144,.108*s),.026,s*Z,PINE,cloth,TEAM,.57)
-        for j in range(22):
-            t = j/21
+        for j in range(43):
+            t = j/42
             start = len(m.xyz)
-            for i in range(16):
-                h = i/15
+            for i in range(31):
+                h = i/30
                 p = hinge+v(-.06,.004,.087*s*t)
-                end = v(-.609-.12*t+.051*cos(13*t),.81-.297*t,.223*s*t)
-                tint = trim if j == 20 or i == 1 else cloth
-                m.point(knight,h*p+(1-h)*end+.077*Y*sin(3*h)+.031*Y*cos(16*t)*(1-h),tint,CLOTH)
+                end = v(-.679-.13*t+.049*cos(13*t),.839-.412*t,.305*s*t)
+                tint = trim if j in (38,42) or i in (0,3) else cloth
+                wave = .031*cos(21*t+4*h)+.013*sin(42*t-3*h)
+                m.point(knight,h*p+(1-h)*end+.077*Y*sin(3*h)+wave*Y*(1-h),tint,CLOTH)
             if j:
-                for k in range(start,start+15):
-                    m.tris.extend([(k-16,k,k+1),(k-16,k+1,k-15)])
-        for j in range(4):
-            p = v(.092-.115*j,.626,.144*s)
-            leaf_panel(m,0,p,p+v(-.216,-.287+.043*j,.068*s),s*Z,.108,
-                       STEEL if silver else cloth,trim,METAL if silver else CLOTH,.026)
+                for k in range(start,start+30):
+                    m.tris.extend([(k-31,k,k+1),(k-31,k+1,k-30)])
         strap = [v(.083,.641,s*.174),v(.238,.565,s*.194),v(.347,.536,s*.146),
                  v(.388,.46,.051*s),v(.386,.432)]
         cord(m,0,plate if silver else UMBER,strap,.021,METAL if silver else LEATHER,14,4,trim)
@@ -414,7 +532,7 @@ def knight_detail(m, knight, head, bridle, nose, hinge, seat, plate, trim, cloth
             p = sample(strap,.27+.119*i)
             d = unit(X+.52*Z*s)
             leaf_panel(m,0,p-.059*X,p+v(.073,-.049,-.043*s),d,.041,plate,trim,METAL,.037)
-    jewel(m,0,v(.405,.445),X,.03,GOLD)
+    jewel(m,0,v(.451,.445),X,.039,GOLD)
     if silver:
         m.loft(0,STEEL,[(v(.302,.355),.081,.127),(v(.24,.501),.162,.209,SILVER),
                          (v(.24,.609),.141,.195,PALE)],24,METAL,smooth=3)
@@ -478,6 +596,34 @@ def fire_feather(m, bone, a, end, normal, width, colours, curve, flame):
                 for b in range(k,k+len(ribs)-1):
                     q = b-len(ribs)
                     m.tris.extend([(q,q+1,b),(q+1,b+1,b)])
+
+
+def breast_feathers(m,neck,high):
+    """Interlock short, dark coverts under the long mantle of hot flight feathers."""
+    stations = ((.17,1.008,.076),(.143,.952,.105),(.131,.902,.135),
+                (.117,.843,.161),(.103,.788,.193),(.085,.729,.211),
+                (.061,.668,.237),(.041,.594,.252),(.015,.517,.258),
+                (-.012,.447,.225),(-.046,.382,.181),(-.079,.311,.139))
+    for row,(x,y,r) in enumerate(stations[:-2]):
+        x1,y1,r1 = stations[row+2]
+        count = round(140*r)
+        bone = neck if row<3 else blend(0,neck,.62) if row==3 else 0
+        for i in range(count):
+            a = (i+.49*row)*tau/count
+            d = cos(a)*X+sin(a)*Z
+            side = np.cross(d,Y)
+            drift = .015*sin(i*3+.97*row)
+            p = v(x,y)+r*d
+            q = v(x1,y1+drift)+(r1+.023+drift)*d
+            q += (.045*sin(a)+drift)*side+.024*cos(a)*X
+            throat = cos(a)>.63 and row<6
+            if high:
+                palette = ('ba5a23','ffd39b','fff1ca') if throat else ('8b260e','eb7524','ffbf72')
+            else:
+                palette = ('97220f','ec550c','ffac1d') if throat else ('4f120a','9f1e0e','e34513')
+            fire_feather(m,bone,p,q,d,.029+.005*sin(i*4.9),palette,.015*d,False)
+            if throat and (i+row)%3==0:
+                fire_feather(m,bone,p+.011*d,q+.013*d-.015*Y,d,.005,palette,.008*d,True)
 
 
 def raptor(m,head,jaw,core,down,quill,pale):
@@ -562,6 +708,39 @@ def talons(m,toe,knee,foot,s):
              [.002,.0028,.002,.0016,.00072,.00028],LEATHER,7,5)
     cord(m,toe,'744727',[foot,foot+v(-.049,-.003,.009*s),foot+v(-.079,-.055)],
          [.021,.013,.0007],LEATHER,12,4)
+
+
+def bark_plates(m,line,radii,joints,ancient):
+    """Split bark into overlapping scales that ride the existing trunk and arm bones."""
+    count = 17 if len(line)==5 else 10
+    along = unit(line[1]-line[0])
+    normal = unit(np.cross(along, X if abs(along[0])<.84 else Y))
+    for j in range(len(line)-1):
+        a,b = line[j],line[j+1]
+        axis = unit(b-a)
+        normal = unit(normal-axis*np.dot(normal,axis))
+        across = np.cross(axis,normal)
+        for i in range(count):
+            theta = (i+.53*j)*tau/count
+            u = cos(theta)*normal+sin(theta)*across
+            tang = np.cross(axis,u)
+            chip = sin(17*i+5*j)
+            p = a+radii[j]*(.81*u+.13*tang)
+            q = b+radii[j+1]*(1.11*u-.24*tang)+(.19+.23*chip)*(b-a)
+            width = radii[j]*(3.88+.4*chip)/count
+            body = ('493722','705635','594329','403122')[(i+2*j)%4]
+            edge = '847254' if not ancient else '706035'
+            bone = joints[j]
+            leaf_panel(m,bone,p,q,u,width,body,edge,TIMBER,width*.38)
+            mid = .53*p+.47*q+.48*width*u
+            cord(m,bone,body,[p,mid,q-.24*width*tang,q+.09*(b-a)],
+                 [.007,.25*width,.12*width,.0008],TIMBER,7,3,edge)
+            if (i+j)%3 == 1:
+                for k in range(3 if ancient else 1):
+                    start = mid+.24*(k-1)*width*tang
+                    end = start+width*(.63*u+.51*(k-1)*tang)-(.04+.029*k)*Y
+                    cord(m,bone,'4d5221',[start,.5*(start+end)+.012*u,end],
+                         [.008,.006,.0007],FUR,6,3,'86813b')
 
 
 def branch(m, bone, path, radii, n, paint, joints, bark, outer, root, moss):
