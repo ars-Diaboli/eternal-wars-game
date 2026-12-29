@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-835**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-836**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -22,7 +22,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 22 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 | [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 60 |
-| [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 20 |
+| [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 21 |
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 94 |
@@ -868,3 +868,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [832](presentation-towns.md#adr-832-anchor-town-atmosphere-to-the-landscape-2026-12-29) | presentation-towns | Anchor town atmosphere to the landscape (2026-12-29) | implemented |
 | [833](presentation-battle.md#adr-833-use-a-shared-humanoid-reference-for-creature-bind-poses-2026-12-29) | presentation-battle | Use a shared humanoid reference for creature bind poses (2026-12-29) | implemented |
 | [834](presentation-battle.md#adr-834-fit-non-humanoid-creatures-to-body-specific-reference-skeletons-2026-12-30) | presentation-battle | Fit non-humanoid creatures to body-specific reference skeletons (2026-12-30) | implemented |
+| [835](presentation-battle.md#adr-835-fit-creature-movement-to-the-animated-rest-skeleton-2026-12-30) | presentation-battle | Fit creature movement to the animated rest skeleton (2026-12-30) | implemented |

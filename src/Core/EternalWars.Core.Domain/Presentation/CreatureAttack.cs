@@ -19,6 +19,10 @@ public readonly record struct CreatureAttack(MotionStyle Style, StrikePose Strik
         // Lead from the hips. The weighted end of a chain trails on the way out and
         // carries on after impact. Preserve the keyed angles at full wind-up and contact.
         var arc = BattleMotion.Arc(Progress);
+        // The chest starts the acceleration. At the tip, peak speed comes later.
+        // Multiplying by the arc preserves both keyed boundaries.
+        var moment = Momentum(joint, side, offset);
+        arc *= 1 + moment * (2 * Progress - 1);
         var transfer = arc * (Recovery ? 1 - Progress : -Progress);
         var inertia = 0.65f + 0.6f * Style.Weight;
         var lag = Lag(joint, side, offset) * inertia * transfer;
@@ -32,7 +36,10 @@ public readonly record struct CreatureAttack(MotionStyle Style, StrikePose Strik
             var lift = Style.BladeLift;
             var forearm = .36f * lift;
             var pitch = joint == CreatureJoint.Elbow ? forearm : lift - forearm + (offset == -1 ? 2.12f : 0);
-            rotation = rotation with { Pitch = rotation.Pitch + pitch * Math.Max(0, drive) };
+            // Start lifting a long blade during the wind-up. Waiting until the
+            // drive crosses zero forces a heavy club through its arc in three frames.
+            var align = Recovery ? Math.Max(0, drive) : Ease(Math.Clamp((Progress - .46f) / .54f, 0, 1));
+            rotation = rotation with { Pitch = rotation.Pitch + pitch * align };
         }
 
         // The weapon crosses the centre line as the weight transfers. Heavy blows
@@ -48,7 +55,43 @@ public readonly record struct CreatureAttack(MotionStyle Style, StrikePose Strik
                 new JointAngles(Roll: side * 0.21f * lag, Pitch: -0.17f * load),
             _ => Accent(joint, side, offset, load),
         };
-        return Add(rotation, accent);
+        return Add(Add(rotation, accent), Brace(joint, side, load));
+    }
+
+    private float Momentum(CreatureJoint joint, float side, float offset)
+    {
+        var lead = Style.Lead < .5f ? -1 : 1;
+        var lag = joint switch
+        {
+            CreatureJoint.Body or CreatureJoint.Spine or CreatureJoint.Rider => -.33f,
+            CreatureJoint.Skull or CreatureJoint.Jaw or CreatureJoint.Neck => -.12f + .23f * offset,
+            CreatureJoint.Mantle or CreatureJoint.Plume or CreatureJoint.Pennon or CreatureJoint.Tail => .52f,
+            CreatureJoint.Sword or CreatureJoint.Cleaver or CreatureJoint.Barb => .39f,
+            _ => .12f + .15f * side * lead,
+        };
+        return lag * (.56f + .52f * Style.Weight);
+    }
+
+    private JointAngles Brace(CreatureJoint joint, float side, float load)
+    {
+        var rig = Style.Rig;
+        var lead = Style.Lead < .5f ? -1 : 1;
+        var force = load * (Ranged ? .42f : 1) * (.66f + Style.Weight * .42f);
+        var brace = force * (.076f + .039f * side * lead) / (rig?.Reach ?? 1);
+        return joint switch
+        {
+            CreatureJoint.Body => new(.024f * lead * force, -.051f * lead * force, .027f * force),
+            CreatureJoint.Thigh when rig is { HasFeet: true } => new(Pitch: brace),
+            CreatureJoint.Shin when rig is { HasFeet: true } => new(Pitch: -2 * brace),
+            CreatureJoint.Hoof when rig is { HasFeet: true } => new(Pitch: brace),
+            CreatureJoint.Haunch => new(Pitch: -.12f * force),
+            CreatureJoint.Hock => new(Pitch: .18f * force),
+            CreatureJoint.Neck or CreatureJoint.Bite => new(Pitch: -.068f * force * (rig?.HeadTravel ?? 1)),
+            CreatureJoint.Rider => new(-.07f * lead * force, Pitch: -.085f * force),
+            CreatureJoint.UpperArm or CreatureJoint.Fist =>
+                new(Pitch: .081f * force * (rig?.ArmTravel ?? 1) * side),
+            _ => default,
+        };
     }
 
     // Hands that share a shaft stay fixed relative to it. An offset distinguishes
@@ -160,7 +203,7 @@ public readonly record struct CreatureAttack(MotionStyle Style, StrikePose Strik
         var pose = new CreaturePose(Draw: aim, Pull: Pull);
         // Every accent vanishes at release. The cached full-draw socket must coincide
         // with the animated muzzle even on a shooter with a long chain of ancestors.
-        var breath = BattleMotion.Arc(Progress) * Style.Energy;
+        var breath = BattleMotion.Arc(Progress) * Style.Energy * (1 + Momentum(joint, side, offset) * (2 * Progress - 1));
         var recoil = Recovery ? breath * 1.68f * (1 - Progress) : 0;
         var load = Recovery ? -recoil : breath;
         var lean = Style.Attack switch
@@ -187,7 +230,7 @@ public readonly record struct CreatureAttack(MotionStyle Style, StrikePose Strik
             CreatureJoint.Mantle or CreatureJoint.Pennon => new(Yaw: -0.09f * load, Pitch: 0.15f * recoil),
             _ => default,
         };
-        return Add(pose.Rotation(joint, side), accent);
+        return Add(Add(pose.Rotation(joint, side), accent), Brace(joint, side, load));
     }
 
     private static float Ease(float t) => t * t * (3 - 2 * t);

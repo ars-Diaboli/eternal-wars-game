@@ -1,5 +1,12 @@
 namespace EternalWars.Core.Domain.Presentation;
 
+/// <summary>Secondary action between main gestures. Each has a preparation and a delayed release.</summary>
+public enum Habit
+{
+    None, ArmLift, BladeCheck, BowHead, Coil, Glance, HeadToss, Hunt, Listen, Reins,
+    Scent, Sentry, ShieldSet, ShoulderRoll, Sight, Snarl, Swagger, TailLash, Tide, WingStretch,
+}
+
 /// <summary>One idle sample shared by all joints. Phase is a fraction of the creature's own period.</summary>
 public readonly record struct CreatureRest : ICreatureMovement
 {
@@ -10,6 +17,7 @@ public readonly record struct CreatureRest : ICreatureMovement
     private readonly float _breath, _sway, _look, _trail, _settle;
     private readonly float _prepare, _accent, _follow, _double;
     private readonly float _stroke, _elbow, _tips, _rise;
+    private readonly float _cue, _echo, _lead, _time;
 
     public CreatureRest(MotionStyle Style, float Phase, bool Flying)
     {
@@ -18,6 +26,7 @@ public readonly record struct CreatureRest : ICreatureMovement
         this.Flying = Flying;
         // Wrap before sampling so the two ends of an exported loop are bit-identical.
         var t = (Phase - MathF.Floor(Phase)) * MathF.Tau;
+        _time = t;
         var breaths = Style.Weight > .78f ? 2 : Style.Energy > 1.14f ? 4 : 3;
         var chest = t * breaths + .26f * MathF.Sin(t);
         _breath = MathF.Sin(chest + .21f * MathF.Sin(chest));
@@ -28,6 +37,11 @@ public readonly record struct CreatureRest : ICreatureMovement
         // A brief glance to one side and a slower return from the other. The
         // head leads, the chest follows and the load settles last.
         var u = Phase - MathF.Floor(Phase) - Style.Lead;
+        var cue = u - .24f - .12f * Style.Weight;
+        var length = .067f + .063f * Style.Weight;
+        _cue = Window(cue, length, .044f, .144f);
+        _echo = Window(cue - .055f, length, .021f, .178f);
+        _lead = Style.Lead < .5f ? -1 : 1;
         _look = Window(u + .44f, .059f, .082f, .148f) - .88f * Window(u - .105f, .086f, .14f, .156f);
         _prepare = Window(u + .185f, .064f, .018f, .105f);
         _accent = Window(u + .098f, .098f, .036f, .154f);
@@ -42,7 +56,7 @@ public readonly record struct CreatureRest : ICreatureMovement
             Gait.Hover => 1.06f,
             _ => .96f - .43f * Style.Weight,
         };
-        var cycles = Math.Clamp(MathF.Round(Style.Period * rate), 3, 10);
+        var cycles = Math.Clamp(MathF.Round(Style.Period * rate * (Style.Rig?.WingRate ?? 1)), 3, 10);
         var wing = t * cycles + .26f * _sway;
         var beat = wing + .21f * MathF.Sin(wing);
         _stroke = MathF.Sin(beat);
@@ -80,8 +94,74 @@ public readonly record struct CreatureRest : ICreatureMovement
                 CreatureJoint.Sting or CreatureJoint.Barb => Tail(joint, side),
             _ => Equipment(joint, side, offset),
         };
+        var b = Detail(joint, side, offset);
         var energy = Style.Energy;
-        return new(a.Roll * energy, a.Yaw * energy, a.Pitch * energy);
+        return new((a.Roll + b.Roll) * energy, (a.Yaw + b.Yaw) * energy, (a.Pitch + b.Pitch) * energy);
+    }
+
+    private JointAngles Detail(CreatureJoint joint, float side, float offset)
+    {
+        var habit = Style.Habit;
+        var twist = _lead * _cue;
+        var flick = _cue - _echo;
+        if (Style.Rig is { Tentacles: true } && joint is CreatureJoint.Thigh or CreatureJoint.Pulse)
+        {
+            var wave = 2 * _time - MathF.PI * offset;
+            return new(.15f * MathF.Cos(wave), .18f * side * _echo, .23f * MathF.Sin(wave));
+        }
+        if (joint is CreatureJoint.Skull or CreatureJoint.Gaze)
+        {
+            var reach = Style.Rig?.HeadTravel ?? 1;
+            var ripple = offset == 0 ? 0 : .092f * MathF.Sin(2 * _time - 3.4f * offset);
+            return habit switch
+            {
+                Habit.HeadToss => new(.096f * twist, -.145f * twist, .36f * flick),
+                Habit.Listen => new(.154f * twist, -.209f * twist, .05f * _echo),
+                Habit.Scent => new(.055f * twist, .115f * twist, reach * (.14f * _cue + .13f * flick)),
+                Habit.Hunt or Habit.Sight => new(-.07f * twist, .18f * twist + ripple, -.107f * _cue),
+                Habit.BladeCheck or Habit.ShieldSet => new(.04f * twist, (habit == Habit.ShieldSet ? .21f : -.21f) * _cue, -.16f * _cue),
+                Habit.Sentry or Habit.Glance => new(.031f * twist, twist * (habit == Habit.Sentry ? .18f : .33f), .075f * flick),
+                Habit.BowHead or Habit.Reins => new(.047f * twist, .065f * twist, -.188f * _cue),
+                Habit.Snarl => new(.07f * twist, .13f * twist + ripple, .125f * _cue),
+                _ => new(.042f * twist, .12f * twist + ripple, .094f * flick),
+            };
+        }
+        return joint switch
+        {
+            CreatureJoint.Spine when Style.Gait is Gait.Crawl or Gait.Scuttle => default,
+            CreatureJoint.Spine or CreatureJoint.Rider => habit switch
+            {
+                Habit.Swagger or Habit.ShoulderRoll => new(.112f * _lead * _echo, -.129f * twist, .086f * flick),
+                Habit.BowHead or Habit.Reins or Habit.Hunt => new(0, .05f * twist, -.103f * _echo),
+                Habit.Tide or Habit.Coil => new(-.1f * twist, .14f * _lead * _echo, .085f * flick),
+                _ => new(.024f * twist, .058f * _lead * _echo, .047f * flick),
+            },
+            CreatureJoint.Jaw when habit == Habit.Snarl => new(Pitch: -.24f * _echo),
+            CreatureJoint.Neck or CreatureJoint.Bite or CreatureJoint.Ram =>
+                new(.048f * twist, -.063f * _lead * _echo, (habit == Habit.HeadToss ? .2f : -.066f) * _echo),
+            CreatureJoint.Shield when habit == Habit.ShieldSet => new(-.088f * _echo, .134f * _cue, .224f * _echo),
+            CreatureJoint.UpperArm or CreatureJoint.Elbow or CreatureJoint.Fist or CreatureJoint.Throw =>
+                new(-.048f * side * _echo, .057f * side * flick, Hand(joint, side, offset)),
+            CreatureJoint.Wing or CreatureJoint.HaloWing or CreatureJoint.Shoulder
+                when habit == Habit.WingStretch => new(-side * .186f * _cue, side * .14f * _echo),
+            CreatureJoint.Tail or CreatureJoint.Train => new(Yaw: (habit == Habit.TailLash ? .44f : .134f) * _lead * flick),
+            CreatureJoint.Pennon or CreatureJoint.Plume or CreatureJoint.Mantle =>
+                new(.057f * _lead * _echo, -.124f * _lead * flick, -.07f * _echo),
+            _ => default,
+        };
+    }
+
+    private float Hand(CreatureJoint joint, float side, float offset)
+    {
+        var lift = Style.Habit switch
+        {
+            Habit.BladeCheck when side > 0 => .31f,
+            Habit.ArmLift when side != _lead || joint == CreatureJoint.Throw => .27f,
+            Habit.ShoulderRoll => .176f * side,
+            _ => .062f,
+        };
+        var late = joint == CreatureJoint.Elbow || offset < 0;
+        return (late ? _echo : _cue) * lift * (Style.Rig?.ArmTravel ?? 1);
     }
 
     private JointAngles Torso()
@@ -139,7 +219,8 @@ public readonly record struct CreatureRest : ICreatureMovement
             CreatureJoint.Neck when Style.Gait == Gait.Hover =>
                 new(.46f * _sway + .11f * _breath, .16f * _look, .22f * _settle),
             CreatureJoint.Neck or CreatureJoint.Bite or CreatureJoint.Ram =>
-                new(.022f * lane * _breath, .46f * turn + .05f * lane * _sway, nod * .71f + .045f * _breath),
+                new(.022f * lane * _breath, .46f * turn + .05f * lane * _sway,
+                    (nod * .71f + .045f * _breath) * (Style.Rig?.HeadTravel ?? 1)),
             CreatureJoint.Gaze => new(.024f * _settle, .63f * turn, .063f * _trail),
             _ => new(.037f * _sway, turn, nod - .032f * _trail),
         };

@@ -26,6 +26,7 @@
 | [824](#adr-824-separate-close-combat-meshes-from-the-travel-budget-2026-12-28) | Separate close combat meshes from the travel budget (2026-12-28) | implemented |
 | [833](#adr-833-use-a-shared-humanoid-reference-for-creature-bind-poses-2026-12-29) | Use a shared humanoid reference for creature bind poses (2026-12-29) | implemented |
 | [834](#adr-834-fit-non-humanoid-creatures-to-body-specific-reference-skeletons-2026-12-30) | Fit non-humanoid creatures to body-specific reference skeletons (2026-12-30) | implemented |
+| [835](#adr-835-fit-creature-movement-to-the-animated-rest-skeleton-2026-12-30) | Fit creature movement to the animated rest skeleton (2026-12-30) | implemented |
 
 ### ADR-314: The battle HUD restyle: side plates, a bottom row of the stack panel, the timeline and a 4 × 2 action grid; spells and warcries in a battle spell book; an attack estimate with kills and the return blow (ADR-110, ADR-156, ADR-195, ADR-309, owner, 2026-11-26)
 
@@ -281,3 +282,14 @@ orbital bands. Assign each remaining design an [anatomical or mechanical frame](
 and fit its weighted mesh and rest joints together. Keep the existing animation hierarchy,
 timing and sockets so the same motion still works in combat and on the adventure map.
 Derive fantasy hybrids from the structures they actually use to stand, fly or grasp.
+
+### ADR-835: Fit creature movement to the animated rest skeleton (2026-12-30)
+
+**Status**: implemented
+
+Use the [fitted rest pivots](../../tools/haven/README.md#motion) to size each actor's
+stride, limb arcs and wing cadence. A single set of joint angles leaves short legs
+sliding and long limbs overshooting. Solve supported biped feet from their own hip,
+knee and ankle positions. Give each creature a secondary idle action and stagger
+the response of loose equipment, tails and wings. The game and both exported mesh
+tiers share the sampler. Keep contact, release, facing and queue durations fixed.

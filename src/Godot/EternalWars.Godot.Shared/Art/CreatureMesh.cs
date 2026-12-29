@@ -7,7 +7,11 @@ namespace EternalWars.Godot.Shared.Art;
 internal static class CreatureMesh
 {
     internal readonly record struct Joint(string Name, int Parent, Vector3 Pivot, MotionChannel Channel);
-    internal sealed record Model(ArrayMesh Mesh, Skin Skin, Joint[] Bones, int Triangles, float MetresPerUnit, Vector3? Muzzle);
+    internal sealed record Model(ArrayMesh Mesh, Skin Skin, Joint[] Bones, int Triangles, float MetresPerUnit, Vector3? Muzzle)
+    {
+        public MotionStyle StyleFor(string id) => MotionStyles.For(id).Bind(Bones.ToDictionary(j => j.Name,
+            j => new System.Numerics.Vector3(j.Pivot.X, j.Pivot.Y, j.Pivot.Z), StringComparer.Ordinal));
+    }
     internal static readonly Vector3 BowAxis = new(Mathf.Cos(0.48f), -Mathf.Sin(0.48f), 0);
 
     public static string PathFor(string id) => $"res://shared/scenes/battle/{id.Replace('.', '/')}.glb";

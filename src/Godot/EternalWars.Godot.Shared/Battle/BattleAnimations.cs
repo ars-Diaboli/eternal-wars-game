@@ -23,16 +23,17 @@ public sealed class BattleAnimations(BattleFieldBuilder field)
         var delta = end - start;
         var distance = delta.Length();
         var flying = view.Creature.IsFlying;
+        var scale = flying ? 1 : view.TravelScale;
         var cycles = Mathf.Clamp(Mathf.CeilToInt(distance / 1.5f), 1, 4);
         t.TweenMethod(Callable.From<float>(u =>
         {
-            var travel = new CreatureTravel(view.Style, u, distance, seconds, flying);
+            var travel = new CreatureTravel(view.Style, u, distance / scale, seconds, flying);
             view.Position = start.Lerp(end, travel.Advance);
             var rhythm = flying ? CreaturePose.Wingbeat(u, seconds) : u == 1 ? 0 : Mathf.Sin(u * Mathf.Tau * cycles);
             var lean = BattleMotion.Arc(u) * 0.11f;
             view.FaceTravel(delta, Mathf.SmoothStep(0, 0.30f, Math.Min(u, 1 - u)));
             var lateral = delta.Normalized().Cross(Vector3.Up) * travel.Sway;
-            view.Pose(Vector3.Up * travel.Lift + lateral, rhythm * 0.14f + delta.Normalized().Z * lean,
+            view.Pose((Vector3.Up * travel.Lift + lateral) * scale, rhythm * 0.14f + delta.Normalized().Z * lean,
                 flying ? 0 : rhythm, flying ? rhythm * 0.95f : 0);
             view.Animate(travel, Math.Min(u, 1 - u) * 6);
         }), 0f, 1f, seconds);

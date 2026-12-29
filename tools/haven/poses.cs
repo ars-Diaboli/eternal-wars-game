@@ -8,15 +8,16 @@ using EternalWars.Core.Domain.Presentation;
 // Sample the live joint functions for portable clips. The battle still drives these joints
 // directly, so the timing can follow distance, facing and the exact instant of impact.
 if (args.Length != 2) throw new ArgumentException("Expected a destination path and a rig manifest.");
-var rigs = JsonSerializer.Deserialize<Dictionary<string, string[]>>(File.ReadAllBytes(args[1]))!;
+var rigs = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, float[]>>>(File.ReadAllBytes(args[1]))!;
 var library = CreatureCatalog.Default.All.Where(c => rigs.ContainsKey(c.Id.Value)).ToDictionary(c => c.Id.Value,
     c => new { size = c.Size.ToString(), c.IsRanged, c.IsFlying, clips = Clips(c, rigs[c.Id.Value]) });
 var joints = Enum.GetNames<CreatureJoint>();
 File.WriteAllBytes(args[0], JsonSerializer.SerializeToUtf8Bytes(new { joints, library }));
 
-static IEnumerable<object> Clips(CreatureDefinition actor, string[] names)
+static IEnumerable<object> Clips(CreatureDefinition actor, Dictionary<string, float[]> rig)
 {
-    var style = MotionStyles.For(actor.Id.Value);
+    var names = rig.Keys.ToArray();
+    var style = MotionStyles.For(actor.Id.Value).Bind(rig.ToDictionary(p => p.Key, p => new Vector3(p.Value)));
     var strike = BattleMotion.Strike(actor);
     var channels = MotionChannel.Read(names);
     yield return Clip("idle", style.Period, 80, u =>

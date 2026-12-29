@@ -18,7 +18,7 @@ internal static class GuardSkin
         var place = new Transform3D(Basis.FromScale(Vector3.One * scale), Vector3.Down * (bounds.Position.Y * scale));
         var finish = CreatureMesh.Paint("map_guard");
         finish.SetShaderParameter("combat_surface", GD.Load<Texture2D>("res://shared/textures/guard_surfaces.png"));
-        var style = MotionStyles.For(creature.Id.Value);
+        var style = model.StyleFor(creature.Id.Value);
         finish.SetShaderParameter("idle_bones", Bake(model, style, creature.IsFlying));
         finish.SetShaderParameter("idle_seconds", style.Period);
         var c = Palette.Neutral.SrgbToLinear();

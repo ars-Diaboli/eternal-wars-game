@@ -245,6 +245,7 @@ public partial class BattleUnitView : Node3D
     }
 
     internal MotionStyle Style => _rig?.Style ?? default;
+    internal float TravelScale => _rig?.TravelScale ?? 1;
 
     public override void _Process(double delta)
     {

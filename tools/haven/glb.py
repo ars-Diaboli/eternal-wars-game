@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from struct import pack, unpack_from
 import subprocess
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -152,6 +153,47 @@ def guard(source):
             samples = values(i)
             buf.store(samples.ravel() if acc['type'] == 'SCALAR' else samples, bounds='min' in acc)
     return buf.finish(scene), len(faces)
+
+
+def fitted_pivots(data):
+    """The same global rest positions as Skeleton3D.GetBoneGlobalRest, in metres."""
+    scene = json.loads(data[20:20 + unpack_from('<I', data, 12)[0]])
+    skin, = scene['skins']
+    if not skin.get('extras', {}).get('reference'):
+        raise ValueError('Sample movement only after fitting the skeleton')
+    nodes = scene['nodes']
+    parents = {child: i for i, node in enumerate(nodes) for child in node.get('children', [])}
+    points = {}
+    for i in skin['joints']:
+        p = np.array(nodes[i]['translation'], dtype=np.float32)
+        if i != skin['skeleton']:
+            p += points[nodes[parents[i]]['name']]
+        points[nodes[i]['name']] = p.tolist()
+    return points
+
+
+def resample(data, actor):
+    """Replace only the final animation streams of a fitted workshop GLB."""
+    end = 20 + unpack_from('<I', data, 12)[0]
+    scene = json.loads(data[20:end])
+    nodes = scene['nodes']
+    skin, = scene['skins']
+    primitive, = scene['meshes'][0]['primitives']
+    first = skin['inverseBindMatrices'] + 1
+    streams = {s[k] for clip in scene['animations'] for s in clip['samplers'] for k in ('input', 'output')}
+    if (scene['asset']['generator'] != 'Eternal Wars, tools/haven'
+            or first <= max(primitive['indices'], *primitive['attributes'].values())
+            or streams != set(range(first, len(scene['accessors'])))
+            or any(a['bufferView'] != i for i, a in enumerate(scene['accessors']))):
+        raise ValueError('Unexpected mesh or animation layout')
+    buf = Buffer()
+    buf.views = scene['bufferViews'][:first]
+    buf.accessors = scene['accessors'][:first]
+    size = buf.views[-1]['byteOffset'] + buf.views[-1]['byteLength']
+    buf.binary = bytearray(memoryview(data)[end+8:end+8+size])
+    model = SimpleNamespace(name=nodes[0]['name'], metres=nodes[1]['translation'][1]/.39)
+    scene['animations'] = [animation(buf, model, nodes, clip) for clip in actor['clips']]
+    return buf.finish(scene)
 
 
 def animation(buf, m, nodes, clip):

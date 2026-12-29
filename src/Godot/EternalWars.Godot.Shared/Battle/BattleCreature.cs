@@ -37,7 +37,7 @@ internal sealed class BattleCreature
         // The original Haven weapons have a fixed full-draw height.
         var reach = rig switch { CreatureRig.Crossbow => 0.61f, CreatureRig.Cleric => 0.48f, _ => 0.54f };
         _muzzle = model.Muzzle ?? new Vector3(reach, 0.88f, 0);
-        Style = MotionStyles.For(id);
+        Style = model.StyleFor(id);
         _flying = flying;
         // Nearby stacks should not salute or take a breath at the same instant.
         _clock = (Math.Abs(unit * .61803398875) % 1) * Style.Period;
@@ -85,6 +85,7 @@ internal sealed class BattleCreature
     }
 
     public float Height { get; }
+    public float TravelScale => _scale;
 
     // Mirror the socket with the defender. Include the rearward shift at release.
     public Vector3 Muzzle(Vector3 direction, float facing)

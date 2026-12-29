@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Numerics;
 
 namespace EternalWars.Core.Domain.Presentation;
 
@@ -19,7 +20,14 @@ public enum AttackForm
 /// <summary>Period in seconds. Lead places the signature gesture within one idle cycle.
 /// BladeLift compensates for the weapon's sculpted resting angle, in radians at contact.</summary>
 public readonly record struct MotionStyle(Gait Gait, Gesture Gesture, AttackForm Attack,
-    float Period, float Energy, float Weight, float Lead, float BladeLift = 0);
+    float Period, float Energy, float Weight, float Lead, float BladeLift = 0, Habit Habit = Habit.None)
+{
+    internal MotionRig? Rig { get; private init; }
+
+    /// <summary>Bind once to the global rest pivots in model space. Body_C defines the unit scale.</summary>
+    public MotionStyle Bind(IReadOnlyDictionary<string, Vector3> pivots) =>
+        this with { Rig = new MotionRig(pivots) };
+}
 
 /// <summary>Sample one joint without allocating a track or storing playback state on the model.</summary>
 public interface ICreatureMovement
@@ -47,9 +55,12 @@ public readonly record struct MotionChannel(CreatureJoint Joint, float Side, flo
                 _ => throw new InvalidDataException($"Unknown joint side in {names[i]}"),
             };
             channels[i] = new(joint, side, 0);
-            // The Naga Queen's lower pair of swords starts point down.
-            if (joint == CreatureJoint.Sword && parts is [_, _, "low"])
-                channels[i] = new(joint, side, -1);
+            // Separate the two arm rows, and the dragon's front and rear ankles.
+            if (parts.Length == 3)
+                channels[i] = new(joint, side, parts[2] switch
+                {
+                    "low" or "rear" => -1, "high" or "fore" => 1, _ => 0,
+                });
             if (parts.Length == 3 && int.TryParse(parts[2], CultureInfo.InvariantCulture, out var rank))
             {
                 ranks[i] = rank;
