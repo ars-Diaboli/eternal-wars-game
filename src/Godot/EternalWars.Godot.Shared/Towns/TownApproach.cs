@@ -6,26 +6,26 @@ namespace EternalWars.Godot.Shared.Towns;
 
 /// <summary>
 /// The rock shelf below the keep and a descending street from its gate. About 950 × 380 px at 1440p,
-/// aiming for 10–17k triangles for both surfaces together, with a ceiling of 20k.
+/// aiming for 12–19k triangles for both surfaces together, with a ceiling of 20k.
 /// </summary>
 internal static class TownApproach
 {
-    private readonly record struct Ground(Color Crag, Color Shelf, Color Road)
+    private readonly record struct Ground(Color Crag, Color Shelf, Color Road, float Cover, float Bedding)
     {
-        public Ground(string crag, string shelf, string road)
-            : this(new Color(crag), new Color(shelf), new Color(road)) { }
+        public Ground(string crag, string shelf, string road, float cover, float bedding)
+            : this(new Color(crag), new Color(shelf), new Color(road), cover, bedding) { }
     }
 
     private static Ground Palette(string town) => town switch
     {
-        TownIds.Academy => new("697784", "dee5ec", "a6acb9"),
-        TownIds.Inferno => new("463639", "614539", "916452"),
-        TownIds.Dungeon => new("464056", "635674", "897c92"),
-        TownIds.Stronghold => new("995837", "be8958", "d3a779"),
-        TownIds.Necropolis => new("4b4951", "68665e", "928e88"),
-        TownIds.Sylvan => new("505853", "526742", "918975"),
-        TownIds.SwampBestiary => new("515542", "495932", "b1ab80"),
-        _ => new("77766d", "738348", "b3ab93"),
+        TownIds.Academy => new("697784", "dee5ec", "a6acb9", .74f, .43f),
+        TownIds.Inferno => new("43383a", "634537", "916452", 0, 0),
+        TownIds.Dungeon => new("464056", "635674", "897c92", 0, .24f),
+        TownIds.Stronghold => new("995837", "be8958", "d3a779", 0, 1),
+        TownIds.Necropolis => new("4b4951", "68665e", "928e88", .23f, .78f),
+        TownIds.Sylvan => new("505853", "526742", "918975", 1, .53f),
+        TownIds.SwampBestiary => new("515542", "495932", "b1ab80", .92f, .71f),
+        _ => new("77766d", "738348", "b3ab93", .73f, .67f),
     };
 
     // Plot yaw and horizontal scale carry the hill, too. Heights are measured from the
@@ -626,6 +626,9 @@ internal static class TownApproach
             arrays[(int)Mesh.ArrayType.Color] = _paint.ToArray();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
             using var finish = TownGround.Rock();
+            finish.SetShaderParameter("shelf", ground.Shelf);
+            finish.SetShaderParameter("cover", ground.Cover);
+            finish.SetShaderParameter("bedding", ground.Bedding);
             mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, finish);
         }
 
@@ -644,7 +647,7 @@ internal static class TownApproach
         }
 
         // A 7–16 m plot (typically 100–210 px wide at 1440p). Five bands of 24 points
-        // and 24 crags total 936 triangles per hill, including its turf and broken rim.
+        // and 24 crags total 1,224 triangles per hill, including its turf and broken rim.
         public void Knoll(float height, Vector2 half)
         {
             const int Sides = 24;
@@ -669,7 +672,7 @@ internal static class TownApproach
                 var radius = Mathf.Min(.31f + .48f * cleft, height * .46f);
                 var top = height * (.35f + .63f * ridge);
                 var tint = ground.Crag.Lerp(ground.Shelf, .32f * cleft);
-                Crag(rim + axis * run * .41f, radius, top, tint, i, axis * run * .64f);
+                Crag(rim + axis * run * .41f, radius, top, tint, i + (int)seed, axis * run * .64f);
             }
 
             Cap(profile, height);
@@ -748,34 +751,36 @@ internal static class TownApproach
         public void Crag(Vector2 centre, float radius, float top, Color tint, int seed, Vector2 slope = default)
         {
             const int Sides = 6;
-            var high = At(centre, top);
-            var offset = Vector2.FromAngle(seed) * (.22f * radius);
-            Vector3 Corner(int i, int ring)
-            {
-                var angle = i * Mathf.Tau / Sides + seed;
-                var extent = radius * (.79f + .34f * Variation(seed + .41f * i));
-                var ray = Vector2.FromAngle(angle) * extent;
-                return ring switch
-                {
-                    0 => At(centre + ray * 1.21f + slope, Mathf.Min(-.09f, top - radius * 2.5f)),
-                    1 => At(centre + ray + offset, top - radius * (.45f + .39f * Variation(seed + i))),
-                    _ => At(centre + ray * .61f + offset, top - radius * (.04f + .25f * Variation(seed - i))),
-                };
-            }
-
+            // Fractured benches with a broad foot, a recessed joint and a broken cap.
+            // Columnar basalt has less lateral drift and retains its hexagonal crown.
+            var basalt = ground.Bedding == 0;
+            var offset = Vector2.FromAngle(seed) * (basalt ? .05f : .23f) * radius;
+            var high = At(centre + offset, top);
+            var joint = .24f + .47f * Variation(seed + .39f);
             var cap = tint.Lerp(ground.Shelf, .29f + .68f * Variation(seed));
-            Span<Vector3> corners = stackalloc Vector3[3 * Sides];
-            for (var i = 0; i < corners.Length; i++)
+            Span<Vector3> corners = stackalloc Vector3[4 * Sides];
+            for (var i = 0; i < Sides; i++)
             {
-                corners[i] = Corner(i % Sides, i / Sides);
+                var facet = Variation(seed + .41f * i);
+                var ray = Vector2.FromAngle(i * Mathf.Tau / Sides + seed) * radius;
+                ray *= basalt ? .78f + .11f * facet : .71f + .43f * facet;
+                var split = top * (joint + .08f * facet);
+                var shoulder = centre + offset + slope * (.63f * (1 - joint));
+                corners[i] = At(centre + ray * 1.21f + slope, -.19f);
+                corners[i + Sides] = At(shoulder + ray * 1.08f, split);
+                corners[i + 2 * Sides] = At(shoulder + ray * (basalt ? .93f : .58f + .39f * facet),
+                    split + top * (.04f + .09f * Variation(seed + i)));
+                corners[i + 3 * Sides] = At(centre + offset + ray * (basalt ? .94f : .51f + .33f * facet),
+                    top - Mathf.Min(top * .065f, radius * (.08f + .39f * Variation(seed - i))));
             }
 
             for (var i = 0; i < Sides; i++)
             {
                 var next = (i + 1) % Sides;
-                var shade = tint.Darkened(.23f * Variation(seed + i));
-                for (var ring = 0; ring < 2; ring++)
+                var face = tint.Darkened(.17f * Variation(seed + i));
+                for (var ring = 0; ring < 3; ring++)
                 {
+                    var shade = ring switch { 0 => face.Darkened(.13f), 1 => face.Lerp(cap, .45f), _ => face };
                     var a = corners[i + ring * Sides];
                     var b = corners[next + ring * Sides];
                     var c = corners[next + (ring + 1) * Sides];
@@ -784,7 +789,7 @@ internal static class TownApproach
                     Triangle(a, c, d, shade.Lightened(.027f));
                 }
 
-                Triangle(high, corners[i + 2 * Sides], corners[next + 2 * Sides], cap);
+                Triangle(high, corners[i + 3 * Sides], corners[next + 3 * Sides], cap);
             }
         }
     }

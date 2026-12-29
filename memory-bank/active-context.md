@@ -17,7 +17,7 @@
 
 - [Haven creature portraits](../docs/content/prompts/creature-icons/haven.md) (ADR-805, ADR-806). All nine pairs are installed. Keep the guard outlines and both world paint sizes aligned with the [approved set](../docs/content/art/creature-portrait-review-2026-12-28-haven.csv).
 
-- [Town models and camera views](../docs/papers/town-models/README.md) (ADR-817, ADR-826). Check the [eight plans](../docs/papers/town-models/layouts.svg), separate castle and hall approaches, tier-five sightlines and [two reserved sites](../docs/technical/content-authoring.md#town-layouts) in the [camera tool](../docs/papers/town-models/camera.html) and in play. Compare both dwelling choices and verify [source and frame counts](../docs/technical/geometry.md#town-screen-models) separately.
+- [Town models, landscapes and camera views](../docs/papers/town-models/README.md) (ADR-817, ADR-826, ADR-827). Check the [eight plans](../docs/papers/town-models/layouts.svg), separate castle and hall approaches, tier-five sightlines and [two reserved sites](../docs/technical/content-authoring.md#town-layouts) in the [camera tool](../docs/papers/town-models/camera.html) and in play. Inspect the shorelines and ridge silhouettes at both turn limits. Compare both dwelling choices and verify [source and frame counts](../docs/technical/geometry.md#town-screen-models) separately.
 
 - [Map artifacts](../docs/papers/artifact-depth/README.md#equipment-relics-and-rarity-markers) (ADR-799). Check all 117 inventory paintings and the three generic tier markers with the [artifact workshop](../docs/technical/asset-pipeline.md#named-artifacts).
 

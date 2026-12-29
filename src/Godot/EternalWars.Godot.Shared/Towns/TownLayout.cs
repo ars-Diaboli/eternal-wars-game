@@ -41,7 +41,7 @@ internal sealed class TownLayout
         Pivot = middle ?? PivotOf(Shot); // the camera turns round the plots' middle
         TownSky.AddDefaults(root);
         Dressing = new TownDressing(root, townType);
-        TownSky.Paint(root, townType, Shot);
+        if (TownSky.Paint(root, townType, Shot)) Dressing.Landscape(root);
     }
 
     /// <summary>The town type whose layout this is.</summary>

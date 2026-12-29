@@ -29,6 +29,7 @@
 | [695](#adr-695-town-recruitment-and-bulk-action-buttons-2026-12-20) | Town recruitment and bulk action buttons (2026-12-20) | implemented |
 | [784](#adr-784-keep-tavern-hiring-visible-at-720p-2026-12-27) | Keep Tavern hiring visible at 720p (2026-12-27) | implemented |
 | [826](#adr-826-widen-the-far-side-of-the-town-and-scale-the-castle-to-its-streets-2026-12-28) | Widen the far side of the town and scale the castle to its streets (2026-12-28) | implemented |
+| [827](#adr-827-layer-town-landscapes-around-the-playable-plots-2026-12-29) | Layer town landscapes around the playable plots (2026-12-29) | implemented |
 
 ### ADR-246: Town screen overhaul: a 3D town scene with full town windows, planned in six steps (owner, ADR-050, ADR-114, ADR-223, 2026-11-20)
 **Status**: accepted (the direction and the plan); nothing built. Supersedes ADR-050's "the town screen is 2D, also in the 3D game"
@@ -541,3 +542,15 @@ in the rear third so players can see and select it independently of the castle.
 Keep each faction's street plan, two future sites, open perimeter and adventure map footprint.
 Check the full layout, camera turns and building picks in the [game views](../../docs/papers/town-models/README.md).
 This supersedes the hall placement in ADR-301 and the faction-specific opening cameras in ADR-817.
+
+### ADR-827: Layer town landscapes around the playable plots (2026-12-29)
+
+**Status**: implemented
+
+Keep the faction paintings as the far sky. Give the player depth cues when
+turning the camera by placing ridges and wooded slopes between the skyline
+and the [town terraces](../../docs/technical/content-authoring.md#town-layouts).
+Carry the landscape into the streets with local rock, shorelines and low
+cover. Reserve the strongest movement for the edges of the view so the
+buildings stay recognisable. Build the scenery once per layout and check
+the [rendered views](../../docs/papers/town-models/README.md) against the town frame budget.

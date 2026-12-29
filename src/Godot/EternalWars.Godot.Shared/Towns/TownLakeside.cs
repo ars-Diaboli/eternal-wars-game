@@ -22,6 +22,9 @@ internal static class TownLakeside
         if (winter) Icefall(stone);
         else Landing(layout);
         using var finish = TownGround.Rock();
+        finish.SetShaderParameter("shelf", new Color(winter ? "c4d2e0" : "798645"));
+        finish.SetShaderParameter("cover", winter ? .53f : .38f);
+        finish.SetShaderParameter("bedding", .72f);
         stone.SetMaterial(finish);
         layout.AddChild(new MeshInstance3D
         {
@@ -129,12 +132,15 @@ internal static class TownLakeside
                 var seed = x + i * 19;
                 var along = i % 7 / 3f - 1;
                 var step = i / 7;
-                var radius = width * (.23f + .19f * Noise(seed)) * (1 - .2f * step);
+                var radius = width * (.18f + .16f * Noise(seed)) * (1 - .2f * step);
                 var crest = height * (1 - .53f * Mathf.Abs(along) - .2f * step);
                 var centre = new Vector2(x + width * along + 3 * Noise(seed), z + 8 * step + 3 * Noise(seed + 1));
-                var summit = crest * (.78f + .42f * Noise(seed + 2)) * (winter ? 1 : .64f);
+                var summit = crest * (.38f + .36f * Noise(seed + 2));
                 var top = cap.Lerp(rock, .38f * Noise(seed + 3));
                 Crag(surface, centre, radius, summit, rock, top, seed);
+                // A broken skirt of rubble at the foot of the large plates.
+                var toe = centre + new Vector2(.37f, .85f) * radius;
+                Crag(surface, toe, radius * .55f, summit * .47f, rock, top, seed + 7);
             }
         }
     }
@@ -173,11 +179,16 @@ internal static class TownLakeside
     {
         var ice = new Color("6ab0cc");
         var crust = new Color("d7f5ff");
-        // A low shelf of ice extending from the winter shore.
-        for (var i = 0; i < 12; i++)
+        // Fractured floes taper into open water. Leave channels between the outer pieces.
+        ReadOnlySpan<Vector2> floes =
+        [
+            new(-52, -6), new(-57, -1), new(-50, 2), new(-45, 7), new(-55, 9), new(-61, 5),
+            new(-67, 1), new(-65, 12), new(-74, 6), new(-78, 4), new(-71, 16), new(-60, 16),
+        ];
+        for (var i = 0; i < floes.Length; i++)
         {
-            var p = new Vector2(-63 + 6.2f * (i % 4), -4 + 6 * (i / 4));
-            Crag(surface, p, 6.6f, .19f + .12f * Noise(i), ice, crust, i);
+            float radius = (i < 6 ? 4.7f : 1.15f) + 1.7f * Noise(i + 8);
+            Crag(surface, floes[i], radius, .19f + .21f * Noise(i), ice, crust, i);
         }
 
         // Split the frozen cascade into vertical ribs, then a fan of broken ice.

@@ -1,12 +1,18 @@
 // Project one continuous layer over adjoining crags, keeping the snow and moss painted at their crests.
 shader_type spatial;
 uniform sampler2D cliff : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+// Terrain passes the local shelf colour. Masonry uses the same grain without geological layers.
+uniform vec4 shelf : source_color = vec4(0.0);
+uniform float cover = 0.0;
+uniform float bedding = 0.0;
 varying vec3 world;
 varying vec3 weights;
+varying float upward;
 
 void vertex() {
     world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-    vec3 n = abs(MODEL_NORMAL_MATRIX * NORMAL);
+    vec3 n = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+    upward = n.y;
     n *= n;
     n *= n;
     weights = n / max(.0001, n.x + n.y + n.z);
@@ -19,18 +25,40 @@ void fragment() {
     vec3 scree = p * 3.13;
     float detail = dot(weights, vec3(texture(cliff, scree.zy).r, texture(cliff, scree.xz).r, texture(cliff, scree.xy).r));
     float face = clamp(.09 + grain * 3.75 + detail * 1.28, .29, 1.63);
-    // Sink the lowest rock into the bank and let the snow pick up less of the dark grain.
+    vec3 stone = COLOR.rgb;
+    float relief = .052 * grain + .013 * detail;
+    float wet = 0.0;
+    if (shelf.a > .5) {
+        // A second, much larger exposure breaks the repeat across neighbouring cliff faces.
+        // Stretch the volcanic grain vertically along the cooling joints of the columns.
+        vec3 q = world / vec3(24.6, -mix(31.0, 12.0, bedding), 24.6);
+        float erosion = dot(weights, vec3(texture(cliff, q.zy).g, texture(cliff, q.xz).g, texture(cliff, q.xy).g));
+        float fracture = clamp((erosion - .17) * 4.0, -.62, .76);
+        float layer = (world.y + dot(world.xz, vec2(.108, -.047)) + .86 * fracture) * .32;
+        // Filter out unresolved strata at distance and on oblique surfaces.
+        float seam = abs(fract(layer) - .5);
+        float resolved = 1.0 - smoothstep(.15, .55, fwidth(layer));
+        float ledge = resolved * bedding * (smoothstep(.0, .14, seam) - .81);
+        float deposit = cover * smoothstep(.35, .91, upward + .45 * fracture + .34 * (.18 - grain));
+        stone = mix(stone, shelf.rgb, deposit);
+        face = clamp(.68 * face + .32 + .59 * fracture + .54 * ledge, .25, 1.75);
+        relief += (.055 * fracture + .028 * ledge) * (1.0 - .78 * deposit);
+        wet = (1.0 - smoothstep(.0, 2.8, world.y + fracture)) * (1.0 - deposit);
+        stone *= 1.0 - .23 * wet;
+    }
     float base = mix(.62, 1.0, smoothstep(-.1, 1.2, world.y));
-    ALBEDO = COLOR.rgb * mix(face, 1.0, .39 * smoothstep(.3, .8, COLOR.b)) * base;
+    ALBEDO = stone * mix(face, 1.0, .39 * smoothstep(.3, .8, stone.b)) * base;
     // Perturb in view space so both crests and steep faces follow the same stone strata.
     vec3 dx = dFdx(VERTEX);
     vec3 dy = dFdy(VERTEX);
     vec3 u = cross(dy, NORMAL);
     vec3 v = cross(NORMAL, dx);
     float det = dot(dx, u);
-    float relief = .14 * grain + .04 * detail;
     vec3 grad = (dFdx(relief)*u + dFdy(relief)*v) / max(abs(det), .00001);
-    NORMAL = normalize(NORMAL - sign(det)*grad);
-    ROUGHNESS = clamp(.97 - .38*grain, .68, .96);
-    SPECULAR = .16;
+    // At grazing angles even a small change across a pixel quad can turn a facet
+    // away from the light. Limit the bump slope, particularly on snow and ice.
+    float strength = mix(.29, .095, smoothstep(.16, .69, stone.b));
+    NORMAL = normalize(NORMAL - sign(det) * grad * strength / (strength + length(grad)));
+    ROUGHNESS = clamp(.97 - .38*grain, .68, .96) - .26 * wet;
+    SPECULAR = .16 + .18 * wet;
 }

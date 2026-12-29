@@ -76,7 +76,7 @@ internal static class TownBadlands
         // Tall blades stand on the far bank. Scattered clinker overlaps the edge of the lava.
         Scatter("obstacle_basalt_fangs",
         [
-            (-180, -255, 69, 44, -.56f), (-104, -71, 31, 21, 2.42f), (-49, -410, 47, 25, 1.24f),
+            (-238, -359, 54, 60, -.56f), (-104, -71, 31, 21, 2.42f), (-49, -410, 47, 25, 1.24f),
             (86, -13, 22, 16, -.6f),
         ]);
         Scatter("obstacle_basalt_pipes",

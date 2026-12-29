@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Towns;
+using EternalWars.Godot.Shared.Map;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Towns;
@@ -13,7 +14,7 @@ internal static class TownGround
         return finish;
     }
 
-    public static void Dress(Node3D root, string town)
+    public static void Dress(Node3D root, string town, SceneryModels models)
     {
         var land = root.GetNodeOrNull<Node3D>(town == TownIds.Haven ? "Town" : "Land");
         if (land?.GetNodeOrNull<GeometryInstance3D>("Ground") is not { } floor)
@@ -50,7 +51,7 @@ internal static class TownGround
         mat.SetShaderParameter("earth", GD.Load<Texture2D>($"res://shared/textures/terrain/{terrain}.png"));
         mat.SetShaderParameter("gravel", GD.Load<Texture2D>("res://shared/textures/terrain/rocky_ground.png"));
         mat.SetShaderParameter("relief", GD.Load<Texture2D>("res://shared/textures/terrain/rocky_ground_normal.png"));
-        new TownLanes().Paint(mat, root, town);
+        new TownLanes().Paint(mat, root, town, models);
         floor.MaterialOverride = mat;
 
         // The artist can still see the fallback landscape in the editor and without a painting.

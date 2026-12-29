@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Towns;
+using EternalWars.Godot.Shared.Map;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Towns;
@@ -26,7 +27,7 @@ internal sealed class TownLanes
     private readonly PriorityQueue<int, int> _queue = new();
     private readonly List<(Vector2 Door, float Radius)> _doors = [];
 
-    public void Paint(ShaderMaterial material, Node3D layout, string town)
+    public void Paint(ShaderMaterial material, Node3D layout, string town, SceneryModels models)
     {
         Banks(town);
         var landing = Vector2.Zero;
@@ -72,11 +73,43 @@ internal sealed class TownLanes
             Connect(door, radius);
         }
 
+        TownUnderstory.Dress(layout, town, this);
+        TownWoodland.Groves(layout, town, models, this);
         using var image = Image.CreateFromData(Width * Samples, Depth * Samples, false, Image.Format.Rg8, _pixels);
         using var texture = ImageTexture.CreateFromImage(image);
         material.SetShaderParameter("lanes", texture);
         var offset = new Vector2(.5f / Samples, .5f / Samples) - Origin;
         material.SetShaderParameter("lane_uv", new Vector4(1f / Width, 1f / Depth, offset.X / Width, offset.Y / Depth));
+    }
+
+    // Sample in metres. The cost grid also contains the two unpainted reserve plots.
+    internal bool Clear(Vector2 p, float radius) => Open(p)
+        && Open(p + Vector2.Right * radius) && Open(p - Vector2.Right * radius)
+        && Open(p + Vector2.Down * radius) && Open(p - Vector2.Down * radius);
+
+    private bool Open(Vector2 point)
+    {
+        var cell = point - Origin;
+        int x = Mathf.RoundToInt(cell.X), z = Mathf.RoundToInt(cell.Y);
+        if (x < 0 || x >= Width || z < 0 || z >= Depth || _cost[z * Width + x] != 0) return false;
+        int i = (z * Samples * Width * Samples + x * Samples) * 2;
+        return _pixels[i] == 0;
+    }
+
+    // Reuse the foundation channel for soft contact under clumps and talus.
+    internal void Shade(Vector2 point, float radius)
+    {
+        var c = (point - Origin) * Samples;
+        var r = radius * Samples;
+        for (int z = Math.Max(0, (int)(c.Y - r)); z <= Math.Min(Depth * Samples - 1, c.Y + r); z++)
+        {
+            for (int x = Math.Max(0, (int)(c.X - r)); x <= Math.Min(Width * Samples - 1, c.X + r); x++)
+            {
+                var weight = 1 - c.DistanceSquaredTo(new Vector2(x, z)) / (r * r);
+                var i = (z * Width * Samples + x) * 2 + 1;
+                if (weight > 0) _pixels[i] = Math.Max(_pixels[i], (byte)(205 * weight * weight));
+            }
+        }
     }
 
     // The main approach enters from the foreground. Keep traffic on the dry side of the banks.

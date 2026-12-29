@@ -36,13 +36,13 @@ internal static class TownSky
     /// hero shot) looks, its horizon on the horizon (the layout's <c>sky_span</c> and <c>sky_horizon</c> metadata: the painting's width in radians,
     /// its horizon from the bottom).
     /// </summary>
-    public static void Paint(Node3D layout, string townType, Transform3D shot)
+    public static bool Paint(Node3D layout, string townType, Transform3D shot)
     {
         if (!ResourceLoader.Exists(TownScene3D.SkyPath(townType))
             || layout.FindChildren("*", nameof(WorldEnvironment), recursive: false, owned: false).OfType<WorldEnvironment>().FirstOrDefault() is not { Environment: { } shared } world
             || shared.BackgroundMode != global::Godot.Environment.BGMode.Sky)
         {
-            return;
+            return false;
         }
 
         // Every wrapper made or fetched here is disposed once the scene holds what it wraps: a wrapper left to the garbage collector keeps its
@@ -61,15 +61,40 @@ internal static class TownSky
             material.SetShaderParameter("picture", picture);
         }
 
+        // Keep Haven's painted tower beyond the left turn limit. In Inferno face
+        // the lit cloud bank to leave the castle outlined against the smoke.
+        if (townType == "haven")
+        {
+            span = 3.1f;
+            azimuth -= .24f;
+        }
+        else if (townType is "academy" or "stronghold")
+        {
+            span = 3.2f;
+            azimuth += .59f;
+        }
+        else if (townType == "inferno")
+        {
+            span = 2.85f;
+            azimuth += .47f;
+        }
         material.SetShaderParameter("azimuth", azimuth);
         material.SetShaderParameter("span", span);
-        material.SetShaderParameter("horizon", horizon);
+        // Frame the upper landscape above the 3D ridges. Keep the painted settlement
+        // below the skyline and leave the canopy intact for enclosed forest towns.
+        float lift = townType switch
+        {
+            "sylvan" or "swamp-bestiary" or "dungeon" => .035f,
+            "haven" or "academy" => .067f,
+            _ => .12f,
+        };
+        material.SetShaderParameter("horizon", horizon + lift);
         material.SetShaderParameter("above", above);
         using var sky = new Sky { SkyMaterial = material };
         environment.Sky = sky;
-        TownGround.Dress(layout, townType);
         world.Environment = environment;
         shared.Dispose();
+        return true;
     }
 
     private static WorldEnvironment DefaultEnvironment() => new()

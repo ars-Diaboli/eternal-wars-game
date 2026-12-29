@@ -47,9 +47,15 @@ Around a forge or a lit window, the colour of the light carries onto nearby ston
 and timber.
 
 The keep shows the fort level. The same stretches of landscape remain visible from a
-village to a Capitol. Compare Haven’s wooded headland with Academy’s icefall, Sylvan’s
-footbridge with Bestiary’s flooded ruins, the burial grounds of Necropolis with Dungeon’s
-crystal seams, and Stronghold’s sandstone shelves with the lava channels of Inferno.
+village to a Capitol. Follow Haven’s lake past the jetty to the waterfall. Compare
+its mossy shore with Academy’s broken ice, Sylvan’s footbridge with Bestiary’s
+flooded ruins, and the burial grounds of Necropolis with Dungeon’s crystal seams.
+Stronghold has sandstone shelves. Inferno’s lava drops over three basalt ledges.
+
+In play, turn the camera to see the two ridges move against the painted sky.
+Look for mist in the valleys, forest along the crests and ash on the volcanic slopes.
+At street level the paths cut through patches of scrub and loose rock. Check the
+verges and entrances in each dwelling view.
 The [siege battlefield](../../design/combat.md) still uses the town's defensive structures.
 
 ## What to take from the references
@@ -125,14 +131,14 @@ For the full-size upgraded views, set `Resolution = '2560x1440'` on the
 The frame probe counts the whole scene including the ground, houses, trees, outcrops,
 depth and shadow passes. It has a separate limit of 1.5 million submitted triangles.
 
-The following baseline used a 100 m front for all eight towns. On a Radeon RX 7900 XT
-at High with Direct3D 12, both 1440p runs passed the count
-and memory checks. Across the 56 samples, including transitions, the separate peaks
-were 1,262,403 submitted triangles, 552 draws and 2,165 MB. GPU time reached
-5.5 ms. All 56 recorded CPU frames exceeded 16.7 ms. Measure frame pacing
-outside movie capture before drawing conclusions about 60 fps.
+On the 150 m frontage with the landscape layers enabled, both 1440p runs passed
+the count and memory checks on a Radeon RX 7900 XT at High with Direct3D 12.
+Across 56 town samples including transitions, separate peaks were 1,406,408
+submitted triangles, 566 draws and 2,192 MB. GPU time reached 6.1 ms.
+CPU time exceeded 16.7 ms in 55 samples. Measure frame pacing outside movie
+capture before drawing conclusions about 60 fps.
 
-With **Keep less**, the first switches to Sylvan (1.39 s) and Necropolis (1.15 s)
-exceeded one second. The second circuit took 370–421 ms per town.
-With **Auto** keeping all eight layouts, no switch took longer than 754 ms
-and the second circuit took 2.0–3.2 ms per town.
+With **Keep less**, the first switch to Necropolis took 1.25 s, over the
+one-second target. The second circuit took 379–471 ms per town.
+With **Auto** keeping all eight layouts, the slowest switch took 742 ms
+and the second circuit took 2.1–3.8 ms per town.

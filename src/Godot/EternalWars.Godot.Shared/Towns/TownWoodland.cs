@@ -70,6 +70,58 @@ internal static class TownWoodland
         Plant(land, trees, places);
     }
 
+    // Break up the open slopes between terraces. Each anchor gives the foot of the
+    // largest tree or outcrop (X,Z), its height in metres and the number in the stand.
+    internal static void Groves(Node3D layout, string town, SceneryModels models, TownLanes lanes)
+    {
+        var (source, aspect) = town switch
+        {
+            TownIds.Haven or TownIds.Academy => ("tree_engelmann_spruce", .44f),
+            TownIds.Sylvan => ("tree_eastern_hemlock", .58f),
+            TownIds.SwampBestiary => ("tree_subalpine_fir", .61f),
+            TownIds.Necropolis => ("deadtree_charred_oak", .68f),
+            TownIds.Stronghold => ("dryland_plum", 1.18f),
+            TownIds.Inferno => ("obstacle_basalt_fangs", 1.31f),
+            TownIds.Dungeon => ("wild_fungi_trumpets", .94f),
+            _ => (null, 0f),
+        };
+        if (source is null || models.BattleProp(source) is not { } model) return;
+        if (town == TownIds.Academy) model = models.SnowCovered(model);
+        ReadOnlySpan<(int X, int Z, int Height, int Count)> stands = town switch
+        {
+            TownIds.Haven => [(-164,-280,29,6), (176,-273,34,7), (-57,-243,21,5), (109,-175,14,4),
+                (-76,-112,13,3), (82,-89,11,3), (43,-80,7,3), (-26,-57,6,2)],
+            TownIds.Sylvan => [(-87,-198,28,5), (138,-240,34,7), (7,-257,23,5), (61,-134,14,4),
+                (-64,-66,12,4), (86,-97,16,6), (-26,-125,9,3)],
+            TownIds.Academy => [(-161,-305,24,5), (161,-256,22,4), (-69,-209,15,3), (87,-98,11,3)],
+            TownIds.Necropolis => [(-145,-284,23,4), (164,-302,19,3), (65,-154,12,3), (-89,-116,13,3),
+                (94,-80,10,3), (24,-92,8,2), (-41,-72,9,2)],
+            TownIds.Stronghold => [(-163,-295,12,5), (162,-281,10,5), (-40,-164,8,4), (64,-239,9,6),
+                (-85,-98,6,4), (64,-76,5,4), (-27,-66,4,3), (38,-88,5,4)],
+            TownIds.Inferno => [(163,-261,22,2), (-56,-154,9,2), (89,-110,10,2), (39,-91,5,1)],
+            TownIds.Dungeon => [(-152,-258,14,5), (150,-224,17,5), (-76,-193,13,5), (82,-198,9,3),
+                (49,-113,8,3), (-53,-78,5,4), (69,-50,5,4), (-9,-42,3,3)],
+            _ => [(-154,-318,29,6), (178,-315,27,6), (3,-232,21,6), (-86,-181,18,5),
+                (124,-152,15,5), (-74,-104,14,5), (46,-96,11,3), (-21,-71,9,4)],
+        };
+        var places = new List<Transform3D>();
+        foreach (var (x, z, height, count) in stands)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                var angle = x * .37f + i * 2.4f;
+                var p = new Vector2(x, z) + Vector2.FromAngle(angle) * (.5f * height * aspect * Mathf.Sqrt(i));
+                float h = height * (i == 0 ? 1 : .65f + .2f * Mathf.Sin(angle * 2));
+                float r = .5f * aspect * h;
+                if (!lanes.Clear(p, r)) continue;
+                places.Add(Place(model, new Vector3(p.X, -.12f, p.Y), 2 * r, h, angle));
+                lanes.Shade(p, 2.6f * r);
+                lanes.Shade(p + new Vector2(.31f, -.21f) * h, 2.1f * r);
+            }
+        }
+        Plant(layout, model, places);
+    }
+
     // Break the line of the front plots, and anchor the bottom of the stair. Each batch
     // reuses one existing shrub or outcrop, with no shadow pass.
     private static void Verges(Node3D land, string town, SceneryModels models, Vector3[] beds)
@@ -150,7 +202,11 @@ internal static class TownWoodland
                 parts[i + 1].Mesh is not SphereMesh crown || parts[i + 2].Mesh is not SphereMesh) continue;
             giant.Visible = parts[i + 1].Visible = parts[i + 2].Visible = false;
             var height = trunk.Height * giant.Scale.Y;
-            places.Add(Fit(model, giant.Position, height, height, crown.Radius * 2 * parts[i + 1].Scale.X));
+            // The nearest pair would cross the centre of the market on a full turn.
+            // Root them farther up the banks to frame the village through the orbit.
+            var centre = giant.Position;
+            if (centre.Z > 0) centre = new Vector3(Mathf.Sign(centre.X) * 142, centre.Y, -136);
+            places.Add(Fit(model, centre, height, height, crown.Radius * 2 * parts[i + 1].Scale.X));
         }
 
         Plant(land, model, places);

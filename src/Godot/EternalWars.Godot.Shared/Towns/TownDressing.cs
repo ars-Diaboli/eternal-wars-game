@@ -56,6 +56,14 @@ internal sealed class TownDressing
         _heroMarker = layout.FindChild("HeroBanner", recursive: true, owned: false) as Marker3D;
     }
 
+    // Keep a layout's own horizon and ground when the painting is unavailable.
+    public void Landscape(Node3D layout)
+    {
+        TownRidges.Dress(layout, _townType);
+        TownCascades.Dress(layout, _townType);
+        TownGround.Dress(layout, _townType, _houses);
+    }
+
     /// <summary>
     /// Shows the town's <paramref name="scenery"/> with banners of <paramref name="colour"/>; <paramref name="keep"/> is the town hall's plot, whose
     /// top carries the garrison hero's banner when the layout has no <c>HeroBanner</c> marker.
