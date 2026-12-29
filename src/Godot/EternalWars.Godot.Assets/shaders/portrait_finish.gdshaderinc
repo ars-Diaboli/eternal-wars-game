@@ -157,7 +157,9 @@ void portrait_finish(float id, int field, vec3 p, vec3 paint, float rim, vec3 ra
     float grain = detail.r + (plume ? .28 : (flesh ? .5 : .9))*tooth;
     float relief = detail.g + (plume ? .32 : .97)*tooth;
     float wear = detail.b;
-    base = paint;
+    // At a multisampled silhouette the pixel centre can be outside a
+    // subpixel triangle. Bound extrapolated colours before the square roots.
+    base = clamp(paint, vec3(0.), vec3(1.));
     rough = .8;
     metallic = 0.;
     spec = .31;
@@ -253,7 +255,7 @@ void portrait_finish(float id, int field, vec3 p, vec3 paint, float rim, vec3 ra
         rough = (plume ? .66 : .51)+.95*wear;
         height = (plume ? .36 : .5)*relief;
         if (plume) {
-            base *= mix(.88,1.16,p.y);
+            base *= mix(.88,1.16,clamp(p.y,0.,1.));
             if (id == 17.) base = mix(base,vec3(dot(base,vec3(.3,.59,.11))),.51)*vec3(1.29,1.23,1.19);
         }
         float sheen = pow(max(0.,1.-abs(ray.y-.36+.5*relief)),6.);
