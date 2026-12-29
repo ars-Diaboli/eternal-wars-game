@@ -1,12 +1,16 @@
 # Interactable materials and travel views, 28 December 2026
 
+**Closed.** The main interactable model rework is complete. The trial decisions below
+record the review findings. Any further improvements will be handled through separate plans.
+Creature dwellings remain outside this review.
+
 [Findings for all 294 models](audit.csv) · [Haven, a rider and nearby sites](scale.webp) · [Woodland at dusk](woodland.webp) · [Low preset](woodland-low.webp)
 
 ## Ground treatment in play
 
 The [adventure map](../../design/presentation/adventure-map.md#adventure-map-readability)
 uses local deposits, wall vegetation and worn approaches (ADR-810). The frames below compare
-the same scene before and after the ground work at travel zoom. Creature dwellings are outside this review.
+the same scene before and after the ground work at travel zoom.
 
 | Terrain | Before | With ground treatment |
 | --- | --- | --- |

@@ -68,8 +68,9 @@ rendering and map UI (ADR-582).
 
 ### Creature guards
 
-Use the [combat models](../../../tools/haven/README.md) for all 189 adventure guards in the game and
-editor. Show the creature the viewer remembers. An unresolved random guard keeps its marker until
+Use [skinned travel models](../../technical/asset-pipeline.md#skinned-adventure-guards) for all 189
+adventure guards in the game and editor. Battle models share their rigs and motion (ADR-819, ADR-824).
+Show the creature the viewer remembers. An unresolved random guard keeps its marker until
 the game chooses a creature. Anchor the feet or hover shadow to the threatened tile. Keep upgrades
 distinct at travel zoom and leave the hero's banner and route visible.
 

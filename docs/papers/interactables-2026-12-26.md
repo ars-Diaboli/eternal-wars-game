@@ -1,5 +1,9 @@
 # Interactable silhouettes, 26 December 2026
 
+**Historical trial.** The selections and chest exception below applied to this comparison.
+See the later [pickup results](pickup-rework/README.md), [roadside loot](loot-rework.md)
+and [current exceptions](../../tools/geometry-exceptions.json).
+
 ## Selected models
 
 Keep the treasure chest, mage’s chest, Pandora’s Box and Mystical Garden revisions.

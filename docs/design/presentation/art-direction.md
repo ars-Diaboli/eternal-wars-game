@@ -18,20 +18,20 @@ creatures and buildings, heraldic player colours, iconic map objects).
   colours; every faction asset follows them ([faction-art.md](../../content/faction-art.md)). Shared: painterly realism from one camera,
   a low calm foreground, readable separate buildings, one focal point, warm light against cool shadow, magic glow only in small accents.
 - **Materials**: PBR (albedo / normal / roughness), weathered and worn. **Post**: subtle grading, bloom on magic and glows only, vignette.
-- **Terrain** (ADR-011, ADR-183) *(placeholder textures, objects and units)*: a smooth heightmapped landscape; the terrains' textures
+- **Terrain** (ADR-011, ADR-183) uses a smooth heightmap. The terrain textures
   run into each other where biomes meet, over about two thirds of a tile (ADR-212), along wandering lines that do not follow the tile
   grid (a single tile of another terrain is a patch with rounded, wandering edges); a texture repeats every 8 tiles (ADR-415), its repeat hidden
   by cells that each shift it and blend into each other the same way; steep ground (past about 40°) takes the cliff picture from the sides
   (rock's picture until the cliff's own comes, ADR-478). Visual height must not contradict core tile data (cliffs = rock tiles).
-- **Units** (ADR-466) *(placeholders until the models)*: creatures and heroes are figures of primitives that show their kind: a
-  humanoid with its weapon, a beast on four legs, a rider, a dragon, a construct, an elemental; flyers winged, holy creatures haloed,
-  demons horned. Heroes on the map ride with a tilted banner in their owner's colour and face where they walk.
-  Town names sit above the gatehouse, clear of the rider. Known guards use portrait meshes where available
-  (ADR-578, ADR-583). Small figures get a size boost, with a soft shadow at their feet and their caption below.
+- **Units**. Mounted heroes carry a tilted banner in their owner's colour and face the direction of travel.
+  Town names sit above the gatehouse, clear of the rider. The 189 [creature guards](adventure-map.md#creature-guards)
+  have skinned travel models that share rigs and motion with dedicated battle meshes (ADR-819, ADR-824).
+  Keep small figures legible with a size boost, a soft shadow at their feet and their caption below.
   Sparse grass blockers have a second, lower tuft and a contact shadow. Walkable grass keeps its loose profile.
-- **Map objects** (ADR-627) use a model per visitable site. Doors, stairs, paving and openings lead to the
-  visit position. The mounted hero stands in the opening. The pole follows the building's orientation,
-  with the owner's flag above its roof. The windmill sails and water wheel turn about their own axles.
+- **Map objects** (ADR-627). Mark the visit position with doors, stairs, paving or openings.
+  A rider enters a walk-in site and visits a blocked interaction cell from a neighbouring tile
+  (ADR-802, ADR-803). Align the pole with the building and fly the owner's flag above its roof.
+  The windmill sails and water wheel turn about their own axles.
   Windows and lamps glow gently. A rotating disc and carved arrows distinguish the portals. Simple
   shapes remain available when an import is missing (ADR-492, ADR-497).
   Each town fits a 7 × 7 footprint with four free corners and a recessed gate. Its skyline follows the

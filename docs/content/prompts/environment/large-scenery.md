@@ -4,11 +4,14 @@ Part of the [environment prompts](../environment-prompts.md): read its [Use a pr
 [Families](../environment-prompts.md#families) and [Output](../environment-prompts.md#output) first, and paste
 [`ENV-NEG`](../environment-prompts.md#negative-prompt) as the negative prompt with every block.
 
-The large kinds the random map generator places first (ADR-416), drawn today as placeholder blocks over their footprint. One model per
-row and family, as for the other scenery. They are the map's landmarks: a strong silhouette from above matters more than detail, and
-the outline follows the footprint's ragged shape, never a box. The heights are proposals *(proposal)* for the owner to confirm on the
-generated pictures before the models are made. Specify the [1440p target and intake cap](../../../technical/geometry.md#authoring-limits)
-for the smallest placement that shares this mesh.
+The generator places these landmarks first (ADR-416). The heights below are the original
+proposals for visual review. Compare the [landscape inventory](../../environment-gaps.md#large-scenery-and-ground-detail)
+and [current variants](../../../../src/Core/data/scenery-variants.csv) before commissioning new art.
+
+Give each landmark a strong silhouette from above. Follow the ragged footprint and check its
+height against a rider and nearby trees at travel zoom. Specify the
+[1440p target and intake cap](../../../technical/geometry.md#authoring-limits) for the smallest
+placement that shares the mesh.
 
 **Avoid** on every piece: a scene (several kinds at once), anything taller than its size, a piece wider than its footprint.
 

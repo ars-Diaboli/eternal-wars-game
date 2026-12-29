@@ -2,14 +2,21 @@
 
 **Asset audit and implementation proposal · 21 December 2026 · Godot 4.8 .NET**
 
+**Closed.** The [production results](asset-reuse-production.md) cover the adopted geometry,
+textures, assemblies and five original maps. The controls and conditional trials below are
+available for future comparisons. They carry no outstanding work under this plan.
+Use the [assembly guide](../technical/geometry.md#reusable-assemblies) for new parts and
+the [current guard pipeline](../technical/asset-pipeline.md#skinned-adventure-guards)
+for creatures. The portrait relief pilot predates the skinned models.
+
 The [first results](#first-results) cover guard package size and two editor stamps. The
 [second comparison](asset-reuse-production.md) covers nature tiers, modular sites and fishing
 equipment. The inventory and CSV files below describe the original library.
 
-For the first two trials, capture the [controls](#step-1-establish-reusable-controls), then follow the
+The first two trials used the [controls](#step-1-establish-reusable-controls) for the
 [guard experiment](#step-2-prove-one-geometry-source-across-quality-tiers) and the
 [fishing shore comparison](#step-5-replace-one-complex-cluster-with-a-measured-composition).
-Use the [release checks](#step-7-decide-what-to-ship) before applying either approach to more families.
+The [release checks](#step-7-decide-what-to-ship) describe how to evaluate another candidate.
 
 | Goal | Best first experiment | Evidence that would justify expansion |
 |---|---|---|
@@ -76,9 +83,9 @@ Several existing designs are worth extending.
 
 ## Step 1. Establish reusable controls
 
-- [ ] Keep an unmodified build, a fresh Game export and camera bookmarks for a single instance, a cluster, a mixed settlement and a dense map. Record source, imported and exported bytes separately. Use the same seed, light, zoom and graphics settings for each pair.
-- [ ] For each candidate, record its definition ID, blocked cells, visit tile, origin, facing, grounded height, material slots, animation channels, full and light sources, and colour and shadow levels. Find consumers in the game, editor, previews, battle, generators and dynamic texture overrides.
-- [ ] Choose the unit of reuse with this table. Record the expected benefit before changing the asset.
+- Keep an unmodified build, a fresh Game export and camera bookmarks for a single instance, a cluster, a mixed settlement and a dense map. Record source, imported and exported bytes separately. Use the same seed, light, zoom and graphics settings for each pair.
+- For each candidate, record its definition ID, blocked cells, visit tile, origin, facing, grounded height, material slots, animation channels, full and light sources, and colour and shadow levels. Find consumers in the game, editor, previews, battle, generators and dynamic texture overrides.
+- Choose the unit of reuse with this table. Record the expected benefit before changing the asset.
 
 | What varies? | Reuse method | Example |
 |---|---|---|
@@ -157,7 +164,7 @@ below are the control for the [equipment comparison](asset-reuse-production.md#r
 - [x] Assemble open shells, rims, ribs and coil into one opaque surface using the original maps.
 - [x] Compare two shell instances and a separate coil with the joined version at 7, 15 and 28 m.
 - [x] Check both switch bands on the selected assemblies, including the willow traps and log jam.
-- [ ] If testing cutout weave, measure fragment cost, shimmer and cutout shadows against the open geometry.
+- If testing cutout weave, measure fragment cost, shimmer and cutout shadows against the open geometry.
 - [x] Use [shared wheels and axles with interchangeable loads](asset-reuse-production.md#modular-vehicles) on the timber wagon, covered wagon and wrecked cart.
 
 Before generating replacement geometry, set the fitted size and cap from the [authoring limits](../technical/geometry.md#authoring-limits) at normal travel zoom, 2560 × 1440. Retain the 2 px² threshold and the extra detail allowance for interactables. Use the existing counts above only as comparison values.

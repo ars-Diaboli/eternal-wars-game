@@ -2,6 +2,13 @@
 
 **Adventure map asset reuse · 21 December 2026 · Godot 4.8 .NET**
 
+**Implemented.** This report preserves the [reuse plan](asset-reuse-plan.md) experiments,
+including rejected alternatives and measurements from the original five maps. For later work,
+use the [asset pipeline](../technical/asset-pipeline.md), the [16-map composition review](scenery-composition/README.md)
+and the [map composer](../technical/map-composing.md). The guard import results describe
+the earlier portrait meshes. See [creature guards](../design/presentation/adventure-map.md#creature-guards)
+for the live roster.
+
 ## Nature geometry
 
 The [tier importer](../technical/asset-pipeline.md#nature-texture-tiers) lets one scene serve both

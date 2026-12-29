@@ -656,7 +656,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [620](presentation-world.md#adr-620-foreground-cliff-wisps-2026-12-18) | presentation-world | Foreground cliff wisps (2026-12-18) | implemented |
 | [621](presentation-world.md#adr-621-skylight-and-aerial-perspective-2026-12-18) | presentation-world | Skylight and aerial perspective (2026-12-18) | implemented |
 | [622](presentation-world.md#adr-622-weathered-cliff-faces-2026-12-18) | presentation-world | Weathered cliff faces (2026-12-18) | implemented |
-| [623](presentation-world.md#adr-623-walkable-ground-cover-2026-12-18) | presentation-world | Walkable ground cover (2026-12-18) | implemented |
+| [623](presentation-world.md#adr-623-walkable-ground-cover-2026-12-18) | presentation-world | Walkable ground cover (2026-12-18) | implemented, albedo bake for textured meshes superseded by ADR-775 |
 | [624](presentation-world.md#adr-624-forest-edges-and-foothills-2026-12-18) | presentation-world | Forest edges and foothills (2026-12-18) | implemented |
 | [625](presentation-world.md#adr-625-plant-communities-and-terrain-detail-2026-12-18) | presentation-world | Plant communities and terrain detail (2026-12-18) | implemented |
 | [626](presentation-world.md#adr-626-flat-beaches-and-outer-banks-2026-12-18) | presentation-world | Flat beaches and outer banks (2026-12-18) | implemented |
@@ -668,7 +668,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [632](presentation-world.md#adr-632-roadside-details-and-entrance-paths-2026-12-18) | presentation-world | Roadside details and entrance paths (2026-12-18) | implemented |
 | [633](presentation-interface.md#adr-633-cartographic-minimap-2026-12-18) | presentation-interface | Cartographic minimap (2026-12-18) | implemented |
 | [634](presentation-world.md#adr-634-river-drops-and-sheltered-water-2026-12-18) | presentation-world | River drops and sheltered water (2026-12-18) | implemented |
-| [635](presentation-assets.md#adr-635-regional-buildings-and-landscapes-2026-12-18) | presentation-assets | Regional buildings and landscapes (2026-12-18) | implemented |
+| [635](presentation-assets.md#adr-635-regional-buildings-and-landscapes-2026-12-18) | presentation-assets | Regional buildings and landscapes (2026-12-18) | implemented, inns and markets superseded by ADR-804 |
 | [636](presentation-world.md#adr-636-parchment-clouds-and-remembered-land-2026-12-18) | presentation-world | Parchment, clouds and remembered land (2026-12-18) | implemented; the hover card's day superseded by ADR-755 |
 | [637](random-maps-and-editor.md#adr-637-geography-aware-generation-2026-12-18) | random-maps-and-editor | Geography-aware generation (2026-12-18) | implemented |
 | [638](multiplayer.md#adr-638-lan-reconnection-and-client-saves-2026-12-18) | multiplayer | LAN reconnection and client saves (2026-12-18) | implemented |
@@ -808,7 +808,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [772](adventure-map.md#adr-772-save-planned-destinations-for-each-hero-2026-12-26) | adventure-map | Save planned destinations for each hero (2026-12-26) | implemented |
 | [773](architecture.md#adr-773-five-more-languages-the-contents-english-wording-is-what-its-translation-is-looked-up-by-owner-adr-496-adr-756-2026-12-26) | architecture | Five more languages: the content's English wording is what its translation is looked up by (owner, ADR-496, ADR-756, 2026-12-26) | implemented |
 | [774](presentation-rendering.md#adr-774-adventure-model-budgets-by-occupied-cells-2026-12-26) | presentation-rendering | Adventure model budgets by occupied cells (2026-12-26) | planning trial |
-| [775](presentation-world.md#adr-775-shared-textures-for-walkable-ground-cover-2026-12-26) | presentation-world | Shared textures for walkable ground cover (2026-12-26) | implemented |
+| [775](presentation-world.md#adr-775-shared-textures-for-walkable-ground-cover-2026-12-26) | presentation-world | Shared textures for walkable ground cover (2026-12-26) | implemented, fixed texture size superseded by ADR-786 |
 | [776](presentation-rendering.md#adr-776-editor-frame-rates-during-painting-and-animated-standby-2026-12-26) | presentation-rendering | Editor frame rates during painting and animated standby (2026-12-26) | implemented |
 | [777](presentation-world.md#adr-777-natural-forest-and-fungal-landmarks-2026-12-26) | presentation-world | Natural forest and fungal landmarks (2026-12-26) | implemented |
 | [778](presentation-world.md#adr-778-natural-shorelines-on-ponds-lakes-and-mires-2026-12-26) | presentation-world | Natural shorelines on ponds, lakes and mires (2026-12-26) | implemented |
@@ -852,7 +852,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [816](presentation-battle.md#adr-816-faction-streets-and-defenses-in-sieges-2026-12-28) | presentation-battle | Faction streets and defenses in sieges (2026-12-28) | implemented |
 | [817](presentation-assets.md#adr-817-shape-each-town-around-its-terrain-and-turn-buildings-towards-their-streets-2026-12-28) | presentation-assets | Shape each town around its terrain and turn buildings towards their streets (2026-12-28) | partly superseded by ADR-826 |
 | [818](random-maps-and-editor.md#adr-818-place-optional-routes-and-challenges-on-settled-scenario-layouts-2026-12-28) | random-maps-and-editor | Place optional routes and challenges on settled scenario layouts (2026-12-28) | implemented |
-| [819](presentation-world.md#adr-819-skinned-adventure-guards-with-shared-idle-motion-2026-12-28) | presentation-world | Skinned adventure guards with shared idle motion (2026-12-28) | implemented |
+| [819](presentation-world.md#adr-819-skinned-adventure-guards-with-shared-idle-motion-2026-12-28) | presentation-world | Skinned adventure guards with shared idle motion (2026-12-28) | implemented, shared battle and travel mesh superseded by ADR-824 |
 | [820](presentation-battle.md#adr-820-portrait-materials-for-haven-sylvan-and-academy-creatures-2026-12-28) | presentation-battle | Portrait materials for Haven, Sylvan and Academy creatures (2026-12-28) | implemented |
 | [821](presentation-battle.md#adr-821-creature-specific-motion-for-the-entire-roster-2026-12-28) | presentation-battle | Creature-specific motion for the entire roster (2026-12-28) | implemented |
 | [822](presentation-battle.md#adr-822-tailored-creature-surfaces-and-movement-previews-2026-12-28) | presentation-battle | Tailored creature surfaces and movement previews (2026-12-28) | implemented |

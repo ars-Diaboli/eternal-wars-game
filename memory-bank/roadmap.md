@@ -10,7 +10,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 
 [Delivery history](completed/engineering.md)
 
-- [ ] Continue reducing draw calls, geometry and video memory in the fully revealed dense-map stress test. Report it separately from the [normal-sight hardware targets](../docs/papers/geometry-performance-2026-12-20.md#hardware-targets).
+- [ ] Continue reducing draw calls, geometry and video memory in the fully revealed dense-map stress test. Report it separately from the [normal-sight hardware targets](../docs/technical/performance.md#game-timing).
 
 ## Interface
 
@@ -149,12 +149,12 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Fit [hamlets and farm equipment](../docs/technical/asset-pipeline.md#hamlet-scale) to the canopy and verify footprints on authored and generated maps (ADR-811).
 - [x] Fit living trees and rural scenery against towns and check [village spacing and starting access](../docs/papers/scenery-generation-review/README.md) (ADR-812).
 - [x] Group ovens and straw with working settlements and reserve authored plots in the [composer](../docs/technical/map-composing.md) (ADR-813).
-- [x] Check [per-model exceptions for important interactables](../docs/technical/geometry.md#reviewed-interactable-exceptions), including [the treasure chest](../docs/papers/interactables-2026-12-26.md) (ADR-763).
+- [x] Establish [per-model exception review](../docs/technical/geometry.md#reviewed-interactable-exceptions) with the [original chest trial](../docs/papers/interactables-2026-12-26.md) (ADR-763). See the [registry](../tools/geometry-exceptions.json) for current approvals.
 - [x] Rework [six loose resources and the treasure chest](../docs/papers/pickup-rework/README.md) with shared finishes, two geometry reductions and no individual exceptions (ADR-798).
 - [x] Rework the [Mage’s chest, Pandora’s Box and four roadside pickups](../docs/papers/loot-rework.md) with shared materials, two geometry reductions and a reviewed exception for the fallen adventurer (ADR-763, ADR-798).
 - [x] Give [35 scrolls, weapons, rings, orbs and tools](../docs/papers/artifact-depth/README.md) solid shapes and two geometry reductions with the existing inventory paint (ADR-799).
 - [x] Complete [82 remaining named artifacts and three rarity markers](../docs/papers/artifact-depth/README.md#equipment-relics-and-rarity-markers) and check both geometry reductions across all 120 models (ADR-799).
-- [x] Share [all 189 creature models](../docs/design/presentation/adventure-map.md#creature-guards) between battles, adventure maps and the editor, with staggered map idles (ADR-819).
+- [x] Give [all 189 adventure guards](../docs/design/presentation/adventure-map.md#creature-guards) staggered idles in the game and editor. Separate travel and combat meshes share rigs and motion (ADR-819, ADR-824).
 - [x] Rework [four border guards, the quest guard and prison](../docs/papers/gothic-guards/README.md) with Gothic ironwork, shared material maps and two geometry reductions (ADR-800).
 - [x] Build a [site footprint planner](../docs/technical/asset-pipeline.md#site-footprint-planner) with model references and exportable drafts for persistent and removable interactables outside creature dwellings and neutral armies.
 - [x] Adopt [reviewed site footprints](../docs/design/adventure-map.md#map-objects), mirror asymmetric sites, turn border and quest gates, and use one arena marker across new and shipped maps (ADR-803).
@@ -162,7 +162,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Distinguish blocked interaction cells from walk-on entrances in footprints, pathfinding, the editor and the [site planner](../docs/technical/asset-pipeline.md#site-footprint-planner) (ADR-802).
 - [x] Adapt [81 interactable models](../docs/papers/site-entrances/README.md) to their revised footprints (ADR-802, ADR-803). Keep walk-in visits clear on older maps. Creature dwellings remain deferred.
 - [x] Compare [quarter-cell block budgets with a reduced upper rate](../docs/technical/geometry.md#cell-budget-trial) with current intake limits in the geometry audit (ADR-774).
-- [x] List [models over budget or below 50%](../docs/papers/geometry-cell-trial.md#models-by-budget-use) by family (ADR-774).
+- [x] Record the [26 December model inventory](../docs/papers/geometry-cell-trial.md#models-by-budget-use) by family (ADR-774). [Run the audit](../docs/technical/geometry.md#check-generation) for current counts.
 - [x] Restore existing [ground cover textures](../docs/technical/asset-pipeline.md#walkable-ground-cover) on 160 meshes with 83 shared images (ADR-775).
 - [x] Rework [24 forest and nine fungal landmarks](../docs/technical/asset-pipeline.md#forest-and-fungal-landmarks) with natural branching, snow and cap shapes (ADR-777).
 - [x] Improve water materials and shoreline transitions on [48 pond, lake and mire variants](../docs/technical/asset-pipeline.md#ponds-lakes-and-mires) (ADR-778).
@@ -244,9 +244,9 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
       so both must wait for the walk.
 - [ ] Test the [Move study](../docs/papers/game-ui-review-2026-12-20.md#move-reference) and alternative map level selector separately.
 - [ ] Apply the accepted game interface art directions and shared rules (ADR-575, ADR-576, ADR-691) as the screen proposals are approved.
-- [ ] The rest of that art: the Bestiary's 20 hero portraits, the bridges, the scenery but the rocks and dead trees, obstacles, debris and materials
-      (ADR-245, ADR-426, ADR-428, ADR-429); then the views that use them, and views for the art already drawn: the creature
-      backdrops and the screen backgrounds (hero, kingdom, tavern, marketplace, loading, victory, defeat, battle result)
+- [x] Supply all 20 Bestiary hero portraits and build [landscape scenery](../docs/content/environment-gaps.md#large-scenery-and-ground-detail) and occasional river bridges (ADR-245, ADR-425, ADR-614).
+- [ ] Review bridge, obstacle, debris and material quality in the game camera. Record any missing artwork by view (ADR-426, ADR-428, ADR-429).
+- [ ] Verify creature backdrops and backgrounds in the hero, kingdom, tavern, marketplace, loading, victory, defeat and battle result screens. Connect any missing views.
 
 ### Town screen overhaul (ADR-246; [plan](../docs/papers/town-screen-plan.md), questions TOWN-14 … TOWN-23 answered)
 
@@ -285,7 +285,8 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 
 [Delivery history](completed/presentation.md)
 
-- [ ] The large scenery's art: the owner confirms the prompts' heights, then pictures and models (ADR-425)
+- [x] Deliver [all eight density steps](completed/presentation.md#random-map-density-plan-adr-417) and provide models for the large landmarks (ADR-417, ADR-425).
+- [ ] Review [landmark heights](../docs/content/prompts/environment/large-scenery.md) with the owner against a rider and nearby trees at travel zoom.
 
 ### Editor overhaul (ADR-247, ADR-250; [plan](../docs/papers/editor-plan.md#implementation-plan), EDIT-1 … EDIT-12 answered)
 
@@ -299,8 +300,9 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 [Delivery history](completed/presentation.md)
 
 - [ ] Platform pass: Linux/Steam Deck builds, controller-friendly UI, Deck performance budget (ADR-034)
-- [ ] Look-dev spike: one terrain biome + one creature + lighting setup, to lock the visual target and budget
-- [ ] PBR models for heroes, creatures, towns and map objects; fog/volumetrics
+- [x] Establish the visual reference in production with [terrain, lighting and volumetric fog](../docs/technical/geometry.md#map-lighting-and-occlusion), [creatures](../docs/technical/asset-pipeline.md#skinned-adventure-guards), [towns and map sites](../docs/technical/asset-pipeline.md#roadside-services-and-town-exteriors).
+- [x] Complete the [asset reuse plan](../docs/papers/asset-reuse-plan.md) for shared geometry, texture sources and modular scenery (ADR-740, ADR-742, ADR-743, ADR-744, ADR-758).
+- [ ] Review hero models and PBR materials at travel zoom. Keep creature dwelling artwork for a separate pass.
 - [ ] Audio files: the effects, the moods' music and the ambient loops (`audio/README.md`); faction town themes
 - [x] French, German, Italian, Russian and Spanish, with the content's names, the shipped maps and the campaign (ADR-773)
 - [ ] What ADR-773 left: readers whose own language it is go through each translation; a carved face for the Russian headings (Forum); the
@@ -372,4 +374,4 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 | AI complexity | Deterministic core + commands give headless simulation for AI tuning |
 | LAN multiplayer: a client's partial view drifts from the host's state, or leaks what is under the fog | Only the host runs rules; tests that compare a client's view with the host's state filtered by fog |
 | Random maps unfair or broken | Batch generation + automated validation/fairness metrics in CI; templates versioned like maps |
-| Asset production cost | Look-dev spike early; buy/adapt PBR asset packs where the dark-fantasy style allows |
+| Asset production cost | Check [reusable assemblies](../docs/technical/geometry.md#reusable-assemblies) first. Buy or adapt PBR assets where they fit the dark fantasy setting. |

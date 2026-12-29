@@ -1,5 +1,8 @@
 # Adventure sites at the edge of a visit
 
+**Closed.** This comparison records the footprint work from the
+[interactable model review](../interactables-2026-12-28/README.md).
+
 The [inventory](sites.csv) covers 81 revised models and 1,564 placements on 16 shipped
 maps. It lists both masks, the number of blocked tiles, mirror support, triangle counts
 and geometry checks. Placement counts use each saved object's definition. Generated

@@ -25,9 +25,10 @@ their albedo is RGB. [Nature intake](../../tools/nature-models.py) strips source
 including the oversized river shingle and chalk scree hulls. Tile footprints govern movement.
 
 New models follow the nature packs' conventions:
-- static GLB, PBR, vertex colours kept, 2–8 k triangles for a tree or an obstacle on one cell (10–20 k for a set piece of several
-  cells). Keep single-cell clutter below 1,000 triangles. The [ground cover bake](../technical/development.md#walkable-ground-cover)
-  makes the runtime meshes from the source models listed here (ADR-623).
+- Use static GLBs with PBR materials and retain vertex colours. Set the fitted model's
+  [triangle budget and intake cap](../technical/geometry.md#authoring-limits) before generation.
+  The [ground cover bake](../technical/development.md#walkable-ground-cover) builds runtime meshes
+  from the listed sources (ADR-623, ADR-775, ADR-786).
 - each model listed in the catalog with **two grounds or more**;
 - the facing is `front` only for models made to be seen from one side;
 - a model made for shallow water has its origin at the waterline and its seat `waterline`;

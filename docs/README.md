@@ -77,20 +77,20 @@ Check the [research directory](papers/README.md) for status, area and related de
 | [game-ui-review-2026-12-20.md](papers/game-ui-review-2026-12-20.md) | Compact game UI review, accepted improvements and outstanding proposals |
 | [game-ui-review-2026-12-14.md](papers/game-ui-review-2026-12-14.md) | Visual directions and decisions by game screen |
 | [master-material-library-plan.md](papers/master-material-library-plan.md) | Shared environment materials, deadwood pilot, art contract and batch criteria |
-| [adventure-map-content-gaps.md](papers/adventure-map-content-gaps.md) | Ranked scenery gaps across 19 terrains, game-camera examples and architecture proposals for eight factions |
+| [adventure-map-content-gaps.md](papers/adventure-map-content-gaps.md) | Historical five-map survey and architecture proposals. See the [subsequent scenery review](papers/scenery-composition/README.md) for all 16 maps. |
 | [Scenery fidelity review](papers/scenery-review-2026-12-26/README.md) | Illustrated inventory of 1,772 meshes, geometry and material outliers, and before and after comparisons for 52 landmarks |
 | [Woodland and wetland obstacles](papers/woodland-wetlands/README.md) | 86 model comparisons, six scenes in the game camera and measured geometry at three distances |
 | [Scenery surface detail](papers/scenery-materials/README.md) | 55 models before and after, seven camera comparisons and the remaining texture findings |
 | [Walkable ground cover](papers/ground-cover-tiers/README.md) | All 190 models across three graphics presets, selective normal maps and dense-map measurements |
-| [asset-reuse-plan.md](papers/asset-reuse-plan.md) | Mesh and texture audit, reusable object parts, composition trials and a plan for the five shipped maps |
-| [asset-reuse-production.md](papers/asset-reuse-production.md) | Nature package measurements, modular interactables and assembled fishing equipment |
+| [asset-reuse-plan.md](papers/asset-reuse-plan.md) | Closed reuse plan, original audit and comparison methods |
+| [asset-reuse-production.md](papers/asset-reuse-production.md) | Implemented mesh and texture sharing, modular buildings and equipment, and checks on the original five maps |
 | [material-waves.md](papers/material-waves.md) | Five paired finish trials and their visual and storage costs |
 | [material-range.md](papers/material-range.md) | Scenery variation, culling and camera trials |
 | [material-closeout.md](papers/material-closeout.md) | Production deadwood, visual checks, exported resources and benchmark results |
 | [geometry-catalog-2026-12-20.md](papers/geometry-catalog-2026-12-20.md) | Obstacle and scenery LOD coverage, retained surfaces, visual checks and both hardware targets |
 | [geometry-woodland-2026-12-20.md](papers/geometry-woodland-2026-12-20.md) | Tree, shrub and pickup LODs, camera checks and per-instance geometry counts |
 | [geometry-interactive-2026-12-20.md](papers/geometry-interactive-2026-12-20.md) | Adaptive detail for guards, artifacts, mines, sites, town exteriors and baked cover |
-| [geometry-performance-2026-12-20.md](papers/geometry-performance-2026-12-20.md) | Pilot rollout decision, paired timings, game and editor budgets and renderer costs on two GPUs |
+| [geometry-performance-2026-12-20.md](papers/geometry-performance-2026-12-20.md) | Historical pilot timings and rollout decision on two GPUs. See the [performance guide](technical/performance.md) for current targets. |
 | [geometry-outlines-2026-12-20.md](papers/geometry-outlines-2026-12-20.md) | Protected silhouettes, the 30% geometry checkpoint and editor measurements on two GPUs |
 | [geometry-residency-2026-12-20.md](papers/geometry-residency-2026-12-20.md) | Foliage coverage, mixed detail levels, texture memory and upload costs on two GPUs |
 | [geometry-order-2026-12-19.md](papers/geometry-order-2026-12-19.md) | Packed mesh audit, LOD index order, frame comparisons and vertex cache estimates |
@@ -108,7 +108,7 @@ Check the [research directory](papers/README.md) for status, area and related de
 | [adventure-hud-plan.md](papers/adventure-hud-plan.md) | The adventure HUD redesign: the guide to every part as decided from the mockups, the open points, a six-step plan and the prompts for the next adventure and battle HUD mockups |
 | [battle-hud-plan.md](papers/battle-hud-plan.md) | The battle HUD restyle in the adventure HUD's look: the guide from the round-1 mockups' recommendations, pending the owner's decisions, and a five-step plan |
 | [hero-screen-plan.md](papers/hero-screen-plan.md) | The hero and exchange screens rebuilt: a study of today's screens, HoMM3 with HotA and current games, one-page layouts, the army and artifact shortcuts shared with the town screen, the core commands, art, a six-step plan, the owner's decisions (HXS-1 … HXS-13, ADR-407: dismissing a hero, artifact rarity tints) and mockup prompts |
-| [map-density-plan.md](papers/map-density-plan.md) | Random maps as full as HoMM3's: today's measured density, HoMM3 with HotA and HoMM5, the gaps, free paths and obstacle fill, treasure density and piles, guards, new object families, large scenery, four new templates (twelve in all), an eight-step plan and the questions RMG-14 … RMG-22 |
+| [map-density-plan.md](papers/map-density-plan.md) | Original density study and completed eight-step plan. See the [generation pipeline](design/random-maps.md#pipeline) for current rules. |
 | [tournament-plan.md](papers/tournament-plan.md) | The tournament mode: two players build up apart in cut-off zones for a chosen time, then one battle with no retreat decides; the report: the owner's request and answers (TRN-1 … TRN-9), what each of the eight steps built and what the checks found (ADR-366) |
 | [code-review-2026-11.md](papers/code-review-2026-11.md) | The November 2026 code review and what became of each item (ADR-165 … ADR-175) |
 | [relief-plan.md](papers/relief-plan.md) | How the adventure map's relief was built in five steps (ADR-181, ADR-182) |

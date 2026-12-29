@@ -11,14 +11,14 @@ guidance changes. The documentation check verifies coverage, status labels and d
 
 | Paper | Area | Status | Related decisions |
 |---|---|---|---|
-| [asset-reuse-plan](asset-reuse-plan.md) | Assets | Active | ADR-738, ADR-740 |
-| [asset-reuse-production](asset-reuse-production.md) | Assets | Active | ADR-740, ADR-742, ADR-743, ADR-744 |
+| [asset-reuse-plan](asset-reuse-plan.md) | Assets | Implemented | ADR-738, ADR-740, ADR-758 |
+| [asset-reuse-production](asset-reuse-production.md) | Assets | Implemented | ADR-740, ADR-742, ADR-743, ADR-744, ADR-758 |
 | [material-audit](material-audit.md) | Assets | Historical | — |
 | [material-range](material-range.md) | Assets | Historical | ADR-588 |
 | [material-waves](material-waves.md) | Assets | Historical | ADR-585, ADR-586 |
 | [master-material-library-plan](master-material-library-plan.md) | Assets | Implemented | ADR-585, ADR-584, ADR-590 |
 | [material-closeout](material-closeout.md) | Assets | Implemented | ADR-593, ADR-590 |
-| [adventure-map-content-gaps](adventure-map-content-gaps.md) | Assets | Proposed | — |
+| [adventure-map-content-gaps](adventure-map-content-gaps.md) | Assets | Historical | ADR-751, ADR-793, ADR-804 |
 | [battle-scene-plan](battle-scene-plan.md) | Combat and modes | Active | ADR-736, ADR-737, ADR-739, ADR-741 |
 | [battle-landscape-plan](battle-landscape-plan.md) | Combat and modes | Active | ADR-814, ADR-816, ADR-736, ADR-737, ADR-741, ADR-797 |
 | [tournament-plan](tournament-plan.md) | Combat and modes | Implemented | ADR-366, ADR-158, ADR-159, ADR-160 |
@@ -35,9 +35,9 @@ guidance changes. The documentation check verifies coverage, status labels and d
 | [adventure-hud-plan](adventure-hud-plan.md) | Interface | Implemented | ADR-309, ADR-755, ADR-757 |
 | [battle-hud-plan](battle-hud-plan.md) | Interface | Implemented | ADR-314, ADR-657, ADR-684 |
 | [editor-plan](editor-plan.md) | Map and editor | Active | ADR-247, ADR-250, ADR-280, ADR-023 |
-| [map-density-plan](map-density-plan.md) | Map and editor | Active | ADR-417, ADR-051, ADR-034, ADR-157 |
+| [map-density-plan](map-density-plan.md) | Map and editor | Implemented | ADR-416, ADR-417, ADR-418, ADR-422, ADR-425 |
 | [relief-plan](relief-plan.md) | Map and editor | Implemented | ADR-181, ADR-182, ADR-280 |
-| [geometry-performance-2026-12-20](geometry-performance-2026-12-20.md) | Rendering | Active | ADR-705, ADR-713, ADR-649, ADR-673 |
+| [geometry-performance-2026-12-20](geometry-performance-2026-12-20.md) | Rendering | Historical | ADR-705, ADR-713, ADR-649, ADR-673, ADR-748, ADR-776 |
 | [geometry-2026-12-19](geometry-2026-12-19.md) | Rendering | Historical | — |
 | [geometry-catalog-2026-12-20](geometry-catalog-2026-12-20.md) | Rendering | Historical | ADR-713 |
 | [geometry-cover-2026-12-19](geometry-cover-2026-12-19.md) | Rendering | Historical | ADR-665 |
@@ -54,13 +54,13 @@ guidance changes. The documentation check verifies coverage, status labels and d
 | [geometry-rock-2026-12-19](geometry-rock-2026-12-19.md) | Rendering | Historical | ADR-664 |
 | [geometry-rollout-2026-12-19](geometry-rollout-2026-12-19.md) | Rendering | Historical | — |
 | [geometry-shadow-culling-2026-12-20](geometry-shadow-culling-2026-12-20.md) | Rendering | Historical | ADR-703 |
-| [interactables-2026-12-26](interactables-2026-12-26.md) | Rendering | Active | ADR-763 |
+| [interactables-2026-12-26](interactables-2026-12-26.md) | Rendering | Historical | ADR-763 |
 | [loot-rework](loot-rework.md) | Rendering | Implemented | ADR-763, ADR-798 |
 | [mercury-flask-2026-12-22](mercury-flask-2026-12-22.md) | Rendering | Historical | ADR-763 |
 | [geometry-intake-2026-12-22](geometry-intake-2026-12-22.md) | Rendering | Active | ADR-643, ADR-648 |
 | [geometry-cell-trial](geometry-cell-trial.md) | Rendering | Active | ADR-774 |
-| [geometry-over-budget](geometry-over-budget.md) | Rendering | Active | ADR-774 |
-| [geometry-below-half](geometry-below-half.md) | Rendering | Active | ADR-774 |
+| [geometry-over-budget](geometry-over-budget.md) | Rendering | Historical | ADR-774 |
+| [geometry-below-half](geometry-below-half.md) | Rendering | Historical | ADR-774 |
 | [integrated-map-detail-2026-12-22](integrated-map-detail-2026-12-22.md) | Rendering | Active | ADR-752 |
 | [native-map-detail-2026-12-22](native-map-detail-2026-12-22.md) | Rendering | Active | ADR-750 |
 | [geometry-targets-2026-12-19](geometry-targets-2026-12-19.md) | Rendering | Historical | — |

@@ -1,5 +1,9 @@
 # Adventure model budgets by occupied cells
 
+**Active planning trial.** The calculator, tables and CSV use the 26 December snapshot
+(`c4172b39`). For current model counts, [run the audit](../technical/geometry.md#check-generation).
+The trial does not change intake checks.
+
 ## Models by budget use
 
 Open the [interactive calculator](geometry-blocks.html) locally to compare rates, filter the
@@ -60,6 +64,13 @@ selected block budget. The trial leaves model assets and existing intake checks 
 
 ## What to tune
 
+Compare repeated vegetation and large landmarks at travel zoom under the
+[quarter-cell rates](../technical/geometry.md#cell-budget-trial). Check the cost of a cluster
+as well as the detail visible on one model. Use the [current exceptions](../../tools/geometry-exceptions.json)
+when reviewing pickups.
+
+### Original tuning questions from 26 December
+
 1. **Review small obstacles.** Across all families, 233 overages occupy one cell, 51 occupy
    two cells and four occupy four cells. Compare the
    actual travel LOD and silhouette before considering geometry changes.
@@ -71,7 +82,7 @@ selected block budget. The trial leaves model assets and existing intake checks 
    the total from 1,147,500 to 843,750 against 9,992 in the model. Check visible detail and
    frame cost before increasing geometry.
 
-Reproduce the counts with [the geometry review](../technical/geometry.md#check-generation)
+To reproduce these counts, use the snapshot above with [the geometry review](../technical/geometry.md#check-generation)
 and one JSON file per trial. For uniform rates, omit both upper-layer settings and use 100
 for both percentages. Use 150 for interactables to isolate the effect of the second rate.
 Filter to nonblank `cell_cap` values before summing `over` and `cell_over` by family.

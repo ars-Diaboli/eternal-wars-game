@@ -14,4 +14,5 @@ Open tasks and acceptance checks live on the [roadmap](../roadmap.md). These sec
 - [Reviews](reviews.md)
 - [Owner decisions](owner-decisions.md)
 - [Tooling](tooling.md)
-- [Detailed handoff and reproduction notes](handoff-2026-12-21.md)
+- [21 December handoff and reproduction notes](handoff-2026-12-21.md)
+- [28 December handoff, model reviews and camera checks](handoff-2026-12-28.md)

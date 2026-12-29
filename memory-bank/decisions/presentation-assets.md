@@ -47,7 +47,7 @@
 | [618](#adr-618-working-hamlets-2026-12-18) | Working hamlets (2026-12-18) | implemented |
 | [627](#adr-627-adventure-buildings-and-faction-towns-2026-12-18) | Adventure buildings and faction towns (2026-12-18) | implemented |
 | [628](#adr-628-bounded-scenery-loading-2026-12-18) | Bounded scenery loading (2026-12-18) | implemented |
-| [635](#adr-635-regional-buildings-and-landscapes-2026-12-18) | Regional buildings and landscapes (2026-12-18) | implemented |
+| [635](#adr-635-regional-buildings-and-landscapes-2026-12-18) | Regional buildings and landscapes (2026-12-18) | implemented, inns and markets superseded by ADR-804 |
 | [639](#adr-639-site-lighting-and-motion-2026-12-18) | Site lighting and motion (2026-12-18) | implemented |
 | [661](#adr-661-regional-finishes-and-generated-settlements-2026-12-19) | Regional finishes and generated settlements (2026-12-19) | implemented |
 | [664](#adr-664-boulder-geometry-and-shadow-casting-2026-12-19) | Boulder geometry and shadow casting (2026-12-19) | implemented |

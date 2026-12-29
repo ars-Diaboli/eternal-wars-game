@@ -14,7 +14,7 @@ This file holds what every environment prompt shares; the prompt blocks are in o
 | [rocks.md](environment/rocks.md) | `scenery.rock.*`: boulder clusters, small to huge; the cliffs' foot and rim rocks | `ENV-NEG` |
 | [water-and-ground.md](environment/water-and-ground.md) | `scenery.pond.*`, `fissure.*`, `mound.*` | `ENV-NEG` |
 | [ruins-and-bones.md](environment/ruins-and-bones.md) | `scenery.ruins.*`, `bones.*`, `wall.*` | `ENV-NEG` |
-| [large-scenery.md](environment/large-scenery.md) | the large kinds (mountains, lakes, craters, volcanoes, ice ridges, dunes, cave pillars, mires), for the owner's review | `ENV-NEG` |
+| [large-scenery.md](environment/large-scenery.md) | the large kinds (mountains, lakes, craters, volcanoes, ice ridges, dunes, cave pillars, mires), with original height proposals | `ENV-NEG` |
 | [battle-obstacles.md](environment/battle-obstacles.md) | the battlefield's small and big obstacles, cliffs and craters | `ENV-NEG` |
 | [ground-clutter.md](environment/ground-clutter.md) | the walkable ground's stony clutter: pebbles, bones and each terrain's own | `CLUTTER-NEG` (in the file) |
 | [scatter-props.md](environment/scatter-props.md) | props for free tiles and the battlefield's edge (logs, carts, barrels, ...) | `ENV-NEG` |

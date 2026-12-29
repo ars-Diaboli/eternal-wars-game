@@ -1,5 +1,11 @@
 # Adventure map scenery gaps and faction architecture
 
+**Historical survey.** The rankings below describe five maps before the scenery expansion.
+Use the [16-map review](scenery-composition/README.md) and [terrain additions](terrain-variety/README.md)
+for subsequent coverage. Regional architecture applies to ore mines and sawmills (ADR-751).
+The [tavern and market](../technical/asset-pipeline.md#roadside-services-and-town-exteriors)
+each have one shared design (ADR-804). The original faction proposals remain here for reference.
+
 21 December 2026 · Design proposal · [Terrain counts](adventure-map-content-gaps-2026-12-21/terrain.csv) · [Shipped maps](adventure-map-content-gaps-2026-12-21/maps.csv) · [Generated maps](adventure-map-content-gaps-2026-12-21/generated.csv) · [Site counts](adventure-map-content-gaps-2026-12-21/sites.csv)
 
 The four hand-made maps besides Proving Grounds were reworked on 25 December 2026 ([layouts](asset-reuse-production.md#ember-march)). Counts, pictures and

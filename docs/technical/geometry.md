@@ -150,19 +150,24 @@ Copy-Item tools/geometry-budgets.json .shots/geometry/trial.json
 dotnet run --file tools/geometry-audit.cs -- --review .shots/geometry/trial.csv .shots/geometry/trial.json
 ```
 
-In the review CSV, skip blank trial fields for guards, artifacts and bake inputs.
+### Reading the CSV
+
+In the [travel review](#check-generation), each row identifies a model and its fitted placement.
+Skip blank trial fields for guards, artifacts and bake inputs.
 Compare `cap` and `over` against `cell_cap` and `cell_over`. Both report raw overages before
 exceptions. The trial's `cell_group`, `cell_placement`, `cells`, `fitted_height`, `layers` and
 `blocks` explain which placement supplied its budget. The `tall` flag applies only to
 flat-cell profiles.
 
-For the [model inventory](../papers/geometry-cell-trial.md#models-by-budget-use), compare
-the whole model's LOD0 triangle count with its quarter-cell allowance before any exceptions.
-Include a model when `triangles > cell_cap` or `2 × triangles < cell_cap`. Exactly 50% and
-100% stay in the middle group. Calculate the percentage only after selecting the rows.
-Use these lists to review [excess geometry](../papers/geometry-over-budget.md) and
-[models below half](../papers/geometry-below-half.md) at the game camera. Low use can also
-mean that the formula gives a large allowance to a wide or tall model.
+For a current inventory, [generate the review CSV](#check-generation) and keep rows with a
+nonblank `cell_cap`. Compare each whole model's LOD0 count with its quarter-cell allowance
+before exceptions. Select `triangles > cell_cap` or `2 × triangles < cell_cap` before rounding.
+Exactly 50% and 100% stay in the middle group. Inspect the results at the game camera.
+A wide or tall model can have a large allowance even when its silhouette reads well.
+
+The [original trial](../papers/geometry-cell-trial.md#models-by-budget-use) preserves the
+26 December lists [over budget](../papers/geometry-over-budget.md) and
+[below half](../papers/geometry-below-half.md) for comparison.
 
 ## LOD targets for future models
 

@@ -1,5 +1,10 @@
 # Geometry pilot performance review · 20 December 2026
 
+**Historical benchmark.** The original measurements and rollout decision follow. Use the
+[current game profiles](../technical/performance.md#game-timing) for normal sight and dense stress runs.
+[Editor painting and animated standby](../technical/performance.md#editor-timing) now have separate
+advisory targets (ADR-713, ADR-748, ADR-776).
+
 The [hardware targets](#hardware-targets) below reflect ADR-705. For the later editor FPS decision
 and family measurements see the [catalog review](geometry-catalog-2026-12-20.md) (ADR-713). Earlier measurements
 use a common 60 FPS threshold and include unsupported editor hardware. Keep the artwork,
@@ -317,6 +322,9 @@ Those results held up expansion under the original budgets. A largely hidden pan
 overstate performance on an explored map.
 
 ## Hardware targets
+
+For a new rollout, apply the [current editor checks](../technical/performance.md#editor-timing).
+The 120 FPS brush threshold below applied to the pilot.
 
 **Pilot decision before ADR-713.** The game passes at normal sight
 and the fixed views meet the 30% checkpoint. [Editor painting](#editor-brush-and-first-press)

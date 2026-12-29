@@ -54,7 +54,7 @@
 | [620](#adr-620-foreground-cliff-wisps-2026-12-18) | Foreground cliff wisps (2026-12-18) | implemented |
 | [621](#adr-621-skylight-and-aerial-perspective-2026-12-18) | Skylight and aerial perspective (2026-12-18) | implemented |
 | [622](#adr-622-weathered-cliff-faces-2026-12-18) | Weathered cliff faces (2026-12-18) | implemented |
-| [623](#adr-623-walkable-ground-cover-2026-12-18) | Walkable ground cover (2026-12-18) | implemented |
+| [623](#adr-623-walkable-ground-cover-2026-12-18) | Walkable ground cover (2026-12-18) | implemented, albedo bake for textured meshes superseded by ADR-775 |
 | [624](#adr-624-forest-edges-and-foothills-2026-12-18) | Forest edges and foothills (2026-12-18) | implemented |
 | [625](#adr-625-plant-communities-and-terrain-detail-2026-12-18) | Plant communities and terrain detail (2026-12-18) | implemented |
 | [626](#adr-626-flat-beaches-and-outer-banks-2026-12-18) | Flat beaches and outer banks (2026-12-18) | implemented |
@@ -69,7 +69,7 @@
 | [662](#adr-662-geology-occlusion-and-landscape-checks-2026-12-19) | Geology, occlusion and landscape checks (2026-12-19) | implemented |
 | [667](#adr-667-landscape-history-and-site-motion-2026-12-19) | Landscape history and site motion (2026-12-19) | implemented |
 | [669](#adr-669-road-crossings-and-known-settlements-2026-12-19) | Road crossings and known settlements (2026-12-19) | implemented |
-| [775](#adr-775-shared-textures-for-walkable-ground-cover-2026-12-26) | Shared textures for walkable ground cover (2026-12-26) | implemented |
+| [775](#adr-775-shared-textures-for-walkable-ground-cover-2026-12-26) | Shared textures for walkable ground cover (2026-12-26) | implemented, fixed texture size superseded by ADR-786 |
 | [777](#adr-777-natural-forest-and-fungal-landmarks-2026-12-26) | Natural forest and fungal landmarks (2026-12-26) | implemented |
 | [778](#adr-778-natural-shorelines-on-ponds-lakes-and-mires-2026-12-26) | Natural shorelines on ponds, lakes and mires (2026-12-26) | implemented |
 | [779](#adr-779-geological-ridges-and-weathered-ruins-2026-12-26) | Geological ridges and weathered ruins (2026-12-26) | implemented |
@@ -88,7 +88,7 @@
 | [797](#adr-797-terrain-deposits-and-seasonal-farm-plots-2026-12-27) | Terrain deposits and seasonal farm plots (2026-12-27) | implemented |
 | [798](#adr-798-materials-and-ground-contact-for-loose-resources-and-treasure-2026-12-27) | Materials and ground contact for loose resources and treasure (2026-12-27) | implemented |
 | [800](#adr-800-gothic-ironwork-for-removable-guards-and-prisons-2026-12-27) | Gothic ironwork for removable guards and prisons (2026-12-27) | implemented; guard silhouettes superseded by ADR-823 |
-| [819](#adr-819-skinned-adventure-guards-with-shared-idle-motion-2026-12-28) | Skinned adventure guards with shared idle motion (2026-12-28) | implemented |
+| [819](#adr-819-skinned-adventure-guards-with-shared-idle-motion-2026-12-28) | Skinned adventure guards with shared idle motion (2026-12-28) | implemented, shared battle and travel mesh superseded by ADR-824 |
 | [823](#adr-823-one-cell-towers-for-removable-guards-2026-12-28) | One-cell towers for removable guards (2026-12-28) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation

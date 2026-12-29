@@ -1,5 +1,8 @@
 # Adventure models over budget
 
+**Historical inventory.** These rows describe the 26 December snapshot (`c4172b39`).
+[Run the audit](../technical/geometry.md#check-generation) before selecting models for review.
+
 [Library summary](geometry-cell-trial.md#models-by-budget-use) · [Below half](geometry-below-half.md) · [Combined CSV](geometry-budget-inventory.csv)
 
 **288 of 1,277 models** exceed the [quarter-cell planning budget](../technical/geometry.md#cell-budget-trial) at full detail.

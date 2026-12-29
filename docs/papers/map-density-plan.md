@@ -1,5 +1,11 @@
 # Random map density: study and plan
 
+**Implemented.** The [delivery record](../../memory-bank/completed/presentation.md#random-map-density-plan-adr-417)
+covers all eight steps and the answers to RMG-14 through RMG-22. The measurements and targets
+below belong to the initial study. Use the [current generation pipeline](../design/random-maps.md#pipeline)
+and [landscape catalogue](../content/environment-gaps.md#large-scenery-and-ground-detail)
+when changing placement or artwork.
+
 The plan to make generated maps as full as a HoMM3 random map: many more treasure piles, guards and sites, obstacles that fill
 everything but the ways through, larger scenery, and four more shipped templates (twelve in all). The owner's reference is a HoMM3
 generated map of seven zones (two rich start zones, a contested zone between them, a snow heart in the middle, three outer zones), where
