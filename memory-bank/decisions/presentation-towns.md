@@ -33,6 +33,7 @@
 | [828](#adr-828-grade-the-town-terrain-and-allow-32-million-triangles-per-town-2026-12-29) | Grade the town terrain and allow 3.2 million triangles per town (2026-12-29) | implemented, triangle limits superseded by ADR-829 |
 | [829](#adr-829-allow-four-million-triangles-for-town-architecture-and-its-surroundings-2026-12-29) | Allow four million triangles for town architecture and its surroundings (2026-12-29) | implemented |
 | [830](#adr-830-keep-scenery-out-of-3d-town-skies-and-reflections-2026-12-29) | Keep scenery out of 3D town skies and reflections (2026-12-29) | implemented |
+| [832](#adr-832-anchor-town-atmosphere-to-the-landscape-2026-12-29) | Anchor town atmosphere to the landscape (2026-12-29) | implemented |
 
 ### ADR-246: Town screen overhaul: a 3D town scene with full town windows, planned in six steps (owner, ADR-050, ADR-114, ADR-223, 2026-11-20)
 **Status**: accepted (the direction and the plan); nothing built. Supersedes ADR-050's "the town screen is 2D, also in the 3D game"
@@ -601,3 +602,17 @@ scene. Use the faction paintings as colour references and preserve the 2D fallba
 Precompute the cloud lighting so it fits the existing background load and frame
 budget. Check the horizon, highlights and silhouettes in the opening view and at
 both turn limits. This supersedes the painted sky in ADR-300, ADR-827 and ADR-828.
+
+### ADR-832: Anchor town atmosphere to the landscape (2026-12-29)
+
+**Status**: implemented
+
+Use low mist and local light to show distance in each
+[3D town](../../docs/technical/content-authoring.md#town-layouts). Keep the view
+clear of town-wide particles and precipitation so players can pick out doors,
+paths and rooflines. Anchor wisps to individual scenery models so the lights
+stay with their sources as the camera turns.
+
+Let the existing Atmosphere setting switch these layers off. Scale their density
+with graphics quality and share the town frame budget. Keep motion cosmetic,
+independent of game state, picking and the 2D fallback.

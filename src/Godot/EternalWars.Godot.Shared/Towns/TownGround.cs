@@ -61,6 +61,7 @@ internal static class TownGround
         var lanes = new TownLanes();
         lanes.Paint(mat, root, town, models);
         TownLakeside.Dress(root, town, models, lanes);
+        TownAir.Dress(root, town, lanes);
         floor.Visible = false;
 
         // The artist can still see the fallback landscape in the editor and without the town sky.

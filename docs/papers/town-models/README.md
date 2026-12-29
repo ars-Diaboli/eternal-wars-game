@@ -63,6 +63,10 @@ Stronghold has sandstone shelves. Inferno’s lava drops over three basalt ledge
 In play, turn the camera to see the four ridges move against the clouds.
 Follow the light on the roof edges back to the break in the cloud bank.
 Check the bright alpine sky in Academy and the violet haze behind Dungeon’s spires.
+Compare the waterfall spray in Haven with the plumes over the lava in Inferno.
+As the camera turns, check that wisps stay near the mushrooms in Dungeon and
+the graves in Necropolis, and that fireflies stay close to Bestiary’s lily beds.
+Toggle Atmosphere in F10 to check that entrances remain equally easy to find.
 Look for mist in the valleys, forest along the crests and ash on the volcanic slopes.
 At street level the paths follow the rolling ground through scrub and loose rock.
 Check the banks where the castle approach meets the hillside, then the
@@ -142,14 +146,14 @@ For the full-size upgraded views, set `Resolution = '2560x1440'` on the
 The frame probe counts the whole scene including the ground, houses, trees, outcrops,
 depth and shadow passes. It has a separate limit of 4 million submitted triangles.
 
-On the 150 m frontage with cloud lighting and all upgrades, both 1440p runs passed
+On the 150 m frontage with atmosphere and all upgrades, both 1440p runs passed
 the count and memory checks on a Radeon RX 7900 XT at High with Direct3D 12.
-Across 56 town samples including transitions, separate peaks were 3,915,862
-submitted triangles, 720 draws and 2,765 MB. GPU time reached 6.6 ms.
-CPU time exceeded 16.7 ms in 31 samples. Measure frame pacing outside movie
+Across 56 town samples including transitions, separate peaks were 3,915,970
+submitted triangles, 722 draws and 2,752 MB. GPU time reached 6.7 ms.
+CPU time exceeded 16.7 ms in 37 samples. Measure frame pacing outside movie
 capture before drawing conclusions about 60 fps.
 
-With **Keep less**, the slowest switch took 1.35 s and exceeded the one-second target.
-The second circuit took 672.4–735.6 ms per town.
-With **Auto**, the slowest switch took 0.74 s within the one-second target.
-The second circuit took 1.3–2 ms per town.
+With **Keep less**, the slowest switch took 1.59 s and exceeded the one-second target.
+The second circuit took 663.7–848.9 ms per town.
+With **Auto**, the slowest switch took 0.75 s within the one-second target.
+The second circuit took 1.5–5.5 ms per town.

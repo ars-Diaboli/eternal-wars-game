@@ -220,6 +220,10 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Bloom lifts only what is brighter than white: the pickups' glow, lava and spells, on the map and
   in battle. A graphics setting on this computer: **"Atmosphere"** in the F10 menu's "Settings" tab, on by default; off drops the
   occlusion, the mist, the cloud shadows, the grade, the wind and the birds (the week's light and the bloom stay).
+- **Town atmosphere** (ADR-832). Keep the view free of falling snow, rain, embers and other
+  town-wide particles. Use the same switch for low mist, light shafts, spray, plumes and small
+  lights around mushrooms, graves and lily beds. High shows both layers. Medium shows half the
+  local lights and omits the mist, shafts and plumes. Low omits both layers.
 - **Local weather and water** (ADR-659). Showers move across explored rainy regions. The ground stays
   damp briefly and drops make rings on open water. Snow gathers behind obstacles. Occasional dust
   devils, shafts of sun, heat shimmer and cold-water wisps stay local. Atmosphere turns weather off.

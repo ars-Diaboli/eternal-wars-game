@@ -227,6 +227,13 @@ town. `town_sky.gdshader` samples the same cloud layers for the view and reflect
 Keep fallback scenery under the land node in the `TownBackdrop` group so that
 the editor landscape gives way to the finished scene in play.
 
+Place banks of mist in `TownAir` (ADR-832) using the same terrain heights as the
+paths and buildings. Align shafts with the cloud break and rising spray with
+the falls. Attach wisps to the planted scenery after it settles on the terrain.
+Keep both batches out of shadows and picking.
+Check for hard edges where the mist crosses a roof or touches the ground,
+including at both camera limits. Compare with Atmosphere off in F10.
+
 Centre each [town plan](../papers/town-models/layouts.svg) on X = 3 m with its front
 at Z = 36 m (ADR-826). The front spans 150 m. Both 500 m sides run 175 m out and
 468.37 m back. A parabola spans the 500 m rear and extends 50 m beyond the corners,

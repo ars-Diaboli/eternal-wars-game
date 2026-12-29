@@ -193,7 +193,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
 
         if (GodotObject.IsInstanceValid(parts.Hud) && parts.Hud.TownScreen.Scene is { } town && GodotObject.IsInstanceValid(town))
         {
-            town.Graphics = graphics;
+            town.SetGraphics(graphics, settings.Atmosphere);
             if (memoryChanged)
             {
                 town.Memory = MemoryPolicies.Of(settings); // the memory setting (ADR-558): fewer kept go at once

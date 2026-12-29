@@ -302,7 +302,7 @@ internal static class TownWoodland
         return new Transform3D(basis, foot - basis * new Vector3(centre.X, bounds.Position.Y, centre.Z));
     }
 
-    internal static void Plant(Node3D land, SceneryModel model, List<Transform3D> places)
+    internal static void Plant(Node3D land, SceneryModel model, List<Transform3D> places, string? name = null)
     {
         if (places.Count == 0) return;
         foreach (var (mesh, local) in model.Parts)
@@ -319,6 +319,12 @@ internal static class TownWoodland
                 Multimesh = grove, MaterialOverride = model.Material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             };
             if (model.WinterBatch) trees.SetInstanceShaderParameter("winter_batch", true);
+            // One anchor per stand, even if the prop has several mesh surfaces.
+            if (name is not null)
+            {
+                trees.Name = name;
+                name = null;
+            }
             land.AddChild(trees);
         }
     }

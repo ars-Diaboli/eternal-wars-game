@@ -107,7 +107,7 @@ internal static class TownWilds
             places.Add(TownWoodland.Place(model, new Vector3(p.X, p.Foot, p.Z), p.Width, p.Height, p.Yaw));
         }
 
-        TownWoodland.Plant(land, model, places);
+        TownWoodland.Plant(land, model, places, id);
     }
 
     // Thin ellipses overlap the ends of the layout's square water strips. Stagger

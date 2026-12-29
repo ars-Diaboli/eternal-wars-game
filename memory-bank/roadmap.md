@@ -262,6 +262,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Layer the [town landscapes](../docs/papers/town-models/README.md) with ridges, weathered terraces, ground cover, water and lava (ADR-827).
 - [x] Grade the [town terrain](../docs/technical/content-authoring.md#town-layouts) through the streets and terraces (ADR-828).
 - [x] Detail each town building and upgrade, finish the hall and castle approaches and check [building caps and the four million triangle frame limit](../docs/technical/geometry.md#town-screen-models) in play (ADR-829).
+- [x] Tie mist, shafts of light and local wisps to the [town landscape](../docs/technical/content-authoring.md#town-layouts) under the Atmosphere setting (ADR-832).
 - [x] Separate [clouds and sky light](../docs/technical/content-authoring.md#town-layouts) from the 3D terrain and architecture in town views and reflections (ADR-830).
 - [x] Match the [town lighting and surface finishes](../docs/technical/content-authoring.md#town-layouts) to each faction painting across building levels, streets, groves and ridges (ADR-284, ADR-827, ADR-828).
 - [ ] Refine local paths and foreground gates, add street life and check the new scenery at both turn limits on the Deck.

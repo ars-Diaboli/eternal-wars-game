@@ -35,7 +35,7 @@ internal static class TownHollows
             places.Add(TownWoodland.Place(model, new Vector3(x, -sink, z), width, height, yaw));
         }
 
-        TownWoodland.Plant(land, model, places);
+        TownWoodland.Plant(land, model, places, name);
     }
 
     // A fallen procession of tombs leads to two fragments of the old arcade.

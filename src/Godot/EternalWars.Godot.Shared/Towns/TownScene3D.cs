@@ -73,6 +73,7 @@ public partial class TownScene3D : Node3D
 
     private ConstructionScene? _construction;
     private GraphicsLevel _graphics = GraphicsLevel.High;
+    private bool _atmosphere = true;
 
     public TownScene3D()
     {
@@ -139,18 +140,12 @@ public partial class TownScene3D : Node3D
     /// <summary>How fast the construction scene plays (ADR-090): the own heroes' speed, set by the app.</summary>
     public Func<AnimationSpeed> Speed { get; set; } = () => AnimationSpeed.Normal;
 
-    /// <summary>What the graphics level draws (ADR-530): the layout's own ambient occlusion and bloom only where it draws them; set by the app.</summary>
-    public GraphicsLevel Graphics
+    /// <summary>Apply local graphics preferences both on changes and when showing a cached town.</summary>
+    public void SetGraphics(GraphicsLevel graphics, bool atmosphere)
     {
-        get => _graphics;
-        set
-        {
-            _graphics = value;
-            if (IsOpen)
-            {
-                ApplyGraphics();
-            }
-        }
+        _graphics = graphics;
+        _atmosphere = atmosphere;
+        if (IsOpen) ApplyGraphics();
     }
 
     /// <summary>A construction scene is playing.</summary>
@@ -361,6 +356,7 @@ public partial class TownScene3D : Node3D
     /// <summary>The graphics level on the shown layout's environment (as authored where the level draws it).</summary>
     private void ApplyGraphics()
     {
+        TownAir.Apply(_layout!.Root, _graphics, _atmosphere);
         foreach (var node in _layout!.Root.FindChildren("*", nameof(WorldEnvironment), recursive: false, owned: false))
         {
             if (node is WorldEnvironment world)
