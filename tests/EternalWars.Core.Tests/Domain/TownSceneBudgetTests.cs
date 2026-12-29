@@ -22,7 +22,7 @@ public class TownSceneBudgetTests
     }
 
     [Fact]
-    public void Lines_show_each_number_against_its_limit()
+    public void Lines_show_each_number_against_its_limit_outside_town()
     {
         var lines = TownSceneBudget.Lines(Haven, BudgetTarget.ReferencePc, GraphicsQuality.High);
 
@@ -30,6 +30,18 @@ public class TownSceneBudgetTests
         Assert.Equal(["32,722", "853 (449 shadows)", "464 MB", "9.4 ms (CPU 9.4 ms, GPU 4.0 ms)"], lines.Select(l => l.Value));
         Assert.Equal(["1,500,000", "2,000", "5,700 MB", "16.7 ms"], lines.Select(l => l.Limit));
         Assert.All(lines, l => Assert.False(l.Over));
+    }
+
+    [Fact]
+    public void Only_an_open_town_uses_the_larger_triangle_budget()
+    {
+        var town = Haven with { Triangles = 3_200_000, OpenMilliseconds = 0 };
+        var limit = TownSceneBudget.Lines(town, BudgetTarget.ReferencePc, GraphicsQuality.High)[0];
+        Assert.Equal("3,200,000", limit.Limit);
+        Assert.Equal(1d, limit.Share);
+        Assert.False(limit.Over);
+        Assert.True(TownSceneBudget.Lines(town with { Triangles = 3_200_001 }, BudgetTarget.SteamDeck, GraphicsQuality.Low)[0].Over);
+        Assert.True(TownSceneBudget.Lines(town with { OpenMilliseconds = null }, BudgetTarget.ReferencePc, GraphicsQuality.High)[0].Over);
     }
 
     [Fact]

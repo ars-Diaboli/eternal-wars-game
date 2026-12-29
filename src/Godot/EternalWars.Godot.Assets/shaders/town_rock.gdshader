@@ -28,7 +28,7 @@ void fragment() {
     vec3 stone = COLOR.rgb;
     float relief = .052 * grain + .013 * detail;
     float wet = 0.0;
-    if (shelf.a > .5) {
+    if (shelf.a > .5 && COLOR.a > .5) {
         // A second, much larger exposure breaks the repeat across neighbouring cliff faces.
         // Stretch the volcanic grain vertically along the cooling joints of the columns.
         vec3 q = world / vec3(24.6, -mix(31.0, 12.0, bedding), 24.6);
@@ -39,7 +39,9 @@ void fragment() {
         float seam = abs(fract(layer) - .5);
         float resolved = 1.0 - smoothstep(.15, .55, fwidth(layer));
         float ledge = resolved * bedding * (smoothstep(.0, .14, seam) - .81);
-        float deposit = cover * smoothstep(.35, .91, upward + .45 * fracture + .34 * (.18 - grain));
+        float exposure = texture(cliff, (world.xz + world.y * vec2(.31, .75)) * .017).r;
+        float deposit = cover * smoothstep(.35, .91, upward + .45 * fracture + .34 * (.18 - grain)
+            + clamp(.37 - 2.4 * exposure, -.42, .25));
         stone = mix(stone, shelf.rgb, deposit);
         face = clamp(.68 * face + .32 + .59 * fracture + .54 * ledge, .25, 1.75);
         relief += (.055 * fracture + .028 * ledge) * (1.0 - .78 * deposit);

@@ -114,7 +114,7 @@ internal static class TownWoodland
                 float h = height * (i == 0 ? 1 : .65f + .2f * Mathf.Sin(angle * 2));
                 float r = .5f * aspect * h;
                 if (!lanes.Clear(p, r)) continue;
-                places.Add(Place(model, new Vector3(p.X, -.12f, p.Y), 2 * r, h, angle));
+                places.Add(Place(model, new Vector3(p.X, lanes.Height(p.X, p.Y) - .18f, p.Y), 2 * r, h, angle));
                 lanes.Shade(p, 2.6f * r);
                 lanes.Shade(p + new Vector2(.31f, -.21f) * h, 2.1f * r);
             }

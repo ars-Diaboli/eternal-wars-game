@@ -59,7 +59,7 @@
 | [751](#adr-751-industrial-buildings-follow-known-town-gates-2026-12-22) | Industrial buildings follow known town gates (2026-12-22) | implemented |
 | [799](#adr-799-solid-map-artifacts-with-inventory-paint-2026-12-27) | Solid map artifacts with inventory paint (2026-12-27) | implemented |
 | [804](#adr-804-common-roadside-services-and-ten-town-exteriors-2026-12-28) | Common roadside services and ten town exteriors (2026-12-28) | implemented |
-| [807](#adr-807-start-town-screen-models-with-space-for-two-more-unique-buildings-2026-12-28) | Start town screen models with space for two more unique buildings (2026-12-28) | implemented |
+| [807](#adr-807-start-town-screen-models-with-space-for-two-more-unique-buildings-2026-12-28) | Start town screen models with space for two more unique buildings (2026-12-28) | implemented, source triangle budget superseded by ADR-828 |
 | [808](#adr-808-model-every-town-building-level-and-join-the-streets-to-the-painted-skyline-2026-12-28) | Model every town building level and join the streets to the painted skyline (2026-12-28) | implemented, superseded in part by ADR-809 |
 | [809](#adr-809-open-the-edges-of-every-town-screen-to-the-landscape-2026-12-28) | Open the edges of every town screen to the landscape (2026-12-28) | implemented |
 | [810](#adr-810-ground-adventure-sites-and-wear-their-approaches-2026-12-28) | Ground adventure sites and wear their approaches (2026-12-28) | implemented |
@@ -979,7 +979,7 @@ without registering playable towns. See the [workshop](../../docs/technical/asse
 
 ### ADR-807: Start town screen models with space for two more unique buildings (2026-12-28)
 
-**Status**: implemented
+**Status**: implemented. The source triangle budget per town is superseded by ADR-828.
 
 Give each playable town a distinct hall, fort and landmark based on its key painting.
 Keep the hall and fort separate so the skyline works before fortification and the player

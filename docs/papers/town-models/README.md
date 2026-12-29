@@ -52,9 +52,10 @@ its mossy shore with Academy’s broken ice, Sylvan’s footbridge with Bestiary
 flooded ruins, and the burial grounds of Necropolis with Dungeon’s crystal seams.
 Stronghold has sandstone shelves. Inferno’s lava drops over three basalt ledges.
 
-In play, turn the camera to see the two ridges move against the painted sky.
+In play, turn the camera to see the four ridges move against the painted sky.
 Look for mist in the valleys, forest along the crests and ash on the volcanic slopes.
-At street level the paths cut through patches of scrub and loose rock. Check the
+At street level the paths follow the rolling ground through scrub and loose rock.
+Check the banks where the castle approach meets the hillside, then the
 verges and entrances in each dwelling view.
 The [siege battlefield](../../design/combat.md) still uses the town's defensive structures.
 
@@ -110,7 +111,7 @@ The 174 plots have 150 additional levels, including an upgrade for each of the 7
 dwelling lines. Each model has 8,066–19,759 triangles. The average share below 2 px²
 at the three 2560 × 1440 camera angles ranges from 21.49% to 76.98% per model. Keep
 fine details that help the close view. Check whether a change to the roof, silhouette
-or entrance would read better at normal zoom before spending more of the two million
+or entrance would read better at normal zoom before spending more of the 3.2 million
 source triangles available per town. The size limits on individual buildings allow
 388,000–448,000 triangles across the existing plots, depending on the town.
 
@@ -129,16 +130,16 @@ town runs. The Haven settlement comparison takes the first four from `game-town-
 For the full-size upgraded views, set `Resolution = '2560x1440'` on the
 `game-town-upgrades` scenario in a local copy of the script. The other views use 1600 × 900.
 The frame probe counts the whole scene including the ground, houses, trees, outcrops,
-depth and shadow passes. It has a separate limit of 1.5 million submitted triangles.
+depth and shadow passes. It has a separate limit of 3.2 million submitted triangles.
 
 On the 150 m frontage with the landscape layers enabled, both 1440p runs passed
 the count and memory checks on a Radeon RX 7900 XT at High with Direct3D 12.
-Across 56 town samples including transitions, separate peaks were 1,406,408
-submitted triangles, 566 draws and 2,192 MB. GPU time reached 6.1 ms.
-CPU time exceeded 16.7 ms in 55 samples. Measure frame pacing outside movie
+Across 56 town samples including transitions, separate peaks were 2,532,381
+submitted triangles, 562 draws and 2,531 MB. GPU time reached 7.4 ms.
+CPU time exceeded 16.7 ms in 52 samples. Measure frame pacing outside movie
 capture before drawing conclusions about 60 fps.
 
-With **Keep less**, the first switch to Necropolis took 1.25 s, over the
-one-second target. The second circuit took 379–471 ms per town.
-With **Auto** keeping all eight layouts, the slowest switch took 742 ms
-and the second circuit took 2.1–3.8 ms per town.
+With **Keep less**, the slowest switch took 1.58 s and exceeded the one-second target.
+The second circuit took 758–914.2 ms per town.
+With **Auto**, the slowest switch took 0.96 s within the one-second target.
+The second circuit took 1.4–2.6 ms per town.

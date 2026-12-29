@@ -3,6 +3,7 @@ shader_type spatial;
 render_mode depth_prepass_alpha;
 uniform sampler2D gravel : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D earth : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D cliff : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D relief : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D lanes : filter_linear, repeat_disable;
 uniform vec4 lane_uv;
@@ -15,9 +16,11 @@ uniform bool frozen;
 uniform bool marsh;
 uniform bool lava;
 varying vec3 world;
+varying float slope;
 
 void vertex() {
     world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+    slope = length(normalize(MODEL_NORMAL_MATRIX * NORMAL).xz);
 }
 
 // Low-frequency changes in drainage and exposed bedrock should cross texture seams.
@@ -56,7 +59,8 @@ void fragment() {
     float rear = 36.0 - sqrt(219375.0) - 50.0 * (1.0 - across * across);
     float side_slope = 175.0 / sqrt(219375.0);
     vec2 strata = vec2(.8 * p.x + .6 * p.y, -.6 * p.x + .8 * p.y);
-    float basin = patch_field(strata / vec2(42.0, 24.0));
+    float cloud = patch_field(p / vec2(85.0, 48.0) + vec2(.15, .81));
+    float basin = patch_field(strata / vec2(42.0, 24.0) + cloud);
     float outcrop = patch_field(p / 9.0 + basin * 1.7);
     float fleck = patch_field(strata / 2.3 + outcrop);
     vec2 bends = vec2(outcrop - .5, fleck - .5) * 1.5;
@@ -67,37 +71,72 @@ void fragment() {
     float wear = .22 + .24 * (outcrop - .5) + .17 * (fleck - .5);
     vec2 q = p + bends + vec2(grain - .25, wear - .25);
     // Red measures wear along the lane. Green softens the transition into each building's foot.
-    vec2 plot = texture(lanes, mix(p, q, .34) * lane_uv.xy + lane_uv.zw).rg;
-    float traffic = plot.r + smoothstep(.0, .24, plot.r) * (.51 * (grain - .22) + .64 * (wear - .22));
-    float lane = smoothstep(.11, .56, traffic);
+    vec2 lane_coord = mix(p, q, .34) * lane_uv.xy + lane_uv.zw;
+    vec2 plot = texture(lanes, lane_coord).rg;
+    // Let wheel tracks wander inside the surveyed road. Feather loose gravel onto
+    // the shoulders without moving foundations or changing the route along a bank.
+    vec2 drift = vec2(outcrop - .5, basin - .5) * 1.6 + .25 * bends;
+    drift *= lane_uv.xy * (1.0 - plot.g);
+    float trail = texture(lanes, lane_coord + drift).r;
+    float shoulder = max(plot.r, texture(lanes, lane_coord - drift).r);
+    float traffic = mix(plot.r, trail, .76);
+    traffic += smoothstep(.0, .22, traffic) * (.72 * (grain - .22) + .86 * (wear - .22));
+    float lane = smoothstep(.08, .73, traffic);
     vec3 ground = texture(earth, (p + bends + basin * 6.0) / 76.0).rgb;
     float drainage = .51 * basin + .32 * outcrop + .17 * fleck;
-    float broken = smoothstep(.28, .52, wear * .8 + grain * .58 + (basin - .5) * .24);
+    // Stony ledges emerge through thinner soil from about 8 to 22 degrees.
+    // Carry a scattering of the same fragments down onto the lower slopes.
+    float scree = texture(cliff, (strata + bends - world.y * vec2(.2, .8)) / vec2(54.0, 32.0)).g;
+    float fracture = clamp((scree - .17) * 4.0, -.62, .76);
+    float ledge = smoothstep(.14, .38, slope + .12 * fracture + .14 * (fleck - .5));
+    float debris = smoothstep(.56, .86, drainage + .16 * fracture + .65 * (grain - .22));
+    float exposure = mix(debris * (frozen ? .16 : .58), 1.0, ledge);
+    vec3 mineral = mix(soil, vec3(.23, .216, .19), frozen ? .48 : .34);
+    if (lava) {
+        mineral = vec3(.062, .046, .044);
+        exposure = max(exposure, .64);
+    }
+    mineral *= clamp(.71 + .92 * fracture + 1.35 * grain, .34, 1.69);
     vec3 surface = mix(soil, ground, frozen ? .72 : .49);
     vec3 shade = mix(vec3(.54,.65,.76), vec3(1.46,1.27,1.04), smoothstep(.26,.76,drainage));
     surface *= mix(shade, vec3(1.0), frozen ? .52 : .0);
     surface *= clamp(.65 + 1.45 * grain, .62, 1.42);
-    surface = mix(surface, (soil + .12) * chips * 2.1, broken * (frozen ? .12 : .4));
-    vec3 path = track * clamp(.47 + 1.35 * grain + .95 * wear, .48, 1.5);
+    bool fertile = (coast && !frozen) || river || marsh;
+    if (fertile) {
+        // Moss catches in sheltered cracks, leaving bare stone along the crests.
+        float moss = smoothstep(.14, .56, outcrop - .44 * fracture + .18 * fleck - slope);
+        surface *= mix(vec3(1.13, .97, .87), vec3(.54, .71, .59), moss);
+        mineral = mix(mineral, surface * .8, moss * .73);
+    }
+    surface = mix(surface, mineral, exposure);
+    vec3 path = track * clamp(.39 + 1.15 * grain + .94 * wear + .31 * fracture, .39, 1.32);
     if (dot(paving, paving) > .5) {
         path *= mix(1.0, setts(p, grain), smoothstep(.25, .65, traffic));
     } else {
         // Two lighter wheel marks and a narrow, darker verge on the earthen ways.
-        float rut = 1.0 - smoothstep(.025, .16, abs(plot.r - .76 + .25 * (wear - .22)));
-        path *= .82 + .39 * rut;
+        float rut = 1.0 - smoothstep(.025, .18, abs(trail - .76 + .25 * (wear - .22)));
+        path *= .83 + .45 * rut;
     }
-    float verge = 1.0 - smoothstep(.02, .23, abs(traffic - .2));
-    surface = mix(surface, path, lane) * (1.0 - .26 * verge);
+    float verge = (1.0 - lane) * smoothstep(.0, .38, shoulder);
+    surface = mix(surface, mix(mineral, path, .52), verge * (.34 + .55 * fleck));
+    surface = mix(surface, path, lane) * (1.0 - .24 * verge);
+    // Broad breaks in cloud cover cross roads, grass and rock together.
+    float sun = smoothstep(.25, .71, .7 * cloud + .24 * basin + .06 * outcrop);
+    surface *= mix(vec3(.64,.71,.83), vec3(1.19,1.12,1.02), sun);
     float foot = smoothstep(.0, .94, plot.g + plot.g * (grain - .22));
     surface *= 1.0 - foot * (.47 - .17 * lane);
-    float damp = (marsh || river || coast) ? 1.0 - smoothstep(.21, .46, drainage) : .0;
+    float damp = fertile ? 1.0 - smoothstep(.21, .46, drainage) : .0;
     surface *= 1.0 - .22 * damp;
     float dry = clamp(.97 - .18 * lane - .21 * wear - .29 * damp, .38, .98);
     float wet = 0.0;
-    vec2 current = p * vec2(.015, .068);
+    vec2 current = p * vec2(.007, .026);
     if (!frozen) {
-        current.y -= TIME * (river ? .04 : .01);
+        current.y -= TIME * (river ? .015 : .005);
     }
+    // At grazing angles more of the cloudy sky is reflected in open water.
+    float grazing = 1.0 - clamp(dot(NORMAL, VIEW), .0, 1.0);
+    float reflection = grazing * grazing * grazing * grazing * grazing;
+    vec3 sky = mix(vec3(.085, .119, .151), vec3(.32, .43, .52), sun);
     if (coast || river) {
         // Harbor mouth by the market, then the pine-covered headland. Match TownLanes.BanksAt.
         float point = 12.0 + 30.0 * (1.0 - smoothstep(-21.0, 17.0, p.y)) + 159.0 * (1.0 - smoothstep(-430.0, -20.0, p.y));
@@ -110,23 +149,29 @@ void fragment() {
             float centre = -116.0 + side_slope * along + 3.0 * bend * bend * bend;
             bank = abs(q.x - centre) - 6.0 - 4.0 * smoothstep(0.0, 24.0, abs(along)) + wear * 3.0;
         }
-        float ripple = texture(gravel, current).r;
-        float shoal = smoothstep(-9.0, .0, bank + (wear-.2)*4.0);
-        vec3 lake = frozen ? mix(vec3(.18,.34,.47), vec3(.49,.69,.78), shoal)
-                           : mix(vec3(.012,.065,.132), vec3(.048,.205,.183), shoal);
-        lake *= .61 + .55 * basin + .64 * ripple;
+        float ripple = texture(gravel, current + .003 * bends).r;
+        float shoal = smoothstep(-6.0, .0, bank + (wear-.2)*4.0 + .7 * fracture);
+        vec3 lake = mix(vec3(.14,.28,.41), vec3(.51,.68,.77), shoal);
+        lake *= .68 + .46 * basin + .45 * ripple + .16 * fracture;
         if (!frozen) {
-            float crest = sin(p.y * 3.2 + 6.4 * fleck + 1.4 * sin(p.x * .82) - TIME * 1.6);
-            float glint = smoothstep(.75, 1.0, crest) * smoothstep(.29, .54, wear + ripple);
-            lake += vec3(.11,.16,.21) * glint * detail * smoothstep(.17, .41, ripple);
-            lake = mix(lake, chips * vec3(.36,.51,.37), .62 * shoal * shoal);
-            float foam = 1.0 - smoothstep(.0, .63, abs(bank + .58 + .28 * crest));
-            lake += .26 * foam * smoothstep(.16, .37, ripple + grain);
+            float chop = sin(p.y * 1.64 + 4.1 * fleck + p.x * .36 - TIME * 1.25);
+            float crest = sin(p.y * 3.2 + 5.2 * fleck + 1.2 * chop - TIME * 1.6);
+            float glint = smoothstep(.78, 1.0, crest) * smoothstep(.39, .65, wear + ripple);
+            float open_water = smoothstep(.0, river ? 7.0 : 20.0, -bank);
+            vec3 depths = river ? vec3(.006,.045,.048) : vec3(.009,.042,.076);
+            lake = mix(depths, vec3(.026,.13,.115), shoal) * (.63 + .62 * basin);
+            lake = mix(lake, chips * vec3(.32,.44,.28), .64 * shoal * shoal);
+            float mirror = clamp(reflection + .33 * (ripple - .22) + .04 * chop, .0, .72);
+            lake = mix(lake, sky, mirror * (.18 + .54 * open_water));
+            lake += vec3(.39,.46,.54) * glint * detail * smoothstep(-.4,.85,chop);
+            float foam = 1.0 - smoothstep(.0, .68, abs(bank + .58 + .28 * crest));
+            lake += .19 * foam * smoothstep(.32, .61, ripple + grain);
         }
         // A damp strip of gravel above the waterline blends into the bank.
-        surface = mix(surface, (surface * .38 + chips * .24), 1.0 - smoothstep(.0, 3.2, bank));
-        surface = mix(lake, surface, smoothstep(-.4, .45, bank));
-        wet = 1.0 - smoothstep(-.4, .9, bank);
+        float waterline = bank + .55 * fracture;
+        surface = mix(surface, .42 * mineral + .16 * chips, 1.0 - smoothstep(.0, 4.2, waterline));
+        surface = mix(lake, surface, smoothstep(-.4, .45, waterline));
+        wet = 1.0 - smoothstep(-.4, .9, waterline);
     }
     if (marsh || lava) {
         // The side channels diverge toward the far corners of the wider upper town.
@@ -137,30 +182,41 @@ void fragment() {
             channel = min(channel, abs(q.y - 43.0 + 4.2 * sin(.125 * q.x)) + 12.0 * (1.0 - smoothstep(.0, 12.0, p.x)));
         }
         // Allow a rocky apron beneath a building or a causeway near a channel.
-        float edge = channel * .5 + wear * 2.0 + grain + 3.2 * max(plot.g, lane);
+        float edge = channel * .5 + wear * 2.0 + grain + 3.2 * max(plot.g, lane) + .32 * fracture;
         float water = 1.0 - smoothstep(1.7, 2.6, edge);
         float bank = 1.0 - smoothstep(2.1, 4.2, edge);
         surface *= 1.0 - .34 * bank;
         if (lava) {
             // Cooling rafts break up the flow. Keep the distant channel below the glow of the keep.
-            float flow = texture(gravel, current.yx + bends * .014).g;
-            float heat = smoothstep(.27, .58, flow + grain + .15 * (fleck - .5));
-            vec3 melt = mix(vec3(.36,.024,.004), vec3(3.2,.62,.034), heat);
-            EMISSION = (melt * water + vec3(.23,.018,.002) * bank) * mix(.35, 1.0, smoothstep(-400.0, -70.0, p.y));
+            float flow = texture(cliff, current.yx + bends * .014).g;
+            float core = 1.0 - smoothstep(.65, 2.4, edge);
+            float heat = smoothstep(.13, .57, flow + .36 * core + .24 * (fleck - .5));
+            vec3 melt = mix(vec3(.22,.009,.001), vec3(3.2,.52,.021), heat);
+            melt += vec3(1.7,.76,.19) * smoothstep(.7, 1.0, heat);
+            float cracks = bank * smoothstep(.22, .58, -fracture) * smoothstep(.24, .72, outcrop);
+            vec3 glow = vec3(.25,.023,.002) * (bank + 3.0 * cracks);
+            EMISSION = (melt * water + glow) * mix(.35, 1.0, smoothstep(-400.0, -70.0, p.y));
         } else {
-            vec3 pool = mix(vec3(.012,.048,.057), vec3(.087,.127,.056), smoothstep(.6, 2.3, edge + wear));
-            surface = mix(surface, pool * (.48 + basin + grain), water);
+            float reeds = smoothstep(.6, 2.3, edge + wear);
+            vec3 pool = mix(vec3(.012,.048,.057), vec3(.087,.127,.056), reeds);
+            pool = mix(pool * (.48 + basin + grain), sky, .33 * reflection * (1.0 - reeds));
+            surface = mix(surface, pool, water);
             wet = water;
         }
     }
-    // Let the sky itself show through at the rim. Keep the centre opaque in the depth prepass.
-    vec3 rocks = texture(relief, (strata + bends * .3) / 62.0).rgb;
-    rocks.xy = vec2(.5) + mat2(vec2(.8,.6), vec2(-.6,.8)) * (rocks.xy - vec2(.5));
-    NORMAL_MAP = mix(rocks, texture(relief, current).rgb, wet);
-    NORMAL_MAP_DEPTH = mix((.32 + .44 * detail) * (1.0 - .24 * lane), frozen ? .035 : .075, wet);
+    // Project the world-space texture axes onto the actual hillside. This also
+    // works for meshes with no tangent array and for the flat editor fallback.
+    vec2 rocks = texture(relief, (strata + bends * .3) / 62.0).xy - vec2(.5);
+    vec2 bump = mat2(vec2(.8,-.6), vec2(.6,.8)) * rocks;
+    if (river || coast || marsh) {
+        bump = mix(bump, texture(relief, current).xy - vec2(.5), wet);
+    }
+    float depth = mix((.32 + .44 * detail + .22 * ledge) * (1.0 - .24 * lane), frozen ? .035 : .075, wet);
+    vec3 offset = (VIEW_MATRIX * vec4(bump.x, .0, -bump.y, .0)).xyz;
+    NORMAL = normalize(NORMAL + (offset - NORMAL * dot(offset, NORMAL)) * (2.0 * depth));
     ROUGHNESS = mix(dry, frozen ? .42 : .29, wet);
     SPECULAR = .2 + .2 * wet;
-    ALBEDO = surface;
+    ALBEDO = surface * mix(COLOR.rgb, vec3(1.), wet);
     // Begin the fade beyond the last terraces and the channel following their curve.
     float rim = max(abs(p.x - 3.0) - half_rear, rear - p.y);
     ALPHA = 1.0 - smoothstep(16.0, 100.0, rim + wear * 6.0);

@@ -217,12 +217,18 @@ The layout root's optional `metadata/verges` is a PackedVector3Array. Each entry
 the X coordinate, spread in metres and Z coordinate of one shrub or outcrop. Leave
 the two reserved sites clear. The layout's town type determines the species or stone.
 
-Use the painting for the far skyline behind two layers of terrain (ADR-827).
+Use the painting for the far skyline behind four layers of terrain (ADR-828).
 `TownRidges` shapes the valley and its haze. `TownCascades` places the Haven
 waterfall and Inferno lava spill on the left bank. When changing a bank, match
 the channel in `town_ground.gdshader` and the dry interval in `TownLanes.BanksAt`.
 Check the outlets from both turn limits. `TownUnderstory` scatters low cover and
 stone using the road and plot masks. Keep tall scenery outside door and roof sightlines.
+
+`TownRelief` grades the continuous ground into the authored plot elevations,
+leaving room for both stair runs. The lanes follow the resulting surface.
+Use `TownLanes.Height(x, z)` to seat new scenery on the rendered triangles.
+Leave water and bridge geometry at their surveyed levels. Inspect the joins between
+the high terraces and the ground from both sides of town.
 
 Keep Bestiary’s Shell Wall at (0, 0, 8.6) in fort space. `TownHallSteps` connects
 the separate hall to its street. Supply the lower end of the castle approach in

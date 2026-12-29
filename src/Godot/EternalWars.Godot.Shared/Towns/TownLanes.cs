@@ -26,6 +26,9 @@ internal sealed class TownLanes
     private readonly int[] _next = new int[Width * Depth];
     private readonly PriorityQueue<int, int> _queue = new();
     private readonly List<(Vector2 Door, float Radius)> _doors = [];
+    private readonly TownRelief _relief = new();
+
+    internal float Height(float x, float z) => _relief.Height(x, z);
 
     public void Paint(ShaderMaterial material, Node3D layout, string town, SceneryModels models)
     {
@@ -73,13 +76,23 @@ internal sealed class TownLanes
             Connect(door, radius);
         }
 
+        _relief.Build(layout, town, material, Traffic);
         TownUnderstory.Dress(layout, town, this);
         TownWoodland.Groves(layout, town, models, this);
+        TownForest.Dress(layout, town, this);
+        TownEscarpments.Dress(layout, town, this);
         using var image = Image.CreateFromData(Width * Samples, Depth * Samples, false, Image.Format.Rg8, _pixels);
         using var texture = ImageTexture.CreateFromImage(image);
         material.SetShaderParameter("lanes", texture);
         var offset = new Vector2(.5f / Samples, .5f / Samples) - Origin;
         material.SetShaderParameter("lane_uv", new Vector4(1f / Width, 1f / Depth, offset.X / Width, offset.Y / Depth));
+    }
+
+    private float Traffic(Vector2 p)
+    {
+        int x = Mathf.RoundToInt(p.X - Origin.X), z = Mathf.RoundToInt(p.Y - Origin.Y);
+        if (x < 0 || x >= Width || z < 0 || z >= Depth) return 0;
+        return _pixels[(z * Width * Samples + x) * Samples * 2] / 255f;
     }
 
     // Sample in metres. The cost grid also contains the two unpainted reserve plots.

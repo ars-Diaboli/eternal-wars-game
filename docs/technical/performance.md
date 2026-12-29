@@ -226,7 +226,7 @@ lock in the history folder). `-DryRun` (or `-WhatIf`) prints the commands withou
 ## Town scene budget
 F3 in the game shows the rendering budget overlay (ADR-308) on every screen: the frame's triangles, draw calls (the shadow passes'
 share beside them), the game's video memory and the frame time (CPU and GPU), each against the town scene's budget (`TownSceneBudget`:
-1.5 M triangles, 2,000 draw calls with the depth pass and the shadow cascades counted, the [active game preset memory limit](#game-timing), 60 fps, or 40 on a Steam Deck), and the town
+3.2 M triangles in a town and 1.5 M elsewhere, 2,000 draw calls with the depth pass and the shadow cascades counted, the [active game preset memory limit](#game-timing), 60 fps, or 40 on a Steam Deck), and the town
 scene's opening time (a second). `--budget` starts with it shown and logs a `Budget [<town type>]: …` line every ten frames, and an
 error the first time a scene (the map, a battle, a town) is over the triangles, the draw calls or the video memory, which fails a smoke
 scenario (ADR-521);

@@ -3,70 +3,94 @@ using Godot;
 
 namespace EternalWars.Godot.Shared.Towns;
 
-/// <summary>Two continuous mountain slopes behind the playable site. The half-rings follow
-/// the orbit pivot so even at +/-25 degrees the view stays inside the returns. At 1440p,
-/// allow 50k triangles across the 2560 x ~400 px skyline, including treetops.</summary>
+/// <summary>
+/// Four mountain ranges around the town's orbit pivot, covering both returns at +/-25 degrees.
+/// At 1440p allow 245k triangles total for the 2560 x ~500 px backdrop. Forests trade
+/// six rows per slope for up to 10,200 distant crowns. One opaque surface without shadows.
+/// </summary>
 internal static class TownRidges
 {
-    private const int Columns = 464, Rows = 18;
+    private const int Columns = 850, Layers = 4;
+    private const int TreesPerColumn = 4;
 
     private readonly record struct Range(string Stone, string Cover, string Haze, float Relief,
         float Terraces, float Trees, int Seed);
 
     private static Range Palette(string town) => town switch
     {
-        TownIds.Haven => new("516168", "203f39", "b3c9de", 1f, 0f, .9f, 13),
-        TownIds.Sylvan => new("525d47", "2e502f", "b4d7b2", .85f, .1f, 1f, 31),
-        TownIds.Academy => new("505e72", "9eb2c7", "a1b9d1", .93f, .12f, 0f, 47),
-        TownIds.Necropolis => new("393540", "484550", "868492", .94f, .42f, 0f, 59),
-        TownIds.Inferno => new("382a2a", "292021", "986559", 1.06f, .55f, 0f, 67),
-        TownIds.Dungeon => new("2a263c", "493e5b", "605382", 1.12f, .25f, 0f, 73),
-        TownIds.Stronghold => new("854523", "ac6535", "cf966a", .94f, .93f, 0f, 83),
-        TownIds.SwampBestiary => new("484e40", "213c2c", "9fb7a5", .68f, .05f, .87f, 97),
+        TownIds.Haven => new("555b61", "293e30", "aec5df", 1f, 0f, .9f, 13),
+        TownIds.Sylvan => new("494f43", "244127", "b3ceab", .91f, .08f, 1f, 31),
+        TownIds.Academy => new("748298", "93a8c1", "b3c2d5", 1.0f, .04f, 0f, 47),
+        TownIds.Necropolis => new("302f39", "44434f", "888797", .96f, .21f, 0f, 59),
+        TownIds.Inferno => new("32272a", "241c21", "a46e62", .95f, .68f, 0f, 67),
+        TownIds.Dungeon => new("201e2e", "39324d", "625383", .93f, .19f, 0f, 73),
+        TownIds.Stronghold => new("793c23", "ac6535", "d7a375", .94f, .95f, 0f, 83),
+        TownIds.SwampBestiary => new("343e39", "213c2c", "526d60", .56f, .05f, .99f, 97),
         _ => new("565860", "424b40", "aab9cf", 1f, 0f, .35f, 7)
     };
+
+    // Radius from the centre of orbit, rise of the passes in metres, range offset.
+    // Successive watersheds alternate direction rather than tracing the front silhouette.
+    private readonly record struct Belt(float Foot, float Crest, float Pass, float Shift);
+    private static readonly Belt[] Belts =
+    [
+        new(361, 480, 17, -.08f), new(485, 637, 39, .09f),
+        new(647, 817, 61, -.13f), new(831, 1024, 87, .04f),
+    ];
 
     public static void Dress(Node3D layout, string town)
     {
         var range = Palette(town);
-        const int terrain = 2 * (Columns + 1) * (Rows + 1);
-        int crowns = range.Trees > 0 ? 2 * Columns * 5 : 0;
-        var vertices = new List<Vector3>(terrain + crowns * 4);
+        int rows = range.Trees > 0 ? 26 : 32;
+        int terrain = Layers * (Columns + 1) * (rows + 1);
+        int crowns = range.Trees > 0 ? (Layers - 1) * Columns * TreesPerColumn : 0;
+        var vertices = new List<Vector3>(terrain + crowns * 8);
         var uvs = new List<Vector2>(vertices.Capacity);
-        var indices = new List<int>(12 * Columns * Rows + crowns * 9);
-        for (int layer = 0; layer < 2; layer++)
+        var indices = new List<int>(6 * Layers * Columns * rows + crowns * 18);
+        for (int layer = 0; layer < Layers; layer++)
         {
             int start = vertices.Count;
+            var belt = Belts[layer];
             for (int i = 0; i <= Columns; i++)
             {
-                float angle = (i / (float)Columns - .5f) * 3.4f;
+                float angle = (i / (float)Columns - .5f) * 3.14f;
                 var ray = new Vector3(Mathf.Sin(angle), 0, -Mathf.Cos(angle));
-                float u = angle * 4.3f + range.Seed + 29f * layer;
-                float shoulder = Mathf.SmoothStep(.15f, .75f, Mathf.Abs(angle));
-                float crest = Noise(u, 0);
-                float height = (layer == 0 ? 39 + shoulder * 19 : 73 + shoulder * 24)
-                    + (crest * 18 + Noise(u * 3, 0) * 7 + Noise(u * 12, 0) * 2.8f) * (1 + layer * .64f);
-                height *= range.Relief;
-                for (int j = 0; j <= Rows; j++)
+                float u = angle * 5.3f + range.Seed + 29f * layer;
+                float height = Skyline(town, angle, layer, belt, u) * range.Relief;
+                bool alpine = town == TownIds.Academy || (town == TownIds.Haven && layer == 3);
+                if (alpine)
                 {
-                    float t = j / (float)Rows;
-                    float r = (layer == 0 ? 356 + t * 153 : 555 + t * 283)
-                        + t * (Noise(u * 1.6f, t) * 36 + Noise(u * 7, t * 4) * 11);
-                    float y = height * t + Mathf.Sin(t * Mathf.Pi) *
-                        (Noise(u * 2.5f, t * 3) * 13 + Noise(u * 7, t * 6) * 6 + Noise(u * 17, t * 9) * 3);
-                    float step = y / 16f;
-                    y += range.Terraces * 16 * (Mathf.Floor(step) + Mathf.SmoothStep(.32f, .68f, step - Mathf.Floor(step)) - step);
-                    vertices.Add(new Vector3(3, y - 11 * (1 - t), -165) + ray * r);
-                    uvs.Add(new Vector2(layer, 0));
+                    // Offset the peaks from one another and cut saddles between the snowfields.
+                    float peak = 1 - Mathf.Abs(Noise(u * 3.2f, 7) + .36f * Noise(u * 8, 4));
+                    height += 23 * (peak - .62f) + 5.5f * Noise(u * 21, 4) + 3 * Noise(u * 59, 2);
+                }
+                float radius = belt.Crest + 23 * Noise(u * 1.6f, 0) + 7 * Noise(u * 9, 0);
+                float lean = Noise(u, 3) * .78f;
+                for (int j = 0; j <= rows; j++)
+                {
+                    float t = j / (float)rows;
+                    float r = Mathf.Lerp(belt.Foot, radius, t);
+                    float y = Slope(height, u, lean, t, range.Terraces);
+                    if (alpine)
+                    {
+                        // Shift the spine across the slope as we descend. Keep the crest and foot fixed.
+                        float fan = Mathf.Sin(t * Mathf.Pi);
+                        float rib = u * 9 + lean * 5 * t;
+                        r += fan * (14 * Noise(rib, t * 5) + 5 * Noise(rib * 4, t * 11));
+                        y += fan * (9 * Noise(rib * 1.4f, t * 4) + 4 * Noise(rib * 3, t * 12));
+                    }
+                    vertices.Add(new Vector3(3, y, -165) + ray * r);
+                    uvs.Add(new Vector2(layer / (Layers - 1f), 0));
                     if (i == 0 || j == 0) continue;
-                    int d = vertices.Count - 1, b = d - Rows - 1;
-                    indices.AddRange([b - 1, b, d, b - 1, d, d - 1]);
+                    int d = vertices.Count - 1, b = d - rows - 1;
+                    Triangle(indices, b - 1, b, d);
+                    Triangle(indices, b - 1, d, d - 1);
                 }
             }
 
-            if (range.Trees > 0)
+            if (range.Trees > 0 && layer < Layers - 1)
             {
-                Canopy(range, town == TownIds.Haven, layer, start, vertices, uvs, indices);
+                Canopy(range, town == TownIds.Haven, layer, rows, start, vertices, uvs, indices);
             }
         }
 
@@ -83,13 +107,64 @@ internal static class TownRidges
         mat.SetShaderParameter("cover", new Color(range.Cover));
         mat.SetShaderParameter("haze", new Color(range.Haze));
         mat.SetShaderParameter("volcanic", town == TownIds.Inferno);
-        mat.SetShaderParameter("snowline", town == TownIds.Haven ? 109f : town == TownIds.Academy ? 65f : 400f);
+        mat.SetShaderParameter("cavern", town == TownIds.Dungeon);
+        mat.SetShaderParameter("terracing", range.Terraces);
+        mat.SetShaderParameter("snowline", town == TownIds.Haven ? 114f : town == TownIds.Academy ? 44f : 400f);
         mat.SetShaderParameter("cliff", GD.Load<Texture2D>("res://shared/textures/terrain/cliff.png"));
         layout.AddChild(new MeshInstance3D
         {
             Name = "DistantRidges", Mesh = mesh, MaterialOverride = mat,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
         });
+    }
+
+    // The asymmetric passes and headlands are composed from the hero view. Smaller
+    // faults cut across them at independent scales. No gameplay building sits on this mesh.
+    private static float Skyline(string town, float angle, int layer, Belt belt, float u)
+    {
+        float a = angle + belt.Shift + .023f * Noise(u * 3, 5);
+        float hills = Noise(u, 1) * 11 + Noise(u * 2.8f, 4) * 6;
+        float faults = (1 - Mathf.Abs(Noise(u * 6, 2))) * 6 + Noise(u * 15, 3) * 2.7f + Noise(u * 37, 1);
+        float outcrop = Noise(u * 1.65f, 3) + .36f * Noise(u * 4, 8);
+        float rise = town switch
+        {
+            // A low inlet beneath the western waterfall. The spruce-covered spur rises east.
+            TownIds.Haven => 46 * Hill(a, .79f, .43f) + 32 * Hill(a, -.81f, .41f)
+                + (layer == 3 ? Hill(a, -.27f, .32f) * (22 + 39 * (1 - Mathf.Abs(outcrop)) + faults) : 0),
+            TownIds.Sylvan => 33 * Hill(a, -.55f, .41f) + 42 * Hill(a, .87f, .56f) + 9 * outcrop,
+            TownIds.Academy => 28 * Hill(a, -.73f, .45f) + 19 * Hill(a, .46f, .42f)
+                + 26 * (1 - Mathf.Abs(outcrop)) + faults * .42f - 24 * Hill(a, .12f, .26f),
+            TownIds.Necropolis => 22 * Hill(a, -.65f, .4f) + 31 * Hill(a, .64f, .26f)
+                + 22 * Mathf.SmoothStep(.22f, .84f, outcrop),
+            TownIds.Inferno => 35 * Hill(a, .82f, .51f) + 40 * Mathf.SmoothStep(.39f, .72f, -a)
+                + (layer == 3 ? 32 * Hill(angle, -.4f, .23f) - 19 * Hill(angle, -.4f, .1f) : 0),
+            TownIds.Dungeon => 29 * Hill(a, -.83f, .43f) + 33 * Hill(a, .54f, .29f)
+                + 46 * Mathf.Pow(Mathf.Max(0, 1 - Mathf.Abs(outcrop * 2)), 3),
+            TownIds.Stronghold => 39 * Mathf.SmoothStep(.02f, .26f, outcrop)
+                + 14 * Mathf.SmoothStep(.48f, .58f, Mathf.Abs(a)) - .58f * (faults + hills),
+            TownIds.SwampBestiary => 23 * Hill(a, .57f, .35f) + 24 * Mathf.SmoothStep(.3f, .76f, outcrop),
+            _ => 0
+        };
+
+        return Mathf.Max(7f, belt.Pass + rise + hills + faults);
+    }
+
+    private static float Hill(float a, float centre, float width) =>
+        1 - Mathf.SmoothStep(0, width, Mathf.Abs(a - centre));
+
+    private static float Slope(float height, float u, float lean, float t, float terraces)
+    {
+        // Follow a main gully downslope, then break it into narrower tributaries. The
+        // small channels affect the flanks more than the skyline or the foot of the cliff.
+        float fold = u + (1 - t) * lean + .087f * Noise(u * 2.1f, 2 * t);
+        float gullies = Mathf.Abs(Noise(fold * 4, t * 1.6f)) * 14
+            + Mathf.Abs(Noise(fold * 11, t * 3)) * 7 + Noise(fold * 24, t * 7) * 2.6f;
+        float y = Mathf.Lerp(-13, height, t) + t * (1 - t) * 4 *
+            (Noise(u * 1.7f, t * 2) * 13 + gullies - 8);
+        if (terraces == 0) return y;
+        float shelf = y / 22;
+        float fraction = shelf - Mathf.Floor(shelf);
+        return y + terraces * 22 * (Mathf.SmoothStep(.36f, .64f, fraction) - fraction);
     }
 
     // Area-weighted slope for the broad light on each shoulder. The shader blends
@@ -114,29 +189,49 @@ internal static class TownRidges
         return normals;
     }
 
-    private static void Canopy(Range range, bool spruce, int layer, int start,
+    private static void Canopy(Range range, bool spruce, int layer, int rows, int start,
         List<Vector3> vertices, List<Vector2> uvs, List<int> indices)
     {
-        // Root small groups directly on sampled vertices so no crowns float above the ridge.
         for (int i = 0; i < Columns; i++)
-        for (int k = 0; k < 5; k++)
         {
-            float n = Hash(i + range.Seed, k + layer * 6);
-            if (n > range.Trees) continue;
-            int row = k == 0 ? Rows : 3 + (int)((Rows - 3) * Hash(i, k));
-            var root = vertices[start + i * (Rows + 1) + row];
-            float h = (3 + 6 * n) * (1f - .28f * layer);
-            float w = h * (spruce ? .19f : .36f);
-            int a = vertices.Count;
-            vertices.Add(root + Vector3.Up * h);
-            for (int j = 0; j < 3; j++)
+            float stand = Noise(i * .056f, layer + range.Seed);
+            for (int k = 0; k < TreesPerColumn; k++)
             {
-                float theta = j * Mathf.Tau / 3 + n;
-                vertices.Add(root + new Vector3(Mathf.Sin(theta) * w, -2, Mathf.Cos(theta) * w));
+                if (Hash(i + range.Seed, k + layer * 6) > range.Trees + stand * .44f) continue;
+                // Stagger the roots on the mesh, keeping groups on the crest and in clearings.
+                int row = k == 0 ? rows : 3 + (int)((rows - 3) * Hash(i, k));
+                int p = start + i * (rows + 1) + row;
+                float n = Hash(i + k, layer + 23);
+                var root = vertices[p].Lerp(vertices[p + rows + 1], n * .82f);
+                if (root.Y < 1f || spruce && root.Y > 92f) continue;
+                float h = (5 + 6 * n + 2 * stand) * (1f - .19f * layer);
+                float w = h * (spruce ? .23f : .45f);
+                int a = vertices.Count;
+                for (int tier = 0; tier < 2; tier++)
+                {
+                    vertices.Add(root + Vector3.Up * h * (tier == 0 ? .71f : 1f));
+                    float radius = tier == 0 ? w : w * .72f;
+                    for (int j = 0; j < 3; j++)
+                    {
+                        float theta = j * Mathf.Tau / 3 + n * 4 + tier;
+                        vertices.Add(root + new Vector3(Mathf.Sin(theta) * radius,
+                            tier == 0 ? -1.5f : .32f * h, Mathf.Cos(theta) * radius));
+                    }
+                    for (int j = 0; j < 4; j++) uvs.Add(new Vector2(layer / (Layers - 1f), .7f + .3f * n));
+                    Triangle(indices, a, a + 1, a + 2);
+                    Triangle(indices, a, a + 2, a + 3);
+                    Triangle(indices, a, a + 3, a + 1);
+                    a += 4;
+                }
             }
-            for (int j = 0; j < 4; j++) uvs.Add(new Vector2(layer, 1));
-            indices.AddRange([a, a + 1, a + 2, a, a + 2, a + 3, a, a + 3, a + 1]);
         }
+    }
+
+    private static void Triangle(List<int> indices, int a, int b, int c)
+    {
+        indices.Add(a);
+        indices.Add(b);
+        indices.Add(c);
     }
 
     private static float Noise(float x, float y)

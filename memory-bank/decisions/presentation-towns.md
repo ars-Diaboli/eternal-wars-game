@@ -16,7 +16,7 @@
 | [302](#adr-302-town-screen-step-3-task-4-the-town-camera-turned-25-round-the-town-and-zoomed-in-two-steps-by-the-lens-easing-toward-a-building-behind-its-window-town-14-adr-292-2026-11-22) | Town screen step 3, task 4: the town camera, turned ±25° round the town and zoomed in two steps by the lens, easing toward a building behind its window (TOWN-14, ADR-292, 2026-11-22) | implemented |
 | [304](#adr-304-town-screen-step-3-tasks-5-and-6-the-bronze-outline-picking-unused-land-the-ring-of-plots-show-in-town-and-the-construction-scene-town-14-town-15-adr-090-adr-292-2026-11-23) | Town screen step 3, tasks 5 and 6: the bronze outline, picking unused land, the ring of plots, "Show in town" and the construction scene (TOWN-14, TOWN-15, ADR-090, ADR-292, 2026-11-23) | implemented |
 | [306](#adr-306-town-screen-step-3-task-7-the-fade-through-black-into-the-hero-shot-and-the-layout-loaded-ahead-town-23-adr-090-adr-292-2026-11-23) | Town screen step 3, task 7: the fade through black into the hero shot and the layout loaded ahead (TOWN-23, ADR-090, ADR-292, 2026-11-23) | implemented; partly superseded by ADR-558 |
-| [308](#adr-308-town-screen-step-3-task-8-the-budget-overlay-the-town-scenes-budget-set-and-a-layouts-resources-let-go-town-23-adr-294-adr-306-2026-11-23) | Town screen step 3, task 8: the budget overlay, the town scene's budget set and a layout's resources let go (TOWN-23, ADR-294, ADR-306, 2026-11-23) | implemented; partly superseded by ADR-558 |
+| [308](#adr-308-town-screen-step-3-task-8-the-budget-overlay-the-town-scenes-budget-set-and-a-layouts-resources-let-go-town-23-adr-294-adr-306-2026-11-23) | Town screen step 3, task 8: the budget overlay, the town scene's budget set and a layout's resources let go (TOWN-23, ADR-294, ADR-306, 2026-11-23) | implemented, partly superseded by ADR-558 and ADR-828 |
 | [481](#adr-481-the-taverns-portraits-and-the-picked-heros-sheet-the-hero-screens-formation-as-radio-buttons-owner-adr-296-adr-407-2026-12-05) | The tavern's portraits and the picked hero's sheet; the hero screen's formation as radio buttons (owner, ADR-296, ADR-407, 2026-12-05) | partly superseded by ADR-692 and ADR-784 |
 | [497](#adr-497-towns-fill-their-7--7-footprint-a-cut-cornered-curtain-wall-a-set-back-gatehouse-a-citadel-a-landmark-per-faction-and-streets-drawn-at-93--so-no-piece-reaches-a-free-cell-owner-adr-492-2026-12-05) | Towns fill their 7 × 7 footprint: a cut-cornered curtain wall, a set-back gatehouse, a citadel, a landmark per faction and streets, drawn at 93 % so no piece reaches a free cell (owner, ADR-492, 2026-12-05) | implemented |
 | [500](#adr-500-the-taverns-sheet-is-the-hero-screens-card-the-hero-as-hiring-brings-it-its-skills-as-tiles-its-spells-artifacts-and-army-owner-adr-481-2026-12-06) | The tavern's sheet is the hero screen's card: the hero as hiring brings it, its skills as tiles, its spells, artifacts and army (owner, ADR-481, 2026-12-06) | implemented |
@@ -30,6 +30,7 @@
 | [784](#adr-784-keep-tavern-hiring-visible-at-720p-2026-12-27) | Keep Tavern hiring visible at 720p (2026-12-27) | implemented |
 | [826](#adr-826-widen-the-far-side-of-the-town-and-scale-the-castle-to-its-streets-2026-12-28) | Widen the far side of the town and scale the castle to its streets (2026-12-28) | implemented |
 | [827](#adr-827-layer-town-landscapes-around-the-playable-plots-2026-12-29) | Layer town landscapes around the playable plots (2026-12-29) | implemented |
+| [828](#adr-828-grade-the-town-terrain-and-allow-32-million-triangles-per-town-2026-12-29) | Grade the town terrain and allow 3.2 million triangles per town (2026-12-29) | implemented |
 
 ### ADR-246: Town screen overhaul: a 3D town scene with full town windows, planned in six steps (owner, ADR-050, ADR-114, ADR-223, 2026-11-20)
 **Status**: accepted (the direction and the plan); nothing built. Supersedes ADR-050's "the town screen is 2D, also in the 3D game"
@@ -302,7 +303,7 @@ TOWN-15 is ADR-291. The plan's step-by-step implementation is in its [roadmap](.
   (a route to Mosswatch loads Sylvan's layout in place of Haven's; the walk in opens it loaded).
 
 ### ADR-308: Town screen step 3, task 8: the budget overlay, the town scene's budget set and a layout's resources let go (TOWN-23, ADR-294, ADR-306, 2026-11-23)
-**Status**: implemented; its one kept layout amended by ADR-558 (layouts kept as memory allows); the measurement on the reference PC and on the Deck waits for those machines. The [town screen plan](../../docs/papers/town-screen-plan.md#implementation-plan)'s step 3, task 8.
+**Status**: implemented. ADR-558 amended the single layout limit to keep as many layouts as memory allows. The triangle budget per town frame is superseded by ADR-828. The measurement on the reference PC and on the Deck waits for those machines. The [town screen plan](../../docs/papers/town-screen-plan.md#implementation-plan)'s step 3, task 8.
 
 - **The overlay**: `BudgetOverlay`, a canvas layer over every screen in the game app, shows the frame's triangles, draw calls (with the shadow
   passes' share), the game's video memory and the frame time (the slower of the processor's and the graphics card's, each shown) against
@@ -554,3 +555,19 @@ Carry the landscape into the streets with local rock, shorelines and low
 cover. Reserve the strongest movement for the edges of the view so the
 buildings stay recognisable. Build the scenery once per layout and check
 the [rendered views](../../docs/papers/town-models/README.md) against the town frame budget.
+
+### ADR-828: Grade the town terrain and allow 3.2 million triangles per town (2026-12-29)
+
+**Status**: implemented
+
+Build a continuous [town surface](../../docs/technical/content-authoring.md#town-layouts)
+from the plot elevations, waterways and paths. Lead the eye from the lower streets
+through irregular hillside terraces to four overlapping ranges against the faction
+painting. Keep doors, turn limits and future sites usable. Fit plants, boulders and
+other ground details to the same surface the player sees.
+
+Allow the added terrain and architecture within a [3.2 million triangle budget](../../docs/technical/geometry.md#town-screen-models).
+Check the source buildings and the complete rendered frame independently. Include
+the cost of depth and shadows in the latter. Keep the two reserved plots, individual
+asset caps, non-town frame budgets and timing targets. This supersedes only the
+triangle totals in ADR-807 and ADR-308.

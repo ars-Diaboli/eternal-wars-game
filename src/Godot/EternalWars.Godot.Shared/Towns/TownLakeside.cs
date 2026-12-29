@@ -5,18 +5,17 @@ using Godot;
 namespace EternalWars.Godot.Shared.Towns;
 
 /// <summary>
-/// At 1440p the outer ridges cover about 900 × 170 px, the rocky shore 400 × 320
-/// (20k ceiling apiece), the ice or landing about 200 × 100 (14k ceiling).
-/// The two rock groups share a surface. Allow up to 126k for 42 spruces.
+/// At 1440p allow 28k triangles for the 900 × 170 px ridges, 49k for the
+/// 400 × 320 px rocky shore and 18k for the 200 × 140 px glacier.
+/// The groups share one surface. Allow up to 153k for 51 spruces.
 /// </summary>
 internal static class TownLakeside
 {
-    public static void Dress(Node3D layout, string townType, SceneryModels models)
+    public static void Dress(Node3D layout, string townType, SceneryModels models, TownLanes lanes)
     {
         if (townType is not (TownIds.Haven or TownIds.Academy)) return;
         var winter = townType == TownIds.Academy;
-        using var stone = new SurfaceTool();
-        stone.Begin(Mesh.PrimitiveType.Triangles);
+        var stone = new Stone();
         Skyline(stone, winter);
         Shore(stone, winter);
         if (winter) Icefall(stone);
@@ -25,15 +24,11 @@ internal static class TownLakeside
         finish.SetShaderParameter("shelf", new Color(winter ? "c4d2e0" : "798645"));
         finish.SetShaderParameter("cover", winter ? .53f : .38f);
         finish.SetShaderParameter("bedding", .72f);
-        stone.SetMaterial(finish);
-        layout.AddChild(new MeshInstance3D
-        {
-            Name = "Lakeside", Mesh = stone.Commit(), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        });
-        Groves(layout, models, winter);
+        stone.Add(layout, "Lakeside", finish);
+        Groves(layout, models, winter, lanes);
     }
 
-    private static void Groves(Node3D layout, SceneryModels models, bool winter)
+    private static void Groves(Node3D layout, SceneryModels models, bool winter, TownLanes lanes)
     {
         if (models.BattleProp("tree_engelmann_spruce") is not { } trees) return;
         if (winter) trees = models.SnowCovered(trees);
@@ -43,6 +38,7 @@ internal static class TownLakeside
             if (!winter && x >= 40 && z > -300) x += 25;
             var foot = new Vector3(x, -.14f, z);
             foot.X = Mathf.Max(foot.X, Bank(foot.Z, winter) + 1.5f);
+            foot.Y += lanes.Height(foot.X, foot.Z);
             places.Add(TownWoodland.Place(trees, foot, height * .48f, height, x + z));
         }
 
@@ -111,11 +107,21 @@ internal static class TownLakeside
             ShorePine(-45, 4, 5);
         }
 
+        // Slender silhouettes above the shoulders of the inlet, below the Griffin and Dwarf doors.
+        ShorePine(-317, 6, 25);
+        ShorePine(-310, 5, 18);
+        ShorePine(-301, 3, 26);
+        ShorePine(-296, 5, 14);
+        ShorePine(-236, 5, 19);
+        ShorePine(-232, 4, 17);
+        ShorePine(-228, 6, 9);
+        ShorePine(-107, 3, 8);
+        ShorePine(-104, 4, 6);
         TownWoodland.Plant(layout, trees, places);
     }
 
     // Let the painted mountains show through the two saddles behind the spires.
-    private static void Skyline(SurfaceTool surface, bool winter)
+    private static void Skyline(Stone surface, bool winter)
     {
         ReadOnlySpan<(float X, float Z, float Width, float Height)> spurs =
         [
@@ -150,7 +156,7 @@ internal static class TownLakeside
     // The lanes stop two metres inland.
     private static float Bank(float z, bool winter) => TownLanes.BanksAt(winter ? TownIds.Academy : TownIds.Haven, z).Left - 2;
 
-    private static void Shore(SurfaceTool surface, bool winter)
+    private static void Shore(Stone surface, bool winter)
     {
         var rock = new Color(winter ? "7494ab" : "756e5e");
         var top = new Color(winter ? "dceef4" : "939557");
@@ -163,6 +169,18 @@ internal static class TownLakeside
             if (i < 0) size *= .72f;
             else if (winter && z > -30) size *= .37f;
             var centre = new Vector2(Bank(z, winter) - .6f, z);
+            // Low reefs extend the wooded points into the water. Fan the ends
+            // out into scattered teeth to break up the straight shoreline.
+            if (z < -28 && i % 4 == 0)
+            {
+                for (var k = 0; k < 10; k++)
+                {
+                    var n = i * 31 + k;
+                    var shoulder = centre + new Vector2(-1.35f * k, (Noise(n + 23) - .5f) * 9);
+                    var scale = (.21f + .38f * Noise(n + 7)) * (10 - k);
+                    Crag(surface, shoulder, scale, scale * (.28f + .41f * Noise(n)), rock, top, n);
+                }
+            }
             for (var j = 0; j < 8; j++)
             {
                 var seed = 12 * i + j;
@@ -175,7 +193,7 @@ internal static class TownLakeside
         }
     }
 
-    private static void Icefall(SurfaceTool surface)
+    private static void Icefall(Stone surface)
     {
         var ice = new Color("6ab0cc");
         var crust = new Color("d7f5ff");
@@ -189,6 +207,17 @@ internal static class TownLakeside
         {
             float radius = (i < 6 ? 4.7f : 1.15f) + 1.7f * Noise(i + 8);
             Crag(surface, floes[i], radius, .19f + .21f * Noise(i), ice, crust, i);
+        }
+
+        // Turquoise fractures and loose snowy slabs around the advancing ice tongue.
+        for (var i = 0; i < 145; i++)
+        {
+            var t = Noise(3 * i);
+            var z = -202 + 53 * Noise(i + 11);
+            var x = Bank(z, true) - 46 * t;
+            var radius = .72f + 4.7f * Noise(i - 8) * (1 - .5f * t);
+            var height = .16f + .58f * radius * Mathf.Pow((-149 - z) / 53, 3);
+            Crag(surface, new(x, z), radius, height, ice.Darkened(.22f * Noise(i)), crust, i + 527);
         }
 
         // Split the frozen cascade into vertical ribs, then a fan of broken ice.
@@ -241,49 +270,88 @@ internal static class TownLakeside
         });
     }
 
-    private static float Noise(float seed) => .5f + .5f * Mathf.Sin(seed * 32.43f + 1.4f);
+    private static float Noise(float seed) => Mathf.PosMod(Mathf.Sin(seed * 32.43f + 1.4f) * 1417, 1f);
 
-    // Seven irregular radial sections, with an inclined shoulder and a distinct cap.
-    private static void Crag(SurfaceTool surface, Vector2 centre, float radius, float height,
-        Color rock, Color cap, float seed)
+    // One array upload per shore or headland instead of a native call per vertex attribute.
+    internal sealed class Stone
     {
-        const int Sides = 7;
-        Span<Vector3> corners = stackalloc Vector3[Sides * 3];
-        var lean = Vector2.FromAngle(seed) * (.28f * radius);
+        private readonly List<Vector3> _points = [];
+        private readonly List<Vector3> _normals = [];
+        private readonly List<Color> _paint = [];
+
+        public void Add(Node3D layout, string name, ShaderMaterial finish)
+        {
+            using var arrays = new global::Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex] = _points.ToArray();
+            arrays[(int)Mesh.ArrayType.Normal] = _normals.ToArray();
+            arrays[(int)Mesh.ArrayType.Color] = _paint.ToArray();
+            using var mesh = new ArrayMesh();
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            mesh.SurfaceSetMaterial(0, finish);
+            layout.AddChild(new MeshInstance3D
+            {
+                Name = name, Mesh = mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+        }
+
+        public void Face(Vector3 a, Vector3 b, Vector3 c, Color tint)
+        {
+            var normal = (c - a).Cross(b - a).Normalized();
+            Vertex(a);
+            Vertex(b);
+            Vertex(c);
+
+            void Vertex(Vector3 p)
+            {
+                _points.Add(p);
+                _normals.Add(normal);
+                _paint.Add(tint);
+            }
+        }
+    }
+
+    // Five rings define the foot, projecting ledge, joint and broken shoulder.
+    internal static void Crag(Stone surface, Vector2 centre, float radius, float height,
+        Color rock, Color cap, float seed, bool basalt = false)
+    {
+        const int Sides = 8;
+        Span<Vector3> corners = stackalloc Vector3[Sides * 5];
+        var lean = Vector2.FromAngle(seed) * (basalt ? .08f : .31f) * radius;
+        var joint = .24f + .34f * Noise(seed - 5);
+        var flat = height < radius * .28f;
         for (var i = 0; i < Sides; i++)
         {
             var direction = Vector2.FromAngle(seed + i * Mathf.Tau / Sides);
-            var ray = direction * (radius * (.83f + .36f * Noise(seed + i)));
-            corners[i] = Point(centre + ray * 1.35f, -.18f);
-            corners[i + Sides] = Point(centre + ray + lean * .6f, height * (.41f + .23f * Noise(seed - i)));
-            corners[i + 2 * Sides] = Point(centre + ray * .56f + lean, height * (.73f + .22f * Noise(seed + 3 * i)));
+            var ray = direction * (radius * (.79f + .32f * Noise(seed + i)));
+            var cleft = .12f * Noise(seed - i);
+            var lip = centre + lean * .47f;
+            corners[i] = Point(centre + ray * (basalt || flat ? 1.08f : 1.45f), -.35f);
+            corners[i + Sides] = Point(lip + ray * (1.13f - cleft), height * (joint + cleft));
+            corners[i + 2 * Sides] = Point(lip + ray * .87f, height * (joint + cleft + .056f));
+            corners[i + 3 * Sides] = Point(centre + lean + ray * (.96f - cleft), height * (.78f + .1f * Noise(seed + 3 * i)));
+            corners[i + 4 * Sides] = Point(centre + lean + ray * (flat ? .82f : .57f), height * (.99f - cleft));
         }
-
         for (var i = 0; i < Sides; i++)
         {
             var next = (i + 1) % Sides;
-            var tint = rock.Darkened(.22f * Noise(seed + i));
-            for (var ring = 0; ring < 2; ring++)
+            var shade = rock.Darkened(.21f * Noise(seed + i));
+            for (var ring = 0; ring < 4; ring++)
             {
                 var a = ring * Sides + i;
                 var b = ring * Sides + next;
-                Face(corners[a], corners[b], corners[b + Sides], tint);
-                Face(corners[a], corners[b + Sides], corners[a + Sides], tint.Lightened(.036f));
-                tint = tint.Lerp(cap, .36f);
+                var tint = ring switch
+                {
+                    1 => shade.Darkened(.23f),
+                    3 => shade.Lerp(cap, flat ? .88f : .52f),
+                    _ => shade
+                };
+                surface.Face(corners[a], corners[b], corners[b + Sides], tint);
+                surface.Face(corners[a], corners[b + Sides], corners[a + Sides], tint.Lightened(.024f));
             }
-
-            Face(Point(centre + lean, height), corners[i + 2 * Sides], corners[next + 2 * Sides], cap);
+            surface.Face(Point(centre + lean, height), corners[i + 4 * Sides], corners[next + 4 * Sides], cap);
         }
 
         static Vector3 Point(Vector2 p, float y) => new(p.X, y, p.Y);
-
-        void Face(Vector3 a, Vector3 b, Vector3 c, Color color)
-        {
-            surface.SetNormal((c - a).Cross(b - a).Normalized());
-            surface.SetColor(color);
-            surface.AddVertex(a);
-            surface.AddVertex(b);
-            surface.AddVertex(c);
-        }
     }
 }

@@ -5,8 +5,8 @@ namespace EternalWars.Godot.Shared.Towns;
 
 /// <summary>
 /// A spring in the cliffs of Haven and a broken basalt spillway in Inferno.
-/// At 1440p the headland fills about 300 × 400 px. Allow 20k triangles of
-/// stone (35 per pillar) and 4k for the falls and spray on the near faces.
+/// At 1440p the headland fills about 300 × 400 px. Allow 28k for Haven's
+/// headland and pines or 88k for three volcanic steps, plus 8k for flow and mist.
 /// </summary>
 internal static class TownCascades
 {
@@ -14,23 +14,22 @@ internal static class TownCascades
     {
         if (town is not (TownIds.Haven or TownIds.Inferno)) return;
         var lava = town == TownIds.Inferno;
-        using var stone = new SurfaceTool();
+        var stone = new TownLakeside.Stone();
         using var falls = new SurfaceTool();
-        stone.Begin(Mesh.PrimitiveType.Triangles);
         falls.Begin(Mesh.PrimitiveType.Triangles);
 
         // Each pair marks the stream entering a ledge and hitting the pool below.
         // The brow of the cliff is set back from the splash to expose the drop.
         if (lava)
         {
-            Ledge(new(-232, 60, -375), new(-210, 37, -334), 10, 4);
-            Ledge(new(-210, 37, -334), new(-206, 15, -293), 15, 5);
-            Ledge(new(-206, 15, -293), new(-179, .3f, -250), 8, 8);
+            Ledge(new(-232, 57, -375), new(-210, 36, -334), 7, 4);
+            Ledge(new(-210, 36, -334), new(-206, 15, -293), 9, 5);
+            Ledge(new(-206, 15, -293), new(-179, .3f, -250), 6, 8);
         }
         else
         {
-            Ledge(new(-236, 64, -368), new(-210, 17, -309), 13, 12);
-            Ledge(new(-210, 17, -309), new(-185, .3f, -270), 18, 19);
+            Ledge(new(-232, 43, -368), new(-207, 10, -309), 6, 12);
+            Ledge(new(-207, 10, -309), new(-185, .3f, -270), 9, 19);
         }
 
         using var rock = TownGround.Rock();
@@ -39,17 +38,13 @@ internal static class TownCascades
         rock.SetShaderParameter("bedding", lava ? 0f : .52f);
         using var flow = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/town_cascade.gdshader") };
         flow.SetShaderParameter("lava", lava);
-        Add(stone, rock, "Headland");
-        Add(falls, flow, lava ? "LavaFalls" : "Waterfalls");
-
-        void Add(SurfaceTool surface, Material material, string name)
+        stone.Add(layout, "Headland", rock);
+        falls.SetMaterial(flow);
+        layout.AddChild(new MeshInstance3D
         {
-            surface.SetMaterial(material);
-            layout.AddChild(new MeshInstance3D
-            {
-                Name = name, Mesh = surface.Commit(), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            });
-        }
+            Name = lava ? "LavaFalls" : "Waterfalls", Mesh = falls.Commit(),
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        });
 
         void Ledge(Vector3 start, Vector3 basin, float width, int seed)
         {
@@ -67,15 +62,33 @@ internal static class TownCascades
                     var p = centre + new Vector3(j * 5, 0, Noise(n) * 3 - 3.5f);
                     if (offset > 1)
                     {
-                        var crest = (j < 0 ? 1.32f : .91f) - .17f * (offset - 2);
-                        p.Y *= crest * (.78f + .44f * Noise(n + 51)) * (1 - .41f * t * t);
+                        var crest = (j < 0 ? 1.03f : .81f) - .16f * (offset - 2);
+                        p.Y *= crest * (.81f + .33f * Noise(n + 51)) * (1 - .33f * t * t);
                         p.Y += 4 * Noise(n - 13);
                         p.Z += (20 * Noise(n + 46) - 7) * t;
                     }
                     else p.Y -= 1.2f + Noise(n);
                     // Leave the Hell Charger platform and its approach clear below the last lip.
                     if (lava && p.X > -173 && p.Z > -285) continue;
-                    Pillar(stone, p, 4.5f + 2.8f * Noise(n - 16), lava, n);
+                    var radius = 4.5f + 2.8f * Noise(n - 16);
+                    Pillar(stone, p, radius, lava, n);
+                    if (lava)
+                    {
+                        // Fused columns break into smaller lengths of hot clinker, staggered out of line.
+                        for (var k = 0; k < 3; k++)
+                        {
+                            var chip = n * 13 + k;
+                            var ray = Vector2.FromAngle(chip) * radius;
+                            var toe = p + new Vector3(ray.X, 0, ray.Y + 3);
+                            toe.Y *= .25f + .65f * Noise(chip);
+                            Pillar(stone, toe, radius * (.26f + .39f * Noise(chip - 7)), true, chip);
+                        }
+                    }
+                    else if (offset >= 2 && i % 2 == 0)
+                    {
+                        var lean = Vector2.FromAngle(n) * (.31f * radius);
+                        Fir(stone, p + new Vector3(lean.X, -1, lean.Y), 6 + 9 * Noise(n), n);
+                    }
                 }
             }
 
@@ -89,15 +102,15 @@ internal static class TownCascades
             for (var i = 0; i < 6; i++)
             {
                 var drift = new Vector3(width * (Noise(seed + i) - .47f), 1.1f + 3 * Noise(seed - i), 2 + i);
-                var extent = new Vector3(width * .86f, 5 + 6 * Noise(i), 0);
+                var extent = new Vector3(width * 1.23f, 3 + 5 * Noise(i), 0);
                 Spray(falls, basin + drift, extent, i);
             }
         }
 
         void Ribbon(Vector3 a, Vector3 b, float w0, float w1, bool plunge)
         {
-            const int Rows = 10;
-            const int Columns = 6;
+            const int Rows = 24;
+            const int Columns = 14;
             for (var i = 0; i < Rows; i++)
             for (var j = 0; j < Columns; j++)
             {
@@ -115,7 +128,11 @@ internal static class TownCascades
                 var t = row / (float)Rows;
                 var p = a.Lerp(b, t);
                 if (plunge) p.Y = Mathf.Lerp(a.Y, b.Y, t * t);
-                p.X += (u - .5f) * Mathf.Lerp(w0, w1, t);
+                var curve = Mathf.Sin(t * Mathf.Pi);
+                var edge = Mathf.Abs(u - .5f);
+                var flute = curve * Mathf.Sin(u * 23 + t * 1.7f);
+                p.X += (u - .5f) * Mathf.Lerp(w0, w1, t) + curve * (plunge ? .46f : 1.06f);
+                p.Z += .43f * flute - 1.5f * edge * curve;
                 p.Z += .56f * Noise(column) + .27f * Mathf.Sin(t * Mathf.Tau + column);
                 // One downstream coordinate across all shelves, including the vertical drops.
                 falls.SetUV(new(u, p.Z - p.Y));
@@ -144,43 +161,34 @@ internal static class TownCascades
 
     private static float Noise(int n) => Mathf.PosMod(Mathf.Sin(n * 78.23f + .91f) * 4579, 1f);
 
-    private static void Pillar(SurfaceTool stone, Vector3 p, float radius, bool lava, int seed)
+    private static void Pillar(TownLakeside.Stone stone, Vector3 p, float radius, bool lava, int seed)
     {
-        var rock = new Color(lava ? "54433f" : "847c70").Darkened(.32f * Noise(seed));
-        var crown = lava ? rock.Lightened(.06f) : rock.Lerp(new Color("657637"), .49f + .46f * Noise(seed));
-        const int Sides = 7;
-        Span<Vector3> corners = stackalloc Vector3[Sides * 3];
-        for (var i = 0; i < Sides; i++)
-        {
-            var angle = seed + i * Mathf.Tau / Sides;
-            var ray = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * radius * (.86f + .27f * Noise(seed + i));
-            var foot = new Vector3(p.X, -1, p.Z);
-            corners[i] = foot + ray * (lava ? 1.1f : 1.6f);
-            corners[i + Sides] = foot.Lerp(p, .68f + .21f * Noise(seed - i)) + ray;
-            corners[i + 2 * Sides] = p + ray * (lava ? .85f : .65f) - Vector3.Up * (1.7f * Noise(seed + i));
-        }
+        var rock = new Color(lava ? "4a3631" : "6a6e62").Darkened(.32f * Noise(seed));
+        var crown = lava ? rock.Lightened(.06f) : rock.Lerp(new Color("566638"), .49f + .46f * Noise(seed));
+        TownLakeside.Crag(stone, new(p.X, p.Z), radius, p.Y, rock, crown, seed, lava);
+    }
 
-        for (var i = 0; i < Sides; i++)
+    // Small fir silhouettes above the spring. Each whorl has a different rotation
+    // and ragged lower edge. The roots follow the same lean as the rocky crown.
+    private static void Fir(TownLakeside.Stone stone, Vector3 root, float height, int seed)
+    {
+        var tint = new Color("213e33").Lightened(.06f * Noise(seed - 5));
+        for (var layer = 0; layer < 9; layer++)
         {
-            var next = (i + 1) % Sides;
-            for (var ring = 0; ring < 2; ring++)
+            var centre = root + Vector3.Up * (height * layer * .086f);
+            var peak = centre + Vector3.Up * (.31f * height);
+            var spread = (.2f - .016f * layer) * height;
+            for (var j = 0; j < 12; j++)
             {
-                var a = ring * Sides + i;
-                var b = ring * Sides + next;
-                Face(corners[a], corners[b], corners[b + Sides], rock);
-                Face(corners[a], corners[b + Sides], corners[a + Sides], ring == 0 ? rock : rock.Lerp(crown, .45f));
+                stone.Face(Bough(j), Bough((j + 1) % 12), peak, tint.Darkened(.23f * Noise(seed + j)));
             }
 
-            Face(p, corners[i + 2 * Sides], corners[next + 2 * Sides], crown);
-        }
-
-        void Face(Vector3 a, Vector3 b, Vector3 c, Color tint)
-        {
-            stone.SetNormal((c - a).Cross(b - a).Normalized());
-            stone.SetColor(tint);
-            stone.AddVertex(a);
-            stone.AddVertex(b);
-            stone.AddVertex(c);
+            Vector3 Bough(int j)
+            {
+                var ray = Vector2.FromAngle(seed + j * Mathf.Tau / 12 + layer);
+                var branch = j % 2 == 0 ? 1 : .53f;
+                return centre + new Vector3(ray.X, Noise(seed + j + layer) * .35f, ray.Y) * (branch * spread);
+            }
         }
     }
 }

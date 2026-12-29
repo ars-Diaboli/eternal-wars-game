@@ -1,0 +1,206 @@
+using EternalWars.Core.Domain.Towns;
+using Godot;
+
+namespace EternalWars.Godot.Shared.Towns;
+
+/// <summary>
+/// Broken stands along the outer spurs. At 1440p a 14–36 m crown spans roughly 55–180 px.
+/// Up to 540 trees with tapered trunks and 52–80 branch fans, under 266k triangles combined.
+/// The smaller grove trees among the plots use the same height and shading as the other cover.
+/// </summary>
+internal sealed class TownForest
+{
+    private readonly List<Vector3> _points = new(310000);
+    private readonly List<Vector3> _normals = new(310000);
+    private readonly List<Color> _colours = new(310000);
+    private readonly List<int> _indices = new(798000);
+    private uint _seed;
+    private readonly Color _dark;
+    private readonly Color _light;
+    private readonly bool _snow;
+    private readonly bool _broad;
+    private readonly TownLanes _lanes;
+    private int _trees;
+
+    private TownForest(string town, TownLanes lanes)
+    {
+        _lanes = lanes;
+        _snow = town == TownIds.Academy;
+        _broad = town is TownIds.Sylvan or TownIds.SwampBestiary;
+        (_seed, _dark, _light) = town switch
+        {
+            TownIds.Sylvan => (859u, new Color("1f3a29"), new Color("8ba84d")),
+            TownIds.SwampBestiary => (603u, new Color("1e382b"), new Color("899641")),
+            TownIds.Academy => (541u, new Color("263844"), new Color("bed0d9")),
+            _ => (341u, new Color("172e27"), new Color("6b844a")),
+        };
+    }
+
+    public static void Dress(Node3D layout, string town, TownLanes lanes)
+    {
+        if (town is not (TownIds.Haven or TownIds.Academy or TownIds.Sylvan or TownIds.SwampBestiary)) return;
+        var forest = new TownForest(town, lanes);
+        forest.Scatter(town);
+        forest.Attach(layout);
+    }
+
+    private float Next()
+    {
+        _seed = unchecked(_seed * 1664525u + 1013904223u);
+        return (_seed >> 8) * (1f / 16777216);
+    }
+
+    private void Scatter(string town)
+    {
+        // Form small overlapping stands on both shoulders, with breaks where a
+        // stream or inlet crosses the slope. Keep the centre of the valley open.
+        for (int i = 0; i < 53 && _trees < 434; i++)
+        {
+            float z = -125 - 364 * Next();
+            float side = i % 2 == 0 ? 1 : -1;
+            float edge = 75 + (36 - z) * .374f;
+            float x = 3 + side * (edge + 4 + 30 * Next());
+            if (i % 7 == 0) { z = -467 - 24 * Next(); x = 360 * (Next() - .5f); }
+            float height = (18 + 27 * Next()) * (_snow ? .78f : 1);
+            int count = 10 + (int)(Next() * 18);
+            for (int j = 0; j < count && _trees < 434; j++)
+            {
+                float a = j * 2.4f + Next() * .52f;
+                float r = Mathf.Sqrt(j) * 7.6f;
+                var p = new Vector2(x + Mathf.Cos(a) * r * .8f, z + Mathf.Sin(a) * r);
+                if (Mathf.Abs(p.X - 3) > 283 || p.Y < -507) continue;
+                float h = height * (.51f + Next() * .68f) * (1 - .39f * j / count);
+                var banks = TownLanes.BanksAt(town, p.Y);
+                if (town is TownIds.Haven or TownIds.Academy && p.X < banks.Left + 1) continue;
+                if (town == TownIds.Sylvan && Mathf.Abs(p.X - banks.Left + 11) < 14) continue;
+                if (town == TownIds.SwampBestiary && (Mathf.Abs(p.X - banks.Left + 5) < 7 ||
+                    Mathf.Abs(p.X - banks.Right - 5) < 7 || p.Y < -426)) continue;
+                float offset = Mathf.Abs(p.X - 3) - Mathf.Min(250, 75 + (36 - p.Y) * .374f);
+                if (offset < 3 && p.Y > -475)
+                {
+                    if (!_lanes.Clear(p, h * .22f)) continue;
+                    h *= .68f;
+                }
+                // Preserve both cascades and the ice fan.
+                if (p.X < -164 && p.Y > -373 && p.Y < -213 && town is TownIds.Haven or TownIds.Academy) continue;
+                Tree(p, h);
+            }
+        }
+
+        // Groups below the cliffs read against their bases and catch the light
+        // above the smaller shrubs. Do not scatter randomly across the roads.
+        ReadOnlySpan<Vector2> pockets = town switch
+        {
+            TownIds.Haven => [new(151,-225), new(-72,-232), new(14,-338), new(-123,-256), new(109,-122), new(-70,-114), new(-36,-163)],
+            TownIds.Sylvan => [new(-83,-252), new(116,-218), new(16,-243), new(132,-167), new(66,-116), new(-68,-81)],
+            TownIds.Academy => [new(133,-285), new(-143,-283), new(-47,-209), new(96,-142), new(-72,-111)],
+            _ => [new(143,-234), new(-105,-239), new(-39,-293), new(71,-206), new(-84,-125), new(56,-101)],
+        };
+        foreach (var centre in pockets)
+        {
+            float tall = Mathf.Clamp(-centre.Y * .084f, 9, 23);
+            for (int i = 0; i < 21 && _trees < 540; i++)
+            {
+                var p = centre + Vector2.FromAngle(i * 2.4f + .54f * Next()) * (1.45f * Mathf.Sqrt(i) * Mathf.Sqrt(tall));
+                float h = tall * (.38f + .62f * Next()) * (1 - i * .017f);
+                if (_lanes.Clear(p, .22f * h + 1.4f)) Tree(p, h);
+            }
+        }
+    }
+
+    private void Tree(Vector2 p, float h)
+    {
+        _trees++;
+        var root = new Vector3(p.X, _lanes.Height(p.X, p.Y) - .55f, p.Y);
+        var up = new Vector3(.084f * (Next() - .5f), 1, .084f * (Next() - .5f));
+        var tint = _dark.Lerp(_light, .24f + Next() * .42f);
+        var bark = new Color("49382c");
+        float width = (_broad ? .24f : .155f) * (.8f + Next() * .45f);
+        _lanes.Shade(p, h * width * 2.3f);
+        int start = _points.Count;
+        for (int i = 0; i < 6; i++)
+        {
+            var axis = Vector2.FromAngle(i * Mathf.Tau / 6);
+            var n = new Vector3(axis.X, 0, axis.Y);
+            Point(root + h * .021f * n, n, bark);
+            Point(root + h * (.009f * n + up * .84f), n, tint);
+            int b = start + i * 2, c = start + (i + 1) % 6 * 2;
+            Quad(b, c, c + 1, b + 1);
+        }
+
+        int fans = h < 17 ? 52 : 80;
+        float phase = Next() * Mathf.Tau;
+        float skirt = .1f + .15f * Next();
+        for (int j = 0; j < fans; j++)
+        {
+            float t = (j + .45f * Next()) / fans;
+            float angle = phase + 2.4f * j + .33f * Next();
+            float taper = _broad ? Mathf.Pow(1 - t, .45f) * (.55f + .54f * Mathf.Sin(t * Mathf.Pi)) : 1 - .93f * t;
+            float reach = h * width * taper * (.7f + .58f * Next());
+            var axis = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
+            var right = axis.Cross(Vector3.Up);
+            var stem = root + up * h * (skirt + (1 - skirt) * t);
+            var end = stem + reach * (axis - Vector3.Up * (.2f + .38f * Next()));
+            var normal = (Vector3.Up + axis * 1.25f).Normalized();
+            var light = tint.Lerp(_light, .17f + .57f * t);
+            if (_snow) light = light.Lerp(new Color("e4edf4"), Next() * .62f);
+            int k = _points.Count;
+            Point(stem, normal, tint.Darkened(.38f));
+            Point(stem.Lerp(end, .55f) + Vector3.Up * reach * .14f, normal, light);
+            Point(end, normal, light.Lerp(tint, .36f));
+            for (int sign = -1; sign <= 1; sign += 2)
+            {
+                var spread = right * (sign * reach);
+                Point(stem.Lerp(end, .47f) + spread * .39f - Vector3.Up * (.13f * reach), normal, tint);
+                Point(stem.Lerp(end, .89f) + spread * .24f - Vector3.Up * (.18f * reach), normal, light);
+            }
+            Triangle(k, k + 1, k + 3);
+            Triangle(k, k + 5, k + 1);
+            Quad(k + 3, k + 1, k + 2, k + 4);
+            Quad(k + 5, k + 6, k + 2, k + 1);
+        }
+    }
+
+    private void Point(Vector3 p, Vector3 n, Color colour)
+    {
+        _points.Add(p);
+        _normals.Add(n);
+        _colours.Add(colour);
+    }
+
+    private void Triangle(int a, int b, int c)
+    {
+        _indices.Add(a);
+        _indices.Add(b);
+        _indices.Add(c);
+    }
+
+    private void Quad(int a, int b, int c, int d)
+    {
+        Triangle(a, b, c);
+        Triangle(a, c, d);
+    }
+
+    private void Attach(Node3D layout)
+    {
+        if (_points.Count == 0) return;
+        using var foliage = new StandardMaterial3D
+        {
+            VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true,
+            CullMode = BaseMaterial3D.CullModeEnum.Disabled, Roughness = .98f,
+        };
+        using var mesh = new ArrayMesh();
+        using var arrays = new global::Godot.Collections.Array();
+        arrays.Resize((int)Mesh.ArrayType.Max);
+        arrays[(int)Mesh.ArrayType.Vertex] = _points.ToArray();
+        arrays[(int)Mesh.ArrayType.Normal] = _normals.ToArray();
+        arrays[(int)Mesh.ArrayType.Color] = _colours.ToArray();
+        arrays[(int)Mesh.ArrayType.Index] = _indices.ToArray();
+        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        layout.AddChild(new MeshInstance3D
+        {
+            Name = "HillsideGroves", Mesh = mesh, MaterialOverride = foliage,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        });
+    }
+}

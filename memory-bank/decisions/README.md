@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-828**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-829**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -27,7 +27,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 93 |
 | [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 60 |
-| [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 24 |
+| [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 25 |
 | [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 84 |
 
 ## All decisions
@@ -341,7 +341,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [305](heroes.md#adr-305-dungeon-heroes-four-minotaurs-three-troglodytes-a-medusa-and-two-humans-owner-adr-298-adr-303-2026-11-23) | heroes | Dungeon heroes: four minotaurs, three troglodytes, a medusa and two humans (owner, ADR-298, ADR-303, 2026-11-23) | implemented; partly superseded by ADR-413 |
 | [306](presentation-towns.md#adr-306-town-screen-step-3-task-7-the-fade-through-black-into-the-hero-shot-and-the-layout-loaded-ahead-town-23-adr-090-adr-292-2026-11-23) | presentation-towns | Town screen step 3, task 7: the fade through black into the hero shot and the layout loaded ahead (TOWN-23, ADR-090, ADR-292, 2026-11-23) | implemented; partly superseded by ADR-558 |
 | [307](heroes.md#adr-307-necropolis-heroes-three-humans-four-liches-six-vampires-a-ghost-a-wraith-and-five-other-dead-owner-adr-298-adr-303-2026-11-23) | heroes | Necropolis heroes: three humans, four liches, six vampires, a ghost, a wraith and five other dead (owner, ADR-298, ADR-303, 2026-11-23) | implemented |
-| [308](presentation-towns.md#adr-308-town-screen-step-3-task-8-the-budget-overlay-the-town-scenes-budget-set-and-a-layouts-resources-let-go-town-23-adr-294-adr-306-2026-11-23) | presentation-towns | Town screen step 3, task 8: the budget overlay, the town scene's budget set and a layout's resources let go (TOWN-23, ADR-294, ADR-306, 2026-11-23) | implemented; partly superseded by ADR-558 |
+| [308](presentation-towns.md#adr-308-town-screen-step-3-task-8-the-budget-overlay-the-town-scenes-budget-set-and-a-layouts-resources-let-go-town-23-adr-294-adr-306-2026-11-23) | presentation-towns | Town screen step 3, task 8: the budget overlay, the town scene's budget set and a layout's resources let go (TOWN-23, ADR-294, ADR-306, 2026-11-23) | implemented, partly superseded by ADR-558 and ADR-828 |
 | [309](presentation-interface.md#adr-309-the-adventure-hud-redesign-one-arrangement-mirrored-parts-along-the-edges-and-a-bottom-row-of-equal-panels-icon-only-buttons-in-a-2--5-grid-adr-156-adr-186-adr-191-adr-204-adr-210-owners-mockups-2026-11-24) | presentation-interface | The adventure HUD redesign: one arrangement, mirrored; parts along the edges and a bottom row of equal panels; icon-only buttons in a 2 × 5 grid (ADR-156, ADR-186, ADR-191, ADR-204, ADR-210, owner's mockups, 2026-11-24) | accepted; partly superseded |
 | [310](presentation-interface.md#adr-310-the-adventure-huds-frames-drawn-by-a-shader-a-bevelled-dark-panel-with-a-lit-worn-grey-rim-slots-sunk-in-the-panel-opacity-a-setting-adr-191-adr-294-adr-309-owner-2026-11-24) | presentation-interface | The adventure HUD's frames drawn by a shader: a bevelled dark panel with a lit, worn grey rim; slots sunk in; the panel opacity a setting (ADR-191, ADR-294, ADR-309, owner, 2026-11-24) | implemented |
 | [311](presentation-interface.md#adr-311-every-frame-of-the-game-drawn-by-the-shader-windows-dialogs-tooltips-cards-buttons-the-rest-of-the-theme-in-its-grey-adr-191-adr-294-adr-310-owner-2026-11-24) | presentation-interface | Every frame of the game drawn by the shader: windows, dialogs, tooltips, cards, buttons; the rest of the theme in its grey (ADR-191, ADR-294, ADR-310, owner, 2026-11-24) | implemented |
@@ -840,7 +840,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [804](presentation-assets.md#adr-804-common-roadside-services-and-ten-town-exteriors-2026-12-28) | presentation-assets | Common roadside services and ten town exteriors (2026-12-28) | implemented |
 | [805](presentation-portraits.md#adr-805-haven-field-tunics-and-ten-approved-creature-portraits-2026-12-28) | presentation-portraits | Haven field tunics and ten approved creature portraits (2026-12-28) | accepted |
 | [806](presentation-portraits.md#adr-806-complete-the-haven-portrait-set-with-distinct-upgrade-poses-2026-12-28) | presentation-portraits | Complete the Haven portrait set with distinct upgrade poses (2026-12-28) | implemented |
-| [807](presentation-assets.md#adr-807-start-town-screen-models-with-space-for-two-more-unique-buildings-2026-12-28) | presentation-assets | Start town screen models with space for two more unique buildings (2026-12-28) | implemented |
+| [807](presentation-assets.md#adr-807-start-town-screen-models-with-space-for-two-more-unique-buildings-2026-12-28) | presentation-assets | Start town screen models with space for two more unique buildings (2026-12-28) | implemented, source triangle budget superseded by ADR-828 |
 | [808](presentation-assets.md#adr-808-model-every-town-building-level-and-join-the-streets-to-the-painted-skyline-2026-12-28) | presentation-assets | Model every town building level and join the streets to the painted skyline (2026-12-28) | implemented, superseded in part by ADR-809 |
 | [809](presentation-assets.md#adr-809-open-the-edges-of-every-town-screen-to-the-landscape-2026-12-28) | presentation-assets | Open the edges of every town screen to the landscape (2026-12-28) | implemented |
 | [810](presentation-assets.md#adr-810-ground-adventure-sites-and-wear-their-approaches-2026-12-28) | presentation-assets | Ground adventure sites and wear their approaches (2026-12-28) | implemented |
@@ -861,3 +861,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [825](magic.md#adr-825-school-shrines-and-warcry-sites-on-the-adventure-map-2026-12-28) | magic | School shrines and warcry sites on the adventure map (2026-12-28) | implemented |
 | [826](presentation-towns.md#adr-826-widen-the-far-side-of-the-town-and-scale-the-castle-to-its-streets-2026-12-28) | presentation-towns | Widen the far side of the town and scale the castle to its streets (2026-12-28) | implemented |
 | [827](presentation-towns.md#adr-827-layer-town-landscapes-around-the-playable-plots-2026-12-29) | presentation-towns | Layer town landscapes around the playable plots (2026-12-29) | implemented |
+| [828](presentation-towns.md#adr-828-grade-the-town-terrain-and-allow-32-million-triangles-per-town-2026-12-29) | presentation-towns | Grade the town terrain and allow 3.2 million triangles per town (2026-12-29) | implemented |

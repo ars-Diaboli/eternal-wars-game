@@ -84,8 +84,8 @@ check in review and inspect the silhouette from above and from both turn limits.
 
 ### Town screen models
 
-Allow **2,000,000 source triangles per town** for the building models in `models/towns/`
-(ADR-807). The audit sums the most expensive full mesh for each plot across its levels,
+Allow **3,200,000 source triangles per town** for the building models in `models/towns/`
+(ADR-828). The audit sums the most expensive full mesh for each plot across its levels,
 including optional plots, and sets aside 40,000 of that total for [two future buildings](content-authoring.md#town-layouts).
 The cap for an individual model still follows the size bands above, up to 20,000.
 
@@ -96,7 +96,7 @@ Adventure town exteriors have their own `town` rows. The cell trial applies only
 
 Ground, streets, scenery and people also cost time in play. Measure the complete scene
 with [the frame probe](development.md#town-scene-budget), including depth and shadows.
-Keep the 1.5 million submitted triangles and 2,000 draw calls per frame limits. Choose
+Each town frame has a separate limit of 3,200,000 submitted triangles and 2,000 draw calls. Choose
 visible detail and LODs accordingly, even when the source meshes have room to grow.
 
 ### Cell budget trial

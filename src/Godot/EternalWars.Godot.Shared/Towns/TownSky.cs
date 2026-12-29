@@ -65,8 +65,8 @@ internal static class TownSky
         // the lit cloud bank to leave the castle outlined against the smoke.
         if (townType == "haven")
         {
-            span = 3.1f;
-            azimuth -= .24f;
+            span = 2.42f;
+            azimuth -= .36f;
         }
         else if (townType is "academy" or "stronghold")
         {
@@ -84,12 +84,30 @@ internal static class TownSky
         // below the skyline and leave the canopy intact for enclosed forest towns.
         float lift = townType switch
         {
-            "sylvan" or "swamp-bestiary" or "dungeon" => .035f,
+            "sylvan" or "dungeon" => .035f,
+            "swamp-bestiary" => .115f,
             "haven" or "academy" => .067f,
             _ => .12f,
         };
         material.SetShaderParameter("horizon", horizon + lift);
         material.SetShaderParameter("above", above);
+        // A break in the overcast beyond the passes. Keep it tied to world azimuth
+        // through a turn, with the original panorama as the ambient light source.
+        var (bearing, altitude, tint, energy) = townType switch
+        {
+            "haven" => (-.095f, .151f, "ffe9bc", .72f),
+            "academy" => (.007f, .137f, "fff4e6", .58f),
+            "stronghold" => (-.347f, .108f, "ffca78", .81f),
+            "inferno" => (-.34f, .088f, "ff7341", .84f),
+            "necropolis" => (.287f, .144f, "9fc2db", .28f),
+            "dungeon" => (-.265f, .143f, "9980ef", .14f),
+            "sylvan" => (.086f, .164f, "ffedac", .31f),
+            _ => (-.051f, .158f, "bcd2ac", .21f),
+        };
+        material.SetShaderParameter("break_angle", new Vector2(bearing, altitude));
+        material.SetShaderParameter("radiance_tint", new Color(tint));
+        material.SetShaderParameter("strength", energy);
+        material.SetShaderParameter("open_sky", townType is not ("sylvan" or "swamp-bestiary" or "dungeon"));
         using var sky = new Sky { SkyMaterial = material };
         environment.Sky = sky;
         world.Environment = environment;

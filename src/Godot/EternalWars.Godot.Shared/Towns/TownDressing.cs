@@ -38,7 +38,6 @@ internal sealed class TownDressing
         TownWoodland.Dress(layout, townType, _houses);
         TownApproach.Dress(layout, townType);
         // The fort plot carries all visible fortifications. Leave the town edges open (ADR-809).
-        TownLakeside.Dress(layout, townType, _houses);
         TownWilds.Dress(layout, townType, _houses);
         TownHollows.Dress(layout, townType, _houses);
         TownBadlands.Dress(layout, townType, _houses);

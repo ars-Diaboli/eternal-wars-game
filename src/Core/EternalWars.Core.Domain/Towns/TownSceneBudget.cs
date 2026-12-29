@@ -51,8 +51,11 @@ public sealed record BudgetLine(string Label, string Value, string Limit, double
 /// </summary>
 public static class TownSceneBudget
 {
-    /// <summary>Triangles in a frame.</summary>
-    public const long Triangles = 1_500_000;
+    /// <summary>Independent ceilings for a town's source models and its complete rendered frame (ADR-828).</summary>
+    public const long Triangles = 3_200_000;
+
+    // The F3 overlay also measures map and battle frames (ADR-521).
+    private const long OtherSceneTriangles = 1_500_000;
 
     /// <summary>Draw calls in a frame, the depth pass and the shadow cascades included (the greybox towns draw 850 to 1,450).</summary>
     public const long DrawCalls = 2_000;
@@ -70,11 +73,12 @@ public static class TownSceneBudget
     public static IReadOnlyList<BudgetLine> Lines(FrameSample sample, BudgetTarget target, GraphicsQuality graphics)
     {
         ArgumentNullException.ThrowIfNull(sample);
+        var triangleLimit = sample.OpenMilliseconds.HasValue ? Triangles : OtherSceneTriangles;
         var frame = FrameMilliseconds(target);
         var videoLimit = GraphicsLevel.VideoMemoryBytes(graphics);
         List<BudgetLine> lines =
         [
-            new("Triangles", Count(sample.Triangles), Count(Triangles), (double)sample.Triangles / Triangles) { IsCount = true },
+            new("Triangles", Count(sample.Triangles), Count(triangleLimit), (double)sample.Triangles / triangleLimit) { IsCount = true },
             new(
                 "Draw calls", sample.ShadowDrawCalls is { } shadows ? $"{Count(sample.DrawCalls)} ({Count(shadows)} shadows)" : Count(sample.DrawCalls),
                 Count(DrawCalls), (double)sample.DrawCalls / DrawCalls) { IsCount = true },

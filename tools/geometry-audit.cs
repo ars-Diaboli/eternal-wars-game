@@ -104,7 +104,7 @@ foreach (var town in rows.Where(r => r.Pose.Town != null).GroupBy(r => r.Pose.To
 {
     var used = TownView.PlotTriangles(town);
     Console.WriteLine($"{town.Key}: {used:N0} plot triangles, {TownView.Reserved:N0} reserved, {TownView.Limit:N0} town budget.");
-    if (used + TownView.Reserved <= TownView.Limit) continue;
+    if (TownView.Fits(used)) continue;
     Console.Error.WriteLine($"{town.Key}: plot models exceed the town budget after reserving two buildings.");
     errors++;
 }
@@ -431,8 +431,9 @@ class Placements
 // keeping these meshes separate from the adventure map's miniature town exteriors.
 record TownView(string Name, Matrix4x4 Marker, Matrix4x4 View, Vector3 Pivot, float Fov)
 {
-    public const int Limit = 2_000_000;
+    public const long Limit = TownSceneBudget.Triangles;
     public const int Reserved = 2 * 20_000;
+    public static bool Fits(long plotTriangles) => plotTriangles <= Limit - Reserved;
 
     // Only one level of a building can stand at a time. Include every plot, even optional ones.
     public static long PlotTriangles(IEnumerable<Result> town) =>
@@ -791,6 +792,7 @@ static class Tests
         var plot = Result.Measure("test", building, hall, review: true);
         Check(plot.Far == plot.Travel && plot.Play!.Side == plot.Side && Math.Abs(plot.Close.Side * .56 - plot.Side) < .001);
         Check(TownView.PlotTriangles([plot, plot with { Triangles = 10 }, plot with { Pose = hall with { Use = "fort" } }]) == 11);
+        Check(TownView.Fits(3_160_000) && !TownView.Fits(3_160_001));
         // A metre square at 10 m spans 72 px at 90° vertical FOV. The right edge recedes or
         // approaches by sin(25°) metres on the two turns around its offset lower left corner.
         var probe = new TownView("test", Matrix4x4.CreateTranslation(2, 0, 0),

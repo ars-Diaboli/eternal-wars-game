@@ -51,8 +51,11 @@ internal static class TownGround
         mat.SetShaderParameter("earth", GD.Load<Texture2D>($"res://shared/textures/terrain/{terrain}.png"));
         mat.SetShaderParameter("gravel", GD.Load<Texture2D>("res://shared/textures/terrain/rocky_ground.png"));
         mat.SetShaderParameter("relief", GD.Load<Texture2D>("res://shared/textures/terrain/rocky_ground_normal.png"));
-        new TownLanes().Paint(mat, root, town, models);
-        floor.MaterialOverride = mat;
+        mat.SetShaderParameter("cliff", GD.Load<Texture2D>("res://shared/textures/terrain/cliff.png"));
+        var lanes = new TownLanes();
+        lanes.Paint(mat, root, town, models);
+        TownLakeside.Dress(root, town, models, lanes);
+        floor.Visible = false;
 
         // The artist can still see the fallback landscape in the editor and without a painting.
         foreach (var piece in land.GetChildren().OfType<Node3D>())
