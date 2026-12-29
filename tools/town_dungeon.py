@@ -73,7 +73,7 @@ def _porch():
         with finish("Alloy"):
             m.strip((x, 0, 3.22), (x, 3.42, 3.22), "847986",
                     [(0, .38), (.24, .26), (.29, .33), (.87, .17), (1, .46)], 8)
-        with finish("Glow"):
+        with finish("Flame"):
             for i in range(3):
                 u = x+.18*(i-1)
                 m.strip((u, 3.42, 3.22), (u+.16, 4.78-.63*abs(i-1), 3.22), "ff9549",
@@ -145,7 +145,7 @@ def _shard(x, z, y, radius, height, angle, lean, luminous):
         m.face([belly[j], belly[i], shoulder[j]], high)
         m.face([belly[i], shoulder[i], shoulder[j]], low)
         if luminous:
-            with finish("Glow"):
+            with finish("Crystal"):
                 m.face([shoulder[j], shoulder[i], peak], high, .56 if i % 2 else 1.1)
                 if i % 2:
                     taper(belly[i], shoulder[i], .028*radius, .012*radius, "c285ff", 4)
@@ -166,7 +166,7 @@ def spring():
         _shard(.98*u, .98*v, .71, .75, 6.48+1.37*(i % 3), a+.09, .96, False)
         _shard(1.37*u, 1.37*v, .36, .51, m.rand(2.84, 5.77), a, 1.26, True)
         # A splinter of pale crystal emerges from each split in the black sheath.
-        with finish("Glow"):
+        with finish("Crystal"):
             m.strip((1.77*u, 5.67, 1.77*v), (1.51*u, 10.83+.47*(i % 2), 1.51*v),
                     "bb79ff", [(0, .147), (.51, .37), (1, .013)], 5, a)
     for i in range(26):
@@ -174,7 +174,7 @@ def spring():
         u, v = sin(a), cos(a)
         m.rubble(2.55*u, 0, 2.55*v, .48, m.rand(.69, 1.29), m.pick(SLATE))
         _shard(2.16*u, 2.16*v, .38, m.rand(.28, .52), m.rand(1.06, 3.26), a, .83, i % 3 != 0)
-        with finish("Glow"):
+        with finish("Crystal"):
             taper((2.83*u, .27, 2.83*v), (2.12*u, 1.46, 2.12*v), .061, .041, "ac78ee", 5)
     # An inclined vein breaks the radial profile, with pale flecks caught
     # along the fracture rather than a second luminous band around the base.

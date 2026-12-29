@@ -114,21 +114,20 @@ internal static class TownHollows
         // Small seams spring from the rock foot. Each group spans ~45–95 px
         // in the hero shot. Five broken prisms cost 120 triangles per group.
         var amethyst = new RelicMesh();
-        Crystals(amethyst, -67, -11, 4);
-        Crystals(amethyst, -85, -42, 7);
-        Crystals(amethyst, -103, -89, 5);
-        Crystals(amethyst, -129, -138, 8);
-        Crystals(amethyst, -181, -330, 7);
-        Crystals(amethyst, 82, -34, 5);
-        Crystals(amethyst, 66, 15, 3);
-        Crystals(amethyst, -55, 26, 3);
-        Crystals(amethyst, -44, 43, 3);
-        Crystals(amethyst, 41, 44, 2);
-        using var glow = new StandardMaterial3D
+        ReadOnlySpan<(float X, float Z, float Size)> seams =
+        [
+            (-67, -11, 4), (-85, -42, 7), (-103, -89, 5), (-129, -138, 8), (-181, -330, 7),
+            (82, -34, 5), (66, 15, 3), (-55, 26, 3), (-44, 43, 3), (41, 44, 2),
+        ];
+        foreach (var (x, z, size) in seams)
         {
-            VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = .38f,
-            EmissionEnabled = true, Emission = new Color("854db8"), EmissionEnergyMultiplier = .65f,
-        };
+            Crystals(amethyst, x, z, size);
+            if (size >= 4)
+            {
+                land.AddChild(TownFinishes.Spill(new Vector3(x, size * .5f, z), new Color("ac63fa"), 1.36f * size));
+            }
+        }
+        using var glow = TownFinishes.Light(TownIds.Dungeon, amethyst: true);
         land.AddChild(new MeshInstance3D
         {
             Name = "Amethyst", Mesh = amethyst.Finish(glow), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,

@@ -29,7 +29,7 @@ _CRAFT = {
 def _panels():
     """Rank cladding by exposed area from the street and both side views."""
     ids = [i for i, (face, _, _) in enumerate(art.faces)
-           if len(face) == 4 and art.slots.get(i) not in ("Glow", "Leaf", "Fungus")]
+           if len(face) == 4 and art.slots.get(i) not in ("Glow", "Flame", "Crystal", "Leaf", "Fungus")]
     p = np.array([art.faces[i][0] for i in ids])
     lo, hi = p.min(axis=(0, 1)), p.max(axis=(0, 1))
     edge = np.roll(p, -1, axis=1) - p

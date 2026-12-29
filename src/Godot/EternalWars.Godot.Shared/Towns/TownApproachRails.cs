@@ -19,7 +19,7 @@ internal sealed class TownApproachRails
     private readonly Color _rim;
     private readonly Color _glass;
     private readonly Batch _work = new();
-    private readonly Batch _lit = new();
+    private readonly Batch _lit;
 
     private TownApproachRails(string town, bool hall)
     {
@@ -39,6 +39,7 @@ internal sealed class TownApproachRails
         _shaft = new Color(finish.Shaft);
         _rim = new Color(finish.Rim);
         _glass = new Color(finish.Glazing);
+        _lit = new Batch(town == TownIds.Dungeon ? 2 : 3);
     }
 
     internal static void Dress(Node3D plots, Transform3D bed, string town, float height, float half,
@@ -79,14 +80,21 @@ internal sealed class TownApproachRails
         var name = hall ? "Hall" : "Castle";
         using var stone = TownGround.Rock();
         railing._work.Attach(plots, bed, name + "Balustrade", stone);
-        using var glazing = new StandardMaterial3D
+        using var glazing = TownFinishes.Light(town);
+        var lamps = railing._lit.Attach(plots, bed, name + "Lanterns", glazing);
+        // A pool on either side of each landing. Keep the centre of the
+        // staircase in shadow so the lit steps remain legible from a distance.
+        foreach (float t in new[] { 0f, 1f })
         {
-            VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true,
-            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-            EmissionEnabled = true, Emission = Colors.White, EmissionEnergyMultiplier = town == TownIds.Inferno ? 2 : .6f,
-            EmissionOperator = BaseMaterial3D.EmissionOperatorEnum.Multiply,
-        };
-        railing._lit.Attach(plots, bed, name + "Lanterns", glazing);
+            var landing = centre(t);
+            var across = (centre(Mathf.Min(1, t + .01f)) - centre(Mathf.Max(0, t - .01f))).Normalized().Orthogonal();
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var place = landing + across * ((half - .54f) * side);
+                var at = new Vector3(place.X, (1 - t) * height + (hall ? 3.2f : 4.1f), place.Y);
+                lamps.AddChild(TownFinishes.Spill(at, railing._glass, hall ? 6.6f : 8.5f));
+            }
+        }
     }
 
     private bool Timber => _town is TownIds.Stronghold or TownIds.Sylvan;
@@ -144,7 +152,7 @@ internal sealed class TownApproachRails
             var tip = flame + outward * (.47f * i);
             var h = i == 0 ? 1.72f : 1.14f;
             _lit.Post(tip, 6, i == 0 ? _glass.Lightened(.32f) : _glass,
-                [(0, .31f), (.41f, .38f), (h, .032f)]);
+                [(0, .31f), (.41f, .38f), (h, .032f)], flame: true);
         }
 
         if (_town == TownIds.Stronghold)
@@ -260,12 +268,13 @@ internal sealed class TownApproachRails
 
     // Faceted courses, with one cap per end and shared corners within each face.
     // Two batches keep the shaded stone separate from the lantern glass.
-    private sealed class Batch
+    private sealed class Batch(int lightTile = 0)
     {
         private readonly List<Vector3> _points = [];
         private readonly List<Vector3> _normals = [];
         private readonly List<Color> _paint = [];
         private readonly List<int> _indices = [];
+        private readonly List<Vector2>? _lightUv = lightTile == 0 ? null : [];
 
         public void Beam(Vector3 a, Vector3 b, float radius, Color colour, float taper = 1)
         {
@@ -281,7 +290,7 @@ internal sealed class TownApproachRails
             Cap(upper, axis, colour, reverse: false);
         }
 
-        public void Post(Vector3 at, int n, Color colour, ReadOnlySpan<(float Height, float Radius)> profile)
+        public void Post(Vector3 at, int n, Color colour, ReadOnlySpan<(float Height, float Radius)> profile, bool flame = false)
         {
             Span<Vector3> rays = stackalloc Vector3[n];
             Span<Vector3> bottom = stackalloc Vector3[n];
@@ -305,6 +314,15 @@ internal sealed class TownApproachRails
             }
 
             Cap(top, Vector3.Up, colour.Lightened(.11f), reverse: false);
+            if (_lightUv is null) return;
+            // Same source-local tiles as the building glass. Keep all lamps in one batch.
+            float seed = Mathf.PosMod(Mathf.FloorToInt(at.X * 5 + at.Z * 3), 16);
+            float height = profile[^1].Height - profile[0].Height;
+            for (int i = _lightUv.Count; i < _points.Count; i++)
+            {
+                float v = (_points[i].Y - at.Y - profile[0].Height) / height;
+                _lightUv.Add(new Vector2(flame ? 1.5f : lightTile + .5f, seed + .0625f + v * .875f));
+            }
         }
 
         private void Course(ReadOnlySpan<Vector3> a, ReadOnlySpan<Vector3> b, Color colour)
@@ -348,7 +366,7 @@ internal sealed class TownApproachRails
             _indices.Add(c);
         }
 
-        public void Attach(Node3D plots, Transform3D bed, string name, Material material)
+        public MeshInstance3D Attach(Node3D plots, Transform3D bed, string name, Material material)
         {
             using var mesh = new ArrayMesh();
             using var arrays = new global::Godot.Collections.Array();
@@ -356,14 +374,17 @@ internal sealed class TownApproachRails
             arrays[(int)Mesh.ArrayType.Vertex] = _points.ToArray();
             arrays[(int)Mesh.ArrayType.Normal] = _normals.ToArray();
             arrays[(int)Mesh.ArrayType.Color] = _paint.ToArray();
+            if (_lightUv != null) arrays[(int)Mesh.ArrayType.TexUV] = _lightUv.ToArray();
             arrays[(int)Mesh.ArrayType.Index] = _indices.ToArray();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
             mesh.SurfaceSetMaterial(0, material);
-            plots.AddChild(new MeshInstance3D
+            var node = new MeshInstance3D
             {
                 Name = name, Transform = bed, Mesh = mesh,
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            });
+            };
+            plots.AddChild(node);
+            return node;
         }
     }
 }

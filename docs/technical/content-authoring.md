@@ -164,7 +164,14 @@ Use the painting for the light, materials and degree of wear. Preserve the layou
 street plan. Model the details that break a silhouette or cast a shadow, such as a
 roof lip, a gallery rail or a projecting window. For fine grain use the shared
 finishes. The town workshop bakes reflected colour from nearby glass and fire onto
-wood and masonry. Mark luminous faces with `Glow` and keep the frames separate.
+wood and masonry. Keep frames separate from glass. Mark the panes, lamps and
+jewels with `Glow`. Use `Flame` for moving fire and `Crystal` for thin veins that
+could be mistaken for windowpanes. Keep the base of each tongue in its grate.
+The [light mapper](../../tools/town_lights.py) fits a UV tile to each connected
+source. The [shader](../../src/Godot/EternalWars.Godot.Assets/shaders/town_light.gdshader)
+uses its horizontal tile for the effect and its vertical tile for colour and
+timing. Both tags reuse the existing warm or cool material. Inspect leadwork
+at full zoom and check for shimmer and clipped highlights as the camera turns.
 When details change the footprint, measure all levels before updating the marker.
 
 Light the town against its [faction painting](../content/faction-art.md). In the

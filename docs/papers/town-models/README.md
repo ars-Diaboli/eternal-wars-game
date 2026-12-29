@@ -43,8 +43,10 @@ each building turns towards its own stretch of road.
 
 Zoom in on Sylvan’s spiral stairs and leaf-shaped balcony rails, Academy’s ribbed
 domes and brass fittings, or the carved tracery around Necropolis’s rose windows.
+Look for leaded panes in the keep at Haven and the windows of the Academy.
 Around a forge or a lit window, the colour of the light carries onto nearby stone
-and timber.
+and timber. In play, the forge flames move above the coals and light catches
+different faces of the amethyst as you turn the Dungeon camera.
 
 Follow the lamps and balustrades up to the castle gate. Compare the gatehouses
 and galleries at each fort level, then look for projecting windows on the inns,
@@ -138,14 +140,14 @@ For the full-size upgraded views, set `Resolution = '2560x1440'` on the
 The frame probe counts the whole scene including the ground, houses, trees, outcrops,
 depth and shadow passes. It has a separate limit of 4 million submitted triangles.
 
-On the 150 m frontage with all building upgrades, both 1440p runs passed
+On the 150 m frontage with town lighting and all upgrades, both 1440p runs passed
 the count and memory checks on a Radeon RX 7900 XT at High with Direct3D 12.
-Across 56 town samples including transitions, separate peaks were 3,936,823
-submitted triangles, 677 draws and 2,792 MB. GPU time reached 6.8 ms.
-CPU time exceeded 16.7 ms in 35 samples. Measure frame pacing outside movie
+Across 56 town samples including transitions, separate peaks were 3,917,907
+submitted triangles, 720 draws and 2,783 MB. GPU time reached 6.7 ms.
+CPU time exceeded 16.7 ms in 32 samples. Measure frame pacing outside movie
 capture before drawing conclusions about 60 fps.
 
-With **Keep less**, the slowest switch took 1.40 s and exceeded the one-second target.
-The second circuit took 707.1–856.2 ms per town.
-With **Auto**, the slowest switch took 0.88 s within the one-second target.
-The second circuit took 1.3–2 ms per town.
+With **Keep less**, the slowest switch took 1.36 s and exceeded the one-second target.
+The second circuit took 679.3–738.5 ms per town.
+With **Auto**, the slowest switch took 0.66 s within the one-second target.
+The second circuit took 1.3–1.8 ms per town.

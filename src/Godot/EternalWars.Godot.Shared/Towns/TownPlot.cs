@@ -139,6 +139,15 @@ internal sealed class TownPlot
                 {
                     var copy = (Light3D)light.Duplicate();
                     copy.Transform = lights.Transform * light.Transform;
+                    if (info.Id == BuiltInBuildings.Blacksmith && copy is OmniLight3D hearth)
+                    {
+                        // The open grate is at z=1.1 in the shared smithy recipe.
+                        // Keep its light inside the arch, just ahead of the coals.
+                        hearth.Position = new Vector3(0, 1.07f, 1.78f);
+                        hearth.LightColor = new Color(townType == TownIds.Necropolis ? "70deff" : "ff8129");
+                        hearth.LightEnergy = 6.1f;
+                        hearth.OmniRange = 7.6f;
+                    }
                     model.AddChild(copy);
                 }
             }

@@ -9,6 +9,7 @@ import numpy as np
 
 import object_finishes
 import site_art as art
+from town_lights import map_sources
 
 
 WORKSHOP = importlib.import_module("site-models")
@@ -20,7 +21,7 @@ QUARTERS = {"haven": "dawn", "academy": "dawn", "necropolis": "ashen", "dungeon"
 
 def reflected_light(p, ns, colors, slots, solid):
     """Bake the falloff of firelight and stained glass onto adjacent non-emissive surfaces."""
-    lit = slots == "Glow"
+    lit = np.isin(slots, ("Glow", "Flame", "Crystal"))
     if not lit.any() or not solid.any():
         return
     # Pool the panes of each window. Weight by emitting area so tessellation adds no light.
@@ -40,9 +41,11 @@ def reflected_light(p, ns, colors, slots, solid):
         delta = centre-points
         d2 = np.einsum("ij,ij->i", delta, delta)
         cosine = np.einsum("ij,ij->i", normals, delta)/np.sqrt(.1+d2)
-        strength = min(1., intensity*2)*np.maximum(0, .45+cosine)/(1+1.65*d2)
-        bounce += strength[:, None]*light
-    colors[solid] += np.minimum(.19, .23*bounce.reshape(-1, 3, 3))*(.12+colors[solid])
+        strength = min(1., intensity*3)*np.maximum(0, .36+cosine)/(1+2.2*d2)
+        # Preserve the source tint on jambs and roof soffits, even in shadow.
+        bounce += strength[:, None]*np.clip(light, 0, 1)**1.55
+    spill = 1 - np.exp(-.84*bounce.reshape(-1, 3, 3))
+    colors[solid] += spill*(.21+.34*colors[solid])
 
 
 def finish(town, p, ns, colors, slots, uv):
@@ -84,6 +87,8 @@ def finish(town, p, ns, colors, slots, uv):
     deck = wood & ~wall
     uv[deck, :, 0] = z[deck] * .38
     uv[deck, :, 1] = x[deck] * .2
+    map_sources(p, slots, uv)
+    slots[np.isin(slots, ("Flame", "Crystal"))] = "Glow"
 
 
 def export(folder, name, cap):

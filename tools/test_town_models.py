@@ -36,6 +36,26 @@ def profile(path):
 
 
 class TownModels(unittest.TestCase):
+    def test_light_tiles_keep_faces_together_and_ignore_unlit_surfaces(self):
+        # A lancet at 45 degrees, a small lamp, two narrow fire and crystal
+        # facets, and a piece of wall. The facets would look like panes by shape.
+        pane = np.array([[0, 0, 0], [1, 0, 1], [1, 2, 1], [.5, 3, .5], [0, 2, 0]])
+        p = pane[[[0, 1, 2], [0, 2, 3], [0, 3, 4]]].astype(float)
+        p = np.concatenate([p, p[:1]*.03 + 5, p[:1]+7, p[:1]+9, p[:1]+11])
+        slots = np.array(["Glow"]*4 + ["Flame", "Crystal", "Weathered"])
+        uv = np.full((len(p), 3, 2), -1.0)
+        workshop.map_sources(p, slots, uv)
+        # Half-precision upload must not interpolate across shader branches.
+        tiles = np.floor(uv.astype(np.float16))
+        np.testing.assert_array_equal(tiles[:, 0, 0], [0, 0, 0, 3, 1, 2, -1])
+        self.assertTrue(np.all(tiles == tiles[:, :1]))
+        self.assertTrue(np.all(tiles[:3] == tiles[0]))
+        self.assertTrue(np.all(uv[-1] == -1))
+        np.testing.assert_allclose(np.ptp(uv[:3].reshape(-1, 2), axis=0), [.875, .875])
+        reversed_uv = np.full_like(uv, -1.0)
+        workshop.map_sources(p[::-1], slots[::-1], reversed_uv)
+        np.testing.assert_allclose(uv, reversed_uv[::-1])
+
     def test_equivalent_buildings_have_distinct_profiles(self):
         seen = {}
         for path in sorted(models.glob("*/*.glb")):

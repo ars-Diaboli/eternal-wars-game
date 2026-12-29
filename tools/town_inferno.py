@@ -16,7 +16,7 @@ IRON, BRONZE, EDGE = "302e35", "a06b41", "c88e54"
 
 def flame(x, y, z, size):
     """Twisting tongues rising out of a bed of hot coals."""
-    with finish("Glow"):
+    with finish("Flame"):
         for j in range(9):
             angle = j*tau/9
             u, v = cos(angle)*.64, sin(angle)*.64
@@ -36,7 +36,7 @@ def brazier(x, y, z):
         m.strip((x, y, z), (x, y+.62, z), BRONZE,
                 [(0, .21), (.25, .127), (.63, .112), (1, .31)], 8)
         drum(x, z, y+.6, .076, .31, IRON, 8)
-    with finish("Glow"):
+    with finish("Flame"):
         m.strip((x, y+.66, z), (x+.04, y+1.23, z), "ff932d",
                 [(0, .213), (.31, .178), (1, .02)], 6, rough=.11)
 

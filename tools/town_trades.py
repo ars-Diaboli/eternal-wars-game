@@ -542,7 +542,7 @@ def _smith(style):
                     m.rod((1.11*s, .601+j*.467, 1.35), (1.11*s, .601+j*.467, 1.429), .075, style.trim, 6)
     m.box(0, .24, 1.09, 2.52, .31, .76, style.foot)
     fire = style.light if style == necropolis else "ff8027"
-    with finish("Glow"):
+    with finish("Flame"):
         for i in range(13):
             x = (i-6)*.11
             taper((x, .55, 1.11), (x+.082, rand(1.09, 1.88)-abs(x)*.53, 1.051),

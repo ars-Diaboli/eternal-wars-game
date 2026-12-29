@@ -4,7 +4,7 @@ using Godot;
 namespace EternalWars.Godot.Shared.Towns;
 
 /// <summary>
-/// Town-only versions of the three quarry finishes shared with adventure sites.
+/// Town-only finishes for the building fabric and luminous surfaces.
 /// The layout owns the native materials, so eviction releases its references immediately.
 /// </summary>
 internal sealed class TownFinishes(Node3D layout, string townType)
@@ -14,14 +14,14 @@ internal sealed class TownFinishes(Node3D layout, string townType)
         if (building.Mesh is not { } mesh) return;
         for (int i = 0; i < mesh.GetSurfaceCount(); i++)
         {
-            // The authored glass and fire retain their own emission and baked spill.
             if (mesh.SurfaceGetMaterial(i) is not StandardMaterial3D source ||
-                source.ResourceName is not ("Weathered" or "Timber" or "Alloy")) continue;
+                source.ResourceName is not ("Weathered" or "Timber" or "Alloy" or "Ember" or "Glow")) continue;
 
-            string key = "_town_" + source.ResourceName;
+            bool lit = source.ResourceName is "Ember" or "Glow";
+            string key = lit ? "_town_light" : "_town_" + source.ResourceName;
             if (!layout.HasMeta(key))
             {
-                using var finish = Create(source);
+                using var finish = lit ? Light(townType) : Create(source);
                 layout.SetMeta(key, finish);
                 building.SetSurfaceOverrideMaterial(i, finish);
             }
@@ -33,6 +33,30 @@ internal sealed class TownFinishes(Node3D layout, string townType)
             }
         }
     }
+
+    public static ShaderMaterial Light(string town, bool amethyst = false)
+    {
+        using var shader = GD.Load<Shader>("res://shared/shaders/town_light.gdshader");
+        var glass = new ShaderMaterial { Shader = shader };
+        glass.SetShaderParameter("amethyst", amethyst);
+        glass.SetShaderParameter("diamond_lead", town is TownIds.Haven or TownIds.Academy or TownIds.Necropolis or TownIds.Sylvan);
+        glass.SetShaderParameter("gain", town switch
+        {
+            TownIds.Dungeon or TownIds.Necropolis => 1.05f,
+            TownIds.Inferno or TownIds.Stronghold => 1.2f,
+            _ => 1.36f,
+        });
+        return glass;
+    }
+
+    // Keep these pools local to the treads or the foot of the crystal. The
+    // directional light already provides the structural shadows (ADR-828).
+    public static OmniLight3D Spill(Vector3 at, Color tint, float radius) => new()
+    {
+        Position = at, LightColor = tint, LightEnergy = .86f * radius,
+        OmniRange = radius, OmniAttenuation = 1.38f, LightSpecular = .45f,
+        ShadowEnabled = false, ShadowContactShadowsAllow = false,
+    };
 
     private ShaderMaterial Create(StandardMaterial3D source)
     {

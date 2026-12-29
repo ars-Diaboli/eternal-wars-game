@@ -102,7 +102,7 @@ def _fire(x, z, y, light):
         for i in range(7):
             a = i*tau/7
             m.rod((x, y+.19, z), (x+.31*sin(a), y+.63, z+.31*cos(a)), .031, IRON, 4)
-    with finish("Glow"):
+    with finish("Flame"):
         for j in (-1, 0, 1):
             u = x+j*.108
             m.strip((u, y+.47, z), (u+.11, y+1.18-.24*abs(j), z), light,
