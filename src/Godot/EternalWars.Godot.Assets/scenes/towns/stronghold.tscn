@@ -1077,7 +1077,7 @@ shape = SubResource("hover_dwelling_stronghold_roc_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.47, 0)
 
 [node name="plot_dwelling-stronghold_behemoth" type="Marker3D" parent="Town"]
-transform = Transform3D(5.41386867, 0, -3.25298048, 0, 6.316, 0, 3.25298048, 0, 5.41386867, 14, 41, -434.886)
+transform = Transform3D(7.77505721, 0, -1.37095236, 0, 7.895, 0, 1.37095236, 0, 7.77505721, 14, 41, -436)
 metadata/size = Vector3(9.3, 3.3, 9)
 
 [node name="Model" type="Node3D" parent="Town/plot_dwelling-stronghold_behemoth"]

@@ -1744,7 +1744,7 @@ shape = SubResource("hover_hall_of_records_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.63, 0.025)
 
 [node name="plot_dwelling-academy_colossus" type="Marker3D" parent="Town"]
-transform = Transform3D(4.89340783, 0, 2.49331582, 0, 5.492, 0, -2.49331582, 0, 4.89340783, -189, 32, -420.886)
+transform = Transform3D(6.11675979, 0, 3.11664477, 0, 6.865, 0, -3.11664477, 0, 6.11675979, -189, 32, -420.886)
 metadata/size = Vector3(7.2, 5.5, 7.2)
 
 [node name="Model" type="Node3D" parent="Town/plot_dwelling-academy_colossus"]

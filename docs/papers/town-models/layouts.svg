@@ -22,8 +22,8 @@
 <g id="haven">
 <path d="M55.00 190.00L810.00 190.00" fill="none" stroke="#4b626e" stroke-width="1.3"/>
 <text x="55" y="228" font-family="Georgia, serif" font-size="31" font-weight="400" fill="#f6ecda" text-anchor="start">Haven</text>
-<text x="689" y="223" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#eef4f7" text-anchor="end">22,538 m²</text>
-<text x="810" y="223" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#80cacf" text-anchor="end">13.3%</text>
+<text x="689" y="223" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#eef4f7" text-anchor="end">23,043 m²</text>
+<text x="810" y="223" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#80cacf" text-anchor="end">13.6%</text>
 <defs><g id="site">
 <path d="M137.81 305.84Q432 188.16 726.19 305.84L520.26 857.00H343.74Z" fill="#1d3340"></path>
 <path d="M149.58 301.22L149.58 337.33" fill="none" stroke="#304854" stroke-width="1"/>
@@ -151,7 +151,7 @@
 <polygon points="185.91,336.53 210.33,323.55 223.86,348.99 199.44,361.97" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Griffin · 23.5 × 24.5 m</title></polygon>
 <polygon points="515.29,742.96 528.39,750.83 520.52,763.93 507.42,756.06" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Lancer · 13.0 × 13.0 m</title></polygon>
 <polygon points="368.35,518.96 393.47,503.87 408.57,528.99 383.45,544.09" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Paladin · 24.9 × 24.9 m</title></polygon>
-<polygon points="385.97,268.09 419.59,256.52 430.96,289.53 397.34,301.11" class="plot" pointer-events="all" fill="#b7a0e3"><title>Radiant Spirit · 30.2 × 29.7 m</title></polygon>
+<polygon points="380.35,265.41 422.37,250.94 436.58,292.21 394.56,306.68" class="plot" pointer-events="all" fill="#b7a0e3"><title>Radiant Spirit · 37.8 × 37.1 m</title></polygon>
 <polygon points="247.09,365.42 326.35,330.13 353.32,390.70 274.06,425.99" class="plot" pointer-events="all" fill="#de8a48"><title>Town Hall · 73.7 × 56.3 m</title></polygon>
 <polygon points="401.99,805.81 407.88,805.81 407.88,811.69 401.99,811.69" class="plot" pointer-events="all" stroke="#eef4f7" stroke-width="2" fill="none"><title>Reserved site A · 5 × 5 m</title></polygon>
 <polygon points="472.60,809.34 478.48,809.34 478.48,815.23 472.60,815.23" class="plot" pointer-events="all" stroke="#eef4f7" stroke-width="2" fill="none"><title>Reserved site B · 5 × 5 m</title></polygon>
@@ -159,8 +159,8 @@
 <g id="sylvan">
 <path d="M850.00 190.00L1605.00 190.00" fill="none" stroke="#4b626e" stroke-width="1.3"/>
 <text x="850" y="228" font-family="Georgia, serif" font-size="31" font-weight="400" fill="#f6ecda" text-anchor="start">Sylvan</text>
-<text x="1484" y="223" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#eef4f7" text-anchor="end">24,324 m²</text>
-<text x="1605" y="223" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#80cacf" text-anchor="end">14.4%</text>
+<text x="1484" y="223" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#eef4f7" text-anchor="end">24,794 m²</text>
+<text x="1605" y="223" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#80cacf" text-anchor="end">14.7%</text>
 <use href="#site" x="795" y="0"/>
 <path d="M1318.79 333.38L1232.88 531.04" fill="none" stroke="#cfa771" stroke-width="5"/>
 <path d="M1134.04 369.82L1161.79 442.11" fill="none" stroke="#de8a48" stroke-width="4"/>
@@ -175,7 +175,7 @@
 <polygon points="1160.96,791.17 1172.08,782.79 1180.07,793.39 1168.95,801.77" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Pixie · 11.8 × 11.3 m</title></polygon>
 <polygon points="1300.57,658.02 1314.38,666.65 1306.40,679.41 1292.60,670.79" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Satyr · 13.8 × 12.8 m</title></polygon>
 <polygon points="1199.30,797.71 1210.81,791.59 1217.05,803.32 1205.53,809.44" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Moon Doe · 11.1 × 11.3 m</title></polygon>
-<polygon points="1176.83,272.21 1208.76,256.64 1223.04,285.91 1191.11,301.49" class="plot" pointer-events="all" fill="#b7a0e3"><title>Fire Bird · 30.2 × 27.7 m</title></polygon>
+<polygon points="1171.05,270.50 1210.97,251.03 1228.82,287.62 1188.90,307.09" class="plot" pointer-events="all" fill="#b7a0e3"><title>Fire Bird · 37.7 × 34.6 m</title></polygon>
 <polygon points="1293.84,759.98 1306.98,766.96 1301.37,777.51 1288.23,770.52" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Tavern · 12.6 × 10.2 m</title></polygon>
 <polygon points="1222.90,796.35 1236.25,790.41 1240.51,799.97 1227.16,805.91" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Marketplace · 12.4 × 8.9 m</title></polygon>
 <polygon points="1151.38,692.86 1166.23,681.67 1175.53,694.00 1160.68,705.19" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Blacksmith · 15.8 × 13.1 m</title></polygon>
@@ -192,8 +192,8 @@
 <g id="academy">
 <path d="M55.00 883.00L810.00 883.00" fill="none" stroke="#4b626e" stroke-width="1.3"/>
 <text x="55" y="921" font-family="Georgia, serif" font-size="31" font-weight="400" fill="#f6ecda" text-anchor="start">Academy</text>
-<text x="689" y="916" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#eef4f7" text-anchor="end">23,549 m²</text>
-<text x="810" y="916" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#80cacf" text-anchor="end">13.9%</text>
+<text x="689" y="916" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#eef4f7" text-anchor="end">24,429 m²</text>
+<text x="810" y="916" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#80cacf" text-anchor="end">14.5%</text>
 <use href="#site" x="0" y="693"/>
 <path d="M334.33 1019.96L396.70 1209.92" fill="none" stroke="#cfa771" stroke-width="5"/>
 <path d="M539.08 1056.94L507.24 1122.22" fill="none" stroke="#de8a48" stroke-width="4"/>
@@ -201,7 +201,7 @@
 <polygon points="635.03,1030.73 672.37,1048.15 654.96,1085.50 617.61,1068.08" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Observatory · 35.0 × 35.0 m</title></polygon>
 <polygon points="422.22,1185.93 442.11,1179.08 448.84,1198.61 428.95,1205.46" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Mage Guild · 17.9 × 17.6 m</title></polygon>
 <polygon points="494.71,1352.87 519.93,1361.55 515.20,1375.28 489.99,1366.60" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Hall Of Records · 22.7 × 12.3 m</title></polygon>
-<polygon points="174.77,1002.19 216.23,981.06 237.36,1022.52 195.90,1043.65" class="plot" pointer-events="all" fill="#b7a0e3"><title>Colossus · 39.5 × 39.5 m</title></polygon>
+<polygon points="166.95,999.65 218.77,973.24 245.18,1025.07 193.35,1051.47" class="plot" pointer-events="all" fill="#b7a0e3"><title>Colossus · 49.4 × 49.4 m</title></polygon>
 <polygon points="318.99,1337.30 334.03,1326.37 344.96,1341.42 329.92,1352.35" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Djinn · 15.8 × 15.8 m</title></polygon>
 <polygon points="489.00,1431.39 504.92,1428.29 506.80,1437.97 490.88,1441.06" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Iron Golem · 13.8 × 8.4 m</title></polygon>
 <polygon points="266.52,1240.18 287.09,1225.78 300.94,1245.55 280.37,1259.95" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Dwarf · 21.3 × 20.5 m</title></polygon>
@@ -226,8 +226,8 @@
 <g id="necropolis">
 <path d="M850.00 883.00L1605.00 883.00" fill="none" stroke="#4b626e" stroke-width="1.3"/>
 <text x="850" y="921" font-family="Georgia, serif" font-size="31" font-weight="400" fill="#f6ecda" text-anchor="start">Necropolis</text>
-<text x="1484" y="916" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#eef4f7" text-anchor="end">27,085 m²</text>
-<text x="1605" y="916" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#80cacf" text-anchor="end">16.0%</text>
+<text x="1484" y="916" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#eef4f7" text-anchor="end">29,932 m²</text>
+<text x="1605" y="916" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#80cacf" text-anchor="end">17.7%</text>
 <use href="#site" x="795" y="693"/>
 <path d="M1210.53 1006.39L1243.47 1208.74" fill="none" stroke="#cfa771" stroke-width="5"/>
 <path d="M1382.33 1079.30L1347.37 1139.85" fill="none" stroke="#de8a48" stroke-width="4"/>
@@ -238,7 +238,7 @@
 <polygon points="1060.55,1240.47 1086.67,1226.58 1101.61,1254.68 1075.49,1268.57" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Lich · 25.1 × 27.0 m</title></polygon>
 <polygon points="1203.02,1487.18 1223.79,1480.03 1229.80,1497.49 1209.03,1504.65" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Skeleton · 18.7 × 15.7 m</title></polygon>
 <polygon points="1280.89,1482.34 1293.61,1490.28 1286.07,1502.34 1273.36,1494.39" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Ghoul · 12.7 × 12.1 m</title></polygon>
-<polygon points="965.62,1018.39 1011.99,980.84 1085.93,1072.15 1039.56,1109.69" class="plot" pointer-events="all" fill="#b7a0e3"><title>Bone Dragon · 50.7 × 99.8 m</title></polygon>
+<polygon points="962.35,1019.81 1020.31,972.88 1112.73,1087.01 1054.77,1133.94" class="plot" pointer-events="all" fill="#b7a0e3"><title>Bone Dragon · 63.4 × 124.8 m</title></polygon>
 <polygon points="1156.68,1487.00 1167.46,1481.98 1172.58,1492.97 1161.81,1497.99" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Zombie · 10.1 × 10.3 m</title></polygon>
 <polygon points="1065.78,1283.10 1081.75,1271.06 1094.03,1287.36 1078.06,1299.40" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Wight · 17.0 × 17.3 m</title></polygon>
 <polygon points="964.09,1079.32 990.45,1067.03 1002.74,1093.39 976.38,1105.68" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Death Weaver · 24.7 × 24.7 m</title></polygon>
@@ -260,8 +260,8 @@
 <g id="inferno">
 <path d="M55.00 1576.00L810.00 1576.00" fill="none" stroke="#4b626e" stroke-width="1.3"/>
 <text x="55" y="1614" font-family="Georgia, serif" font-size="31" font-weight="400" fill="#f6ecda" text-anchor="start">Inferno</text>
-<text x="689" y="1609" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#eef4f7" text-anchor="end">22,351 m²</text>
-<text x="810" y="1609" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#80cacf" text-anchor="end">13.2%</text>
+<text x="689" y="1609" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#eef4f7" text-anchor="end">22,857 m²</text>
+<text x="810" y="1609" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#80cacf" text-anchor="end">13.5%</text>
 <use href="#site" x="0" y="1386"/>
 <path d="M493.19 1704.17L442.59 1900.56" fill="none" stroke="#cfa771" stroke-width="5"/>
 <path d="M367.28 1762.88L391.44 1837.23" fill="none" stroke="#de8a48" stroke-width="4"/>
@@ -278,7 +278,7 @@
 <polygon points="236.35,1890.81 257.60,1878.05 269.91,1898.55 248.67,1911.31" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Hell Charger · 21.1 × 20.3 m</title></polygon>
 <polygon points="648.28,1707.94 677.66,1727.76 658.18,1756.63 628.80,1736.82" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Succubus · 30.1 × 29.6 m</title></polygon>
 <polygon points="496.88,2148.54 510.14,2152.85 505.98,2165.65 492.72,2161.34" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Juggernaut · 11.9 × 11.4 m</title></polygon>
-<polygon points="178.41,1692.29 211.31,1675.52 226.65,1705.63 193.75,1722.40" class="plot" pointer-events="all" fill="#b7a0e3"><title>Devil · 31.4 × 28.7 m</title></polygon>
+<polygon points="172.38,1690.62 213.51,1669.67 232.68,1707.30 191.56,1728.26" class="plot" pointer-events="all" fill="#b7a0e3"><title>Devil · 39.2 × 35.9 m</title></polygon>
 <polygon points="383.70,2120.04 397.80,2110.53 404.99,2121.19 390.89,2130.70" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Tavern · 14.4 × 10.9 m</title></polygon>
 <polygon points="433.28,2159.18 446.29,2164.43 442.49,2173.85 429.48,2168.59" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Marketplace · 11.9 × 8.6 m</title></polygon>
 <polygon points="473.45,2173.07 483.34,2179.74 477.63,2188.19 467.74,2181.52" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Caravan · 10.1 × 8.7 m</title></polygon>
@@ -293,8 +293,8 @@
 <g id="dungeon">
 <path d="M850.00 1576.00L1605.00 1576.00" fill="none" stroke="#4b626e" stroke-width="1.3"/>
 <text x="850" y="1614" font-family="Georgia, serif" font-size="31" font-weight="400" fill="#f6ecda" text-anchor="start">Dungeon</text>
-<text x="1484" y="1609" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#eef4f7" text-anchor="end">19,513 m²</text>
-<text x="1605" y="1609" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#80cacf" text-anchor="end">11.6%</text>
+<text x="1484" y="1609" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#eef4f7" text-anchor="end">19,977 m²</text>
+<text x="1605" y="1609" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#80cacf" text-anchor="end">11.8%</text>
 <use href="#site" x="795" y="1386"/>
 <path d="M1050.49 1719.34L1142.27 1931.16" fill="none" stroke="#cfa771" stroke-width="5"/>
 <path d="M1269.36 1765.24L1248.34 1838.57" fill="none" stroke="#de8a48" stroke-width="4"/>
@@ -310,7 +310,7 @@
 <polygon points="1256.61,2070.82 1271.88,2078.94 1263.28,2095.10 1248.02,2086.98" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Dark Raider · 14.7 × 15.6 m</title></polygon>
 <polygon points="1309.00,1874.93 1331.79,1863.82 1342.70,1886.19 1319.91,1897.30" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Shadow Mistress · 21.5 × 21.1 m</title></polygon>
 <polygon points="1321.15,2105.64 1332.54,2112.21 1325.83,2123.83 1314.45,2117.25" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Spectator · 11.2 × 11.4 m</title></polygon>
-<polygon points="1403.05,1663.48 1431.79,1682.87 1413.39,1710.16 1384.65,1690.77" class="plot" pointer-events="all" fill="#b7a0e3"><title>Shadow Horror · 29.5 × 28.0 m</title></polygon>
+<polygon points="1401.76,1657.65 1437.69,1681.89 1414.68,1715.99 1378.75,1691.75" class="plot" pointer-events="all" fill="#b7a0e3"><title>Shadow Horror · 36.8 × 35.0 m</title></polygon>
 <polygon points="1269.24,2150.92 1282.06,2158.03 1276.55,2167.98 1263.72,2160.87" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Tavern · 12.5 × 9.7 m</title></polygon>
 <polygon points="1138.46,2144.19 1149.65,2136.06 1155.50,2144.12 1144.31,2152.24" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Marketplace · 11.8 × 8.5 m</title></polygon>
 <polygon points="1193.22,2123.47 1205.83,2116.77 1211.36,2127.18 1198.75,2133.88" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Blacksmith · 12.1 × 10.0 m</title></polygon>
@@ -326,8 +326,8 @@
 <g id="stronghold">
 <path d="M55.00 2269.00L810.00 2269.00" fill="none" stroke="#4b626e" stroke-width="1.3"/>
 <text x="55" y="2307" font-family="Georgia, serif" font-size="31" font-weight="400" fill="#f6ecda" text-anchor="start">Stronghold</text>
-<text x="689" y="2302" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#eef4f7" text-anchor="end">28,987 m²</text>
-<text x="810" y="2302" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#80cacf" text-anchor="end">17.2%</text>
+<text x="689" y="2302" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#eef4f7" text-anchor="end">30,865 m²</text>
+<text x="810" y="2302" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#80cacf" text-anchor="end">18.3%</text>
 <use href="#site" x="0" y="2079"/>
 <path d="M304.91 2417.84L389.64 2633.57" fill="none" stroke="#cfa771" stroke-width="5"/>
 <path d="M566.15 2460.59L526.75 2534.69" fill="none" stroke="#de8a48" stroke-width="4"/>
@@ -337,7 +337,7 @@
 <polygon points="421.39,2867.89 436.56,2875.96 428.49,2891.14 413.32,2883.07" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Goblin · 14.6 × 14.6 m</title></polygon>
 <polygon points="487.99,2867.21 501.96,2873.14 496.03,2887.11 482.07,2881.18" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Orc · 12.9 × 12.9 m</title></polygon>
 <polygon points="611.16,2517.59 636.09,2533.16 619.98,2558.93 595.06,2543.35" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Roc · 25.0 × 25.8 m</title></polygon>
-<polygon points="432.55,2335.41 491.79,2371.01 457.34,2428.35 398.09,2392.75" class="plot" pointer-events="all" fill="#b7a0e3"><title>Behemoth · 58.7 × 56.8 m</title></polygon>
+<polygon points="409.66,2331.90 494.75,2346.90 480.23,2429.25 395.14,2414.24" class="plot" pointer-events="all" fill="#b7a0e3"><title>Behemoth · 73.4 × 71.1 m</title></polygon>
 <polygon points="356.21,2786.47 373.08,2779.99 378.34,2793.70 361.48,2800.17" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Blacksmith · 15.4 × 12.5 m</title></polygon>
 <polygon points="318.55,2768.03 337.70,2758.69 345.40,2774.48 326.25,2783.82" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Harpy · 18.1 × 14.9 m</title></polygon>
 <polygon points="419.07,2836.85 431.50,2827.82 440.22,2839.81 427.79,2848.84" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Wolf Rider · 13.1 × 12.6 m</title></polygon>
@@ -357,15 +357,15 @@
 <g id="swamp-bestiary">
 <path d="M850.00 2269.00L1605.00 2269.00" fill="none" stroke="#4b626e" stroke-width="1.3"/>
 <text x="850" y="2307" font-family="Georgia, serif" font-size="31" font-weight="400" fill="#f6ecda" text-anchor="start">Bestiary</text>
-<text x="1484" y="2302" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#eef4f7" text-anchor="end">24,574 m²</text>
-<text x="1605" y="2302" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#80cacf" text-anchor="end">14.6%</text>
+<text x="1484" y="2302" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#eef4f7" text-anchor="end">26,104 m²</text>
+<text x="1605" y="2302" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#80cacf" text-anchor="end">15.5%</text>
 <use href="#site" x="795" y="2079"/>
 <path d="M1139.92 2397.81L1212.88 2610.04" fill="none" stroke="#cfa771" stroke-width="5"/>
 <path d="M1363.50 2442.94L1339.66 2516.31" fill="none" stroke="#de8a48" stroke-width="4"/>
 <polygon points="1053.98,2366.69 1201.19,2329.98 1225.86,2428.92 1078.65,2465.63" class="plot" pointer-events="all" fill="#f4c578"><title>Fort · 128.9 × 86.7 m</title></polygon>
 <polygon points="1257.12,2679.49 1275.17,2691.66 1262.78,2710.04 1244.73,2697.87" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>War Lodge · 18.5 × 18.8 m</title></polygon>
 <polygon points="1088.78,2456.77 1212.75,2425.86 1216.62,2441.36 1092.65,2472.27" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Shell Wall · 108.6 × 13.6 m</title></polygon>
-<polygon points="962.95,2393.40 1019.07,2364.81 1046.23,2418.12 990.12,2446.71" class="plot" pointer-events="all" fill="#b7a0e3"><title>Hydra · 53.5 × 50.8 m</title></polygon>
+<polygon points="952.54,2390.31 1022.69,2354.57 1056.64,2421.21 986.50,2456.95" class="plot" pointer-events="all" fill="#b7a0e3"><title>Hydra · 66.9 × 63.6 m</title></polygon>
 <polygon points="1438.63,2421.26 1467.68,2436.06 1453.12,2464.62 1424.08,2449.82" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Wyvern · 27.7 × 27.2 m</title></polygon>
 <polygon points="1131.71,2669.68 1166.18,2657.13 1178.73,2691.61 1144.25,2704.16" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Lizardman · 31.2 × 31.2 m</title></polygon>
 <polygon points="1220.23,2862.71 1233.11,2853.69 1243.19,2868.08 1230.31,2877.10" class="plot" pointer-events="all" stroke="#0d1921" stroke-width="1" fill="#80cacf"><title>Kappa · 13.4 × 14.9 m</title></polygon>

@@ -2029,7 +2029,7 @@ metadata/size = Vector3(5, 8.4, 5.1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-dungeon_shadow-horror" type="Marker3D" parent="Town"]
-transform = Transform3D(4.14021364, 0, -2.79260936, 0, 4.994, 0, 2.79260936, 0, 4.14021364, 157, 32, -436.639)
+transform = Transform3D(5.17526705, 0, -3.4907617, 0, 6.2425, 0, 3.4907617, 0, 5.17526705, 157, 32, -436.639)
 metadata/size = Vector3(5.9, 9.2, 5.6)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-dungeon_shadow-horror"]

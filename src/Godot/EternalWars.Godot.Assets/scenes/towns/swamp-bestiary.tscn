@@ -2086,7 +2086,7 @@ shape = SubResource("hover_shell_wall_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27272, 2.56167, 0)
 
 [node name="plot_dwelling-swamp-bestiary_hydra" type="Marker3D" parent="Town"]
-transform = Transform3D(5.96083365, 0, 3.03719644, 0, 6.69, 0, -3.03719644, 0, 5.96083365, -186, 31, -414.597)
+transform = Transform3D(7.45104206, 0, 3.79649555, 0, 8.3625, 0, -3.79649555, 0, 7.45104206, -186, 31, -414.597)
 metadata/size = Vector3(8, 3.4, 7.6)
 
 [node name="Model" type="Node3D" parent="Town/plot_dwelling-swamp-bestiary_hydra"]

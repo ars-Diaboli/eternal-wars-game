@@ -547,7 +547,7 @@ metadata/size = Vector3(5.2, 9.1, 5.2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="plot_dwelling-haven_radiant-spirit" type="Marker3D" parent="Town"]
-transform = Transform3D(5.10107272, 0, 1.75644019, 0, 5.395, 0, -1.75644019, 0, 5.10107272, -17, 34, -455.34)
+transform = Transform3D(6.3763409, 0, 2.19555024, 0, 6.74375, 0, -2.19555024, 0, 6.3763409, -17, 34, -455.34)
 metadata/size = Vector3(5.6, 8.1, 5.5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-haven_radiant-spirit"]

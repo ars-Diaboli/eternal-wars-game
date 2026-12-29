@@ -1160,7 +1160,7 @@ metadata/size = Vector3(5.7, 7.6, 5.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-inferno_devil" type="Marker3D" parent="Town"]
-transform = Transform3D(4.7383727, 0, 2.41432148, 0, 5.318, 0, -2.41432148, 0, 4.7383727, -192, 30, -426.322)
+transform = Transform3D(5.92296588, 0, 3.01790185, 0, 6.6475, 0, -3.01790185, 0, 5.92296588, -192, 30, -426.322)
 metadata/size = Vector3(5.9, 8.8, 5.4)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-inferno_devil"]

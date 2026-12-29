@@ -1959,7 +1959,7 @@ metadata/size = Vector3(5.4, 4.8, 5.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-sylvan_fire-bird" type="Marker3D" parent="Town"]
-transform = Transform3D(4.52273164, 0, 2.20588361, 0, 5.032, 0, -2.20588361, 0, 4.52273164, -20, 33, -455.128)
+transform = Transform3D(5.65341455, 0, 2.75735451, 0, 6.29, 0, -2.75735451, 0, 5.65341455, -20, 33, -455.128)
 metadata/size = Vector3(6, 9.3, 5.5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-sylvan_fire-bird"]
