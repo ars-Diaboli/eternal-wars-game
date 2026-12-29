@@ -360,26 +360,89 @@ def leg(m, thigh, shin, foot, hip, knee, ankle, s, goat, fey, druid):
 
 
 def fingers(m, grip, hand, axis, outward, s, paint, size, radius, finish=SKIN):
-    """Four flexed fingers close around the actual weapon axis, thumb opposed."""
+    """Orient the dorsal arch and the five articulated digits around the haft."""
+    from armoury import digit, scale_plate
     axis = unit(axis)
-    n = unit(outward-axis*np.dot(outward,axis))
-    side = s*np.cross(axis,n)
-    r = radius+size*.7
-    m.loft(grip,paint,[(hand+n*radius+t*axis*size,
-                        size*a,size*b) for t,a,b in ((-3.9,.61,1.1),(-2.8,1.63,2.4),
-                        (-1,2.1,2.94),(1,2,2.74),(2.6,1.84,2.49),(3.8,.78,1.19))],
-           18,finish,axis,n,smooth=3)
-    for i in range(4):
-        centre = hand+size*(i-1.5)*1.81*axis
-        path = [centre+r*(n*cos(a)+side*sin(a))-.002*i*axis for a in
-                (-.28,.17,.48,.88,1.23,1.51,1.94,2.34,2.68,2.81)]
-        cord(m,grip,paint,path,[size*k for k in (1,1.07,.91,.96,.82,.91,.79,.81,.67,.39)],finish,9)
-        if finish == SKIN:
-            lens(m,grip,'dfa87c',path[-2]-.56*size*n,-n,.0038,.004,.0021,SKIN,axis,12)
-    path = [hand+n*r-side*size,hand+n*r+axis*.023-side*.012,
-            hand+axis*.034-side*r,hand+axis*.034-side*r*.68-n*r*.76,
-            hand+axis*.016-side*r*.33-n*r,hand+axis*.011-n*r]
-    cord(m,grip,paint,path,[size*k for k in (1.66,1.56,1.3,1.15,.85,.51)],finish,11,3)
+    out = unit(outward-axis*np.dot(outward,axis))
+    front = s*np.cross(axis,out)
+    pull = m.name in ('hunter','arcane-archer') and s == 1
+    if pull:
+        hand = hand-.028*Z  # The nock is inset from the existing wrist hinge.
+        radius = .003
+    dark, light = (('865135','f5bc95') if finish == SKIN else
+                   ('626164','e3e3da') if finish == METAL else ('342219','865635'))
+    palette = paint,dark,light
+    k = size/.009
+    first = len(m.xyz)
+    m.loft(grip,paint,[(hand+x*k*front+(radius+y*k)*out,
+                        w*k,h*k,tint) for x,y,w,h,tint in [
+        (-.046,-.007,.019,.016,dark),(-.035,.001,.025,.018,paint),
+        (-.019,.008,.032,.016,paint),(-.005,.011,.036,.014,light),
+        (.007,.012,.035,.012,paint),(.014,.012,.03,.008,paint)]],
+        24,finish,front,axis,smooth=3)
+    for i, p in enumerate(m.xyz[first:]):
+        across = np.dot(p-hand,axis)/(.036*k)
+        p -= out*(.006*k*across**2)
+        p += front*k*(.006*across-.002*across**2)
+        m.colours[first+i] *= 1-.17*abs(across)
+    for i, (h,w) in enumerate(((.025,.0092),(.008,.0091),(-.009,.0085),(-.024,.0075))):
+        base = hand+h*k*axis
+        root = base+(radius+k*(.013-.001*i))*out+k*(.013-.002*i*i)*front
+        middle = base+(radius*.56+.009*k)*out+(radius+.008*k)*front
+        last = base-.005*k*out+(radius+.009*k)*front
+        end = base-(radius+.005*k)*out+(.009+.001*i)*k*front+.001*i*axis
+        if pull:
+            # Curl three fingers onto the string, pinkie folded below the nock.
+            middle += .006*front
+            end -= .014*front
+            if i==3:
+                end += .012*out
+                last += .005*out
+        digit(m,grip,(root,middle,last,end),w*k,axis,out+front,palette,finish)
+        if finish == METAL:
+            scale_plate(m,grip,root,middle,axis,out+front,w*k,MALT)
+            scale_plate(m,grip,middle,last,axis,front,w*k,MALT)
+        tendon = hand+.7*h*k*axis+(radius+.015*k)*out-.027*k*front
+        m.loft(grip,paint,[(tendon,.0018,.001),(.5*(tendon+root)+.007*k*out,.003,.002,light),
+                           (root+.006*k*out,.004,.002,paint)],
+               10,finish,front,axis,smooth=3)
+    thumb = (hand+k*(.013*axis-.028*front)+(radius+.006*k)*out,
+             hand+.029*k*axis-(radius+.009*k)*front,
+             hand+k*(.036*axis-.009*front)-(radius+.008*k)*out,
+             hand+k*(.022*axis+.016*front)-(radius+.012*k)*out)
+    digit(m,grip,thumb,.0116*k,axis,-front-out,palette,finish)
+
+
+def spread_palm(m, grip, hand, f, s, paint, fey):
+    """The sprites show their palms. The staff bearers' fingers curl under the cuff."""
+    from armoury import digit
+    d = unit(f+.23*X)
+    up = unit(X-.76*s*Z-d*np.dot(d,X-.76*s*Z)) if fey else unit(s*np.cross(X,d))
+    across = s*np.cross(d,up)
+    scale = .87 if fey else 1.07
+    def p(x,y,z):
+        return hand+scale*.001*(x*d+y*up+z*across)
+    palette = (paint,'a76a50','f7c8a9' if fey else 'e6ad7d')
+    m.loft(grip,paint,[(p(x,y,0),scale*w,scale*h) for x,y,w,h in [
+        (-32,0,.022,.018),(-17,0,.03,.017),(0,-1,.035,.015),
+        (16,0,.036,.014),(24,1,.033,.011),(31,2,.028,.007)]],
+        24,SKIN,d,across,smooth=3)
+    lens(m,grip,paint,p(-5,8,18),up,.014*scale,.021*scale,.012*scale,SKIN,d)
+    for i,length in enumerate((59,65,58,47)):
+        t = 1.46-i
+        root = p(24-i*i,1.9*t*t,15*t)
+        ray = unit(d+(.144 if fey else .038)*t*across)
+        bend = (.04 if fey else .43)+.089*i
+        length *= scale*.001
+        middle = root+.46*length*unit(ray+(.04+.35*bend)*up)
+        last = middle+.30*length*unit(ray+(.18+1.6*bend)*up)
+        end = last+.24*length*unit(ray+(.31+3*bend)*up)
+        digit(m,grip,(root,middle,last,end),scale*(.0079,.0079,.0074,.0066)[i],
+              across,-up,palette,SKIN)
+        cord(m,grip,paint,[p(-23,-14,8*t),p(-1,-14,13*t),root-.009*up],
+             [.001,.0025,.003],SKIN,8,4,palette[2])
+    digit(m,grip,(p(-19,3,17),p(2,13,39),p(19,22,51),p(39,34,52)),
+          .011*scale,up,across,palette,SKIN)
 
 
 def arm_and_hand(m, arm, fore, grip, a, b, hand, cloth, trim, opened, dance, high, width):
@@ -419,22 +482,7 @@ def arm_and_hand(m, arm, fore, grip, a, b, hand, cloth, trim, opened, dance, hig
             m.vane(fore,p+.092*radial,p-.117*f+.087*radial,.017,radial,trim,
                    'd0a259' if high else '9e8159',CLOTH,.63)
     if opened:
-        out = unit(f+.23*X)
-        across = unit(np.cross(out,Z))
-        normal = unit(np.cross(out,across))
-        m.loft(grip,paint,[(hand+t*out,r,w) for t,r,w in
-               ((-.026,.019,.015),(-.009,.022,.016),(.012,.029,.014),(.029,.026,.011),(.034,.014,.008))],
-               16,SKIN,out,across,smooth=3)
-        for i in range(4):
-            t = i-1.5
-            p = hand+.021*out+t*.012*across
-            ray = out*(.062-.009*abs(i-1))+.007*t*across
-            path = [p,p+.25*ray,p+.58*ray+.002*normal,p+.87*ray+.006*normal,p+ray+.01*normal]
-            cord(m,grip,paint,path,[.0077,.007,.0064,.0051,.0032],SKIN,10,3)
-            lens(m,grip,'edbc9e',path[-2]-.004*normal,-normal,.0037,.005,.0013,SKIN,out,12)
-        cord(m,grip,paint,[hand,hand+.026*across,hand+.032*across+.024*out,
-             hand+.043*across+.031*out],[.015,.011,.008,.004],SKIN,10,3)
-        return
+        return spread_palm(m,grip,hand,f,s,paint,fey)
     if dance:
         axis = blade_axis(s, high)
     elif druid:

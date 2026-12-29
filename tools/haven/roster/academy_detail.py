@@ -34,8 +34,8 @@ def anatomy(m):
     # Each portrait looks above the horizon. Rotate the cranium about the ear,
     # including hair roots, circlets and earrings, with a much smaller lift on
     # the heavy wind spirit. Keep the existing eye height relative to the staff.
-    tilt = {'sorcerer': .145, 'mage': .085, 'djinn': .074, 'djinn-sultan': .125,
-            'enchantress': .105, 'snow-maiden': .139}[m.name]
+    tilt = {'sorcerer': .193, 'mage': .129, 'djinn': .164, 'djinn-sultan': .17,
+            'enchantress': .124, 'snow-maiden': .145}[m.name]
     profile = xyz[head]-pivot
     profile *= (.91, .973, .93) if mortal else (.934, .992, .986) if snow else (.96, 1., .972)
     profile[:, :2] = profile[:, :2] @ np.array([[cos(tilt), sin(tilt)], [-sin(tilt), cos(tilt)]])
@@ -49,6 +49,12 @@ def anatomy(m):
         trim = .096 if m.name == 'mage' else .143 if mortal else .055
         x[robe] *= 1-trim*waist
         z[robe] *= 1-trim*waist
+        if m.name == 'sorcerer':
+            # The relaxed hand rests outside the widening skirt. Carry the
+            # offset up into the right sleeve and fade out before the elbow.
+            right = np.isin(np.asarray(m.bones)[:,0],
+                            [i for i,j in enumerate(m.joints) if j[0] in ('Grip_R','Forearm_R')])
+            z[right] += .059*np.clip((.615-y[right])/.183,0.,1.)
         if mortal:
             collar = robe & (finish == FUR) & (y > .625)
             # Stack the fur along the shoulder slope, exposing the embroidered
@@ -137,10 +143,10 @@ def hoop(m, bone, centre, u, w, radius, wall, colour=GOLD, finish=BRASS, n=20, s
 
 def eye_shape(name, woman, bald):
     mage = name == 'mage'
-    slope = .98 if woman else .38 if bald else -.25 if mage else .26
-    aperture = 2.19 if woman else 1.94 if mage else 2.15
-    centre = 20.4 if woman else 21.
-    radius = 8.67 if woman else 8.81
+    slope = 1.21 if woman else 1.38 if bald else .52 if mage else .86
+    aperture = 2.22 if woman else 1.98 if bald else 2.04 if mage else 2.1
+    centre = 20.3 if woman else 20.8
+    radius = 8.86 if woman else 8.21
     return slope, aperture, centre, radius
 
 
@@ -159,8 +165,8 @@ def portrait_eye(m, head, point, feature, deep, woman, frost, bald, s):
         y = 5.86+almond*u+arch*aperture*t+lid
         return x, y, centre+side*u
     white = colour('786459' if human else '829cc3' if frost else '60647c')
-    iris = colour('638091' if mage else '885632' if human else '82d4ef' if frost else '50699e')
-    pupil = colour('6fb0dc' if frost else '19151a')
+    iris = colour('638091' if mage else '674028' if human else '93dffa' if frost else '546484')
+    pupil = colour('c5f8ff' if frost else '161418')
     limbal = colour('45819e' if frost else '292127')
     start = len(m.xyz)
     n = 43
@@ -168,10 +174,10 @@ def portrait_eye(m, head, point, feature, deep, woman, frost, bald, s):
         t = 1-k/8
         for i,u in enumerate(np.linspace(-.997, .997, n)):
             x, y, z = contour(u, t)
-            d = np.hypot(z-centre+.54, y-6.46)
+            d = np.hypot(z-centre+.34, y-6.89)
             value = white if d > 3.87 else limbal if d > 3.34 else iris if d > 1.81 else pupil
             value = value*(.83-.25*t-.36*u*u)
-            if (z-centre+1.25+glint)**2+(y-7.25)**2 < .39:
+            if (z-centre+1.25+glint)**2+(y-7.42)**2 < .54:
                 value = colour('f7f5ea')
             m.point(head, point(x,y,z), value, LIGHT if frost else FLESH)
             if i and k:
@@ -184,7 +190,13 @@ def portrait_eye(m, head, point, feature, deep, woman, frost, bald, s):
             x, y, z = contour(u, direction)
             rim.append((x+.14, y, z))
             width.append(.36+(1-u*u)**.55)
-        feature(rim, np.array(width)*(.47 if direction == 1 else .21), deep)
+        feature(rim, np.array(width)*(.58 if direction == 1 else .24), deep)
+    if woman:
+        for i in range(10):
+            u = .07+.084*i
+            x,y,z = contour(u,1)
+            feature([(x,y,z),(x+.83,y+.34,z+.69),(x+1.13,y+1.56,z+1.44+.07*i)],
+                    [.22,.21,.103],deep,FUR,5)
 
 
 def neckline(m, head, c, size, skin, woman):
@@ -271,7 +283,7 @@ def face(m, head, c, skin, hair, woman, size, bald):
             width *= .977-.195*taper
             bridge -= 4 if -29 <= h <= -16 else 1
         else:
-            width *= 1-(.072 if bald else .157)*taper
+            width *= 1-(.028 if bald else .091)*taper
         if m.name == 'mage' and -29 <= h <= -16:
             bridge += 3
         profile = [(bridge, 0), (bridge*.74+inner*.26, .081), (inner, .18),
@@ -324,13 +336,14 @@ def face(m, head, c, skin, hair, woman, size, bald):
     furrow = relief(-26, 12, 16-.61*(y+25), 2.25)
     philtrum = relief(-24, 4.5, 0, 2.15)
     chin = relief(-51, 8.5, 0, 15)
-    mouth_y = -32-.005*side*side+.51*np.sin(z*.18)
+    mouth_y = -32-(.011 if bald else .002 if woman else .005)*side*side+.51*np.sin(z*.18)
     seam = relief(mouth_y, 1.03, 0, 16)
     lower = relief(mouth_y-2.61, 2.33, 0, 12)
     bow = relief(mouth_y+2.68, 1.65, 5, 7.1)
     x += 1.29*cheek-(3.69 if older or bald else 1.96)*hollow+1.36*bag
     x -= (2.43 if older else .94)*furrow+.93*philtrum
-    x += 2.2*chin+1.35*bow+2.28*lower-1.14*seam
+    x += (3.8 if bald else 2.65 if human else 1.61)*chin+1.35*bow+2.28*lower-1.14*seam
+    x -= 1.18*relief(-51,4,0,2.77) if human or bald else 0
     # Form the lids from the orbital surface itself. Recess each cornea under
     # a hooded upper lid and blend the lower edge directly into the cheek.
     slope, aperture, centre, radius = eye_shape(m.name,woman,bald)
@@ -347,25 +360,52 @@ def face(m, head, c, skin, hair, woman, size, bald):
     alar = relief(-16.46, 3.61, 8.53, 3.66)
     nostril = relief(-19.1, 1.18, 7.3, 2.46)
     x += 3.53*alar-1.32*nostril
-    if older:
+    # The djinn's deep superciliary arch and the human's narrower aquiline
+    # nose break the silhouette differently, even in a strict side view.
+    browline = 12.35+.19*(side-19)+1.2*np.sin(z*.18)
+    browridge = relief(browline,5.63,18,14.4)
+    if human or bald:
+        x += (4.15 if bald else 2.68)*browridge*np.clip((margin-.23)/3.18,0,1)
+        x += (2.31 if bald else 1.33)*relief(-39,12,32,12)
+        x += (2 if older else 1.12)*relief(-15,8.6,0,5.83)
+        x -= 1.48*relief(14,7,5-.22*(y-12),1.68)
+    else:
+        x += 1.14*browridge+.96*lower+.54*bow
+        x -= (2.11 if frost else 1.14)*relief(-15,10,0,7.2)
+        x += .86*relief(-24,10,31,9)
+    if older or bald:
         for j in range(3):
             crease = relief(23+j*4.8+.003*z*z, 1.08, 0, 25)
             x -= .85*crease
             rows[:, :, 3:] *= (1-.21*crease)[:, :, None]
     pigment = 1+.045*cheek-.12*hollow-.1*bag-.23*furrow-.09*philtrum-.71*seam+.22*lower
     pigment += .14*lid*orbit-.81*nostril
+    pigment -= (.26 if bald else .19)*relief(9.4+.12*(side-20),4.6,20,13)
+    pigment -= .42*relief(mouth_y,2.5,17,2.38)
+    pigment += .157*relief(-49,6.8,5,11)
     if older or bald:
         crease = relief(-1+.021*(side-22)**2, 1.1, 23, 10)
         x -= .94*crease
         pigment -= .32*crease
     rows[:, :, 3:] *= pigment[:, :, None]
+    if human:
+        # A cool five-o'clock shadow tapers into the sideburns and upper lip.
+        whisker = front*np.clip((-.56*y+.29*side-17)/10,0,1)
+        whisker += .51*relief(-26,3.8,10,10)
+        whisker *= 1-.97*relief(mouth_y,5,0,21)
+        grain = np.sin(33*x+71*y-161*z)*np.cos(31.3*y+36.2*z)
+        rows[:, :, 3:] *= 1-whisker[:, :, None]*(np.array([.482,.327,.167])+.2*grain[:,:,None])
+        rows[:, :, 3:] *= 1+relief(-11,9,29,17)[:,:,None]*np.array([.11,-.097,-.135])
+    else:
+        rows[:, :, 3:] *= 1+lower[:,:,None]*np.array([.13,.076,.24])
     # Let the outer ends of the brows follow the temple toward the hairline.
     # Projecting pigment onto the orbital ridge keeps it continuous in profile.
     brow = colour('47312a' if human else '526d8b' if frost else '353445' if bald else hair)
     span = (side-8)/31
-    height = 14.6+(3.48 if woman else 2.21)*np.sin(span*2.85)+1.4*span
+    height = (14.6+3.48*np.sin(span*2.85)+1.4*span if woman else
+              (10.72 if bald else 11.83)+2.21*np.sin(span*2.85)+4.47*span+.67*np.sin(.07*z))
     arch = np.maximum(0., np.sin(np.pi*np.clip(span,0,1)))**.39
-    depth = (.33+arch*(1.46 if woman else 2.17))*(1.25-.77*span)
+    depth = (.33+arch*(1.46 if woman else 2.82))*(1.25-.77*span)
     cover = front*arch*np.exp(-((y-height)/np.maximum(.05,depth))**4)
     x += .81*cover
     rows[:, :, 3:] += cover[:, :, None]*(brow-rows[:, :, 3:])
@@ -377,7 +417,7 @@ def face(m, head, c, skin, hair, woman, size, bald):
         if k:
             m.join(start+count*(k-1), count)
     last = len(m.xyz)-count
-    under = m.point(head, c+scale*v(14,-60), skin, FLESH)
+    under = m.point(head, c+scale*v(14,-55), skin, FLESH)
     crown = m.point(head, c+scale*v(-8,74), skin, FLESH)
     for i in range(count):
         j = (i+1)%count
@@ -389,45 +429,118 @@ def face(m, head, c, skin, hair, woman, size, bald):
         def feature(points, widths, paint, finish=FLESH, n=6):
             cord(m, head, [point(*p) for p in points], np.array(widths)*scale, paint, finish, n)
         portrait_eye(m, head, point, feature, deep, woman, frost, bald, s)
-        # Ears have a dark inner bowl and a continuous outer helix.
-        m.oval(head, skin, point(0, -8, 51), scale*v(10.3, 22, 7.9), 8, FLESH)
-        m.oval(head, deep, point(1, -8, 57), scale*v(5.5, 14, 2.62), 6, FLESH)
-        feature([(6, -14, 55), (8, -2, 58), (6, 5, 59), (-3, 8, 59), (-8, 4, 58),
-                 (-9, -5, 57), (-4, -18, 55), (0, -23, 53)],
-                [1., 2.3, 2.9, 3.3, 3.5, 3.1, 2.6, 1.9], skin)
-        if m.name == 'mage':
-            for j in range(6):
-                a = j*.172
-                root = point(61-43*a*a, -34+17*a, 42*a)
-                p = root+scale*v(9., -15, 5*s)
-                cord(m, head, [root, p, p+scale*v(6, -23, -3*s), p+scale*v(6*j-11, -57+5*j, -10*s)],
-                     scale*np.array([6, 12, 9, 1.2]), ['746761', '99918b', hair, SILVER], FUR, 6)
-            feature([(65, -23, .6), (71, -26, 9), (67, -34, 19), (62, -44, 25), (62, -54, 31)],
-                    [2.4, 5.8, 6., 4.9, .75], SILVER, FUR)
-    if not bald:
-        m.loft(head, hair, [(c+size*v(-.036, -.054), .028*size, .04*size),
-                            (c+size*v(-.027, .013), .051*size, .06*size),
-                            (c+size*v(-.015, .048), .073*size, .064*size),
-                            (c+size*v(-.018, .074), .061*size, .051*size),
-                            (c+size*v(-.021, .084), .026*size, .025*size)], 32, FUR, smooth=4)
-        for j in range(-19, 20):
-            t = j/19
-            a = abs(t)
-            root = c+size*v(.055-.053*a*a, .041-.036*a**3+.003*sin(j), .058*t)
-            path = [root, root+size*v(-.009, .021, .007*t),
-                    c+size*v(-.019, .081-.032*a*a, .063*t),
-                    c+size*v(-.064, .068-.039*a*a, .062*t),
-                    c+size*v(-.097, .019+.014*sin(j), .051*t)]
-            dye = 'e6f4ff' if frost else 'bbb6ac' if m.name == 'mage' else hair
-            cord(m, head, path, size*np.array([.001, .007, .01, .008, .001]), [hair, dye, hair, dye, hair], FUR)
-    if m.name == 'mage':
-        for i in range(-21, 22):
-            a = i/21
-            root = c+v(.062-.035*a*a, -.034+.014*a*a, .039*a)
-            tip = c+v(.07-.018*a*a, -.098+.03*a*a, .029*a)
-            cord(m, head, [root, root+.009*X-.014*Y, (root+tip)*.5+v(.016, -.006, .004*sin(i)),
-                           tip+v(.009, .008), tip-.009*cos(2*i)*Y], [.001, .004, .004, .003, .0005],
-                 ['766862', hair, SILVER if i%2 else hair, '8e8481', SILVER], FUR, 5)
+        # The earlobe flares into a helix and the antihelix returns around the concha.
+        m.loft(head, skin, [(point(2,-24,49), 3*scale,3*scale),
+                            (point(2,-19,52), 6*scale,4*scale),
+                            (point(0,-8,52), 9*scale,5*scale),
+                            (point(-2,3,53), 10*scale,5*scale),
+                            (point(-3,9,52), 5*scale,3*scale)], 16,FLESH,smooth=3)
+        feature([(1,-13,56), (3,-8,56), (1,-4,57), (-4,1,57)],
+                [1.5, 3.2, 2.8, 1.], deep)
+        feature([(6,-14,54), (8,-2,56), (6,5,57), (-3,8,57), (-9,4,56),
+                 (-9,-5,56), (-4,-18,55), (0,-23,52)],
+                [1.,2.,2.3,2.4,2.5,2.3,2.1,1.8],skin,n=8)
+        feature([(-2,-18,55), (-3,-10,57), (-4,-6,57), (-3,1,57), (1,3,56)],
+                [1.,1.4,1.7,1.5,1.],skin)
+        feature([(5,-6,55), (6,-9,57), (5,-11,57), (3,-14,54)],
+                [1.,2.1,1.8,1.],skin)
+    if bald:
+        return
+    m.loft(head, hair, [(c+size*v(-.046, -.037), .021*size, .035*size),
+                        (c+size*v(-.034, .013), .044*size, .055*size),
+                        (c+size*v(-.015, .048), .073*size, .058*size),
+                        (c+size*v(-.018, .074), .057*size, .047*size),
+                        (c+size*v(-.021, .084), .026*size, .025*size)], 32, FUR, smooth=4)
+    grey = m.name == 'mage'
+    highlights = 'e6f4ff' if frost else 'bab6b1' if grey else '704837' if human else '54405b'
+    # Part the hair off centre, sweeping each temple back into its own wave.
+    for j in range(-20,21):
+        t = j/20
+        a = abs(t)
+        wave = sin(1.7*j)
+        root = c+size*v(.059-.047*a*a, .039-.024*a**3+.003*wave, .054*t)
+        path = [root, root+size*v(.001+.004*wave,.023,.009*t-.004),
+                c+size*v(.012,.085-.034*a*a+.008*wave,.068*t+.007*cos(j)),
+                c+size*v(-.039,.086-.037*a*a+.006*sin(j),.068*t),
+                c+size*v(-.069,.055-.042*a*a,.058*t),
+                c+size*v(-.087,.024+.018*wave,.046*t)]
+        tress(m,head,path,size*np.array([.002,.007,.009,.009,.006,.0005]),
+              hair,highlights,j)
+    if grey:
+        beard(m,head,c)
+
+
+def tress(m,bone,path,radii,base,light,seed):
+    """Tapered lock with alternating highlights running along the fibres."""
+    path = smooth_samples(np.asarray(path),3)
+    radii = np.maximum(.00032,smooth_samples(np.asarray(radii),3))
+    start = len(m.xyz)
+    cord(m,bone,path,radii,base,FUR,10,.72)
+    low, high = colour(base),colour(light)
+    for k in range(len(path)):
+        t = k/(len(path)-1)
+        for j in range(10):
+            i = start+k*10+j
+            strand = .35+.21*sin(seed+3*j)+.14*sin(2*seed+9*t+j)
+            m.colours[i] = ((1-strand)*low+strand*high)*(.62+.37*sin(t*2.7)+.12*sin(j*4+seed))
+    if seed%2:
+        # A fine wisp follows the lock, separating slightly towards its end.
+        ribbon = [m.xyz[start+10*k+seed%10]+v(.001,.002,.001)*sin(seed+4*k/len(path))
+                  for k in range(len(path))]
+        cord(m,bone,ribbon,.17*radii+.00012,light,FUR,5)
+
+
+def beard(m,head,c):
+    """The white beard follows the jaw, then divides into wind-swept curls."""
+    for s in SIDES:
+        for i in range(16):
+            t = i/15
+            a = 1.42*t
+            ca, sa = cos(a), s*sin(a)
+            def p(x,y,z):
+                return c+v(x,y,s*z)
+            x = .064*ca
+            z = .043*abs(sa)
+            root = p(x-.004,-.043+.032*t*t,z)
+            curl = .007*sin(i*3.9+s)
+            path = [root,p(x+.003,-.052+.035*t*t,z+.005),
+                    p(x+.014,-.072+.035*t*t,z+.009),
+                    p(x+.018+curl,-.091+.029*t*t,z+.002),
+                    p(x+.004,-.116+.044*t*t,z+.004+curl),
+                    p(x+.015+curl,-.13+.054*t*t+curl,z-.004)]
+            tress(m,head,path,[.004,.008,.009,.006,.004,.00045],
+                  '766f6d' if i%3 else '9f9b97','ddd9cb',s*(i+1))
+        for i in range(8):
+            f = i/7
+            tress(m,head,[p(.063,-.022,.001+.004*f),p(.07,-.024-.008*f,.009),
+                          p(.071,-.03-.011*f,.019),p(.065,-.042-.007*f,.028),
+                          p(.07,-.057+.008*f,.036),p(.076,-.063+.008*f,.034)],
+                  [.0019,.0042,.004,.003,.0019,.00032],'8d867d','d1c9b9',s*i)
+
+
+def digit(m,wrist,line,skin,nail,radius,back):
+    """Metacarpal, two knuckles and a tapered fingertip with a curved nail."""
+    root, base, joint, last, tip = line
+    u = unit(tip-last)
+    dorsal = unit(back-u*np.dot(u,back))
+    points = [root, (root+base)/2, base, base*.7+joint*.3,
+              base*.28+joint*.72, joint, joint*.52+last*.48,
+              last, last*.57+tip*.43, tip, tip+u*radius*.42]
+    widths = np.array([1.13,1.04,1.03,.916,.826,.914,.728,.773,.689,.536,.29])
+    points = smooth_samples(np.asarray(points),2)
+    widths = smooth_samples(widths,2)*radius
+    start = len(m.xyz)
+    cord(m,wrist,points,widths,skin,FLESH,11,.935)
+    for k in (3,9,13):
+        for j in range(11):
+            idx = start+11*k+j
+            m.colours[idx] *= .83
+    # The nail follows the fingertip. Recess both lateral edges in the skin.
+    m.loft(wrist,nail,[(last+radius*.59*dorsal,.28*radius,.092*radius),
+                       (last*.69+tip*.31+radius*.634*dorsal,.482*radius,.095*radius),
+                       (last*.18+tip*.82+radius*.566*dorsal,.456*radius,.098*radius),
+                       (tip+radius*.459*dorsal,.287*radius,.082*radius)],
+           12,FLESH,u,unit(np.cross(u,dorsal)),smooth=2)
 
 
 def hand(m, wrist, p, skin, forward, s, scale, hold):
@@ -439,51 +552,68 @@ def hand(m, wrist, p, skin, forward, s, scale, hold):
     if hold:
         axis = unit(v(-.358, 1)) if queen else Y
         normal = unit(np.cross(axis, Z))
-        m.loft(wrist, skin, [(p+v(-.015, -.041), .014, .013), (p+v(-.018, -.021), .023, .028),
-                             (p+v(-.021, .015), .022, .027), (p+v(-.018, .035), .014, .017)],
-               16, FLESH, axis, normal, smooth=4)
+        m.loft(wrist,skin,[(p+axis*y-normal*x,r,w) for y,x,r,w in
+                            [(-.036,.019,.012,.014),(-.029,.021,.017,.024),
+                             (-.013,.024,.021,.027),(.009,.025,.02,.027),
+                             (.023,.023,.018,.024),(.032,.023,.013,.017)]],
+               22,FLESH,axis,normal,smooth=4)
         for i in range(4):
-            q = p+axis*(.026-.017*i)
-            points = [q+normal*x+Z*z for x, z in
-                      ((-.022, .013), (-.008, .024), (.012, .023), (.023, .011), (.022, -.008), (.01, -.02))]
-            cord(m, wrist, points, [.011, .011, .009, .01, .008, .005], skin, FLESH, 7)
-        cord(m, wrist, [p+v(-.029, .01, -.012), p+v(-.021, .029, -.026),
-                        p+v(.003, .034, -.021), p+v(.027, .014, -.013), p+v(.028, .009, .005)],
-             [.015, .014, .013, .011, .007], skin, FLESH, 8)
+            q = p+axis*(.025-.0165*i)
+            breadth = 1-.024*i
+            line = [q+normal*x+Z*z*breadth+axis*(.0012*(1-i)*k) for k,(x,z) in
+                    enumerate([(-.031,.014),(-.012,.025),(.013,.023),(.023,.002),
+                               (.014-.002*i,-.018)])]
+            digit(m,wrist,line,skin,nail,(.0091,.0094,.0089,.0081)[i],normal)
+            cord(m,wrist,[q-normal*.037,q-normal*.031+Z*.018,line[1]],
+                 [.0021,.0032,.0027],skin,FLESH,7)
+        digit(m,wrist,[p+axis*y+normal*x+Z*z for x,y,z in
+                       [(-.029,.012,-.011),(-.019,.025,-.022),(.004,.033,-.022),
+                        (.022,.024,-.014),(.029,.01,.004)]],skin,nail,.0115,normal+axis)
         return
     along = unit(forward)
     across = unit(np.cross(along, Y if abs(along[1]) < .86 else X))
     palm = unit(np.cross(across, along))
-    def pos(t, w, h):
+    relaxed = not spirit and s>0
+    if relaxed:
+        # A resting hand hangs palm inward, fingers bending towards the robe.
+        across,palm = palm,across
+    scale *= .91 if spirit else .945 if snow else 1.
+    def pos(t,w,h):
         return p+scale*(along*t+across*w+palm*h)
-    m.loft(wrist, skin, [(pos(x, 0, y), scale*w, scale*d)
-                         for x, y, w, d in [(-.042, 0, .019, .016), (-.024, 0, .026, .018),
-                                            (-.006, .002, .033, .02), (.013, 0, .036, .015),
-                                            (.025, .001, .035, .012), (.032, 0, .024, .009)]],
-           18, FLESH, along, across, smooth=4)
-    for i in (-1.5, -.5, .5, 1.5):
-        a = pos(.019, i*.016, 0)
-        step = scale*(along*(.028-.003*i*i)+across*.004*i)
-        b = a+step*.59
-        d = a+step+scale*.003*palm
-        e = d+.77*step+scale*(.019 if spirit else .008)*palm
-        f = e+scale*(.024*palm-.009*along if spirit else .016*along+.013*palm)
-        points = [a, b, d, (d+e)*.5, e, (e+f)*.5, f, f+unit(f-e)*.004*scale]
-        radii = np.array([.011, .0091, .0095, .0081, .0086, .0073, .006, .0027])*scale
-        cord(m, wrist, points, radii, skin, FLESH, 8)
-        normal = unit(np.cross(f-e, across))
-        m.vane(wrist, e-.005*scale*normal, f-.005*scale*normal, .005*scale, normal,
-               skin, nail, FLESH)
+    m.loft(wrist,skin,[(pos(x,0,y),scale*w,scale*d)
+                        for x,y,w,d in [(-.036,0,.019,.014),(-.025,0,.023,.017),
+                                        (-.006,.002,.031,.018),(.012,.002,.034,.014),
+                                        (.023,.001,.031,.011),(.034,.001,.021,.007)]],
+           24,FLESH,along,across,smooth=4)
+    for j in range(4):
+        # The index lies beside the thumb. Shorten and curl the outer fingers
+        # and fan the hand away from the little finger supporting the spell.
+        i = (1.5-j)*s
+        w = i*.015
+        length = (.946,1.,.92,.767)[j]
+        curl = ((.85,.78,.96,1.28) if relaxed else (1.17,.92,.78,1.01))[j]
+        spread = .001 if relaxed else .0067 if spirit or snow else .0043
+        a = pos(.011,w*.88,0)
+        b = pos(.023+.004*length,w,.001)
+        d = pos(.027+.024*length,w+spread*i,.004*curl)
+        e = pos(.027+(.038 if spirit else .044)*length,w+spread*i*1.72,
+                (.022 if spirit else .014 if relaxed else .009)*curl)
+        f = e+scale*length*(along*(-.004 if spirit else .013)+palm*(.019 if spirit else .013)*curl
+                            +across*.001*i)
+        digit(m,wrist,[a,b,d,e,f],skin,nail,(.0082,.0086,.0079,.0069)[j]*scale,
+              along*.89-palm*.38)
+        cord(m,wrist,[pos(-.028,w*.48,-.012),pos(-.009,w*.59,-.014),
+                      pos(.007,w*.81,-.012),b-.007*scale*palm],
+             np.array([.0013,.0023,.0027,.001])*scale,skin,FLESH,7)
         if snow:
-            m.spike(wrist, ICE, f, f+unit(f-e)*.019, .0056, CRYSTAL)
-        if spirit:
-            cord(m, wrist, [pos(-.04, .008*i, -.01), pos(-.012, .012*i, -.017), a-.008*scale*palm],
-                 [.004, .005, .003], skin, FLESH)
-    opening = 1.39 if spirit else 1
-    cord(m, wrist, [pos(-.023, .013*s, 0), pos(-.009, .024*s, .009), pos(.003, .037*s, .018),
-                    pos(.013, .048*s, .027*opening), pos(.024, .053*s, .032*opening),
-                    pos(.037, .053*s, .035*opening)],
-         np.array([.015, .017, .014, .012, .011, .006])*scale, skin, FLESH, 8)
+            m.spike(wrist,ICE,f,f+unit(f-e)*.012,.0037,CRYSTAL)
+    # Thenar pad and thumb arise behind the base of the index finger.
+    reach = 1.23 if spirit else .67 if relaxed else 1.
+    thumb = [pos(-.022,.011*s,.002),pos(-.009,.022*s,.011),
+             pos(.003,.034*s,.02*reach),pos(.021,.043*s,.028*reach),
+             pos(.037,.045*s,.032*reach)]
+    cord(m,wrist,[thumb[0],thumb[1],thumb[2]],[.012*scale,.014*scale,.01*scale],skin,FLESH,16)
+    digit(m,wrist,thumb,skin,nail,.0106*scale,s*across)
 
 
 def spell(m, wrist, orb, snow, mage):
@@ -581,6 +711,35 @@ def staff(m, wrist, base, p, queen):
 
 def hair_locks(m, head, plume, c, hair, snow, mage):
     human = not snow
+    # Uneven temple locks bridge the hairline and the plume. The young caster
+    # has a broken fringe over the brow, the elder wears his swept away.
+    for s in SIDES:
+        for i in range(10):
+            t = i/9
+            phase = 1.7*i+.83*s
+            root = c+v(.029-.076*t,.05-.012*t,.045*s)
+            path = [root]
+            for f in np.linspace(.13,1.,7):
+                wave = .009*sin(phase+f*10)
+                point = root+v(.005*sin(f*6+phase)-.042*t*f+wave,
+                                -(.101+.049*t)*f+.01*sin(4*f+phase)*f,
+                                (.022+.007*sin(f*9+phase))*s)
+                if snow:
+                    point += v(-.189*f*f,.059*sin(f*3.1+phase)*f+.066*f,.031*s*f)
+                path.append(point)
+            light = SNOW if snow else 'cac7bc' if mage else '6b4839'
+            tress(m,plume,path,[.002,.007,.009,.009,.008,.006,.003,.00047],hair,light,i*s)
+    if m.name == 'sorcerer':
+        for i in range(14):
+            a = (i-5)/9
+            q = .006*sin(i*1.41)
+            path = [c+v(.003,.074,.028*a),
+                    c+v(.033,.081+q,.041*a-.011),
+                    c+v(.059,.065+q,.049*a-.014),
+                    c+v(.067-.018*a*a,.046,.048*a),
+                    c+v(.064-.021*a*a,.036+.006*sin(i),.047*a+.01),
+                    c+v(.067-.028*a*a,.026+q,.052*a+.015)]
+            tress(m,plume,path,[.003,.009,.009,.007,.003,.00047],hair,'75523d',i)
     for i in range(-13, 14):
         s = 1 if i >= 0 else -1
         a = i/13
@@ -602,16 +761,19 @@ def hair_locks(m, head, plume, c, hair, snow, mage):
             queen = m.name == 'enchantress'
             lengths, tones = [], []
             for j, t in enumerate(np.linspace(0., 1., 33)):
-                wave = .044*sin(8*t+i*1.14)*t
-                rise = .118*sin(i*3.79)*t-(.316 if queen else .139)*t*t
-                hook = .049*sin(t*12+i)*t*t
-                path.append(root+v(-.421*t+.088*t**4+hook, .039*sin(3.21*t)+rise+wave,
-                                   .096*a*t+.032*sin(9*t+s*1.27)*t))
-                lengths.append(.0007+(.013+.004*cos(i))*(1-t**1.56)*min(1., .069*j+.38))
-                tones.append((hair, SNOW, PALE, SNOW, hair, PALE)[(j//6+i)%6])
+                wave = .071*sin(9*t+i*1.14)*t+.019*sin(11*t+.34*i)*sin(t*3.1)
+                rise = .155*sin(i*3.79)*t-(.316 if queen else .065)*t*t
+                hook = .054*sin(t*13+i)*t*t
+                path.append(root+v(-.42*t+.087*t**4+hook, .044*sin(3.21*t)+rise+wave,
+                                   .096*a*t+.043*sin(9*t+s*1.27)*t))
+                lengths.append(.00049+(.010+.003*cos(i))*(1-t**1.56)*min(1., .069*j+.38))
+                tones.append((hair, SNOW, PALE, 'b1c8da', hair, PALE)[(j//6+i)%6])
             cord(m, plume, path, lengths, tones, FUR, 8, .74)
             fine = [p+v(.004, r*.92, .008*s) for p, r in zip(path, lengths)]
             cord(m, plume, fine, np.array(lengths)*.15+.00013, SNOW, FUR, 5)
+            second = [p+v(.003, -.92*r, s*(.009+.004*cos(.46*j+i)))
+                      for j,(p,r) in enumerate(zip(path,lengths))]
+            cord(m,plume,second,np.array(lengths)*.19+.00014,'b5cfeb',FUR,5)
     if human:
         for s in SIDES:
             for i in range(3):
@@ -1089,12 +1251,15 @@ def sultan(m, spine, head, hair, c):
         path = []
         radii = []
         for t in np.linspace(0, 1, 26):
-            curl = .049*sin(t*9.41+t0)*t
-            path.append(c+v(-.026-.498*t+.114*t**5+curl,
-                            .063-.021*u*u-.311*t+.172*u*t+.042*sin(8*t+i*1.65)*t,
+            curl = .052*sin(t*10.41+t0)*t
+            path.append(c+v(.021-.53*t+.106*t**5+curl,
+                            .064-.021*u*u-.298*t+.175*u*t+.067*sin(9*t+i*1.65)*t,
                             .064*u+.137*u*t+.069*sin(4*t+i*.69)*t))
-            radii.append(.001+(.012+.013*sin(4*t)**2)*(1-t**4))
-        cord(m, hair, path, radii, ('1a1726', '30243a', '463858', '262237')[i%4], FUR, 8, .68)
+            radii.append(.00078+(.012+.009*sin(4*t)**2)*(1-t**3))
+        cord(m,hair,path,radii,('1b141d','261b26','332130','1d1921')[i%4],FUR,8,.68)
+        edge = [q+v(.004*sin(k*.6+i),.86*r,.006*sin(k*.3+i))
+                for k,(q,r) in enumerate(zip(path,radii))]
+        cord(m,hair,edge,.15*np.array(radii)+.00013,'514252',FUR,5)
     for i, rad in enumerate((.157, .198, .117, .068)):
         p = c+(.103+i*.033)*Y
         hoop(m, head, p, X, unit(Z+.128*Y*(-1)**i), rad*.85, .005, n=47, sides=8)

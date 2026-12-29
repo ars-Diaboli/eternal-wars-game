@@ -93,6 +93,23 @@ def lock(m, bone, root, tip, r, facing, base, end, kink=0, n=7):
           FUR,n,2)
 
 
+def strands(m, joint, points, width, normal, dark, light, wave):
+    """Ribbon-shaped locks with a split end, longitudinal grooves and flyaways."""
+    for i in range(3):
+        path = []
+        for j,q in enumerate(points):
+            d = unit(points[min(j+1,len(points)-1)]-points[max(0,j-1)])
+            edge = np.cross(normal,d)
+            t = j/(len(points)-1)
+            pigment = light if (i+j)%3 and j else dark
+            r = width*(.073+.74*sin(t*3.06)+.32*(1-t))*(1 if i==0 else .34)
+            p = q+width*(.72*normal*sin(t*5+wave)+.49*edge*cos(wave+7*t))
+            if i:
+                p += width*((i-.5)*.49*normal+(-1)**i*(.43+.74*t)*edge)
+            path.append((p,r,pigment))
+        trail(m,joint,path,FUR,7,2,normal)
+
+
 def locks(m, bone, p, count, length, spread, dark, high):
     for i in range(-count*3,count*3+1):
         t = i/(3*count)
@@ -113,25 +130,57 @@ def pelt(m, joint, p, rx, rz, length, count, colour, end, outward):
 
 
 def eye(m, h, p, normal, width, skin, iris, tilt=.12, light=False):
-    """A recessed almond with lids, iris, limbus, pupil and catchlight."""
+    """Concentric cornea and iris under lids that turn back into the socket."""
+    normal = unit(normal)
     u = unit(np.cross(normal,Y))
     up = unit(np.cross(u,normal))
-    normal = unit(normal)
     w = width
-    for d,r,col in ((-.17,1.03,SHADOW),(-.075,.93,'b6a387' if m.name.startswith('centaur') or m.name in ('harpy','fury') else '95795b')):
-        m.loft(h,col,[(p+w*(d+t)*normal,w*r*a,w*r*b) for t,a,b in (
-            (-.26,.62,.34),(.03,.99,.51),(.27,.65,.36),(.36,.34,.29))],16,FLESH,normal,u)
-    for d,r,col in ((.283,.371,COAL),(.314,.296,iris),(.329,.187,COAL)):
-        m.tube(h,col,p+w*normal*(d-.11),p+w*d*normal,w*r*1.1,w*r,16,LIGHT if light else FLESH)
-    lump(m,h,p+w*(.332*normal+.112*up+.079*u),w*v(.069,.069,.069),PALE,CLOTH,8)
+    single = m.name.startswith('cyclops')
+    human = m.name.startswith('centaur') or m.name in ('harpy','fury')
+    hunter = m.name in ('roc','thunderbird','gnoll','wolf-rider','wolf-raider') and width>=.024
+    a = .762 if single else .531 if hunter else .36 if human else .421
+    pupil = .44 if single else .313 if hunter else .207
+    pale = 'd8c5a6' if human or single else 'c19c6e'
+    low,high = tint(skin,.48),tint(skin,1.18)
+    def at(x,y,z):
+        return p+w*(u*x+up*y+normal*z)
+
+    m.loft(h,pale,[(at(0,0,t),w*r,w*r*a,c) for t,r,c in (
+        (-.69,.55,SHADOW),(-.27,1.03,SHADOW),(-.04,1.01,low),(.077,.91,pale),
+        (.17,.702,pale),(.217,.54,pale),(.24,.23,pale))],28,FLESH,normal,u,smooth=2)
+    # The iris darkens towards both its outer edge and its central opening.
+    start = len(m.xyz)
+    for j,(r,d,c) in enumerate(((1.48,.117,SHADOW),(1.39,.223,COAL),(1.28,.26,iris),
+           (.98,.289,tint(iris,1.5)),(.72,.299,iris),(.653,.302,COAL),(.29,.313,'090808'))):
+        for i in range(40):
+            t = i*tau/40
+            point = at(pupil*r*cos(t),-pupil*r*sin(t),d)
+            shade = tint(c,1+.32*sin(13*t)+.18*cos(9*t)) if 2<=j<=4 else c
+            m.point(h,point,shade,LIGHT if light else FLESH)
+        if j:
+            m.join(start+40*(j-1),40)
+    for i in range(1,39):
+        end = start+240
+        m.tris.extend([(start,start+i+1,start+i),(end,end+i,end+i+1)])
+    lump(m,h,at(.134,.128,.321),w*v(.069,.069,.069),PALE,LIGHT,12)
+    lump(m,h,at(-.079,.077,.322),w*v(.029,.029,.029),IVORY,CLOTH,12)
     for s in SIDES:
-        path = []
-        for j in range(-4,5):
-            t = j/4
-            height = .43*s*(1-t*t)+tilt*t
-            path.append((p+w*(t*u+height*up+(.218-.27*t*t)*normal),
-                         w*(.151-.058*t*t),skin))
-        trail(m,h,path,FLESH,8,2,normal)
+        for offset,depth,r,col in ((.23,-.098,.193,low),(.125,-.018,.214,skin),
+                                   (.018,.068,.106,high),(-.057,.069,.047,SHADOW)):
+            path = []
+            for t in np.linspace(-1,1,16):
+                curve = (1-t*t)**.69
+                y = s*(a+offset)*curve + tilt*t
+                z = .197-.327*t*t+depth+.014*sin(3*t)
+                path.append((at(t,y,z),w*r*(.43+.58*curve),col))
+            trail(m,h,path,FLESH,12,2,normal)
+        if human:
+            for i in range(13):
+                t = (i-6)*.131
+                y = s*a*(1-t*t)**.69 + tilt*t
+                z = .232-.327*t*t
+                trail(m,h,[(at(t,y,z),w*.036,BOOT),(at(t*1.096,y+s*.081,z+.081),w*.033,TAR),
+                           (at(t*1.134,y+s*.133,z+.127),w*.011,TAR)],FUR,6,1)
 
 
 def ear(m, h, c, scale, s, hide, span, rise, rear):
@@ -191,11 +240,18 @@ def snarl(m, h, jaw, centre, scale, hide, goblin, cyclops, roar):
         22*np.exp(-((y+12)/23)**2) - 13*np.exp(-((y+52)/18)**2))
         + 7*np.exp(-((y+44)/19)**2-(z/69)**2))
     # Creases belong to the skin surface and fade away at the temples.
-    arch = (75 if cyclops else 51) + .21*lateral
+    arch = (76 if cyclops else 46) + .22*lateral
     crease = (y-arch+.004*(lateral-39)**2)
     ridge = (18 if cyclops else 12)*np.exp(-((y-arch+9)/18)**2)
     skull[:,0] += .001*s*face*(ridge+2.6*np.cos(crease*.489)*np.exp(-((crease-22)/23)**2)
         - 4.1*np.exp(-((lateral-12)/6)**2-((y-63)/22)**2))
+    # Pinch the bridge and draw the mouth corners down into the masseter.
+    # Relief in the original skin follows both sides of each crease.
+    furrow = lateral-(54-1.11*(y+36))
+    muscle = np.exp(-((y+44)/30)**2)
+    skull[:,0] += .001*s*face*(muscle*(7*np.exp(-((furrow-11)/12)**2)
+        - 4.8*np.exp(-(furrow/5)**2)) + 6*np.exp(-((lateral-21)/12)**2-((y-53)/23)**2)
+        - 3.2*np.exp(-((lateral-8-.11*(y-62))/4)**2-((y-62)/24)**2))
     m.xyz[first:] = list(skull)
     gape = 49 if roar else 11 if troll or m.name.startswith('wolf') else 0
     m.loft(jaw,hide,[(p(x,y-gape+(0 if roar or troll else 10)),d*s*.001,w*s*.001,col) for y,x,d,w,col in (
@@ -205,9 +261,12 @@ def snarl(m, h, jaw, centre, scale, hide, goblin, cyclops, roar):
     lump(m,h,p(121,-74-.44*gape),s*v(.062,.019+.013*(gape>0)+.00046*gape,.108),'321516')
     if roar:
         lump(m,jaw,p(141,-130),s*v(.051,.021,.063),'a44c41')
-    lump(m,h,p(127,-39),s*v(.055,.037,.106),hide)
+    m.loft(h,hide,[(p(x,y),s*d*.001,s*w*.001,col) for x,y,d,w,col in (
+        (125,-74,36,47,low),(133,-66,46,87,low),(134,-56,49,98,hide),
+        (133,-44,49,99,high),(121,-24,42,76,hide),(113,-14,22,32,hide))],
+        32,FLESH,smooth=3)
     if cyclops:
-        eye(m,h,p(132,27),X,.056*s,hide,'9a6133',0)
+        eye(m,h,p(148,24),X,.064*s,hide,'b67737',0)
     else:
         length = 258 if troll else 209 if goblin else 186
         m.loft(h,hide,[(p(x,y),s*d*.001,s*w*.001,col) for x,y,d,w,col in (
@@ -221,23 +280,46 @@ def snarl(m, h, jaw, centre, scale, hide, goblin, cyclops, roar):
 
         if cyclops:
             ear(m,h,centre,s,side,hide,.077,.037,.049)
+            trail(m,h,[(q(x,y,z),s*.001*r,c) for x,y,z,r,c in (
+               (120,10,7,9,low),(138,-12,13,16,hide),(153,-29,26,18,high),
+               (153,-37,43,13,hide),(139,-32,56,6,low))],FLESH,16,3)
+            lump(m,h,q(166,-39,31),s*v(.009,.005,.011),COAL)
         else:
-            eye(m,h,q(115,17,69),X+.51*side*Z,.028*s,hide,'b49347',.19*side)
+            eye(m,h,q(121,15,68),X+.48*side*Z,.032*s,hide,'b48d37',.213*side)
             lump(m,h,q(length-51,-33,36),s*v(.029,.018,.021),hide)
             lump(m,h,q(length-35,-42,41),s*v(.014,.007,.012),COAL)
             ear(m,h,centre,s,side,hide,.213 if goblin else .116 if orc or troll else .067,
                 .096 if goblin else .073 if orc else .055,.128 if goblin else .082)
+            # Frown and cheek pad meet at a soft, oblique hollow under the eye.
+            trail(m,h,[(q(x,y,z),s*.001*r,c) for x,y,z,r,c in (
+                (143,46,11,11,low),(144,39,35,18,hide),(128,45,68,22,high),
+                (98,52,102,18,hide),(64,44,124,7,hide))],FLESH,20,4)
+            for i in range(3):
+                trail(m,h,[(q(x-2*i,y-6*i,z+3*i),s*.001*r/(1+.43*i),col)
+                      for x,y,z,r,col in ((134,4,43,3,low),(124,-3,64,5,hide),
+                           (107,0,89,6,high),(85,12,111,3,hide),(57,13,127,1,low))],
+                      FLESH,12,3,X)
+            trail(m,h,[(q(x,y,z),s*.001*r,col) for x,y,z,r,col in (
+                (length-37,-41,25,4,low),(length-42,-37,37,8,hide),
+                (length-52,-33,45,8,high),(length-62,-37,52,3,low))],FLESH,12,3)
         # Transversely curved lip line. Animate the lower lip with its tusks.
-        for joint,d,col in ((h,1,tint(hide,.53)),(jaw,-1,tint(hide,.68))):
+        for joint,d,col in ((h,1,tint(hide,.69)),(jaw,-1,tint(hide,.81))):
             path = []
-            for t in np.linspace(0,1,9):
-                pos = q(183-63*t*t,-72+6*d-(gape if d<0 else 0)+6*t-14*t*t,99*t)
-                path.append((pos,s*(.007-.004*t),col))
-            trail(m,joint,path,FLESH,10,2,X)
+            for t in np.linspace(0,1,16):
+                arch = 5*sin(t*4.6)-12*t*t
+                y = -72+10*d-(gape if d<0 else 0)*(1-t**4)+arch
+                pos = q((188 if d>0 else 197)-71*t*t,y,109*t)
+                path.append((pos,s*(.0095-.005*t),col))
+            trail(m,joint,path,FLESH,16,2,X)
+            trail(m,joint,[(a+s*v(.002,-.006*d),r*.39,'683c30') for a,r,_ in path],FLESH,12,2,X)
+        for i in range(2):
+            trail(m,h,[(q(x-5*i,y-3*i,z+7*i),s*.001*r,col) for x,y,z,r,col in (
+                (160,-33,43,3,hide),(159,-41,63,6,high),(151,-52,81,8,hide),
+                (136,-64,97,5,hide),(117,-87,102,2,low))],FLESH,12,3)
         for i in range(5):
             t = (i+.49)*.156
-            a = q(177-62*t*t,-61-3*t,104*t)
-            horn(m,h,a,a+s*v(.003,-.009),a+v(.004,-.018-.005*(i%2))*s,.009*s)
+            a = q(183-65*t*t,-61-3*t,104*t)
+            horn(m,h,a,a+s*v(.005,-.009),a+v(.004,-.019-.005*(i%2))*s,.009*s)
             if roar or troll:
                 base = q(184-51*t*t,-93-gape,104*t)
                 horn(m,jaw,base,base+s*v(.004,.008),base+s*v(.003,.017),.008*s)
@@ -258,7 +340,7 @@ def snarl(m, h, jaw, centre, scale, hide, goblin, cyclops, roar):
 
 
 def helm(m, h, c, scale, crown=False):
-    base = c+scale*Y*.055
+    base = c+scale*Y*(.109 if crown else .062)
     if not crown:
         m.loft(h,IRON,[(base+y*scale*Y,r*scale,r*.99*scale,col) for y,r,col in (
              (-.007,.145,TAR),(0,.169,STEEL),(.016,.175,IRON),(.029,.17,IRON),
@@ -312,16 +394,21 @@ def headdress(m, h, c):
         helm(m,h,c,.91)
         locks(m,h,c-.055*Y,5,.097,.117,TAR,'635042')
     if m.name=='goblin':
-        for i in range(-23,24):
-            t = i/23
-            lock(m,h,c+v(.013,.113-.077*t*t,.089*t),
-                 c+v(-.183+.029*sin(i*7),.12-.104*t*t+.029*sin(i*4),.117*t),
-                 .011,Y+Z*t,'665538',TAR,sin(i))
+        for i in range(-29,30):
+            t = i/29
+            a = c+v(.019,.121-.066*t*t,.077*t)
+            strands(m,h,[a,a+v(-.039,.021,.006*t),a+v(-.104,.026,.014*t),
+                    a+v(-.141,.007+.015*cos(i*4),.017*t),
+                    a+v(-.202+.039*sin(i*7),-.027+.031*cos(i*3),.038*t)],
+                    .0057,Y+t*Z,'493727','806642',2.4*sin(i*2))
     if m.name.startswith('orc'):
         lump(m,h,c+v(-.042,.069),(.088,.054,.083),TAR,FUR)
         lump(m,h,c+v(-.141,.088),(.047,.046,.049),'56382c',FUR)
         for i in range(-17,18):
             t = i/17
+            strands(m,h,[c+v(.038,.085-.049*t*t,.069*t),c+v(-.017,.117-.042*t*t,.073*t),
+                c+v(-.077,.123-.031*t*t,.058*t),c+v(-.117,.102,.016*t),
+                c+v(-.158,.085,.011*t)],.0072,Y+.52*t*Z,'33221b','594334',cos(i*3))
             lock(m,h,c+v(-.081,.074,.042*t),
                  c+v(-.268+.035*sin(i*8),-.142+.076*cos(i*4),.083*t),
                  .017,Y+t*Z,TAR,'5b4135',cos(i*3))
@@ -630,42 +717,67 @@ def chest(m, spine, hide, w, gob, gnoll, fat):
                      .027,-X+.12*i*Z,'858346','4a442c',.66*sin(i))
 
 
+def nail(m, bone, joint, tip, outward, w, hide):
+    """Convex keratin plate inset in the last phalanx with a pale free edge."""
+    d = unit(tip-joint)
+    n = unit(outward-d*(outward@d))
+    start = joint + .121*w*n
+    m.loft(bone,hide,[(start+w*(t*d+z*n),w*r,w*thickness,c) for t,z,r,thickness,c in (
+        (-.088,.009,.056,.031,tint(hide,.79)),(-.047,.031,.089,.033,'937454'),
+        (.032,.042,.101,.031,'b49c74'),(.112,.034,.093,.028,'baa47e'),
+        (.151,.023,.084,.023,'cfb58c'),(.174,.012,.06,.012,BONE))],
+        14,FLESH,d,np.cross(n,d),smooth=2)
+
+
 def grip(m, wrist, hand, axis, s, hide, w, radius, free=False):
     """Orient the knuckles around the held haft, fingers closing on its far side."""
     axis = unit(axis)
     normal = s*unit(Z-(axis@Z)*axis)
     outward = unit(np.cross(axis,normal))*s
     high,low = tint(hide,1.34),tint(hide,.54)
-    radius = radius+w*.154
+    radius = radius+w*.176
     m.loft(wrist,hide,[(hand+w*y*axis+normal*radius*.71,r*w,d*w,col)
                      for y,r,d,col in ((-.86,.26,.27,low),(-.69,.42,.483,hide),
                         (-.36,.448,.62,hide),(.06,.497,.718,high),(.57,.376,.586,hide),
                         (.781,.24,.373,low))],20,FLESH,axis,normal,smooth=3)
     for i in range(4):
-        base = hand+(i-1.5)*.381*w*axis
+        base = hand+(i-1.5)*.391*w*axis
         path = []
         for j,(t,r,col) in enumerate(((-.687,.201,hide),(.04,.236,high),(.42,.202,hide),
                                     (.904,.219,high),(1.223,.188,low),(1.62,.182,hide),
                                     (2.03,.185,high),(2.32,.161,low),(2.68,.145,hide),
                                     (2.98,.088,hide))):
-            a = t+.069*sin(i*3)
-            p = base+radius*(normal*cos(a)+outward*sin(a))-.021*j*w*axis
+            a = t+(.158 if i in (1,2) else -.071)+.019*j*sin(i*3)
+            p = base+radius*(normal*cos(a)+outward*sin(a))-.013*j*w*axis
             if free:
-                p -= j*.051*w*Y
-                p += (.014*j*w)*(i-1.5)*X
-            path.append((p,w*r,col))
-        trail(m,wrist,path,FLESH,10,2,axis)
-        p = path[-2][0]+w*(.062*outward-.102*normal)
-        lump(m,wrist,p,w*v(.073,.104,.063),'a98362',FLESH,9)
+                curl = (.224,.106,.08,.173)[i]
+                p = (base + w*(.37*cos(t*.81)*normal+
+                     (.51*sin(t*.71)-.021*j)*outward-.028*j*Y+curl*j*.091*normal))
+            path.append((p,w*r*(.91 if i==0 else .981),col))
+        trail(m,wrist,path,FLESH,14,3,axis)
+        nail(m,wrist,path[-2][0],path[-1][0],-normal+.54*outward,w,hide)
+        # Two skin rolls over each flexed finger joint continue into the
+        # extensor tendon on the back of the hand.
+        for j in (1,3,6):
+            point,r,_ = path[j]
+            tangent = unit(path[j+1][0]-path[j-1][0])
+            outside = unit(np.cross(tangent,axis))*s
+            for k in (-1,1):
+                q = point+outside*r*.947+k*.033*w*tangent
+                trail(m,wrist,[(q-.106*w*axis-.029*w*outside,w*.009,hide),
+                             (q,w*.021,high),(q+.084*w*axis-.014*w*outside,w*.012,hide)],
+                      FLESH,7,2,outside)
         trail(m,wrist,[(hand-.63*w*outward+.51*w*normal,.046*w,low),
               (base+.81*radius*normal-.23*w*outward,.112*w,hide),
               (path[1][0]+normal*.19*w,.072*w,high)],FLESH,8,2,axis)
-    trail(m,wrist,[(hand+.47*w*normal-.44*w*outward,.368*w,hide),
+    thumb = [(hand+.47*w*normal-.44*w*outward,.368*w,hide),
                  (hand+.69*w*axis+.365*w*normal-.37*w*outward,.301*w,high),
                  (hand+.81*w*axis-radius*outward,.262*w,hide),
                  (hand+.53*w*axis-radius*(.81*outward+.72*normal),.223*w,high),
                  (hand+.26*w*axis-radius*(.47*outward+normal),.195*w,hide),
-                 (hand+.12*w*axis-radius*normal,.129*w,low)],FLESH,12,3,normal)
+                 (hand+.12*w*axis-radius*normal,.129*w,low)]
+    trail(m,wrist,thumb,FLESH,16,4,normal)
+    nail(m,wrist,thumb[-2][0]-.071*w*normal,thumb[-1][0],-normal,1.14*w,hide)
 
 
 def arm(m, upper, lower, wrist, a, elbow, hand, s, hide, w, bracer):
@@ -732,9 +844,15 @@ def arm(m, upper, lower, wrist, a, elbow, hand, s, hide, w, bracer):
         lump(m,wrist,hand,w*v(.951,.818,.721),hide)
         for i in range(4):
             p = hand+w*v(.366*(i-1.5),up*.299,s*.43)
-            trail(m,wrist,[(p+w*v(.031*i,y*up,z*s),r*w,col) for y,z,r,col in (
+            finger = [(p+w*v(.031*i,y*up*(.86 if i in (0,3) else 1),z*s),r*w,col) for y,z,r,col in (
                  (0,0,.24,hide),(.36,.19,.246,high),(.69,.24,.199,hide),
-                 (1.02,.16,.188,high),(1.32,-.03,.166,hide),(1.48,-.41,.117,low))],FLESH,12)
+                 (1.02,.16,.188,high),(1.32,-.03,.166,hide),(1.48,-.41,.117,low))]
+            trail(m,wrist,finger,FLESH,16,4)
+            nail(m,wrist,finger[-2][0],finger[-1][0],Y*up,w,hide)
+            trail(m,wrist,[(hand+w*v(-.07,0,.53*s),.16*w,hide),
+                (p+w*v(.014*i,.094*up,.165*s),.131*w,high),
+                (finger[1][0]+.139*w*s*Z,.103*w,hide),
+                (finger[2][0]+.15*w*s*Z,.06*w,high)],FLESH,12,3)
             if name=='gnoll':
                 horn(m,wrist,p+w*v(0,-1.19,-.02*s),p+w*v(0,-1.44,-.26*s),
                      p+w*v(0,-1.59,-.76*s),w*.149,BOOT,COAL)
@@ -749,8 +867,8 @@ def arm(m, upper, lower, wrist, a, elbow, hand, s, hide, w, bracer):
             'centaur-warchief':v(1,-.063)}
     armed = s==-1 if name!='centaur-warchief' else s==1
     armed = armed or name=='orc-berserker'
-    grip(m,wrist,hand,axes[name] if armed else Y,s,hide,w,
-         min(.036,w*.476) if armed else w*.234,not armed)
+    haft = .054 if name in ('ogre','troll') else .019 if name=='centaur-warchief' else .028
+    grip(m,wrist,hand,axes[name] if armed else Y,s,hide,w,haft if armed else w*.234,not armed)
 
 
 def blade(m, joint, p, axis, edge, rows, width, colour):
@@ -871,7 +989,11 @@ def canine(m, head, jaw, p, fur, gnoll):
        (.147,-.023,.067,.077,fur),(.18,-.033,.058,.079,pale),
        (.212,-.043,.053,.08,pale),(.238,-.043,.046,.057,BOOT if gnoll else pale))],
        30,FUR,X,Y,smooth=3)
-    lump(m,head,p+v(.244,-.035),(.037,.037,.059),COAL)
+    m.loft(head,COAL,[(p+v(x,y),r,z,c) for x,y,r,z,c in (
+         (.244,-.078,.011,.014,COAL),(.253,-.066,.022,.042,'211713'),
+         (.251,-.039,.031,.062,COAL),(.246,-.018,.032,.066,'3a2a27'),
+         (.237,-.006,.028,.05,'49382c'),(.232,.003,.013,.024,'342622'))],
+         22,FLESH,smooth=3)
     m.loft(jaw,dark,[(p+v(x,y),d,r,col) for x,y,d,r,col in (
             (.011,-.067,.076,.113,dark),(.058,-.098,.064,.089,fur),
             (.116,-.137,.052,.077,pale),(.175,-.159,.038,.06,pale),
@@ -881,25 +1003,55 @@ def canine(m, head, jaw, p, fur, gnoll):
     trail(m,jaw,[(p+v(.071,-.102),.048,'6e3031'),(p+v(.157,-.121),.036,'a85d55'),
                  (p+v(.196,-.125),.024,'a7655e')],FLESH)
     for s in SIDES:
-        eye(m,head,p+v(.081,.031,.107*s),X+.97*s*Z,.024,fur,'bf8f4c',.16*s)
+        eye(m,head,p+v(.102,.034,.098*s),X+.91*s*Z,.032,fur,'cd9240',.18*s)
         ear(m,head,p+v(-.024,.075,-.014*s),.943,s,fur,.087,.159,.079)
-        lump(m,head,p+v(.271,-.034,.029*s),(.011,.013,.017),'060604')
-        trail(m,head,[(p+v(.114,.042,.073*s),.013,dark),(p+v(.069,.063,.106*s),.024,fur),
-                      (p+v(.006,.078,.131*s),.028,fur),(p+v(-.068,.068,.14*s),.011,dark)],FUR)
-        for i in range(7):
-            a = p+v(.096+.021*i,-.073-.002*i,(.079-.004*i)*s)
-            b = p+v(.099+.019*i,-.124-.001*i,(.067-.003*i)*s)
-            horn(m,head,a,a+v(.002,-.018),a+v(-.013,-.064 if i==5 else -.031),.013)
-            horn(m,jaw,b,b+v(.001,.012),b+v(.006,.043 if i==6 else .023),.009)
+        lump(m,head,p+v(.275,-.034,.029*s),(.011,.012,.017),'060604')
+        trail(m,head,[(p+v(.283,-.044,.019*s),.004,COAL),(p+v(.279,-.024,.029*s),.006,'44342c'),
+                 (p+v(.266,-.021,.045*s),.004,'312520'),(p+v(.254,-.031,.057*s),.002,COAL)],FLESH,12)
+        trail(m,head,[(p+v(.12,.046,.069*s),.009,dark),(p+v(.086,.069,.101*s),.018,fur),
+                      (p+v(.018,.081,.132*s),.023,fur),(p+v(-.068,.068,.14*s),.011,dark)],FUR,16,3)
+        trail(m,head,[(p+v(x,y,z*s),r,c) for x,y,z,r,c in (
+             (.135,.024,.069,.006,dark),(.11,.009,.101,.009,dark),(.077,.011,.122,.013,pale),
+             (.047,.023,.139,.014,fur),(.02,.041,.134,.009,fur))],FUR,14,3)
+        # Turn the lip up over the canine. Short incisors run round the
+        # front of the snout instead of leaving a toothless gap in front.
+        upper = [(.034,-.064,.095,.023),(.071,-.081,.087,.015),(.121,-.077,.079,.014),
+                 (.173,-.072,.071,.016),(.216,-.079,.066,.014),(.238,-.084,.044,.011),(.241,-.085,.002,.013)]
+        lower = [(.041,-.077,.087,.019),(.092,-.107,.079,.012),(.136,-.126,.069,.013),
+                 (.176,-.137,.057,.012),(.21,-.135,.045,.011),(.226,-.138,.009,.011)]
+        for joint,rows in ((head,upper),(jaw,lower)):
+            trail(m,joint,[(p+v(x,y,z*s),r,'50292a') for x,y,z,r in rows],FLESH,14,4)
+            trail(m,joint,[(p+v(x,y+(.008 if joint==head else -.007),(z+.007)*s),
+                .82*r,COAL if gnoll else '412927') for x,y,z,r in rows],FLESH,12,4)
+        for i in range(6):
+            a = p+v(.102+.022*i,-.073-.002*i,(.079-.004*i)*s)
+            b = p+v(.099+.02*i,-.115-.003*i,(.067-.003*i)*s)
+            horn(m,head,a,a+v(.002,-.022 if i==4 else -.014),
+                 a+v(-.013,-.069 if i==4 else -.024-.004*(i%2)),.016 if i==4 else .011)
+            horn(m,jaw,b,b+v(.001,.012),b+v(.006,.043 if i==5 else .021),.009)
+        for i in range(3):
+            a = p+v(.244-.003*i,-.085,(.007+.014*i)*s)
+            horn(m,head,a,a+v(.002,-.012),a+v(-.004,-.02-.003*i),.0077)
+            b = p+v(.228-.003*i,-.137,(.007+.014*i)*s)
+            horn(m,jaw,b,b+v(.002,.011),b+v(.001,.019+.003*i),.007)
         for i in range(8):
             a = p+v(.18+.023*cos(i*4),-.039+.018*sin(i*3),.074*s)
             trail(m,head,[(a,.002,dark),(a+v(.017,-.004,.012*s),.0014,LINEN),
                         (a+v(.02,-.021,.067*s),.00061,LINEN)],FUR,6)
         for i in range(35):
             t = i/34
-            a = p+v(.053-.067*sin(i*3),.097-.179*t,.117*s)
+            a = p+v(.028-.031*sin(i*3),.097-.179*t,.117*s)
             lock(m,head,a,a+v(-.162+.036*cos(i),-.067-.074*t,.071*s),
-                 .022,s*Z,fur,dark if gnoll or i%3==0 else pale,.7*cos(i))
+                 .016,s*Z,fur,dark if gnoll or i%3==0 else pale,.7*cos(i))
+            if i%2==0:
+                root = a+v(-.033,.013,.026*s)
+                strands(m,head,[root,root+v(-.044,-.026,.03*s),root+v(-.118,-.067,.056*s),
+                    root+v(-.17,-.104+.034*cos(i*4),.084*s)],.008,s*Z,fur,dark if gnoll else pale,sin(i))
+        if gnoll:
+            for i in range(13):
+                a = p+v(-.022+.033*sin(i),.124-.002*i,.009*i*s)
+                strands(m,head,[a,a+v(-.047,.042,.008*s),a+v(-.101,.051,.014*s),
+                   a+v(-.189,.028+.046*sin(i*3),.027*s)],.011,Y+s*Z,TAR,COAL,cos(i))
         if m.name=='wolf-raider':
             a = p+v(.006,.081,.116*s)
             m.vane(head,a+.062*Y,a+v(-.094,-.223,.071*s),.095,s*Z,'896048',IRON,METAL,.56)
@@ -927,28 +1079,44 @@ def human_face(m, h, p, woman=False):
             (-10,-76,99,66,skin),(0,-78,97,64,low),(12,-79,101,65,skin),
             (24,-79,100,66,high),(39,-72,95,67,skin),(60,-65,86,62,skin),
             (78,-51,65,49,low),(89,-31,39,28,low),(91,-7,14,9,low))],
-            72,FLESH,smooth=4)
+            96,FLESH,smooth=6)
     head = np.array(m.xyz[first:])
     x,y,z = ((head-p)*1000).T
     # Flatten the face across the midline, carve the eye sockets, then shape
     # the malar arch and hollow below it. The bridge sits on the midline.
     cheek = np.exp(-((abs(z)-41)/17)**2)
     socket = np.exp(-((abs(z)-30)/16)**2-(y/9)**2)
-    head[:,0] += .001*np.clip((x-21)/40,0,1)*(
-        10*cheek - 4*socket + 6*cheek*np.exp(-((y+16)/9)**2)
+    front = np.clip((x-21)/40,0,1)
+    head[:,0] += .001*front*(
+        10*cheek - 7*socket + (6 if woman else 5)*cheek*np.exp(-((y+16)/9)**2)
         - 8*cheek*np.exp(-((y+40)/17)**2)
         + 4*np.exp(-((y-12)/7)**2)*np.exp(-((abs(z)-24)/19)**2))
+    # Upper lip, hollow under the lower lip and the two columns of the
+    # philtrum. The worn steppe archer has deeper nasolabial folds.
+    mid = np.exp(-(z/19)**2)
+    nasolabial = abs(z)-14+.562*(y+32)
+    head[:,0] += .001*front*(mid*(2.5*np.exp(-((y+52)/7)**2)
+        - 3.9*np.exp(-((y+64)/5)**2) + 1.6*np.exp(-((y+78)/7)**2))
+        + 2.7*np.exp(-((abs(z)-4)/3)**2-((y+42)/7)**2)
+        + np.exp(-((y+41)/12)**2)*((1.8 if woman else 3.2)*np.exp(-((nasolabial-4)/6)**2)
+                - (1 if woman else 2.2)*np.exp(-(nasolabial/2)**2)))
+    head[:,2] *= 1+.08*np.exp(-((y+20)/15)**2)-(.12 if woman else .02)*np.exp(-((y+61)/15)**2)
     m.xyz[first:] = list(head)
     # Hair parts above the temple, then follows the crown before falling.
-    for i in range(-23,24):
-        t = i/23
-        a = p+v(.083-.034*t*t,.054-.025*t*t+.004*sin(i*3),.056*t)
-        trail(m,h,[(a,.005,'3b241d'),(p+v(.059,.086-.04*t*t,.069*t),.011,'47281f'),
-                   (p+v(-.018,.097-.051*t*t,.074*t),.012,'65422c' if i%4 else '493022'),
-                   (p+v(-.129,.047-.066*t*t,.091*t),.009,'42241b'),
-                   (p+v(-.235,-.127+.068*sin(i*3),.118*t),.0008,TAR)],FUR,8,3,Y)
+    dark,shine = ('341b19','78452c') if m.name=='fury' else ('30201b','684733')
+    for i in range(-28,29):
+        t = i/28
+        top = .051-.024*t*t+.004*sin(i*3)
+        tip = -.219+.061*cos(i*2.7)
+        strands(m,h,[p+v(.083-.036*t*t,top,.056*t),
+                p+v(.075-.034*t*t,top+.018,.062*t),p+v(.042,.092-.038*t*t,.067*t),
+                p+v(-.022,.103-.041*t*t,.079*t),p+v(-.079,.088-.049*t*t,.089*t),
+                p+v(-.142,.044-.061*t*t+.029*cos(i*2),.093*t),
+                p+v(-.186,-.014+.046*sin(i*4),.116*t),
+                p+v(tip,-.137+.082*sin(i*3),.123*t)],
+                .0086,Y+.93*t*Z,dark,shine,2.1*sin(i*3))
     for s in SIDES:
-        eye(m,h,p+v(.091,.001,.029*s),X+.32*Z*s,.0136,skin,'697454',.13*s)
+        eye(m,h,p+v(.093,.001,.029*s),X+.31*Z*s,.0141,skin,'716434',.14*s)
         for i in range(3):
             trail(m,h,[(p+v(x,y+i*.0014,z*s),r,c) for x,y,z,r,c in (
                 (.103,.009,.012,.0017,BOOT),(.099,.012,.026,.0027,TAR),
@@ -958,21 +1126,31 @@ def human_face(m, h, p, woman=False):
               (.081,-.006,.043,.001,skin))],FLESH,9,3,X)
         lump(m,h,p+v(.103,-.028,.011*s),(.009,.006,.007),skin)
         lump(m,h,p+v(.109,-.031,.01*s),(.0038,.002,.0035),'633826')
-        for i,col in ((1,'864133'),(-1,'a96152'),(0,'552b23')):
-            trail(m,h,[(p+v(.104,-.053+.003*i,0),.001 if i==0 else .0028,col),
-                       (p+v(.103,-.053+.0039*i,.009*s),.001 if i==0 else .0033,col),
-                       (p+v(.099,-.053+.002*i,.017*s),.001 if i==0 else .0024,col),
-                       (p+v(.094,-.054,.023*s),.0007,low)],FLESH,9,3,X)
+        for i,col in ((1,'873e31' if woman else '784837'),(-1,'b26756' if woman else '9f624f'),(0,'45231f')):
+            path = []
+            for t in np.linspace(0,1,14):
+                bow = .0013*sin(6*t) if i==1 else 0
+                y = -.0525-.0025*t*t+(.0034 if woman else .0029)*i*(1-t**3)+bow
+                depth = .1055-.013*t*t+.001*cos(t*5)
+                path.append((p+v(depth,y,.023*t*s),
+                             (.0013 if i==0 else .0034)*(1-.73*t*t),col))
+            trail(m,h,path,FLESH,12,2,X)
         lump(m,h,p+v(.013,-.009,.059*s),(.012,.024,.016),skin)
         loop(m,h,p+v(.011,-.034,.063*s),X,Y,.009,.014,.002,BRONZE)
-        for i in range(19):
-            a = p+v(.048-.007*i,.041-.005*i,.052*s)
-            q = a+v(-.197+.026*sin(i*3),-.236+.034*cos(i*4),.065*s)
-            lock(m,h,a,q,.011,s*Z,'3d261e','755239',2.4*sin(i*4))
+        for i in range(21):
+            a = p+v(.055-.006*i,.033-.0015*i,.051*s)
+            end = a+v(-.181+.036*sin(i*3),-.246+.073*cos(i*4),.068*s)
+            strands(m,h,[a,a+v(-.029,.009,.019*s),a+v(-.065,.001,.029*s),
+                         a+v(-.091,-.093,.049*s),a+v(-.151,-.123,.042*s),end],
+                         .008,s*Z,dark,shine,2.4*sin(i*4))
             if not woman:
-                b = p+v(.094-.002*i,-.058,.003*i*s)
-                lock(m,h,b,b+v(-.013,-.052+.017*cos(i*4),.007*s),
-                     .007,X+s*Z,'553427',TAR,.63*sin(i))
+                t = i/20
+                b = p+v(.093-.052*t*t,-.067+.036*t*t,.055*t*s)
+                strands(m,h,[b,b+v(.004,-.012,.003*s),b+v(.002,-.028,.002*s),
+                         b+v(-.009,-.058+.016*cos(i*4),.007*s)],
+                         .0055,X+s*t*Z,'43291b','765039',.94*sin(i))
+                a = p+v(.104-.012*t*t,-.036-.005*t,.028*t*s)
+                lock(m,h,a,a+v(-.002-.014*t,-.011-.009*t,.006*s),.0028,X,'4a3223',TAR)
     m.loft(h,skin,[(p+v(x,y),r,w,col) for x,y,r,w,col in (
           (.102,-.035,.004,.004,low),(.106,-.031,.009,.009,skin),
           (.109,-.026,.012,.01,high),(.106,-.018,.011,.008,skin),
@@ -1186,7 +1364,23 @@ def raptor(m, neck, h, jaw, storm, dark, middle, pale):
                (v(.537,.817),.041,.014),(v(.579,.818),.008,.009,TAR)],18,LEATHER,X,Z,smooth=3)
     lump(m,jaw,v(.454,.843),(.081,.031,.048),'673430')
     for s in SIDES:
-        eye(m,h,v(.423,.966,.121*s),.73*X+s*Z,.028,middle,PALE if storm else GOLD,.14*s,storm)
+        eye(m,h,v(.431,.966,.118*s),.73*X+s*Z,.036,middle,PALE if storm else GOLD,.17*s,storm)
+        # A soft cere meets the hard edge of the hooked bill. Its two nares
+        # sit in raised, rear-facing shells just ahead of the orbital ridge.
+        lump(m,h,v(.482,.949,.074*s),(.049,.031,.018),'a78151',LEATHER,20)
+        lump(m,h,v(.493,.954,.09*s),(.017,.009,.005),'2c201a',FLESH,18)
+        trail(m,h,[(v(x,y,z*s),r,c) for x,y,z,r,c in (
+              (.474,.949,.088,.004,'bb965a'),(.478,.961,.09,.007,'d7b97e'),
+              (.496,.964,.089,.005,'977554'),(.51,.959,.083,.002,'755436'))],
+              LEATHER,12,3,Y)
+        for i in range(13):
+            root = v(.418-.008*i,.946+.009*sin(i*2),(.119+.003*i)*s)
+            strands(m,h,[root,root+v(-.026,-.009,.013*s),
+                    root+v(-.057,-.021,.029*s),root+v(-.121,-.061+.026*cos(i),.046*s)],
+                    .008,s*Z,middle,pale,cos(i))
+        trail(m,jaw,[(v(.393,.864,.078*s),.012,'6b3325'),
+                     (v(.468,.856,.057*s),.012,'b07153'),
+                     (v(.549,.834,.036*s),.005,'86513b')],FLESH,14,4)
         trail(m,h,[(v(.466,.991,.094*s),.016,pale),(v(.409,1.005,.136*s),.025,pale),
                    (v(.36,1.019,.133*s),.026,middle),(v(.244,1.042,.114*s),.008,dark)],FUR)
         trail(m,h,[(v(.421,.891,.097*s),.008,TAR),(v(.508,.894,.068*s),.009,'60452d'),
@@ -1236,11 +1430,19 @@ def talons(m, leg, toe, root, ankle, palm, s, middle, harpy, fury):
         for j in range(5):
             p = palm+direction*extent*(.19+j*.164)+(.017-.002*j)*Y
             lump(m,toe,p,(.015,.013,.017),tint(skin,1.26),LEATHER,8)
-        trail(m,toe,[(end,.022,IRON if fury else TAR),
-               (end+.033*direction+.011*Y,.021,STEEL if fury else SHADOW),
-               (end+.061*direction-.004*Y,.015,'584e45'),
-               (end+.071*direction-.025*Y,.008,TAR),
-               (end+.061*direction-.052*Y,.002,COAL)],LEATHER,12,3)
+        # Lift the claw clear of its fleshy pad before hooking it into the
+        # ground. The hallux curves back towards the other toes.
+        span = 1.17 if i==2 else 1.11 if i==0 else .97
+        trail(m,toe,[(end+x*direction*span+y*Y,r,col) for x,y,r,col in (
+               (-.011,.002,.023,BOOT),(.003,.005,.024,IRON if fury else TAR),
+               (.023,.014,.021,STEEL if fury else SHADOW),
+               (.048,.012,.017,'737476' if fury else '584e45'),
+               (.069,-.008,.012,TAR),(.072,-.033,.007,COAL),
+               (.056,-.052,.0011,COAL))],METAL if fury else LEATHER,16,3)
+        trail(m,toe,[(end+.003*direction+.025*Y,.003,LINEN if fury else BOOT),
+               (end+.026*direction*span+.034*Y,.0026,STEEL if fury else '6b5746'),
+               (end+.054*direction*span+.024*Y,.0018,IRON if fury else TAR),
+               (end+.074*direction*span-.001*Y,.001,SHADOW)],METAL if fury else LEATHER,7,2)
 
 
 def beast(m, back, neck, h, jaw, ancient, hide, fur, tuft):
@@ -1277,7 +1479,7 @@ def beast(m, back, neck, h, jaw, ancient, hide, fur, tuft):
             lock(m,jaw,p,p+v(-.093+.027*sin(i),-.263+.041*sin(i*4),.034*s),
                  .021,X+.48*s*Z,fur,tuft,.76*sin(i*3))
         # Folded orbital ridge flowing back towards the ear.
-        eye(m,h,v(.437,.945,.104*s),X+.51*s*Z,.033,hide,'ad6b29',.19*s)
+        eye(m,h,v(.445,.943,.104*s),X+.51*s*Z,.039,hide,'b1391e',.19*s)
         trail(m,h,[(v(.447,.965,.024*s),.019,low),
              (v(.441,.971,.076*s),.033,hide),(v(.406,.997,.138*s),.043,high),
              (v(.352,1.009,.181*s),.029,hide),(v(.308,.981,.198*s),.012,low)],FLESH,14,3)
@@ -1306,6 +1508,32 @@ def beast(m, back, neck, h, jaw, ancient, hide, fur, tuft):
             p = v(.493-.015*i,.873,.054*s)
             trail(m,h,[(p,.005,high),(p+v(-.014,.016,.047*s),.007,hide),
                       (p+v(-.039,.014,.078*s),.003,low)],FLESH,8)
+        for i in range(26):
+            root = v(.329-.021*sin(i*3),1.031-.012*i,.184*s)
+            strands(m,h,[root,root+v(-.051,-.017,.041*s),
+                    root+v(-.09,-.073,.099*s),root+v(-.177,-.154+.066*cos(i*3),.149*s)],
+                    .016,s*Z,fur,tuft,1.8*cos(i*4))
+        # A scalloped gum line follows the roots of the incisors.
+        for bone,y,sign in ((h,.824,-1),(jaw,.637,1)):
+            path = []
+            for i in range(23):
+                t = i/22
+                q = v(.49-.079*t*t,y+sign*(.014*t+.005*cos(t*18)),s*.143*t)
+                path.append((q,.019-.006*t,'984d46' if i%5 else '7e382e'))
+            trail(m,bone,path,FLESH,12,2,Y)
+        for i in range(12):
+            p = v(.452-.081*(i/12)**2,.611,.011*i*s)
+            strands(m,jaw,[p,p+v(.029,-.081,.018*s),p+v(.018,-.133,.027*s),
+                     p+v(-.064,-.238+.05*sin(i*3),.039*s)],.012,X+s*Z,fur,tuft,1.3*sin(i*4))
+    for i in range(-4,5):
+        x,z = .492-.032*(i/4)**2,i*.026
+        # Blunt, irregular crowns distinguish the incisors from the canines.
+        for joint,y,sign in ((h,.833,-1),(jaw,.626,1)):
+            trail(m,joint,[(v(x+.001,y,z),.015,'986b46'),
+                  (v(x+.008,y+sign*.019,z),.014,'d7bc8c'),
+                  (v(x+.014,y+sign*.031,z-.001*i),.011,BONE),
+                  (v(x+.013,y+sign*(.043+.006*sin(i*3)),z-.001*i),.006,IVORY)],
+                  CLOTH,14,4)
     lump(m,jaw,v(.406,.636),(.119,.041,.093),'994335')
     for s in SIDES:
         trail(m,jaw,[(v(.348,.659,.037*s),.023,'753438'),
@@ -1326,18 +1554,31 @@ def claws(m, back, lower, wrist, shoulder, elbow, palm, s, ancient, hide, fur, t
         u = i-.5
         a = palm+v(.051,.034-.016*i,.069*u)
         spread = .031*u
-        reach = (.426 if ancient else .372)-.051*abs(u)
+        reach = (.452 if ancient else .39)-.05*abs(u)
         trail(m,wrist,[(a+v(x,y,z*spread),r,col) for x,y,z,r,col in (
             (-.157,.01,-.33,.034,hide),(-.097,.052,-.15,.047,tint(hide,1.18)),
             (-.02,.054,.07,.049,hide),(.033,.031,.41,.057,tint(hide,.74)),
             (.076,.031,.88,.059,hide),(.112,.021,1.31,.048,tint(hide,1.23)),
             (.138,.016,1.55,.046,'694535'))],FLESH,14,3)
-        trail(m,wrist,[(a+v(x,y,z*spread),r,col) for x,y,z,r,col in (
+        claw = [(a+v(x,y,z*spread),r,col) for x,y,z,r,col in (
             (.119,.016,1.48,.039,'704931'),(.146,.016,1.57,.045,'96714f'),
             (.162,.009,1.72,.048,'cba576'),(.19,.004,1.82,.044,BONE),
             (.76*reach,-.028,1.94,.038,IVORY),(.883*reach,-.072,2,.032,BONE),
             (.984*reach,-.136,2.1,.022,'926a44'),(reach,-.19,2.07,.014,'63402d'),
-            (.961*reach,-.249,2,.002,SHADOW))],CLOTH,20,4)
+            (.936*reach,-.247+.011*i,2,.002,SHADOW))]
+        trail(m,wrist,claw,CLOTH,28,5)
+        for j in range(5):
+            # Shallow parallel flutes follow the tangent around the hooked tip.
+            path = []
+            for k,(q,r,col) in enumerate(claw):
+                d = unit(claw[min(k+1,len(claw)-1)][0]-claw[max(k-1,0)][0])
+                outward = unit(np.cross(Z,d))*cos((j-2)*.72)+Z*sin((j-2)*.72)
+                path.append((q+.974*r*outward,max(.00034,r*.074),tint(col,.71 if j%2 else 1.12)))
+            trail(m,wrist,path,CLOTH,6,3)
+        trail(m,wrist,[(a+v(-.142,.087,-.31*spread),.008,hide),
+              (a+v(-.093,.103,-.17*spread),.013,tint(hide,1.27)),
+              (a+v(-.031,.109,.04*spread),.012,hide),
+              (a+v(.037,.089,.51*spread),.007,hide)],FLESH,12,4)
         for j in range(3):
             p = a+v(.064+.014*j,.083,.814*spread)
             trail(m,wrist,[(p-.034*Z,.003,'795340'),(p+.008*Y,.004,hide),
@@ -1369,7 +1610,20 @@ def proboscis(m, h, trunk, tip, path, wool, mane, ash):
                        for a in np.linspace(-1.61,1.61,15)],LEATHER,7,1,Y)
     loop(m,tip,v(1.071,.332),X,Z,.048,.045,.009,'896451',LEATHER,28)
     for s in SIDES:
-        eye(m,h,v(.711,.871,.201*s),X+.741*s*Z,.036,mane,'9b6331',.09*s)
+        # Paired spiracles remain attached to the curling terminal segment.
+        m.loft(tip,BOOT,[(v(1.071+t*.37,.332+t,.019*s),r*.69,r,c) for t,r,c in (
+            (-.009,.024,'896451'),(.005,.024,'694837'),(.009,.021,'885a48'),
+            (.01,.017,'382117'),(.008,.015,COAL))],18,LEATHER,Y+.37*X,Z,smooth=2)
+        eye(m,h,v(.716,.867,.201*s),X+.741*s*Z,.032,mane,'9b6331',.09*s)
+        for j in range(4):
+            trail(m,h,[(v(.731-.016*i-.004*j,.852-.009*j-.011*sin(i*.88),
+                (.18+.016*i)*s),.0038+.001*cos(i),mane if j%2 else wool)
+                for i in range(7)],FLESH,9,3,X)
+        for i in range(34):
+            a = v(.635-.011*i,1.008+.039*cos(i*.44),.229*s)
+            strands(m,h,[a,a+v(-.007,-.082,.027*s),a+v(-.031,-.142,.079*s),
+                a+v(-.062,-.216,.094*s),a+v(-.119,-.323+.064*cos(i*4),.112*s)],
+                .013,s*Z,wool,ash if i%5==1 else mane,1.4*cos(i*3))
         for i in range(4):
             p = v(.711-.008*i,.902+.011*i,.163*s)
             trail(m,h,[(p,.009,wool),(p+v(-.029,.017,.041*s),.017,ash),
@@ -1401,6 +1655,9 @@ def proboscis(m, h, trunk, tip, path, wool, mane, ash):
         p = v(.394,1.158-.133*t*t,.182*t)
         q = p+v(.375-.116*t*t,-.234+.044*cos(i*4),.081*t)
         lock(m,h,p,q,.035,X+Y,mane if i%3 else ash,mane,cos(i*4))
+        strands(m,h,[p,p+v(.118,-.011,.033*t),p+v(.228-.032*t*t,-.061,.059*t),
+            .9*q+.1*p+.067*Y,q+v(.019,-.063+.053*sin(i*3),.014*t)],
+            .012,X+Y,mane,ash,1.7*cos(i*3))
 
 
 def column(m, leg, foot, root, ankle, wool, mane):

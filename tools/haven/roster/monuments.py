@@ -50,7 +50,7 @@ def cord(m, joint, path, radii, colour, finish, n=9, guide=Z, smooth=1):
 def fit_head(m, first, c, naga):
     # The portrait's high chin raises the line from ear to eye. Transform
     # headdress and hair with the skull without touching the skull pivot.
-    angle = .139 if naga else .105
+    angle = .176 if naga else .132
     scale = .898 if naga else .915
     x, y, z = (np.array(m.xyz[first:])-c).T*scale
     centre = c+v(-.005, .006 if naga else .013)
@@ -58,40 +58,32 @@ def fit_head(m, first, c, naga):
                                                  y*cos(angle)+x*sin(angle), z)))
 
 
-def face(m, spine, head, c, naga):
-    skin, shadow, lit = (PEARL, '9f8183', 'fff3eb') if naga else (CAST, OXIDE, PALE)
-    finish = SKIN if naga else METAL
-    # Neck muscles taper under the jaw and meet the sternum as one surface.
+def throat(m, spine, head, c, skin, shadow, finish):
     start = len(m.xyz)
     n = 48
-    neck = ([(0, .085), (.28, .067), (.49, .053), (.64, .037),
-             (.71, .036), (.83, .042), (.95, .046), (1., .055)] if naga else
-            [(0, .083), (.18, .064), (.34, .05), (.58, .045), (.83, .047), (1., .055)])
+    neck = [(0, .085), (.28, .067), (.49, .053), (.64, .037),
+            (.71, .036), (.83, .042), (.95, .046), (1., .055)]
     flesh, recess = map(colour, (skin, shadow))
-    for i, (t, radius) in enumerate(interpolate(neck, 5 if naga else 4)):
-        centre = v(0, .881 if naga else .921)*(1-t)+(c+v(-.022, -.032))*t
-        if naga:
-            centre -= .014*sin(t*pi)*X
+    for i, (t, radius) in enumerate(interpolate(neck, 5)):
+        centre = v(0, .881)*(1-t)+(c+v(-.022, -.032))*t-.014*sin(t*pi)*X
         for j in range(n):
             x, z = cos(tau*j/n), -sin(tau*j/n)
-            if naga:
-                # The narrow cords fan from the collarbone beneath the ear.
-                # Shape the hollow at the base of the throat between the two.
-                scm = exp(-((x-1.6+1.93*t)/.19)**2)
-                hollow = max(0, x)**8*exp(-((t-.53)/.155)**2)
-                depth = radius+.005*scm-.006*hollow+.002*max(0, x)**9
-                tone = flesh+(recess-flesh)*min(1, .84*t*t+.36*hollow-.29*scm)
-                point = centre+depth*v(.78*x, 0, .684*z)
-            else:
-                scm = exp(-((x-.94+.84*t)/.21)**2)
-                depth = radius+(.008*scm+.003*max(0, x)**9)*sin(t*pi)
-                tone = flesh+(recess-flesh)*(.62*t*t+.13*(1-scm))
-                point = centre+depth*v(x, 0, z)
+            scm = exp(-((x-1.6+1.93*t)/.19)**2)
+            hollow = max(0, x)**8*exp(-((t-.53)/.155)**2)
+            depth = radius+.005*scm-.006*hollow+.002*max(0, x)**9
+            tone = flesh+(recess-flesh)*min(1, .84*t*t+.36*hollow-.29*scm)
+            point = centre+depth*v(.78*x, 0, .684*z)
             m.point(blend(spine, head, np.clip((t-.36)*1.6, 0, 1)), point, tone, finish)
         if i:
             m.join(start+n*(i-1), n)
     cap(m, start, n)
 
+
+def face(m, spine, head, c, naga):
+    skin, shadow, lit = (PEARL, '9f8183', 'fff3eb') if naga else (CAST, OXIDE, PALE)
+    finish = SKIN if naga else METAL
+    if naga:
+        throat(m, spine, head, c, skin, shadow, finish)
     # In thousandths of a modelling unit. A receding mandibular angle joins
     # the chin to the mastoid. The malar arch is widest just below the eye.
     profile = [(-76, 52, 33, 13), (-74, 58, 18, 20), (-71, 62, 1, 26),
@@ -111,15 +103,18 @@ def face(m, spine, head, c, naga):
     first = start = len(m.xyz)
     base, dark, bright = map(colour, (skin, shadow, lit))
     shadow_lid = colour('735359')
-    lip = colour('995859' if naga else '796961')
+    lip = colour('924750' if naga else '715f57')
     seam = colour('5e3438' if naga else '52463f')
     n = 128
-    for row, (y, front, rear, width) in enumerate(interpolate(profile, 5)):
+    # Concentrate angular samples near the philtrum and nasal wings.
+    ridge = colour('37292b' if naga else '5d504a')
+    for row, (y, front, rear, width) in enumerate(interpolate(profile, 6)):
         if not naga:
-            width += 7*exp(-((y+64)/22)**2)+2
-            front += 5*exp(-((y+66)/10)**2)
+            width += 6*exp(-((y+59)/21)**2)+2
+            front += 3.4*exp(-((y+66)/11)**2)
         for j in range(n):
-            u, f = cos(tau*j/n), -sin(tau*j/n)
+            angle = tau*j/n-.53*sin(tau*j/n)
+            u, f = cos(angle), -sin(angle)
             h = y+(2.6 if naga else 6)*f*f*max(0, (-y-32)/42)
             z = width*abs(f)
             mid = (front+rear)/2
@@ -130,7 +125,9 @@ def face(m, spine, head, c, naga):
             if u>0:
                 def g(pos, level, r, ht):
                     return exp(-((z-pos)/r)**2-((h-level)/ht)**2)
-                brow = g(21, 8+.15*z, 17, 5.8)
+                brow_line = 6+.16*z-.014*(z-26)**2
+                brow = g(22, brow_line, 18, 6.65)
+                hair = g(23, brow_line+.34*sin(z*1.6), 15, 1.73 if naga else 2.45)
                 orbit = g(22, -2, 14, 7)
                 cheek = g(28, -19, 19, 13) if naga else g(29, -17, 16, 10)
                 hollow = g(34, -35, 11, 11)
@@ -138,30 +135,36 @@ def face(m, spine, head, c, naga):
                 crease = g(21, 3.8+.05*z, 10, 1.15)
                 tear = g(17, -10-.28*(z-19), 9, 1.9)
                 x -= .84*crease+(.51 if naga else 1.06)*tear
-                cheek_plane = 5.2*cheek-1.45*hollow if naga else 7*cheek-3*hollow
-                x += u*((3.2 if naga else 7)*brow-5*orbit+cheek_plane+2*g(0, 9, 10, 7))
+                cheek_plane = 5.8*cheek-1.85*hollow if naga else 4.7*cheek-2*hollow
+                x += u*((4.2 if naga else 6.7)*brow-5.3*orbit+cheek_plane+2*g(0, 9, 10, 7))
+                if not naga:
+                    x -= 1.3*g(3.2, 10, 1.7, 7)+1.4*g(19, -40, 4, 10)
+                    x += 2.2*g(32, -45, 11, 12)
                 # Dorsum, tip, alae and septum are continuous with the cheek.
-                bridge = g(0, -14, 6.4, 19)
-                tip = g(0, -25, 7, 5.8)
-                ala = g(8, -28, 4.6, 4)
-                nostril = g(6.7, -30, 2.4, 1.52)
-                x += (1 if naga else 1.19)*(10*bridge+12*tip+7*ala+5*g(0, -29, 3, 4)-3*nostril)
+                bridge = g(0, -13, 6.5 if naga else 8.5, 21)
+                tip = g(0, -24, 7.3, 6.95)
+                ala = g(8.7, -27.1, 4.7, 4.2)
+                nostril = g(6.3, -29.8+.28*(z-6), 2.9, 1.46)
+                x += (1 if naga else 1.13)*(10.7*bridge+7.6*tip+7.4*ala+3.1*g(0, -29, 3.8, 4.6)-2.5*nostril)
+                x -= 1.6*g(13, -28, 1.95, 4.8)
                 x += 2.5*g(6, -35, 14, 13)+1.4*g(2.7, -36, 1.6, 4)-1.5*g(12-.6*(h+30), -36, 2, 9)
                 # The lip seam dips at the commissures. Fade vermilion into
                 # surrounding skin instead of drawing a separate outline.
-                mouth = -45-(.0023 if naga else .004)*z*z+.44*sin(.29*z)
+                mouth = -45-(.001 if naga else .003)*z*z+.42*sin(.29*z)
                 size = 18.8 if naga else 21
                 extent = exp(-(z/size)**4)
                 line = extent*exp(-((h-mouth)/1.04)**2)
                 upper = extent*exp(-((h-mouth-2.25-.8*sin(z*.32))/2.4)**2)
                 lower = extent*exp(-((h-mouth+2.6)/2.7)**2)
-                x += 3.3*upper+3.5*lower-1.6*line-1.6*g(0, -52, 10, 2.5)+1.4*g(0, -65, 11, 6)
+                x += 3.9*upper+3.8*lower-1.2*line-1.45*g(0, -52, 13, 2.9)+1.2*g(0, -64, 13, 7)
+                x -= 1.8*g(size-1, -46.6, 3.2, 2.4)
                 darken = min(.98, .32*crease+.2*tear+.6*orbit+.2*hollow+.16*g(0, -53, 12, 4)+nostril+.18*g(0, -31, 10, 3))
                 paint = base+(dark-base)*darken+(bright-base)*(.25*cheek+.16*tip+.19*brow)
                 if naga:
-                    paint += (shadow_lid-paint)*(.5*g(24, 1, 15, 5)+.22*tear)
+                    paint += (shadow_lid-paint)*(.68*g(24, 1, 16, 5)+.26*tear)
+                paint += (ridge-paint)*min(1, 1.44*hair)
                 paint += (lip-paint)*min(1, upper+lower)*(.96 if naga else .41)
-                paint += (seam-paint)*min(1, line+nostril)
+                paint += (seam-paint)*min(1, 1.37*line+1.5*nostril)
             m.point(head, at(x, h, width*f), paint, finish)
         if row:
             m.join(start+n*(row-1), n)
@@ -180,8 +183,8 @@ def face(m, spine, head, c, naga):
                 return at(57.8-10.9*t+2.5*arc-1.3*w*w*arc,
                           -4.4+3.1*t+(2.8 if w>0 else 2.45)*w*arc,
                           s*(12+20*t))
-            return at(58-11*t+2.7*arc-1.3*w*w*arc,
-                      -4+2.1*t+(3.65 if w>0 else 2.75)*w*arc,
+            return at(58-11*t+2.3*arc-1.1*w*w*arc,
+                      -4+2.1*t+(2.96 if w>0 else 2.45)*w*arc,
                       s*(11+22*t))
         start = len(m.xyz)
         for i in range(19):
@@ -192,7 +195,7 @@ def face(m, spine, head, c, naga):
                 d = np.linalg.norm(1000*(p-at(55, -2.3, s*22))[1:])
                 tint = ('432916' if naga else '5d4f42') if d < (5.65 if naga else 5.3) else ('97837a' if naga else 'b2a395')
                 if d<4.4:
-                    tint = 'b27a2d' if naga else 'bda47d'
+                    tint = ('d09330' if w < .25 else '865322') if naga else '91755f'
                 if d < (2.65 if naga else 2.3):
                     tint = '261d19'
                 m.point(head, p, tint, finish)
@@ -204,15 +207,29 @@ def face(m, spine, head, c, naga):
         for lid in (-1, 1):
             t = np.linspace(0, 1, 25)
             path = [eye(f, lid) for f in t]
-            weight = 1.43 if naga and lid==1 else 1
-            cord(m, head, path, [weight*(.00045+.00042*sin(pi*f)) for f in t],
-                 '402c2b' if naga and lid==1 else shadow, finish, 8, Y)
-            cord(m, head, [p+.0024*lid*Y-.0021*X for p in path],
-                 [.0014+.00165*sin(pi*f) for f in t], skin, finish, 10, Y)
-        cord(m, head, [at(63, 5, 9*s), at(62, 8, 16*s), at(59, 12, 25*s),
-             at(53, 13, 34*s), at(42, 9, 43*s)],
-             [.0006, .00185, .00185, .0014, .0004] if naga else [.002, .0034, .0036, .003, .001],
-             '403033' if naga else OXIDE, finish, 10, smooth=4)
+            # Tuck the far edge of the eyelid back into the socket. The
+            # tapered lash line runs only along the exposed upper edge.
+            for j, p in enumerate(path):
+                q = t[j]
+                falloff = sin(q*pi)
+                radius = .14+.86*falloff**.55
+                points = [(0, -.26, shadow), (.25, .48, '302127' if naga and lid > 0 else shadow),
+                          (.64, .78, shadow), (1.54, .52, skin), (2.24, -.36, skin),
+                          (3.4, -2.95, shadow), (4.4, -6.4, skin), (1.1, -5.3, shadow)]
+                for height, depth, tint in points:
+                    m.point(head, p+.001*radius*(depth*X+height*lid*Y), tint, finish)
+                if j:
+                    m.join(len(m.xyz)-16, 8)
+            start = len(m.xyz)-8*len(path)
+            cap(m, start, 8)
+            if s*lid < 0:
+                a = len(m.tris)-(16*(len(path)-1)+12)
+                m.tris[a:] = [(k, i, j) for k, j, i in m.tris[a:]]
+            if naga and lid == 1:
+                for q in np.linspace(.43, .96, 14):
+                    p = eye(q, 1)
+                    cord(m, head, [p, p+v(.001, .0008, .0007*s),
+                         p+v(.0019, .0014+.0006*sin(24*q), .0025*s*q)], [.00035, .00029, .00011], '251921', FUR, 4)
     fit_head(m, first, c, naga)
 
 
@@ -335,6 +352,28 @@ def naga_cuirass(m, spine, queen):
         p[1] += .017*waist
 
 
+def lock(m, bone, path, radii, seed, n=12, grey=False, orientation=Z):
+    """Comb longitudinal flutes into each wavy lock, tapering to uneven ends."""
+    first = len(m.xyz)
+    dark, light = map(colour, ('776e65', 'eae5da') if grey else ('171519', '655359'))
+    guide = orientation
+    for i, p in enumerate(path):
+        t = i/(len(path)-1)
+        axis = unit(path[min(i+1, len(path)-1)]-path[max(0, i-1)])
+        guide = unit(guide-axis*(guide @ axis))
+        across = np.cross(axis, guide)
+        for j in range(n):
+            angle = tau*j/n+.62*sin(t*4+seed)
+            groove = cos(pi*j)+.32*sin(j*4+seed)
+            r = radii[i]*(1+.105*groove*sin(t*pi))
+            pigment = (.52 if grey else .24)+.19*groove+.115*cos(seed+j+t*4)
+            m.point(bone, p+r*(cos(angle)*guide+.83*sin(angle)*across),
+                    dark+max(0, pigment)*(light-dark), FUR)
+        if i:
+            m.join(first+(i-1)*n, n)
+    cap(m, first, n)
+
+
 def naga_hair(m, head, hair, c, queen):
     first = len(m.xyz)
     ink = '201c20'
@@ -349,24 +388,49 @@ def naga_hair(m, head, hair, c, queen):
         t = tau*i/12
         q = c+v(-.084, .044+.058*cos(t), .062*sin(t))
         m.oval(hair, BRASS, q, (.013, .014, .013), 6, 13)
-    for i in range(-11, 12):
+    for i in range(-13, 14):
         path = []
-        samples = 49
-        for j in range(samples):
-            t = j/(samples-1)
-            a = 18*t+1.4*i
-            q = v(-.118-.201*t-.034*sin(a)+.048*cos(7*t+i*.33),
-                .045-t*(.443-.009*abs(i)+.048*sin(i))+.019*cos(16*t+.58*i),
-                i*(.004+.009*t)+.025*sin(16*t+i))
+        radii = []
+        for t in np.linspace(0, 1, 38):
+            a = 21*t+1.4*i
+            q = v(-.118-.201*t-.03*sin(a)+.045*cos(7*t+i*.33),
+                  .045-t*(.443-.009*abs(i)+.048*sin(i))+.019*cos(16*t+.58*i),
+                  i*(.004+.008*t)+.024*sin(18*t+i))
             path.append(c+q)
-        cord(m, hair, path, [.021*(1-.96*t**4) for t in np.linspace(0, 1, samples)],
-             ['392932' if (i+j)%9 == 0 else ink if i%2 else '2b2026' for j in range(samples)], FUR, 10)
+            radii.append((.0189+.004*sin(i))*(1-.98*t**3))
+        lock(m, hair, path, radii, i*1.72)
     for s in SIDES:
-        for i in range(4):
-            path = [c+v(.054, .045, 0), c+v(.049, .054-.007*i, .034*s),
-                  c+v(.03, .045-.009*i, .059*s), c+v(.016, .017-.012*i, .069*s),
-                  c+v(-.016, .005-.006*i, .074*s), c+v(-.047, .013-.01*i, .058*s)]
-            cord(m, head, path, [.007, .014, .016, .009, .012, .007], '302229' if i%2 else ink, FUR, 12, smooth=4)
+        # Draw the side curls out from a centre part and up over the ear.
+        for i in range(13):
+            f = i/12
+            path = [(v(.061-.009*f, .038+.029*f, 0), .002),
+                    (v(.056-.012*f, .043+.028*f, .021*s), .007),
+                    (v(.048-.014*f, .039+.026*f, .044*s), .008),
+                    (v(.035-.012*f, .026+.034*f, .058*s), .009),
+                    (v(.016-.021*f, .002+.042*f, .068*s), .008),
+                    (v(-.015-.027*f, .001+.046*f, .072*s), .008),
+                    (v(-.043-.017*f, .018+.035*f, .056*s), .009),
+                    (v(-.077, .035+.023*f, .043*s), .002)]
+            sections = list(interpolate([(*p, r) for p, r in path], 3))
+            lock(m, head, [c+row[:3]+.0024*sin(k*.6+i*.76+s)*Y for k, row in enumerate(sections)],
+                 [row[3] for row in sections], i*1.66, 14, orientation=X)
+        # Fine locks follow the coarse waves from the parting, then split
+        # at the temple. Vary their starting heights to soften the hairline.
+        for i in range(11):
+            a = i/10
+            path = [c+v(.059-.009*a, .032+.037*a, 0),
+                    c+v(.063-.014*a, .038+.038*a, .021*s),
+                    c+v(.051-.015*a, .032+.039*a, .046*s),
+                    c+v(.039-.014*a, .022+.042*a, .064*s),
+                    c+v(.024-.016*a, .003+.048*a, .073*s),
+                    c+v(-.015-.027*a, .001+.046*a, .078*s),
+                    c+v(-.052-.017*a, .013+.035*a, .059*s)]
+            cord(m, head, path, [.0006, .00135, .00175, .0016, .00145, .001, .0003],
+                 ('1b1819', '352c31', '473a3e')[i%3], FUR, 6, smooth=4)
+        for i in range(5):
+            spiral = [c+v(.015-.004*i+.01*sin(10*t+.8*i),
+                      .011-.12*t+.009*i, s*(.064+.008*sin(12*t+i))) for t in np.linspace(0,1,18)]
+            lock(m, head, spiral, np.linspace(.0031, .00028, 18), i+s, 6)
         ear = c+v(-.004, -.027, .063*s)
         m.tube(head, BRASS, ear, ear-.044*Y, .003, n=6, finish=13)
         m.oval(head, SHINE, ear-.045*Y, (.007, .013, .008), 7, 13)
@@ -388,20 +452,6 @@ def naga_hair(m, head, hair, c, queen):
                 cord(m, head, path, [.004, .003, .003, .002, .001], BRASS, 13, 8, smooth=4)
             m.oval(head, SHINE, .34*p+.66*tip+.006*out, (.004, .005, .004), 8, 13)
         jewel(m, head, c+v(.097, .086), .039, True)
-    # Individual waves break up the centre parting, then recede into
-    # the long locks behind the ears.
-    for s in SIDES:
-        for i in range(7):
-            a = .001*i
-            path = [c+v(.054+a, .046, 0), c+v(.049+a, .041+.002*i, .025*s),
-                    c+v(.04+.001*i, .029+.002*i, .049*s),
-                    c+v(.024+.001*i, .019+.003*i, .065*s),
-                    c+v(-.007, .014+.002*i, .072*s), c+v(-.068, .011, .058*s)]
-            cord(m, head, path, [.001, .002, .003, .002, .003, .001],
-                 '463339' if i%2 else '2b2026', FUR, 7, smooth=4)
-        spiral = [c+v(.012+.014*sin(9*t), -.011-.119*t,
-                      s*(.067+.007*sin(9*t+.9))) for t in np.linspace(0, 1, 24)]
-        cord(m, head, spiral, np.linspace(.004, .00032, 24), ink, FUR, 8)
     fit_head(m, first, c, True)
 
 
@@ -545,53 +595,127 @@ def sabre(m, wrist, hand, s, lower, d):
     cap(m, first, n)
 
 
+def finger(m, wrist, path, widths, guide, skin, finish, nail=None):
+    """The back of the finger flattens at each joint, the pad stays round."""
+    base = colour(skin)
+    shade = colour('ac8f89' if finish == SKIN else OXIDE)
+    sections = list(interpolate([(*p, r) for p, r in zip(path, widths)], 3))
+    start = len(m.xyz)
+    n = 12
+    for i, row in enumerate(sections):
+        point = row[:3]
+        tangent = unit(sections[min(i+1, len(sections)-1)][:3]-sections[max(i-1, 0)][:3])
+        guide = unit(guide-tangent*(tangent @ guide))
+        normal = np.cross(tangent, guide)
+        joint = max(0, cos(pi*i/3))**4
+        for j in range(n):
+            x, z = cos(tau*j/n), sin(tau*j/n)
+            edge = (.34*joint+.16)*abs(x)**2
+            shape = 1+.067*joint-.073*x**4
+            p = point+max(.0002, row[3])*(shape*x*guide+z*(.966+.071*x*x)*normal)
+            m.point(wrist, p, base+(shade-base)*edge, finish)
+        if i:
+            m.join(start+n*(i-1), n)
+    cap(m, start, n)
+    if nail is None:
+        return
+    axis = unit(path[-1]-path[-3])
+    nail = unit(nail-axis*(nail @ axis))
+    across = np.cross(nail, axis)
+    radius = widths[-3]
+    tint = 'd8b4ac' if finish == SKIN else OXIDE
+    bed = 'e4c9bf' if finish == SKIN else CAST
+    tip = 'f7e1d5' if finish == SKIN else PALE
+    origin = path[-3]+radius*.77*nail
+    m.loft(wrist, bed, [(origin+radius*(x*axis+z*nail), radius*w, radius*.17, paint)
+           for x, z, w, paint in [(-.08, .02, .29, tint), (.16, .08, .67, bed),
+              (.76, .11, .645, bed), (1.3, .04, .56, tip), (1.48, .01, .38, tip)]],
+           10, finish, axis, across)
+
+
 def grasp(m, wrist, hand, d, s, skin, finish, k):
-    # In a closed fist bars run along the index-to-pinky line. Each finger
-    # has a full palm knuckle and two progressively narrower distal joints.
-    f = unit(X-(X @ d)*d)
-    # Turn the giant's palm inward and set the knuckles obliquely to
-    # its forearm. The sword hands keep the exact axis of the hilt.
-    if finish == METAL:
-        f = unit(.73*f-.68*s*Z)
+    giant = finish == METAL
+    if giant:
+        # Index knuckle forward, little finger trailing. The knuckles point
+        # down in the Colossus painting, the thumb curls back over the index.
+        d = unit(v(.705, .276, -.665*s))
+        f = unit(-Y+d[1]*d)
+    else:
+        f = unit(X-(X @ d)*d)
     side = unit(np.cross(f, d))
     if side[2]*s < 0:
         side = -side
-    q = hand-k*.014*f
-    m.loft(wrist, skin, [(q+k*(t*d+.013*side), k*r, k*r*.91)
-              for t, r in [(-.034, .014), (-.023, .024), (.01, .027), (.032, .024), (.039, .015)]],
-              24, finish, d, f, smooth=3)
+    def at(x, y, z):
+        if giant:
+            x *= .94
+            z *= .82
+        return hand+k*.001*(x*f+y*d+z*side)
+    if giant:
+        # The thenar pad fills the space a sword occupies in the Naga fist.
+        m.loft(wrist, skin, [(at(-3, y, -1), a*k*.001, b*k*.001) for y, a, b in
+               [(-29, 8, 6), (-21, 17, 12), (5, 20, 15), (22, 19, 16),
+                (30, 16, 15), (36, 11, 10), (40, 4, 4)]], 16, finish, d, f, smooth=3)
+    m.loft(wrist, skin, [(at(x, y, z), w*k*.001, h*k*.001) for x, y, z, w, h in
+           [(-39, 3, 5, 14, 13), (-31, 1, 8, 21, 17), (-22, -2, 12, 29, 17),
+            (-9, -3, 18, 33, 14), (3, -2, 21, 32, 10), (9, -1, 21, 23, 5)]],
+           20, finish, f, d, smooth=3)
     for j in range(4):
-        p = hand+k*(.0165*(1.5-j)*d-.0033*((j-1)**2)*f-.0017*j*side)
-        cord(m, wrist, [p+k*(x*f+z*side+(.18-.083*j)*z*d) for x, z in [(-.02, .024), (.001, .027), (.015, .021),
-             (.023, .009), (.021, -.007), (.013, -.018), (-.001, -.017), (-.009, -.012)]],
-             k*np.array([.009, .0096, .008, .009, .0076, .008, .0073, .0052])*(1-.09*(j == 3)),
-             skin, finish, 12, d, smooth=3)
-    cord(m, wrist, [hand+k*(x*f+z*side+y*d) for x, z, y in
-         [(-.017, -.015, .009), (-.011, -.022, .028), (.002, -.027, .031),
-          (.017, -.025, .024), (.022, -.021, .009)]], k*np.array([.016, .014, .013, .012, .0095]),
-         skin, finish, 12, d, smooth=4)
+        y = (24.4, 7.6, -8.7, -23.8)[j]
+        delta = (-.8, 1.4, -1.6, -6.8)[j]
+        bulk = (1, 1.03, .97, .86)[j]
+        depth = (1.7, 2.8, 1, -2)[j]
+        # Raise four separate metacarpals under the back of the hand.
+        cord(m, wrist, [at(-29, .55*y, 21), at(-20, .79*y, 26),
+             at(-10, y, 29+depth), at(0, y, 27+depth)],
+             k*np.array([.0012, .0029, .0034, .0053]), skin, finish, 7, d, smooth=3)
+        path = [at(x+delta, y+t+(.08-.047*j)*z, z+depth*max(0,z)/25)
+                for x, t, z in [(-10, 0, 23), (1, 0, 26), (10, 0, 24), (18, 0, 19),
+                 (22, -.6, 12), (23, -1, 3), (22, -1, -5), (18, -.4, -13),
+                 (12, 0, -17), (4, 0, -19), (-2, 1, -18), (-6, 2, -15)]]
+        finger(m, wrist, path, k*bulk*.001*np.array([8.2, 9.4, 7.8, 8.6, 7.9, 7.3,
+               8.2, 7.4, 7.1, 7.2, 6, 2.8]), d, skin, finish, -side)
+    path = [at(x, y, z) for x, y, z in [(-26, 13, 4), (-21, 22, -7), (-14, 30, -17),
+            (-3, 33, -24), (6, 31, -27), (12, 25, -27), (16, 17, -25), (17, 12, -24)]]
+    if giant:
+        path = [at(x, y, z) for x, y, z in [(-27, 13, 1), (-19, 26, -4), (-11, 35, -7),
+                (1, 39, -11), (11, 39, -14), (19, 32, -21), (22, 20, -23), (22, 14, -24)]]
+    finger(m, wrist, path, k*.001*np.array([15, 14, 12.5, 11.6, 10.3, 10.1, 8, 4]),
+           f, skin, finish, -side)
 
 
 def palm(m, wrist, hand, d, side, skin, finish, k):
     across = unit(np.cross(d, side))
     out = np.cross(d, across)
-    m.loft(wrist, skin, [(hand+t*d*k, w*k, h*k) for t, w, h in
-            [(-.029, .018, .017), (-.011, .023, .016), (.011, .028, .014), (.03, .026, .011)]],
-            20, finish, d, across, smooth=3)
+    # The dorsum faces outwards from the body, palm faces the coils.
+    if out @ side < 0:
+        out = -out
+    def at(x, y, z):
+        return hand+k*.001*(x*d+y*across+z*out)
+    m.loft(wrist, skin, [(at(x, 0, z), w*k*.001, h*k*.001) for x, z, w, h in
+           [(-34, 0, 17, 15), (-19, 0, 21, 15), (-6, -1, 26, 15),
+            (8, 0, 29, 13), (19, 0, 30, 11), (29, 0, 27, 8), (34, 0, 19, 4)]],
+           22, finish, d, across, smooth=3)
     for i in range(4):
-        q = hand+.02*k*d+.013*k*(i-1.5)*across
-        reach = d+(.21*(i-1.5))*across
-        length = .069-.007*abs(i-1)-.006*(i == 3)
-        path = [q+k*(reach*length*t-out*(.021*t*t+.004*sin(i*t))) for t in (0, .18, .42, .55, .72, .85, .96, 1)]
-        cord(m, wrist, path, k*np.array([.008, .007, .0065, .007, .0055, .005, .0046, .002]), skin, finish, 12, smooth=3)
-    cord(m, wrist, [hand+k*(x*d+y*across+z*out) for x, y, z in
-         [(-.013, -.011, 0), (.002, -.026, 0), (.017, -.035, -.011), (.032, -.041, -.015), (.038, -.049, -.02)]],
-         k*np.array([.012, .011, .01, .007, .004]), skin, finish, 12, smooth=3)
+        y = (i-1.5)*14
+        length = (62, 67, 61, 49)[i]
+        spread = (-.245, -.053, .105, .31)[i]
+        curl = (11, 18, 24, 27)[i]
+        cord(m, wrist, [at(-24, .45*y, 10), at(-2, .78*y, 12),
+             at(15, .95*y, 11), at(27, y, 6)], [.002*k, .0026*k, .0022*k, .0035*k],
+             skin, finish, 7, across, smooth=3)
+        path = [at(24+t*length, y+spread*length*t, -curl*t*t+2.3*sin(6*t))
+                for t in (0, .13, .32, .44, .54, .66, .76, .83, .95, 1)]
+        finger(m, wrist, path, k*(1-.05*i)*.001*np.array([8.1, 7.4, 6.5, 7.2, 6.4,
+               5.9, 6.15, 5.66, 4.9, 2.1]), across, skin, finish, out)
+    path = [at(x, y, z) for x, y, z in [(-14, -12, -3), (-4, -23, -5), (6, -30, -10),
+            (15, -33, -17), (23, -38, -20), (31, -44, -21), (37, -49, -19), (40, -51, -18)]]
+    finger(m, wrist, path, k*.001*np.array([13, 12, 10.5, 9.9, 8.4, 8, 6, 3]),
+           out, skin, finish, -across)
 
 
 def naga_arm(m, upper, fore, wrist, a, b, p, queen, s, lower):
     cuirass_arm(m, upper, fore, wrist, a, b, p, PEARL, SKIN, .032, 'f1e2db')
-    gauntlet(m, fore, b, p, .034, False)
+    gauntlet(m, fore, b, p, .0355, False)
     if not lower:
         shell_arm(m, upper, a, s, False)
     if queen or not lower:
@@ -720,7 +844,12 @@ def giant_torso(m, spine, titan):
     rows = [(.468, .097, .083, .133), (.52, .111, .112, .145), (.59, .094, .1, .116),
           (.654, .105, .112, .125), (.721, .118, .119, .146), (.782, .131, .121, .169),
           (.838, .142, .133, .195), (.887, .135, .12, .199), (.916, .119, .103, .188),
-          (.941, .098, .086, .146), (.965, .077, .068, .084), (.999, .055, .05, .058)]
+          (.941, .098, .086, .146), (.965, .067, .066, .084),
+          (.99, .047, .058, .053), (1.016, .038, .054, .047),
+          (1.045, .032, .059, .05), (1.074, .022, .049, .046)]
+    # Extend the trapezius directly into the throat. The original skull
+    # follows the spine in this rig and is created just after this loft.
+    skull = len(m.joints)
     # Continuous anatomy under the cast surface. Offset the creases at the
     # centreline so left and right abdominal insertions are not identical.
     start = len(m.xyz)
@@ -747,8 +876,16 @@ def giant_torso(m, spine, titan):
                 pectoral+relief*ridge+.017*oblique-.004*line-.008*cut+clavicle)
             shade = cast+.4*min(1,line+cut)*(recess-cast)
             shade += min(.42,9*(pectoral+relief*ridge))*(light-cast)
-            m.point(blend(0, spine, np.clip((y-.491)/.122, 0, 1)), v(depth, height, span*z),
-                    shade, METAL)
+            joint = blend(0, spine, np.clip((y-.491)/.122, 0, 1))
+            lateral = span
+            if y > .93:
+                t = (y-.93)/.144
+                scm = exp(-((x-1.16+1.39*t)/.18)**2)*sin(t*pi)
+                depth += .011*x*scm+.005*max(0, x)**10*exp(-((t-.59)/.12)**2)
+                lateral += .008*scm
+                shade = shade*(1-.33*t+.16*scm)
+                joint = blend(spine, skull, np.clip((t-.38)*1.45, 0, 1))
+            m.point(joint, v(depth, height, lateral*z), shade, METAL)
         if i:
             m.join(start+n*(i-1), n)
     cap(m, start, n)
@@ -862,12 +999,11 @@ def helmet(m, head, plume, c, titan):
         m.loft(head, trim, [(q+side*t, .022*b, .022*b, col) for t, b, col in
                [(.002, .9, OXIDE), (.01, 1, trim), (.013, .95, PALE), (.014, .79, OXIDE),
                 (.015, .61, trim), (.021, .29, PALE)]], 20, 13, side, X)
-        for i in range(12):
-            p = c+v(-.073+.0041*i, -.003, s*i*.005)
-            path = [p-.027*t*X-.094*t*Y+.011*sin(6*t+.6*i)*side
-                  for t in np.linspace(0, 1, 13)]
-            cord(m, head, path, [.014*(1-.94*(i/12)**3) for i in range(13)],
-                 'bab4ae' if i%2 else '918887', FUR, 8)
+        for i in range(21):
+            p = c+v(-.083+.003*i, -.001, s*i*.003)
+            path = [p-.02*t*X-(.083+.014*sin(i))*t*Y+
+                    .008*sin(7*t+.6*i)*side+.004*cos(8*t+i)*X for t in np.linspace(0, 1, 17)]
+            lock(m, head, path, [.009*(1-.96*(k/16)**3) for k in range(17)], i, 12, True)
     if titan:
         # Gilded comb and a tapering horsehair fan combed behind the nape.
         p = c+v(-.018, .024)
@@ -877,18 +1013,20 @@ def helmet(m, head, plume, c, titan):
         for s in SIDES:
             path = [p+.111*v(cos(a), sin(a), .178*s) for a in np.linspace(.92, 3.33, 46)]
             cord(m, plume, path, .011, BRASS, 13, 12)
-        for i in range(58):
-            a = .936+2.42*i/57
+        # Short bristles under the longer crest remove gaps when viewed
+        # edge-on. The outer strands sweep back and drop under their own weight.
+        for i in range(169):
+            a = .895+2.42*i/168
             path = []
             radii = []
-            for j in range(18):
-                t = j/17
-                angle = a+.224*t*t+.029*sin(i*.68+t*5)
-                r = .084+.151*t+.005*t*sin(i)
-                path.append(p+r*v(cos(angle), sin(angle))-.034*t*X-.029*t*t*Y+
-                            .014*sin(i*1.72+t)*Z)
-                radii.append(.01+.012*sin(t*pi)-.007*t**8)
-            cord(m, plume, path, radii, ['8e877e']*3+['e6e2de' if i%2 else 'fcfaf8']*15, FUR, 10)
+            length = .124+.023*sin(i*1.63)+.012*cos(i*3.1)
+            for t in np.linspace(0, 1, 16):
+                angle = a+.31*t*t+.025*sin(i*.68+t*5)
+                r = .102+length*t
+                path.append(p+r*v(cos(angle), sin(angle))-.024*t*X-.044*t*t*Y+
+                            .019*sin(i*1.72+.57*t)*Z)
+                radii.append((.006+.005*sin(t*pi))*(1-.956*t**7))
+            lock(m, plume, path, radii, i, 10, True)
     fit_head(m, first, c, False)
 
 
@@ -917,7 +1055,7 @@ def giant_arm(m, upper, fore, wrist, shoulder, elbow, hand, titan, s, throw):
         for i in range(5):
             p = hand-(.044+.022*i)*axis
             d = unit(axis+.13*X*(-1)**i)
-            r = .043+.005*i
+            r = .045+.0057*i
             m.loft(fore, LEATHER, [(p+t*d, r+b, r+b, tone) for t, b, tone in
                     [(-.017, 0, DARK), (-.012, .003, '786859'), (.011, .002, LEATHER),
                      (.016, -.003, DARK)]], 28, 7, d, Z, smooth=2)

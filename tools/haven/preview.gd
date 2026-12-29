@@ -7,6 +7,7 @@ const CELL := Vector2i(380, 404)
 const HEIGHT := 2.12
 var palettes := {}
 var busts := false
+var hands := false
 
 func _initialize():
     var source := FileAccess.open(get_script().resource_path.get_base_dir().path_join("panels.csv"), FileAccess.READ)
@@ -135,6 +136,46 @@ func fit(model: Node3D, camera: Camera3D, center: Vector2):
     if found and head.has_area():
         var span := maxf(head.size.x,head.size.y)
         bounds = Rect2(head.get_center()-Vector2(.84,.98)*span,Vector2(1.68,1.66)*span)
+    if hands:
+        # A weapon can share the hand's weights. Frame the moving pivot instead
+        # of its bounding box, using the common Body_C height to recover scale.
+        for name in ["Grip_R", "Sword_R", "Grip_R_low", "Sword_R_low", "Joust_C", "Couch_C",
+                "Toe_R", "Talon_R", "Toe_R_0", "Lance_R", "Elbow_R", "Fist_R", "Fist_C",
+                "Cast_R", "Cast_C", "Prayer_R", "Prayer_C", "Throw_R", "Sword_C", "Nock_C",
+                "Polearm_C", "Relic_C", "Hock_R_fore", "Hock_R_0", "Hock_R", "Hoof_R", "Wrist_R"]:
+            var wrist := rig.find_bone(name)
+            if wrist < 0:
+                continue
+            var position := rig.get_bone_global_pose(wrist).origin
+            var span := rig.get_bone_global_rest(0).origin.y
+            var width := span * (1.22 if name.begins_with("Toe") else .89)
+            if name in ["Elbow_R", "Fist_R", "Fist_C", "Cast_R", "Cast_C", "Prayer_R", "Prayer_C",
+                    "Throw_R", "Hock_R_fore", "Hock_R_0", "Hock_R", "Wrist_R"]:
+                # Some rigs carry the entire arm on a single pivot. Locate
+                # its distal end in the current pose, excluding long props.
+                var total := 0.
+                var offset := Vector3.ZERO
+                var joint := -1
+                for i in part.skin.get_bind_count():
+                    if part.skin.get_bind_name(i) == name or part.skin.get_bind_bone(i) == wrist:
+                        joint = i
+                        break
+                for i in points.size():
+                    if bones[4*i] != joint:
+                        continue
+                    var delta := transforms[joint] * points[i] - position
+                    var reach := delta.length() / span
+                    if reach > 1.95:
+                        continue
+                    var influence := reach * reach
+                    offset += influence * delta
+                    total += influence
+                if total > 0.:
+                    position += offset / total
+                width = span * 1.46
+            var point := view * position
+            bounds = Rect2(Vector2(point.x, point.y) - Vector2.ONE * width * .5, Vector2.ONE * width)
+            break
     var scale_factor := minf(1.75 / bounds.size.x, 1.65 / bounds.size.y)
     model.scale = Vector3.ONE * scale_factor
     var offset := center - bounds.get_center() * scale_factor
@@ -142,9 +183,13 @@ func fit(model: Node3D, camera: Camera3D, center: Vector2):
 
 func render():
     var args := OS.get_cmdline_user_args()
+    hands = args.has("--hands")
+    if hands:
+        args.remove_at(args.find("--hands"))
     busts = args.has("--busts")
     if busts:
         args.remove_at(args.find("--busts"))
+    busts = busts or hands
     var tiers := ["", "detail/"]
     for flag in ["--guards", "--combat"]:
         if args.has(flag):

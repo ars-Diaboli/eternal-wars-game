@@ -1406,7 +1406,7 @@ def caster(m, spine):
                 m.spike(head, ICE if i%2 else FROST, p,
                         p+v(-.061-.024*abs(i), .149-.012*abs(i), .012*i), .014, 15, 5)
     else:
-        for i in range(-5, 6):
+        for i in (() if m.detail else range(-5, 6)):
             a = tau*i/13
             p = c+v(-.037*cos(a), .066-.014*cos(i*4), .05*sin(a))
             m.vane(plume, p, p+v(-.058, -.14+.0026*i*i, .006*i), .029,
@@ -1475,13 +1475,13 @@ def caster(m, spine):
                 for i in (() if m.detail else range(3)):
                     p = v(-.091, .841, s*(.091+.052*i))
                     m.vane(spine, p, p+v(-.173, -.61+.042*i, .044*s), .076, Z, coat, '1f202c', bend=.86)
-            for i in range(11):
+            for i in (() if m.detail else range(11)):
                 theta = .67+i*.49
                 n = v(cos(theta), .0, sin(theta))
                 p = c+v(.058*cos(theta), .053+.009*sin(2*theta), .062*sin(theta))
                 m.vane(plume, p, p+v(-.046, -.073+.031*sin(3*theta), .021*sin(theta)),
                        .018, n, '271922', '754e39', FUR, .67)
-            for i in range(6):
+            for i in (() if m.detail else range(6)):
                 d = v(.029-.008*i,.04+.003*i,.054*sin(i))
                 m.vane(plume, c+d+.027*Y,c+d+v(.046,-.016*sin(i),-.022),.015,Y,
                        '43332e','85573b', FUR, .78)

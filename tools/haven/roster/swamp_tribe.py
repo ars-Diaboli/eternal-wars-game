@@ -5,7 +5,7 @@ import numpy as np
 
 from skin import (BELT, BOOT, BRONZE, CLOTH, DARK, EDGE, FUR, IVORY, LIGHT, LINEN, METAL,
                   SHADOW, SIDES, X, Y, Z, blend, unit, v)
-from .swamp_anatomy import BLOOD, INK, MOSS, SCALE, fang, horn, moss, plume, scute, stud
+from .swamp_anatomy import BLOOD, INK, MOSS, SCALE, eye, fang, horn, moss, plume, scute, stud
 
 TIMBER, LEATHER = 6, 7
 
@@ -167,9 +167,14 @@ def hood(m,h,spine,doctor):
     for s in SIDES:
         z=s*Z
         if doctor:
-            q=v(.319,1.04)+.069*z
-            m.oval(h,INK,q,(.013,.028,.044),12)
-            m.vane(h,q+.014*X-.023*z-.01*Y,q+.014*X+.024*z+.01*Y,.006,X,'56ac94',IVORY,LIGHT)
+            q=v(.312,1.04)+.069*z
+            n=unit(X+.29*z)
+            # A dark, bevelled aperture between the bone-white inlaid bands.
+            m.loft(h,'331e1c',[(q-.018*n,.044,.061),(q,.039,.057,'bd9061'),
+                                 (q+.007*n,.031,.051,'ddbd92'),(q+.009*n,.026,.046,INK),
+                                 (q+.003*n,.022,.037,INK)],24,CLOTH,n,Y+.29*z)
+            eye(m,h,q+.006*n,n,.016,'58e4db',True,'291614')
+            m.oval(h,'93fff3',q+.024*n+.006*z+.004*Y,(.003,.004,.004),12,LIGHT)
             # A carved scroll flows from the eye socket into the brow.
             spiral=[]
             for j in range(25):
@@ -194,6 +199,16 @@ def hood(m,h,spine,doctor):
                 end=a+v(-.457+.014*i-.043*sin(i*2.7),.184-i*.034)+(.095+.008*i)*z
                 plume(m,h,a,end,.034,Y+.61*z,BLOOD if i%3==0 else '292327',INK,2.4)
         else:
+            # Uneven torn ends break up the round lip of the woven hood.
+            for i in range(12):
+                a=.22+.207*i
+                d=cos(a)*Y+sin(a)*z
+                p=v(.295,.967)+.14*d
+                tip=p+v(.028+.017*sin(i*3.1),-.059+.029*sin(i*4.31))+.009*z
+                horn(m,h,[(p-.05*X,.007),(p,.008),(p+.022*X,.005),(tip,.001)],
+                     '7c6632','b6934a',FUR,8)
+                if i%2==0:
+                    moss(m,h,p,.086+.051*sin(4*i),s,3)
             for i in range(9):
                 q=v(.244-.034*i,1.103-.022*i)+.119*z
                 moss(m,h,q,.158+.078*cos(i),s)
@@ -342,6 +357,53 @@ def build(m, caster, doctor, warrior):
     m.xyz=list(pts)
 
 
+def digit(m,arm,path,normal,paint,tip,thumb=False):
+    """Curved phalanges, widening at the knuckles and tapering into keratin."""
+    scale=1.16 if thumb else 1
+    a,b,c,d=path
+    horn(m,arm,[(a,.016*scale),(.5*(a+b),.013*scale),(b,.015*scale),
+                (.51*b+.49*c,.011*scale),(c,.012*scale),(d,.0085*scale)],
+         paint,'79633e',SCALE,14)
+    for knuckle,next_point,r in ((b,c,.013),(c,d,.01)):
+        axis=unit(next_point-knuckle)
+        outward=unit(normal-axis*np.dot(normal,axis))
+        scute(m,arm,knuckle+r*scale*outward,outward,axis,r*scale,r*.8*scale,
+              paint,'94805a',n=12)
+    fang(m,arm,d-.002*unit(tip-d),tip,.009*scale,'ad966e',.007*normal)
+
+
+def casting_hand(m,arm,p,axis,paint,doctor):
+    # Turn the palm upward under the offering bowl. The shaman extends a
+    # longer, splayed set of spell fingers with a separate inside thumb.
+    m.loft(arm,paint,[(p-.056*axis,.028,.029),(p-.027*axis,.032,.039),
+                      (p,.031,.054),(p+.029*X,.024,.059),
+                      (p+.053*X,.018,.046)],18,SCALE,X,Y,smooth=3)
+    for j in range(4):
+        i=j-1.5
+        h=.013*cos(2.2*j)
+        a=p+v(.026,.002,.025*i)
+        if doctor:
+            b=p+v(.059,.026,.032*i)
+            c=p+v(.082-.012*abs(i),.053,.042*i)
+            d=p+v(.093-.013*abs(i),.077,.052*i)
+            digit(m,arm,(a,b,c,d),X,paint,d+v(-.005,.028,.009*i))
+        else:
+            b=p+v(.066,.018+h,.037*i)
+            c=p+v(.106-.012*abs(i),.024+h,.049*i)
+            d=p+v(.128-.012*abs(i),-.002+.68*h,.059*i)
+            digit(m,arm,(a,b,c,d),Y,paint,d+v(.009,-.038,.006*i))
+    a=p+v(-.024,.012,-.018)
+    b=p+v(-.035,.035,-.054)
+    c=p+v(-.018,.057,-.085)
+    d=p+v(.014,.067,-.096)
+    digit(m,arm,(a,b,c,d),-Z,paint,d+v(.026,.011,.016),True)
+    if doctor:
+        m.loft(arm,'b5a07c',[(p+.024*Y,.041,.042),(p+.049*Y,.061,.062),
+                              (p+.086*Y,.103,.106),(p+.108*Y,.112,.115,IVORY),
+                              (p+.114*Y,.112,.114),(p+.114*Y,.101,.103,LINEN),
+                              (p+.099*Y,.096,.096,BLOOD)],36)
+
+
 def wrist(m,arm,fist,elbow,paint,s,caster,warrior,doctor):
     z=s*Z
     axis=unit(fist-elbow)
@@ -357,27 +419,41 @@ def wrist(m,arm,fist,elbow,paint,s,caster,warrior,doctor):
     for i in range(3):
         q=elbow+(.19+.114*i)*(fist-elbow)+.059*z
         scute(m,arm,q,z,axis,.037,.023,paint,'756340')
-    m.oval(arm,paint,fist,(.042,.044,.036),13,SCALE)
     if caster and s>0:
-        for i in (-1.5,-.5,.5,1.5):
-            p=fist+.023*i*Z
-            end=p+v(.087,.043 if doctor else .072)+.018*i*Z
-            horn(m,arm,[(p,.017),(.33*p+.67*end+.022*Y,.014),(end,.009)],paint,'907a52',SCALE)
-            fang(m,arm,end,end+v(.018,-.028),.009,'8c785f',.008*X)
-        if doctor:
-            m.loft(arm,'b5a07c',[(fist+.024*Y,.041,.042),(fist+.049*Y,.061,.062),
-                                    (fist+.086*Y,.103,.106),(fist+.108*Y,.112,.115,IVORY),
-                                    (fist+.114*Y,.112,.114),(fist+.114*Y,.101,.103,LINEN),
-                                    (fist+.099*Y,.096,.096,BLOOD)],24)
-        return
-    d=unit(v(.315,1,0) if warrior else v(.223,.195,.12)) if not caster else Y
-    a=unit(np.cross(d,z))
-    w=np.cross(a,d)
+        return casting_hand(m,arm,fist,axis,paint,doctor)
+    shield=warrior and s>0
+    if shield:
+        d=Y
+        inward=unit(X+Z)
+        m.tube(arm,'56331c',fist-.094*Y,fist+.094*Y,.016,n=16,finish=LEATHER)
+        for side in SIDES:
+            q=fist+side*.091*Y
+            m.tube(arm,BRONZE,q,q+.084*inward,.021,.027,16,METAL)
+    elif caster:
+        d=unit(v(.295,1))
+    else:
+        d=unit(v(.315,1) if warrior else v(.223,.195,.12))
+    # The four flexed fingers cross the front of the haft. Keep the palm
+    # behind it and project the thumb around the opposite side.
+    a=unit(axis-d*np.dot(d,axis))
+    w=unit(np.cross(d,a))
+    if w[2]*s<0:
+        w=-w
+    r=.038 if caster else .027
+    palm=fist-r*a
+    m.loft(arm,paint,[(fist-.073*axis,.031,.032),(fist-.053*axis,.036,.044),
+                      (palm,.027,.057),(palm+.012*a+.021*w,.021,.052)],
+           18,SCALE,axis,d,smooth=3)
     for j in range(4):
-        p=fist+(.024-.016*j)*d
-        horn(m,arm,[(p-.034*a+.019*w,.013),(p+.029*w,.012),
-                    (p+.027*a+.018*w,.011),(p+.028*a-.009*w,.01),(p+.011*a-.022*w,.008)],
-             paint,'907450',SCALE,10)
-        fang(m,arm,p+.012*a-.021*w,p-.007*a-.026*w,.008,'6a5a45',-.006*w)
-    horn(m,arm,[(fist-.009*a-.019*w,.018),(fist+.036*d-.021*w,.015),
-                (fist+.034*d+.021*a-.013*w,.011)],paint,'8c7a55',SCALE,12)
+        p=fist+(.038-.025*j)*d
+        root=p-.87*r*a+.022*w
+        b=p+.37*r*a+1.23*r*w
+        c=p+1.12*r*a+.21*r*w
+        end=p+.82*r*a-.83*r*w
+        digit(m,arm,(root,b,c,end),unit(a+w),paint,end-.024*a-.006*w)
+        horn(m,arm,[(p-.061*axis,.008),(.65*root+.35*palm+.016*w,.011),
+                    (root+.009*w,.008)],paint,'887449',SCALE,9)
+    b=palm+.056*d-.029*w
+    c=fist+.048*d-1.29*r*w
+    end=c+.028*a-.019*d
+    digit(m,arm,(palm-.017*w,b,c,end),-w,paint,end+.004*a-.021*d+.014*w,True)

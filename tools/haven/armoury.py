@@ -40,113 +40,256 @@ def pin(m, bone, p, normal, radius, colour):
            10, METAL, normal, Y if abs(normal[1]) < .9 else X)
 
 
-def open_hand(m, wrist, p, side, tint):
+def fingertip(m, bone, end, axis, across, normal, width, tint):
+    """Curved nail plate inset into the end pad with a pale free margin."""
+    m.loft(bone, tint, [(end+axis*x*width+normal*h*width, w*width, d*width, paint)
+                        for x,h,w,d,paint in [
+                            (-1.88,.75,.19,.04,'ad684e'), (-1.71,.76,.53,.083,tint),
+                            (-1.33,.79,.64,.105,tint), (-.68,.74,.62,.094,'e5b595'),
+                            (-.47,.685,.57,.082,'f0ceaa'), (-.34,.625,.36,.065,'efd3b2')]],
+           10, FLESH, axis, across)
+
+
+def digit(m, wrist, joints, width, cross, exposed, palette, finish):
+    """A finger has a broad knuckle, compressed flexor creases and a soft pad."""
+    skin, shadow, bright = palette
+    root, middle, last, end = joints
+    directions = [unit(b-a) for a,b in zip(joints,joints[1:])]
+    # Positions on each phalanx. Colour changes at the joint stay subtle on
+    # skin but darken in the gaps between gauntlet lames.
+    sections = [
+        (0,-.34,1.05,1.16,skin), (0,-.11,1.06,1.18,skin),
+        (0,.03,1.1,1.16,bright), (0,.23,1.04,1.07,skin),
+        (0,.67,.91,.96,skin), (0,.86,.97,1.04,skin),
+        (0,1,1.01,1.07,bright), (1,.15,.96,.96,skin),
+        (1,.24,.89,.93,shadow), (1,.35,.87,.91,skin),
+        (1,.78,.85,.86,skin), (1,.97,.9,.91,bright),
+        (2,.14,.86,.86,skin), (2,.23,.82,.8,shadow),
+        (2,.42,.84,.83,skin), (2,.66,.84,.82,skin),
+        (2,.83,.76,.72,skin), (2,.94,.58,.54,bright),
+        (2,1,.28,.22,skin)]
+    start = len(m.xyz)
+    n = 14
+    path = [(joints[i]+t*(joints[i+1]-joints[i]),w*width,h*width,paint)
+            for i,t,w,h,paint in sections]
+    sweep(m,wrist,path,cross,finish,n)
+    # A fold forms only on the palm face. Flatten the nail bed locally.
+    sign = -1 if np.dot(np.cross(directions[0],cross),exposed)<0 else 1
+    normals = [sign*unit(np.cross(direction,cross)) for direction in directions]
+    for i, p in enumerate(m.xyz[start:]):
+        row = i//n
+        center = path[row][0]
+        outward = normals[sections[row][0]]
+        facing = np.dot(outward,p-center)/width
+        if row in (8,13):
+            m.colours[start+i] *= 1+.43*max(0,facing)
+            p += outward*width*.15*max(0,-facing)
+        if row>=14 and facing>.58:
+            p -= .27*width*(facing-.58)*outward
+    if finish == FLESH:
+        fingertip(m,wrist,end,directions[2],cross,normals[2],width,'d89d80')
+
+
+def open_hand(m, wrist, p, side, palette):
     # The cleric offers the palm upwards. The spirit's unused arm hangs relaxed.
     relaxed = m.name == 'radiant-spirit'
-    d = unit(v(.72, .24, .69*side)) if m.name == 'seraph' else unit(v(1, .213))
+    tint, shade, bright = palette
+    d = unit(v(.72,.29,.69*side)) if m.name == 'seraph' else unit(v(1,.23))
     if relaxed:
-        d = unit(v(.21, -1, .176))
-    up = radial(d, -Z if relaxed else Y)
-    span = side*np.cross(d, up)
-    m.loft(wrist, tint, [(p-.049*d, .024, .022, 'ac664b'),
-                         (p-.028*d, .03, .019), (p, .037, .017),
-                         (p+.026*d, .035, .013), (p+.033*d, .028, .009)],
-           18, FLESH, d, span)
-    # Cupped centre and a fleshy rise at the base of the thumb.
-    m.loft(wrist, tint, [(p-.034*d-.011*span, .012, .012),
-                         (p-.021*span+.006*up, .016, .017),
-                         (p+.017*d-.021*span+.007*up, .012, .009)], 8, FLESH, d, span)
-    for i, length in enumerate((.059, .064, .059, .046)):
-        base = p+d*(.022-.002*i)+span*(i-1.5)*.016
-        forward = d+span*(i-1.38)*.116
-        arc = ((.006 if relaxed else .012)+.0032*i)*up
-        pad = base+length*forward+arc
-        w = .0086-.00045*i
-        path = [(base-.007*d, w*1.17, .013, tint), (base+.013*d, w, .011, tint),
-                (base+.47*length*forward+.25*arc, w*1.04, .009, 'c9825c'),
-                (base+.72*length*forward+.61*arc, w*.91, .0079, tint),
-                (pad-.004*d, w*.89, .007, tint), (pad, w*.53, .004, 'e2a983')]
-        sweep(m, wrist, path, span, FLESH)
-        m.vane(wrist, pad-.015*d-.007*up, pad-.003*d-.006*up,
-               .0044, -up, 'b47657', 'efbf98', FLESH, .13)
-        m.vane(wrist, p-.024*d+(i-1.5)*.009*span-.018*up,
-               base+.008*d-.011*up, .0039, -up, 'ab6b49', 'eab58a', FLESH, .69)
-    thumb = [(p-.02*d-.023*span, .016, .012, tint),
-             (p-.037*span+.006*up, .015, .014, tint),
-             (p+.011*d-.05*span+.015*up, .011, .011, 'be7856'),
-             (p+.026*d-.055*span+.026*up, .009, .01, tint),
-             (p+.033*d-.055*span+.03*up, .005, .006, 'e8aa84')]
-    sweep(m, wrist, thumb, up, FLESH, 12)
+        d = unit(v(.17,-1,.176))
+    up = radial(d,-Z if relaxed else Y)
+    span = -side*np.cross(d,up)
+    # The hollow of the palm is bounded by the heel and two fleshy pads.
+    first = len(m.xyz)
+    n = 32
+    m.loft(wrist,tint,[(p+x*d+y*up+z*span,w,h,paint)
+                       for x,y,z,w,h,paint in [
+                           (-.055,0,0,.020,.019,shade),(-.043,0,0,.023,.018,tint),
+                           (-.031,.001,0,.028,.018,tint),(-.016,0,0,.034,.017,tint),
+                           (-.002,-.001,0,.036,.015,tint),(.018,0,.001,.036,.013,bright),
+                           (.025,.001,.001,.033,.011,tint),(.031,.002,0,.027,.008,shade)]],
+           n,FLESH,d,span,smooth=3)
+    for i, q in enumerate(m.xyz[first:]):
+        lateral = np.dot(q-p,span)/.036
+        long = np.dot(q-p,d)
+        raised = max(0,1-((long+.009)/.043)**2)
+        q += up*(.011*lateral**2-.003)*raised
+        m.colours[first+i] *= 1-.22*raised*max(0,1-3*lateral**2)
+    m.loft(wrist,tint,[(p+x*d+y*up+z*span,w,h) for x,y,z,w,h in [
+        (-.045,0,-.008,.011,.01),(-.024,.007,-.016,.016,.014),
+        (-.011,.010,-.021,.015,.013),(.005,.011,-.023,.013,.012),
+        (.014,.01,-.023,.009,.006)]],16,FLESH,d,span,smooth=3)
+    for i,length in enumerate((.058,.064,.059,.046)):
+        across = i-1.42
+        base = p+d*(.023-.001*i*i)+span*across*.015+up*(.002*across**2)
+        spread = (.044 if relaxed else .119)*across
+        curl = (.28 if relaxed else .027)+.076*i
+        f = unit(d+spread*span)
+        middle = base+length*.45*unit(f+(.05+.35*curl)*up)
+        last = middle+length*.31*unit(f+(.17+1.3*curl)*up)
+        end = last+length*.24*unit(f+(.26+2.7*curl)*up)
+        digit(m,wrist,(base,middle,last,end),(.0078,.0078,.0073,.0066)[i],
+              span,-up,palette,FLESH)
+        # Tendons rise from the metacarpals into the four knuckles.
+        m.loft(wrist,tint,[(p-.033*d+across*.009*span-.014*up,.001,.002),
+                           (p-.009*d+across*.013*span-.015*up,.003,.003,bright),
+                           (base-.004*d-.009*up,.004,.002,tint)],10,FLESH,d,span,smooth=3)
+    # The thumb is rotated to oppose the index rather than lying in its plane.
+    tip = p+.041*d-.054*span+.033*up
+    if relaxed:
+        tip += .008*span+.015*up
+    digit(m,wrist,(p-.022*d-.019*span+.003*up,p-.039*span+.013*up,
+                   p+.018*d-.05*span+.024*up,tip),.0118,up,-span,palette,FLESH)
 
 
-def hand(m, wrist, p, side, grip, plated, palm):
+def scale_plate(m,wrist,a,b,across,normal,width,trim):
+    """Rolled steel finger lame with a recessed leather overlap."""
+    tangent = unit(b-a)
+    outer = radial(tangent,normal)
+    m.loft(wrist,STEEL,[(a+(b-a)*t+h*width*outer,w*width,r*width,col)
+                         for t,h,w,r,col in [
+                             (-.16,.65,.76,.26,IRON),(-.10,.75,.99,.43,trim),
+                             (.05,.81,1.,.51,PALE),(.34,.8,1,.43,STEEL),
+                             (.78,.75,.95,.39,STEEL),(.88,.77,.94,.35,trim),
+                             (.96,.66,.89,.26,IRON)]],12,METAL,tangent,across)
+
+
+def hand(m, wrist, p, side, grip, plated, palm, forearm):
     glove = m.name == 'marksman'
-    finish = METAL if plated else LEATHER if glove else FLESH
-    tint, shadow, bright = ((STEEL, DARK, PALE) if plated else
-                            ('673d2a', '39231c', '926045') if glove else
-                            ('d38d64', '9c5e40', 'edb68d'))
+    angel = m.name in ('radiant-spirit','seraph')
+    # Articulated steel sits over a dark leather glove.
+    finish = LEATHER if glove or plated else FLESH
+    palette = (('493c36','241f20','694e3a') if plated else
+               ('69442f','482b20','966344') if glove else
+               ('da9a71','aa6748','efb992') if angel else
+               ('c18a65','865138','d89b74') if m.name in ('pikeman','zealot','footman') else
+               ('cd9068','985b41','e5aa80'))
     if palm or (side > 0 and m.name == 'radiant-spirit'):
-        open_hand(m, wrist, p, side, tint)
+        open_hand(m,wrist,p,side,palette)
         return
     if m.name == 'seraph':
-        grip = v(.6*grip[0], grip[1], -.8*grip[0])
+        grip = v(.6*grip[0],grip[1],-.8*grip[0])
+    shield = side < 0 and m.name in ('footman','crusader')
     pull = m.name == 'archer' and side > 0
     trigger = glove and side > 0
+    if shield:
+        grip = radial(unit(v(1,.035,-.122)),Y)
     if pull:
         p = p-.029*Z
-    out = radial(grip, side*Z)
-    front = np.cross(grip, out)*side
-    length = .028 if pull or m.name == 'monk' else .034
-    back = p+length*out
-    m.loft(wrist, tint, [(back-.046*front-.009*out, .022, .018, shadow),
-                         (back-.031*front-.003*out, .034, .019),
-                         (back-.004*front, .037, .014),
-                         (back+.013*front, .035, .012),
-                         (back+.022*front, .027, .008, shadow)], 16, finish, front, grip)
-    # Proximal joints follow an arc. Shorten and tuck in the little finger.
+    # Roll the wrist around the actual shaft to face the incoming forearm,
+    # leaving a little pronation so the knuckles clear the wrist defence.
+    field = np.cross(grip,radial(grip,side*Z))*side
+    front = unit(.33*field+.67*radial(grip,forearm))
+    if glove:
+        front = field
+    out = side*np.cross(front,grip)
+    skin, shadow, bright = palette
+    trim = GOLD if m.name in ('paladin','sacred-warrior','guardian') else 'ac8761'
+    # Shaft radius varies from the monk's tiny relic to a leather-wrapped bow.
+    radius = (.006 if pull else .011 if m.name == 'monk' else .023 if glove else
+              .021 if m.name == 'archer' else .018 if angel or plated else .016)
+    if glove:
+        p = p-.015*grip
+    heel = p-.044*forearm
+    # A transverse arch winds diagonally through the palm. The ulnar border
+    # curls toward the shaft while the radial border meets the thumb web.
+    start = len(m.xyz)
+    n = 28
+    m.loft(wrist,skin,[(p+x*front+(radius+z)*out+h*grip,w,r,col)
+                       for x,z,h,w,r,col in [
+                           (-.047,-.005,-.004,.020,.013,shadow),
+                           (-.039,.003,-.003,.024,.016,skin),
+                           (-.026,.011,-.002,.031,.017,skin),
+                           (-.012,.015,0,.035,.016,skin),
+                           (.003,.016,.001,.036,.014,bright),
+                           (.011,.014,0,.035,.012,skin),
+                           (.016,.012,0,.029,.009,shadow)]],n,finish,front,grip,smooth=3)
+    for i,q in enumerate(m.xyz[start:]):
+        across = np.dot(q-p,grip)/.036
+        along = (i//n)/18
+        q += out*(.002-.006*across**2)*along
+        q += front*(.005*across-.003*across**2)*along
+        m.colours[start+i] *= .97-.12*abs(across)
+        if finish == FLESH:
+            # Roll the back of the hand into the knuckles instead of
+            # ending the palm in a straight transverse lip.
+            knuckle = sum(np.exp(-((across-h)/.19)**2) for h in (.69,.22,-.24,-.67))
+            crown = max(0.,np.dot(q-p,out)-radius)
+            q -= out*crown*(.15+.18*along**3-.12*knuckle*along)
+            q -= front*along**3*(.007+.005*across**2-.003*knuckle)
+            m.colours[start+i] *= 1-.08*along+.095*knuckle*along
+    # The wrist is canted, especially on two-handed weapons. Fill the transition
+    # into the forearm without changing either grip's bone or rest transform.
+    mid = p-.022*front+(radius+.008)*out
+    m.loft(wrist,skin,[(heel-.008*forearm,.021,.019,shadow),
+                        (.63*heel+.37*mid,.025,.02,skin),(mid,.027,.014,skin)],
+           18,finish,unit(mid-heel),grip,smooth=3)
+    if plated:
+        for i in range(3):
+            x = -.039+.016*i
+            a = p+x*front+(.032+.005*i)*out
+            b = p+(x+.024)*front+(.043+.001*i)*out
+            axis = unit(b-a)
+            first = len(m.xyz)
+            m.loft(wrist,STEEL,[(a+t*(b-a),(.027+.004*i)*w,.009*r,tone)
+                                 for t,w,r,tone in [
+                                     (-.1,.92,.72,IRON),(.04,1,1,STEEL),(.69,1.10,1.25,STEEL),
+                                     (.76,1.11,1.32,trim),(.88,1.10,1.2,PALE),(1,1,.6,IRON)]],
+                   22,METAL,axis,grip)
+            for q in m.xyz[first:]:
+                edge = np.dot(q-p,grip)/(.027+.004*i)
+                q -= .009*edge**2*out
+            for s in SIDES:
+                pin(m,wrist,.32*a+.68*b+s*(.019+.002*i)*grip+.004*out,out,.0027,trim)
     for i in range(4):
-        y = (.026-.017*i)*grip
-        r = .0096-i*.0005
-        knuckle = back+y+front*(.013-.001*i**2)
-        end = p+y-.022*out+front*(.006+.002*i)
-        a = knuckle+.016*front-.008*out
-        b = p+y+.035*front+.003*out
-        c = p+y+.028*front-.017*out
+        height = (.025,.008,-.0085,-.024)[i]
+        width = (.0092,.0093,.0086,.0077)[i]
+        lateral = out*(radius+.015-.0012*i)
+        root = p+height*grip+lateral+(.013-.002*i*i)*front
+        middle = p+(height-.0004*i)*grip+(.020-.0017*i)*out+(radius+.009-.001*i)*front
+        last = p+height*grip-.004*out+(radius+.010-.0008*i)*front
+        end = p+(height+.001*i)*grip-(radius+.005-.001*i)*out+(.010+.002*i)*front
         if trigger and not i:
-            b += .019*front
-            c += .034*front+.009*out
-            end += .045*front
-        if pull:
-            a -= .007*front
-            b -= .018*front
-            c += .003*out-.018*front
-            end += .013*out-.008*front
-        sweep(m, wrist, [(knuckle-.015*front, r, .011, tint),
-                         (knuckle, 1.12*r, .013, bright), (a, r, .011, tint),
-                         (b, 1.03*r, .01, shadow), (c, .94*r, .009, tint),
-                         (end, .82*r, .008, tint), (end-.005*front, .61*r, .005, bright)],
-              grip, finish, 10)
+            middle += .022*front-.017*grip
+            last += .029*front-.019*grip
+            end += .034*front-.022*grip
+        elif pull:
+            # Three fingers on the string with the little finger folded away.
+            last -= .008*front
+            end -= .013*front
+            if i == 3:
+                end += .010*out-.005*front
+                last += .011*out-.003*front
+        digit(m,wrist,(root,middle,last,end),width,grip,out+front,palette,finish)
         if plated:
-            # Separate steel knuckle and middle phalanx plates overlap the glove.
-            m.loft(wrist, STEEL, [(knuckle-.013*front+.007*out, r, .006, IRON),
-                                  (knuckle+.007*out, r*1.13, .011, PALE),
-                                  (a+.006*out, r, .006, STEEL)], 10, METAL, front, grip)
-            sweep(m, wrist, [(a+.007*out, r*.94, .006, IRON),
-                             (b+.009*front, r*1.03, .006, PALE),
-                             (c+.006*front, r*.93, .005, STEEL)], grip, METAL, 9)
-            pin(m, wrist, knuckle+.017*out, out, .0039, BRONZE)
-            m.vane(wrist, back+.67*y-.029*front+.014*out,
-                   knuckle+.015*out, .0069, out, IRON, PALE, METAL, .34)
+            scale_plate(m,wrist,root,middle,grip,front+out,width,trim)
+            scale_plate(m,wrist,middle,last,grip,front,width,trim)
+            scale_plate(m,wrist,last,end,grip,front-out,width*.91,trim)
+            pin(m,wrist,root+.010*out+.003*front,out,.0031,BRONZE)
         else:
-            m.vane(wrist, back-.032*front+.64*y+.012*out, knuckle+.012*out,
-                   .004, out, shadow, bright, finish, .49)
-    thumb = [(back-.03*front+.011*grip, .02, .014, shadow),
-             (p-.027*front+.011*out+.027*grip, .016, .017, tint),
-             (p-.014*front-.013*out+.033*grip, .014, .014, bright),
-             (p+.008*front-.025*out+.028*grip, .012, .012, tint),
-             (p+.022*front-.023*out+.019*grip, .011, .011, tint),
-             (p+.027*front-.022*out+.015*grip, .006, .007, bright)]
-    sweep(m, wrist, thumb, grip, finish, 12)
+            # Follow the back of the hand to the extensor knuckle.
+            tendon = p+.66*height*grip+(radius+.015)*out-.028*front
+            m.loft(wrist,skin,[(tendon,.0018,.001),(.5*(tendon+root)+.009*out,.003,.002,bright),
+                               (root+.006*out,.004,.002,skin)],
+                   10,finish,front,grip,smooth=3)
+    # Thumb opposition. The base is fleshy and thick. The terminal pad rests
+    # over the index finger beside the shaft, leaving the nail toward the viewer.
+    a = p-.027*front+.013*grip+(radius+.007)*out
+    b = p-(radius+.010)*front+.030*grip+.001*out
+    c = p-.008*front+.037*grip-(radius+.009)*out
+    end = p+.018*front+.024*grip-(radius+.014)*out
+    if m.name == 'footman' and side > 0:
+        # Show the thumb cocked against the guard under the downward-pointing blade.
+        b += .007*grip+.005*out
+        c += .010*grip+.004*out
+        end += .006*grip+.003*front
+    m.loft(wrist,skin,[(a-.009*out,.017,.013,shadow),((a+b)*.5,.018,.016,skin),
+                        (b,.014,.013,skin)],14,finish,unit(b-a),grip,smooth=3)
+    digit(m,wrist,(a,b,c,end),.0113,grip,-front,palette,finish)
+    if plated:
+        scale_plate(m,wrist,a,b,grip,-front,.013,trim)
+        scale_plate(m,wrist,b,c,grip,-front-out,.012,trim)
+        scale_plate(m,wrist,c,end,grip,-out,.011,trim)
 
 
 def links(m, start, n, rows, axis, bone):
@@ -160,7 +303,7 @@ def links(m, start, n, rows, axis, bone):
         rim = a+t*(b-a)
         centre = rim.mean(axis=0)
         radius = np.linalg.norm(rim-centre, axis=1).mean()
-        count = round(tau*radius/.013)
+        count = round(tau*radius/.0145)
         for j in range(count):
             step = (j+.5*(k%2))*n/count
             u = int(step)
@@ -394,7 +537,7 @@ def sleeve(m, root, side, upper, elbow, fore, palm, wrist, grip, metal, cloth, p
             p[mask] -= (1-k)[:,None]*radial_offset
         m.xyz[first:] = list(p)
     start = len(m.xyz)
-    hand(m, wrist, palm, side, grip, plate and not angel, open_palm)
+    hand(m, wrist, palm, side, grip, plate and not angel, open_palm, unit(palm-elbow))
     # The palm stays closed around the shaft; scale about the point of contact.
     k = .82 if spirit else .9 if angel or monk or lean else .95
     m.xyz[start:] = list(palm+k*(np.asarray(m.xyz[start:])-palm))

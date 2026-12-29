@@ -44,6 +44,14 @@ def tailor(m):
 
 
 def ribcage(m,chest,arch):
+    # Seven visible vertebral bodies between the shoulders and occiput.
+    for i in range(7):
+        p = v(-.021+.0045*i,.906+.0195*i)
+        collar(m,chest,p,Y,.034-.0008*i,.018,BONE,BONE_SURFACE,ASH,16)
+        for s in SIDES:
+            path = [p+.018*s*Z,p+v(-.009,.002,.033*s),p+v(-.015,.007,.041*s)]
+            curve(m,chest,path,(7,9,4),BONE,BONE_SURFACE,X,n=12)
+        curl(m,chest,p-.02*X,p+v(-.065,.017),.006*Y,9,ASH,BONE,n=10)
     # The upper costal arches attach to the sternum. Shorter lower ribs float.
     for i in range(15):
         p = v(-.046-.039*sin(i*.24),.536+.027*i)
@@ -275,7 +283,8 @@ def reach(m,s,arm,fore,shoulder,elbow,hand,flesh,cloth,gripped):
             pauldron(m,arm,shoulder,s,cloth,BRASS if name!='lich' else IRON,
                      .68 if name=='mummy' else .83,name=='arch-lich')
     if gripped:
-        axis = (v(.123,.62) if name in LICH else v(.91,-.44) if name in GUARD+('bandit',)
+        axis = (Y if name=='skeleton-warrior' and s<0 else
+                v(.123,.62) if name in LICH else v(.91,-.44) if name in GUARD+('bandit',)
                 else Y)
         finger_grip(m,fore,hand,axis,s,flesh,1.37 if heavy else .93,14 if guard or wide else 10)
     else:
@@ -377,6 +386,12 @@ def axe(m,joint,hand,top):
 
 def kite(m,arm,p):
     """Curved coffin shield with an articulated bone-hand device in relief."""
+    handle = p-v(.091,.013)
+    m.tube(arm,BOOT,handle-.085*Y,handle+.085*Y,.021,n=16,finish=7)
+    for s in SIDES:
+        seat = handle+.075*s*Y
+        curve(m,arm,[seat,seat+.013*X,seat+.07*X+.008*s*Y,seat+.103*X],
+              (23,17,14,24),IRON,METAL,Y,n=14,smooth=3)
     heights = (-.357,-.236,-.127,.074,.21,.243,.281,.314)
     widths = (.007,.086,.128,.159,.171,.164,.081,.006)
     n = 17

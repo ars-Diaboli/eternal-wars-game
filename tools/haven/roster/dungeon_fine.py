@@ -3,7 +3,7 @@ from math import cos, sin, tau
 
 import numpy as np
 
-from roster.academy_detail import face, hoop
+from roster.academy_detail import face, hoop, tress
 from skin import (BELT, BOOT, BRONZE, CLOTH, FUR, GOLD, IVORY, LIGHT, LINEN, METAL,
                   PALE, SIDES, STEEL, TEAM, WOOD, X, Y, Z, blend, colour, curved_sections,
                   unit, v)
@@ -107,19 +107,69 @@ def fingers(m, bone, palm, s, axis, paint, size=1, finish=LEATHER):
     up = np.cross(out, d)*s
     def at(x, y, z):
         return palm+size*(x*d+y*up+z*out)
-    muscle(m, bone, at(-.041,.014,.006), at(.039,.017,.007), .031*size, .029*size,
-           paint, finish, out)
-    for j in range(4):
-        x = .019*(j-1.5)
-        path = [at(x,y,z) for y,z in ((.028,.013),(.017,.033),(-.008,.038),
-                                      (-.031,.023),(-.032,-.005),(-.019,-.026),(.001,-.029))]
-        cord(m, bone, path, size*np.array([.011,.012,.011,.01,.009,.009,.006]),
-             paint, finish, 9, guide=d)
-        for k in (1, 3):
-            muscle(m, bone, path[k-1], path[k+1], .011*size, .012*size, paint, finish, d, 8)
-    path = [at(.02,.037,-.009), at(.042,.022,-.021), at(.047,-.004,-.027),
-            at(.033,-.027,-.022), at(.011,-.033,-.012)]
-    cord(m, bone, path, size*np.array([.019,.017,.014,.013,.008]), paint, finish, 10)
+    muscle(m, bone, at(-.048,.024,.009), at(.043,.024,.013), .029*size, .022*size,
+           paint, finish, out, 18)
+    glove = finish == LEATHER
+    tip = SLATE if glove else 'a07a65' if finish == SKIN else 'c2ab80'
+    for j,(x,r,gap) in enumerate(((-.03,.0085,.007),(-.012,.0095,.002),
+                                   (.008,.0101,0),(.029,.0096,.003))):
+        # A continuous knuckle arc against the grip. Allow the little finger
+        # to close less deeply, then foreshorten each terminal phalanx.
+        path = [at(.72*x,.031,.018), at(.91*x,.019,.032-gap),
+                at(x,-.004,.038-gap), at(x,-.023,.031-gap),
+                at(x,-.032,.013), at(x,-.031,-.007), at(x,-.019,-.023+gap),
+                at(x,-.004-gap,-.027+gap)]
+        cord(m,bone,path,r*size*np.array([1.23,1.14,1.08,.93,.99,.83,.86,.54]),
+             paint,finish,13,guide=d,steps=4)
+        cord(m,bone,[at(.49*x,.041,.013),at(.74*x,.034,.027),
+             path[1]+out*r*size*.77,path[2]+out*r*size*.82],
+             size*np.array([.0011,.0028,.0032,.0014]),paint,finish,8,tip)
+        muscle(m,bone,path[-2]-.006*size*out,path[-1]-.005*size*out,
+               .005*size,.0023*size,tip,finish,d,10)
+        if glove:
+            leaf(m,bone,at(x,.009,.047-gap),at(x,-.019,.044-gap),.008*size,
+                 out,PLATE,EDGE,POLISH,.21)
+    path = [at(.01,.033,.007), at(.032,.026,-.009), at(.043,.012,-.021),
+            at(.041,-.009,-.029), at(.026,-.026,-.025), at(.012,-.031,-.017)]
+    cord(m, bone, path, size*np.array([.021,.019,.015,.013,.011,.007]),paint,finish,14)
+    muscle(m,bone,path[-2]-.009*size*out,path[-1]-.007*size*out,
+           .0065*size,.0028*size,tip,finish,Y,10)
+
+
+def expression(m, start, pts, dye, x, y, z, elf, mask):
+    """Contour the brow and nose on the shared face, keeping the eyelid and
+    cornea together through the temple. Soften the jaw beneath the mouth."""
+    side = abs(z)
+    front = np.clip((x-18)/20,0,1)
+    mature = m.name in ('shadow-matriarch','putrid-medusa','stalker','grim-raider')
+    warrior = mask or 'raider' in m.name
+    def field(a,b,ry,rz):
+        return front*np.exp(-((y-a)/ry)**2-((side-b)/rz)**2)
+    root = field(6,0,15,7)
+    ridge = field(13+.17*(side-19),21,5,16)
+    bridge = field(-12,0,10,6)
+    mouth = field(-32,0,9,16)
+    jaw = field(-43,30,15,17)
+    chin = field(-51,0,9,15)
+    bag = field(-1+.008*(side-20)**2,20,1.62,10)
+    flare = field(-17,9,4,3.8)
+    brow = field(12+.16*(side-19)+3.6*np.cos((side-26)*.133),21,1.8 if warrior else 1.41,16.3)
+    pts[:,0] += .00124*((2.6 if warrior else 1.6)*ridge+(.94 if elf else -1.5)*root
+                         +(1.6 if mature else -.85)*bridge-.67*flare
+                         +(.16 if warrior else .84)*mouth+1.05*chin-.68*bag)
+    pts[:,2] *= 1+(.09 if warrior else .042)*jaw
+    pts[:,1] += .00124*(.97*chin+(.6 if mature else 1.02)*field(4,32,8,9))
+    dye += (colour('443339' if elf else '56402f')-dye)*(.82*brow[:,None])
+    dye *= (1-.11*ridge-.23*bag-.15*root-.13*flare)[:,None]
+    if mature:
+        fold = field(-26,13-.42*(y+22),8.6,1.72)
+        pts[:,0] -= .00107*fold
+        dye *= (1-.21*fold)[:,None]
+    # Colour the swept-back hair to match the silver plume or snake roots.
+    hair = (np.array([f[0] for f in m.finish[start:]])==FUR)&(y>15)
+    if not mask:
+        base = 'aaa3a8' if elf else 'b38295' if m.name=='putrid-medusa' else '787942'
+        dye[hair] = .37*dye[hair]+.63*colour(base)
 
 
 def court_face(m, head, p, flesh, elf, mask, hood, helm):
@@ -172,11 +222,12 @@ def court_face(m, head, p, flesh, elf, mask, hood, helm):
         pts[neck,0] = .009+(pts[neck,0]-.009)*(.84+.53*flare+.15*t)
     iris = (x>56)&(((side-20.6)/3.3)**2+((y-6.1)/2.3)**2<1)&(dye[:,2]>.049)&(dye[:,0]<.4)
     dye[iris] *= [2.4,.72,1.52] if elf else [5.4,1.3,.21]
+    expression(m,start,pts,dye,x,y,z,elf,mask)
     m.xyz[start:] = list(pts)
     m.colours[start:] = list(np.clip(dye,0,1))
     for s in SIDES:
         side = s*Z
-        if elf:
+        if elf and not hood:
             # Cup of the ear lies behind its raised helix and forward tragus.
             tip = p+v(-.073,.056,.153*s)
             a = p+v(.014,-.028,.06*s)
@@ -184,10 +235,16 @@ def court_face(m, head, p, flesh, elf, mask, hood, helm):
             cord(m, head, [a, p+v(.011,.005,.076*s), p+v(-.028,.025,.113*s), tip,
                  p+v(-.036,.01,.123*s), p+v(-.013,-.019,.096*s), a-.006*X],
                  [.011,.008,.006,.001,.005,.007,.006], flesh, SKIN, 9)
-            if not hood:
-                hoop(m, head, a-.012*Y, Y, X+.3*side, .013, .002, EDGE)
+            hoop(m, head, a-.012*Y, Y, X+.3*side, .013, .002, EDGE)
         if not mask and not helm and elf:
-            for j in range(6):
+            for j in range(12):
+                wave = .009*sin(2.4*j+s)
+                a = p+v(.054-.005*j, .046-.002*j, .046*s)
+                tress(m,head,[a, a+v(.007,.009,.018*s),a+v(-.009,-.035,.029*s),
+                      a+v(-.078,-.093,.039*s), a+v(-.124,-.141+wave,.058*s),
+                      a+v(-.181+wave,-.211+.009*j,.041*s)],
+                      [.001,.006,.007,.006,.004,.0004],'989097',PALE,j)
+            for j in range(3):
                 a = p+v(.051-.011*j, .046-.005*j, .045*s)
                 cord(m, head, [a, a+v(-.016,.005,.017*s), a+v(-.05,-.036,.023*s),
                      a+v(-.106,-.112,.056*s), a+v(-.143,-.203+.026*j,.07*s)],
@@ -212,13 +269,22 @@ def court_face(m, head, p, flesh, elf, mask, hood, helm):
                 t = tau*j/n
                 h = cos(t)
                 sag = max(0,-h)
-                point = p+v(dx+max(0,h)**3*.043*i/8-.015*sag, r*h-.059*sag,
-                            r*sin(t)*(.89+.41*sag))
+                # The peak projects toward the brow. The cowl flares over
+                # the neck and breaks into narrower folds along each temple.
+                peak = max(0,h)**3
+                ruffle = .005*sin(9*t+i*.37)+.003*cos(15*t-i*.29)
+                point = p+v(dx+peak*.073*i/8-.026*sag, (r+ruffle)*h-.051*sag-.036*peak*i/8,
+                            (r+ruffle)*sin(t)*(.81+.55*sag))
                 m.point(head, point, col, CLOTH)
             if i:
                 m.join(start+n*(i-1), n)
         close(m,start,n)
         for s in SIDES:
+            for j in range(7):
+                a = p+v(.044-.009*j,.044-.007*j,.055*s)
+                tress(m,head,[a,a+v(.023,-.026,.018*s),a+v(.024,-.065,.017*s),
+                      a+v(.012,-.109,.032*s), a+v(.029,-.161+.007*j,.041*s)],
+                      [.002,.006,.004,.003,.0003],'877d74','d6c9c4',j)
             for i in range(5):
                 a = p+v(.059,.046-.006*i,(.037+.007*i)*s)
                 cord(m, head, [a, a+v(.007,-.021,.014*s), a+v(-.009,-.058,.026*s),
@@ -444,9 +510,14 @@ def sleeve(m, s, root, elbow, hand, arm, fore, grip, elite, magic, scaled, base)
         a = hand+.027*d+offset*.018*side
         b = a+d*(.049-.007*abs(offset))+.012*offset*side
         c = b+(.04 if magic else .007)*up+.012*d
-        cord(m,grip,[a,.57*a+.43*b-.006*up,b,c,c+.019*up-.007*d],
-             [.01,.009,.009,.007,.003],INK,LEATHER,10,SLATE)
-        m.spike(grip,EDGE,c+.012*up,c+.038*up-.026*d,.006,POLISH,8)
+        distal = c+(.014+.005*sin(2*i))*up-.008*d
+        cord(m,grip,[a,.57*a+.43*b-.006*up,b,.53*b+.47*c,c,distal],
+             [.01,.008,.009,.0067,.007,.004],INK,LEATHER,12,SLATE)
+        cord(m,grip,[hand-.011*d-.017*up+.007*offset*side,a-.012*d-.018*up,
+             a-.008*up,b+.006*d,c+.006*d], [.001,.003,.003,.0016,.0007],
+             SLATE,LEATHER,7,EDGE)
+        cord(m,grip,[c+.006*d,distal+.004*d,distal+.009*up-.011*d],
+             [.003,.004,.00055],EDGE,POLISH,8,PALE)
     cord(m,grip,[hand,hand+.035*up-.026*side,hand+.057*up+.019*d-.033*side],
          [.015,.012,.005],INK,LEATHER)
 
@@ -580,15 +651,21 @@ def coils(m, tail, flesh, belly, keys, widths, elite):
 
 def viper(m, snake, end, side, elite, i):
     hide = 'ac748b' if elite else '818337'
-    m.loft(snake, hide, [(end+v(-.047,.014),.018,.017),(end-.024*X,.022,.03),
-           (end,.025,.029),(end+v(.018,-.003),.013,.018),(end+v(.029,-.006),.008,.011)],
+    m.loft(snake, hide, [(end+v(-.047,.014),.018,.017),(end-.024*X,.016,.029),
+           (end,.016,.024),(end+v(.018,-.003),.013,.018),(end+v(.031,-.006),.007,.014)],
            16,SCALES,X,Y,smooth=3)
-    m.loft(snake, MOUTH, [(end+v(-.013,-.009),.011,.019),(end+v(.007,-.014),.009,.017),
-           (end+v(.023,-.019),.006,.012,BONE)],12,SKIN,X,Y)
+    m.loft(snake, MOUTH, [(end+v(-.013,-.009),.011,.023),(end+v(.007,-.014),.008,.02),
+           (end+v(.026,-.019),.004,.012,BONE)],12,SKIN,X,Y)
     for s in SIDES:
-        eye = end+v(.008,.004,.024*s)
-        m.oval(snake,INK,eye,(.009,.01,.006),8)
-        m.oval(snake,IRIS if elite else GOLD,eye+.004*s*Z,(.006,.006,.004),8,LIGHT)
+        eye = end+v(.008,.004,.021*s)
+        m.oval(snake,INK,eye,(.007,.005,.004),8)
+        m.oval(snake,IRIS if elite else GOLD,eye+.002*s*Z,(.005,.004,.003),8,LIGHT)
+        m.oval(snake,INK,eye+.004*s*Z,(.0012,.0038,.0016),8,SKIN)
+        cord(m,snake,[end+v(.024,.001,.012*s),eye+v(.004,.004,.001*s),
+             eye+v(-.011,.008,.003*s),end+v(-.029,.006,.027*s)],
+             [.001,.003,.004,.001],hide,SCALES,8)
+        cord(m,snake,[end+v(.029,-.013),end+v(.013,-.009,.019*s),
+             end+v(-.011,-.01,.026*s)], [.001,.002,.001],MOUTH,SKIN,7)
         m.spike(snake,IVORY,end+v(.017,-.008,.013*s),end+v(.019,-.027,.011*s),.003,SKIN,7)
         a = end+v(.027,-.029)
         cord(m,snake,[end+v(.009,-.017),a,a+v(.014,-.017,.009*s)],

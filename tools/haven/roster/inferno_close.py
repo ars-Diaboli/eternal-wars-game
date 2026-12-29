@@ -54,6 +54,10 @@ def fit_anatomy(m):
                 z -= (z-hinge[2]-.37*dx*s)*(.139+.087*peak(dx,.246,.086))
                 y -= (.13 if wolf else .077)*(y-hinge[1])
                 x -= (.109 if wolf else .086)*dx
+                if bone=='Jaw':
+                    # Open from the hinge. Keep the chain on the moving cheek.
+                    y -= (.051 if wolf else .123)*np.clip(dx-.043,0,.26)/.26
+                    x -= (.018 if wolf else .044)*np.clip(dx-.043,0,.26)/.26
                 if wolf:
                     y -= .021
                 else:
@@ -69,12 +73,19 @@ def fit_anatomy(m):
                     y += .055*np.clip((abs(z)-.107)/.122,0,1)
                 y -= (.167 if horned else .214)*(y-hinge[1])
                 x -= (.026 if horned else .135)*(x-hinge[0])
+                if bone=='Jaw':
+                    y -= (.041 if horned else .019)*muzzle
+                    x -= .016*muzzle
                 y += .012 if horned else .031
             elif pit or rake:
                 z *= .732 if rake else .78
                 z *= 1-.18*np.clip((x-hinge[0]-.178)/.17,0,1)
                 y -= (.234 if rake else .191)*(y-hinge[1])
                 x += (.162 if pit else -.069)*(x-hinge[0])
+                if bone=='Jaw':
+                    openness = np.clip((x-hinge[0]-.08)/(.16 if rake else .31),0,1)
+                    y -= (.07 if rake else .038)*openness
+                    x -= .022*openness
                 y += .014 if rake else -.024
             else:
                 scale = .793 if witch else .871 if devil else .884
@@ -314,6 +325,21 @@ def lock(m, bone, root, tip, width, tint, edge, normal, wave=0):
     close(m, start, 8)
 
 
+def strands(m, bone, path, width, dark, tone, glint, normal, count):
+    """Wind-swept asymmetric wisps along a thicker lock or crest."""
+    across = radial(unit(path[-1]-path[0]),normal)
+    transverse = unit(np.cross(path[-1]-path[0],across))
+    t = np.linspace(0,1,len(path))
+    for j in range(count):
+        a = j*2.399
+        offset = (.91*cos(a)*across+.81*sin(a)*transverse)*width
+        pts = [p+(.47+sin(u*2.3))*offset
+               +width*.37*sin(u*8+a)*transverse
+               +u*u*.18*sin(a)*(path[-1]-path[0]) for u,p in zip(t,path)]
+        curve(m,bone,pts,np.maximum(.0004,width*(.12+.053*np.sin(5*t))*np.sqrt(1-t)),
+              [dark,tone,glint if j%3!=2 else tone],FUR,6,.71,across,2)
+
+
 def eye(m, bone, centre, normal, width, base, iris, slit=False):
     """A recessed almond with separate rim, iris, pupil and catchlight."""
     n = unit(normal)
@@ -321,7 +347,7 @@ def eye(m, bone, centre, normal, width, base, iris, slit=False):
     w = np.cross(up, n)
     u = w if w[0] > 0 else -w
     def at(x, y, z):
-        height = .79 if width < .018 else .9
+        height = .825
         return centre+width*(x*u+(height*y-.134*x)*up+z*n)
     for t in SIDES:
         path = [at(x, t*h, z) for x, h, z in
@@ -333,7 +359,7 @@ def eye(m, bone, centre, normal, width, base, iris, slit=False):
             (0, 0, -.046, .561, 1.069, SHADOW, HIDE),
             (.06, 0, .105, .38, .79, iris, LIGHT),
             (.25, 0, .245, .342, .096 if slit else .251, SHADOW, HIDE),
-            (.05, .2, .318, .094, .11, IVORY, LIGHT)):
+            (.05, .157, .336, .078, .085, IVORY, LIGHT)):
         p = at(x, y, z)
         m.loft(bone, tint, [(p+width*shift*n, width*length*r, width*h*r)
                             for shift, r in ((-.23, .79), (-.05, 1), (.061, .79), (.12, .34))],
@@ -355,9 +381,12 @@ def ear(m, bone, a, tip, normal, w, coat, inner):
 
 
 def tooth(m, bone, a, end, radius, tint=IVORY):
-    mid = a+.49*(end-a)+radius*.37*X
-    curve(m, bone, [a, mid, end], [radius, radius*.77, .0005],
-          ['88583b', 'd4b68c', tint], HIDE, 10)
+    # A stained cervical shoulder and translucent-looking enamel point.
+    span = end-a
+    path = [a-.091*span,a+.14*span+.13*radius*X,
+            a+.43*span+.39*radius*X,a+.72*span+.34*radius*X,end]
+    curve(m,bone,path,[radius*.81,radius,radius*.73,radius*.41,.0005],
+          ['663022','b78456','d4b68c',tint,tint],HIDE,11,.83,steps=2)
 
 
 def charger_leg(m, leg, shank, hip, knee, ankle, front, coat, s, wild):
@@ -408,6 +437,29 @@ def charger(m, neck, skull, jaw, tail, coat, wild):
                v(.506, .818, .055*s), .046, coat, .62, FUR)
         curve(m, jaw, [v(.508,.817,.063*s), v(.561,.763,.058*s), v(.607,.732,.047*s)],
               [.005, .006, .004], [SHADOW, WINE, SLATE], HIDE, 12)
+        # Lower lip, soft nostril wings and the rolled upper margin.
+        curve(m,skull,[v(.606,.777,.054*s),v(.642,.782,.068*s),
+                       v(.661,.806,.061*s),v(.649,.829,.047*s),v(.622,.85,.042*s)],
+              [.004,.007,.008,.006,.003],[coat,SLATE,coat,'514448',coat],HIDE,12)
+        curve(m,jaw,[v(.52,.793,.045*s),v(.567,.752,.059*s),
+                     v(.599,.732,.055*s),v(.626,.734,.024*s)],
+              [.004,.009,.012,.008],[coat,'433435',coat,COAL],HIDE,12)
+        for i in range(7):
+            a = v(.593+.009*i,.769+.007*sin(i*1.9),(.061-.003*i)*s)
+            curve(m,skull,[a,a+v(.012,-.003,.009*s),
+                           a+v(.041,-.021+.009*cos(i),.023*s)],
+                  [.0014,.001,.0004],[SLATE,COAL,ASH],FUR,5,steps=2)
+        # Part the forelock at the poll. Curve over the brow, tapering at
+        # the outer canthus so the eyes remain visible from a combat angle.
+        for i in range(13):
+            t = i/13
+            a = v(.381+.036*t,1.036,.051*t*s)
+            path = [a,a+v(.026,.034,.013*s),v(.464,1.059,(.017+.054*t)*s),
+                    v(.498,1.006,(.032+.046*t)*s),
+                    v(.543-.066*t,.932+.042*t+.026*cos(i),(.067+.028*t)*s)]
+            curve(m,skull,path,[.008,.012,.013,.008,.0006],
+                  [COAL,'43383b',COAL,'574141',COAL],FUR,9,.53,Z,3)
+            strands(m,skull,path,.011,COAL,'453d40',SLATE,out,3)
         if wild:
             for i in range(4):
                 a = v(.588-.016*i, .746+.018*i, s*.053)
@@ -430,6 +482,8 @@ def charger(m, neck, skull, jaw, tail, coat, wild):
             curve(m, neck, path, [.012, .021, .016, .011, .0006],
                   [COAL, '473838', COAL, '312429', FIRE if wild and i%7==0 else SLATE],
                   FUR, 8, .44, Z, 2)
+            strands(m,neck,path,.021,COAL,'514048',
+                    FIRE if wild and i%7==0 else '766063',out,4)
         if wild:
             for x in (-.31, .213):
                 for j in range(3):
@@ -528,9 +582,15 @@ def dog_leg(m, leg, shank, hip, knee, ankle, paw, coat, front, s, wolf):
                             (p-.012*Y, .054, .025), (p+.014*Y, .053, .026),
                             (p-.025*X+.04*Y, .036, .021),
                             (p-.049*X+.046*Y, .021, .016)], 14, FUR, smooth=3)
-        curve(m, shank, [p+.028*X, p+v(.053,.01,.006*x), p+v(.071,-.001,.008*x),
-                         p+v(.083,-.033,.013*x)], [.017,.015,.011,.0007],
-              [COAL, SLATE, '88766a' if wolf else '5d3d37', SHADOW], HIDE, 12)
+        size = .91 if wolf else 1.24
+        claw_path = [p+.028*X,p+v(.045,.015,.006*x),p+v(.066,.011,.008*x),
+                     p+v(.081,-.008,.011*x),p+v(.091,-.033,.013*x)]
+        curve(m,shank,claw_path,size*np.array([.017,.016,.012,.008,.0006]),
+              [COAL,SLATE,'88766a' if wolf else '5d3d37',SHADOW,'ac9378'],HIDE,14,.77)
+        for side in SIDES:
+            curve(m,shank,[p+v(.013,.029,.016*side),p+v(.042,.019,.013*side),
+                           p+v(.052,.006,.014*side)],
+                  [.004,.006,.003],[paw,coat,COAL],FUR if wolf else HIDE,7)
         if wolf:
             for j in range(3):
                 a = p+v(-.047,.042,.012*j-.014)
@@ -605,34 +665,64 @@ def dog_head(m, skull, jaw, neck, at, s, coat, ruff, wolf, dire, triple):
             curve(m,skull,[at(x+.033,-.027,.069*t),at(x+.019,.011,.074*t),
                            at(x,.047,.049*t),at(x-.012,.059,.006*t)],
                   [.003,.006,.006,.003], [muzzle,muzzle,muzzle,coat], FUR if wolf else HIDE,14)
+        # Fold the upper lip back and expose the gum line in front of the
+        # masseter. The nostril crease follows the lifted muzzle pad.
+        curve(m,skull,[at(.291,.006,.022*t),at(.281,.017,.05*t),
+                       at(.25,.012,.064*t),at(.226,-.012,.077*t)],
+              [.004,.009,.008,.003],[SHADOW,COAL,COAL,muzzle],HIDE,11)
+        curve(m,skull,[at(.266,-.045,.047*t),at(.238,-.036,.069*t),
+                       at(.201,-.033,.08*t),at(.16,-.042,.084*t),
+                       at(.104,-.041,.098*t),at(.042,-.067,.109*t)],
+              [.014,.023,.025,.02,.018,.009],[muzzle,ruff if wolf else '884b36',
+               muzzle,muzzle,coat,SHADOW],FUR if wolf else FLESH,14,.79,out)
         for i in range(6):
             a = at(.186+.014*(i%3)+.011*(i//3),-.016-.014*(i//3),.079*t)
             knot(m,skull,a,(.003,.003,.003),SHADOW,HIDE)
         # Dark lip margins and two rows of teeth follow the hinge independently.
         curve(m, skull, [at(x,y,z*t) for x,y,z in
-                         [(.041,-.055,.111),(.113,-.058,.092),(.193,-.061,.078),(.254,-.059,.056)]],
+                         [(.041,-.058,.111),(.113,-.049,.092),(.193,-.046,.078),(.254,-.056,.056)]],
               [.016,.014,.013,.01], [SHADOW,WINE,'7b3b31',SHADOW], FLESH)
         curve(m, jaw, [at(x,y,z*t) for x,y,z in
                        [(.029,-.076,.105),(.109,-.1,.084),(.188,-.124,.069),(.239,-.128,.041)]],
               [.014,.013,.011,.007], [SHADOW,WINE,WINE,SHADOW], FLESH)
+        for bone,y,z,shade in ((skull,-.061,.068,'842b2a'),(jaw,-.124,.059,'7c2d30')):
+            curve(m,bone,[at(.254,y,.001*t),at(.24,y,.047*t),at(.211,y+.006,z*t),
+                          at(.139,y+.009,(z+.013)*t),at(.056,y+.012,(z+.029)*t)],
+                  [.011,.014,.017,.014,.011],[WINE,shade,shade,'4b1818'],FLESH,11)
+            for i in range(3):
+                a = at(.253-.002*i,y,(.006+.012*i)*t)
+                tooth(m,bone,a,a+v(-.005,(-1 if bone==skull else 1)*(.024+.005*i)),
+                      .0069)
         for i in range(8):
-            a = at(.225-i*.021, -.061, (.06+.006*i)*t)
-            length = (.073 if wolf else .109) if i==1 else .043-.01*(i%2)
+            a = at(.225-i*.021,-.054,(.062+.006*i)*t)
+            length = (.077 if wolf else .137) if i==1 else .043-.014*sin(1.34*i)
             tooth(m, skull, a, a-.012*X-length*Y, .015 if i==1 else .009)
             b = at(.221-i*.019, -.128+i*.004, (.051+.004*i)*t)
             tooth(m, jaw, b, b+v(.009,.058 if i==0 else .03), .011 if i==0 else .0074)
         if wolf:
             ear(m, skull, at(-.042,.089,.073*t), at(-.061,.227,.118*t),
                 axis+.32*out, .059, coat, '845947')
+            for i in range(27):
+                u = i/27
+                a = at(.108-.014*sin(i),.041+.089*u,(.073-.043*u)*t)
+                b = at(.042,.078+.073*u,(.11-.052*u)*t)
+                c = at(-.059+.023*sin(i),.086+.074*u,(.138-.083*u)*t)
+                strands(m,skull,[a,b,c],.012,SHADOW,coat,ruff,out,5)
             for i in range(24):
                 a = at(.045-.012*(i%4), .103-i*.008, (.083+.047*sin(.4+i*.089))*t)
                 lock(m, skull, a, a+v(-.147+.015*sin(i),-.044-.043*(i%3),.063*t),
-                     .028, coat, ruff if i%3 else '615046', out, .43)
+                     .025, coat, ruff if i%3 else '615046', out, .43)
+                tip = a+v(-.147+.015*sin(i),-.044-.043*(i%3),.063*t)
+                strands(m,skull,[a,.53*a+.47*tip+.026*out,tip],.019,coat,ruff,
+                        '766857' if dire else 'd7c6ad',out,6)
             for j in range(3):
                 for i in range(18):
                     a = at(-.069-.049*j, .156-.018*i, (.071+.096*sin(i*.175))*t)
                     lock(m, neck, a, a+v(-.161+.031*cos(i),-.063-.103*j/3,(.042+.017*j)*t),
-                         .032+.007*cos(i), coat, ruff, out, .42)
+                         .027+.007*cos(i), coat, ruff, out, .42)
+                    tip = a+v(-.161+.031*cos(i),-.063-.103*j/3,(.042+.017*j)*t)
+                    strands(m,neck,[a,.57*a+.43*tip+.032*out,tip],.026,coat,ruff,
+                            '625852' if dire else 'b5aaa2',out,4)
             if dire:
                 scar = at(.137,.044,.079*t)
                 m.vane(skull, scar, scar+v(.062,-.122,-.009*t), .007, out, ASH, '935648', FLESH, .31)
@@ -643,6 +733,16 @@ def dog_head(m, skull, jaw, neck, at, s, coat, ruff, wolf, dire, triple):
         else:
             ear(m, skull, at(-.049,.079,.087*t), at(-.192,.143,.213*t),
                 axis+.34*out, .047, coat, WINE)
+            # Charred sockets and narrow streaks of heat behind the eye.
+            for i in range(4):
+                a = at(.123-.007*i,.056+.017*i,(.076-.009*i)*t)
+                path = [a,at(.078,.074+.018*i,(.119-.011*i)*t),
+                        at(-.016,.098+.015*i,(.126-.012*i)*t),
+                        at(-.13,.145+.014*i,(.187-.014*i)*t)]
+                curve(m,skull,path,[.006,.017,.021,.0007],
+                      ['64352f','39262a',COAL,'503b35'],BASALT,12,.76,out,4)
+                if i%2==0:
+                    seam(m,skull,path[1]+.016*out,path[2]+.017*out,out,.002)
             for i in range(5 if triple else 4):
                 a = at(.118-.048*i,.053+.015*i,(.058+.014*i)*t)
                 d = unit(out+.6*Y)
@@ -683,8 +783,17 @@ def maw(m, head, jaw, p, w, length, skin, tusks, glow, eyes):
     for s in SIDES:
         side = Z*s
         if eyes:
-            centre = p+v(.096,.028,w*.832*s)
-            eye(m, head, centre, .46*X+side, .029 if not pit else .021, skin, FIRE, True)
+            centre = p+v(.106,.028,w*.812*s)
+            eye(m, head, centre, .71*X+side, .024 if not pit else .021, skin, FIRE, True)
+            # Deep medial canthus, arched brow and cheekbone, with a second
+            # folded rim over the temple. Carry the hollow out under the eye.
+            for j in range(3):
+                path = [centre+.025*X-.011*side-.006*Y,
+                        centre+.002*X+.006*side-(.012+.006*j)*Y,
+                        centre-.038*X+.019*side-(.004+.007*j)*Y,
+                        centre-.083*X+.025*side+(.034-.013*j)*Y]
+                curve(m,head,path,[.001,.0035,.005,.0015],
+                      [WINE,'48191b' if j==0 else skin,skin,skin],FLESH,9,across=Y)
             # Upper brows form a single chevron across the snout.
             curve(m, head, [p+v(length-.006, .005,.029*s), p+v(.113,.041,.096*s),
                             p+v(.067,.079,w*.897*s), p+v(-.091,.097,.077*s)],
@@ -701,6 +810,18 @@ def maw(m, head, jaw, p, w, length, skin, tusks, glow, eyes):
                 b = p+v(.073,.073-.019*i,(.071+.014*i)*s)
                 muscle(m, head, a, b, p+v(-.106,.102-.017*i,.105*s),
                        .018, 'ae4237' if not glow else '781f20')
+        # Muzzle wrinkles converge toward the lifted root of each fang.
+        for j in range(5):
+            x = length-.011-.016*j
+            z = .012*j
+            path = [p+v(x-.009,.021+.015*j,.005*s),
+                    p+v(x,.013+.012*j,(.041+.42*z)*s),
+                    p+v(x+.005,-.014+.009*j,(.085+.49*z)*s),
+                    p+v(x-.019,-.041+.004*j,(.096+.44*z)*s)]
+            curve(m,head,path,[.004,.012,.013,.003],
+                  [skin,skin,'713025' if eyes else '82151a',WINE],FLESH,12,.71,X)
+            curve(m,head,[q+v(.006,.004,.004*s) for q in path],
+                  [.001,.002,.003,.001],[skin,'421416',skin],HIDE,7,across=X)
         # A lifted upper lip, corded masseter, folded jowl and bright gums.
         muscle(m, head, p+v(.112,-.018,.102*s), p+v(.031,-.018,.136*s),
                p+v(-.07,-.071,.102*s), .038, skin, .62)
@@ -711,13 +832,19 @@ def maw(m, head, jaw, p, w, length, skin, tusks, glow, eyes):
                   [.014,.018,.006],[skin,'6f3028',skin],FLESH,10)
         def line(t, upper):
             x = length*(1.025-.14*t-.83*t*t)
-            y = (-.061 if upper else -.112)+.022*t**3
+            snarl = .017*np.exp(-((t-.404)/.235)**2)
+            y = (-.058+snarl if upper else -.112-.004*sin(t*4))+.019*t**3
             z = w*s*(.016+.891*(1-(1-t)**3))
             return p+v(x,y,z)
         for upper in (True, False):
             bone = head if upper else jaw
             gum = [line(i/7, upper) for i in range(8)]
-            curve(m, bone, gum, [.013]*8, ['75342d']*8, FLESH, 10)
+            curve(m,bone,gum,[.014,.016,.018,.019,.016,.015,.017,.024],
+                  ['4f191b','7c2524','9a3730','491518','301010'],FLESH,14)
+            # Inner mouth shadow behind the spaces between teeth.
+            inner = [a-.013*side-.011*X for a in gum]
+            curve(m,bone,inner,[.017,.021,.022,.021,.023,.024,.027,.039],
+                  ['270f13','341418','230d12'],HIDE,11,across=Y)
             offset = (.012*Y if upper else -.015*Y)+.008*side
             curve(m, bone, [a+offset for a in gum],
                   [.009,.011,.012,.014,.017,.019,.018,.027],
@@ -726,10 +853,13 @@ def maw(m, head, jaw, p, w, length, skin, tusks, glow, eyes):
             for i in range(count):
                 t = (i+(.19 if upper else .68))/count
                 a = line(t, upper)
-                width = .0098 if i<4 else .012
-                h = .035+.014*(i%2)+(.031 if i==3 else 0)
-                direction = v(-.014,-h,.004*s) if upper else v(.008,.73*h,-.004*s)
-                tooth(m, bone, a, a+direction, width)
+                large = i in (2,4) and not tusks
+                width = (.013 if large else .009)+.0018*sin(1.46*i+s)
+                h = (.037+.014*abs(sin(i*1.77+s))+.009*t+(.034 if large else 0))
+                h *= .86 if tusks else 1.24 if not eyes else 1.02
+                direction = v(-.011-.009*t,-h,.006*s) if upper else v(.01,.74*h,-.004*s)
+                knot(m,bone,a,(.97*width,.96*width,1.14*width),'692325',FLESH,10)
+                tooth(m,bone,a,a+direction,width)
         if tusks:
             a = p+v(length-.009, -.047, .084*s)
             curve(m, head, [a,a+v(.027,-.039,.019*s),a+v(.043,-.092,.034*s),
@@ -743,10 +873,10 @@ def maw(m, head, jaw, p, w, length, skin, tusks, glow, eyes):
         if glow:
             seam(m, head, p+v(.071,.109,.04*s), p+v(-.069,.086,.091*s), side, .003)
         if m.name=='horned-overseer':
-            for i in range(17):
-                a = p+v(.133-.008*i,-.126,(.021+.005*i)*s)
-                lock(m, jaw, a, a+v(-.063,-.149+.074*sin(1.82*i),.027*s),
-                     .023,'655047','ac8f72',X+.62*side,.49)
+            for i in range(42):
+                a = p+v(.163-.0031*i,-.134-.02*sin(i*1.42),(.008+.0024*i)*s)
+                lock(m, jaw, a, a+v(-.041,-.189+.036*sin(1.82*i)+.0023*i,.018*s),
+                     .014,'584038','ac8f72',X+.62*side,.84)
 
 
 def hind(m, thigh, leg, ankle, hip, knee, hock, foot, skin, s, size, rocky):
@@ -851,19 +981,31 @@ def brute(m, spine, arm, shoulder, root, elbow, palm, cuff, s, skin, rock, big):
             ring(m,arm,cuff-.028*d+.172*out,.029,'704d3f',X,Y,1.13,18,.44)
     for i in range(4):
         z = (i-1.5)*.064
-        a = palm+v(.061-.009*i,.032,z)
+        a = palm+v(.058-.004*i+.008*sin(1.7*i),.029+.007*sin(i*1.7),z)
         path = [a-.084*X+.04*Y,a,a+v(.038,-.038),a+v(.028,-.088),
                 a+v(-.029,-.105),a+v(-.071,-.059)]
         curve(m,arm,path,[.054,.051,.048,.043,.039,.037],
               [COAL,SLATE,COAL,'503634',SLATE,COAL] if rock else
               [skin,skin,skin,'873c29',skin,'6b3228'], BASALT if rock else FLESH,
               16,.71,steps=4)
+        paint = SLATE if rock else skin
+        for joint,radius in ((a,.049),(path[2],.043),(path[3],.038)):
+            knot(m,arm,joint,(radius*1.13,radius,.79*radius),paint,BASALT if rock else FLESH,16)
+        # Paired extensor crests from the wrist meet at each knuckle.
+        for h in SIDES:
+            curve(m,arm,[palm+v(-.048,.149,z*.51),palm+v(.019,.084,z*.93+.016*h),
+                         a+v(.031,.039,.013*h),path[2]+v(.038,.013)],
+                  [.009,.015,.011,.003],[paint,paint,skin if not rock else COAL,paint],
+                  BASALT if rock else FLESH,10)
         if rock:
             shard(m,arm,a+.029*X,a+.082*X+.054*Y,X,.041,True)
         else:
             for j in range(3):
                 p = a+v(.075,-.033-.011*j)
                 m.vane(arm,p-.021*Z,p+.023*Z,.003,X,skin,'6c3528',FLESH,.3)
+    nail = palm+.067*X-.101*out-.054*Y
+    curve(m,arm,[nail+.047*Y+.031*out,nail+.014*Y+.04*out,nail-.019*Y+.029*out],
+          [.011,.026,.008],[COAL,'664940',SLATE],HIDE,12,.37,out)
     curve(m,arm,[palm-.067*X-.071*out,palm-.125*out,palm+.063*X-.109*out,
                  palm+.067*X-.101*out-.054*Y], [.059,.056,.053,.041],
           [COAL]*4 if rock else [skin]*4,BASALT if rock else FLESH,16,across=Y)
@@ -980,7 +1122,8 @@ def wing(m, arm, hand, spine, root, elbow, wrist, s, span, tips, rib, hot, skele
 def portrait(m, head, face, skin, devil, witch, elite):
     """Sculpt brow, orbit, nose, lips and chin into a continuous facial surface."""
     start = len(m.xyz)
-    n = 104
+    n = 148
+    profile = []
     # Concentrate the meridians around the nose and the section rings between
     # the chin and the brow. The broad mandible narrows on the two sorceresses.
     angle = np.arange(n)*tau/n
@@ -989,8 +1132,8 @@ def portrait(m, head, face, skin, devil, witch, elite):
     side = -np.sin(angle)
     base = colour(skin)
     shade = colour('66222a' if witch else '35131a')
-    for section in range(84):
-        t = section/83
+    for section in range(112):
+        t = section/111
         y = -.103+.211*t**1.35
         mid, depth, width = spline(np.array([
             [.044,.014,.014],[.029,.047,.039],[.009,.070,.057 if witch else .067],
@@ -1019,6 +1162,9 @@ def portrait(m, head, face, skin, devil, witch, elite):
                         +.003*mound(-.061,.014,.011,.023)
                         +.005*upper+.005*lower-.002*line+.005*mound(-.086,.008,0,.018))
         x = mid+front*depth+np.maximum(0,front)*displacement
+        # Save the positive half of the face for placing anatomy on the skin.
+        visible = np.arange(np.argmax(z), n+1) % n
+        profile.append((y, z[visible][::-1], x[visible][::-1]))
         eyebrow = mound(.018+.005*np.cos((a-.043)*94),.0032,.034,.025)
         dark = np.clip(.46*orbit+.15*fold+.98*nostril+line+.9*(upper+lower)
                        +(1.48 if witch else .34)*eyebrow,0,1)*np.maximum(0,front)
@@ -1027,12 +1173,64 @@ def portrait(m, head, face, skin, devil, witch, elite):
         if section:
             m.join(len(m.xyz)-2*n,n)
     close(m,start,n)
+    levels = [row[0] for row in profile]
     for s in SIDES:
         out = s*Z
-        nrm = unit(X+.46*out)
-        p = face+v(.068,.001,.031*s)
-        eye(m,head,p,nrm,.014 if witch else .015,skin,'a34926' if witch else HOT,not witch)
-        knot(m,head,face+v(.086,-.035,.011*s),(.002,.0016,.0032),SHADOW,HIDE)
+
+        def surface(z, y, rise=0):
+            j = int(np.clip(np.searchsorted(levels, y), 1, len(levels)-1))
+            a, b = profile[j-1:j+1]
+            u = (y-a[0])/(b[0]-a[0])
+            x = (1-u)*np.interp(z, a[1], a[2])+u*np.interp(z, b[1], b[2])
+            return face+v(x+rise,y,z*s)
+
+        # The opening, eyelid folds and brows follow the cheek rather than
+        # floating in front of it. A convex cornea occupies the centre only.
+        w = .014 if witch else .016
+        def lid(t, h):
+            arch = (1-t*t)*(.32 if h>0 else .222)
+            return surface(.031+w*t,.001+w*(.19*t+h*arch),.0004+.0014*(1-t*t))
+        curve(m,head,[lid(t,0)+.00045*X for t in np.linspace(-1,1,9)],
+              w*np.array([.02,.16,.25,.303,.32,.28,.22,.141,.02]),
+              [WINE,'b18c74' if witch else EMBER,'eac196' if witch else FIRE,WINE],
+              HIDE if witch else LIGHT,16,.47,X,2)
+        iris = lid(-.128,0)+.002*X
+        knot(m,head,iris,(.0015,.0043,.0046),'9c421c' if witch else HOT,LIGHT,18)
+        knot(m,head,iris+.0012*X,(.001,.0035,.00245 if witch else .0012),'190e0f',HIDE)
+        knot(m,head,iris+v(.0021,.0013,-.0009),(.00086,)*3,IVORY,LIGHT,10)
+        for h in SIDES:
+            edge = [lid(t,h) for t in np.linspace(-1,1,9)]
+            curve(m,head,edge,[.0004,.001,.0011,.0012,.0012,.0012,.0011,.001,.0005],
+                  [WINE,COAL if h>0 else '8b3933',SHADOW],HIDE,9,across=X,steps=2)
+            roll = [p+h*.002*Y-.001*X for p in edge]
+            curve(m,head,roll,[.0003,.001,.0016,.0018,.0018,.0016,.0015,.001,.0003],
+                  [skin,'9c4036' if witch and h>0 else skin,skin],FLESH,10,steps=2)
+        for j in range(6):
+            def brow(t):
+                return surface(.011+.045*t,.013+.008*sin(2.42*t)+j*.00076-.003*t*t,.00045)
+            curve(m,head,[brow(t) for t in np.linspace(0,1,7)],
+                  [.0003,.001,.001,.0009,.00085,.0007,.0003],
+                  ['552225',SHADOW,COAL if witch else skin],FUR,6,steps=2)
+        if witch:
+            for j in range(12):
+                t = -.24+.107*j
+                a = lid(t,1)
+                curve(m,head,[a,a+.002*X+.001*out,a+v(.002,.002+.001*t,.004*t*s)],
+                      [.0006,.00045,.00026],[SHADOW,COAL],FUR,5,steps=1)
+        else:
+            for j in range(3):
+                path = [surface(.002+.007*i,.03+.007*j+.004*sin(i*.88+j*.46),.0002)
+                        for i in range(7)]
+                curve(m,head,path,[.0004,.001,.0016,.0016,.0014,.001,.0003],
+                      [skin,skin,WINE],FLESH,7,steps=2)
+        knot(m,head,surface(.01,-.036,.00035),(.0013,.0014,.0032),SHADOW,HIDE)
+        if witch:
+            for h in SIDES:
+                path = [surface(z,-.061+.0026*np.exp(-((z-.009)/.008)**2)
+                                +.001*(z/.028)**2+h*.0032,.0002)
+                        for z in np.linspace(0,.026,8)]
+                curve(m,head,path,[.002,.0026,.0028,.0027,.0025,.0018,.001,.0003],
+                      ['8f2732','af3741' if h<0 else '821c2a','631521'],FLESH,10,steps=2)
         if not witch:
             # Curl the lip up over the two elongated canines.
             curve(m,head,[face+v(.081,-.055,0),face+v(.084,-.053,.01*s),
@@ -1076,15 +1274,36 @@ def portrait(m, head, face, skin, devil, witch, elite):
                 q = face+v(.084-.003*j,-.054,(.005+.009*j)*s)
                 tooth(m,head,q,q+v(.002,-.011-.005*(j%2),.001*s),.0042)
         if devil:
-            for i in range(13):
-                q = face+v(.081-.002*i,-.063,.0025*i*s)
-                lock(m,head,q,q+v(.035-.004*i,-.096+.003*i,-.014*s),
-                     .009,COAL,SLATE,X+.68*out,.76)
+            # Long forked chin tuft, short cheek whiskers and receding
+            # sideburns. The beard stays clear of the upper lip and fangs.
+            for i in range(21):
+                t = i/21
+                q = surface(.042*t,-.072+.022*t*t)
+                end = q+v(.021-.036*t,-.104+.067*t+.01*sin(2.3*i),(.008-.027*t)*s)
+                lock(m,head,q,end,.009,COAL,SLATE,X+.68*out,.76)
+                strands(m,head,[q,.55*q+.45*end+.012*X,end],.008,COAL,'402833',SLATE,X,4)
             for i in range(16):
                 q = face+v(-.059,.046-.004*i,.053*s)
-                lock(m,head,q,q+v(-.159+.021*sin(i),-.179+.04*cos(i),.064*s),
-                     .026,COAL,SLATE,out,.77)
+                end = q+v(-.159+.021*sin(i),-.179+.04*cos(i),.064*s)
+                lock(m,head,q,end,.026,COAL,SLATE,out,.77)
+                strands(m,head,[q,.63*q+.37*end+.037*out,.27*q+.73*end+.018*out,end],
+                        .022,COAL,'40313a',SLATE,out,3)
         if witch:
+            # Off-centre parting, lifted roots and loose temple curls.
+            for i in range(26):
+                t = i/26
+                a = face+v(.067-.03*t,.045+.018*sin(3*t),(.056*t-.004)*s)
+                path = [a,a+v(-.024,.055,.015*s),a+v(-.091,.081,.017*s),
+                        a+v(-.167,.043,.039*s),a+v(-.222,-.006,.07*s)]
+                curve(m,head,path,[.005,.014,.017,.013,.0004],
+                      ['5c1612','a63018','c94628','881d17',WINE],FUR,8,.62,Z,3)
+            for i in range(15):
+                a = face+v(.039-.004*i,.041,(.054+.002*i)*s)
+                path = [a,a+v(-.016,.005,.028*s),a+v(-.046,-.06,.04*s),
+                        a+v(-.018,-.115,.046*s),a+v(-.057,-.178,.072*s),
+                        a+v(-.021,-.233+.034*cos(i),.053*s)]
+                curve(m,head,path,[.004,.012,.014,.011,.007,.0004],
+                      ['6d1710','bd3919','731411','b1341d',WINE],FUR,8,.64,Z,4)
             for i in range(36):
                 t = i/36
                 root = face+v(.061-.108*t,.061+.034*cos(4.5*t),(.019+.048*sin(t*2))*s)
@@ -1098,6 +1317,17 @@ def portrait(m, head, face, skin, devil, witch, elite):
                 for i in range(5):
                     p = face+v(-.189-.038*i,.01-.034*i,.104*s)
                     fire(m,head,p,.073)
+
+
+    # Raise the expression and lengthen the facial oval, fading to zero
+    # along the trailing mane so that the shoulders keep their clearance.
+    local = np.asarray(m.xyz[start:])-face
+    x,y,z = local.copy().T
+    weight = np.clip((x+.2)/.14,0,1)
+    local[:,0] -= .159*y*weight
+    local[:,1] += (.17*x+.059*y)*weight
+    local[:,2] *= 1-(.058 if witch else .031)*weight
+    m.xyz[start:] = list(face+local)
 
 
 def band(m, bone, p, axis, radius, width, tint, trim):
@@ -1335,18 +1565,42 @@ def arm(m, arm, hand, root, elbow, palm, skin, r, style, elite, s, holding):
         f = unit(np.cross(shaft,Z))
         if f[0]<0:
             f = -f
-        scale = .68 if witch else 1.65 if pit else 1.18 if devil else .93
+        scale = r*17.4
+        glove = witch or (devil and elite)
+        hide, crease = (COAL,'151319') if glove else (skin,'62251d')
+        finish = HIDE if glove else FLESH
+        # The palm is r deep. Arch the proximal joints over its outer
+        # surface, then fold the distal phalanges around the haft.
         for j in range(4):
-            q = palm+(.031-.021*j)*scale*shaft
-            path = [q+scale*(x*f+z*out) for x,z in
-                    [(-.028,.022),(.009,.034),(.028,.026),(.034,.009),(.031,-.018),(.012,-.029)]]
-            curve(m,hand,path,scale*np.array([.016,.016,.014,.013,.012,.009]),
-                  [skin,skin,skin,'713025',skin,skin],FLESH,12,.84,shaft)
-            knot(m,hand,path[1],(.015*scale,.013*scale,.016*scale),skin)
+            q = palm+(.044-.029*j)*scale*shaft
+            curl = (1.,1.048,.984,.878)[j]
+            path = [q+scale*(curl*x*f+z*out+y*shaft) for x,z,y in
+                    [(-.041,.019,-.009),(-.007,.043,0),(.025,.046,.001),
+                     (.048,.029,.001),(.053,.003,0),(.042,-.023,-.001),
+                     (.024,-.032,-.005),(.009,-.029,-.006)]]
+            curve(m,hand,path,scale*curl*np.array([.019,.02,.018,.016,.015,.014,.013,.008]),
+                  [hide,hide,hide,crease,hide,hide,crease,hide],finish,14,.86,shaft)
+            for k,normal in ((2,unit(out+.25*f)),(3,unit(f+.51*out)),(5,unit(f-out))):
+                p = path[k]
+                knot(m,hand,p,(.017*scale,.014*scale,.017*scale),hide,finish)
+                fold = p+scale*.0164*normal
+                curve(m,hand,[fold+.009*scale*shaft-.003*scale*normal,fold,
+                              fold-.009*scale*shaft-.003*scale*normal],
+                      scale*np.array([.0006,.001,.0006]),[hide,crease,hide],finish,6,steps=2)
+            nail = path[6]-.011*scale*out
+            curve(m,hand,[nail+.011*scale*f,nail,nail-.016*scale*f+.002*scale*out],
+                  scale*np.array([.004,.01,.001]),[crease,SLATE,COAL],HIDE,9,.36,out)
+            curve(m,hand,[palm-.077*scale*f+.021*scale*out,
+                          path[1]+.014*scale*out-.017*scale*f,path[2]+.01*scale*out],
+                  scale*np.array([.004,.007,.002]),[hide,hide,crease],finish,9)
         path = [palm+scale*(x*f+y*shaft+z*out) for x,y,z in
-                [(-.023,.01,.023),(-.035,.035,.01),(-.014,.042,-.021),
-                 (.009,.032,-.032),(.022,.016,-.029)]]
-        curve(m,hand,path,scale*np.array([.02,.018,.016,.014,.01]),[skin]*5,FLESH,14,.9,shaft)
+                [(-.033,.001,.024),(-.044,.036,.012),(-.023,.053,-.026),
+                 (.011,.041,-.044),(.028,.017,-.048),(.029,.002,-.046)]]
+        curve(m,hand,path,scale*np.array([.026,.025,.023,.021,.017,.007]),
+              [hide,hide,hide,crease,hide,hide],finish,14,.91,shaft)
+        knot(m,hand,path[3],(.022*scale,)*3,hide,finish)
+        curve(m,hand,[path[3]-.017*scale*out,path[4]-.016*scale*out,path[5]-.007*scale*out],
+              scale*np.array([.006,.013,.003]),[crease,SLATE,COAL],HIDE,10,.36,out)
 
 
 def claw(m, bone, palm, s, length, skin, bright):
@@ -1356,13 +1610,25 @@ def claw(m, bone, palm, s, length, skin, bright):
     k = 1.44 if pit else .76 if witch else 1.09 if rake else 1
     for j in range(4):
         i = j-1.5
-        q = palm+k*v(.016,-.009,.024*i)
+        q = palm+k*v(.019,-.009,.024*i)
         end = q+k*v(.103-.014*abs(i),-.044-.017*abs(i),(.048 if rake else .024)*i)
-        knuckle = q+.031*k*X
-        path = [q-.019*X,knuckle,.41*knuckle+.59*end+.013*Y,end]
-        curve(m,bone,path,k*np.array([.018,.019,.014,.016]),
-              [skin,skin,skin,WINE],FLESH,14,.85)
-        knot(m,bone,end,(.019*k,.018*k,.016*k),skin)
+        extension = (1.03,1.15,1.,.817)[j if s>0 else 3-j]
+        end = q+extension*(end-q)+k*.006*sin(j*2.7)*Y
+        knuckle = q+k*v(.032,.014-.007*abs(i),.006*i)
+        middle = .51*knuckle+.49*end+k*v(.018,.012,.003*i)
+        path = [q-.027*k*X,knuckle,.5*(knuckle+middle)+.004*k*Y,middle,
+                .5*(middle+end)+.002*k*X,end]
+        curve(m,bone,path,k*np.array([.019,.017,.012,.014,.011,.014]),
+              [skin,skin,skin,'713025',skin,WINE],FLESH,14,.85)
+        for p,radius in ((knuckle,.017),(middle,.014),(end,.016)):
+            knot(m,bone,p,(radius*k,radius*k,.89*radius*k),skin)
+        start = palm+k*v(-.023,.032,.011*i)
+        curve(m,bone,[start,start+k*v(.036,.007,.01*i),knuckle+.014*k*Y,middle+.008*k*Y],
+              k*np.array([.003,.006,.003,.001]),[skin,skin,skin,WINE],FLESH,9)
+        for h in SIDES:
+            curve(m,bone,[end+k*v(-.009,.006,.013*h),end+k*v(.009,-.002,.015*h),
+                          end+k*v(.024,-.022,.009*h)],
+                  k*np.array([.002,.005,.001]),[skin,WINE,COAL],HIDE,8)
         arc = length*(1-.12*abs(i))
         curve(m,bone,[end,end+arc*v(.156,-.104,.068*i),
                       end+arc*v(.22,-.354,.141*i),end+arc*v(.117,-.614,.153*i),

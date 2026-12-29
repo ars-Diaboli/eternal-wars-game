@@ -79,6 +79,21 @@ def heartwood(m, crown, girth, ancient):
             path = [p,p+v(.009,.011,.038*s),p+v(-.025,.024,.098*s),
                     p+v(-.112,.045,.147*s),p+v(-.199,.099,.156*s)]
             cord(m,crown,'584328',path,[.005,.014,.017,.008,.002],TIMBER,10,5,'a0845c')
+    # Bark furrows meet to form a cleft beneath the central burl. Leave
+    # the sockets irregular so the face still reads as living wood.
+    c = v(.083+.093*girth,.922)
+    for s in SIDES:
+        path = [c+v(.003,.051),c+v(.016,.017,.007*s),c+v(.027,-.038,.004*s),
+                c+v(.025,-.054,.018*s),c+v(.006,-.079,.034*s)]
+        branch(m,crown,path,[.008,.014,.017,.012,.004],6,None,None,
+               '342517','745437','614528','666a21')
+        for j in range(3):
+            p = c+v(.022,-.093-.012*j,.001*s)
+            split = [p,p+v(-.009,.005*s,.022*s),p+v(-.028,-.005+.009*s,.044*s),
+                     p+v(-.051,-.017+.018*s,.064*s),p+v(-.098,-.042,.073*s)]
+            branch(m,crown,split,[.007,.009,.006,.003,.0009],6,
+                   '291f16' if j==1 else None,None,
+                   '342517','745437','614528','666a21')
     p = np.array(m.xyz)
     x,y,z = p.T
     z *= np.interp(y,[0,.19,.44,.68,1,1.2],[1,.98,.89,.98,.97,1.07 if ancient else .95])
@@ -91,6 +106,18 @@ def features(m, neck, head, jaw, eye, nose, coat, w, mounted, deer, silver):
     shade = '8897b5' if deer else 'aea59c'
     mouth = '403f4c' if deer else '706665'
     muzzle = unit(nose-eye)
+    up = np.cross(Z,muzzle)
+    # Curved velvet muzzle. The upper lip belongs to the skull, the lower one
+    # to the animated jaw. The line between them follows the bit under tension.
+    for bone,base,stations in [
+        (head,nose, [(-42,-15,41,23,shade),(-21,-18,51,24,shade),
+                     (2,-20,51,23,mouth),(23,-19,43,21,mouth),
+                     (35,-18,28,13,mouth),(39,-18,8,7,mouth)]),
+        (jaw,nose, [(-61,-35,32,16,shade),(-43,-45,42,18,shade),
+                    (-16,-50,44,21,'766867'),(3,-52,39,19,'66565a'),
+                    (18,-50,28,14,'594949'),(25,-50,8,6,'453836')])]:
+        m.loft(bone,mouth,[(base+.001*w*(x*muzzle+y*up),.001*w*z,.001*w*r,pigment)
+                           for x,y,z,r,pigment in stations],26,FUR,muzzle,Z,smooth=4)
     for s in SIDES:
         n = s*Z
         ear = v(.393,1.003,.047*s)
@@ -115,7 +142,13 @@ def features(m, neck, head, jaw, eye, nose, coat, w, mounted, deer, silver):
         lens(m,head,'201d25',p+.009*n,n,.022,.015,.009,CLOTH)
         lens(m,head,'3a4552' if deer else '4e3226',p+.017*n,n,.013,.012,.003,CLOTH)
         lens(m,head,'120d11',p+.02*n,n,.011,.006,.003,CLOTH)
-        lens(m,head,IVORY,p+.023*n+v(.005,.006),n,.0019,.0019,.001,LIGHT)
+        lens(m,head,IVORY,p+.023*n+v(.005,.006),n,.0021,.0017,.001,LIGHT)
+        # Sparse upper lashes sweep dorsally from the temporal corner.
+        for j in range(14):
+            u = -.87+j*.101
+            a = p+.018*n+.024*u*X+(.014*(1-u*u)+.004*u)*Y
+            cord(m,head,'342524',[a,a+.005*n-.003*X,
+                 a+(.008+.003*sin(j))*n-.007*X+.005*Y],[.0011,.00069,.00028],FUR,6,3)
         for side in SIDES:
             path = [p+.015*n+.026*i*X/5+(side*.014*(1-(i/5)**2)+.004*i/5)*Y for i in range(-5,6)]
             cord(m,head,SHADOW,path,.0018,FUR,7)
@@ -129,13 +162,30 @@ def features(m, neck, head, jaw, eye, nose, coat, w, mounted, deer, silver):
         cord(m,head,shade,[p+v(-.048,-.041,.008*s)*w,p+v(.003,-.048,-.004*s)*w,
              nose+v(-.044,.006,.045*s)*w,nose+v(-.017,.009,.033*s)*w],
              [.006,.011,.005,.002],FUR,10,5,coat)
-        pit = nose+v(.013,.013,.054*s)*w
-        lens(m,head,'2a2120',pit,n,.014*w,.019*w,.009*w,FUR,unit(X+Y))
-        path = [pit+w*(.014*cos(i*tau/24)*X+.019*sin(i*tau/24)*Y+.004*n) for i in range(25)]
-        cord(m,head,mouth,path,[w*(.005+.002*sin(i*tau/24)) for i in range(25)],FUR,8,1,shade)
-        cord(m,jaw,SHADOW,[nose+v(-.073,-.044,.039*s)*w,nose+v(-.041,-.052,.043*s)*w,
-             nose+v(-.019,-.051,.039*s)*w,nose+v(.009,-.041,.021*s)*w],
-             [.003,.004,.004,.002],FUR,8,4)
+        # The folded alar wing flares over a dark, oblique breathing slit.
+        pit = nose+w*(.012*muzzle+.011*up+.043*n)
+        tangent = unit(.55*up+.84*muzzle)
+        normal = unit(.79*n+.37*up+.39*muzzle)
+        lens(m,head,mouth,pit,normal,.024*w,.03*w,.015*w,FUR,tangent,24)
+        lens(m,head,'251d1c',pit+.012*w*normal,normal,.012*w,.021*w,.004*w,FUR,tangent,22)
+        rim = []
+        for j in range(33):
+            t = j*tau/32
+            rim.append(pit+w*(.013*cos(t)*(1+.25*sin(t))*np.cross(normal,tangent)
+                              +.021*sin(t)*tangent+(.012+.002*sin(t))*normal))
+        cord(m,head,mouth,rim,[w*(.004+.002*sin(j*tau/32)) for j in range(33)],FUR,10,1,shade)
+        line = [nose+.001*w*(x*muzzle+h*up+z*n) for x,h,z in
+                ((-72,-31,39),(-52,-39,41),(-26,-39,48),(-5,-38,46),
+                 (16,-37,37),(25,-35,18),(26,-35,0))]
+        cord(m,jaw,'392d32',line,[.002,.003,.0038,.0032,.003,.002,.001],FUR,9,4)
+        cord(m,head,mouth,[q+.005*w*up for q in line],
+             [.002,.005,.006,.005,.004,.004,.002],FUR,9,4,shade)
+        for j in range(7):
+            t = .24+.063*j
+            root = sample(line,t)+.008*up
+            ray = (.009+.004*cos(j))*n+.009*muzzle-.005*up
+            cord(m,head,shade,[root,root+.5*ray+.003*up,root+ray],
+                 [.0005,.00033,.00024],FUR,5,3)
         # Neck muscles descending towards the shoulder.
         cord(m,neck,coat,[v(.349,.931,.072*s*w),v(.307,.807,.099*s*w),
              v(.264,.71,.129*s*w),v(.189,.607,.123*s*w)],
@@ -244,6 +294,12 @@ def mane(m,bone,nodes,radius,normal,moon,mounted):
             p += radius*(across*(t*1.76+.145*sin(i+u*12))+normal*.36*cos(3*i+u*9))
             path.append(p)
         r = radius*(.29 if moon else .39)
+        if i in (0,count-1):
+            from haven_hair import lock
+            lock(m,bone,path[0],1000*(np.array(path)-path[0]),
+                 [r*1000*(1-(j/16)**2)+.32 for j in range(17)],normal,
+                 ('98adcd','b8d5ee',PALE) if moon else ('afa393','e2dacf',IVORY),
+                 i,.7,9,20,2)
         cord(m,bone,'98adcd' if moon else 'cfc5b9',path,
              [r*(.042+(.74+.46*sin(j*.26))*(1-(j/16)**1.92)) for j in range(17)],
              LIGHT if moon and i == 1 else FUR,6,1,PALE if moon else IVORY)
@@ -264,6 +320,13 @@ def knight_detail(m, knight, head, bridle, nose, hinge, seat, plate, trim, cloth
     m.tube(knight,UMBER,hinge-.047*Y,hinge+.024*Y,.047,.034,18,LEATHER)
     jewel(m,knight,hinge+v(.081,-.079),X,.025,trim)
     for s in SIDES:
+        from haven_hair import lock
+        for i in range(7):
+            lock(m,head,c,[(41-9*i,37,5*s),(27-9*i,53,36*s),
+                           (8-9*i,29,60*s),(-64-5*i,13,64*s),
+                           (-105-8*i,14-6*i,s*(59+11*sin(i))),
+                           (-172-11*i,9-9*i,73*s)],
+                 [2,8,9,11,7,.38],Y,('845633','c69455','ecd299'),i,.71,10,20,3)
         for i in range(10):
             root = hinge+v(.011,.089-.004*i,.041*s)
             end = hinge+v(-.222+.027*sin(i*3),.038-.01*i,s*(.064+.019*sin(i)))
@@ -418,6 +481,16 @@ def fire_feather(m, bone, a, end, normal, width, colours, curve, flame):
 
 
 def raptor(m,head,jaw,core,down,quill,pale):
+    # The upper bill continues into a recurved cutting point. Follow the
+    # culmen around the hooked tip, leaving the movable mandible in its socket.
+    m.loft(head,'af6f39',[(v(.306,1.042),.048,.038),
+           (v(.342,1.043),.047,.039,'d39a55'),
+           (v(.379,1.039),.038,.033,'e4af63'),
+           (v(.407,1.029),.03,.026,'db9950'),
+           (v(.432,1.014),.018,.021,'ae6036'),
+           (v(.443,.995),.011,.013,'743520'),
+           (v(.445,.974),.006,.007,'48251c'),
+           (v(.438,.957),.0008,.001,'301b17')],26,LEATHER,X-.64*Y,Z,smooth=4)
     m.loft(jaw,'854326',[(v(.274,1.005),.043,.032),(v(.338,.996),.037,.018),
                           (v(.386,.99),.024,.016,'c58442'), (v(.429,.993),.006,.005,'4d261c')],
            18,LEATHER,X,Z,smooth=3)
@@ -434,7 +507,26 @@ def raptor(m,head,jaw,core,down,quill,pale):
              [.004,.01,.013,.017,.0008],FUR,11,4,quill)
         cord(m,head,down,[p+v(.024,-.006,.004*s),p+v(-.004,-.016,.005*s),
              p+v(-.027,-.011),p+v(-.081,-.008)],[.004,.006,.006,.001],FUR,9,4,pale)
-        lens(m,head,'45281c',v(.363,1.05,.039*s),n,.009,.005,.005,LEATHER)
+        nostril = v(.361,1.051,.042*s)
+        lens(m,head,'451e0f',nostril,n,.009,.005,.005,LEATHER)
+        cord(m,head,'e2a766',[nostril-.011*X,nostril-.005*X+.006*Y,
+             nostril+.004*X+.005*Y,nostril+.009*X],
+             [.001,.0035,.0029,.0006],LEATHER,10,5,'ffd27e')
+        cord(m,head,'491d13',[v(.305,1.009,.047*s),v(.352,1.001,.038*s),
+             v(.401,.997,.022*s),v(.431,.993,.01*s)],
+             [.002,.003,.0027,.00052],LEATHER,9,5)
+        for side in SIDES:
+            path = [p+n*(.016-.005*t*t)+.023*t*X+
+                    (side*.013*(1-t*t)-.005*t)*Y for t in np.linspace(-1,1,18)]
+            cord(m,head,'4c2117',path,.0018,FUR,8,2,'a54221')
+        # Fine lanceolate feathers radiate from the cere into the hackles.
+        for j in range(19):
+            a = (j-9)*.113
+            q = p+v(.014-.036*cos(a),.046*sin(a),.013*s)
+            d = v(-.082,.071*sin(a),.016*s)
+            cord(m,head,down if j%3 else core,[q,q+.37*d+.005*Y,
+                 q+.76*d+.006*n,q+d+.009*sin(j*6)*Y],
+                 [.002,.006,.003,.00033],FUR,8,5,quill)
         cord(m,head,'c88038',[v(.307,1.015,.043*s),v(.366,1.007,.033*s),
              v(.407,1.001,.018*s),v(.433,.996,.009*s)],[.008,.006,.004,.001],LEATHER,8,4,EDGE)
         for i in range(5):
@@ -452,11 +544,22 @@ def talons(m,toe,knee,foot,s):
         joint = foot+v(.113-.032*abs(i),-.015,.062*i)
         nodes = [foot,foot*.72+joint*.28+.008*Y,foot*.38+joint*.62+.004*Y,joint]
         cord(m,toe,'b5763b',nodes,[.027,.023,.019,.016],LEATHER,14,4,'efbd6d')
-        for k in range(4):
-            p = sample(nodes,.26+.191*k)
-            band(m,toe,'e9b569',p,joint-foot,.022-.002*k,.0029,LEATHER,12)
-        cord(m,toe,'391d18',[joint,joint+v(.021,-.004,.009*i),joint+v(.038,-.023,.014*i),
-             joint+v(.039,-.044,.017*i)],[.017,.013,.008,.0007],LEATHER,12,4,'8b6649')
+        # Overlapping dorsal scutes taper towards the black keratin sheath.
+        forward = unit(joint-foot)
+        for k in range(8):
+            p = sample(nodes,.22+.105*k)
+            r = .024-.001*k
+            m.loft(toe,'96562c',[(p+t*forward,.95*r*w,r*w,tint)
+                   for t,w,tint in [(-.009,.94,'7f3f21'),(-.005,1.08,'bf793b'),
+                                    (.004,1.14,'d89449'),(.007,1.06,'efb464')]],
+                   14,LEATHER,forward,Y,smooth=2)
+        claw = [joint-.007*forward,joint+.012*forward+.003*Y,
+                joint+.028*forward-.001*Y,joint+.04*forward-.012*Y,
+                joint+.045*forward-.026*Y,joint+.041*forward-.038*Y]
+        cord(m,toe,'341f1b',claw,[.017,.016,.013,.009,.005,.00055],
+             LEATHER,18,5,'775344')
+        cord(m,toe,'956a44',[q+h*Y for q,h in zip(claw,(.015,.016,.014,.009,.003,0))],
+             [.002,.0028,.002,.0016,.00072,.00028],LEATHER,7,5)
     cord(m,toe,'744727',[foot,foot+v(-.049,-.003,.009*s),foot+v(-.079,-.055)],
          [.021,.013,.0007],LEATHER,12,4)
 
@@ -507,6 +610,15 @@ def branch(m, bone, path, radii, n, paint, joints, bark, outer, root, moss):
     last = origin+span*count
     for i in range(1,count-1):
         m.tris.extend([(origin,origin+i+1,origin+i),(last,last+i,last+i+1)])
+    if m.joints[bone][0].startswith('Grip') and radii[-1] < .007:
+        # Splintered tips grow out along the hooked branch fingers.
+        direction = unit(path[-1]-path[-2])
+        for j in range(4):
+            normal = unit(X*cos(j*tau/4)+Z*sin(j*tau/4))
+            root_pos = sample(path,.66)+.006*normal
+            tip = path[-1]+.016*direction+.004*normal-.008*X
+            cord(m,bone,outer,[root_pos,.5*(root_pos+tip)+.006*X+.005*normal,tip],
+                 [.005,.004,.00039],TIMBER,8,5,root)
     if size < .014:
         return
     # Split strips and moss pads only where the wood is thick enough to carry them.

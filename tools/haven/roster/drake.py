@@ -48,6 +48,11 @@ def spline(m, bone, paint, path, finish=BONE, n=10, steps=3, guide=Z, aspect=1, 
         for j in range(n):
             angle = tau*j/n
             fluting = 1+.067*ring+.028*sin(5*angle+.9*t)
+            if ridges and n >= 14 and steps >= 7:
+                # Large horns carry eccentric growth rings over raised keels.
+                wave = cos(tau*ridges*(t+.13*sin(pi*t))+.47*sin(3*angle+t))
+                ring = (.5+.5*wave)**3
+                fluting = 1+.097*ring+.069*cos(3*angle+2*t)+.024*sin(9*angle+3*t)
             offset = r*cos(angle)*across+h*sin(angle)*depth
             joint = bone(t) if callable(bone) else bone
             m.point(joint, p+offset*fluting, tone*(1-.38*ring), finish)
@@ -358,26 +363,67 @@ def limb(m, kind, s, front, hip, knee, ankle, leg, shin, paw, bulk):
 
 
 def paw_skin(m, kind, s, paw, ankle, bulk):
+    """Four splayed digits carry the weight. The dewclaw curls up behind the wrist."""
     hide, belly, horn, web, eye, edge = PAINT[kind]
     dead = kind in DEAD
     coat = BONE if dead else SCALES
     w = bulk*(.78 if dead else 1)
-    p = ankle+v(.019, -.026)
-    m.loft(paw, hide, [(p+t*Y, w*rx, w*rz) for t, rx, rz in
-           [(-.058, .064, .066), (-.05, .085, .081), (-.021, .096, .095),
-            (.008, .09, .093), (.039, .071, .071), (.062, .04, .05)]],
-           22, coat, smooth=3)
+    if dead:
+        # Open spaces between the metacarpals lead to separate condyles.
+        m.loft(paw,hide,[(ankle+Y*y, w*r, w*h, col) for y,r,h,col in (
+               (-.051,.045,.036,horn),(-.033,.061,.063,edge),
+               (-.007,.065,.066,hide),(.032,.042,.041,hide))], 18,BONE,smooth=3)
+    else:
+        p = ankle+v(.016*w,-.028)
+        m.loft(paw,hide,[(p+Y*t,w*rx,w*rz,col) for t,rx,rz,col in (
+               (-.056,.042,.059,web),(-.049,.069,.074,web),(-.032,.078,.084,hide),
+               (-.009,.079,.086,hide),(.022,.071,.074,hide),
+               (.038,.059,.063,hide),(.056,.05,.05,hide))], 26,coat,smooth=4)
     for i in (-1.5, -.5, .5, 1.5):
-        toe = ankle+v((.121-.021*abs(i))*bulk, -.043, .056*i*w)
-        spread = v(.074*bulk, 0, .022*i*w)
-        q = ankle+Z*i*.029*w
-        spline(m, paw, hide, [(q, .032*w), (.55*q+.45*toe+.009*Y, .032*w),
-               (toe-.034*X+.018*Y, .025*w), (toe-.018*X+.013*Y, .035*w, edge),
-               (toe, .028*w)], coat, n=12, steps=3)
-        spline(m, paw, horn, [(toe-.009*X, .023*w, edge), (toe+.18*spread+.006*Y, .027*w),
-               (toe+.61*spread-.002*Y, .018*w), (toe+.89*spread-.02*Y, .01*w),
-               (toe+spread-.039*Y, .0014, 'd5c7ac' if not dead else edge)], BONE, n=12, steps=3)
-    thorn(m, paw, ankle+.042*s*Z, v(-.096, -.045, .047*s), .019, hide, horn)
+        root = ankle+v(-.009,-.007,.029*i)*w
+        knuckle = ankle+v(.068-.016*abs(i),-.023,.054*i)*w
+        toe = ankle+v((.152-.022*abs(i)-.006*i*s)*bulk,-.041,.068*i*bulk)
+        axis = unit(v(1,0,.37*i+.07*s))
+        side = np.cross(axis,Y)
+        if dead:
+            for a,b in ((root,knuckle),(knuckle,toe)):
+                spline(m,paw,hide,[(a,.021*w,horn),(.85*a+.15*b,.028*w,edge),
+                       (.52*a+.48*b,.017*w),(.28*a+.72*b,.016*w),
+                       (.13*a+.87*b,.026*w,edge),(b,.019*w,belly)], BONE,n=12)
+        else:
+            spline(m,paw,hide,[(root,.025*w),(knuckle-.018*axis,.029*w),
+                   (knuckle,.033*w),(.61*knuckle+.39*toe,.028*w),
+                   (.38*knuckle+.62*toe,.023*w), (toe-.013*axis,.029*w),
+                   (toe,.026*w)],coat,n=16,guide=side)
+            # Flattened pads touch the same plane even on the slender faerie.
+            m.loft(paw,web,[(v(toe[0],y,toe[2])-.022*w*axis,w*r,w*d,c)
+                   for y,r,d,c in ((.001,.03,.016,web),(.009,.042,.022,web),
+                                   (.026,.044,.026,hide),(.046,.032,.02,hide))],
+                   16,coat,Y,axis,smooth=3)
+            for j in range(5):
+                t = j*.21
+                q = (1-t)*knuckle+t*toe+(.024+.004*cos(t*tau))*w*Y
+                scute(m,paw,q-.018*w*axis,q+.014*w*axis+.002*Y,Y,.022*w,
+                      hide,edge,arch=.23)
+            # Bony folds on the palm converge at the joint of each digit.
+            spline(m,paw,hide,[(root+.034*w*Y,.008*w),
+                   (.46*root+.54*knuckle+.034*w*Y,.012*w,edge),
+                   (knuckle+.027*w*Y,.01*w)],coat,n=9,guide=side,aspect=.67)
+        # A recurved keratin sheath grows out of a dark cuticle. Section depth
+        # follows the arc rather than cutting a cone through the floor.
+        tip = toe+(.083-.008*abs(i))*bulk*axis
+        ivory = 'b1b8c2' if kind in ('ghost','azure') else 'c8b59c' if dead else '654d3c'
+        spline(m,paw,horn,[(toe-.012*w*axis,.023*w,web),
+               (toe,.024*w,edge),(toe+.008*w*axis,.022*w,web),
+               (.68*toe+.32*tip+.009*Y,.021*w,horn),
+               (.34*toe+.66*tip+.003*Y,.016*w,ivory),
+               (.09*toe+.91*tip-.016*Y,.009*w,horn),
+               (tip-.039*Y,.0014,'261e1b')], BONE,n=16,steps=4,guide=side,aspect=1.18,ridges=5)
+    q = ankle-.03*w*X+.043*w*s*Z
+    spline(m,paw,hide,[(q,.023*w),(q+v(-.03,.01,.024*s)*w,.028*w,edge),
+           (q+v(-.057,.005,.041*s)*w,.018*w,horn),
+           (q+v(-.081,-.019,.044*s)*w,.011*w,horn),
+           (q+v(-.08,-.053,.048*s)*w,.0012,web)],BONE,n=12,steps=4)
 
 
 def throat(m, kind, neck, skull, spine, side):
@@ -483,19 +529,24 @@ def throat(m, kind, neck, skull, spine, side):
                 p = point(t, 2.38*s)
                 thorn(m, neck, p, v(-.153, -.092, .047*s), .029, hide, horn)
     if kind == 'gold':
-        # The mane falls in individual S-curves, flaring outside the shoulder.
+        # Locks roll around a common wave. The lighter guard hairs trail
+        # farther than the broad, flattened underlayers over the shoulder.
         for s in SIDES:
-            for i in range(17):
-                q = centre(.943-.029*i)+s*.071*Z
-                path = []
-                for j in range(17):
-                    t = j/16
-                    a = 12*t+i*1.7
-                    p = q+v(-(.393+.099*cos(i))*t+.045*sin(a)*t,
-                          .087*sin(t*pi)-(.271+.241*(i%4)/4)*t+.068*sin(a)*t,
-                          s*(.204*t+.061*sin(t*pi)+.043*sin(9*t+i)))
-                    path.append((p, .018*(1-t**3)+.0009, 'f4cd8a' if (i+j)%5 == 0 else 'be8942'))
-                spline(m, neck, edge, path, METAL, n=8, steps=1, guide=Y, aspect=.61)
+            for i in range(21):
+                q = centre(.953-.025*i)+s*.071*Z
+                phase = i*1.33+.21*s
+                for layer in range(3):
+                    path = []
+                    for j in range(29):
+                        t = j/28
+                        a = 10.1*t+phase+layer*.27
+                        t1 = t*(1+.07*layer)
+                        pos = q+v(-(.392+.103*cos(phase))*t1+.047*sin(a)*t,
+                                  .071*sin(t*pi)-(.301+.124*sin(i*.75))*t1+.064*sin(a)*t,
+                                  s*(.147*t+.091*sin(t*pi)+.038*sin(a)+layer*.018))
+                        r = (.024,.007,.003)[layer]*(1-.29*t)*(1-t**2)+.0008
+                        path.append((pos,r,('b98043','e5ad61','f5d490')[layer] if j < 24 else 'ffe6ab'))
+                    spline(m,neck,edge,path,METAL,n=8,steps=1,guide=Y,aspect=.44)
 
 
 def mask(m, kind, skull, jaw, p):
@@ -547,13 +598,28 @@ def mask(m, kind, skull, jaw, p):
         out = unit(v(.284, .46, s))
         along = unit(np.cross(Y, out))*s
         up = np.cross(out, along)*s
-        width = .029 if dead else .018
+        width = .032 if dead else .022
         q = p+v(.299, -.031, s*.068*thin)
-        m.loft(skull, '110e12', [(q+out*z, width*r, width*.54*r) for z, r in
-               [(-.013, .8), (.002, 1), (.006, .89)]], 16, 0, out, along)
-        path = [(q+out*.005+width*(cos(a)*along+.56*sin(a)*up),
-                 .0035+.001*sin(a), horn if sin(a) > .3 else hide) for a in np.linspace(0, tau, 22)]
-        spline(m, skull, hide, path, coat, n=7, steps=1, guide=out)
+        # A sunken, teardrop-shaped nasal cup with a raised outer fold.
+        n = 36
+        start = len(m.xyz)
+        for i, (z,r,col) in enumerate(((.004,.06,'0b090f'),(.006,.76,'130e14'),
+                  (.011,.92,web),(.014,1.04,hide),(.013,1.15,edge),
+                  (.009,1.31,hide),(-.009,1.61,hide))):
+            for j in range(n):
+                a = tau*j/n
+                x = cos(a)
+                y = .56*sin(a)*(1+.39*x)-.18*x
+                pos = q + width*r*(x*along+s*y*up)+out*(z-.004*x*x+.003*s*sin(a))
+                m.point(skull,pos,colour(col)*(.86+.23*s*sin(a)),coat)
+            if i:
+                # The surface spreads outward from the centre of the cup.
+                idx = start+(i-1)*n
+                for j in range(n):
+                    a,b = idx+j,idx+(j+1)%n
+                    m.tris.extend([(a,a+n,b+n),(a,b+n,b)])
+        for j in range(1,n-1):
+            m.tris.append((start,start+j,start+j+1))
         for i in range(4):
             q = p+v(.177-.053*i, .027+.019*i, s*(.064+.008*i))
             scute(m, skull, q, q+v(-.153, .086+.016*i, .053*s), v(.2, .8, s),
@@ -563,19 +629,30 @@ def mask(m, kind, skull, jaw, p):
                 q = p+v(.196-.042*i, -.058+.004*i, s*(.063+.012*i))
                 thorn(m, skull, q, v(-.065-.009*i, -.064+.008*i, .055*s),
                       .017+.002*i, hide, horn)
-            # Tile the upper lip with small, overlapping labial shields.
-            for i in range(12):
-                t = i/11
-                q = p+v(.109+.211*t, -.051-.026*t, s*(.091-.036*t**.75)*thin)
-                out = unit(v(.13, -.28, s))
-                scute(m, skull, q+.013*Y, q+v(-.012, -.021, .009*s), out,
-                      .012, hide, edge, arch=.1)
+            # Imbricated scales narrow as they run toward the nostril.
+            for row in range(3):
+                for i in range(8):
+                    x = .166+.017*i+.007*(row%2)
+                    y = -.048+.019*row-.13*(x-.166)
+                    z = .083-.057*(x-.217)-.012*max(0,row-1)
+                    q = p+v(x,y,s*z*thin)
+                    scute(m,skull,q+.014*X-.006*s*Z,q+v(-.016,.005,.006*s),
+                          v(.1,.34*row,s),.011+.002*cos(i+row),hide,edge,arch=.23)
         else:
             # Open arch of the jugal below the hollow cheek.
             spline(m, skull, hide, [(p+v(.021, -.048, .11*s), .021),
                    (p+v(.116, -.062, .103*s), .012, edge),
                    (p+v(.198, -.066, .076*s), .008),
                    (p+v(.253, -.056, .064*s), .014, edge)], BONE, n=11)
+            # The antorbital opening separates the nasal bone and maxilla.
+            q = p+v(.209,-.024,s*.071)
+            m.loft(skull,'211b20',[(q+s*Z*z,w,h,col) for z,w,h,col in (
+                   (-.019,.028,.022,web),(.004,.035,.021,web),(.009,.028,.015,'120f15'))],
+                   22,0,s*Z,X,smooth=3)
+            spline(m,skull,hide,[(q+v(-.042,-.031,s*.019),.008),
+                   (q+v(-.024,.018,s*.012),.009,edge),
+                   (q+v(.006,.022,s*.007),.006,edge),
+                   (q+v(.046,-.002,s*.006),.012)],BONE,n=12,steps=5)
         horns(m, kind, skull, p, s)
     if kind == 'lich':
         coronet(m, skull, p)
@@ -586,10 +663,10 @@ def mask(m, kind, skull, jaw, p):
     x, y, z = points.T
     crest = np.clip(-x/.38, 0, 1)
     nose = np.clip((x-.13)/.24, 0, 1)
-    z *= width*(1-.12*nose)
-    y *= depth+.09*crest
+    z *= (width+.025)*(1-.11*nose)
+    y *= depth+.035+.09*crest
     y += lift-(.024 if dead or kind == 'dragonyte' else .012)*nose
-    x *= length+.09*crest
+    x *= length+.038+.09*crest
     m.xyz[face:] = list(points+p)
 
 
@@ -608,32 +685,52 @@ def eye_socket(m, kind, skull, p, s, thin):
            [(-.024, .031, .58), (-.006, .068, 1), (.009, .058, .88), (.013, .029, .43)]],
            22, 0, out, along, smooth=3)
     orb = c+.012*out
-    iris = .010 if kind == 'lich' else .016 if dead else .012
+    iris = .017 if kind == 'lich' else .022 if dead else .015
     m.loft(skull, eye, [(orb+out*z, iris*w, iris*t, col) for z, w, t, col in
            [(-.008, 1.35, 1, eye), (.001, 1.16, .94, eye), (.006, .91, .81, eye),
             (.009, .67, .59, 'e9ffff' if dead else eye), (.01, .12, .16, 'ffffff' if dead else eye)]],
            18, LIGHT, out, along, smooth=2)
     if not dead:
-        m.loft(skull, '16111a', [(orb+out*z, w, h0) for z, w, h0 in
-               [(.006, .004, .013), (.011, .003, .011), (.012, .001, .005)]], 12, 0, out, along)
+        m.loft(skull, '120d15', [(orb+out*z, w, h0) for z, w, h0 in
+               [(.006, .004, .014), (.011, .003, .012), (.012, .001, .005)]], 18, 0, out, along)
         m.oval(skull, 'ffffec', orb+.011*out+.005*up+.004*along, (.003, .003, .003), 8, LIGHT)
     else:
         # The necromantic glow trails toward the temple through the empty orbit.
         q = orb+.003*out
-        spline(m, skull, eye, [(q+.033*along-.01*up, .002), (q, .011, 'b9fff8'),
-               (q-.035*along+.012*up, .008), (q-.065*along+.037*up, .002)], LIGHT, n=9)
+        spline(m, skull, eye, [(q+.021*along-.01*up, .002), (q, .013, 'b9fff8'),
+               (q-.027*along+.015*up, .006), (q-.056*along+.049*up, .001)], LIGHT, n=9)
         if kind != 'lich':
             spline(m, skull, '4aeae0', [(q, .006), (q-.056*along+.038*up, .009),
                    (q-.104*along+.059*up, .004), (q-.137*along+.103*up, .001)], ICE, n=7)
+    # A thin dark margin turns over into a raised fold at the brow. Follow
+    # the globe from temple to tear duct, tapering at both corners.
+    folds = ((-.003,-.009,'151219'),(0,0,web),(.003,.003,hide),(.006,.004,edge),
+             (.009,.002,hide),(.013,-.002,web),(.018,.001,hide),
+             (.025,.003,hide),(.034,-.012,hide),(.038,-.038,hide))
     for sign in SIDES:
-        path = []
-        for j in range(14):
-            t = j/13
-            y = (.5-t)*.036+sign*h*(1 if dead else .69)*sin(pi*t)**.88
-            x = (t-.5)*(.144 if dead else .104)
-            pos = c+along*x+up*y+out*(.005+.012*sin(pi*t))
-            path.append((pos, .003+(.012 if dead else .006)*sin(pi*t), hide if sign > 0 else web))
-        spline(m, skull, hide, path, coat, n=9, steps=1, guide=out)
+        for j in range(33):
+            t = j/32
+            arc = sin(pi*t)**.84
+            y = (.5-t)*.036+sign*h*(1 if dead else .57)*arc
+            x = (t-.5)*(.148 if dead else .106)
+            pos = c+along*x+up*y+out*(.006+.012*arc)
+            for k,(rise,d,col) in enumerate(folds):
+                flare = rise*(.59+.49*arc)*(1.3 if dead else 1)
+                q = pos+sign*flare*up+(.65*t-.32)*rise*along+d*out
+                m.point(skull,q,colour(col)*(1 if sign > 0 else .7),coat)
+                if j and k:
+                    d0 = len(m.xyz)-1
+                    a,b,e = d0-len(folds)-1,d0-len(folds),d0-1
+                    if sign*s > 0:
+                        m.tris.extend([(a,e,d0),(a,d0,b)])
+                    else:
+                        m.tris.extend([(a,d0,e),(a,b,d0)])
+    if not dead:
+        for i in range(7):
+            t = i/6
+            q = c+(.058-.133*t)*along+(.013+.062*t)*up+.015*out
+            scute(m,skull,q-.009*out,q+v(-.046-.037*t,.023+.026*t,.022*s),
+                  out,.013+.006*t,hide,edge,arch=.28)
     spline(m, skull, hide, [(p+v(.21, -.019, s*.081), .011),
            (c+.036*up+.013*along, .022, edge), (p+v(.014, .079, s*.135), .037),
            (p+v(-.103, .103, s*.18), .022, edge), (p+v(-.214, .146, s*.222), .001, horn)],
@@ -648,57 +745,104 @@ def mandible(m, kind, skull, jaw, p, thin):
     hide, belly, horn, web, eye, edge = PAINT[kind]
     dead = kind in DEAD
     coat = BONE if dead else SCALES
-    gape = {'green':.012, 'gold':.009, 'azure':.011, 'red':.022,
-            'black':.184, 'faerie':.153, 'dragonyte':.112}.get(kind, .159)
+    gape = {'green':.008, 'gold':.007, 'azure':.006, 'red':.014,
+            'black':.198, 'faerie':.165, 'dragonyte':.127}.get(kind, .174)
     def lower(t):
-        return p+v(.052+(.276-.27*gape)*t, -.08-(.045+gape)*t+.023*t**6)
+        return p+v(.052+(.281-.27*gape)*t, -.092-(.031+gape)*t+.009*t**6)
+    def upper(t, side):
+        x = .086+.261*t
+        y = -.082-.017*t+.008*sin(pi*t)-.003*sin(4*pi*t)
+        z = (.103-.042*t+.004*sin(3*pi*t)-.024*t**8)*thin
+        return p+v(x,y,z*side)
     if not dead:
         # The tongue, gums and chin move with the jaw. Keep the palate and
         # upper teeth on the cranium so that the roar exposes both rows.
-        m.loft(jaw, hide, [(lower(t)-.016*Y, .032-.015*t, .093-.055*t**2)
+        m.loft(jaw, hide, [(lower(t)-.016*Y, .038-.011*t, .093-.055*t**2)
                for t in (0, .23, .47, .71, .88, 1)], 22, coat, X, Y, smooth=3)
         m.loft(jaw, '511a27', [(lower(t)+.011*Y, .016-.008*t, .075-.047*t)
                for t in (0, .23, .47, .71, .91)], 18, 0, X, Y, smooth=3)
         if gape < .1:
-            m.loft(jaw, eye, [(lower(t)+(.012+gape*t*.31)*Y, .011+.003*t, .066-.041*t)
-                   for t in (.08, .27, .54, .79, .96)], 16, LIGHT, X, Y, smooth=2)
+            m.loft(jaw, '301a22', [(lower(t)+(.012+gape*t*.31)*Y, .016+.003*t, .066-.041*t)
+                   for t in (.08, .27, .54, .79, .96)], 16, 0, X, Y, smooth=2)
+            if kind == 'red':
+                m.loft(jaw, 'e94414', [(lower(t)+.019*Y, .006, .071-.039*t)
+                       for t in (.14,.32,.49,.63,.88)],16,LIGHT,X,Y,smooth=2)
         else:
             spline(m, jaw, '922b48', [(lower(.17), .018), (lower(.58)+.015*Y, .024),
                    (lower(.75)+.047*Y, .014), (lower(.93)+.02*Y, .004)], 0, n=12)
     else:
         spline(m, jaw, hide, [(lower(.86)-.061*Z, .013), (lower(.99)-.037*Z, .025),
                (lower(1.02), .019, edge), (lower(.99)+.037*Z, .025), (lower(.86)+.061*Z, .013)], BONE)
-    thorn(m, jaw, lower(.95), v(-.037, -.091, .002), .027, hide, horn)
+    chin = .126 if dead or kind == 'dragonyte' else .082
+    thorn(m, jaw, lower(.95)-.019*Y,v(-.014,-chin,.002),.029,hide,horn,bend=X,n=14)
     for s in SIDES:
         q = p+v(.022, -.032, s*.091)
         path = [(q, .045), (q+v(-.012, -.058, s*.014), .049, edge)]
         for t in (.19, .48, .69, .83, .97, 1.02):
-            path.append((lower(t)+v(0, -.013, s*(.083-.049*t**2)), .022-.005*t, hide))
+            path.append((lower(t)+v(0, -.013, s*(.083-.049*t**2)), .025-.004*t, hide))
         spline(m, jaw, hide, path, coat, n=14, steps=4)
         for i in range(3):
             a = q+v(.031*i, -.031-.023*i, .016*s)
             thorn(m, jaw, a, v(-.113+.014*i, -.074, .039*s), .024-i*.003, hide, horn)
+        # A scalloped maxilla wraps around the sockets of the larger fangs.
+        # Each lower tooth passes inside the upper row as the jaw closes.
+        lip = []
+        gum = []
+        for i in range(19):
+            t = i/18
+            r = (.011 if dead else .016)*(.93+.12*cos(t*tau*4))
+            lip.append((upper(t,s)+Y*.006,r,edge if dead and i%3==0 else hide))
+            gum.append((lower(t)+v(0,.001,(.084-.047*t*t)*s),r*.76))
+        spline(m,skull,hide,lip,coat,n=16,guide=Y,aspect=1.11)
+        spline(m,jaw,hide,gum,coat,n=12,guide=Y,aspect=1.24)
+        if not dead:
+            for i in range(16):
+                t = (i+.4)/16
+                q = upper(t,s)+s*.014*Z
+                out = unit(v(.13+.69*t**5,-.28,s))
+                scute(m,skull,q+v(.006,.026,-.011*s),q+v(-.009,-.011,.001*s),
+                      out,.012,hide,edge,arch=.23)
+            for i in range(11):
+                t = (i+.42)/11
+                q = lower(t)+v(0,-.013,(.102-.047*t*t)*s)
+                scute(m,jaw,q+v(.018,.014,-.006*s),q+v(-.022,-.021,.001*s),
+                      v(.16,-.31,s),.017,hide,edge,arch=.34)
+            for i in range(6):
+                t = .19+i*.119
+                q = lower(t)+v(0,-.031,s*(.079-.047*t*t))
+                thorn(m,jaw,q,v(-.091+.062*t,-.072+.019*sin(i*3.5),s*.034),
+                      .019-.009*t,hide,horn,bend=X,n=11)
+        else:
+            # Sparse bone spurs follow the lower mandibular arch.
+            for i in range(4):
+                t = .28+.2*i
+                q = lower(t)+v(0,-.019,s*(.091-.047*t*t))
+                thorn(m,jaw,q,v(-.067+.036*t,-.048+.025*cos(i*4.8),s*.021),
+                      .015,hide,edge,bend=X,n=10)
         for row in (0, 1):
-            count = 12 if row else 15
+            count = 11 if row else 13
             for i in range(count):
-                t = (i+.33)/count
-                fang = i in (2, count-2)
+                t = (i+.47+.12*cos(i*3.1+s))/count
+                fang = i in (3,count-2)
                 if row:
-                    root = lower(t)+v(0, -.004, (.078-.044*t**2)*s)
-                    length = .019+.018*fang
-                    delta = v(.003, length, .001*s)
+                    root = lower(t)+v(0, .003, (.079-.044*t**2)*s)
+                    length = .027+.024*fang
+                    delta = v(-.003, length, -.002*s)
                 else:
-                    root = p+v(.094+.251*t, -.066-.025*t, (.084-.039*t**2)*s)
-                    length = .028+.034*fang
-                    delta = v(-.017, length*(-1), -.002*s)
+                    root = upper(t,s)-.003*Y
+                    length = .038+.038*fang
+                    delta = v(-.015,-length,-.003*s)
                 if gape < .1:
-                    delta *= .68 if kind == 'red' else .5
-                delta *= .93+.18*cos(4.2*i+row)
-                r = .009 if fang else .0067
-                spline(m, jaw if row else skull, 'cab694',
-                       [(root, r, '8c7256'), (root+.27*delta+.003*X, r*.83),
-                        (root+.66*delta+.003*X, r*.49, 'e9ddc9'),
-                        (root+delta, .0007, 'fff3d4')], BONE, n=8, steps=2)
+                    delta *= .65 if kind == 'red' else .51
+                delta *= .95+.26*cos(4.2*i+row+s*.21)
+                r = .011 if fang else .0068+.001*sin(i)
+                if gape < .1:
+                    r *= .72
+                spline(m, jaw if row else skull, 'baa582',
+                       [(root,r*.84,'745947'),(root+.17*delta+.002*X,r,'927059'),
+                        (root+.34*delta+.005*X,r*.83),
+                        (root+.68*delta+.005*X,r*.47,'dac9ae'),
+                        (root+delta,.0007,'f1dfc7')], BONE,n=12,steps=3)
 
 
 def horns(m, kind, skull, p, s):
@@ -716,10 +860,15 @@ def horns(m, kind, skull, p, s):
                     (a+v(-.536, .186+.122*i, .205*s), .004, edge),
                     (a+v(-.624, .263+.092*i, .235*s), .0008)]
             spline(m, skull, horn, path, BONE, n=12, steps=6, ridges=6)
-        q = p+v(.059, -.097, .071*s)
-        spline(m, skull, horn, [(q, .012), (q+v(.067, -.134, .096*s), .01),
-               (q+v(.172, -.198, .138*s), .006, edge), (q+v(.204, -.289, .103*s), .004),
-               (q+v(.149, -.34, .062*s), .002, eye)], BONE, n=9, steps=5)
+        # Twin tapered barbels curl away from the jaw hinge.
+        for i in range(2):
+            q = p+v(.059-.026*i, -.073, .082*s)
+            path = [(q,.009), (q+v(.048, -.11, (.089+.022*i)*s),.006),
+                    (q+v(.133-.029*i,-.192,.153*s),.004,edge),
+                    (q+v(.159-.076*i,-.282,.097*s),.003),
+                    (q+v(.116-.079*i,-.417,.047*s),.0017,eye),
+                    (q+v(.187-.098*i,-.493+.073*i,.096*s),.0006,eye)]
+            spline(m, skull, horn, path, BONE, n=10, steps=8)
     elif kind == 'red':
         # The main ram horn descends behind the ear, then curls back toward the sky.
         profile = [(0, 0, 0, .057), (-.081, .011, .061, .071), (-.195, -.009, .12, .064),
@@ -727,7 +876,7 @@ def horns(m, kind, skull, p, s):
                    (-.366, .091, .149, .034), (-.325, .168, .135, .022),
                    (-.327, .203, .127, .013), (-.354, .214, .114, .008), (-.391, .19, .096, .001)]
         spline(m, skull, horn, [(b+v(x, y, s*z), r) for x, y, z, r in profile],
-               BONE, n=16, steps=7, ridges=12)
+               BONE, n=26, steps=13, ridges=12)
         spline(m, skull, horn, [(b, .048), (b+v(-.072, .09, .037*s), .033),
                (b+v(-.152, .152, .04*s), .016, edge), (b+v(-.229, .136, .049*s), .001)],
                BONE, n=12, steps=8, ridges=5)
@@ -751,7 +900,7 @@ def horns(m, kind, skull, p, s):
                   (q+v(-.345, .179-.107*i, .192*s), .037),
                   (q+v(-.474, .226-.138*i, .235*s), .018),
                   (q+v(-.587, .203-.178*i, .279*s), .001)],
-                  BONE, n=14, steps=9, ridges=9)
+                  BONE, n=24, steps=15, ridges=9)
     else:
         height = .059 if kind == 'azure' else .171 if kind == 'dragonyte' else .223
         length = .421 if kind == 'dragonyte' else .371
@@ -764,7 +913,7 @@ def horns(m, kind, skull, p, s):
             path.insert(-1, (b+v(-.347, .059, .19*s), .021))
             path[-1] = (b+v(-.453, .141, .179*s), .001)
         spline(m, skull, horn, path, ICE if kind == 'azure' else BONE,
-               n=14, steps=8, ridges=8)
+               n=24, steps=14, ridges=8)
         if kind == 'azure':
             for i in (2, 4):
                 q = path[i][0]
@@ -791,10 +940,31 @@ def horns(m, kind, skull, p, s):
             if i%2 == 0:
                 thorn(m, skull, q, 1.22*d, .036, hide, edge, n=10)
         elif kind == 'gold':
-            spline(m, skull, edge, [(q, .016), (q+.6*d, .023, horn),
-                   (q+d, .012), (q+1.6*d-.103*Y, .001)], METAL, n=9, steps=4)
+            for j in range(5):
+                path = []
+                for k in range(22):
+                    t = k/21
+                    phase = 7*t+.82*i+.21*j
+                    pos = q + d*t*(1.59+.1*j)+v(.041*t*sin(phase),
+                          .019*j+.057*t*cos(phase)-.116*t*t,.034*s*sin(phase)*t)
+                    path.append((pos,(.018 if not j else .006)*(1-t**2)+.0008,
+                                 'f3cf86' if j%2 else 'b67937'))
+                spline(m,skull,edge,path,METAL,n=9,steps=1,guide=Y,aspect=.51)
         else:
             scute(m, skull, q, q+d, s*Z, .041, hide, edge, BONE, .56)
+            for j in range(3):
+                start = q+v(.017,-.008*j,.023*s)
+                tip = q+(.81-.15*j)*d+v(0,-.013*j,.046*s)
+                scute(m,skull,start,tip,s*Z,.021,hide,edge,SCALES,.36)
+    if kind == 'ghost':
+        # Slivers of frost spill from the temporal arch beside the empty orbit.
+        for i in range(5):
+            q = p+v(.047,.031-.021*i,.123*s)
+            spline(m,skull,edge,[(q,.004),(q+v(-.093,.027,.063*s),.009),
+                   (q+v(-.221,.084-.032*i,.11*s),.014,'96bec3'),
+                   (q+v(-.333,.047-.039*i,.126*s),.006),
+                   (q+v(-.511+.037*i,.112-.073*i,.132*s),.0007,'d3fdf8')],
+                   ICE,n=9,steps=8,guide=Y,aspect=.27)
 
 
 def frill(m, skull, p, s):

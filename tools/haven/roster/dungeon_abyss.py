@@ -10,26 +10,37 @@ from skin import CLOTH, FUR, LIGHT, METAL, PALE, SIDES, X, Y, Z, unit, v
 
 def cornea(m, joint, c, size, elite):
     """Convex cornea and vertical pupil under the overhanging brow."""
-    n = 96 if size == 1 else 28
+    n = 192 if size == 1 else 36
     tip = m.point(joint,c,INK,LIGHT)
     start = len(m.xyz)
     for k,(ry,rz,depth,paint) in enumerate((
-            (.066,.012,.008,INK),(.078,.016,.011,'160d19'),
-            (.082,.019,.012,'df90f9'),(.088,.044,.015,'ae52c9'),
-            (.095,.076,.022,'8622a1' if elite else '9b50c6'),
-            (.101,.087,.026,'351137'),(.104,.126,.041,'4a2345'),
-            (.131,.212,.114,'201327'))):
+            (.064,.009,.003,INK),(.076,.014,.006,'160d19'),
+            (.078,.018,.007,'ecafff'),(.079,.021,.008,'b93de7'),
+            (.081,.028,.009,'a929c3'),(.084,.035,.01,'ce61fd'),
+            (.086,.046,.012,'ae52c9'),(.088,.054,.014,'ae3eed'),
+            (.09,.064,.016,'8a21bf'),(.092,.074,.019,'9b46b6'),
+            (.095,.081,.022,'701b94' if elite else '7b34ae'),
+            (.098,.085,.025,'370d46'),(.099,.092,.028,'240e2a'),
+            (.104,.126,.041,'471a3d'),(.113,.149,.055,'39112a'),
+            (.123,.177,.081,'280f20'),(.131,.212,.114,'140d16'))):
         for i in range(n):
             a = -tau*i/n
-            pos = v(-depth,ry*cos(a),rz*sin(a))
+            y,z = ry*cos(a),rz*sin(a)
+            pos = v(-depth,y,z)
             j = m.point(joint,c+size*pos,paint,LIGHT)
-            if 2<=k<=4:
-                m.colours[j] *= .79+.17*sin(a*22)+.19*cos(a*37)
+            if 2<=k<=10:
+                # The outer fibres fan away from the long pupil, each with a
+                # slightly different radial band of contraction.
+                wave = .59+.28*sin(a*39+.18*k)+.16*cos(a*61-.33*k)
+                m.colours[j] *= wave*(.94-3.1*y)
+            elif k>12:
+                m.colours[j] *= .64+.35*cos(9*a+.69*k)**12
             if k == 0:
                 m.tris.append((tip,start+(i+1)%n,start+i))
         if k:
             m.join(start+n*(k-1),n)
-    m.oval(joint, PALE,c+size*v(-.01,.047,.03),size*v(.007,.012,.009),10,LIGHT)
+    m.oval(joint, PALE,c+size*v(-.009,.041,.025),size*v(.005,.009,.006),12,LIGHT)
+    m.oval(joint,'c49fe4',c+size*v(-.008,.033,.016),size*v(.003,.003,.003),10,LIGHT)
 
 
 def carapace(m, head, p, plate, elite):
@@ -37,11 +48,19 @@ def carapace(m, head, p, plate, elite):
     for s in SIDES:
         side=s*Z
         for sign in SIDES:
-            path=[p+v(.381,.045+sign*.136),p+v(.36,.045+sign*.114,.077*s),
-                  p+v(.318,.045+sign*.084,.157*s),p+v(.266,.05,.22*s)]
-            cord(m,head,path,[.014,.016,.024,.021],'5c354b',SKIN,14,'7c4c6a')
-            path=[q+v(-.009,.017*sign,.011*s) for q in path]
-            cord(m,head,path,[.008,.013,.01,.015],'43273c',SKIN)
+            path=[p+v(.381,.045+sign*.105),p+v(.37,.05+sign*.104,.056*s),
+                  p+v(.349,.059+sign*.093,.111*s),p+v(.33,.066+sign*.058,.163*s),
+                  p+v(.297,.072+sign*.028,.199*s),p+v(.264,.077,.226*s)]
+            cord(m,head,path,[.011,.012,.014,.019,.021,.012],'582743',SKIN,14,'855870')
+            for i in range(3):
+                seam=[q+v(-.011,.018*sign,.009*s)*(i+1) for q in path]
+                cord(m,head,seam,[.006,.009,.011,.014,.011,.007],
+                     '32122c' if i%2 else '583047',SKIN,11)
+        # Lateral skin tears into small warts against the harder shell.
+        for i in range(7):
+            a=p+v(.313+.012*sin(i*3),-.035+.025*i,(.185+.022*cos(i*4))*s)
+            r=.008+.006*cos(i*1.63)
+            muscle(m,head,a-.009*X,a+.008*X,r,r,'713550',SKIN)
         # Cheek plates below the brow are shorter toward the front of the eye.
         for j in range(7):
             theta=.671+.36*j
@@ -82,8 +101,14 @@ def maw(m, head, jaw, p, elite):
         for j in range(9):
             a=p+v(.349-.0015*j*j,-.132-.0007*j*j,s*(.014+.025*j))
             b=a+v(-.004,-.086+.00054*j*j,-.011*s)
+            width=.009+.0015*sin(j*2.08)
+            length=.042+.011*cos(2.3*j)+.012*elite
             muscle(m,head,a+.014*Y,a-.011*Y,.012,.013,'753753',SKIN,n=9)
             muscle(m,jaw,b-.012*Y,b+.008*Y,.011,.012,'633148',SKIN,n=9)
+            for bone,base,d,h in ((head,a,-1,length),(jaw,b,1,.031+.007*sin(j*3.47))):
+                cord(m,bone,[base-.007*d*Y,base+.003*X,base+v(.006,h*.39*d),
+                     base+v(.003,h*.77*d,.002*s),base+v(-.005,h*d,-.003*s)],
+                     width*np.array([1.13,1,.72,.36,.069]),'9d7158',SKIN,10,'eed8ae')
             if elite:
                 q=a+v(-.017,.002,.013*s)
                 cord(m,head,[q,q+v(.005,-.026),q+v(.001,-.054+.013*sin(j))],
@@ -129,17 +154,38 @@ def tendril(m, joint, path, out, elite, i):
 def torso(m,chest,head,p,elite):
     # A narrow, polished blank mask. Keep the front uninterrupted from
     # the chin to the crown, with the tendon roots behind the ear line.
-    m.loft(head,'66738d',[(p+v(.093,-.126),.011,.012,PLATE),
-           (p+v(.057,-.098),.054,.056,SLATE),(p+v(.032,-.057),.086,.072,'494762'),
-           (p+v(.005,-.009),.112,.089),(p+v(-.009,.038),.112,.086,'8993ab'),
-           (p+v(-.025,.074),.088,.076,'989db6'),(p+v(-.043,.098),.055,.052,SLATE),
-           (p+v(-.048,.107),.018,.021,PLATE)],34,METAL,smooth=4)
+    start=len(m.xyz)
+    m.loft(head,'66738d',[(p+v(.097,-.139),.006,.006,PLATE),
+           (p+v(.063,-.108),.041,.039,SLATE),(p+v(.043,-.071),.068,.057,'494762'),
+           (p+v(.019,-.029),.096,.076,'48455b'),(p+v(.002,.012),.108,.081),
+           (p+v(-.009,.043),.105,.078,'8993ab'),
+           (p+v(-.026,.074),.086,.069,'989db6'),(p+v(-.043,.098),.055,.049,SLATE),
+           (p+v(-.048,.107),.018,.021,PLATE)],60,METAL,smooth=5)
+    # One uninterrupted, eyeless surface. A recessed diagonal fold and
+    # tapering cuticle catch the rim light along the edge of the mask.
+    pts=np.array(m.xyz[start:])
+    dye=np.array(m.colours[start:])
+    x,y,z=(pts-p).T
+    vline=y+.042-abs(z)*.86
+    fold=np.exp(-(vline/.014)**2)*np.clip(x/.072,0,1)
+    pts[:,0]-=.009*fold
+    dye*= (1-.43*fold)[:,None]
+    m.xyz[start:]=list(pts)
+    m.colours[start:]=list(dye)
     for i in range(13):
         t=tau*i/13
         d=cos(t)*Y+sin(t)*Z
         a=p-.047*X+.078*d
         cord(m,head,[a,a-.057*X+.013*d,a-.118*X+.031*d,a-.213*X-.068*Y+.058*d],
              [.009,.018,.012,.001],SLATE,SKIN,9,PLATE)
+        wave=.043*cos(4.29*i)
+        path=[a,a-.07*X+.013*d,a-.137*X+.032*d+wave*Y,
+              a-.211*X+.051*d,a-.303*X+.105*d+wave*Z,
+              a-.381*X+.137*d+.042*Y,a-.478*X+.156*d+.096*Y+wave*Z]
+        cord(m,head,path,[.007,.014,.014,.012,.009,.006,.0007],
+             '9c9bb3' if elite else SLATE,SKIN,12,INK)
+        cord(m,head,[q+.009*d for q in path[:-1]],[.001,.003,.004,.004,.002,.00035],
+             PLATE,FUR,8,SLATE)
     for s in SIDES:
         side=s*Z
         muscle(m,chest,v(-.121,.923,.107*s),v(.028,1.139,.041*s),
@@ -200,8 +246,12 @@ def arm(m,upper,fore,hand,root,elbow,wrist,s,elite):
             r=q+v(.114-.019*i,-.093)
             cord(m,hand,[q+.062*Y,q,.5*(q+r)+.014*X,r],
                  [.017,.023,.021,.014],PLATE,SKIN,11,SLATE)
-            cabochon(m,hand,r+.012*side,side,.015,SLATE)
-            leaf(m,hand,r,r+v(.016,-.103,.016*s),.012,side,SLATE,INK,SKIN)
+            muscle(m,hand,r+.023*Y,r-.022*Y,.018,.017,SLATE,SKIN,n=14)
+            cord(m,hand,[r+.011*Y,r+v(.008,-.026),r+v(.009,-.071,.009*s),
+                 r+v(-.004,-.103,.014*s),r+v(-.032,-.13,.019*s)],
+                 [.016,.015,.011,.007,.0008],SLATE,POLISH,14,INK)
+            cord(m,hand,[q+.016*X,q+.038*X-.013*Y,r+.018*X,r+v(.023,-.031)],
+                 [.002,.004,.003,.0004],PLATE,SKIN,8,SLATE)
     if elite:
         d=unit(v(cos(-.91),sin(-.91)))
         u=np.cross(Z,d)
@@ -213,7 +263,11 @@ def arm(m,upper,fore,hand,root,elbow,wrist,s,elite):
         for j in range(4):
             q=[p+side*(.048-.008*k)+(.014*j-.025)*u for k,p in enumerate(path[:-1])]
             cord(m,hand,q,[.007,.011,.008,.005,.002],SLATE,POLISH,8,INK)
+            a=wrist+v(.043-.029*j,.055,.047*s)
+            cord(m,hand,[a,q[1],q[2],q[3],tip], [.012,.017,.011,.004,.00045],
+                 PLATE,POLISH,10,SLATE)
     else:
+        muscle(m,hand,wrist+.06*Y,wrist+v(.037,-.09),.068,.062,PLATE,SKIN,n=20)
         cord(m,hand,[wrist,wrist+v(.066,-.071,.029*s),wrist+v(.103,-.126,.074*s),
              wrist+v(.114,-.179,.053*s)], [.026,.021,.013,.001],PLATE,SKIN,10,SLATE)
 

@@ -894,8 +894,11 @@ def minotaur(m, elite):
         horn = [a, a+.117*side, a+v(.028, -.009, s*.217)*scale, a+v(.046, .016, s*.29)*scale,
                 a+v(.057, .082, s*.328)*scale, a+v(.076, .164, s*.294)*scale,
                 a+v(.092, .212, s*.213)*scale]
-        curve(m, head, 'ad9276' if elite else '908170', horn,
-              [.072, .065, .061, .057, .044, .023, .001], 9, end=IVORY)
+        if m.detail:
+            wild.horn_sheath(m, head, horn, elite)
+        else:
+            curve(m, head, 'ad9276' if elite else '908170', horn,
+                  [.072, .065, .061, .057, .044, .023, .001], 9, end=IVORY)
         if elite:
             for loc in (2, 4):
                 axis = unit(horn[loc+1]-horn[loc-1])
@@ -1184,15 +1187,16 @@ def cat(m, elite):
                    LIGHT if jungle and elite else CLOTH)
             m.oval(head, INK, eye+v(.031, .001, .023*s), (.006, .015, .006), 5)
             m.tube(head, mane, eye+v(.031, .008, -.047*s), eye+v(-.08, .069, .044*s), .015, .033, 7, FUR)
-        m.oval(head, bib, p+v(.156, -.066, .067*s), (.089, .071, .067), 7, FUR)
-        for i in range(5):
-            a = p+v(.19-.009*i, -.062-.009*i, .116*s)
-            m.spike(head, LINEN, a, a+v(.091-.019*i, -.044-.016*i, .132*s), .004, FUR, 4)
-            m.vane(head, p+v(.11-.021*i, .089+.009*i, .054*s), p+v(.094-.027*i, .057, .157*s),
-                   .016, s*Z, mane, fur, FUR, .78)
-        for i in range(8):
-            a = p+v(.177-.011*i, -.143, .075*s)
-            m.vane(jaw, a, a+v(-.049, -.103+.022*sin(i), -.017*s), .019, s*Z+X, bib, fur, FUR, .57)
+        if not m.detail:
+            m.oval(head, bib, p+v(.156, -.066, .067*s), (.089, .071, .067), 7, FUR)
+            for i in range(5):
+                a = p+v(.19-.009*i, -.062-.009*i, .116*s)
+                m.spike(head, LINEN, a, a+v(.091-.019*i, -.044-.016*i, .132*s), .004, FUR, 4)
+                m.vane(head, p+v(.11-.021*i, .089+.009*i, .054*s), p+v(.094-.027*i, .057, .157*s),
+                       .016, s*Z, mane, fur, FUR, .78)
+            for i in range(8):
+                a = p+v(.177-.011*i, -.143, .075*s)
+                m.vane(jaw, a, a+v(-.049, -.103+.022*sin(i), -.017*s), .019, s*Z+X, bib, fur, FUR, .57)
         fang = p+v(.189, -.088, .093*s)
         curve(m, head, IVORY, [fang, fang+v(.016, -.087), fang+v(-.031, -.189 if jungle else -.102)],
               [.027, .017, .002])
@@ -1276,20 +1280,21 @@ def cat(m, elite):
                             (p+v(-.116, -.014), .206, .249),
                             (p+v(-.136, .121), .168, .203, fur),
                             (p+v(-.128, .193), .109, .114, fur)], 13, FUR, folds=.07)
-        for i in range(15):
-            a = p+v(.044, -.104, .024*(i-7))
-            b = a+v(-.102, -.417+.014*abs(i-7)+.043*sin(i*1.81), .004*(i-7))
-            m.vane(neck, a, b, .043, X, mane, fur, FUR, .97)
-        for i in range(20):
-            angle = tau*i/20
-            d = v(0, cos(angle), sin(angle))
-            a = p-.041*X
-            b = a+v(-.193, -.057+.029*sin(i*2.7)) + (.252+.027*sin(i))*d
-            m.vane(neck, a+.117*d, b, .058, d, fur, mane, FUR, .49)
-            m.vane(neck, a+.162*d, a+v(-.249, -.199+.037*cos(i*1.7))+.248*d, .067,
-                   d, mane, fur, FUR, .72)
-            m.vane(neck, a-.101*X+.178*d, a+v(-.361, -.201)+(.194+.02*sin(i))*d,
-                   .05, d, fur, mane, FUR, .74)
+        if not m.detail:
+            for i in range(15):
+                a = p+v(.044, -.104, .024*(i-7))
+                b = a+v(-.102, -.417+.014*abs(i-7)+.043*sin(i*1.81), .004*(i-7))
+                m.vane(neck, a, b, .043, X, mane, fur, FUR, .97)
+            for i in range(20):
+                angle = tau*i/20
+                d = v(0, cos(angle), sin(angle))
+                a = p-.041*X
+                b = a+v(-.193, -.057+.029*sin(i*2.7)) + (.252+.027*sin(i))*d
+                m.vane(neck, a+.117*d, b, .058, d, fur, mane, FUR, .49)
+                m.vane(neck, a+.162*d, a+v(-.249, -.199+.037*cos(i*1.7))+.248*d, .067,
+                       d, mane, fur, FUR, .72)
+                m.vane(neck, a-.101*X+.178*d, a+v(-.361, -.201)+(.194+.02*sin(i))*d,
+                       .05, d, fur, mane, FUR, .74)
         bat_wings(m, elite)
         scorpion(m, elite)
 
@@ -1348,11 +1353,12 @@ def eye(m, elite):
         curve(m, head, plate, [p+v(.348, .18), p+v(.331, .183, .121*s),
                                p+v(.256, .129, .247*s), p+v(.106, .025, .334*s)],
               [.034, .047, .039, .017], 8, METAL, EDGE)
-        for i in range(9):
-            a = p+v(.349-.0015*i*i, -.132-.0007*i*i, s*(.014+.025*i))
-            m.spike(head, BONE, a, a+v(-.006, -.047-.017*(i % 3 == 0)-.009*elite), .011, CLOTH)
-            b = a+v(-.004, -.086+.00054*i*i, -.011*s)
-            m.spike(jaw, BONE, b, b+v(.004, .028+.009*sin(2*i)), .009, CLOTH)
+        if not m.detail:
+            for i in range(9):
+                a = p+v(.349-.0015*i*i, -.132-.0007*i*i, s*(.014+.025*i))
+                m.spike(head, BONE, a, a+v(-.006, -.047-.017*(i % 3 == 0)-.009*elite), .011, CLOTH)
+                b = a+v(-.004, -.086+.00054*i*i, -.011*s)
+                m.spike(jaw, BONE, b, b+v(.004, .028+.009*sin(2*i)), .009, CLOTH)
         if elite:
             for i in range(3):
                 a = p+v(.326-.027*i, .224, s*(.063+.081*i))
@@ -1485,7 +1491,7 @@ def horror(m, elite):
             curve(m, hand, VIOLET, [wrist+.079*u, wrist+.066*d+.085*u, wrist+.174*d+.042*u,
                   wrist+.259*d-.027*u, wrist+.306*d-.117*u, end],
                   [.005, .012, .011, .008, .005, .001], 5, LIGHT, IRIS)
-        else:
+        elif not m.detail:
             m.oval(hand, INK, wrist, (.098, .119, .061), 8)
             for i in range(4):
                 a = wrist+v(.061-.028*i, -.043, .031*(i-2))

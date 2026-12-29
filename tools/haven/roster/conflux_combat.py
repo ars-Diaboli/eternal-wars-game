@@ -86,6 +86,20 @@ def armillary(m,j):
     bulb(m,body,c,r,'ffddb2',LIGHT,72)
     # A bright nucleus and spiralling corona suspended in the open shell.
     if not large:
+        # Broad rolling eddies surround the pearl. Finer threads split from the
+        # edge of each current as it climbs past a rotating petal.
+        for i in range(12):
+            line = []
+            rim = []
+            for t in np.linspace(0,1,55):
+                a = t*2.9+i*2.4
+                d = unit(v(cos(a),sin(1.7*a+i),sin(a)))
+                w = r*(1.025+.17*sin(3.14*t)**2+.066*cos(9*t+i))
+                line.append(c+w*d)
+                rim.append(c+(w+.01+.009*sin(18*t+i))*d+.011*sin(i+6*t)*Y)
+            widths = .00045+.014*np.sin(np.linspace(0,3.14,55))**1.4
+            path(m,body,line,widths,'f6a046',LIGHT,9,1,'fff6d8',.47)
+            path(m,body,rim,widths*.16,'ffcc77',LIGHT,6,1,'ffeed6')
         for i in range(8):
             line = []
             for t in np.linspace(0,1,42):
@@ -112,12 +126,24 @@ def armillary(m,j):
         m.loft(eye,'c58632',[(face-.016*X,.15,.15,IVORY),(face+.023*X,.113,.113,'fff0b5'),
                (face+.038*X,.087,.087,'feb63c'),(face+.045*X,.046,.046,'db982b'),
                (face+.046*X,.034,.034,'301700')],64,13,X,Y,smooth=3)
-        for k in range(48):
-            d = cos(k*tau/48)*Y+sin(k*tau/48)*Z
-            path(m,eye,[face+.047*X+.035*d,face+.043*X+.069*d,face+.032*X+.098*d],
-                 [.001,.0035,.0003],'ffe4a0' if k%3 else '9e5218',LIGHT if k%3 else METAL,5,2)
-        bulb(m,eye,face+.046*X,(.005,.028,.028),'241204',10,24)
-        bulb(m,eye,face+v(.054,.028,.019),.012,IVORY,LIGHT,12)
+        # Layered amber limbus and radial fibres recessed under the cornea.
+        # Keep the striations directly on the iris so they survive oblique views.
+        n = 192
+        start = len(m.xyz)
+        for k,t in enumerate(np.linspace(0,1,18)):
+            r0 = .032+.058*t
+            for i in range(n):
+                a = -tau*i/n
+                ray = sin(57*a+.76*sin(19*a+t*7))+cos(29*a+sin(t*5))
+                d = Y*cos(a)+Z*sin(a)
+                p = face+(.0495-.011*t*t+.00032*ray)*X+r0*d
+                m.point(eye,p,'d39030',13)
+                m.colours[-1] *= (.88+.34*ray)*(.28+1.35*sin(3.14*t)**.73)
+            if k:
+                m.join(start+n*(k-1),n)
+        bulb(m,eye,face+.047*X,(.011,.036,.036),'311b13',10,40)
+        bulb(m,eye,face+v(.056,.026,.015),.009,IVORY,LIGHT,18)
+        bulb(m,eye,face+v(.052,.037,.005),.003,IVORY,LIGHT,12)
         for s in SIDES:
             line = [c+v(.277+.082*sin(t),s*.093*sin(t),.189*cos(t))
                     for t in np.linspace(0,tau/2,36)]
@@ -240,14 +266,14 @@ def face(m,head,c,tint,hair,shade,dead=False,jaw=None):
     # angle is much more pronounced on the Efreet than on either queen.
     rows = [(-.096,.051,.011,.014),(-.088,.044,.032,.03),
             (-.074,.031,.047,.05 if strong else .039),
-            (-.059,.019,.061,.061 if strong else .048),
+            (-.059,.019,.061,.057 if strong else .048),
             (-.036,.01,.071,.061),(-.018,.005,.078,.068),
             (.002,0,.081,.065),(.019,-.002,.087,.068),
             (.044,-.007,.086,.07),(.071,-.011,.069,.061),
             (.087,-.014,.042,.038),(.094,-.014,.011,.01)]
     first = len(m.xyz)
     m.loft(head,tint,[(c+v(x,y),depth,width) for y,x,depth,width in rows],
-           80,10,smooth=6)
+           106,10,smooth=8)
     points = np.array(m.xyz[first:])-c
     x,y,z = points.T
     z = abs(z)
@@ -257,15 +283,30 @@ def face(m,head,c,tint,hair,shade,dead=False,jaw=None):
     cheek = bump(-.017,.041,.013,.021)
     hollow = bump(-.04,.046,.017,.024)
     brow = bump(.015+.18*z,.026,.008,.024)
-    relief = (.009*cheek-.012*socket+.007*brow-(.011 if dead else .006)*hollow
-              +.006*bump(-.055,0,.013,.023)+.006*bump(-.079,0,.011,.022)
-              +.013*bump(-.007,0,.026,.009)+.018*bump(-.025,0,.009,.012))
+    # Blend the bridge into the alae, the two philtral columns into the lip
+    # and the cheek mound into a fold curving down to the corner of the mouth.
+    wing = bump(-.028,.01,.005,.006)
+    fold = bump(-.041,.018-.48*(y+.038),.014,.003)
+    lip = bump(-.056,0,.012,.024)
+    relief = ((.006 if strong else .004)*cheek-.011*socket+(.006 if strong else .003)*brow
+              -(.012 if dead else .005)*hollow+.005*lip
+              +(.009 if strong else .006)*bump(-.079,0,.012,.019)
+              -.003*bump(-.066,0,.004,.014)+.0017*bump(-.042,.005,.008,.003)
+              +(.014 if strong else .011)*bump(-.007,0,.026,.009)+.021*bump(-.025,0,.009,.011)
+              +.009*wing-.002*fold+.002*bump(.021,0,.012,.01)
+              -.002*bump(.019,.007,.01,.002))
+    if dead:
+        relief -= .021*bump(-.065,0,.022,.021)
+        y -= .018*bump(-.094,0,.019,.043)
+    elif strong:
+        points[:,2] *= 1+.08*np.exp(-((y+.049)/.032)**2)
     facing = np.clip((x-.027)/.027,0,1)
     x += facing*relief
+    shade_plane = .1*cheek-.61*socket-.24*hollow-.17*fold-.21*bump(-.066,0,.006,.02)
     for i,p in enumerate(points,first):
         k = i-first
         m.xyz[i] = c+p
-        m.colours[i] *= 1+facing[k]*(.16*cheek[k]-.64*socket[k]-.32*hollow[k])
+        m.colours[i] *= 1+facing[k]*shade_plane[k]
         if jaw is not None and p[1]<-.056:
             opening = min(1.,(-.056-p[1])/.022)
             m.bones[i] = (head,jaw,0,0)
@@ -274,42 +315,81 @@ def face(m,head,c,tint,hair,shade,dead=False,jaw=None):
         def q(x,y,z):
             return c+v(x,y,s*z)
         # Recessed eyes taper to both canthi, under a weight-bearing brow.
-        bulb(m,head,q(.066,.003,.029),(.009,.007 if not dead else .012,.015),'241413')
-        bulb(m,head,q(.073,.003,.028),(.003,.0036,.012),shade,10 if dead else LIGHT)
-        bulb(m,head,q(.076,.003,.028),(.001,.003,.002),'1b0e12',10,12)
+        bulb(m,head,q(.065,.003,.029),(.01,.007 if not dead else .013,.015),'281617',10,24)
+        if not dead:
+            bulb(m,head,q(.07,.003,.028),(.006,.0044,.011),'a46a37',10,24)
+            bulb(m,head,q(.075,.003,.027),(.002,.0036,.004),shade,LIGHT,18)
+            bulb(m,head,q(.077,.003,.027),(.0006,.0029,.0015),'1c0c14',10,12)
+            bulb(m,head,q(.0774,.004,.026),.00085,'ffe3b2',LIGHT,10)
         for t in SIDES:
-            path(m,head,[q(.076,.001,.013),q(.076,.002+t*.005,.024),
-                 q(.073,.004+t*.0048,.034),q(.066,.007,.044)],
-                 [.001,.002,.0018,.0006],tint,10,9,6)
-        path(m,head,[q(.089,.013,.01),q(.087,.017,.024),q(.08,.023,.039),
-             q(.067,.021,.054)],[.001,.0035,.003,.0004],hair,10,9,6)
+            scale = 1.94 if dead else 1.
+            line = [q(.076,.001,.013),q(.076,.002+t*.0044*scale,.024),
+                    q(.073,.004+t*.0037*scale,.034),q(.066,.007,.044)]
+            path(m,head,line,[.001,.002,.0018,.0006],tint,10,11,6)
+            path(m,head,[p-.001*t*Y+.0017*X for p in line],
+                 [.0004,.0008,.0006,.00024],hair,10,7,5)
+            path(m,head,[p+.006*t*Y for p in line],
+                 [.0004,.0016,.0011,.00023],tint,10,9,5)
+        for i in range(7):
+            h = i*.00072
+            path(m,head,[q(.086,.011+h,.009),q(.084,.014+h,.024),q(.075,.02+h,.039),
+                 q(.057,.016+h*.44,.054)],[.0005,.0012,.001,.00023],hair,FUR,7,5,tint)
+        path(m,head,[q(.084,.008,.006),q(.092,-.009,.007),q(.099,-.025,.006),
+             q(.093,-.031,.011)],[.001,.003,.004,.001],tint,10,11,6)
         bulb(m,head,q(.091,-.029,.01),(.008,.005,.007),tint)
         bulb(m,head,q(.096,-.032,.009),(.003,.0019,.004),'321518')
-        path(m,head,[q(.095,-.031,.013),q(.084,-.037,.018),q(.078,-.048,.025),
-             q(.072,-.061,.029)],[.001,.002,.002,.0004],tint,10)
+        path(m,head,[q(.092,-.031,.013),q(.083,-.037,.018),q(.076,-.049,.025),
+             q(.069,-.06,.029)],[.001,.0017,.0013,.0004],tint,10)
+        path(m,head,[q(.086,-.035,.004),q(.085,-.042,.005),q(.087,-.049,.007)],
+             [.0006,.0015,.0007],tint,10)
         bulb(m,head,q(-.009,-.011,.066),(.013,.025,.008),tint)
         path(m,head,[q(-.004,-.027,.072),q(-.018,-.015,.075),q(-.019,.01,.075),
              q(-.006,.012,.073),q(-.001,-.003,.071)],[.001,.003,.003,.003,.001],tint,10)
-        if strong:
-            for i in range(3):
-                path(m,head,[q(.084,.025+i*.006,.004),q(.08,.028+i*.006,.022),
-                     q(.068,.03+i*.006,.038)],[.0004,.0009,.00025],hair,10)
+        if not strong:
+            # Swept roots under the crown join the hanging locks at the nape.
+            for i in range(13):
+                a = i/12
+                line = [q(.052-.015*a,.061-.029*a*a,.058*a),
+                        q(.029,.086-.049*a*a,.068*a),
+                        q(-.012,.094-.065*a*a,.074*a),
+                        q(-.061,.074-.055*a*a,.069*a),
+                        q(-.101,.035-.046*a,.068*a),
+                        q(-.122,-.031-.041*a,.063*a)]
+                path(m,head,line,[.003,.009,.012,.014,.017,.007],
+                     'a5988e' if dead else '401e19',FUR,8,3,
+                     'd0c4bd' if dead else '672e23',.71)
         # Sternomastoid reaches from the mastoid to the suprasternal notch.
         path(m,head,[q(-.018,-.029,.052),q(-.028,-.078,.049),
              q(-.014,-.114,.029),q(.006,-.145,.009)],[.004,.012,.009,.002],tint,10,12,5)
-    mouth = c+v(.085,-.067 if dead else -.055)
-    bulb(m,chin,mouth,(.008,.031 if dead else .0027,.025),'1c1018',10,26)
+    mouth = c+v(.081 if dead else .083,-.071 if dead else -.055)
+    bulb(m,chin,mouth,(.008,.031 if dead else .0018,.025),'1c1018',10,32)
     for side in SIDES:
         line = []
         for u in np.linspace(-1,1,25):
-            rise = .032*(1-u*u)**.6 if dead else .003+.002*cos(6*u-3)*(1-u*u)
-            line.append(mouth+v(.006-.012*u*u,side*rise-.003*u*u,.025*u))
-        path(m,head if side>0 else chin,line,[.001+.0025*sin(i*tau/48)**2 for i in range(25)],
-             '87716c' if dead else '712e22' if strong else '803d38',10,9,1)
+            rise = .032*(1-u*u)**.6 if dead else .0039*(1-u*u)**.6
+            peak = .0013*np.exp(-((abs(u)-.28)/.18)**2) if side>0 else 0
+            line.append(mouth+v(.006-.012*u*u,side*rise-.003*u*u+peak,.025*u))
+        path(m,head if side>0 else chin,line,[.0007+.003*sin(i*tau/48)**1.2 for i in range(25)],
+             '87716c' if dead else '822f1d' if strong else '873829',10,12,2,flat=.87)
     if dead:
         for i in range(-3,4):
             p = mouth+v(.006-.0006*i*i,.027-.001*i*i,.0054*i)
-            bulb(m,head,p,(.002,.005,.0025),'d8cbb1',8,10)
+            bulb(m,head,p,(.002,.004+.001*sin(i),.0025),'d8cbb1',8,10)
+            bulb(m,chin,p-v(.002,.052-.0015*i*i),(.002,.003,.0024),'b9a98c',8,10)
+
+
+def fibres(m,b,line,r,seed,base,tip):
+    """Overlapping finer strands follow a swept lock, peeling away near the tips."""
+    for k in range(4):
+        strand = []
+        radii = []
+        for i,p in enumerate(line):
+            t = i/(len(line)-1)
+            a = seed+1.57*k+1.2*sin(4*t+seed*.55)
+            strand.append(p+r*((1-.48*t)*(Y*cos(a)+Z*sin(a))+.42*sin(11*t+a)*Y
+                               -t*t*(.3+1.6*cos(a)**2)*X))
+            radii.append(.00027+r*(.08+.07*sin(k*2)**2)*(1-t)**.74)
+        path(m,b,strand,radii,base,FUR,6,2,tip,.72)
 
 
 def vestments(m,j):
@@ -347,7 +427,8 @@ def vestments(m,j):
             flow = sin(4.79*i)
             line = [p+v(-.037-.518*t-.061*t*i/42,.137*t*flow-.19*t+.049*sin(9*t+i)*t,
                         .131*sin(i)*t+.023*sin(13*t+i)) for t in np.linspace(0,1,13)]
-            path(m,head,line,[.002+.027*(1-k/12)**1.37 for k in range(13)],
+            fibres(m,head,line,.019,i,'867978' if i%2 else 'b5aaa5','dfd4c8')
+            path(m,head,line,[.001+.025*(1-k/12)**1.37 for k in range(13)],
                  '716765' if i%2 else 'b2a7a1',FUR,8,2,'dad2ca',.57)
         hoop(m,head,c+v(.054,.059),X,Z,.086,.011,'633928',13)
         for i in range(16):
@@ -377,6 +458,19 @@ def vestments(m,j):
                            (.07+.009*k)*sin(a)*(.92+.19*t)))
             path(m,head,lip,.008 if k==1 else .014,
                  border if k==1 else hood,METAL if mage else CLOTH,12,1)
+            # Raised interlaced piping rolls over the rim of the cowl.
+            if k==0:
+                for s in SIDES:
+                    braid = []
+                    for t in np.linspace(0,63,253):
+                        h = min(62,int(t))
+                        p = lip[h]+(t-h)*(lip[h+1]-lip[h])
+                        a = tau*t/63
+                        out = v(0,cos(a),sin(a))
+                        braid.append(p+.012*X+s*.003*(sin(28*a)*X+cos(28*a)*out))
+                    path(m,head,braid,.002,border if ghost else 'b3824b',13 if mage else 7,7,1)
+                for p in lip[2:-1:4]:
+                    bulb(m,head,p+.014*X,.0039,border,13 if mage else 7,9)
         if mage:
             for s in SIDES:
                 for i in range(-5,6):
@@ -390,7 +484,9 @@ def vestments(m,j):
                         path(m,head,row,.0038,'d2a475',13,8,1)
         if ghost:
             for s in SIDES:
-                bulb(m,head,opening+v(.04,.014,s*.031),(.005,.007,.006),'62e2ff',LIGHT)
+                bulb(m,head,opening+v(.035,.014,s*.028),(.005,.003,.008),'62e2ff',LIGHT)
+                path(m,head,[opening+v(.04,.011,s*.022),opening+v(.039,.015,s*.031),
+                     opening+v(.036,.024,s*.04)],[.001,.002,.0003],'61b6ba',LIGHT,8,5)
     if ghost:
         for s in SIDES:
             arm = j['Prayer_R' if s>0 else 'Prayer_L']
@@ -403,11 +499,20 @@ def vestments(m,j):
                         cloth,border,True)
             for q in m.xyz[base:]:
                 q[2] += (.14+.064*(1-q[1]))*s
-            bulb(m,arm,wrist,(.036,.037,.039),'858181')
+            bulb(m,arm,wrist,(.032,.035,.041),'858181',10,24)
             for k in range(4):
-                p = wrist+v(.028,.023-.014*k,s*.023)
-                path(m,arm,[p,p+v(.016,.004,-.027*s),p+v(.023,-.01,-.056*s),
-                     p+v(.012,-.022,-.079*s)],[.009,.01,.009,.005],'b5aea9',10)
+                p = wrist+v(.023,.023-.014*k,s*.022)
+                line = [p,p+v(.015,.003,-.024*s),p+v(.021,-.004,-.047*s),
+                        p+v(.018,-.015,-.067*s),p+v(.009,-.026,(-.082+.005*abs(k-1))*s)]
+                path(m,arm,line,[.009,.008,.007,.006,.003],'b5aea9',10,12,5)
+                for i in (1,2):
+                    bulb(m,arm,line[i],.0084-.0008*i,'a9a09b',10,12)
+                path(m,arm,[wrist+v(-.029,.016-.011*k,.055*s),p,line[1]+.005*X],
+                     [.002,.003,.001],'978e88',10,9,6)
+                path(m,arm,[line[3]+.005*X,line[4]+.004*X,line[4]-.006*Y],
+                     [.004,.003,.0004],'877168',16,8,4,'5e4d44')
+            path(m,arm,[wrist+.015*Y,wrist+v(.014,.037,s*.008),wrist+v(.019,.046,-.017*s),
+                 wrist+v(.01,.038,-.038*s)],[.016,.013,.01,.005],'ada19b',10,12,5)
             p = v(.114,.921,s*.119)
             m.vane(chest,p,v(.163,.856,s*.039),.013,X,trim,border,TEAM)
         for i in range(17):
@@ -437,6 +542,16 @@ def embers(m,b,root,size,n,phase=0):
             radii.append(size*(.027+.138*sin(t*3.1))*(1-t**.83)+.0005)
         path(m,b,pts,radii,'ffb11b' if k%3 else 'ffe688',LIGHT if k%3 else CLOTH,
              8,2,'db2c02' if k%2 else 'f8740a',.51)
+        if size>.19:
+            # Thin backward curls bend around the main rising tongue of fire.
+            for j in SIDES:
+                strand = []
+                for i,(p,r) in enumerate(zip(pts,radii)):
+                    t = i/15
+                    drift = size*t**1.6*(.113*sin(12*t+a+j)*X+.048*cos(15*t+a)*Y)
+                    strand.append(p+r*(off*.71+curl*j)+drift-X*size*t*t*.14)
+                path(m,b,strand,np.array(radii)*(.44 if j>0 else .15),
+                     'ffd357',LIGHT,7,2,'ec3f0b',.58)
         if k%2==0:
             strand = [p+r*(off+.32*curl) for p,r in zip(pts,radii)]
             path(m,b,strand,np.array(radii)*.126,IVORY,LIGHT,5,1,'ff6506')
@@ -450,14 +565,16 @@ def flash(m,b,p,q,hue,seed,size=.005):
     line = []
     for i,t in enumerate(np.linspace(0,1,21)):
         k = i*4.77+seed
-        line.append((1-t)*p+t*q+size*(2+6*sin(3.14*t))*
-                    (u*(sin(k*.31)+.32*sin(k*2))+w*(.56*cos(k*.73)+.21*cos(k*4))))
+        line.append((1-t)*p+t*q+size*(.17+2.7*sin(3.14*t))*
+                    (u*(sin(k*.13)+.29*sin(k*2))+w*(.54*cos(k*.73)+.21*cos(k*4))))
     widths = size*(.04+np.sin(np.linspace(.1,3.01,21)))
     path(m,b,line,widths,hue,LIGHT,6,1,'ffeaae' if hue=='ffb42c' else 'ebfaff')
     for i in (6,13):
         g = line[i]
-        path(m,b,[g,g+4*size*(d-u),g+size*(11*d-4*u),g+size*(14*d-10*u),
-             g+size*(19*d-10*u)],size*np.array([.59,.48,.31,.16,.03]),hue,LIGHT,5,1)
+        side = 1 if i==6 else -1
+        fork = [g+size*(d*(13*t+sin(11*t))+side*u*(9*t+.8*sin(7*t))+
+                w*sin(18*t)*.76) for t in np.linspace(0,1,10)]
+        path(m,b,fork,size*np.linspace(.56,.05,10),hue,LIGHT,5,1)
 
 
 def swirl(m,b,c,size,seed,kind):
@@ -607,25 +724,46 @@ def outcrop(m,b,c,r,seed,ice):
 
 
 def fingers(m,b,c,s,paint,field,r,claw=False,open_hand=False):
-    """Opposed thumb and four uneven, individually curved fingers."""
+    """Metacarpal arch, flexing interphalangeal joints and an opposed thumb."""
     size = r/.061
-    bulb(m,b,c,(.061*size,.036*size if open_hand else .077*size,.039*size),paint,field,18)
+    forward = X if open_hand else -Y
+    spread = s*Z if open_hand else X
+    palm = Y if open_hand else -s*Z
+    def q(t,u,w):
+        return c+size*(forward*t+spread*u+palm*w)
+    rows = [(-.054,.031,.024),(-.035,.04,.031),(-.008,.049,.026),
+            (.021,.054,.022),(.041,.051,.019),(.052,.044,.014)]
+    m.loft(b,paint,[(q(t,0,0),size*w,size*h) for t,w,h in rows],
+           22,field,forward,spread,smooth=4)
     for i in range(4):
-        u = (1.5-i)*.025
-        if open_hand:
-            p = c+size*v(.039,-.004,s*u)
-            d = size*v(.074-.005*abs(i-1),.072,.48*s*u)
-            line = [p,p+.57*d-.038*size*Y,p+d-.019*size*Y,p+d+size*v(-.014,.016)]
-        else:
-            p = c+size*v(u,-.049,.011*s)
-            d = size*v(.027+.52*u,-.095+.009*abs(i-1),.36*s*u)
-            line = [p,p+.47*d-.019*size*X,p+d,p+d+size*v(.027,-.016,-.024*s)]
-        path(m,b,line,size*np.array([.016,.014,.011,.006]),paint,field,10,4)
-        bulb(m,b,line[1],size*.014,paint,field,10)
+        u = (.025*i-.038)*(1 if not open_hand else -1)
+        bend = (.009 if i!=1 else 0)+(.018 if i==0 else 0)
+        length = .111-bend
+        curl = .46+.07*i
+        line = [q(.026,.95*u,.002),q(.046,u,.002),q(.046+.43*length,1.26*u,-.005),
+                q(.046+.78*length,1.43*u,.012),q(.044+.91*length,1.51*u,.032),
+                q(.039+.94*length,1.5*u,curl*.079)]
+        radii = size*np.array([.013,.014,.0117,.0105,.009,.006])
+        path(m,b,line,radii,paint,field,14,5,flat=.87)
+        path(m,b,[q(-.04,.5*u,-.02),q(-.014,.66*u,-.025),q(.018,.83*u,-.021),
+             line[1]-.011*size*palm],size*np.array([.001,.0035,.0031,.002]),paint,field,8,4)
+        for k in (1,2,3):
+            bulb(m,b,line[k]-.002*size*palm,radii[k]*.97,paint,field,12)
         if claw:
-            m.spike(b,'3c231a',line[-1]-.01*size*X,line[-1]+size*v(.048,-.018),size*.009,8,9)
-    path(m,b,[c,c+.051*size*X,c+size*v(.083,-.048,-.018*s),
-         c+size*v(.086,-.073,-.04*s)],size*np.array([.026,.018,.015,.007]),paint,field,10,4)
+            p = line[-1]
+            path(m,b,[line[-2],p,p+size*(.018*palm-.008*forward),
+                 p+size*(.036*palm-.029*forward)],size*np.array([.009,.008,.004,.0005]),
+                 '301a14',16,10,5,'b58b63')
+        elif open_hand:
+            path(m,b,[line[-2]-.008*size*forward,line[-2]+.009*size*forward,
+                 line[-1]+.005*size*forward],size*np.array([.003,.007,.004]),'702620',10,10,3,flat=.35)
+    sign = -1 if open_hand else 1
+    line = [q(-.034,.008*sign,.011),q(-.005,.036*sign,.019),q(.019,.063*sign,.026),
+            q(.041,.074*sign,.044),q(.061,.066*sign,.057)]
+    path(m,b,line,size*np.array([.023,.022,.015,.013,.008]),paint,field,15,5)
+    if claw:
+        path(m,b,[line[-2],line[-1],q(.074,.05,.058)],size*np.array([.011,.007,.0006]),
+             '311815',16,10,5,'c18c63')
 
 
 def contours(m,b,p,q,r,kind,paint,lit,finish,lower=False):
@@ -660,6 +798,17 @@ def contours(m,b,p,q,r,kind,paint,lit,finish,lower=False):
             f = r*(cos(a)*u+sin(a)*w)
             line = [p+.82*f,.7*p+.3*q+f,.3*p+.7*q+.92*f,q+.73*f,q+.46*f-.037*Y]
             path(m,b,line,r*np.array([.34,.4,.36,.19,.003]),paint,finish,10,5,lit,.64)
+            # Draw out individual filaments over the muscular bulge. In water
+            # these carry aerated foam, in storm clouds dark banks of vapour.
+            for k in range(3):
+                trail = []
+                for t in np.linspace(0,1,19):
+                    angle = a+.18*k+.31*sin(4*t+i)+.084*cos(13*t+k)
+                    offset = r*(.98+.26*sin(t*4.15)+.061*sin(i+11*t))
+                    trail.append(p+t*(q-p)+offset*(cos(angle)*u+sin(angle)*w))
+                widths = .00035+r*(.126 if k==0 else .026)*np.sin(np.linspace(0,3.14,19))
+                path(m,b,trail,widths,paint if k==0 else lit,finish,7,1,
+                     '9de6d9' if kind=='water' else lit,.71)
             if i%2==0:
                 swirl(m,b,line[1],r*.47,i,kind)
     if kind=='fire':
@@ -719,8 +868,49 @@ def crest(m,head,c,kind,paint,lit,finish):
             trail.append(p)
             widths.append(.0005+r*(.08+.15*sin(i)**2)*sin(3.14*t)**1.17)
         path(m,head,trail,widths,paint,finish,9,2,lit,.68)
+        # Interleaved wakes break up the comb-like edge of the primary crest.
+        for k in SIDES:
+            flow = []
+            for t,p,w in zip(np.linspace(0,1,24),trail,widths):
+                angle = a+.28*sin(8*t+i)
+                flow.append(p+(w+r*(.049+.068*sin(t*11+i)))*v(0,cos(angle),sin(angle))+
+                            r*t**2*v(-.39,.31*cos(t*8+k+i),.29*sin(9*t+k)))
+            path(m,head,flow,np.array(widths)*(.34 if k>0 else .09),
+                 paint,finish,7,2,'bee0d8' if kind=='water' else lit,.65)
         path(m,head,[p+w*d*.73 for p,w in zip(trail,widths)],
              np.array(widths)*.115,lit,finish,6,1,paint)
+
+
+def crags(m,head,c,ice):
+    """Overlapping stone brows, cleaved cheeks, veins and splintered rims."""
+    base,light = ('548dad','bde8fc') if ice else ('392318','784934')
+    field = 15 if ice else 14
+    for s in SIDES:
+        def q(x,y,z):
+            return c+v(x,y,s*z)
+        line = [q(.125,-.014,.003),q(.136,.008,.042),q(.108,.035,.092),
+                q(.031,.055,.116),q(-.073,.049,.097)]
+        path(m,head,line,[.019,.025,.033,.031,.009],base,field,7,3,light,.61)
+        path(m,head,[q(.129,-.058,.01),q(.113,-.054,.05),q(.093,-.035,.093),
+             q(.027,-.004,.122),q(-.075,.019,.121)],[.018,.027,.029,.021,.005],
+             base,field,8,3,light,.63)
+        for k in range(14):
+            a = .051+k*.203
+            d = v(cos(a),0,s*sin(a))
+            t = v(-sin(a),0,s*cos(a))
+            for i in range(3):
+                p = c+d*(.112-.024*i)+Y*(.013+.033*i+.009*sin(k*7+i))
+                r = .024+.021*sin(a*7+i)**2
+                if ice:
+                    direction = unit(.46*d+1.3*Y-.98*X+.18*t)
+                    h = .07+.049*sin(k*7+3*i)**2
+                    m.loft(head,base,[(p-.017*Y,r,r*.75),(p+.42*h*direction,r*.76,r*.63,light),
+                       (p+h*direction,r*.06,r*.04,'f2fcff')],6,15,direction,t)
+                else:
+                    rock(m,head,p,r,5*k+i,False)
+                    for j in range(3):
+                        drift = r*(.71*d+.38*(j-1)*t+.26*Y*sin(k*3+j))
+                        rock(m,head,p+drift,r*.28,j+5*k,False)
 
 
 def incarnate(m,j):
@@ -774,10 +964,26 @@ def incarnate(m,j):
         path(m,head,[v(.009,.896),c-.087*Y,c-.033*Y],[.079,.054,.047],paint,10,22,6)
     else:
         skull = .131 if giant else .109 if kind=='storm' else .074
+        scalp = len(m.xyz)
         m.loft(head,paint,[(c-v(.029,.171),skull*.85,.77*skull),(c-.094*Y,skull*.72,.61*skull),
                    (c+v(.021,-.067),skull*.83,.69*skull),(c+v(.013,-.012),skull*.96,.91*skull),
                    (c+.036*Y,skull,skull,lit),(c+.066*Y,.84*skull,.84*skull),
-                   (c+.09*Y,.52*skull,.51*skull),(c+.1*Y,.23*skull,.22*skull)],24,finish,smooth=4)
+                   (c+.09*Y,.52*skull,.51*skull),(c+.1*Y,.23*skull,.22*skull)],64,finish,smooth=8)
+        # Grow streams directly out of the cranium. Each path is sampled from
+        # the skin so the aura tracks the temple and nape without a visible gap.
+        if kind not in ('earth','ice'):
+            count = 11 if spectral else 19
+            for i in range(count):
+                flow = []
+                for k in range(10,55):
+                    a = tau*i/count+.38*sin(.104*k+2*i)+.1*cos(k*.29+i)
+                    col = round(64*a/tau)%64
+                    p = m.xyz[scalp+64*k+col]
+                    flow.append(p+.002*v(cos(a),0,-sin(a)))
+                widths = .00034+(.0014 if spectral else .0042)*np.sin(np.linspace(0,3.14,len(flow)))**.84
+                path(m,head,flow,widths,lit,finish,7,1,glow if spectral or hot else paint)
+        else:
+            crags(m,head,c,kind=='ice')
     if hot:
         embers(m,head,c-.014*Y,.276,15)
         embers(m,chest,v(-.04,h-.134),.195,8)
@@ -789,7 +995,7 @@ def incarnate(m,j):
             if ice:
                 outcrop(m,head,p,.047,i,True)
             else:
-                rock(m,head,p,.069,i,False)
+                rock(m,head,p,.052,i,False)
         for i in range(21):
             a = 2.4*i
             p = v(-.022+.129*cos(a),.482+(h-.421)*i/21,.162*sin(a))
@@ -831,31 +1037,47 @@ def incarnate(m,j):
         contours(m,arm,a,b,t,kind,paint,lit,finish)
         contours(m,hand,b,palm,t*.91,kind,paint,lit,finish,True)
         if kind in ('earth','ice'):
-            outcrop(m,hand,palm,.13,31,kind=='ice')
+            outcrop(m,hand,palm,.107,31,kind=='ice')
             for i in range(4):
-                p = palm+v(.057,-.049,(i-1.5)*.047)
-                rock(m,hand,p,.053,i,kind=='ice')
+                p = palm+v(.074,-.039,(i-1.5)*.047)
+                for k,offset in enumerate((v(-.024,.045),v(.008,.002),v(.014,-.044),
+                                            v(-.021,-.077))):
+                    rock(m,hand,p+offset,.041-.002*k,i*7+k,kind=='ice')
+                path(m,hand,[p-.016*X,p+.022*X,p+v(.009,-.058),p+v(-.037,-.079)],
+                     [.029,.026,.023,.013],paint,finish,7,3,lit)
                 if kind=='earth':
                     for k in range(3):
                         bulb(m,hand,p+v(.008*k,-.078-.025*k,.003*i),.007-.0017*k,paint,14,9)
+            thumb = palm+v(.006,-.04,-s*.098)
+            for i in range(3):
+                rock(m,hand,thumb+v(.034*i,-.023*i,.014*s*i),.053-.004*i,7*i,kind=='ice')
             if kind=='earth':
-                bulb(m,head,c+v(.137,-.021,.046*s),(.011,.008,.016),glow,LIGHT)
+                # Molten fissures beneath a projecting brow, recessed into the
+                # split face rather than two luminous balls stuck to the stone.
+                path(m,head,[c+v(.135,-.028,.025*s),c+v(.143,-.022,.044*s),
+                     c+v(.132,-.016,.063*s)],[.0007,.0038,.0006],glow,LIGHT,10,5)
         else:
             fingers(m,hand,palm,s,lit,finish,min(.061,t*.69),open_hand=kind=='efreet')
         if spectral or hot or kind=='efreet':
             p = v(r*.76,h-.095,.61*r*s)
             if spectral:
-                for i in range(5):
+                for i in range(4):
                     target = p+v(.008,.028*i-.049,.124*s)
-                    flash(m,chest,v(.179,h-.098),target,glow,i*7,.0023)
+                    flash(m,chest,v(.179,h-.098),target,glow,i*7,.0019)
                 for k in range(3):
                     g = b+side*.086+v(.04,-.062*k)
                     flash(m,hand,g,g+v(.03,.129,.034*s),glow,k,.0027)
-                for k in range(4):
-                    q = a+v(-.111,.079-.171*k,s*.194)
-                    fragment = [q+v(.013*cos(i),.032*sin(.44*i),.011*i*s) for i in range(4)]
-                    path(m,arm,fragment,.006,'958b65',13,6,2)
-                    m.spike(arm,'8f744c',q,q+.024*Y,.016,13,6)
+                # Curved fragments of the ancient armillary surround the arm,
+                # each accompanied by minute slivers of the same broken metal.
+                for k in range(3):
+                    q = a+v(-.082,.071-.194*k,s*.115)
+                    arc = [q+v(.063*sin(t),.056*cos(t),s*.041*sin(t))
+                           for t in np.linspace(-.73,.74,12)]
+                    path(m,arm,arc,[.001+.009*sin(i*3.14/11) for i in range(12)],
+                         'a18d6a',13,8,2,'6d5f48',.6)
+                    for i in (0,8):
+                        p0 = arc[i]+v(.013,.006,s*.008)
+                        m.spike(arm,'8f744c',p0,p0+.012*Y,.005,13,6)
         if kind=='efreet':
             chain = j['Censer'+suffix]
             p = m.joints[chain][2]
@@ -907,7 +1129,17 @@ def incarnate(m,j):
                          p+v(-.083,.062-.029*i,.168*s),p+v(-.167,.067-.041*i,.252*s)],
                          [.006,.007,.003,.001],glow,LIGHT,6,6,'289ba5')
     elif kind not in ('air','efreet'):
-        scalar = .54 if giant else .39
+        if kind=='earth':
+            p = v(.213,h-.077)
+            for i in range(15):
+                angle = tau*i/15
+                d = v(0,cos(angle),sin(angle))
+                g = p+(.054+.009*sin(i*3))*d-.028*X
+                rock(m,chest,g,.032+.018*sin(i*3)**2,i,False)
+            for s in SIDES:
+                path(m,chest,[p+.039*Y,p+v(.001,0,s*.029),p-.044*Y],
+                     [.002,.007,.002],'b85f24',14,8,4,'643221')
+        scalar = .36 if giant else .39
         m.loft(chest,glow,[(p-.123*scalar*Y,.003,.003),
                (p,.046*scalar,.079*scalar),(p+.125*scalar*Y,.003,.003)],8,LIGHT)
     m.vane(chest,v(-.091,.661),v(-.133,.562),.022,-X,lit,paint,TEAM)
@@ -967,6 +1199,19 @@ def artillery(m,j):
         bulb(m,head,q(.103,.016,.06),(.026,.02,.033),'331015')
         bulb(m,head,q(.122,.017,.058),(.012,.008,.021),'ff8721',LIGHT)
         bulb(m,head,q(.133,.017,.058),(.004,.006,.003),'ffda53',LIGHT,10)
+        bulb(m,head,q(.137,.017,.058),(.0015,.006,.0017),'381912',10,12)
+        for t in SIDES:
+            path(m,head,[q(.131,.012,.038),q(.134,.016+t*.007,.055),
+                 q(.128,.022+t*.005,.072),q(.113,.029,.081)],
+                 [.0017,.004,.004,.001],shade,10,10,5,paint)
+        # Horn sheaths diminish into low ridges over the ears and spine.
+        for i in range(15):
+            h = i/14
+            p = q(.049-.211*h,.051-.102*h*h,.089+.041*h+.01*sin(i*7))
+            line = [p,p+v(-.028,.012,.011*s),p+v(-.054,.021,.015*s),
+                    p+v(-.082-.017*sin(i*2),.044,.021*s)]
+            path(m,head if i<6 else chest,line,[.013,.018,.009,.0004],paint,16,10,4,shade)
+            fibres(m,head if i<6 else chest,line,.01,i,shade,'b35234')
         path(m,head,[q(.119,.021,.009),q(.115,.037,.055),q(.087,.054,.084),
              q(.026,.07,.111),q(-.04,.082,.122)],[.016,.02,.017,.014,.002],lit,10,14,5,paint)
         path(m,head,[q(.119,-.011,.036),q(.113,-.009,.076),q(.061,.007,.107),
@@ -989,16 +1234,26 @@ def artillery(m,j):
                  [.001,.004,.006,.001],lit,10,8,6,paint)
         horn(m,head,q(.016,.052,.077),s,.219 if large else .106,
              .042 if large else .031,.234 if large else .16)
+        # A scalloped gum line seats each root under the lip.
+        for bone,height in ((head,-.033),(jaw,-.081)):
+            gum = [q(.081+.084*cos(a),height+.014*sin(a)+.002*sin(30*a),.084*sin(a))
+                   for a in np.linspace(0,1.67,48)]
+            path(m,bone,gum,.0075,'732423',10,10,1,shade)
+            path(m,bone,[p+v(.002,.006 if bone==head else -.006,.003*s) for p in gum],
+                 .006,paint,10,10,1,shade)
         # Stagger the lower teeth so the two rows interlock.
         for i in range(8):
             a = .105+i*.211
             d = v(cos(a),0,s*sin(a))
             u = c+v(.081,-.037+.014*sin(a))+.084*d
             l = c+v(.081,-.077+.013*sin(a))+.08*v(cos(a-.09),0,s*sin(a-.09))
-            h = .046 if i==4 else .017+.009*sin(2*i)**2
+            h = .043 if i==4 else .016+.01*sin(2*i+.25*s)**2
             for b,p,k in ((head,u,-1),(jaw,l,1)):
-                path(m,b,[p-k*.009*Y,p,p+k*h*.51*Y+.004*d,p+k*h*Y-.004*d],
-                     [.006,.007,.004,.00032],'9a6840',16,9,3,'f3d9aa')
+                root = p+.002*d
+                reach = h*(1 if k<0 else .8)
+                path(m,b,[root-k*.009*Y,root,root+k*reach*.51*Y+.004*d,
+                     root+k*reach*Y-.003*d+.002*sin(i+s)*X],
+                     [.006,.007,.004,.00032],'9a6840',16,12,4,'f3d9aa')
         path(m,jaw,[q(.087,-.103,.036),q(.122,-.134,.028),q(.133,-.177,.036)],
              [.035,.017,.001],shade,16,10,5,'b48566')
         # Serratus and oblique muscles crossing the ribs.
@@ -1030,15 +1285,33 @@ def artillery(m,j):
         contours(m,arm,elbow,hand,.049,'demon',paint,lit,10)
         bulb(m,arm,hand,(.052,.045,.038),paint)
         for k in range(5):
-            t = (k-2)*.35
-            d = v(cos(t),sin(t),0)
-            p = hand+.034*d
-            line = [p,p+.051*d+.014*Y,p+.091*d+.026*Y-.024*s*Z,p+.104*d-.046*s*Z]
-            if not hold:
-                line = [p,p+.055*d,p+.096*d-.018*Y,p+.11*d-.069*Y]
-            path(m,arm,line,[.019,.015,.013,.008],paint,10,12,4,lit)
-            path(m,arm,[line[-2],line[-1],line[-1]-.034*Y-.012*s*Z],
-                 [.011,.009,.001],shade,16,9,4,'dba57d')
+            if hold:
+                # The thumb and fingers curl around opposite sides of the actual
+                # projectile, sharing its release joint without moving its pivot.
+                radius = .127 if large else .079
+                axis = unit(hand-ball)
+                across = unit(np.cross(axis,X))
+                tangent = np.cross(across,axis)
+                delta = (k-1.5)*.37
+                finger = (cos(delta)*tangent+sin(delta)*across) if k<4 else -.7*tangent-.71*across
+                span = 1.21-.06*abs(k-1.5)
+                line = [hand+.017*finger]
+                for a in (.28,.61,.90,1.14):
+                    ang = a*span
+                    line.append(ball+(radius+.011)*(cos(ang)*axis+sin(ang)*finger))
+                tip = line[-1]+.028*(cos(ang)*finger-sin(ang)*axis)
+            else:
+                d = v(cos((k-2)*.32),sin((k-2)*.32),0)
+                p = hand+.034*d
+                reach = .118-.009*abs(k-2)
+                line = [p,p+.21*reach*d,p+.5*reach*d,p+.86*reach*d-.018*Y,
+                        p+reach*d-.052*Y]
+                tip = line[-1]-v(.017,.041,.013*s)
+            path(m,arm,line,[.019,.016,.014,.011,.008],paint,10,14,5,lit)
+            for i in (1,2,3):
+                bulb(m,arm,line[i],.018-.0017*i,paint,10,12)
+            path(m,arm,[line[-2],line[-1],.5*(line[-1]+tip)+.004*X,tip],
+                 [.011,.009,.006,.0006],shade,16,12,4,'dba57d')
         if large:
             u = unit(hand-elbow)
             w = unit(np.cross(Z,u))
@@ -1165,6 +1438,7 @@ def brood(m,j):
                     q(-.142+k*.34,-.127,.079*sin(a)+k*.38),
                     q(-.191+k*.72,-.196,.099*sin(a)),q(-.236,-.225+k,.087*sin(a)),
                     q(-.333+k,-.286,.106*sin(a)+.19*k),q(-.422+k,-.309+k,.131*sin(a))]
+            fibres(m,head,line,.021,i,'472120' if i%2 else '36201a','803d2f')
             path(m,head,line,[.019,.025,.023,.017,.012,.008,.001],
                  '2b1817' if i%2 else '4d2620',FUR,10,4,'723822',.59)
         # Overlapping chitin around the ribs with polished bevels.

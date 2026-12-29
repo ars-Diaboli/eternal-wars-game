@@ -128,6 +128,8 @@ Add `--busts` for face and shoulder comparisons. This camera fits the vertices
 weighted to the head joint and renders one actor at a time to keep neighbouring
 weapons and wings out of the frame. Check full figures as well to judge head
 size, neck placement and the balance of shoulders, waist and legs.
+Use `--hands` for a close view of the posed right grip or talon. Inspect it
+from both sides and during the strike to check the weapon contact.
 
 Check the game and editor from the adventure camera after changing meshes or joints. The editor
 fixture loads the full catalogue. The two game fixtures include a repeated archer and both camera turns.

@@ -901,6 +901,7 @@ def bear_limbs(m, s, coat, elder):
                             (.52*root+.48*bend, .171, .132), (bend, .127, .116, coat, leg)],
                21 if m.detail else 11, FUR, -Y, X)
         if m.detail:
+            fauna.shoulder_ruff(m, limb, root, bend, s, coat, elder and front)
             fauna.bear_paw(m, leg, bend, foot, s, front, elder, fur, coat)
             continue
         m.loft(leg, fur, [(bend-.13*(foot-bend), .106, .11, coat),
@@ -1358,6 +1359,18 @@ def lizardfolk(name, detail=False):
                 m.vane(thigh, q, q+v(.032-.043*i,-.192+.023*cos(i),.046*s),
                        .043, z, BELT, REED, CLOTH, .55)
         if detail:
+            # Round the elbow into the upper arm. Its rotating side follows the
+            # existing arm channel, leaving both spear grips on the same axis.
+            m.loft(arm,paint,[(elbow-.054*Y,.021,.027),(elbow-.031*Y,.053,.05),
+                              (elbow,.063,.059),(elbow+.041*Y,.055,.051),
+                              (elbow+.065*Y,.03,.031)],18,SCALE,smooth=3)
+            for i in range(6):
+                q=elbow+(.044+.114*i)*(fist-elbow)
+                for j in range(4):
+                    a=(j-1.5)*.51+.21*(i%2)
+                    n=cos(a)*z+sin(a)*unit(np.cross(z,fist-elbow))
+                    sculpt.scute(m,arm,q+(.052+.009*sin(1.05*i))*n,n,fist-elbow,
+                                 .027,.019,paint,'725535' if caster else '51683f',n=10)
             tribe.wrist(m, arm, fist, elbow, paint, s, caster, warrior, doctor)
         else:
             m.tube(arm, BELT, .41*elbow+.59*fist, .143*elbow+.857*fist, .064, .054)

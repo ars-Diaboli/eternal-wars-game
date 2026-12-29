@@ -83,104 +83,104 @@ def vein(m, joint, axis, path):
 
 
 def grotesque(m, head, jaw, c, black, stone, rim, dark):
-    # Recess the sockets in the stone, meeting the nasal bridge at a glabella.
-    # This continuous mask replaces the round separate planes of the cheek.
-    rows = [(-.123,.042,.063,.056,dark),(-.097,.03,.096,.089,stone),
-            (-.079,.024,.12,.099,stone),(-.058,.019,.132,.107,stone),
-            (-.039,.014,.134,.122,stone),(-.025,.01,.131,.126,rim),
-            (-.009,.008,.125,.12,stone),(.009,.007,.128,.116,dark),
-            (.023,.006,.136,.121,stone),(.043,.002,.137,.126,stone),
-            (.069,-.01,.126,.118,stone),(.09,-.017,.11,.102,stone),
-            (.107,-.024,.09,.078,stone),(.12,-.032,.053,.041,stone),
-            (.124,-.031,.016,.018,stone)]
+    # The upper lip, nose, cheeks, brow, temples and occiput are one shell.
+    # Shape the bony ridges and cut the folds in the same surface.
+    rows = [(-.082,.065,.115,.071,dark),(-.079,.059,.13,.076,stone),
+            (-.074,.042,.149,.084,stone),(-.068,.034,.15,.095,stone),
+            (-.055,.019,.147,.108,stone),(-.039,.014,.134,.122,stone),
+            (-.025,.01,.131,.126,stone),(-.009,.008,.125,.12,stone),
+            (.009,.007,.128,.116,dark),(.023,.006,.136,.121,stone),
+            (.043,.002,.137,.126,stone),(.069,-.01,.126,.118,stone),
+            (.09,-.017,.11,.102,stone),(.107,-.024,.09,.078,stone),
+            (.12,-.032,.053,.041,stone),(.124,-.031,.016,.018,stone)]
     start = len(m.xyz)
-    m.loft(head,stone,[(c+v(x,h),d,w,col) for h,x,d,w,col in rows],68,STONE,smooth=4)
+    m.loft(head,stone,[(c+v(x,h),d,w,col) for h,x,d,w,col in rows],136,STONE,smooth=7)
     skull = np.array(m.xyz[start:])-c
     x,h,z = skull.T
     z = np.abs(z)
     def plane(y, width, mid, depth):
         return np.exp(-((h-y)/width)**2-((z-mid)/depth)**2)
-    socket = plane(.002+.24*(z-.064),.021,.067,.039)
-    fold = plane(.04+.27*(z-.064),.017,.061,.048)
-    cheek = plane(-.025+.26*(z-.074),.021,.081,.063)
-    bridge = plane(.004,.061,0,.033)
-    x += np.clip(x/.07,0,1)*(.033*bridge+.026*fold+.03*cheek-.034*socket)
+    facing = np.clip(x/.065,0,1)
+    eye = .002+.24*(z-.064)
+    socket = plane(eye,.019,.065,.037)
+    lid = plane(eye-.015,.0045,.065,.034)
+    arch = plane(eye+.029,.019,.065,.069)
+    cheek = plane(-.025+.26*(z-.074),.016,.087,.048)
+    bridge = plane(.002,.059,0,.03)
+    nose = plane(-.043,.021,0,.024)
+    nasal_fold = plane(-.045,.013,.037,.014)
+    frown = plane(.051,.031,.013+.37*(h-.034),.006)
+    snarl = plane(-.057,.022,.053-.56*(h+.053),.005)
+    x += facing*(.034*bridge+.049*arch+.037*cheek-.036*socket+.011*lid+
+                 .051*nose+.029*nasal_fold-.013*frown-.013*snarl)
+    # Pinch the bridge and broaden the lip into the masseter before turning
+    # the corners down. Avoid flat parallel rows along the mouth.
+    x += facing*plane(-.074,.016,.061,.027)*.014
+    x -= facing*(.006*plane(.067+.24*z,.004,.039,.037)+
+                 .004*plane(.077+.23*z,.003,.035,.038)+
+                 .008*plane(eye-.023,.004,.074,.032))
+    h -= np.exp(-((h+.081)/.038)**2)*(.018*(z/.084)**2+.013*np.clip((.09-x)/.09,0,1))
     m.xyz[start:] = list(skull+c)
 
-    # Recessed mouth cut between the snarl and a pointed lower jaw.
-    m.loft(jaw, CAVITY, [(c+v(.105,-.121),.063,.052), (c+v(.1,-.101),.082,.071),
-                          (c+v(.098,-.084),.085,.08), (c+v(.082,-.064),.082,.069)], 26, STONE)
-    m.loft(jaw, stone, [(c+v(.141,-.161),.012,.013,dark),(c+v(.134,-.15),.026,.028),
-                        (c+v(.119,-.135),.051,.045),(c+v(.103,-.113),.075,.068,rim),
-                        (c+v(.117,-.102),.065,.069),(c+v(.126,-.094),.056,.061,dark)],
-           32,STONE,smooth=3)
-    m.loft(head,stone,[(c+v(.127,-.081),.049,.056,dark),(c+v(.129,-.073),.058,.071),
-                       (c+v(.121,-.061),.064,.074),(c+v(.112,-.043),.069,.059),
-                       (c+v(.118,-.031),.055,.046)],30,STONE,smooth=3)
-    m.loft(head,stone,[(c+v(.177,-.061),.016,.016,dark),(c+v(.17,-.05),.038,.029),
-                       (c+v(.166,-.035),.044,.034,rim),(c+v(.15,-.013),.04,.024),
-                       (c+v(.136,.008),.028,.019),(c+v(.122,.032),.019,.02)],
-           24,STONE,smooth=3)
+    m.loft(jaw,CAVITY,[(c+v(.105,-.121),.063,.052),(c+v(.1,-.101),.082,.071),
+           (c+v(.098,-.084),.085,.08),(c+v(.082,-.064),.082,.069)],36,STONE)
+    start = len(m.xyz)
+    m.loft(jaw,stone,[(c+v(.157,-.163),.006,.009,dark),(c+v(.14,-.146),.029,.03),
+           (c+v(.106,-.128),.076,.054),(c+v(.083,-.115),.102,.079),
+           (c+v(.084,-.103),.096,.089),(c+v(.089,-.096),.099,.089),
+           (c+v(.107,-.09),.074,.072,dark)],80,STONE,smooth=6)
+    chin = np.array(m.xyz[start:])-c
+    x,h,z = chin.T
+    z = np.abs(z)
+    h -= .015*(z/.085)**2*np.exp(-((h+.09)/.024)**2)
+    h += .042*np.clip((.112-x)/.091,0,1)**2
+    h += .004*plane(-.095,.016,.06,.02)
+    x += .014*plane(-.104,.017,.058,.024)-.006*plane(-.124,.016,0,.006)
+    m.xyz[start:] = list(chin+c)
     for s in SIDES:
         eye = c+v(.112,.001,.064*s)
-        spindle(m,head,CAVITY,eye+v(.025,-.009,-.038*s),eye+v(-.046,.012,.048*s),
-                .015,.022,10,across=Y)
-        spindle(m,head,'95defc' if black else '635d5a',eye+v(.024,-.007,-.021*s),
-                eye+v(-.012,.008,.027*s),.007,.011,9,LIGHT if black else STONE,Y)
+        spindle(m,head,CAVITY,eye+v(.026,-.008,-.034*s),eye+v(-.039,.012,.043*s),
+                .013,.019,10,across=Y)
+        spindle(m,head,'95defc' if black else '635d5a',eye+v(.031,-.005,-.022*s),
+                eye+v(-.011,.008,.024*s),.009,.014,9,LIGHT if black else STONE,Y)
         if not black:
-            m.oval(head,CAVITY,eye+v(.013,.001,0),(.005,.006,.006),8,STONE)
-        # An overhang projects past each slit and continues into the folded ear.
-        sweep(m,head,stone,[c+v(.141,.012,.01*s),c+v(.14,.02,.031*s),
-              c+v(.123,.032,.066*s),c+v(.085,.044,.107*s),c+v(.018,.04,.133*s),
-              c+v(-.025,.046,.16*s)],[.01,.019,(.019,.03),(.022,.028),.02,.004],
-              10,edge=rim,across=Y)
-        sweep(m,head,stone,[c+v(.144,-.016,.031*s),c+v(.128,-.017,.059*s),
-              c+v(.101,-.008,.092*s),c+v(.066,.001,.118*s),c+v(.035,.005,.12*s)],
-              [.005,.009,.012,.014,.006],8,edge=rim,across=Y)
-        sweep(m,head,stone,[c+v(.159,-.056,.05*s),c+v(.129,-.046,.085*s),
-              c+v(.093,-.035,.112*s),c+v(.014,-.015,.124*s)],
-              [.012,.017,.024,.013],8,edge=rim,across=Y)
-        sweep(m,jaw,stone,[c+v(.015,-.036,.1*s),c+v(.017,-.079,.091*s),
-              c+v(.052,-.106,.084*s),c+v(.126,-.137,.034*s)],
-              [.023,(.041,.034),(.036,.024),.014],10,edge=dark)
-        # Hooked nostrils with a recessed opening under the curled outer rim.
-        sweep(m,head,stone,[c+v(.177,-.057,.017*s),c+v(.186,-.039,.032*s),
-              c+v(.172,-.033,.046*s),c+v(.16,-.05,.049*s),c+v(.151,-.061,.057*s)],
-              [.009,.014,.014,.012,.005],8,edge=rim)
-        m.oval(head,CAVITY,c+v(.187,-.049,.032*s),(.009,.008,.011),10,STONE)
-        for i in range(3):
-            p = c+v(.143-.014*i,.041+.016*i,.018*s)
-            sweep(m,head,stone,[p-.016*s*Z,p+.003*X,p+v(-.018,.015,.038*s)],
-                  [.003,.005,.001],6,edge=rim)
-        # Both corners fall away from the muzzle, with longer lateral canines.
-        for bone,y,k in ((head,-.073,.183),(jaw,-.097,.18)):
-            lip = [c+v(k-.061*t*t,y-.013*t*t,.079*t*s) for t in (0,.29,.55,.72,.86,1)]
-            sweep(m,bone,stone,lip,[.006,.007,.008,.01,.011,.008],7,edge=rim)
+            m.oval(head,CAVITY,eye+v(.023,.001,0),(.005,.007,.006),10,STONE)
+        # Bridge the brow to the root of the ear with a blade of stone.
+        sweep(m,head,stone,[c+v(.128,.029,.081*s),c+v(.101,.037,.107*s),
+              c+v(.049,.04,.123*s),c+v(-.012,.05,.144*s)],
+              [.009,(.013,.018),(.012,.024),.006],10,edge=rim,across=Y)
+        sweep(m,jaw,stone,[c+v(.023,-.028,.089*s),c+v(.029,-.071,.083*s),
+              c+v(.065,-.093,.079*s),c+v(.112,-.118,.052*s)],
+              [.021,(.043,.033),(.036,.024),.017],10,edge=dark)
+        # Undercut the nostril at the flare of the nose.
+        m.oval(head,CAVITY,c+v(.191,-.05,.031*s),(.005,.006,.009),10,STONE)
+        sweep(m,head,stone,[c+v(.191,-.055,.017*s),c+v(.193,-.043,.029*s),
+              c+v(.183,-.038,.042*s),c+v(.175,-.051,.045*s)],
+              [.003,.006,.007,.003],7)
         for j in range(5):
             f = (j+.5)/5
-            p = c+v(.18-.061*f*f,-.074-.013*f*f,.079*s*f)
-            length = .027 if j == 3 else .014+.004*(j % 2)
+            p = c+v(.184-.059*f*f,-.075-.016*f*f,.073*s*f)
+            length = .027 if j == 3 else .018+.004*(j%2)
             sweep(m,head,rim,[p,p+v(.003,-.008),p+v(-.002,-length)],
                   [.008,.006,.001],6)
-            q = p+v(-.006,-.025,.005*s)
-            m.spike(jaw,rim,q,q+.012*Y,.006,STONE,7)
-        # Recessed cup bounded by a folded rim. The top continues into a pointed ear.
-        rim_path = [c+v(x, y, z*s) for x, y, z in
-                    [(.042, .035, .097), (-.018, .061, .15), (-.137, .111, .226),
-                     (-.082, .049, .201), (-.043, -.011, .166), (.008, -.038, .116),
-                     (.038, -.027, .096)]]
-        sweep(m, head, stone, rim_path, [.023, .019, .003, .014, .016, .021, .018], 7, edge=rim)
-        center = c+v(-.037, .021, .146*s)
-        first = m.point(head, center, dark, STONE)
-        m.point(head, center-.029*X, stone, STONE)
-        for p in rim_path:
-            m.point(head, p, stone, STONE)
-        for j in range(len(rim_path)):
-            a, b = first+2+j, first+2+(j+1) % len(rim_path)
-            if s > 0:
-                a, b = b, a
-            m.tris.extend([(first, a, b), (first+1, b, a)])
-        m.vane(head, rim_path[-2], rim_path[1], .016, X, dark, rim, STONE, .9)
+            q = p+v(-.005,-.023,.005*s)
+            m.spike(jaw,rim,q,q+.013*Y,.006,STONE,7)
+        # A cupped auricle. Turn a second fold down towards the ear canal.
+        route = [(.027,-.02,.105,.038,.024),(-.008,.009,.139,.043,.027),
+                 (-.048,.033,.166,.037,.024),(-.096,.065,.205,.02,.014),
+                 (-.16,.086,.222,.002,.002)]
+        path = [c+v(x,y,s*z) for x,y,z,_,_ in route]
+        sweep(m,head,stone,path,[(a,b) for _,_,_,a,b in route],15,across=Y)
+        axis = unit(v(.65,-.08,s))
+        sweep(m,head,dark,[p+axis*d for p,d in zip(path,[.015,.021,.022,.012,0])],
+              [(.017,.007),(.034,.009),(.029,.008),(.013,.005),.001],10,across=Y)
+        for side in (-1,1):
+            fold = [p+axis*d+a*side*Y for p,d,a in
+                    zip(path,[.02,.026,.027,.014,0],[.02,.035,.031,.017,0])]
+            sweep(m,head,stone,fold,[.011,.012,.008,.005,.001],8,edge=rim)
+        sweep(m,head,stone,[path[0]+axis*.019,path[1]+axis*.032-Y*.017,
+              path[2]+axis*.034-Y*.011,path[3]+axis*.017],
+              [.008,.009,.007,.002],7,edge=rim)
         # The lower rank has chipped, inward-turning hooks. The black rank
         # has long swept horns with a second curve near each tip.
         horn = c+v(.005, .068, s*.07)
@@ -192,32 +192,69 @@ def grotesque(m, head, jaw, c, black, stone, rim, dark):
         path = [horn]+[horn+v(x, y, s*z) for x, y, z in route]
         radii = [.061, .058, .052, .043, .033, .021, .012, .001] if black else [
                  .06, .053, .048, .037, .026, .016, .002]
-        sweep(m, head, stone, path, radii, 12, edge=rim)
-        for i in (1, 2, 3):
-            p, q = path[i-1], path[i]
-            m.tube(head, stone, p*.16+q*.84, q, radii[i]+.003, radii[i]+.002, 18, STONE)
+        sweep(m, head, stone, path, radii, 18, edge=rim)
+
 
 
 def talons(m, joint, palm, s, stone, rim, dark, front):
-    m.loft(joint, stone, [(palm+v(.049, -.081), .108, .096, dark),
-                          (palm+v(.05, -.062), .124, .103),
-                          (palm+v(.041, -.027), .122, .11), (palm+v(.02, .006), .084, .089),
-                          (palm+.043*Y, .061, .071)], 22, STONE, smooth=3)
-    for i in (-1.5, -.5, .5, 1.5):
-        d = i*s
-        tip = palm+v(.167-.021*abs(i), -.04, .066*d)
-        start = palm+v(.031, .022, .033*d)
-        middle = tip+v(-.054, .011, -.013*d)
-        sweep(m, joint, stone, [start, middle-.016*X, middle, middle+.022*X, tip-.015*X, tip],
-              [.023, .033, .039, .035, .029, .031], 8, edge=rim)
-        sweep(m, joint, dark, [tip-.005*X, tip+v(.026, .003), tip+v(.05, -.013),
-                               tip+v(.061, -.036), tip+v(.065, -.05, .006*d)],
-              [.023, .025, .017, .008, .001], 7, edge=rim)
+    """A load-bearing heel, fanned metacarpals and knuckles ahead of the wrist."""
+    m.loft(joint,stone,[(palm+v(.029,-.084),.079,.062,dark),
+        (palm+v(.039,-.079),.099,.078),(palm+v(.051,-.063),.109,.091),
+        (palm+v(.059,-.041),.108,.099),(palm+v(.051,-.019),.083,.084),
+        (palm+v(.019,.004),.069,.076),(palm+v(-.005,.029),.053,.054),
+        (palm+v(-.018,.06),.039,.044)],32,STONE,smooth=3)
+    for i,offset in enumerate((-.091,-.031,.032,.09)):
+        spread = s*offset
+        tip = palm+v((.14,.165,.159,.129)[i],-.044,spread)
+        root = palm+v(-.009,.034,.39*spread)
+        knuckle = tip+v(-.04,.022,-.137*spread)
+        # Descending tendons crest the joint at the back of each digit.
+        sweep(m,joint,stone,[root,root+v(.041,-.015,.15*spread),
+              knuckle+v(-.03,.005,-.1*spread),knuckle,tip-.018*X,tip,tip+.018*X],
+              [(.013,.026),(.024,.024),(.028,.03),(.032,.036),(.026,.036),
+               (.029,.035),(.021,.027)],9,edge=rim)
+        sweep(m,joint,stone,[root+v(-.009,.017),root+v(.041,.003,.151*spread),
+              knuckle+v(-.036,.033,-.124*spread),knuckle+Y*.031,tip+Y*.026],
+              [.004,.01,.009,.006,.003],6,edge=rim)
+        # Cast each talon with a raised ridge and a dark cuticle.
+        start = len(m.xyz)
+        sweep(m,joint,dark,[tip,tip+v(.013,.003),tip+v(.024,.004),
+              tip+v(.042,-.005),tip+v(.054,-.02),tip+v(.061,-.045,.076*spread)],
+              [(.027,.027),(.026,.026),(.022,.023),(.016,.017),(.01,.012),.001],
+              10,edge=rim,across=Y)
+        p = np.array(m.xyz[start:])-tip
+        p[:,1] += .005*np.exp(-(p[:,2]/.005)**2)*np.clip(p[:,1]/.014,0,1)
+        m.xyz[start:] = list(p+tip)
+        seam = [tip+v(.008,.028*sin(t),.027*cos(t)) for t in np.linspace(-.3,3.54,8)]
+        sweep(m,joint,stone,seam,[.003,.004,.005,.006,.006,.005,.004,.003],5,edge=rim)
     if front:
-        thumb = palm+v(.043, -.034, -.078*s)
-        sweep(m, joint, stone, [thumb, thumb+v(.028, .007, -.042*s),
-              thumb+v(.075, .002, -.071*s), thumb+v(.114, -.021, -.077*s),
-              thumb+v(.117, -.056, -.076*s)], [.032, .034, .03, .019, .002], 7, edge=rim)
+        thumb = palm+v(.034,-.029,-.077*s)
+        sweep(m,joint,stone,[thumb,thumb+v(.023,.011,-.038*s),
+              thumb+v(.051,.008,-.053*s),thumb+v(.068,-.008,-.057*s)],
+              [.029,.031,.027,.02],9,edge=rim)
+        sweep(m,joint,dark,[thumb+v(.057,0,-.055*s),thumb+v(.08,-.003,-.063*s),
+              thumb+v(.105,-.023,-.067*s),thumb+v(.112,-.057,-.069*s)],
+              [.017,.019,.011,.002],8,edge=rim)
+
+
+def tool_marks(m, black):
+    """Sample the same fractured rock at seams shared by independent carvings."""
+    points = np.asarray(m.xyz)
+    # Obsidian takes long angular flakes. Old limestone pits more evenly.
+    mask = np.array([f[0]==STONE for f in m.finish])
+    p = points[mask]
+    rock = np.zeros(len(p))
+    for scale,amp in ((42,.52),(86,.33),(164,.15)):
+        x,y,z = p.T*scale
+        chips = np.sin(2.4*x+1.6*y-z)+np.sin(y+2*z-.7*x)+np.cos(2.6*z-1.6*y+1.5*x)
+        rock += amp*(np.abs(chips)-1 if black else chips*.63)
+    pigment = np.array(m.colours)
+    pigment[mask] *= np.clip(1+rock*(.41 if black else .31),.48,1.58)[:,None]
+    m.colours = list(pigment)
+    # A position-dependent vector keeps intersecting planes moving together.
+    relief = (.0026 if black else .0019)*np.clip(p[:,1]/.09,0,1)*rock
+    points[mask] += relief[:,None]*np.sin(p[:,[2,0,1]]*44+p*22)
+    m.xyz = list(points)
 
 
 def stone_wings(m, wing, fan, s, black, stone, rim, dark):
@@ -396,6 +433,9 @@ def stone_sentinel(m, spine, c, head, jaw, limbs, tail, black):
     sweep(m, tail, stone, [v(-.162, .312), v(-.273, .191), v(-.337, .133),
           v(-.47, .08), v(-.565, .077), v(-.662, .101), v(-.723, .158)],
           [.088, .076, .065, .053, .044, .024, .004], 11, edge=rim)
+
+
+    tool_marks(m, black)
 
 
 # The iron set has flared rolled lips and exposed rivets. The silver set has
@@ -784,16 +824,154 @@ def sword(f, grip, hand, d, across, normal):
         f.foliage(grip, guard+.051*s*normal, s*normal, .104, rise=d)
 
 
+def visor(f, head):
+    """Two forged shells with a real ocular cut. The enchanted suit's
+    pointed bevor has a continuous open throat below the bridge."""
+    m, royal = f.m, f.royal
+    c = v(.031,1.063)
+    plate, gold = f.plate, f.trim
+    edge = gold if royal else plate
+    f.shell(head,c,[(-.125,.094,.1,CAVITY),(-.097,.103,.106,CAVITY),
+            (.033,.109,.106,CAVITY),(.072,.093,.092,CAVITY)],n=64)
+    slope = -.03 if royal else 0
+    f.shell(head,c,[(.017,.107,.106,CAVITY),(.017,.119,.116,f.dark),
+            (.018,.126,.122,edge),(.021,.129,.124,edge),
+            (.026,.13,.125,f.bright if royal else plate),(.033,.13,.125,edge),
+            (.036,.129,.124,edge),(.038,.127,.123,plate),
+            (.053,.125,.121,plate),(.07,.121,.118,plate),(.085,.115,.111,plate),
+            (.104,.102,.098,plate),(.12,.085,.081,plate),(.132,.066,.062,plate),
+            (.14,.045,.043,plate),(.145,.022,.021,plate),(.146,.008,.008,plate)],
+            slope,.017 if royal else 0,n=96)
+    def cheek(angle,t,r):
+        front = max(0,cos(angle))
+        d = .13+.011*front**6 if royal else .128
+        rise = min(1,max(0,(abs(angle)-.79)/.094))
+        h = -.116+(.111+.041*rise)*t+slope*front**6
+        return c+v((d+r-.003*t)*cos(angle),h,(.127+r-.006*t)*sin(angle))
+    gap = .197 if royal else 0
+    profile = [(0,-.013,f.dark),(0,0,edge),(.025,.003,edge),(.061,.003,edge),
+               (.088,.002,edge),(.107,.001,plate),(.24,0,plate),(.55,0,plate),
+               (.82,0,plate),(.936,0,plate),(.947,.001,edge),(.989,.001,edge),
+               (1,0,edge),(1,-.005,f.dark),(1,-.017,CAVITY)]
+    start = len(m.xyz)
+    n = 120
+    for i,angle in enumerate(np.linspace(gap,tau-gap,n+1)):
+        a = angle if angle<=tau/2 else angle-tau
+        for t,r,color in profile:
+            m.point(head,cheek(a,t,r),color,f.mat)
+        if i:
+            m.join(start+(i-1)*len(profile),len(profile))
+    for j in range(1,len(profile)-1):
+        end = start+n*len(profile)
+        m.tris.extend([(start,start+j+1,start+j),(end,end+j,end+j+1)])
+    for s in SIDES:
+        # Riveted pivot pin and washer on either temple.
+        p = cheek(1.38*s,.566,.001)
+        axis = unit(v(.21,0,s))
+        m.loft(head,edge,[(p+axis*h,r,r,color) for h,r,color in [
+            (-.005,.014,f.dark),(.001,.014,f.dark),(.002,.012,edge),
+            (.004,.012,edge),(.005,.009,plate),(.006,.007,f.dark)]],
+            28,f.mat,axis,Y)
+        f.boss(head,p+.005*axis,axis,.007)
+        for i in range(4):
+            a = s*(.6+.64*i)
+            f.boss(head,cheek(a,.25,0),v(cos(a),0,sin(a)),.004)
+        if royal:
+            rail = [cheek(gap*s,t,.002) for t in (0,.032,.29,.58,.96,1)]
+            sweep(m,head,gold,rail,[.005,.006,.005,.005,.006,.006],16,f.mat,EDGE)
+            sweep(m,head,gold,[c+v(.14,.009,.006*s),c+v(.133,.02,.046*s),
+                  c+v(.115,.033,.066*s),c+v(.091,.045,.094*s),
+                  c+v(.071,.061,.099*s),c+v(.054,.074,.102*s)],
+                  [.007,.007,.006,.01,.006,.001],16,f.mat,EDGE)
+            f.foliage(head,c+v(.108,.063,.065*s),X+.7*s*Z+.5*Y,.079)
+    if royal:
+        # Raised comb seated into the skull, two chased flutes on each side.
+        ridge = [(.143,.002),(.136,.032),(.126,.055),(.11,.082),(.092,.109),
+                 (.068,.126),(.041,.139),(0,.148),(-.041,.14),(-.082,.12),
+                 (-.112,.087),(-.125,.046)]
+        sweep(m,head,gold,[c+v(x,y) for x,y in ridge],
+              [(.008,.009)]+[(.013,.009)]*10+[(.009,.008)],20,f.mat,EDGE,Z)
+        for s in SIDES:
+            sweep(m,head,gold,[c+v(x,y,.012*s) for x,y in ridge],
+                  [.002]+[.004]*10+[.002],10,f.mat,EDGE,Z)
+
+
+def articulated_glove(f,s,fore,grip,carry):
+    """Metacarpal shield, overlapping phalanges and a thumb folding across
+    the index finger. The hilt passes through the hollow of the closed hand."""
+    m = f.m
+    elbow,hand = m.joints[fore][2],m.joints[grip][2]
+    wrist = unit(hand-elbow)
+    axis = unit(v(1,.387,-.31)) if carry else unit(v(1,.24,-.084*s))
+    up = unit(np.cross(Z,axis))
+    side = s*np.cross(axis,up)
+    trim = f.trim if f.royal else f.plate
+    m.loft(grip,f.dark,[(hand+wrist*h,a,b) for h,a,b in [
+        (-.09,.068,.07),(-.068,.08,.07),(-.021,.086,.061),
+        (.011,.088,.059),(.032,.077,.055)]],32,f.mat,wrist,X,smooth=3)
+    # Raised knuckle ridges across the back of the hand.
+    f.shell(grip,hand,[(-.086,.072,.077,f.dark),(-.061,.08,.074,trim),
+            (-.042,.088,.071,f.plate),(-.009,.095,.073,f.plate),
+            (.002,.098,.074,trim),(.006,.097,.073,trim),
+            (.009,.092,.063,f.dark)],axis=wrist,across=axis,n=48)
+    if not carry:
+        spindle(m,grip,f.dark,hand-.083*axis-.029*up,hand+.081*axis-.029*up,
+                .046,.055,14,METAL,up)
+    def splint(path,span,width):
+        # Flatten the top of each plate, leaving a separate narrow folded
+        # edge at both sides and a recessed black leather liner below.
+        sweep(m,grip,f.dark,path,[.5*width]*len(path),12,METAL,across=span)
+        for a,b,c in zip(path[::2],path[1::2],path[2::2]):
+            profile = [(0,.86,f.dark),(.04,.98,trim),(.11,1,trim),
+                       (.15,1,f.plate),(.5,.99,f.plate),(.85,.96,f.plate),
+                       (.95,.93,trim),(.98,.89,trim),(1,.81,f.dark)]
+            start = len(m.xyz)
+            for i,(t,r,col) in enumerate(profile):
+                center = a*(1-t)**2+2*b*t*(1-t)+c*t*t
+                d = unit((b-a)*(1-t)+(c-b)*t)
+                u = unit(span-d*np.dot(d,span))
+                n = np.cross(d,u)
+                for j in range(24):
+                    x,y = cos(j*tau/24),sin(j*tau/24)
+                    bevel = (abs(x)**4+abs(y)**4)**(-.25)
+                    m.point(grip,center+width*r*bevel*(x*u+1.12*y*n),col,f.mat)
+                if i:
+                    m.join(start+24*(i-1),24)
+            end = start+24*(len(profile)-1)
+            for j in range(1,23):
+                m.tris.extend([(start,start+j+1,start+j),(end,end+j,end+j+1)])
+    for i,offset in enumerate((-.069,-.024,.022,.066)):
+        p = hand+offset*axis
+        length = (.86,.99,1.,.945)[i]
+        path = [p+x*up*length+.88*y*side for x,y in [
+                (.039,.051),(.026,.079),(-.015,.079),(-.058,.08),
+                (-.076,.054),(-.095,.032),(-.088,-.005),
+                (-.084,-.044),(-.042,-.052)]]
+        splint(path,axis,.021 if i else .0195)
+        f.boss(grip,path[2]+side*.023,side,.0055)
+        sweep(m,grip,trim,[p+.061*side+.056*up,p+.068*side+.042*up,
+              p+.077*side+.029*up,p+.08*side+.017*up,p+.081*side+.011*up],
+              [.004,.005,.006,.005,.002],10,f.mat)
+    thumb = [hand+x*axis+y*up+z*side for x,y,z in [
+        (.047,.026,-.036),(.086,.004,-.045),(.096,-.031,-.042),
+        (.101,-.061,-.045),(.082,-.085,-.031),
+        (.063,-.103,-.013),(.03,-.092,.007)]]
+    if not carry:
+        # Cinch the fingers into the palm, bringing the thumb pad over them.
+        thumb = [p+(.016*up+.019*side) * sin(t*tau/12) for t,p in enumerate(thumb)]
+        spindle(m,grip,f.plate,hand+.075*axis-.029*up,hand+.093*axis-.024*up,
+                .043,.042,12,f.mat,up)
+    splint(thumb,side,.027)
+    f.boss(grip,thumb[2]+axis*.029,axis,.008)
+    if carry:
+        sword(f,grip,hand,axis,up,side)
+
+
 def forged_suit(m, spine, head, limbs, royal):
     f = Forge(m, royal)
     breastplate(f, spine)
-    helm(f, head)
+    visor(f, head)
     if not royal:
-        # A continuous forged brow and a separate gorget. The low helm on
-        # the iron sentinel has no flared brim above the visor.
-        f.shell(head, v(.031, 1.063), [(-.095,.118,.123,f.dark),(-.084,.123,.123,f.trim),
-                (-.078,.124,.122,f.plate),(-.015,.124,.119,f.plate),
-                (.002,.126,.119,f.plate),(.006,.127,.121,f.dark),(.008,.113,.108,CAVITY)], n=56)
         f.shell(spine, v(0,.919), [(-.027,.158,.183,f.dark),(-.019,.175,.184,f.trim),
                 (-.014,.18,.184,f.plate),(.004,.178,.182,f.plate),
                 (.007,.169,.176,f.dark)], -.027, n=48)
@@ -801,7 +979,7 @@ def forged_suit(m, spine, head, limbs, royal):
         thigh, shin, foot, upper, fore, grip = limbs[s]
         sabaton(f, s, thigh, shin, foot)
         pauldron(f, s, upper, fore, grip)
-        gauntlet(f, s, fore, grip, royal and s == 1)
+        articulated_glove(f, s, fore, grip, royal and s == 1)
         # The overlapping plates of the greave run from the knee down to a
         # narrow fluted ankle. Keep the hinge at the existing shin pivot.
         ankle, knee = m.joints[foot][2], m.joints[shin][2]

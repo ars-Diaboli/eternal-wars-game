@@ -4,7 +4,7 @@ from math import cos, sin, tau
 import numpy as np
 
 from skin import (BELT, BOOT, BRONZE, CLOTH, DARK, EDGE, FUR, GOLD, IVORY, LIGHT, LINEN, METAL,
-                  SHADOW, SIDES, TEAM, X, Y, Z, blend, unit, v)
+                  SHADOW, SIDES, TEAM, X, Y, Z, blend, colour, unit, v)
 
 SCALE, VEIN, FEATHER = 16, 9, 11
 INK, BLOOD, MOSS = '181416', '69262d', '5c662f'
@@ -76,40 +76,65 @@ def stud(m, bone, p, normal, r, metal=GOLD, centre=BRONZE):
 
 
 def eye(m, bone, p, d, radius, iris, slit=True, lid=None):
-    """Recessed cornea between slanting lids, with the upper iris in shadow."""
+    """Convex iris, limbal ring and folded lids in the socket's local plane."""
     d = unit(d)
     w = unit(np.cross(Y, d))
     up = np.cross(d, w)
-    r = radius
     owl = 'owlbear' in m.name
     amphibian = 'kappa' in m.name
-    slope = (.55 if owl else .07 if amphibian else .24)*np.sign(d[2])
-    m.loft(bone, INK, [(p-.65*r*d, .68*r,.86*r), (p-.11*r*d,.93*r,1.29*r),
-                       (p+.25*r*d,.88*r,1.17*r), (p+.44*r*d,.71*r,.88*r)], 20, CLOTH, d, Y)
-    # Do not let the iris turn into an emissive ring at game-camera distance.
-    for i, (depth, width) in enumerate(((.31,.84),(.48,.79),(.62,.67),(.68,.42),(.69,.17))):
-        for j in range(24):
-            a = tau*j/24
-            q = p+r*(depth*d+width*(cos(a)*up-sin(a)*w))
-            colour = '442718' if i in (0,1) or cos(a)>.55 else iris if j%3 else 'cc8c35'
-            m.point(bone,q,colour,CLOTH)
+    bull = 'gorgon' in m.name
+    r = radius*(1.25 if owl else 1.16 if amphibian else 1.45 if 'wyvern' in m.name else 1.31)
+    p = p+(.14*r if not amphibian else .037*r)*d
+    slope = (.54 if owl else .036 if amphibian else .26)*np.sign(d[2])
+    m.loft(bone, INK, [(p-.69*r*d,.72*r,.96*r), (p-.22*r*d,1.05*r,1.29*r),
+                       (p+.15*r*d,.99*r,1.16*r), (p+.395*r*d,.802*r,.874*r)],
+           28, CLOTH, d, up, smooth=3)
+    pupil = (.62,.21) if bull else (.5,.54) if not slit else (.185,.665)
+    hues = colour(iris)
+    n = 48
+    for i,(depth,t) in enumerate(((.294,0),(.431,.09),(.53,.21),(.65,.48),(.729,.78),(.755,.95),(.761,1))):
+        for j in range(n):
+            a = tau*j/n
+            x = sin(a)*(.905*(1-t)+pupil[0]*t)
+            y = cos(a)*(.856*(1-t)+pupil[1]*t)
+            q = p+r*(depth*d+y*up-x*w)
+            # Vary individual iris fibres under a soft, directional lid shadow.
+            streak = 1+.17*sin(j*4.9+i*.18)+.115*sin(j*2.7-i*.23)
+            tint = (.12,.42,1.1,1.62,1.12,.47,.12)[i]
+            m.point(bone,q,hues*streak*tint*(1-.46*y),CLOTH)
         if i:
-            m.join(len(m.xyz)-48,24)
-    u = .205*r if slit else .48*r
-    m.loft(bone, INK, [(p+.51*r*d,.71*r,u), (p+.69*r*d,.59*r,u),
-                       (p+.74*r*d,.31*r,.72*u)], 16, CLOTH, d, Y)
-    m.oval(bone,'fffdd6',p+r*(.756*d+.15*up-.14*w),(.108*r,)*3,7,LIGHT)
-    if lid:
-        for s in SIDES:
-            rings = []
-            for j in range(15):
-                a = tau*j/28
-                f = .89 if amphibian else .49 if s==1 and owl else .73 if s==1 else .79
-                height = s*f*sin(a)-slope*cos(a)
-                q = p+r*(1.3*cos(a)*w+height*up+(.11+.59*sin(a))*d)
-                b = r*(.12+(.26 if s==1 else .143)*sin(a))
-                rings.append((q,b,.92*b,lid if j%3 else '483423'))
-            m.loft(bone,lid,rings,10,FUR if owl else SCALE,-w,Y)
+            m.join(len(m.xyz)-2*n,n)
+    m.loft(bone,'0d0b0b',[(p+r*t*d,r*pupil[1]*f,r*pupil[0]*f)
+                            for t,f in ((.67,1.23),(.763,1.03),(.794,.75),(.814,.24))],
+           28, CLOTH, d,up)
+    for x,y,z,size in ((-.16,.19,.81,.104),(-.32,.08,.742,.05),(.24,-.39,.71,.043)):
+        m.oval(bone,'fff1cb',p+r*(z*d+y*up+x*w),(r*size,)*3,12,LIGHT)
+    for s in SIDES:
+        outer, fold, margin = [], [], []
+        opening = 1.015 if amphibian else .56 if s==1 and owl else .68 if s==1 else .81
+        for j in range(9):
+            a = tau*j/16
+            h = sin(a)
+            height = s*opening*h-slope*cos(a)
+            outward = s*up*h+w*cos(a)
+            q = p+r*(1.31*cos(a)*w+height*up+(.095+.59*h)*d)
+            b = r*(.068+(.21 if s==1 else .16)*h)
+            margin.append((q+.045*r*d,.43*b))
+            outer.append((q+.179*r*outward,b))
+            fold.append((q+r*(.402*outward-.18*d),1.41*b))
+        horn(m,bone,fold,lid,SHADOW,FUR if owl else SCALE,12)
+        horn(m,bone,outer,lid,'996741' if amphibian else lid,FUR if owl else SCALE,12)
+        horn(m,bone,margin,'241b16','593b28',CLOTH,12)
+
+
+def nostril(m, bone, p, normal, axis, r, paint, rim):
+    """Turn a raised nasal wing inward around a recessed, off-centre pit."""
+    normal = unit(normal)
+    side = unit(np.cross(normal,axis))
+    sections = ((-.53,1.27,.81,paint),(-.11,1.49,.96,paint),(.22,1.29,.87,paint),
+                (.39,1.08,.67,rim),(.35,.91,.56,'583426'),(.24,.79,.51,INK),(.15,.43,.32,'100d0b'))
+    m.loft(bone,paint,[(p+r*(depth*normal+.13*size*side),size*r,b*r,c)
+                       for depth,size,b,c in sections],20,SCALE,normal,axis,smooth=2)
 
 
 def sample(path, steps):
@@ -264,8 +289,24 @@ def paw(m, bone, p, paint, span, web):
             tips[-1]=end
         else:
             tip = toe+(.067 if drake else .055)*d-.029*Y
-            fang(m, bone, toe-.011*d, tip, r*.8, '4a382c' if narrow else '675644',
-                 .019*Y+.011*d, METAL)
+            # The claw emerges through a fleshy cuticle. The hollow lower
+            # edge and flattened sides leave the hook clear in profile.
+            m.loft(bone,paint,[(toe+t*r*d,r*ry,r*rz,c) for t,ry,rz,c in (
+                (-.71,.89,.86,paint),(-.21,1,.97,paint),(.18,.92,.89,'897155'),
+                (.24,.77,.71,'3f3128'))],14,SCALE,d,Y,smooth=2)
+            nail='443426' if narrow else '594638'
+            delta=tip-toe
+            m.loft(bone,nail,[(toe+t*delta+y*r*Y,a*r,b*r,c) for t,y,a,b,c in (
+                (-.18,.06,.65,.64,INK),(.16,.3,.76,.62,nail),(.44,.8,.61,.41,'856746'),
+                (.74,.73,.32,.22,'72543b'),(.93,.28,.134,.093,'b29869'),
+                (1,0,.032,.029,INK))],14,METAL,delta,Y,smooth=3)
+            for j in SIDES:
+                pad=.54*start+.46*toe+.64*r*j*np.cross(d,Y)
+                scute(m,bone,pad+.023*Y,j*np.cross(d,Y),d,.024*span,.012*span,paint,'735739',n=8)
+        if web:
+            m.loft(bone,'956638',[(end-.014*d,.009,.011),(end,.012,.017),
+                                   (end+.011*d,.008,.013),(end+.016*d,.004,.006)],
+                   12,SCALE,d,Y,smooth=2)
     if web:
         for a,b in zip(tips,tips[1:]):
             for i in range(13):
@@ -310,6 +351,57 @@ def leg(m, leg, shin, hip, knee, foot, s, bulk, paint):
     paw(m,shin,foot,paint,.94,False)
 
 
+def gape(m, h, jaw, at, k, paint, throat, mass, drop, hunter):
+    """A dark palate, gum line, and flexible skin from the mouth corner into the cheek."""
+    m.loft(h,'491820',[(at(x,y),k*r,k*mass*w) for x,y,r,w in (
+        (.049,-.03,.024,.099),(.102,-.031,.019,.106),(.153,-.03,.013,.096),
+        (.214,-.029,.011,.081),(.267,-.028,.009,.06),(.286,-.025,.006,.034))],
+           18,CLOTH,X,Y,smooth=3)
+    if hunter:
+        # A closed jaw with small external teeth and a barbel below the chin.
+        m.loft(jaw,'39201d',[(at(x,y),k*r,k*w) for x,y,r,w in (
+            (.028,-.033,.023,.127),(.13,-.033,.016,.111),(.237,-.035,.014,.078),
+            (.278,-.033,.009,.051))],18,CLOTH,X,Y,smooth=3)
+    else:
+        for j in range(7):
+            q=at(.114+j*.018,-.044+.0011*j)
+            width=(.084-.006*j)*k*mass
+            horn(m,h,[(q+width*t*Z+k*(.006*X+.008*Y)*t*t,.005*k)
+                       for t in (-1,-.55,0,.55,1)],'6c2931','ae6253',CLOTH,8)
+    for s in SIDES:
+        z=s*Z
+        for i,col in enumerate(('452728','ad7051' if not hunter else '988352')):
+            path=[]
+            for x,y,f,w,r in ((.009,-.038,0,.13,.013),(.06,-.035,.13,.126,.012),
+                              (.129,-.034,.43,.112,.011),(.202,-.036,.81,.085,.009),
+                              (.251,-.036,1,.064,.008),(.28,-.033,1,.03,.006),
+                              (.283,-.032,1,0,.005)):
+                q=at(x,y-drop*f-.006*i,w*s*mass)
+                path.append((q,r*k))
+            horn(m,jaw,path,col,throat if i else '683329',SCALE,12)
+        for j in range(8):
+            a=at(.098+.023*j,-.015-.0012*j,s*mass*(.123-.008*j))
+            scute(m,h,a,z+.16*Y,X,.015*k,.009*k,paint,throat if hunter else paint,n=9)
+            if hunter and j in (2,4,5,7):
+                fang(m,h,a-.005*k*Y,a-k*v(.004,.029),.005*k,'c9b181',.002*k*X)
+        if hunter:
+            q=at(.223,-.076,.038*s)
+            horn(m,jaw,[(q,.009*k),(q+k*v(-.004,-.043),.006*k),
+                         (q+k*v(-.024,-.081),.001*k)],throat,'46351e',SCALE,12)
+        else:
+            for i in range(13):
+                t=i/12
+                x=.021+.108*t
+                for j in range(11):
+                    u=j/10
+                    y=-.021-u*(.023+.46*t*drop)
+                    w=mass*(.13-.024*t-.012*sin(3.14*u)*t+.003*sin(24*u+4*t))
+                    q=at(x-.018*sin(3.14*u)*t,y,w*s)
+                    m.point(blend(h,jaw,u),q,'8c423c' if i>9 else '542122',CLOTH)
+                if i:
+                    strip(m,11,s<0)
+
+
 def reptile(m, h, jaw, at, k, paint, throat, iris, hunter, hydra, dragon):
     """Sculpt the upper jaw, palate and hinged mandible around the old bite pivot."""
     chaos = m.name=='chaos-hydra'
@@ -338,9 +430,12 @@ def reptile(m, h, jaw, at, k, paint, throat, iris, hunter, hydra, dragon):
             (.004,-.028,0,.041,.092),(.063,-.025,.11,.039,.096),(.124,-.031,.41,.026,.088),
             (.178,-.031,.72,.016,.075),(.239,-.031,.98,.009,.053),(.26,-.033,1,.005,.04))],
                13,CLOTH,X-.36*Y,Y,smooth=2)
+    gape(m,h,jaw,at,k,paint,throat,mass,drop,hunter)
     for s in SIDES:
         z = s*Z
-        socket = at(.102,.054,.127*mass*s)
+        socket = at(.101,.051,(.128*mass+.004)*s)
+        if hunter:
+            iris = 'a4d074' if m.name=='lizard-warrior' else '94ceb5'
         eye(m,h,socket,.35*X+z,(.019 if hunter else .017)*k,iris,True,paint)
         # A long cheek bridge grows from the adductor at the back of the jaw
         # and tapers into the front of the orbit rather than ending at the lip.
@@ -363,9 +458,7 @@ def reptile(m, h, jaw, at, k, paint, throat, iris, hunter, hydra, dragon):
             (-.04,-.013,.126,.024),(.038,-.007,.14,.02),(.125,-.014,.112,.014),
             (.197,-.018,.085,.011),(.267,-.024,.069,.009),(.301,-.021,.029,.006))]
         horn(m,h,lip,paint,throat,SCALE)
-        nostril = at(.261,.031,.057*s*mass)
-        scute(m,h,nostril,z+.86*Y,X,.021*k,.013*k,paint,throat)
-        m.oval(h,INK,nostril+k*(.006*z+.004*Y),(.014*k,.007*k,.008*k),8)
+        nostril(m,h,at(.261,.031,.057*s*mass),z+.86*Y+.35*X,X-.43*Y,.015*k,paint,throat)
         for i in range(5):
             q = at(.099-.037*i,.011+.006*cos(i*2),(.119+.016*sin(i*.8))*s*mass)
             scute(m,h,q,z,X,.042*k,.022*k,paint,throat if hunter else paint,n=9)
@@ -525,9 +618,21 @@ def cobra(m, h, jaw, p, paint, bronze, royal):
         for j in range(6):
             q = p+v(.236-.036*j,-.256+.029*j+.002*j*j,(.073+.011*j)*s)
             scute(m,jaw,q,z,X-Y,.031,.018,paint,bronze)
-        pit = p+v(.287,.031,.067*s)
-        scute(m,h,pit,Y+z,X,.026,.018,bronze,EDGE)
-        m.oval(h,INK,pit+.007*(Y+z),(.015,.009,.011),11)
+        nostril(m,h,p+v(.287,.032,.067*s),Y+z+.25*X,X-.36*Y,.019,bronze,EDGE)
+        for i in range(11):
+            t=i/10
+            q=p+v(.056+.245*t,-.029-.017*t,s*(.156-.081*t))
+            scute(m,h,q,z-.18*Y,X-.26*Y,.022,.015,bronze,'d6a461',n=12)
+        # The cheek at full gape stretches between the upper and lower mandibles.
+        for i in range(15):
+            t=i/14
+            for j in range(13):
+                u=j/12
+                q=p+v(.034+.118*t-.019*sin(3.14*u),-.03-u*(.026+.113*t),
+                      s*(.138-.032*t-.024*sin(3.14*u)+.003*cos(u*21)))
+                m.point(blend(h,jaw,u),q,'773b36' if i>11 else '4d2022',CLOTH)
+            if i:
+                strip(m,13,s<0)
         horn(m,jaw,[(p+v(x,y,r*s),size) for x,y,r,size in (
             (.036,-.049,.132,.019),(.112,-.116,.114,.014),(.159,-.173,.094,.012),
             (.233,-.23,.077,.009),(.268,-.233,.039,.006))],'a05546','df9572')

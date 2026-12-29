@@ -4,29 +4,52 @@ from math import cos, sin, tau
 import numpy as np
 
 from arms import direction
-from roster.academy_detail import hoop
+from roster.academy_detail import hoop, smooth_samples, tress
 from roster.dungeon_fine import (BONE, EDGE, ELF, INK, LEATHER, MOUTH, PLATE, POLISH,
                                 SCALES, SKIN, SLATE, cabochon, close, cord, fingers,
                                 leaf, muscle, wrap)
 from skin import (BELT, BOOT, BRONZE, CLOTH, FUR, GOLD, IVORY, LIGHT, LINEN, METAL,
-                  PALE, SIDES, STEEL, TEAM, WOOD, X, Y, Z, blend, unit, v)
+                  PALE, SIDES, STEEL, TEAM, WOOD, X, Y, Z, blend, colour, unit, v)
 
 
 def animal_eye(m, joint, p, outward, iris, size, lid, finish=FUR, glow=False, slit=False):
-    """Sunken orbit, curved lower lid and a highlight on the outer cornea."""
+    """Convex iris between the lids. Sloping outer corners on predators,
+    horizontal pupils and deeper upper folds on the bull."""
     out = unit(outward)
-    u = unit(np.cross(out,Y))
-    center = p+.21*size*out
-    for d,w,h,paint,material in ((-.28,1.31,.91,INK,finish),(.11,.84,.72,iris,LIGHT if glow else SKIN),
-                                   (.415,.18 if slit else .37,.66 if slit else .42,INK,SKIN)):
-        a = p+size*d*out
-        muscle(m,joint,a-.28*size*out,a+.29*size*out,w*size,h*size,paint,material,u,16)
+    side = np.sign(out[2])
+    u = side*unit(np.cross(out,Y))
+    center = p+.34*size*out
+    muscle(m,joint,p-.73*size*out,p+.19*size*out,1.47*size,.84*size,INK,finish,u,24)
+    def surface(t,h):
+        arch = (1-t*t)**.69
+        x = .19-.56*t*t-.17*h*h*arch
+        y = (.19 if slit else .07)*t+.54*h*arch
+        return center+size*(x*out+y*Y+1.23*t*u),y
+    n = 49
+    base = colour(iris)
+    dark = colour('180e14')
+    for j in range(19):
+        h = j/9-1
+        for i in range(n):
+            t = (2*i/(n-1)-1)*.999
+            point,y = surface(t,h)
+            a = np.arctan2(y,1.23*t)
+            r = np.hypot(y,1.23*t)
+            pupil = np.hypot(y/.56,t/.146) if slit else np.hypot(y/.22,t/.5)
+            tone = base*(.68+.21*sin(24*a+3*r)+.139*cos(17*a)-.19*h)
+            if r>.68 or pupil<1:
+                tone = dark
+            if (t+.173)**2+(y-.134)**2 < .013:
+                tone = colour('fff4cc')
+            k = m.point(joint,point,tone,LIGHT if glow else SKIN)
+            if i and j:
+                a,b = (k-n,k-1) if side > 0 else (k-1,k-n)
+                m.tris.extend([(k-n-1,b,a),(k,a,b)])
     for sign in SIDES:
-        path=[center+size*(x*u+sign*y*Y+z*out) for x,y,z in
-              [(-1.22,0,-.36),(-.83,.44,.03),(-.43,.57,.17),(0,.62,.23),
-               (.54,.56,.14),(.92,.32,-.06),(1.21,.01,-.36)]]
-        cord(m,joint,path,size*np.array([.091,.21,.17,.13,.16,.19,.09]),lid,finish,9,steps=2)
-    m.oval(joint, PALE, center+size*(.453*out+.167*Y-.121*u),size*v(.113,.14,.124),8,LIGHT)
+        path=[surface(t,sign)[0] for t in np.linspace(-1,1,13)]
+        cord(m,joint,path,[.074*size]*13,INK,SKIN,8,steps=2)
+        fold=[q+size*(.154*sign*Y-.112*out) for q in path]
+        cord(m,joint,fold,[size*(.18+.056*sign)]*13,lid,finish,10,steps=2)
 
 
 def saurian(m, head, jaw, p, hide, trim, blind, elite):
@@ -49,6 +72,18 @@ def saurian(m, head, jaw, p, hide, trim, blind, elite):
            24,SKIN,X,Y,smooth=3)
     for s in SIDES:
         side=s*Z
+        # A series of raised labial scales follows the curve of the lip,
+        # tapering into the thinner bone near the incisors.
+        for i in range(13):
+            t=i/12
+            a=p+v(.015+.28*t,-.018-.035*t,s*(.133-.02*t-.051*t*t))
+            b=a+v(-.013,.028-.014*t,.004*s)
+            muscle(m,head,a,b,.012-.006*t,.006,hide,SCALES,X,10,trim)
+        for i in range(5):
+            a=p+v(.074-.027*i,.102,.016*s)
+            cord(m,head,[a,a+v(.044,.014,.028*s),a+v(.083,.002,.056*s),
+                 a+v(.112,-.039,.078*s),a+v(.134,-.102,.085*s)],
+                 [.001,.005,.005,.004,.001],hide,SCALES,8,trim)
         if blind:
             # Four gill arches continue the swept ribcage behind an eyeless dome.
             for j in range(4):
@@ -61,7 +96,7 @@ def saurian(m, head, jaw, p, hide, trim, blind, elite):
                  [.009,.006,.003,.001],hide,SKIN,8,trim)
         else:
             eye=p+v(.083,.032,.124*s)
-            animal_eye(m,head,eye,X*.47+side,'ffbc66',.023,hide,SCALES,True,True)
+            animal_eye(m,head,eye,X*.47+side,'ffbc66',.025,hide,SCALES,True,True)
             cord(m,head,[p+v(.145,.044,.086*s),p+v(.081,.074,.112*s),
                  p+v(-.005,.098,.119*s),p+v(-.091,.132,.136*s),p+v(-.198,.142,.159*s)],
                  [.012,.029,.041,.026,.002],PLATE if elite else hide,
@@ -76,12 +111,19 @@ def saurian(m, head, jaw, p, hide, trim, blind, elite):
         for i in range(17):
             t=(i+.1)/17
             a=p+v(.052+.263*t,-.026-.037*t-.011*sin(3*t),s*(.128-.029*t-.051*t*t))
-            length=.038+.009*cos(i*2.7)+(.013 if not blind and i%4==0 else 0)
-            cord(m,head,[a,a+v(.003,-.014),a+v(-.006,-length)],
-                 [.008,.006,.0007],BONE,SKIN,7,IVORY,steps=2)
+            length=.031+.009*cos(i*2.7)+(.019 if i%5==1 else 0)
+            cord(m,head,[a+.009*Y,a,a+v(.003,-.014),a+v(-.009,-length,-.004*s)],
+                 [.008,.007,.005,.00055],'a17e59',SKIN,10,IVORY)
             b=a+v(.004,-.05-.009*t-drop,-.005*s)
             cord(m,jaw,[b,b+v(.003,.011),b+v(-.006,.026+.007*sin(i))],
                  [.006,.005,.0006],BONE,SKIN,7,IVORY,steps=2)
+        for i in range(4):
+            a=p+v(.316-.001*i,-.058,(.006+.012*i)*s)
+            b=p+v(.295-.001*i,-.112-drop,(.012+.012*i)*s)
+            cord(m,head,[a+.004*Y,a+.005*X-.009*Y,a+v(-.006,-.028-.01*cos(i*3))],
+                 [.006,.004,.0005],BONE,SKIN,8,IVORY)
+            cord(m,jaw,[b-.006*Y,b+.004*X+.006*Y,b+v(.001,.027+.005*sin(i))],
+                 [.006,.005,.0006],BONE,SKIN,8,IVORY)
         for j in range(6):
             a=p+v(.084-.035*j,.109-.002*j,.045*s)
             leaf(m,head,a,a+v(-.067,.014,.028*s),.027,Y+side,hide,trim,SCALES,.24)
@@ -119,9 +161,13 @@ def saurian_leg(m, thigh, shin, foot, root, knee, hock, ankle, skin, claws, s, m
              [.032,.029,.031,.023],skin,SCALES,12)
         for j in range(3):
             a=(.6-.197*j)*start+(.4+.197*j)*end
-            muscle(m,foot,a-.009*X,a+.008*X,.029,.032,skin,SCALES,n=9)
-        cord(m,foot,[end-.016*X,end+.014*X+.019*Y,end+.047*X,end+v(.061,-.032,.006*i)],
-             [.023,.021,.012,.001],claws,METAL if mount else SKIN,12,BOOT)
+            muscle(m,foot,a-.012*X,a+.013*X,.026,.031,skin,SCALES,n=14)
+            cord(m,foot,[a-.026*Z,a+.017*Y-.021*Z,a+.029*Y,a+.017*Y+.021*Z,a+.026*Z],
+                 [.002,.003,.003,.003,.002],skin,SCALES,7,SLATE)
+        cord(m,foot,[end-.016*X,end+.012*X+.019*Y,end+.04*X+.012*Y,
+             end+v(.053,-.007,.004*i),end+v(.055,-.032,.009*i)],
+             [(.021,.025),(.014,.019),(.009,.014),(.006,.009),(.0007,.001)],
+             BOOT,METAL if mount else SKIN,14,claws,Z)
     if mount:
         for i in range(5):
             a=root+v(.033*i,.063-.038*i,.117*s)
@@ -316,6 +362,31 @@ def shag(m, bone, a, end, size, normal, base, tip, phase):
              base,FUR,6,tip,across,2)
 
 
+def horn_sheath(m, head, path, elite):
+    """Transverse growth rings on a dark horn root, worn smooth at its tip."""
+    data = np.column_stack((path,[.072,.065,.061,.057,.044,.023,.001]))
+    samples = smooth_samples(data,12)
+    start = len(m.xyz)
+    n = 32
+    axis = X
+    for i,(row, tangent) in enumerate(zip(samples,np.gradient(samples,axis=0))):
+        pivot, radius = row[:3],row[3]
+        t = i/(len(samples)-1)
+        d = unit(tangent[:3])
+        axis = unit(axis-d*np.dot(d,axis))
+        normal = np.cross(d,axis)
+        bone = colour('573b2b' if elite else '473734')*(1-t)+colour('d5aa75' if elite else 'b09881')*t
+        for j in range(n):
+            a=tau*j/n
+            ridge = max(0,cos(141*t+.52*sin(3*a)+.11*sin(13*a)))**3*(1-t)
+            shade = .91+.09*sin(13*a+9*t)-.34*ridge
+            delta = radius*(1-.067*ridge)*(cos(a)*axis+sin(a)*normal)
+            m.point(head,pivot+delta,bone*shade,SKIN)
+        if i:
+            m.join(start+n*(i-1),n)
+    close(m,start,n)
+
+
 def bull_head(m,head,jaw,hair,rust,elite):
     # The broad bare muzzle ends in a split dark lip and a pair of flared
     # nostrils with a raised upper rim. Keep the lower lip on the jaw.
@@ -323,6 +394,14 @@ def bull_head(m,head,jaw,hair,rust,elite):
            (v(.443,.996),.064,.109,'855f58'),(v(.471,.994),.052,.094,'997066'),
            (v(.486,.992),.036,.068,'75544b')],24,SKIN,X,Y,smooth=3)
     cord(m,head,[v(.487,1.013),v(.492,.986),v(.481,.96)],[.002,.004,.002],MOUTH,SKIN)
+    # A curly poll between the horns and tufts hanging over the forehead.
+    for i in range(-19,20):
+        t=i/19
+        h=.019*sin(i*1.14)-.059*t*t
+        path=[v(.086,1.23+h,.13*t),v(.141,1.274+h,.143*t),
+              v(.238,1.273+h,.144*t+.015*sin(i)),v(.276,1.229+h,.121*t),
+              v(.308,1.207+h,.11*t+.014*cos(i)),v(.318,1.157+h,.078*t)]
+        tress(m,head,path,[.008,.022,.021,.015,.013,.00048],hair,rust,i)
     for s in SIDES:
         side=s*Z
         nostril=v(.473,1.011,.062*s)
@@ -335,7 +414,19 @@ def bull_head(m,head,jaw,hair,rust,elite):
         cord(m,head,[v(.483,.959),v(.465,.962,.03*s),v(.445,.951,.074*s),v(.371,.956,.092*s)],
              [.006,.009,.012,.008],MOUTH,SKIN)
         eye=v(.309,1.146,.126*s)
-        animal_eye(m,head,eye,X+.94*side,'bd692c' if elite else 'dbaf71',.025,hair)
+        animal_eye(m,head,eye,X+.94*side,'bd692c' if elite else 'dbaf71',.024,hair)
+        for i in range(5):
+            a=eye+v(-.009-.005*i,-.023-.009*i,.014*s)
+            cord(m,head,[a,a+v(-.023,-.003,.022*s),a+v(-.062,.021,.038*s)],
+                 [.002,.006,.003],rust,FUR,8,hair)
+        for i in range(4):
+            a=v(.412-.022*i,1.066+.011*i,.005*s)
+            cord(m,head,[a,a+v(.003,.005,.044*s),a+v(.006,-.012,.076*s),
+                 a+v(.016,-.046,.094*s)], [.001,.005,.004,.001],rust,SKIN,10,hair)
+        for i in range(12):
+            a=v(.441-.016*(i%4),.977+.012*(i//4),.096*s)
+            cord(m,head,[a,a+v(.018,-.003,.022*s),a+v(.024-.003*i,-.033,.051*s)],
+                 [.0025,.0018,.00043],rust,FUR,6,'b79078')
         cord(m,head,[eye+v(.023,.002,-.046*s),eye+v(.003,.026,-.019*s),
              eye+v(-.051,.045,.034*s),eye+v(-.096,.037,.054*s)],
              [.014,.026,.043,.013],hair,FUR,16,rust)
@@ -357,6 +448,12 @@ def bull_head(m,head,jaw,hair,rust,elite):
              ear+v(.009,-.058,.061*s),ear-.039*Y],[.022,.017,.013,.004,.01,.021],
              hair,FUR,10,rust)
         leaf(m,head,ear+.026*X,end,.043,X,'693638',rust,SKIN,.14)
+        for j in range(14):
+            h=.031*sin(j*2.7)
+            a=v(.374-.011*j,.938,(.038+.009*cos(j))*s)
+            tress(m,jaw,[a,a+v(-.016,-.039,.021*s),a+v(-.041,-.09,.032*s),
+                  a+v(-.103,-.147+h,.03*s),a+v(-.126,-.176+h,.015*s)],
+                  [.004,.018,.015,.009,.0005],hair,rust,j)
         for j in range(7):
             a=v(.224-.031*j,1.177,.117*s)
             shag(m,head,a,a+v(-.121,.064,.043*s),.032,Y,hair,rust,j)
@@ -489,15 +586,26 @@ def cat_face(m,head,jaw,neck,p,fur,mane,bib,jungle,elite):
     m.loft(head,'2a171c',[(p+v(.239,-.067),.019,.009),
            (p+v(.242,-.043),.021,.044),(p+v(.232,-.026),.043,.061,'483031'),
            (p+v(.211,-.014),.03,.033)],20,SKIN,smooth=3)
-    muscle(m,jaw,p+v(.078,-.143),p+v(.212,-.159),.066,.022,'874348',SKIN)
+    # The curled tongue and the thin black gum ridge follow the lower jaw.
+    muscle(m,jaw,p+v(.051,-.131),p+v(.213,-.139),.058,.026,'a75b5b',SKIN)
+    cord(m,jaw,[p+v(.084,-.116),p+v(.156,-.113),p+v(.192,-.124)],
+         [.002,.004,.002],'6f3637',SKIN)
     for s in SIDES:
         side=s*Z
         eye=p+v(.125,.032,.111*s)
         animal_eye(m,head,eye,X+.8*side,'ffd43d' if jungle else 'd99b42',
-                   .0225,mane,FUR,jungle and elite,True)
+                   .025,mane,FUR,jungle and elite,True)
+        # Dark tear stripe around the lower orbit, carried into the lip.
+        cord(m,head,[eye+v(.021,.002,-.021*s),eye+v(.023,-.013,-.009*s),
+             eye+v(.003,-.022,.012*s),eye+v(-.044,-.016,.031*s)],
+             [.005,.009,.006,.002],mane,FUR,11,fur)
+        for j in range(4):
+            a=p+v(.21-.017*j,.012+.009*j,.002*s)
+            cord(m,head,[a,a+v(.004,.002,.021*s),a+v(.003,-.009,.042*s),
+                 a+v(.005,-.032,.053*s)], [.002,.005,.007,.002],fur,FUR,10,mane)
         a=eye+v(.027,.005,-.037*s)
         cord(m,head,[a,eye+v(.007,.023,-.004*s),eye+v(-.046,.044,.032*s),
-             eye+v(-.089,.053,.05*s)], [.01,.018,.021,.009],fur,FUR,14,bib)
+             eye+v(-.089,.053,.05*s)], [.008,.013,.017,.007],fur,FUR,14,mane)
         for j in range(5):
             a=p+v(.106-j*.013,.072+.01*j,.069*s)
             shag(m,head,a,a+v(-.113,.059,.068*s),.024,Y,fur,mane,j)
@@ -512,17 +620,31 @@ def cat_face(m,head,jaw,neck,p,fur,mane,bib,jungle,elite):
             leaf(m,head,a,a+v(.025,.051-.006*j,.023*s),.009,X,bib,mane,FUR)
         cord(m,head,[p+v(.267,-.037,.013*s),p+v(.266,-.032,.031*s),p+v(.256,-.027,.049*s)],
              [.004,.009,.006],INK,SKIN,10)
-        muscle(m,head,p+v(.109,-.066,.092*s),p+v(.236,-.071,.041*s),
-               .062,.049,bib,FUR,n=20)
+        m.loft(head,fur,[(p+v(.101,-.041,.089*s),.024,.035),
+               (p+v(.146,-.054,.081*s),.047,.048),
+               (p+v(.191,-.063,.068*s),.047,.05,bib),
+               (p+v(.222,-.072,.053*s),.039,.047,bib),
+               (p+v(.244,-.073,.043*s),.028,.037,bib),
+               (p+v(.249,-.063,.028*s),.013,.021,bib)],24,FUR,X,Y,smooth=4)
+        upper=[p+v(.248,-.072),p+v(.244,-.1,.033*s),p+v(.21,-.11,.073*s),
+               p+v(.163,-.093,.106*s),p+v(.109,-.083,.116*s),p+v(.069,-.101,.129*s)]
+        cord(m,head,upper,[.006,.009,.01,.011,.014,.006],'27171c',SKIN,14,mane)
+        lower=[p+v(.21,-.147),p+v(.197,-.143,.053*s),p+v(.144,-.142,.092*s),
+               p+v(.076,-.131,.109*s),p+v(.038,-.092,.109*s)]
+        cord(m,jaw,lower,[.006,.008,.013,.022,.012],'201317',SKIN,14,'723136')
+        # A triangular fold of skin at the back seals the cheek in profile.
+        m.loft(jaw,'63262d',[(p+v(.035,-.106,.084*s),.026,.028),
+               (p+v(.081,-.103,.091*s),.043,.022),
+               (p+v(.142,-.114,.09*s),.039,.011)],16,SKIN,X,Y,smooth=3)
         for j in range(4):
             for i in range(3):
-                a=p+v(.218-.019*i,-.041-.014*j,.096*s+.011*i*s)
+                a=p+v(.218-.019*i,-.046-.013*j,.093*s+.012*i*s)
                 m.oval(head,mane,a,(.004,.003,.004),6,FUR)
                 if i==1:
-                    cord(m,head,[a,a+v(.045,-.007,.056*s),
-                         a+v(.079-.022*j,-.036-.018*j,.134*s),
-                         a+v(.043-.026*j,-.096-.019*j,.198*s)],
-                         [.0023,.0019,.0013,.00038],LINEN,FUR,6,PALE)
+                    cord(m,head,[a,a+v(.035,-.007,.037*s),
+                         a+v(.054-.017*j,-.026-.012*j,.089*s),
+                         a+v(.024-.022*j,-.054-.014*j,.148*s)],
+                         [.0014,.0011,.0008,.00028],LINEN,FUR,6,PALE)
         for j in range(7):
             a=p+v(.188-.017*j,-.149,.074*s)
             shag(m,jaw,a,a+v(-.043,-.063-.027*sin(j),.013*s),.017,side,bib,fur,j)
@@ -534,6 +656,16 @@ def cat_face(m,head,jaw,neck,p,fur,mane,bib,jungle,elite):
             m.spike(head,BONE,a,a+v(-.005,-.025),.008,SKIN,12)
             b=p+v(.202,-.158,(.007+.014*j)*s)
             m.spike(jaw,BONE,b,b+v(.005,.023),.008,SKIN,12)
+        # Tight tufts behind the whisker pad grow into a loose cheek ruff.
+        for i in range(26):
+            t=i/25
+            a=p+v(.082-.021*cos(5*i),.106-.215*t,(.107+.041*sin(t*3))*s)
+            w=.027*sin(i*1.74)
+            tress(m,head,[a,a+v(-.036,.022-.047*t,.023*s),
+                  a+v(-.102,.046-.091*t,(.046+w*.5)*s),
+                  a+v(-.154+w,.059-.172*t,.063*s),
+                  a+v(-.192+w,.089-.235*t,(.059+w)*s)],
+                  [.005,.018,.015,.009,.00041],bib if jungle and t>.53 else fur,mane,i)
         for i in range(10):
             a=p+v(.046-.022*(i%3),.096-.022*i,.137*s)
             shag(m,head,a,a+v(-.159,.062-.016*i,.072*s),.039,side,
@@ -548,6 +680,22 @@ def cat_face(m,head,jaw,neck,p,fur,mane,bib,jungle,elite):
                 b=a+v(-.061,.041,.119*s)
                 shag(m,0,a,b,.023,Y,fur,mane,2*i)
     else:
+        # Uneven guard hairs over the short undercoat. Vary length with the
+        # turn of the neck to avoid a regular fan around the skull.
+        for i in range(118):
+            angle=tau*i/118
+            d=v(0,cos(angle),sin(angle))
+            u=np.cross(X,d)
+            a=p+v(.043,-.021)+(.127+.012*cos(i*9))*d
+            w=.036*sin(i*2.18)
+            v1=.035*cos(i*3.1)
+            path=[a,a+v(-.056,.016)+.078*d+w*.4*u,
+                  a+v(-.138,-.008)+(.117+v1*.38)*d+w*u,
+                  a+v(-.243+w,-.065)+(.139+v1)*d+.038*u,
+                  a+v(-.311+w,-.123+w)+(.127+v1)*d+w*u,
+                  a+v(-.354+2*w,-.213+v1)+(.114+v1)*d]
+            tress(m,neck,path,[.008,.021,.024,.016,.009,.00043],
+                  mane,fur if i%5 else '9d5838' if not elite else '8b3740',i)
         for i in range(40):
             angle=tau*i/40
             d=v(0,cos(angle),sin(angle))
@@ -571,8 +719,12 @@ def paw(m, joint, ankle, fur, bib, front):
         a=ankle+v(.024,-.017,.018*j)*scale
         q=ankle+v(.146-.012*abs(j),-.042,.039*j)*scale
         muscle(m,joint,a,q,.027*scale,.034*scale,fur,FUR,n=12,edge=bib)
-        cord(m,joint,[q-.015*X,q+v(.004,.006),q+v(.026,-.004),q+v(.032,-.019)],
-             [.016,.014,.009,.0008],BONE,SKIN,9,BOOT)
+        cord(m,joint,[q-.015*X,q+v(.004,.009),q+v(.024,.005),q+v(.034,-.014),
+             q+v(.032,-.018)],[.014,.013,.009,.005,.0008],BOOT,SKIN,12,BONE)
+        for k in (-1,0,1):
+            b=q+v(-.058,.031,.009*k)
+            tress(m,joint,[b,b+v(.026,.006,.004*k),b+v(.043,-.004,.003*k),
+                  b+v(.061,-.019,.005*k)],[.004,.009,.006,.0004],fur,bib,k)
 
 
 def hind_leg(m,s,fur,mane,bib,jungle):

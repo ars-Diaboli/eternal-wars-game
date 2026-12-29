@@ -28,18 +28,26 @@ def talons(m,bone,p,s,flesh,reach):
     field = SKIN_SURFACE
     ball(m,bone,p,(.067,.037,.071),flesh,field,14)
     for i in range(-2,3):
-        spread = .033*s*i
-        length = reach*(1.17-.082*i*i)
+        spread = .042*s*i
+        length = reach*(1.31-.092*i*i+.046*sin(i))
         a = p+v(.029,.013,spread*.68)
         b = p+v(.049+length*.16,.022-.007*abs(i),spread*1.14)
         d = p+v(.034+length*.46,.002-.008*abs(i),spread*1.57)
         e = p+v(.027+length*.66,-.039,spread*1.69)
-        end = v(e[0]+.021,.003,e[2]+spread*.052)
-        curve(m,bone,[p,a,b,d,e],(21,17,17,11,13),flesh,field,Y,n=11,smooth=3)
+        end = v(e[0]+.029,.003,e[2]+spread*.096)
+        curve(m,bone,[p,a,b,.5*(b+d),d,e],(21,17,17,11,15,12),flesh,field,Y,n=14,smooth=4)
         for q in (b,d,e):
-            ball(m,bone,q,(.018,.017,.016),flesh,field)
-        curve(m,bone,[d,e,e+v(.016,-.009),.5*(e+end)+.019*X,end],
-              (7,14,12,8,.7),(ASH,ASH,'82623d','493126',VOID),14,Z,n=10,smooth=3)
+            ball(m,bone,q,(.018,.017,.016),flesh,field,14,9)
+            for k in (-1,1):
+                curve(m,bone,[q+v(.004*k,.016*cos(t),.015*sin(t))
+                      for t in np.linspace(-1.5,1.5,8)],1.1,'6f4f3d',field,X,n=6)
+        # A fluted horn emerges under a fleshy cuticle and hooks into the earth.
+        path=[d,e,e+v(.027,-.006),.44*e+.56*end+.031*X,end+.014*Y+.014*X,end]
+        curve(m,bone,path,(7,17,15,11,6,.7),
+              (ASH,ASH,'917155','593922','38261a',VOID),14,Z,1.15,16,4)
+        for side in (-1,1):
+            curve(m,bone,[q+Z*side*r for q,r in zip(path,(.006,.015,.013,.01,.004,0))],
+                  (1,2.1,2.2,1.5,1,.4),'463122',14,Z,n=8)
         curve(m,bone,[p+Y*.026,a+Y*.017,b+Y*.014,d+Y*.014],
               (4,4,3,1),BONE,field,Y,n=7)
 
@@ -180,9 +188,18 @@ def carapace(m,thorax,belly,head,plate,rim,pale):
         m.vane(belly,v(-.59,.78,s*.251),v(-.733,.472,s*.329),.08,s*Z,BLUE,BLUE,TEAM,.42)
         for i in range(4):
             p = v(.606-.023*i,.518+.022*(i%2),s*(.047+.039*i))
-            r = .019 if i==0 else .014
-            ball(m,head,p,(r*1.29,r*1.31,r*1.41),VOID,14)
-            ball(m,head,p+v(.77*r,.37*r,.36*r*s),(r*.6,r*.67,r*.6),CYAN,LIGHT)
+            r = .022 if i==0 else .013
+            ball(m,head,p,(r*1.29,r*1.31,r*1.41),VOID,14,20,12)
+            d=unit(v(1,.32,(.41+.19*i)*s))
+            tangent=unit(np.cross(d,Y))
+            up=np.cross(tangent,d)
+            ring(m,head,p+d*r*.36,tangent,up,1.36*r,1.32*r,4.8,plate,14)
+            ball(m,head,p+d*r,(r*.59,r*.55,r*.64),CYAN,LIGHT,15,10)
+            ball(m,head,p+d*r*1.43+.19*r*up,(r*.22,r*.21,r*.26),'f7ffff',LIGHT)
+            for j in range(6):
+                a=tau*j/6
+                root=p+(cos(a)*tangent+sin(a)*up)*r*1.54
+                curl(m,head,root,root-.032*X+.031*Y+.014*s*Z,.011*d,2.1,plate,rim,FUR,7)
             q = p+.03*Y
             curl(m,head,q,q+v(-.042,.059,.014*s),.024*X,15,plate,border)
             curve(m,head,[p+v(.025,.002,-.018*s),p+v(.018,.021,.005*s),
@@ -196,10 +213,23 @@ def carapace(m,thorax,belly,head,plate,rim,pale):
         curve(m,jaw,[root,root+v(.046,-.024,.016*s),joint,
                       joint+v(.041,-.044,.009*s)],(47,73,61,34),plate,14,Y,1.19,16,3)
         tip = root+v(.123,-.254,-.062*s)
-        curl(m,jaw,joint,tip,v(.098,-.042,.041*s),42,rim,BONE)
-        for j in range(4):
-            p = joint+v(.052,-.026*j,.013*s)
-            curl(m,jaw,p,p+v(.063,-.059,-.028*s),v(.014,.011),16,rim,border,n=8)
+        bend=v(.098,-.042,.041*s)
+        tusk=[joint+(tip-joint)*t+4*t*(1-t)*bend for t in np.linspace(0,1,18)]
+        curve(m,jaw,tusk,[42*(1-t)**.81+.7 for t in np.linspace(0,1,18)],
+              tuple([plate]*4+[rim]*5+['6c4639']*5+[VOID]*4),14,Z,1.1,18,3)
+        for j in range(6):
+            t=.23+j*.096
+            p=joint+(tip-joint)*t+4*t*(1-t)*bend
+            curl(m,jaw,p,p+v(.016,-.038,-.052*s),v(.011,.005),12-j,rim,border,n=10)
+            p=joint+v(.026,-.008*j,.044*s)
+            curl(m,jaw,p,p+v(.026,-.071,.041*s),.024*X,4,plate,border,FUR,n=7)
+        # Short segmented pedipalps on either side of the main chelicerae.
+        line=[root+.036*s*Z,root+v(.039,.015,.103*s),
+              root+v(.095,-.027,.149*s),root+v(.14,-.066,.142*s)]
+        curve(m,jaw,line,(27,31,24,16),plate,14,X,n=16,smooth=3)
+        for p in line[1:]:
+            ball(m,jaw,p,(.023,.024,.021),rim,14)
+        curl(m,jaw,line[-1],line[-1]+v(.017,-.101,-.038*s),.028*X,17,rim,VOID)
         for i,(x,y,z) in enumerate(((.687,.85,.379),(.276,.989,.565),
                                     (-.159,.911,.567),(-.584,.867,.428))):
             hip = v(.323-.117*i,.521,.144*s)
@@ -245,9 +275,12 @@ def carapace(m,thorax,belly,head,plate,rim,pale):
                 for j in range(11):
                     p = hip+(.25+.051*j)*(knee-hip)+s*.049*Z
                     m.spike(leg,ASH,p,p+v(-.027,-.05,.053*s),.003,14,5)
-            curve(m,hook,[end+.025*Y,end,end-.033*Y+.018*s*Z,
-                  .51*end+.49*toe+.033*s*Z,toe+.024*Y,toe],
-                  (19,29,33,23,9,.9),(IRON,rim,rim,plate,rim,VOID),14,X,1.09,14,3)
+            line=[end+.025*Y,end,end-.033*Y+.018*s*Z,
+                  .51*end+.49*toe+.059*s*Z,toe+.024*Y+.024*s*Z,toe]
+            curve(m,hook,line,(19,29,33,23,9,.9),(IRON,rim,rim,plate,rim,VOID),14,X,1.19,16,4)
+            for face in SIDES:
+                ridges=[p+r*face*X for p,r in zip(line,(.018,.026,.031,.021,.007,0))]
+                curve(m,hook,ridges,(2,4,5,3,1,.4),border,14,X,n=9)
 
 
 def knight(m,rider,helm,neck,tail,head,throat,muzzle,seat,trim,coat,death):
@@ -314,8 +347,18 @@ def knight(m,rider,helm,neck,tail,head,throat,muzzle,seat,trim,coat,death):
         curve(m,head,[ear,ear+v(.005,.046,.017*s),ear+v(.021,.109,.029*s),
                       ear+v(.037,.147,.044*s)],(25,33,19,1),coat,FUR,X,.76,12,3)
         eye = v(.501,.91,.109*s)
-        ball(m,head,eye,(.036,.025,.023),VOID,14)
-        ball(m,head,eye+v(.008,.004,.009*s),(.019,.009,.017),CYAN,LIGHT)
+        ball(m,head,eye,(.036,.025,.023),VOID,14,20,12)
+        ball(m,head,eye+v(.007,.002,.013*s),(.018,.014,.017),CYAN,LIGHT,18,12)
+        ball(m,head,eye+v(.013,.005,.028*s),(.006,.004,.004),'d9ffff',LIGHT)
+        for upper in SIDES:
+            path=[eye+v(.037*t,.018*upper*(1-t*t)-.011*t,.022*s*(1-.83*t*t))
+                  for t in np.linspace(-1,1,14)]
+            curve(m,head,path,[3+5*sin(i*.24) for i in range(14)],coat,FUR,Y,n=12)
+        for j in range(8):
+            p=eye+v(.011-.004*j,.018+.001*j,.019*s)
+            curl(m,head,p,p+v(-.057-.008*j,.036+.004*j,.042*s),.021*Y,
+                 6 if death else 3,'38898c' if death else coat,
+                 CYAN if death else VOID,LIGHT if death else FUR,8)
         curve(m,head,[eye+v(.034,-.012,-.014*s),eye+v(.011,-.017,.014*s),
               eye+v(-.026,-.008,.021*s),eye+v(-.051,.014,.007*s)],
               (2,5,7,2),IRON,METAL,Y,n=11,smooth=3)
@@ -328,6 +371,18 @@ def knight(m,rider,helm,neck,tail,head,throat,muzzle,seat,trim,coat,death):
         p = muzzle+v(.053,.011,.051*s)
         ball(m,head,p,(.017,.026,.014),VOID)
         ring(m,head,p,unit(X-s*Z),Y,.018,.023,4,'544143',7)
+        mouth=[muzzle+v(x,y,z*s) for x,y,z in
+               ((.061,-.074,.003),(.067,-.059,.028),(.057,-.034,.058),
+                (.023,-.023,.077),(-.029,-.016,.082),(-.068,.022,.076))]
+        curve(m,head,mouth,(7,9,10,9,5,2),VOID,CLOTH,Y,n=14,smooth=4)
+        for j in SIDES:
+            curve(m,head,[q+v(.008*j,.009*j,0) for q in mouth],(9,12,13,9,7,3),
+                  '4b3938' if j>0 else coat,FUR,Y,n=14,smooth=4)
+        for j in range(19):
+            a=j*.34
+            p=muzzle+v(.048+.011*sin(a),-.021+.021*cos(a),s*(.049+.013*cos(a)))
+            curl(m,head,p,p+v(.021,-.026+.017*cos(a),.017*s),.009*X,1.2,coat,
+                 '796157',FUR,n=6)
         curve(m,head,[ear,ear+v(-.013,-.089,.078*s),bit+.041*Y,bit],
               (11,16,11,9),BOOT,7,X,.47,10,3)
         ring(m,head,bit+.012*s*Z,X,Y,.034,.036,7,IRON)
