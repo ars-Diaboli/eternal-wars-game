@@ -50,7 +50,7 @@ def fingertip(m, bone, end, axis, across, normal, width, tint):
            10, FLESH, axis, across)
 
 
-def digit(m, wrist, joints, width, cross, exposed, palette, finish):
+def digit(m, wrist, joints, width, cross, exposed, palette, finish, *, fine=False):
     """A finger has a broad knuckle, compressed flexor creases and a soft pad."""
     skin, shadow, bright = palette
     root, middle, last, end = joints
@@ -69,7 +69,8 @@ def digit(m, wrist, joints, width, cross, exposed, palette, finish):
         (2,.83,.76,.72,skin), (2,.94,.58,.54,bright),
         (2,1,.28,.22,skin)]
     start = len(m.xyz)
-    n = 14
+    # Sylvan grips share the base finger. Only Haven opts into finer knuckles.
+    n = 18 if fine else 14
     path = [(joints[i]+t*(joints[i+1]-joints[i]),w*width,h*width,paint)
             for i,t,w,h,paint in sections]
     sweep(m,wrist,path,cross,finish,n)
@@ -88,6 +89,25 @@ def digit(m, wrist, joints, width, cross, exposed, palette, finish):
             p -= .27*width*(facing-.58)*outward
     if finish == FLESH:
         fingertip(m,wrist,end,directions[2],cross,normals[2],width,'d89d80')
+        if not fine:
+            return
+        # Two shallow arcs fold into the skin over each moving knuckle.
+        # Take the arc off the finger itself, including the changing tangent.
+        for row in (6,11):
+            for h in (-.11,.12):
+                points = []
+                for j in range(7):
+                    k = (j-3+sign*4.5)%n
+                    def surface(r):
+                        a = start+r*n
+                        return ((1-k%1)*m.xyz[a+int(k)]+(k%1)*m.xyz[a+(int(k)+1)%n])
+                    q = surface(row)
+                    t = h+.036*cos(j*1.04)
+                    r = width*(.016+.028*sin(j*.52))
+                    q = q+(surface(row+(1 if t>0 else -1))-q)*abs(t)
+                    normal = unit(q-path[row][0])
+                    points.append((q+.016*width*normal,r,r,skin if j in (0,6) else shadow))
+                sweep(m,wrist,points,directions[0 if row==6 else 1],FLESH,5)
 
 
 def open_hand(m, wrist, p, side, palette):
@@ -129,7 +149,7 @@ def open_hand(m, wrist, p, side, palette):
         last = middle+length*.31*unit(f+(.17+1.3*curl)*up)
         end = last+length*.24*unit(f+(.26+2.7*curl)*up)
         digit(m,wrist,(base,middle,last,end),(.0078,.0078,.0073,.0066)[i],
-              span,-up,palette,FLESH)
+              span,-up,palette,FLESH,fine=True)
         # Tendons rise from the metacarpals into the four knuckles.
         m.loft(wrist,tint,[(p-.033*d+across*.009*span-.014*up,.001,.002),
                            (p-.009*d+across*.013*span-.015*up,.003,.003,bright),
@@ -139,19 +159,36 @@ def open_hand(m, wrist, p, side, palette):
     if relaxed:
         tip += .008*span+.015*up
     digit(m,wrist,(p-.022*d-.019*span+.003*up,p-.039*span+.013*up,
-                   p+.018*d-.05*span+.024*up,tip),.0118,up,-span,palette,FLESH)
+                   p+.018*d-.05*span+.024*up,tip),.0118,up,-span,palette,FLESH,fine=True)
 
 
-def scale_plate(m,wrist,a,b,across,normal,width,trim):
+def scale_plate(m,wrist,a,b,across,normal,width,trim,*,cupped=False):
     """Rolled steel finger lame with a recessed leather overlap."""
     tangent = unit(b-a)
     outer = radial(tangent,normal)
+    if not cupped:
+        m.loft(wrist,STEEL,[(a+(b-a)*t+h*width*outer,w*width,r*width,col)
+                             for t,h,w,r,col in [
+                                 (-.16,.65,.76,.26,IRON),(-.10,.75,.99,.43,trim),
+                                 (.05,.81,1.,.51,PALE),(.34,.8,1,.43,STEEL),
+                                 (.78,.75,.95,.39,STEEL),(.88,.77,.94,.35,trim),
+                                 (.96,.66,.89,.26,IRON)]],12,METAL,tangent,across)
+        return
+    start = len(m.xyz)
     m.loft(wrist,STEEL,[(a+(b-a)*t+h*width*outer,w*width,r*width,col)
                          for t,h,w,r,col in [
-                             (-.16,.65,.76,.26,IRON),(-.10,.75,.99,.43,trim),
-                             (.05,.81,1.,.51,PALE),(.34,.8,1,.43,STEEL),
-                             (.78,.75,.95,.39,STEEL),(.88,.77,.94,.35,trim),
-                             (.96,.66,.89,.26,IRON)]],12,METAL,tangent,across)
+                             (-.19,.67,.67,.25,DARK),(-.12,.73,.96,.44,IRON),
+                             (-.04,.8,1,.51,STEEL),(.026,.84,1.,.55,PALE),
+                             (.16,.82,1,.52,STEEL),(.34,.8,1,.43,STEEL),
+                             (.68,.75,.95,.39,STEEL),(.74,.76,.95,.4,IRON),
+                             (.79,.79,.96,.41,trim),(.83,.82,.96,.43,PALE),
+                             (.88,.77,.94,.35,trim),(.96,.66,.89,.26,IRON)]],22,METAL,tangent,across)
+    span = radial(tangent,across)
+    for i,p in enumerate(m.xyz[start:]):
+        x = np.dot(p-a,span)/width
+        # Turn down both sides to cup the joint, leaving an arris above it.
+        p -= (.51*x*x-.095*max(0,1-3*abs(x)))*width*outer
+        p -= width*x*x*(.26 if i//22>6 else .08)*tangent
 
 
 def hand(m, wrist, p, side, grip, plated, palm, forearm):
@@ -194,7 +231,7 @@ def hand(m, wrist, p, side, grip, plated, palm, forearm):
     # A transverse arch winds diagonally through the palm. The ulnar border
     # curls toward the shaft while the radial border meets the thumb web.
     start = len(m.xyz)
-    n = 28
+    n = 56
     m.loft(wrist,skin,[(p+x*front+(radius+z)*out+h*grip,w,r,col)
                        for x,z,h,w,r,col in [
                            (-.047,-.005,-.004,.020,.013,shadow),
@@ -203,27 +240,32 @@ def hand(m, wrist, p, side, grip, plated, palm, forearm):
                            (-.012,.015,0,.035,.016,skin),
                            (.003,.016,.001,.036,.014,bright),
                            (.011,.014,0,.035,.012,skin),
-                           (.016,.012,0,.029,.009,shadow)]],n,finish,front,grip,smooth=3)
+                           (.016,.012,0,.029,.009,shadow)]],n,finish,front,grip,smooth=5)
     for i,q in enumerate(m.xyz[start:]):
         across = np.dot(q-p,grip)/.036
-        along = (i//n)/18
+        along = (i//n)/30
         q += out*(.002-.006*across**2)*along
         q += front*(.005*across-.003*across**2)*along
         m.colours[start+i] *= .97-.12*abs(across)
         if finish == FLESH:
             # Roll the back of the hand into the knuckles instead of
             # ending the palm in a straight transverse lip.
-            knuckle = sum(np.exp(-((across-h)/.19)**2) for h in (.69,.22,-.24,-.67))
+            knuckle = sum(np.exp(-((across-h)/.145)**2) for h in (.69,.22,-.24,-.67))
             crown = max(0.,np.dot(q-p,out)-radius)
-            q -= out*crown*(.15+.18*along**3-.12*knuckle*along)
+            tendon = sum(np.exp(-((across-h*(.57+.43*along))/.085)**2)
+                         for h in (.69,.22,-.24,-.67))
+            q -= out*crown*(.18+.18*along**3-.18*knuckle*along-.045*tendon)
             q -= front*along**3*(.007+.005*across**2-.003*knuckle)
-            m.colours[start+i] *= 1-.08*along+.095*knuckle*along
+            m.colours[start+i] *= .93-.11*along+.18*knuckle*along+.048*tendon
+            m.colours[start+i][1:] *= 1-.16*knuckle*along**2
     # The wrist is canted, especially on two-handed weapons. Fill the transition
     # into the forearm without changing either grip's bone or rest transform.
     mid = p-.022*front+(radius+.008)*out
-    m.loft(wrist,skin,[(heel-.008*forearm,.021,.019,shadow),
-                        (.63*heel+.37*mid,.025,.02,skin),(mid,.027,.014,skin)],
-           18,finish,unit(mid-heel),grip,smooth=3)
+    sweep(m,wrist,[(heel-.035*forearm,.026,.023,shadow),
+                   (heel-.02*forearm,.026,.024,skin),(heel-.011*forearm,.025,.022,skin),
+                   (heel-.006*forearm,.026,.023,skin),(heel,.026,.021,skin),
+                   (.76*heel+.24*mid,.027,.021,skin),(.48*heel+.52*mid,.028,.019,skin),
+                   (.19*heel+.81*mid,.029,.017,skin),(mid,.027,.014,skin)],grip,finish,28)
     if plated:
         for i in range(3):
             x = -.039+.016*i
@@ -235,10 +277,12 @@ def hand(m, wrist, p, side, grip, plated, palm, forearm):
                                  for t,w,r,tone in [
                                      (-.1,.92,.72,IRON),(.04,1,1,STEEL),(.69,1.10,1.25,STEEL),
                                      (.76,1.11,1.32,trim),(.88,1.10,1.2,PALE),(1,1,.6,IRON)]],
-                   22,METAL,axis,grip)
+                   32,METAL,axis,grip,smooth=2)
             for q in m.xyz[first:]:
                 edge = np.dot(q-p,grip)/(.027+.004*i)
-                q -= .009*edge**2*out
+                rib = (.5+.5*cos(edge*4*tau))**3
+                q -= (.011*edge**2-.0014*rib)*out
+                q += (.003*edge+.0015*rib)*front
             for s in SIDES:
                 pin(m,wrist,.32*a+.68*b+s*(.019+.002*i)*grip+.004*out,out,.0027,trim)
     for i in range(4):
@@ -260,13 +304,13 @@ def hand(m, wrist, p, side, grip, plated, palm, forearm):
             if i == 3:
                 end += .010*out-.005*front
                 last += .011*out-.003*front
-        digit(m,wrist,(root,middle,last,end),width,grip,out+front,palette,finish)
+        digit(m,wrist,(root,middle,last,end),width,grip,out+front,palette,finish,fine=True)
         if plated:
-            scale_plate(m,wrist,root,middle,grip,front+out,width,trim)
-            scale_plate(m,wrist,middle,last,grip,front,width,trim)
-            scale_plate(m,wrist,last,end,grip,front-out,width*.91,trim)
+            scale_plate(m,wrist,root,middle,grip,front+out,width,trim,cupped=True)
+            scale_plate(m,wrist,middle,last,grip,front,width,trim,cupped=True)
+            scale_plate(m,wrist,last,end,grip,front-out,width*.91,trim,cupped=True)
             pin(m,wrist,root+.010*out+.003*front,out,.0031,BRONZE)
-        else:
+        elif glove:
             # Follow the back of the hand to the extensor knuckle.
             tendon = p+.66*height*grip+(radius+.015)*out-.028*front
             m.loft(wrist,skin,[(tendon,.0018,.001),(.5*(tendon+root)+.009*out,.003,.002,bright),
@@ -285,26 +329,27 @@ def hand(m, wrist, p, side, grip, plated, palm, forearm):
         end += .006*grip+.003*front
     m.loft(wrist,skin,[(a-.009*out,.017,.013,shadow),((a+b)*.5,.018,.016,skin),
                         (b,.014,.013,skin)],14,finish,unit(b-a),grip,smooth=3)
-    digit(m,wrist,(a,b,c,end),.0113,grip,-front,palette,finish)
+    digit(m,wrist,(a,b,c,end),.0113,grip,-front,palette,finish,fine=True)
     if plated:
-        scale_plate(m,wrist,a,b,grip,-front,.013,trim)
-        scale_plate(m,wrist,b,c,grip,-front-out,.012,trim)
-        scale_plate(m,wrist,c,end,grip,-out,.011,trim)
+        scale_plate(m,wrist,a,b,grip,-front,.013,trim,cupped=True)
+        scale_plate(m,wrist,b,c,grip,-front-out,.012,trim,cupped=True)
+        scale_plate(m,wrist,c,end,grip,-out,.011,trim,cupped=True)
 
 
 def links(m, start, n, rows, axis, bone):
     """Space alternating courses by sleeve length, independent of loft spacing.
 
     A flattened wire has a rounded high point and two shoulders. Its buried
-    underside needs no fourth facet. Keep all eight turns around the opening.
+    underside needs no fourth facet. Cross the links in alternate directions.
     """
     from skin import colour
     sections = np.asarray(m.xyz[start:start+n*(int(rows[-1])+2)]).reshape(-1,n,3)
     levels = sections.mean(axis=1)@axis
     span = np.interp([rows[0],rows[-1]],np.arange(len(levels)),levels)
     courses = np.interp(np.linspace(*span,len(rows)),levels,np.arange(len(levels)))
-    wire = [colour('726d67'),colour('948b7f')]
-    angles = np.arange(8)*tau/8
+    wire = [colour('787774'),colour('8c8478')]
+    turns = 8 if m.name in ('guardian','crusader','inquisitor') else 10
+    angles = np.arange(turns)*tau/turns
     c, s = np.cos(angles)[:,None], np.sin(angles)[:,None]
     for k, row in enumerate(courses):
         i = int(row)
@@ -313,7 +358,7 @@ def links(m, start, n, rows, axis, bone):
         rim = a+t*(b-a)
         centre = rim.mean(axis=0)
         radius = np.linalg.norm(rim-centre, axis=1).mean()
-        count = round(tau*radius/.014)
+        count = round(tau*radius/.013)
         pitch = (span[1]-span[0])/(len(rows)-1)
         long = np.clip(.62*pitch,.0068,.0091)
         for j in range(count):
@@ -321,19 +366,19 @@ def links(m, start, n, rows, axis, bone):
             u = int(step)
             p = rim[u]+(step-u)*(rim[(u+1)%n]-rim[u])
             out = unit(p-centre)
-            normal = unit(out+(.37 if k%2 else -.37)*axis)
+            normal = unit(out+(.43 if k%2 else -.43)*axis)
             along = radial(normal,axis)
             tangent = np.cross(normal,along)
-            path = p+.0014*out+long*c*along+.00685*s*tangent
-            width = .00163*(c*along+s*tangent)
+            path = p+.0018*out+long*c*along+.0068*s*tangent
+            width = .00185*(c*along+s*tangent)
             first = len(m.xyz)
             tint = wire[k%2]*(.92+.11*sin(j*14.3+k*3.4))
-            for h in range(8):
-                q = path[h]-.00072*normal
+            for h in range(turns):
+                q = path[h]-.00095*normal
                 m.point(bone,q+width[h],tint*.76,METAL)
-                m.point(bone,path[h]+.00178*normal,tint*1.12,METAL)
+                m.point(bone,path[h]+.00199*normal,tint*(1.17+.19*sin(angles[h]*2+k)),METAL)
                 m.point(bone,q-width[h],tint*.65,METAL)
-                a, b = first+3*h, first+3*((h+1)%8)
+                a, b = first+3*h, first+3*((h+1)%turns)
                 for r in range(3):
                     r1 = (r+1)%3
                     m.tris.extend(((a+r,b+r,a+r1),(b+r,b+r1,a+r1)))
@@ -352,6 +397,14 @@ def bound_cuff(m, join, elbow, palm, side, cloth):
     for i,p in enumerate(m.xyz[start:]):
         p += d*(.003*sin(5*tau*i/28)+.0015*cos(3*tau*i/28))
     c = elbow+.821*(palm-elbow)+.033*out
+    for k in range(24):
+        x = tau*k/24
+        edge = out*cos(x)+u*sin(x)
+        edge_tangent = u*cos(x)-out*sin(x)
+        p = elbow+.817*(palm-elbow)+.034*edge
+        sweep(m,join,[(p+t*edge_tangent+h*edge,.00084,.00082,LINEN)
+                      for t,h in ((-.0031,-.002),(-.002,.0004),(0,.001),
+                                  (.002,.0003),(.0032,-.002))],d,CLOTH,6)
     for sign in SIDES:
         sweep(m,join,[(c-.011*d-.011*u*sign,.0019,.0019,BELT),
                       (c+.004*out,.0022,.0023,RUSSET),
@@ -409,8 +462,8 @@ def vestment(m, upper, fore, wrist, hinge, join, root, elbow, palm, side, cloth)
     folds = []
     for r in range(trim_start):
         a, b = rings[r:r+2]
-        for i in range(4):
-            t = i*.25
+        for i in range(8):
+            t = i/8
             p, w, h = ((1-t)*a[k]+t*b[k] for k in range(3))
             folds.append((p, w, h, cloth, a[4] if t < .5 else b[4]))
     rings = folds+rings[trim_start:]
@@ -422,13 +475,17 @@ def vestment(m, upper, fore, wrist, hinge, join, root, elbow, palm, side, cloth)
         below = max(0, palm[1]-.086-p[1])
         t = min(first, row)/first
         wave = sin(6*a-1.86*t)+.53*cos(9*a+1.68*t)
-        tension = sin(26*t+cos(3*a)*2)*sin(tau*.5*t)
-        crease = max(0,cos(5*a+2.35*t))**6
-        p += (p-rings[row][0])*(.064*wave+.084*tension-.071*crease)
+        # Inside the elbow the cloth bunches into short rolls. On the hanging
+        # sleeve gravity stretches them into deeper, nearly vertical valleys.
+        press = np.clip(1-below*6,0,1)
+        tension = sin(25*t+cos(3*a)*2+1.6*sin(a))*sin(tau*.5*t)*press
+        crease = max(0,cos(5*a+1.6*t+.6*sin(3*a)))**5
+        ridge = sin(11*a-2.7*t+1.4*cos(2*a))
+        p += (p-rings[row][0])*(.055*wave+.057*tension-.06*crease+.021*ridge)
         p[0] -= below*.42
-        p[1] += .027*sin(3*a+.37)*min(1, below*6)
-        p += fall*(.007*sin(4*a+.18)*t*t-.024*crease*t)
-        m.colours[start+i] *= .86+.16*wave+.13*tension-.21*crease
+        p[1] += .019*sin(3*a+.37)*min(1, below*6)
+        p += fall*(.006*sin(4*a+.18)*t*t-.012*crease*t)
+        m.colours[start+i] *= .89+.12*wave+.12*tension-.19*crease+.061*ridge
     # Sew a continuous rolled edge onto the deformed cuff. Sampling the
     # actual hem also carries the edge around the underside of the sleeve.
     for row in (first+1,first+5):
@@ -453,9 +510,48 @@ def vestment(m, upper, fore, wrist, hinge, join, root, elbow, palm, side, cloth)
         for i in range(n):
             p = m.xyz[start+(first+5)*n+i]
             d = unit(p-rings[first+5][0])
-            m.vane(join, p-.005*axis, p+.004*d+.011*axis*(.93+.49*cos(i*13.47)),
-                   .0036, d, '9f6836', 'a47147', CLOTH, .29)
-    m.tube(join, SKIN, palm-.136*axis, palm, .034, .022, 10, FLESH, tip=wrist)
+            # Loose loops of wool and a few frayed ends at the monk's cuff.
+            b = m.xyz[start+(first+5)*n+(i+1)%n]
+            length = .004+.007*(.5+.5*cos(i*13.47))**4
+            sweep(m,join,[(p-.003*axis,.001,.001,cloth),
+                          (p+.002*d,.0016,.0014,'ae7f53'),
+                          (.55*p+.45*b+axis*length-.002*Y,.0012,.0014,'bb8952'),
+                          (b-.003*d,.001,.001,'714126')],d,CLOTH,6)
+    m.loft(join,SKIN,[(palm-h*axis,r,r*.87,tint,join if h>.06 else wrist)
+                       for h,r,tint in ((.16,.038,'74452d'),(.14,.037,'985a3a'),
+                       (.109,.035,'b4714f'),(.082,.029,SKIN),(.063,.026,SKIN),
+                       (.052,.026,'ba7959'),(.048,.026,SKIN),(.03,.024,SKIN))],28,FLESH,axis,Z)
+
+
+def chased_band(m,bone,surface,lo,hi,centre,axis,trim,ornate):
+    """Lay the raised bevel and chased vine directly on the fitted metal."""
+    n = len(surface[0])
+    def at(row,col):
+        j = int(np.floor(col))
+        return surface[row,j%n]+(col-j)*(surface[row,(j+1)%n]-surface[row,j%n])
+
+    def on(t,col):
+        r = lo+t*(hi-lo)
+        i = int(r)
+        p = at(i,col)+(r-i)*(at(i+1,col)-at(i,col))
+        return p,radial(axis,p-centre)
+
+    for sign in SIDES:
+        # Stop just inside the armpit or on the inside of the bracer.
+        for step in range(4 if ornate else 3):
+            col = n*.082*step
+            span = n*.082
+            points = []
+            for j in range(21):
+                t = j/20
+                p,d = on(.52+.305*sin(t*tau),sign*(col+span*t))
+                points.append((p+.00034*d,.0016,.0012,trim if j%5 else BRONZE))
+            sweep(m,bone,points,axis,METAL,6)
+            for j in range(2):
+                a = col+span*(.21+.5*j)
+                p,d = on(.51,sign*a)
+                q,e = on(.4+.26*j,sign*(a+.19*span))
+                m.vane(bone,p+.001*d,q+.001*e,.0028,d,trim,EDGE,METAL,.32)
 
 
 def harness(m, upper, hinge, fore, join, root, elbow, palm, side, metal, deep):
@@ -470,7 +566,7 @@ def harness(m, upper, hinge, fore, join, root, elbow, palm, side, metal, deep):
     hub = root+(.021 if knight else .015)*out
     trim = 'be9967' if m.name == 'paladin' else 'cc9343' if not deep else GOLD
     layers = 4 if knight or m.name == 'guardian' else 3 if deep or m.name == 'inquisitor' else 2
-    n = 36
+    n = 72 if knight else 48
     # A shallow, forged dome with turned lips. The dark returns under the
     # rolled edges separate each overlapping lame, even in a bright pose.
     rings = [(-.091,.011,metal),(-.088,.032,metal),(-.077,.056,metal),
@@ -498,21 +594,35 @@ def harness(m, upper, hinge, fore, join, root, elbow, palm, side, metal, deep):
         inward = max(0,-cos(a))
         # Sweep the inner edge up to clear the armpit. Carry a central
         # ridge over the deltoid and flare the corners toward the chest.
-        fall = .024*outer-.063*inward-.014*outer**5
-        fall += (.018 if angel else .009)*cos(3*a)*outer
+        fall = .021*outer-.078*inward-.008*outer**5
+        fall += (.016 if angel else .006)*cos(3*a)*outer
+        # Step successive lames back to fit the biceps. Twist the front
+        # corners towards the pectoral, following the attached leather straps.
+        lower = max(0,h-.028)
+        fall -= lower*(.13*inward+.095*abs(sin(a)))
         p += limb*reach*(fall+.013*sin(a)*side)
-        p += front*(.011*reach*abs(sin(a))**4)
-        p += out*(.009*outer**10*reach+.003*reach*cos(4*a))
+        p += front*((.011*reach+.045*lower)*abs(sin(a))**4)
+        p += out*(.005*outer**10*reach+.0018*reach*cos(4*a))
+        if knight:
+            p += (p-hub-h*limb)*.019*max(0,cos(14*a))**4*outer**.5
         if knight or angel:
             p += (p-hub-h*limb)*(.12*outer+.045)
         if angel:
             p += limb*reach*.008*cos(6*a)
+    cap = np.asarray(m.xyz[start:]).reshape(-1,n,3)
+    if deep:
+        chased_band(m,upper,cap,4,8,hub,limb,trim,knight)
     # Secure the lames along a single line of pivots on each side.
     for k,row in enumerate(borders):
-        for j in (-7,7):
+        for side_index in SIDES:
+            j = side_index*round(n*.194)
             point = m.xyz[start+(row-2)*n+j%n]
             normal = unit(out*cos(tau*j/n)+tangent*sin(tau*j/n))
             pin(m,upper,point,normal,.0059 if k==0 else .0044,trim)
+            if knight:
+                ring(m,upper,point+.001*normal,normal,.006,.0014,BRONZE,limb,16,6)
+        if knight:
+            chased_band(m,upper,cap,row-4,row-1,hub,limb,trim,True)
         if k==0:
             for j in (-4,0,4):
                 point = m.xyz[start+(row-2)*n+j%n]
@@ -526,7 +636,7 @@ def harness(m, upper, hinge, fore, join, root, elbow, palm, side, metal, deep):
         for k in range(-2, 3):
             path = []
             for row in range(1,8):
-                a = m.xyz[start+row*n+(2*k)%n]
+                a = m.xyz[start+row*n+round(n*k/18)%n]
                 normal = unit(a-hub)
                 path.append((a+.001*normal,.0024+.001*sin(row*.57),
                              .0017,trim if k==0 or angel else metal))
@@ -559,6 +669,13 @@ def harness(m, upper, hinge, fore, join, root, elbow, palm, side, metal, deep):
            18, METAL, limb, front)
     pin(m, hinge, wing+.016*out, out, .014, trim)
     ring(m, hinge, wing+.016*out, out, .016, .0022, BRONZE, limb)
+    for sign in SIDES:
+        # Raised creases on the articulated elbow wings die into a single boss.
+        for direction in SIDES:
+            path = [wing+direction*x*front+sign*y*limb+z*out for x,y,z in
+                    ((.007,.013,.015),(.019,.024,.014),(.027,.031,.009),
+                     (.025,.036,.008),(.014,.047,.006),(.001,.062,.004))]
+            relief(m,hinge,path,out,[.001,.002,.003,.002,.0016,.0006],BRONZE,trim)
     start = len(m.xyz)
     m.loft(fore, metal, [(elbow+t*(palm-elbow), r, r*.94, colour, joint)
                          for t, r, colour, joint in (
@@ -584,30 +701,32 @@ def harness(m, upper, hinge, fore, join, root, elbow, palm, side, metal, deep):
             p += d*(.013*sin(angle)-.011*ridge)
         elif t >= 15:
             p += d*(.009*cos(angle))
-    for j in (-5,5):
+    armour = np.asarray(m.xyz[start:]).reshape(-1,n,3)
+    for j in (-round(n*.14),round(n*.14)):
         point = m.xyz[start+6*n+j%n]
         pin(m,fore,point,radial(d,point-elbow),.0042,trim)
     if deep:
-        for k in (-1, 0, 1):
-            a = m.xyz[start+5*n+(k*3)%n]
-            b = m.xyz[start+9*n+(k*3)%n]
-            m.vane(fore, a, b, .008, out, trim, metal, METAL, .4)
+        for k in range(-2,3):
+            col = round(n*k*.066)%n
+            path = list(armour[5:10,col])
+            normal = radial(d,path[1]-elbow)
+            relief(m,fore,path,normal,[.0007,.003,.004,.002,.0007],BRONZE,trim)
         if m.name != 'paladin':
-            for s in SIDES:
-                # Raised scrolls mirror one another along the top of the vambrace.
-                for j in range(3):
-                    angle = .62*j+.34
-                    w = radial(d, side*Z)
-                    t = np.cross(d, w)
-                    scroll = []
-                    for i in range(18):
-                        u = i/17
-                        a = s*(angle+(.28-.19*u)*cos(tau*1.35*u))
-                        x = .42+.073*u+(.136-.077*u)*sin(tau*1.35*u)
-                        r = .056-.036*(x-.3)
-                        p = elbow+x*(palm-elbow)+r*(w*cos(a)+t*sin(a))
-                        scroll.append((p,.0018,.0016,trim))
-                    sweep(m,fore,scroll,radial(d,side*Z),METAL,5)
+            chased_band(m,fore,armour,5,7,elbow,d,trim,False)
+        if knight:
+            chased_band(m,join,armour,14,17,elbow,d,trim,True)
+    # Raised hinge on the inside seam with two pinned plates and a dark barrel.
+    col = round(n*.26)
+    p = armour[7,col]
+    normal = radial(d,p-elbow)
+    for s in SIDES:
+        a = armour[7,col+round(s*n*.046)]
+        m.loft(fore,metal,[(p+x*(a-p)+.001*normal,r,w,colr)
+                            for x,r,w,colr in ((0,.009,.002,IRON),(.2,.009,.002,metal),
+                            (.8,.007,.003,metal),(1,.005,.002,trim))],12,METAL,unit(a-p),d)
+        pin(m,fore,a+.002*normal,radial(d,a-elbow),.003,trim)
+    turned(m,fore,p+.003*normal,d,[(-.013,.003,trim),(-.009,.004,metal),
+                                   (0,.003,IRON),(.009,.004,metal),(.013,.003,trim)],12)
     if m.name in ('sacred-warrior', 'radiant-spirit', 'seraph'):
         # Acanthus leaves follow the actual outer curve of the cap and lower lames.
         for row in borders:
@@ -671,6 +790,68 @@ def sleeve(m, root, side, upper, elbow, fore, palm, wrist, grip, metal, cloth, p
     m.xyz[start:] = list(palm+k*(np.asarray(m.xyz[start:])-palm))
 
 
+def bare_arm(m, upper, hinge, root, elbow, forearm, side):
+    """Deltoid insertion, asymmetric biceps and the two heads of the triceps."""
+    limb = unit(elbow-root)
+    inner = radial(limb,forearm)
+    outer = np.cross(limb,inner)
+    if np.dot(outer,side*Z)<0:
+        outer = -outer
+    zeal = m.name=='zealot'
+    n = 72 if zeal else 48
+    levels = np.linspace(-.17,1.11,58 if zeal else 32)
+    profile = [(-.17,.029,.028),(-.05,.057,.058),(.13,.059,.064),
+               (.31,.057,.057),(.46,.049,.051),(.64,.048,.054),
+               (.77,.045,.051),(.93,.04,.043),(1,.039,.037),(1.11,.03,.031)]
+    t,r,h = np.transpose(profile)
+    start = len(m.xyz)
+    m.loft(upper,SKIN,[(root+y*(elbow-root),w,d,SKIN,hinge if y>=1 else upper)
+                        for y,w,d in zip(levels,np.interp(levels,t,r),np.interp(levels,t,h))],
+           n,FLESH,limb,outer)
+    for i,p in enumerate(m.xyz[start:]):
+        y = levels[i//n]
+        q = p-root-y*(elbow-root)
+        normal = unit(q)
+        x,z = np.dot(normal,inner),np.dot(normal,outer)
+        # Muscle bellies taper to tendons on either side of the elbow.
+        def belly(center,width):
+            return np.exp(-((y-center)/width)**2)
+        cap = belly(.14+.086*z,.213)*max(0,z)
+        biceps = belly(.604+.043*z,.214)*max(0,x)**1.4
+        triceps = belly(.566-.07*z,.274)*max(0,-x)**1.6
+        ridge = belly(.76,.19)*max(0,z)**8
+        crease = belly(.961+.062*z,.029)*max(0,x)
+        p += normal*(.011*cap+.014*biceps+.009*triceps+.005*ridge-.004*crease)
+        p -= inner*.005*belly(.98,.2)
+        m.colours[start+i] *= .908+.089*biceps+.092*triceps+.074*cap-.21*crease
+    if zeal:
+        # Recessed, irregular healed cuts wrap over the shoulder and outer biceps.
+        rings = np.asarray(m.xyz[start:]).reshape(-1,n,3)
+        for i,row in enumerate((16,21,30)):
+            path = []
+            for j in range(23):
+                col = (j-11)%n
+                y = row+(.21 if i==1 else -.25)*(j-11)+.21*sin(j*.81)
+                k = int(y)
+                p = rings[k,col]+(y-k)*(rings[k+1,col]-rings[k,col])
+                d = radial(limb,p-root)
+                r = .00036+.0014*sin(j*tau/44)**.65
+                path.append((p-.00024*d,r,.56*r,'bd725b' if j%4 else 'de9d7c'))
+            sweep(m,upper,path,limb,FLESH,8)
+        # A superficial vein forks on the outside of the elbow.
+        for j in range(2):
+            path = []
+            for k in range(21):
+                row = k+26 if not j else k+33
+                a = .14*k+2.7*sin(.23*k) if not j else 3.49-.43*k+.4*sin(.68*k)
+                col = int(np.floor(a))
+                p = rings[row,col%n]+(a-col)*(rings[row,(col+1)%n]-rings[row,col%n])
+                d = radial(limb,p-root)
+                r = .0005+.001*sin(k*tau/40)
+                path.append((p-.00044*d,r,r,'b18262'))
+            sweep(m,upper,path,inner,FLESH,8)
+
+
 def fitted_arm(m, root, side, upper, elbow, fore, palm, wrist, metal, cloth, plate, follow):
     hinge = blend(fore, wrist, .27) if follow else fore
     join = blend(fore, wrist, .76)
@@ -682,44 +863,25 @@ def fitted_arm(m, root, side, upper, elbow, fore, palm, wrist, metal, cloth, pla
     tint = SKIN if bare else '45434a'
     start = len(m.xyz)
     n = 28
-    scale = 1.02 if bare else 1
-    # Deltoid, triceps and inner elbow occupy different planes of the arm.
-    m.loft(upper, tint, [(root+t*(elbow-root)+.005*sin(4*t)*X, w*scale, r*scale,
-                          tint, hinge if t >= 1 else upper)
-                         for t, w, r in [(-.17, .029, .028), (-.05, .058, .059),
-                                         (.13, .061, .067), (.31, .057, .059),
-                                         (.46, .049, .055), (.64, .051, .059),
-                                         (.77, .049, .053), (.93, .042, .043),
-                                         (1, .04, .04), (1.11, .03, .031)]],
-           n, FLESH if bare else MAIL, limb, Z)
-    for i, p in enumerate(m.xyz[start:]):
-        row, k = divmod(i, n)
-        a = tau*k/n
-        if bare:
-            # Biceps faces the bend. Triceps runs lower along the back of the arm.
-            inner = radial(limb,d)
-            angle = np.dot(p-root,inner)/.06
-            biceps = max(0,angle)**2*max(0,1-((row-4.9)/2.2)**2)
-            triceps = max(0,-angle)**2*max(0,1-((row-5.3)/2.6)**2)
-            p += inner*(.011*biceps-.006*triceps)
-            m.colours[start+i] *= .95+.065*cos(a*3+row*.53)+.09*biceps
-        else:
+    if bare:
+        bare_arm(m,upper,hinge,root,elbow,d,side)
+    else:
+        m.loft(upper,tint,[(root+t*(elbow-root)+.005*sin(4*t)*X,w,r,
+                             tint,hinge if t>=1 else upper)
+                            for t,w,r in [(-.17,.029,.028),(-.05,.058,.059),
+                                         (.13,.061,.067),(.31,.057,.059),
+                                         (.46,.049,.055),(.64,.051,.059),
+                                         (.77,.049,.053),(.93,.042,.043),
+                                         (1,.04,.04),(1.11,.03,.031)]],
+               n,MAIL,limb,Z)
+        for i,p in enumerate(m.xyz[start:]):
+            row,k=divmod(i,n)
+            a=tau*k/n
             p += limb*(.004*sin(a*3+row))
             m.finish[start+i] = (MAIL, np.dot(p-root, radial(limb, X)), np.dot(p-root, limb))
     if not bare and not deep:
         first = 4.38 if plate else 3.92 if m.name == 'marksman' else 1.27
         links(m, start, n, np.arange(first, 7.87, .42), limb, upper)
-    if zeal:
-        # Sample the actual deltoid rings so scars stay flush with the muscle.
-        for i in range(2):
-            previous = None
-            for j in range(13):
-                row = 1.72+1.79*i+.052*j
-                at = start+int(row)*n+((j-6+(n//2 if side < 0 else 0))%n)
-                p = m.xyz[at]+(row%1)*(m.xyz[at+n]-m.xyz[at])
-                if previous is not None:
-                    m.tube(upper,'ac6951',previous,p,.0016,.0016,7,FLESH)
-                previous = p
     if m.name == 'marksman':
         first = len(m.xyz)
         m.loft(upper, cloth, [(root-.049*limb,.038,.034),(root-.02*limb,.071,.075),
@@ -741,7 +903,7 @@ def fitted_arm(m, root, side, upper, elbow, fore, palm, wrist, metal, cloth, pla
                                                (.20, .051, .053, fore), (.33, .05, .049, fore),
                                                (.45, .046, .044, fore), (.59, .04, .038, fore),
                                                (.7, .036, .034, join), (.79, .033, .03, join),
-                                               (.9, .029, .028, join), (1, .023, .022, wrist)]],
+                                               (.841, .027, .025, join), (.862, .023, .022, wrist)]],
            n, FLESH if bare else MAIL, d, Z)
     if not bare:
         across = radial(d, Z if abs(d[2]) < .86 else X)
@@ -761,15 +923,17 @@ def fitted_arm(m, root, side, upper, elbow, fore, palm, wrist, metal, cloth, pla
             r = .072-.04*t
             axis = unit(d+.085*side*Z+.073*cos(1.7*i)*Y)
             first = len(m.xyz)
-            m.loft(blend(fore,wrist,t),LINEN,[(p-.017*axis,r,r,'855936'),
+            joint = blend(fore,wrist,t)
+            m.loft(joint,LINEN,[(p-.017*axis,r,r,'855936'),
                    (p-.013*axis,r+.002,r+.002,'b39269'),
                    (p-.011*axis,r+.003,r+.003,IVORY),
                    (p-.009*axis,r+.003,r+.003),
-                   (p+.004*axis,r,r),(p+.013*axis,r,r,'8e704d')],32,CLOTH,axis,Z)
+                   (p-.003*axis,r+.001,r+.002),(p+.004*axis,r,r),
+                   (p+.013*axis,r,r,'8e704d')],48,CLOTH,axis,Z,smooth=2)
             for j,q in enumerate(m.xyz[first:]):
-                a = tau*(j%32)/32
-                wave = .024*cos(5*a+.6*i)+.01*cos(11*a+i)
-                q += (q-p)*wave+.0027*sin(4*a+i)*d
+                a = tau*(j%48)/48
+                wave = .027*cos(5*a+.6*i)+.012*cos(11*a+i+.24*(j//48))
+                q += (q-p)*wave+(.0027*sin(4*a+i)+.0018*cos(7*a))*d
                 m.colours[first+j] *= .92+wave*3
         out = radial(d,side*Z)
         w = np.cross(d,out)
@@ -800,6 +964,15 @@ def fitted_arm(m, root, side, upper, elbow, fore, palm, wrist, metal, cloth, pla
                 m.tube(bone,BRONZE,c+sign*.015*w-.013*d,c+sign*.015*w+.013*d,.0025,n=7,finish=METAL)
             m.tube(bone,BRONZE,c+.002*out-.015*w,c+.002*out+.004*w,.002,n=7,finish=METAL)
             pin(m,bone,p+(r-.003)*out-.023*w,out,.0037,BRONZE)
+            for edge in SIDES:
+                for k in range(-10,11):
+                    a = k*tau/32
+                    v1 = out*cos(a)+w*sin(a)
+                    v2 = w*cos(a)-out*sin(a)
+                    q = p+.0078*edge*d+(r+.002-.001*edge)*v1
+                    sweep(m,bone,[(q+x*v2+y*v1,.00083,.00077,'cb955f') for x,y in
+                                  ((-.003,-.002),(-.002,.0003),(.002,.0004),(.003,-.002))],
+                          d,LEATHER,5)
     elif not plate:
         bound_cuff(m,join,elbow,palm,side,cloth)
 
@@ -895,6 +1068,21 @@ def blade_fittings(m, bone, axis, edge, normal, guard, pommel, reach, trim, grea
         p = pommel+s*normal*(.033 if not great else .04)-.005*axis
         turned(m,bone,p,s*normal,[(-.009,.019,trim),(-.001,.021,patina),
                                    (.002,.019,glint),(.004,.016,trim),(.006,.006,patina)],14)
+        # A peened rivet, concentric turned grooves and a stepped iron washer.
+        n = s*normal
+        turned(m,bone,p,n,[(.003,.009,patina),(.005,.011,glint),
+                           (.006,.009,trim),(.007,.005,trim),(.0075,.002,glint)],20)
+        ring(m,bone,p+.004*n,n,.016,.0011,patina,axis,24)
+        # Narrow recessed panels run down both sides of the forged quillons.
+        for t in SIDES:
+            path = []
+            for h,z in ((.05,.021),(.19,.018),(.31,.014),(.52,.012),
+                        (.71,.01),(.83,.011),(.91,.014)):
+                y = .021*h**3 if great or flame else 0
+                path.append(guard+t*edge*(h*reach)+axis*y+n*z)
+            relief(m,bone,path,n,[.006,.009,.007,.006,.004,.004,.002],patina,trim)
+            relief(m,bone,[q+.002*n for q in path],n,
+                   [.001,.003,.0025,.0017,.001,.001,.0004],trim,glint)
         if foot:
             continue
         ring(m,bone,p+.002*s*normal,normal,.014,.0021,trim,axis,16,5)
@@ -906,12 +1094,30 @@ def blade_fittings(m, bone, axis, edge, normal, guard, pommel, reach, trim, grea
                     (.35,.08,.01),(.49,.107,.008),(.61,.116,.007))]
             relief(m,bone,path,s*normal,[.001,.002,.003,.0018,.001,.00043],patina,glint)
         if great:
+            # Pierced-jewel setting and chased petals on the pommel face.
+            for i in range(10):
+                d = cos(tau*i/10)*axis+sin(tau*i/10)*edge
+                a = p+.006*n+.005*d
+                b = p+.004*n+.015*d
+                m.vane(bone,a,b,.0027,n,patina,glint,METAL,.27)
+            # Curved volutes follow the shoulders of the broad crossguard.
             for t in SIDES:
                 path = [guard+t*edge*x+s*normal*h+axis*y for x,y,h in (
                         (.016,.012,.018),(.035,.007,.015),(.059,.002,.012),
                         (.084,.006,.010),(.101,.012,.009),(.112,.015,.011))]
                 relief(m,bone,path,s*normal,[.001,.003,.004,.003,.002,.0004],patina,glint)
                 pin(m,bone,path[-2],s*normal,.0045,trim)
+                for direction in SIDES:
+                    for j in range(3):
+                        path = []
+                        for k in range(20):
+                            u = k/19
+                            x = .037+.026*j+.018*u+.006*(1-u)*sin(9*u)
+                            y = .021*(x/reach)**3+direction*(.003+.006*cos(7*u)*(1-u))
+                            z = .014-.005*j*.5-.0012*cos(7*u)
+                            path.append(guard+t*x*edge+y*axis+z*n)
+                        relief(m,bone,path,n,[.0007+.001*sin(k*tau/38) for k in range(20)],
+                               patina,glint)
     for centre in (pommel+.032*axis,guard-.025*axis):
         turned(m,bone,centre,axis,[(-.008,.018,patina),(-.006,.021,trim),
                                    (-.002,.021,glint),(.001,.019,patina),
@@ -923,7 +1129,7 @@ def blade(m, bone, hand, axis, length, trim, great, flame):
     normal = np.cross(axis, edge)
     guard = hand+(.154 if great else .082)*axis
     pommel = hand-(.212 if great else .102)*axis
-    width = .042 if great else .031 if flame else .023
+    width = .036 if great else .028 if flame else .021
     reach = .133 if great else .116 if flame else .088
     m.tube(bone, BOOT, pommel, guard, .016, .017, 16, LEATHER)
     binding(m,bone,pommel+.034*axis,guard-.026*axis,.017,17 if great else 7,RUSSET,'b7794b')
@@ -932,7 +1138,7 @@ def blade(m, bone, hand, axis, length, trim, great, flame):
         turned(m, bone, pommel, axis, [(-.041, .002, trim), (-.01, .044, trim),
                                        (-.003, .047, PALE), (.004, .047, trim),
                                        (.031, .026, trim), (.038, .025, DARK),
-                                       (.047, .026, trim)], 8)
+                                       (.047, .026, trim)], 16)
     else:
         turned(m, bone, pommel, axis, [(-.034, .012, trim), (-.024, .027, trim),
                                        (-.009, .034, trim), (.003, .034, STEEL if trim==DARK else EDGE),
@@ -961,26 +1167,46 @@ def blade(m, bone, hand, axis, length, trim, great, flame):
             if abs(x) < .28:
                 # The groove dies out into a stiff diamond point.
                 z *= 1+min(1,max(0,(t-.71)/.068))*(.8-3*abs(x))
-            m.point(bone, p+x*width*breadth*edge+z*depth*normal,
+            # Thin ground edges and a softer, tapering fuller. Preserve the point.
+            depth_scale = (.83 if great else .71) + .17*max(0,1-t/.13)
+            ground = 1-.22*max(0,(abs(x)-.73)/.27)
+            m.point(bone, p+x*width*breadth*edge+z*depth*depth_scale*ground*normal,
                     (IVORY if abs(x) < .17 else EDGE if abs(x) < .85 else 'ff9418') if flame else colour,
                     LIGHT if flame else METAL)
         if i:
             m.join(first+(i-1)*n, n)
+    # A rim fan would bridge the hollows of the fuller. Close each end
+    # from the spine so the fine bevels remain distinct right to the point.
     end = len(m.xyz)-n
-    for i in range(1, n-1):
-        m.tris.extend([(first, first+i+1, first+i), (end, end+i, end+i+1)])
-    m.loft(bone, trim, [(guard+t*edge*reach+axis*(.021*abs(t)**3 if great or flame else 0), r, r*.8)
-                         for t, r in [(-1, .018), (-.966, .021), (-.906, .014), (-.71, .012),
-                                      (-.3, .017), (0, .026), (.3, .017), (.71, .012),
-                                      (.906, .014), (.966, .021), (1, .018)]], 14, METAL, edge, axis)
+    for rim,centre in ((first,guard),(end,guard+axis*length)):
+        hub = m.point(bone,centre,IVORY if flame else STEEL,LIGHT if flame else METAL)
+        for i in range(n):
+            a,b = rim+i,rim+(i+1)%n
+            m.tris.append((hub,b,a) if rim==first else (hub,a,b))
+    m.loft(bone,trim,[(guard+t*edge*reach+axis*(.021*abs(t)**3 if great or flame else 0),
+                       r,r*.8,colour) for t,r,colour in [
+                      (-1,.018,trim),(-.966,.021,trim),(-.906,.014,trim),
+                      (-.81,.012,IRON if trim==DARK else trim),(-.71,.012,trim),
+                      (-.3,.017,trim),(-.19,.021,trim),(-.08,.025,trim),
+                      (0,.026,trim),(.08,.025,trim),(.19,.021,trim),(.3,.017,trim),
+                      (.71,.012,trim),(.81,.012,IRON if trim==DARK else trim),
+                      (.906,.014,trim),(.966,.021,trim),(1,.018,trim)]],
+           24,METAL,edge,axis,smooth=3)
     for s in SIDES:
         if great:
             for h in (.103, .197):
                 p = guard+axis*h
-                m.loft(bone, STEEL, [(p+edge*s*.026, .035, .009), (p+edge*s*.05, .019, .008),
-                                     (p+edge*s*.063-axis*.012, .012, .007),
-                                     (p+edge*s*.071-axis*.034, .001, .001, PALE)],
-                       8, METAL, s*edge, axis)
+                m.loft(bone,STEEL,[(p+edge*s*x-axis*y,r,z,c) for x,y,r,z,c in (
+                       (.021,0,.03,.004,IRON),(.031,0,.032,.006,STEEL),
+                       (.039,.001,.023,.007,STEEL),(.048,.004,.017,.007,PALE),
+                       (.056,.008,.013,.006,STEEL),(.062,.014,.009,.004,STEEL),
+                       (.066,.023,.005,.003,PALE),(.068,.033,.0008,.0006,PALE))],
+                       20,METAL,s*edge,axis,smooth=3)
+                for t in SIDES:
+                    path = [p+x*s*edge-y*axis+z*t*normal for x,y,z in
+                            ((.021,0,.006),(.029,0,.006),(.044,.002,.007),
+                             (.056,.008,.006),(.062,.014,.004),(.067,.029,.001))]
+                    relief(m,bone,path,t*normal,[.001,.003,.004,.002,.0016,.0003],IRON,PALE)
         if great or flame:
             if flame:
                 rosette(m,bone,guard+s*.019*normal,s*normal,.056,True)
@@ -1123,7 +1349,18 @@ def shield(m, wrist, hand, kite):
                 m.tris.extend([(a,a+n,b),(b,a+n,b+n)])
     for i in range(0, n, 3 if kite else 2):
         x, y = outline[i]
-        pin(m, wrist, point(x, y, .96, .014), normal, .0048 if kite else .0057, BRONZE)
+        p = point(x,y,.96,.014)
+        pin(m,wrist,p,normal,.0048 if kite else .0057,BRONZE)
+        if kite:
+            ring(m,wrist,p+.0006*normal,normal,.0058,.0012,GOLD,right,12,5)
+        else:
+            # A slotted iron rivet bites across the wooden planks.
+            a = cos(i*1.27)*right+sin(i*1.27)*up
+            relief(m,wrist,[p+.0034*normal+t*a for t in (-.003,0,.003)],
+                   normal,[.0006,.001,.0006],IRON,DARK)
+    for r,h,tint in ((.986,.013,rim),(.928,.011,TARNISH if kite else IRON)):
+        path = [point(x,y,r,h) for x,y in outline]
+        sweep(m,wrist,[(p,.0017,.0019,tint) for p in path+path[:1]],normal,METAL,8)
     if kite:
         solar_shield(m,wrist,centre,normal,right,up,width)
         # A narrow, dark-blue painted reveal follows the gilt rim.
@@ -1200,6 +1437,24 @@ def shaft(m,haft,base,top,axis,edge,normal,angel,trim):
         m.tris.extend([(first,first+i+1,first+i),(last,last+i,last+i+1)])
     for h,r in ((-.122,.025),(-.052,.024),(.036,.029)):
         ring(m,haft,top+h*axis,axis,r,.0024,trim,edge,18,5)
+    # Socket ribs seat the iron over the wood. Their little shoulders catch
+    # light independently of the turned ferrules on the two ends of the haft.
+    for k in range(8):
+        d = edge*cos(tau*k/8)+normal*sin(tau*k/8)
+        path = [top+y*axis+r*d for y,r in ((-.128,.024),(-.116,.024),
+                (-.109,.019),(-.096,.019),(-.08,.019),(-.073,.023))]
+        relief(m,haft,path,d,[.001,.002,.003,.003,.002,.001],BRONZE,trim)
+        path = [base+y*axis+r*d for y,r in ((.014,.024),(.021,.023),
+                (.036,.023),(.055,.022),(.061,.023))]
+        relief(m,haft,path,d,[.001,.002,.003,.002,.001],BRONZE,trim)
+    # Narrow steel langets and flush brass pins protect both sides of the ash.
+    for s in SIDES:
+        d = edge*s
+        path = [top+y*axis+r*d for y,r in ((-.229,.015),(-.198,.016),
+                (-.191,.016),(-.184,.016),(-.154,.016),(-.134,.019),(-.128,.022))]
+        relief(m,haft,path,d,[.0005,.004,.007,.005,.006,.008,.01],IRON,trim)
+        for p in (path[2],path[4]):
+            pin(m,haft,p+.002*d,d,.0031,trim)
     for side in SIDES:
         n = side*normal
         path = [top+axis*h+n*d for h,d in
@@ -1211,6 +1466,8 @@ def shaft(m,haft,base,top,axis,edge,normal,angel,trim):
             turned(m,haft,base+t*pitch,axis,[(-.024,.016,BRONZE),(-.017,.021,GOLD),
                                             (-.012,.022,EDGE),(.01,.02,GOLD),
                                             (.013,.022,EDGE),(.02,.016,GOLD)])
+            for s in SIDES:
+                ring(m,haft,base+t*pitch+s*.009*axis,axis,.021,.0017,BRONZE,edge)
 
 
 def polearm(m, haft, base, top, axis, edge, trim, flag):
@@ -1233,15 +1490,23 @@ def polearm(m, haft, base, top, axis, edge, trim, flag):
             d = cos(tau*i/7)*edge+sin(tau*i/7)*normal
             rings = [(-.017, .027), (-.004, .054), (.02, .059), (.041, .071),
                      (.054, .081), (.068, .069), (.087, .054), (.113, .043), (.123, .014)]
+            # An individual forged flange tapers towards the striking edge.
+            start = len(m.xyz)
             m.loft(haft, IRON, [(top+y*axis+r*d*.68, r*.38, .011) for y, r in rings],
-                   8, METAL, axis, d)
+                   24,METAL,axis,d,smooth=3)
+            for k,q in enumerate(m.xyz[start:]):
+                outer = max(0,cos(k*tau/24))
+                n = np.cross(axis,d)
+                q -= .65*outer**2*np.dot(q-top,n)*n
+                m.colours[start+k] *= .89+.43*outer**3
             # Welded flanges narrow sharply beneath the striking points.
             path = [top+y*axis+r*d for y,r in rings]
             relief(m,haft,path,d,[.006,.008,.006,.007,.012,.007,.006,.008,.006],IRON,PALE)
             for s in SIDES:
                 n = s*np.cross(axis,d)
-                path = [top+y*axis+.79*r*d+.01*n for y,r in rings]
+                path = [top+y*axis+.79*r*d+.009*n for y,r in rings]
                 relief(m,haft,path,n,[.001,.005,.004,.003,.006,.004,.003,.005,.001],DARK,STEEL)
+                pin(m,haft,path[4]+.001*n,n,.0036,STEEL)
         turned(m,haft,top,axis,[(.107,.023,IRON),(.123,.025,STEEL),
                                  (.128,.022,DARK),(.135,.021,STEEL),(.141,.009,IRON)])
         binding(m,haft,top-.199*axis,top-.136*axis,.017,6,BELT,TARNISH)
@@ -1277,6 +1542,12 @@ def polearm(m, haft, base, top, axis, edge, trim, flag):
                 p = end+.014*j*axis
                 path = [p+t*normal for t in (-.044,-.035,.035,.044)]
                 relief(m,haft,path,s*edge,[.003,.006,.006,.003],IRON,STEEL)
+                # Checkered poll face, bordered by a bevel on all four sides.
+                for k in range(-3,4):
+                    q = p+.014*k*normal+.001*s*edge
+                    m.loft(haft,STEEL,[(q+h*s*edge,r,r,c) for h,r,c in
+                           ((-.002,.009,DARK),(.001,.009,IRON),(.004,.006,STEEL),
+                            (.005,.005,PALE))],4,METAL,s*edge,axis)
             for t in SIDES:
                 a = top+s*.054*normal+t*.054*axis
                 m.tube(haft, GOLD, a-.105*edge, a+.105*edge, .004, .004, 8, METAL)
@@ -1301,9 +1572,17 @@ def polearm(m, haft, base, top, axis, edge, trim, flag):
             halberd(m, haft, top, axis, edge, normal)
         if flag is not None:
             tied = top-.083*axis
+            binding(m,flag,tied-.013*axis,tied+.011*axis,.023,4,'5e4734',LINEN,CLOTH)
             for s in SIDES:
-                m.vane(flag, tied+s*.012*axis, tied-.136*edge+(.019*s-.082)*axis,
-                       .013, normal, BLUE, BLUE, TEAM, .48)
+                # Narrow folded pennons with a rolled edge ride the flag bone.
+                path = []
+                for j in range(32):
+                    u=j/31
+                    p = tied-.136*u*edge+(.012*s+.007*s*u-.082*u*u)*axis
+                    p += (.011*sin(8*u+.92*s)+.006*s)*normal*u
+                    r = (.01+.003*sin(u*6))*(1-u**6)+.00045
+                    path.append((p,r,.0018,BLUE))
+                sweep(m,flag,path,axis,TEAM,10)
 
 
 def halberd(m, haft, top, axis, edge, normal):
@@ -1375,6 +1654,29 @@ def thurible(m, censer, link, bowl):
         relief(m,censer,path,d,[.002,.005,.006,.005,.001],BRONZE,EDGE)
         m.vane(censer, bowl-.063*Y+.018*d, bowl-.019*Y+.047*d,
                .006, d, BRONZE, EDGE, METAL, 1.23)
+        p = bowl+.054*d-.014*Y
+        pin(m,censer,p,d,.0026,EDGE)
+        # Petal tips around the crown and two opposed hanging eyes.
+        relief(m,censer,[bowl+y*Y+r*d for y,r in ((.018,.034),(.025,.029),
+                        (.03,.024),(.036,.017))],d,[.0007,.004,.003,.001],BRONZE,EDGE)
+    for s in SIDES:
+        ring(m,censer,bowl+.046*s*X,Z,.0075,.0021,GOLD,Y,20,7)
+    for h in (-.016,-.009):
+        ring(m,censer,bowl+h*Y,Y,.053,.0017,EDGE,Z,48,7)
+
+
+def sun_dial(m,bone,centre,normal,across,radius,count):
+    """Relief casting on the bronze seal and the openwork crozier."""
+    for i in range(count):
+        a = tau*(i+.5)/count
+        d = Y*cos(a)+across*sin(a)
+        tangent = across*cos(a)-Y*sin(a)
+        # Leaves are chased to a centre spine and taper to the rolled lip.
+        path = [centre+radius*(x*d+y*tangent+h*normal) for x,y,h in
+                ((.64,0,0),(.72,.023,.032),(.78,.027,.039),(.87,.014,.025),(.99,0,0))]
+        relief(m,bone,path,normal,[radius*r for r in (.005,.054,.072,.052,.009)],BRONZE,GOLD)
+        relief(m,bone,[p+radius*.019*normal for p in path],normal,
+               [radius*r for r in (.004,.014,.018,.012,.003)],GOLD,EDGE)
 
 
 def relic(m, wrist, hand, priest):
@@ -1386,6 +1688,18 @@ def relic(m, wrist, hand, priest):
         ring(m, wrist, centre+.011*X, X, .035, .0031, GOLD, Y, 28)
         rosette(m, wrist, centre+.01*X, X, .032, rays=10)
         ring(m, wrist, centre+.04*Y, Z, .008, .002, BRONZE)
+        sun_dial(m,wrist,centre+.011*X,X,Z,.032,20)
+        # The seal rotates with the hand. Its reverse carries the same rays
+        # around a simpler, dark inset boss.
+        back = centre-.011*X
+        ring(m,wrist,back,-X,.034,.003,GOLD,Y,40)
+        sun_dial(m,wrist,back,-X,Z,.032,20)
+        rosette(m,wrist,back,-X,.021,rays=10)
+        for i in range(36):
+            d = cos(tau*i/36)*Y+sin(tau*i/36)*Z
+            p = centre+.041*d
+            relief(m,wrist,[p+t*X for t in (-.008,-.006,.004,.006)],d,
+                   [.0006,.002,.002,.0006],BRONZE,GOLD)
         # Beaded edge and an embossed gilt sun on the devotional seal.
         ring(m,wrist,centre+.012*X,X,.029,.0018,BRONZE,Y,36,6)
         for i in range(24):
@@ -1401,6 +1715,19 @@ def relic(m, wrist, hand, priest):
                     centre+v(-.032,.073,.028*s),centre+v(-.07,.084,.071*s),
                     centre+v(-.113,.09,.093*s)]
             sweep(m,wrist,[(p,.0026,.0026,BELT) for p in path],Z,LEATHER,10)
+            for a,b in zip(path,path[1:]):
+                u = unit(b-a)
+                w = radial(u,Z)
+                d = np.cross(u,w)
+                turns = max(1,round(np.linalg.norm(b-a)/.008))
+                for sign in SIDES:
+                    points = []
+                    for j in range(8*turns+1):
+                        t = j/(8*turns)
+                        outward = cos(tau*j/8)*w+sin(tau*j/8)*d
+                        q = a+t*(b-a)+sign*.0021*outward
+                        points.append((q,.00093,.00084,'976436'))
+                    sweep(m,wrist,points,u,LEATHER,6)
             for i in range(6):
                 j = 1 if i < 2 else 2
                 segment = path[j+1]-path[j]
@@ -1412,10 +1739,18 @@ def relic(m, wrist, hand, priest):
     top = hand+.172*Y
     m.tube(wrist, WOOD, hand-.745*Y, top, .016, .013, 16, TIMBER)
     for h in (.06, .466, .637, .745):
-        turned(m, wrist, top-h*Y, Y, [(-.028, .016, BRONZE), (-.024, .023, GOLD),
+        p = top-h*Y
+        turned(m, wrist, p, Y, [(-.028, .016, BRONZE), (-.024, .023, GOLD),
                                       (-.02, .025, GOLD), (-.015, .021, TARNISH),
                                       (-.01, .022, GOLD), (-.006, .025, GOLD),
                                       (.002, .024, GOLD), (.005, .017, BRONZE)])
+        for head in (-.021,-.004):
+            ring(m,wrist,p+head*Y,Y,.024,.0019,EDGE,X)
+        for i in range(12):
+            d = cos(tau*i/12)*X+sin(tau*i/12)*Z
+            relief(m,wrist,[p+y*Y+r*d for y,r in
+                           ((-.024,.022),(-.019,.025),(-.013,.023),(-.006,.025),(.002,.024))],
+                   d,[.001,.002,.003,.002,.001],BRONZE,GOLD)
     turned(m, wrist, top, Y, [(-.038, .016, TARNISH), (-.034, .026, GOLD), (-.029, .028, GOLD),
                               (-.024, .019, BRONZE), (-.019, .027, GOLD), (-.011, .033, GOLD),
                               (0, .034, GOLD), (.011, .023, BRONZE), (.017, .026, GOLD),
@@ -1440,6 +1775,7 @@ def relic(m, wrist, hand, priest):
             for t in SIDES:
                 pin(m, wrist, hub+.015*t*normal, t*normal, .011, GOLD)
         rosette(m,wrist,centre+.01*s*normal,s*normal,.053)
+        sun_dial(m,wrist,centre+.011*s*normal,s*normal,across,.088,24)
         ring(m,wrist,centre+.011*s*normal,normal,.078,.0028,EDGE,Y,40)
         for i in range(16):
             a = tau*(i+.5)/16
@@ -1464,6 +1800,17 @@ def lockwork(m, bow, origin, axis, up):
                          (.033,.02,STEEL),(.038,.014,IRON)],18)
     for s in SIDES:
         pin(m,bow,nut+.038*s*Z,Z*s,.008,GOLD)
+        ring(m,bow,nut+.038*s*Z,Z*s,.013,.0022,BRONZE,axis)
+        # A slotted axle head turns in its bearing. Two fine brass inlays
+        # follow the walnut cheekpiece, clear of the string channel.
+        p = nut+.043*s*Z
+        relief(m,bow,[p+t*axis for t in (-.006,0,.006)],Z*s,[.001,.0016,.001],IRON,DARK)
+        for k in SIDES:
+            path = [origin+x*axis-h*up+r*Z*s for x,h,r in (
+                    (.007,.052+.041*k,.033),(.038,.055+.036*k,.032),
+                    (.071,.055+.029*k,.032),(.119,.053+.019*k,.029),
+                    (.141,.049+.011*k,.028),(.162,.048,.028))]
+            relief(m,bow,path,s*Z,[.001,.0027,.002,.002,.0018,.0006],BELT,BRONZE)
         rail = origin+.263*axis-.006*up+.014*s*Z
         relief(m,bow,[rail+t*axis for t in (0,.014,.078,.23,.287,.328)],
                up,[.002,.005,.006,.005,.004,.002],IRON,PALE)
@@ -1492,7 +1839,7 @@ def bow(m, bow, nock, origin, centre, string, axis, up, rear, stock):
                                (.151, .049, .041, .028, WOOD), (.236, .048, .042, .031, RUSSET),
                                (.369, .043, .035, .032, WOOD), (.536, .036, .031, .034, WOOD),
                                (.583, .036, .031, .034, WOOD), (.61, .04, .025, .029, BELT))],
-               12, TIMBER, axis, up)
+               24,TIMBER,axis,up,smooth=4)
         m.tube(bow, STEEL, origin+.158*axis, centre+.061*axis, .016, .017, 10, METAL)
         for s in SIDES:
             p = origin+.242*axis-.035*up+.029*s*Z
@@ -1527,14 +1874,26 @@ def bow(m, bow, nock, origin, centre, string, axis, up, rear, stock):
             x = .015-.008*t*t
             y = (.029 if stock else .017)-(.02 if stock else .01)*t
             rings.append((at(t), x, y))
-        m.loft(bow, colour, rings, 12, finish, side, axis)
+        # The archer's bow has a flat sapwood back and a rounded belly.
+        # Steel prods are flattened on both faces towards the shoulders.
+        first = len(m.xyz)
+        m.loft(bow, colour, rings, 24, finish, side, axis)
+        for k,q in enumerate(m.xyz[first:]):
+            row,j = divmod(k,24)
+            u = cos(tau*j/24)
+            if u>.61 or (stock and u<-.61):
+                q -= .64*(u-np.clip(u,-.61,.61))*rings[row][1]*axis
+                m.colours[first+k] *= 1.19
+            m.colours[first+k] *= .94+.055*sin(j*3.4+row*.36)
         for i in (0, 1):
             # Narrow contrasting laminations along the limbs.
             m.loft(bow, IRON if stock else 'c38342',
-                   [(p+axis*(w-.001)*(1 if i else -1), .0021, h*.49) for p, w, h in rings],
+                   [(p+axis*(w*(.75 if stock or i else 1)-.001)*(1 if i else -1), .0021, h*.49)
+                    for p,w,h in rings],
                    6, finish, side, axis)
         for sign in SIDES:
-            path = [p+sign*axis*(r-.0005)+np.cross(side,axis)*w*.36 for p,r,w in rings]
+            path = [p+sign*axis*(r*(.75 if stock or sign>0 else 1)-.0005)+np.cross(side,axis)*w*.36
+                    for p,r,w in rings]
             relief(m,bow,path,sign*axis,[.0029-.0017*t/20 for t in range(21)],
                    IRON if stock else '955029',PALE if stock else 'e6ad61',finish)
         m.tube(bow, LINEN, tip, string, .0021, .0021, 8, tip=nock)
@@ -1547,9 +1906,14 @@ def bow(m, bow, nock, origin, centre, string, axis, up, rear, stock):
         ring(m,bow,tip,tangent,.01,.0018,LINEN,axis,12,5)
         for t in (.086, .124, .942, .965):
             a, b = at(t-.012), at(t+.012)
-            r = (.024 if not stock else .031)-(.014 if not stock else .02)*t
-            m.tube(bow, BRONZE if stock else BOOT, a, b, r, r*.98, 12,
-                   METAL if stock else LEATHER)
+            r = (.018 if not stock else .031)-(.01 if not stock else .02)*t
+            w = .016-.007*t*t
+            m.loft(bow,BRONZE if stock else BOOT,
+                   [(a+h*(b-a),w*k,r*k,c) for h,k,c in
+                    ((0,.97,IRON if stock else BOOT),(.12,1.08,GOLD if stock else BELT),
+                     (.26,1.04,BRONZE if stock else BOOT),(.74,1.04,BRONZE if stock else BOOT),
+                     (.88,1.08,GOLD if stock else BELT),(1,.97,IRON if stock else BOOT))],
+                   18,METAL if stock else LEATHER,side,axis)
         m.tube(bow, GOLD if stock else BELT, tip, at(.945), .009, .011, 10,
                METAL if stock else LEATHER)
     # The battle view owns the flying projectile. Keep spare arrows in the quiver.
@@ -1564,6 +1928,16 @@ def bow(m, bow, nock, origin, centre, string, axis, up, rear, stock):
         p = base+t*(lip-base)
         m.tube(0, TARNISH, p-.007*d, p+.007*d, .044+.009*t, .044+.009*t, 18, METAL)
     ring(m,0,lip,d,.05,.0032,TARNISH,Z,24,6)
+    out = radial(d,Z)
+    tangent = np.cross(d,out)
+    for s in SIDES:
+        path = []
+        for i in range(31):
+            t = .1+.66*i/30
+            p = base+t*(lip-base)+(.042+.006*t)*out
+            q = p+s*.005*cos(i*tau/4)*tangent
+            path.append((q+.0011*sin(i*tau/4)*out,.0012,.0014,'bd8051'))
+        sweep(m,0,path,out,LEATHER,7)
     for j in range(12):
         normal = radial(d,cos(j*tau/12)*Z+sin(j*tau/12)*X)
         pin(m,0,lip-.023*d+.047*normal,normal,.0034,BRONZE)

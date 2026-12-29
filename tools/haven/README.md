@@ -22,13 +22,13 @@ Apply the [geometry limits](../../docs/technical/geometry.md#authoring-limits) t
 
 | Bodies | Approx. fitted size in px | Travel target | Combat maximum |
 |---|---|---:|---:|
-| Footman, Crusader, Pikeman, Guardian | 36 × 50 | 2,100 | 200,000 |
-| Archer, Marksman, Zealot, Inquisitor | 36 × 48 | 2,100 | 200,000 |
-| Monk, Priest | 34 × 48 | 1,850 | 200,000 |
-| Paladin, Sacred Warrior | 58 × 69 | 3,000 | 300,000 |
-| Griffin, Royal Griffin | 72 × 55 | 3,600 | 300,000 |
-| Lancer, Champion | 76 × 61 | 4,200 | 300,000 |
-| Radiant Spirit, Seraph | 76 × 65 | 4,000 | 300,000 |
+| Footman, Crusader, Pikeman, Guardian | 36 × 50 | 2,100 | 300,000 |
+| Archer, Marksman, Zealot, Inquisitor | 36 × 48 | 2,100 | 300,000 |
+| Monk, Priest | 34 × 48 | 1,850 | 300,000 |
+| Paladin, Sacred Warrior | 58 × 69 | 3,000 | 400,000 |
+| Griffin, Royal Griffin | 72 × 55 | 3,600 | 400,000 |
+| Lancer, Champion | 76 × 61 | 4,200 | 400,000 |
+| Radiant Spirit, Seraph | 76 × 65 | 4,000 | 400,000 |
 
 The [guard cap](roster/README.md#fitted-size-and-limits) applies to every travel version.
 The exporter writes all 189 combat meshes under `scenes/battle/detail` and derives

@@ -31,7 +31,7 @@ def occlusion(points, faces, normals):
     t = np.arange(64) * 2.39996323
     r = np.sqrt(1-z*z)
     rays = np.column_stack((r*np.cos(t), r*np.sin(t), z))
-    # Keep the temporary visibility buffers bounded even for a 400k combat skin.
+    # Keep the temporary visibility buffers bounded even for a 500k combat skin.
     return np.concatenate([visibility(xyz[i:i+8192], normals[i:i+8192], rays, volume)
                            for i in range(0, len(xyz), 8192)])
 

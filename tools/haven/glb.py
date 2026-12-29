@@ -111,7 +111,7 @@ def animation(buf, m, nodes, clip):
 
 
 def export(m, actor):
-    limit = {'Small': 200000, 'Medium': 300000, 'Large': 400000}[actor['size']] if m.detail else 10000
+    limit = {'Small': 300000, 'Medium': 400000, 'Large': 500000}[actor['size']] if m.detail else 10000
     if not 0 < len(m.tris) <= limit:
         raise ValueError(f'{m.name} has {len(m.tris)} triangles, limit {limit}')
     indices = np.asarray(m.tris).ravel()

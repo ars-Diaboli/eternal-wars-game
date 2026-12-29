@@ -7,8 +7,50 @@ from math import cos, sin, tau
 
 import numpy as np
 
-from skin import BRONZE, EDGE, GOLD, METAL, SIDES, TEAM, X, Y, Z, unit, v
+from skin import BRONZE, EDGE, GOLD, METAL, SIDES, TEAM, X, Y, Z, curved_sections, unit, v
 from roster.academy_sculpt import POLISHED, Forge, articulated_glove, plate_fit, sweep, visor
+
+
+class AcademyForge(Forge):
+    """Turned fasteners and drawn edges for the two Academy harnesses only.
+    The neutral gold guardian uses an independent set of tools and proportions.
+    """
+    def boss(self, joint, p, normal, radius=.011):
+        d = unit(normal)
+        guide = Y if abs(d[1]) < .9 else X
+        # A dished washer is recessed into the plate behind the rivet.
+        # Set the shank well through curved sections near a rolled edge.
+        copper = self.trim if self.royal else '6b4737'
+        rim = self.bright if self.royal else 'ac8060'
+        profile = [(-.58,.71,self.dark),(-.07,1.14,self.dark),
+                   (.024,1.24,copper),(.14,1.23,self.trim),(.19,1.16,rim),
+                   (.21,.99,copper),(.16,.91,self.dark),(.13,.82,self.dark),
+                   (.28,.84,copper),(.41,.83,self.trim),(.63,.75,self.trim),
+                   (.76,.61,rim),(.86,.43,self.trim),(.9,.22,self.trim)]
+        n = 20 if radius < .009 else 28
+        self.m.loft(joint,self.trim,[(p+d*radius*t,radius*r,radius*r,c)
+                    for t,r,c in profile],n,self.mat,d,guide)
+
+    def rolled(self, sections):
+        """Roll the lip back on itself and draw a scored line over the return.
+        Crown the wide spans while keeping both ends seated on the stops.
+        """
+        y,a,b,_ = sections[1]
+        rows = [sections[0],(y-.002,a-.003,b-.003,self.dark),sections[1],
+                (y+.001,a+.0026,b+.0026,self.trim),*sections[2:6],
+                (y+.012,a-.002,b-.002,self.dark),sections[6]]
+        for i in range(7,len(sections)):
+            lo,hi = sections[i-1:i+1]
+            depth = hi[0]-lo[0]
+            if depth > .012:
+                # The rolled shoulder and the flared skirt meet their
+                # neighbours at exact stations, with a lightly convex field.
+                for t in ((.25,.5,.75) if depth>.039 else (.5,)):
+                    crown = min(.0017,depth*.037)*sin(.5*tau*t)
+                    rows.append((lo[0]+t*depth,lo[1]*(1-t)+hi[1]*t+crown,
+                                 lo[2]*(1-t)+hi[2]*t+crown,lo[3]))
+            rows.append(hi)
+        return rows
 
 
 class Plate:
@@ -33,6 +75,9 @@ class Plate:
             (y,a,b,edge), (y+.003,a+.004,b+.004,f.bright),
             (y+.007,a+.004,b+.004,edge), (y+.01,a+.002,b+.002,edge),
             (y+.011,a-.001,b-.001,f.dark), (y+.014,a-.001,b-.001,f.plate)]
+        if isinstance(f, AcademyForge):
+            self.sections = f.rolled(self.sections)
+            n = n*3//2
         self.h, self.depth, self.width = np.array([s[:3] for s in self.sections]).T
         assert np.all(np.diff(self.h)>0)
         m = f.m
@@ -83,6 +128,19 @@ class Plate:
             section = [(-1,0),(-.86,.023),(-.64,.018),(-.34,.026),(0,.047),
                        (.34,.026),(.64,.018),(.86,.023),(1,0),(0,-.027)]
             colours = (BRONZE,f.bright,f.trim,f.trim,EDGE,f.trim,f.trim,f.bright,BRONZE,f.dark)
+            if isinstance(f, AcademyForge):
+                # Curl the tips back into the shell. A thin second rib
+                # catches light beside the primary vein on each leaf.
+                rows = curved_sections([(v(*p),w,w) for p,w in zip(path,breadth)],3,f.trim)
+                path = [p for p,*_ in rows]
+                breadth = [w for p,w,*_ in rows]
+                section = [(-1,0),(-.96,.018),(-.83,.028),(-.74,.024),
+                           (-.65,.018),(-.43,.017),(-.21,.032),(-.1,.051),
+                           (0,.056),(.1,.051),(.21,.032),(.43,.017),(.65,.018),
+                           (.74,.024),(.83,.028),(.96,.018),(1,0),(0,-.027)]
+                colours = [BRONZE,f.trim,f.bright,f.trim,BRONZE,f.trim,
+                           f.trim,EDGE,f.bright,EDGE,f.trim,f.trim,BRONZE,
+                           f.trim,f.bright,f.trim,BRONZE,f.dark]
             n = len(section)
             for i,(x,h,d) in enumerate(path):
                 a,b = path[max(i-1,0)],path[min(i+1,len(path)-1)]
@@ -114,6 +172,27 @@ class Plate:
                 stem([(k*.018,h+.018,.025),(k*.073,h+.139,.036),
                       (k*.21,h+.149,.026),(k*.269,h+.112,.01)],
                      [.011,.014,.024,.005],f.trim)
+
+    def bead(self, height, radius, colour, *, score=False):
+        """Raised wire or a dark groove following a moving, nonplanar seam."""
+        y = height
+        steps = 73
+        path = [self.at(t,y,.13*radius) for t in np.linspace(0,tau,steps)]
+        sweep(self.f.m,self.joint,colour,path,[radius]*steps,
+              7,self.f.mat,None if score else self.f.bright,self.axis)
+
+
+def hinge(f, joint, p, axis, radius):
+    """Nested shoulder washer with a peened central spindle."""
+    guide = Y if abs(axis[1])<.9 else X
+    c = f.trim if f.royal else f.plate
+    profile = [(-.93,.84,f.dark),(-.26,1,f.plate),(-.11,1.04,c),
+               (-.054,1.02,f.bright),(.05,.96,c),(.106,.82,f.plate),
+               (.089,.71,f.dark),(.042,.68,f.dark),(.06,.57,c),
+               (.17,.54,f.plate),(.22,.34,f.plate)]
+    f.m.loft(joint,c,[(p+axis*radius*t,radius*r,radius*r,col)
+             for t,r,col in profile],36,f.mat,axis,guide)
+    f.boss(joint,p+.20*axis*radius,axis,.34*radius)
 
 
 def cuirass(f, spine):
@@ -155,6 +234,19 @@ def cuirass(f, spine):
                    lip=lambda x,z:-.026*max(x,0)**2,n=64)
     if not f.royal:
         collar.pins(.022,19,.008)
+    if isinstance(f, AcademyForge):
+        # The gorget is raised at the nape, the scored line running just
+        # inside its lip. A second belly lame overlaps the waist in a bend.
+        collar.bead(.013,.0018,f.dark,score=True)
+        shell.bead(.017,.0026,f.trim if f.royal else f.dark,score=not f.royal)
+        lame = Plate(f,spine,v(0,.573),[(0,.172,.188),(.018,.171,.187),
+                     (.041,.169,.185),(.079,.167,.178,f.dark)],
+                     lip=lambda x,z:-.021*max(x,0)**5,keel=.005 if f.royal else 0)
+        if f.royal:
+            lame.bead(.018,.0021,f.trim)
+            # Emboss the back of the cuirass on either side of the tab.
+            for s in SIDES:
+                shell.chase(tau/2+s*.69,.128,.145,.143)
     # Flared fauld, narrower at the waist. The central apron comes down
     # between the thigh lames instead of swelling out over them.
     m.loft(0,f.dark,[(v(0,.38),.136,.174),(v(0,.41),.151,.197),
@@ -169,6 +261,12 @@ def cuirass(f, spine):
                  lip=lambda x,z:-.019*x*x)
     if not f.royal:
         belt.pins(.028,18)
+    if isinstance(f, AcademyForge):
+        tasset.bead(.019,.0018,f.dark,score=True)
+        if f.royal:
+            tasset.chase(0,.083,.086,.091)
+            for s in SIDES:
+                belt.chase(.83*s,.028,.032,.093)
     for s in SIDES:
         path = [tasset.at(s*(.161+.29*t),t*.116,.002) for t in np.linspace(.024,1,14)]
         sweep(m,0,f.trim if f.royal else f.dark,path,[.005]*14,8,f.mat,f.bright)
@@ -197,6 +295,15 @@ def arm(f, s, upper, fore, grip):
     # Shoulder cop with a pronounced point on its outside lip. The rondel
     # rolls away from the head, following the slope of the deltoid.
     hub = a+v(0,.01,.054*s)
+    if isinstance(f, AcademyForge):
+        # Carry the shoulder closer to the neck and taper the bottom
+        # edge into a separate articulated lame above the brassard.
+        hub += v(.012,.009,-.018*s)
+        under = Plate(f,upper,a-.139*axis,
+                      [(0,.143,.138),(.026,.135,.133),(.051,.122,.121),
+                       (.086,.116,.108,f.dark)],axis=axis,
+                      lip=lambda x,z:.011*x*x-.018*max(-z*s,0)**6)
+        under.bead(.017,.0022,f.dark,score=True)
     pauldron = Plate(f,upper,hub,[(-.106,.168,.143),(-.081,.167,.144),
                      (-.068,.166,.144),(-.044,.164,.143),(-.016,.158,.141),
                      (.016,.152,.135),(.048,.141,.129),(.073,.124,.114),
@@ -226,6 +333,8 @@ def arm(f, s, upper, fore, grip):
         sweep(m,upper,f.trim,path,[.008]*len(path),12,POLISHED,EDGE)
     else:
         pauldron.pins(-.077,16,.0085)
+    if isinstance(f, AcademyForge):
+        pauldron.bead(-.089,.0021,f.trim if f.royal else f.dark,score=not f.royal)
     # The elbow rotates in a blackened bearing. The vambrace wraps tightly
     # over it, then narrows just before meeting the cuff at the hand.
     axis = unit(b-p)
@@ -258,6 +367,17 @@ def arm(f, s, upper, fore, grip):
         for t in (-.86,.86):
             path = [bracer.at(t,y,.001) for y in np.linspace(.084,size-.04,10)]
             sweep(m,fore,f.dark,path,[.002]*10,6,METAL)
+    if isinstance(f, AcademyForge):
+        cuff.bead(.067,.0019,f.dark,score=True)
+        if f.royal:
+            # Gilt borders turn into tapering flutes on each vambrace.
+            for angle in (-.79,.79,2.38,-2.38):
+                path = [bracer.at(angle+.14*sin(t*.5*tau),
+                        .084+(size-.12)*t,.001) for t in np.linspace(0,1,16)]
+                sweep(m,fore,f.trim,path,[.001+.0019*sin(.5*tau*t)
+                      for t in np.linspace(0,1,16)],9,f.mat,EDGE)
+        for angle in (0,tau/2):
+            hinge(f,fore,elbow.at(angle,.003,.001),elbow.normal(angle),.019)
 
 
 def leg(f, s, thigh, shin, foot):
@@ -299,7 +419,13 @@ def leg(f, s, thigh, shin, foot):
                    (.044,.094,.094),(.053,.081,.088,f.trim),(.06,.069,.076,f.dark)],
                    lip=lambda x,z:-.043*max(x,0)**7+.008*z*z,keel=.009,n=64)
     for side in SIDES:
-        f.boss(shin,collar.at(side*tau/4,-.024),side*Z,.013)
+        if isinstance(f, AcademyForge):
+            # The poleyn's outside wing turns onto the greave. Both pivot
+            # heads face away from the cup, including on the far leg.
+            theta = -side*tau/4
+            hinge(f,shin,poleyn.at(theta,.006,.003),poleyn.normal(theta),.03)
+        else:
+            f.boss(shin,collar.at(side*tau/4,-.024),side*Z,.013)
         if not f.royal:
             f.boss(shin,poleyn.at(.64*side,.019),poleyn.normal(.64*side),.008)
     if f.royal:
@@ -307,6 +433,18 @@ def leg(f, s, thigh, shin, foot):
     else:
         for t in (-1.13,1.13):
             f.boss(shin,greave.at(t,.024),greave.normal(t),.008)
+    if isinstance(f, AcademyForge):
+        # Fit a pointed lower lame over the calf and a separate sliding
+        # strap around its rear. The lower edge stops short of the ankle.
+        lower = Plate(f,shin,knee-.106*axis,
+                      [(0,.104,.101),(.029,.102,.098),(.051,.098,.097),
+                       (.081,.09,.089,f.dark)],axis=axis,
+                      lip=lambda x,z:.027*x-.017*max(0,-s*z)**8,keel=.004)
+        if f.royal:
+            lower.bead(.019,.002,f.trim)
+        for angle in (-1.79,1.79):
+            f.boss(shin,lower.at(angle,.026),lower.normal(angle),.006)
+        poleyn.bead(-.013,.002,f.dark,score=True)
     # Broad iron sole and arched instep. Transverse lames slip under one
     # another on the way down to the toe cap. Keep the sole exactly at y=0.
     toe = ankle+v(.077,0,.009*s)
@@ -355,7 +493,7 @@ def patinate(m, royal):
 
 
 def harness(m, spine, head, limbs, royal):
-    f = Forge(m,royal)
+    f = AcademyForge(m,royal)
     f.plate,f.trim,f.dark,f.bright = (
         ('c6c2bf','d19a3c','35292b','ffe197') if royal
         else ('898288','966043','241d21','c39268'))

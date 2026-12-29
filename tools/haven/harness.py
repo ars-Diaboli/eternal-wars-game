@@ -47,8 +47,8 @@ def breast(m, chest, shell, mode, zeal):
         (.904,-.005, .081, .134), (.916,-.005, .067, .105),
         (.929, .001, .060, .078)]
     start = len(m.xyz)
-    n = 72
-    m.loft(chest, shell, [(v(x,y),d,w) for y,x,d,w in sections], n, mode, smooth=4)
+    n = 144 if zeal else 112 if mode==METAL else 90
+    m.loft(chest, shell, [(v(x,y),d,w) for y,x,d,w in sections], n, mode, smooth=7 if zeal else 5)
     for i, p in enumerate(m.xyz[start:]):
         index = start+i
         a = tau*(i % n)/n
@@ -64,7 +64,16 @@ def breast(m, chest, shell, mode, zeal):
             clavicle = exp(-((y-.888-.14*z)/.008)**2-((z-.059)/.066)**4)
             ribs = exp(-((y-.761)/.063)**2-((z-.095)/.045)**2)
             relief = .009*pec-.008*sternum-.005*shelf+.009*clavicle
-            relief += .004*ribs*cos(184*y-72*z)
+            relief += .003*ribs*cos(184*y-72*z)
+            # External obliques run under the costal arch, a broken pair of
+            # rectus columns taper beneath the rope. Keep a softer flank.
+            belly = exp(-((y-.704)/.086)**4)
+            furrow = exp(-((z-.054+.20*(y-.66))/.007)**2)
+            column = exp(-((z-.026)/.022)**4)
+            relief += belly*(.0036*column*(.8+.41*cos(157*y+.28*sin(67*p[2])))
+                             -.002*furrow-.003*exp(-(z/.005)**2))
+            relief += .004*exp(-((y-.70+.63*(z-.085))/.018)**2)*exp(-((z-.085)/.026)**2)
+            relief -= .004*exp(-((y-.68)/.006)**2-(z/.006)**2)
             p[0] += front*relief
             m.colours[index] *= 1+front*(9*relief-.16*shelf-.14*sternum)
         elif mode == METAL:
@@ -73,7 +82,11 @@ def breast(m, chest, shell, mode, zeal):
             dome = exp(-((y-.807)/.103)**2)
             p[0] += front*dome*(.010+.015*front**24)
             p[1] += .017*front**2*dome-.014*front**2*exp(-((y-.674)/.034)**2)
-            m.colours[index] *= .96+.04*cos(a*8)*dome
+            # Fluted ribs fan out from the plackart toward each armhole.
+            band = exp(-((y-.803)/.091)**4)*exp(-((z-.105)/.053)**4)
+            flutes = (.5+.5*cos(251*z-32*y+1.3*sin(24*y)))**4
+            p[0] += front*band*(.0035*flutes-.0009)
+            m.colours[index] *= .96+.04*cos(a*8)*dome+band*.17*(flutes-.38)
         elif mode == CLOTH:
             # Compression gathers start under the belt, with tension creases
             # running diagonally from the waist up to the open sleeve.
@@ -83,6 +96,9 @@ def breast(m, chest, shell, mode, zeal):
             tension = sin(72*y-4*cos(a)+.77*sin(3*a))
             fold = gather*(.008*ripple+.004*sin(191*y+cos(6*a)*2))
             fold += .006*stretch*tension*(1-.83*front**4)
+            # Pinch the seam under each arm, opening into diagonal folds.
+            bias = exp(-((y-.766+.55*(z-.113))/.064)**2)
+            fold -= .0055*bias*(1-front**3)*(.5+.5*cos(156*y-38*z+sin(5*a)))**3
             p += v(u*fold,.005*ripple*gather,-sin(a)*fold)
             m.colours[index] *= .94+13*fold
             m.finish[index] = (17,.5-.48*sin(a), min(1.,max(0.,(.906-p[1])/.27)))
@@ -97,9 +113,21 @@ def sunburst(m, chest, center, size, shell):
         end = size*(.58 if i%2 else .85 if i%3 else 1.05)
         p = center + .21*size*axis
         q = center + end*axis
-        m.vane(chest,p,q,size*(.064 if i%2 else .092),X,BRONZE,GOLD,METAL,.32)
-        if not i%2:
-            m.vane(chest,p+.004*X,q,size*.022,X,GOLD,EDGE,METAL,.72)
+        # Ridge, bevel and dark undercut along each tapered, repoussé ray.
+        tangent = np.cross(X,axis)
+        start = len(m.xyz)
+        for j,t in enumerate(np.linspace(0,1,11)):
+            w = size*(.062 if i%2 else .09)*(.08+.92*sin(.67+2.46*t)**1.5)
+            mid = (1-t)*p+t*q+.024*size*sin(t*tau)*tangent
+            for h,z,tint in [(0,-.07,BRONZE),(.41,-.04,BRONZE),(.55,.14,BRONZE),
+                             (.44,.21,GOLD),(0,.88,EDGE),(-.39,.26,EDGE),
+                             (-.56,.19,GOLD),(-.42,-.01,BRONZE)]:
+                m.point(chest,mid+w*(h*tangent+z*X),tint,METAL)
+            if j:
+                m.join(start+(j-1)*8,8)
+        end_ring = len(m.xyz)-8
+        for k in range(1,7):
+            m.tris.extend([(start,start+k+1,start+k),(end_ring,end_ring+k,end_ring+k+1)])
     m.loft(chest,GOLD,[(center+size*x*X,r*size,r*size,tint) for x,r,tint in [
         (-.27,.31,BRONZE),(.02,.34,GOLD),(.05,.33,EDGE),(.065,.30,BRONZE),
         (.059,.265,BRONZE),(.075,.24,GOLD),(.124,.18,GOLD),(.143,.10,EDGE),
@@ -108,17 +136,31 @@ def sunburst(m, chest, center, size, shell):
     # Intersect against only the forward-facing half of the chest in bind space.
     triangles = np.asarray(m.xyz)[np.asarray(shell)]
     triangles = triangles[triangles[:, :, 0].mean(1) > 0]
+    # Bin the surface by the two projection axes. Only triangles touching
+    # this cell can affect its embossing depth.
+    cell = .012
+    bins = {}
+    low = np.floor(triangles[:,:,1:].min(1)/cell).astype(int)
+    high = np.floor(triangles[:,:,1:].max(1)/cell).astype(int)
+    for i,((y,z),(top,right)) in enumerate(zip(low,high)):
+        for row in range(y,top+1):
+            for col in range(z,right+1):
+                bins.setdefault((row,col),[]).append(i)
     a,b,c = triangles.transpose(1,0,2)
     u,w = b-a,c-a
     det = u[:,1]*w[:,2]-u[:,2]*w[:,1]
     valid = abs(det) > 1e-10
+    det[~valid] = 1
     for p in m.xyz[first:]:
-        r = p-a
-        x = (r[:,1]*w[:,2]-r[:,2]*w[:,1])/np.where(valid,det,1.)
-        y = (u[:,1]*r[:,2]-u[:,2]*r[:,1])/np.where(valid,det,1.)
-        inside = valid & (x>=-1e-6) & (y>=-1e-6) & (x+y<=1.000001)
+        idx = bins.get(tuple(np.floor(p[1:]/cell).astype(int)))
+        if not idx:
+            continue
+        r = p-a[idx]
+        x = (r[:,1]*w[idx,2]-r[:,2]*w[idx,1])/det[idx]
+        y = (u[idx,1]*r[:,2]-u[idx,2]*r[:,1])/det[idx]
+        inside = valid[idx] & (x>=-1e-6) & (y>=-1e-6) & (x+y<=1.000001)
         if inside.any():
-            height = (a[:,0]+u[:,0]*x+w[:,0]*y)[inside].max()
+            height = (a[idx,0]+u[idx,0]*x+w[idx,0]*y)[inside].max()
             p[0] += height+.002-center[0]
 
 
@@ -276,7 +318,8 @@ def shoe(m, foot, ankle, s, steel, plated):
 def lame(m, bone, p, axis, depth, width, length, steel, flare=.008):
     """Raised binding over a rolled lower edge, with a central crease."""
     start = len(m.xyz)
-    n = 36
+    royal = m.name=='paladin'
+    n = 128 if royal else 36
     u = unit(X - axis*np.dot(axis,X))
     m.loft(bone, steel, [(p+axis*h, depth+k, width+k, tint) for h,k,tint in [
         (-.003,flare-.005,DARK), (0,flare,BRONZE),(.002,flare+.001,EDGE),
@@ -285,6 +328,24 @@ def lame(m, bone, p, axis, depth, width, length, steel, flare=.008):
     for j, q in enumerate(m.xyz[start:]):
         front = max(0,cos(tau*j/n))
         q += .006*front**15*u - .013*front**4*axis
+    if royal:
+        # Roped borders curl over the rolled lip. Fit both strands to
+        # the actual crease so they meet cleanly under the poleyn.
+        for strand in SIDES:
+            begin = len(m.xyz)
+            for i in range(n):
+                a = tau*i/n
+                normal = cos(a)*u+sin(a)*np.cross(axis,u)
+                mid = m.xyz[start+3*n+i]+.0007*normal
+                mid += strand*.0012*(sin(23*a)*axis+cos(23*a)*normal)
+                for j in range(8):
+                    b = tau*j/8
+                    pos = mid+.00112*(cos(b)*axis+sin(b)*normal)
+                    m.point(bone,pos,EDGE if strand>0 else BRONZE,METAL)
+                for j in range(8):
+                    v1,v2 = begin+i*8+j,begin+i*8+(j+1)%8
+                    step = 8 if i<n-1 else 8*(1-n)
+                    m.tris.extend([(v1,v2,v1+step),(v2,v2+step,v1+step)])
     for side in SIDES:
         normal = .32*u + side*.947*unit(np.cross(u, axis))
         fastener(m,bone,p+.014*axis + (width+flare-.002)*normal,normal,.0036)
@@ -345,7 +406,7 @@ def leg(m, thigh, shin, s, steel, plate, angel, great, monk, hip, knee, ankle):
         start = len(m.xyz)
         # The calf rises behind an almost straight shin. A flared bell
         # sweeps over the instep and dips to cover the ankle at each side.
-        n = 36
+        n = 88 if great else 54 if angel else 48
         m.loft(shin,base,[(ankle+calf*t+dx*front,r,w,c) for t,dx,r,w,c in (
             (-.021,0,.052,.045,DARK),(-.009,0,.057,.048,BRONZE),
             (.004,0,.058,.049,rim),(.017,0,.058,.048,rim),
@@ -362,7 +423,9 @@ def leg(m, thigh, shin, s, steel, plate, angel, great, monk, hip, knee, ankle):
             rim_weight = max(0,1-(i//n)/14)**2
             # The ridge narrows into a long central keel. Shallow channels
             # on either side pick up the reflected light of adjacent armour.
+            channel = (.5+.5*cos(17*a+.04*(i//n)))**5
             ridge = .006*u**16-.0017*u**5+.0014*cos(a*8)
+            ridge += (.0024 if great else .0012)*channel*u**2*sin(tau*.5*(i//n)/32)
             p += front*ridge + axis*rim_weight*(.016*u**3-.009*sin(a)**6)
             m.colours[start+i] *= .97+.07*cos(8*a)
         for i in range(3 if great or angel else 2):
@@ -386,6 +449,17 @@ def leg(m, thigh, shin, s, steel, plate, angel, great, monk, hip, knee, ankle):
             t = (i//n)/28
             p += front*(.011*u**11+.003*u**3)
             p += axis*(-.019*u**6*(1-t)**2+.013*u**5*t*t+.004*sin(a)**4)
+            if great:
+                # The embossed fan closes at the central knee boss.
+                ray = (.5+.5*cos(18*a*(.48+abs(t-.49))))**4
+                p += front*(.0038*u*ray*sin(2*tau*t)**2)
+        if great:
+            normal = unit(outside*.49+front)
+            point = hub+.062*normal
+            m.loft(shin,BRONZE,[(point+normal*lift,r,r,col) for lift,r,col in (
+                (-.009,.016,base),(.001,.017,BRONZE),(.005,.016,rim),
+                (.006,.014,EDGE),(.004,.012,DARK),(.007,.009,BRONZE),
+                (.011,.008,rim),(.013,.003,EDGE))],32,METAL,normal,axis)
         # Articulated side wing, folded away from the head of the hinge.
         pivot = hub+.062*outside
         start = len(m.xyz)
@@ -440,7 +514,7 @@ def leg(m, thigh, shin, s, steel, plate, angel, great, monk, hip, knee, ankle):
             16,CLOTH,axis,smooth=2)
     else:
         start = len(m.xyz)
-        n = 24
+        n = 40 if bare else 34
         m.loft(shin,SKIN if bare else cloth,[(ankle+t*calf+d*front,r,w) for t,d,r,w in (
             (.03,0,.038,.033),(.17,0,.041,.035),(.29,0,.046,.041),
             (.44,-.002,.048,.043),(.56,-.004,.053,.046),(.635,-.005,.055,.048),
@@ -455,8 +529,9 @@ def leg(m, thigh, shin, s, steel, plate, angel, great, monk, hip, knee, ankle):
                 p += front*max(0,cos(a))**4*(.006*np.exp(-((u-.983)/.088)**2)
                                             -.004*np.exp(-((u-.861)/.064)**2))
             else:
-                crease = sin(46*u+2.7*cos(a+5*u)+.31*s)
+                crease = sin(39*u+3.1*cos(a+5*u)+.31*s)
                 pinch = (.64*crease+.44*sin(41*u-2.27*cos(a-4*u))+.13*cos(9*a))
+                pinch -= .76*(.5+.5*cos(57*u+4*cos(2*a)-s))**3
                 p += .0048*pinch*(front*cos(a)-outside*s*sin(a))
                 m.colours[start+i] *= .92+.26*pinch
     if wrap:
@@ -466,7 +541,7 @@ def leg(m, thigh, shin, s, steel, plate, angel, great, monk, hip, knee, ankle):
             r = .044+.014*t
             start = len(m.xyz)
             col = 'ae9572' if i%2 else 'bba47f'
-            n = 16
+            n = 32
             m.loft(shin,col,[(ankle+t*calf+d*axis,r+dr,r-.003+dr,c) for d,dr,c in (
                 (-.014,-.001,'69553c'),(-.012,.003,'826748'),(-.009,.004,'d1b993'),
                 (.013,.003,col),(.02,.001,'937351'))],n,CLOTH,axis,front)
@@ -478,7 +553,7 @@ def leg(m, thigh, shin, s, steel, plate, angel, great, monk, hip, knee, ankle):
     # its upper edge low enough to expose linen or trouser cloth above it.
     height = {'footman':.24,'pikeman':.19,'archer':.32,'marksman':.47,
               'zealot':.457,'monk':.39,'priest':.43}[m.name]
-    n = 22
+    n = 36
     boot = '724b30' if m.name in ('archer','marksman') else '573a27'
     start = len(m.xyz)
     m.loft(shin,boot,[(ankle+t*height*calf,r,w,c) for t,r,w,c in (
@@ -496,6 +571,22 @@ def leg(m, thigh, shin, s, steel, plate, angel, great, monk, hip, knee, ankle):
             p += axis*.005*sin(a+.84*s)
     if monk:
         return
+    if not wrap:
+        # A pair of narrow, counter-wound leather thongs. The crossed ends
+        # tuck under the rolled top of the boot or bite into the trousers.
+        for side in SIDES:
+            for i,t in enumerate(np.linspace(0,1,86)):
+                a = side*(.19+tau*t*1.67)
+                radial = cos(a)*front+sin(a)*outside
+                rise = (.15+t*(.57 if m.name=='footman' else .45))
+                mid = ankle+rise*calf-.003*t*front
+                r = .049+.005*t+.002*sin(6*t)+.0011*side
+                for j,(d,lift,c) in enumerate(((-.004,0,BOOT),(-.003,.002,'b68859'),
+                                             (.002,.002,'805034'),(.004,-.001,BOOT))):
+                    k = m.point(shin,mid+(r+lift-.004*sin(a)**2)*radial+d*axis,c,LEATHER)
+                    if i and j:
+                        pair = [(k-5,k-1,k),(k-5,k,k-4)]
+                        m.tris.extend(pair if side*s < 0 else [tri[::-1] for tri in pair])
     # A thin crossing ankle tie sits on the leather ridges.
     for sign in SIDES:
         start = len(m.xyz)

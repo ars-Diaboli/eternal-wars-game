@@ -54,19 +54,19 @@ def campaign_hair(m,head,c,closed):
     """Trim the nape under the war helm and leave the archers' ears exposed."""
     tones,length,curl = {
         'footman':(('281811','684028','996037'),65,10),
-        'pikeman':(('39231a','74523e','aa8565'),64,8),
-        'guardian':(('2c1913','68432f','a58465'),68,9),
+        'pikeman':(('3f3028','827364','c9b8a2'),54,11),
+        'guardian':(('39261e','80634b','baa084'),55,12),
         'archer':(('311b12','854f28','bd8050'),84,14),
         'marksman':(('251811','593924','a06e45'),78,16),
         'crusader':(('261812','523522','966642'),53,6),
     }[m.name]
     count = 10 if closed else 23
     for i in range(count):
-        a = (2.31+1.65*i/(count-1)) if closed else 1.14+4.*i/(count-1)
+        a = (2.31+1.65*i/(count-1)) if closed else 1.38+3.53*i/(count-1)
         outward = v(cos(a),0,sin(a))
         across = np.cross(outward,Y)
         phase = i*2.39+len(m.name)
-        fall = length+9*sin(phase)+5*cos(3.2*i)
+        fall = length+11*sin(phase)+8*cos(3.2*i)
         radius = 51+21*cos(a)**2
         wave = curl*(.72+.35*cos(i*1.16))
         controls = []
@@ -75,7 +75,23 @@ def campaign_hair(m,head,c,closed):
             p = r*outward+(11-fall*t)*Y-(5+17*t*t)*X
             p += wave*(.64*sin(7*t+phase)*outward+sin(7*t+.44*phase)*across)*t
             controls.append(p)
-        lock(m,head,c,controls,[5,10,9,7,4,.46],across,tones,phase,.6,9,14,3)
+        lock(m,head,c,controls,[5,10,9,7,4,.46],across,tones,phase,.6,9,14,4)
+    if not closed:
+        # Sweep from the temple over the ear. Taper some curls forward
+        # into the beard and let others fan out from behind the helix.
+        for s in SIDES:
+            for i in range(7):
+                t = i/6
+                phase = s+2.42*i
+                length = 30+15*t+9*sin(phase)+(11 if m.name=='archer' else 0)
+                wave = 6*cos(phase)
+                points = [(34-40*t,21,s*(43+6*t)),
+                          (28-39*t,12,s*(48+8*t)),
+                          (24-33*t+wave,3,s*(50+12*t)),
+                          (19-37*t,-10,s*(51+10*t+wave*.5)),
+                          (17-38*t+wave,-.68*length,s*(48+10*t)),
+                          (15-48*t,-length,s*(40+12*t+wave))]
+                lock(m,head,c,points,[2,6,6,4,2,.29],X,tones,phase,.6,8,12,2)
 
 
 def windblown(m,head,plume,c,spirit):
@@ -90,12 +106,12 @@ def windblown(m,head,plume,c,spirit):
             for i in range(13):
                 t = i/12
                 phase = 2.4*i+side
-                lift = 8*sin(phase)+4*side
+                lift = 9*sin(phase)+5*side
                 controls = [(48-30*t,44-38*t,side*(3+43*t)-5),
                             (61-32*t,57-40*t,side*(5+48*t)-5),
-                            (54-38*t,76-48*t+lift,side*(10+49*t)-4),
-                            (20-33*t,87-56*t+lift,side*(21+41*t)),
-                            (-27-21*t,81-68*t+lift,side*(28+34*t)),
+                            (52-38*t,69-42*t+lift,side*(10+49*t)-4),
+                            (17-33*t,79-49*t+lift,side*(21+41*t)),
+                            (-27-21*t,78-61*t+lift,side*(28+34*t)),
                             (-75,64-82*t+lift,side*(37+27*t)),
                             (-116,52-97*t+lift,side*(48+35*t)),
                             (-167+13*sin(phase),34-103*t+lift,side*(37+48*t))]
@@ -113,6 +129,16 @@ def windblown(m,head,plume,c,spirit):
             lock(m,head,c,[(20,23,side*48),(28,12,side*49),(22,-1,side*53),
                            (17,-11,side*51),(22,-21,side*49)],
                  [2,5,4,2,.25],X,gold,side,.6,9,18,4)
+        # Loose tendrils cross the orderly parting, then turn down over
+        # the near shoulder. Carry the roots on the skull.
+        for i in range(5 if spirit else 8):
+            phase = i*2.35+side
+            w = 5*sin(phase)
+            reach = 54+8*i+14*cos(phase)
+            p = [(15,24,side*46),(20,6,side*49),(15+w,-15,side*(53+w)),
+                 (3+w,-29,side*(59+w)),(-5,-41,side*64),
+                 (-22+w,-.68*reach,side*(72+w)),(-29-6*i,-reach,side*(74+3*i))]
+            lock(m,head,c,p,[2,3.8,4,3.5,2.4,1.8,.24],X,gold,phase,.57,8,17,2)
         for i in range(19):
             phase = i*2.39+side*.82
             f = i/18

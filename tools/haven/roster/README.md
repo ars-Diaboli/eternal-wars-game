@@ -38,9 +38,9 @@ scratch directory and compare the affected IDs before installing a partial expor
 
 | Catalogue size | Estimated travel pixels | Travel target | Guard cap | Combat cap |
 |---|---:|---:|---:|---:|
-| Small | 36 × 48 | 2,100 | 10,000 | 200,000 |
-| Medium | 68 × 64 | 4,000 | 10,000 | 300,000 |
-| Large | 100 × 88 | 6,500 | 10,000 | 400,000 |
+| Small | 36 × 48 | 2,100 | 10,000 | 300,000 |
+| Medium | 68 × 64 | 4,000 | 10,000 | 400,000 |
+| Large | 100 × 88 | 6,500 | 10,000 | 500,000 |
 
 These are whole-body triangle limits. Build a travel mesh and a dedicated battle mesh with its own [2K material sheet](../README.md#portrait-materials).
 Keep the same hierarchy, bind transforms and sampled clips on both versions.

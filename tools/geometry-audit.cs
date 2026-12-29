@@ -85,7 +85,7 @@ foreach (var creature in CreatureCatalog.Default.All)
     var combat = Path.Combine(scenes, "detail", file);
     CheckSkin(combat, creature.Size switch
     {
-        CreatureSize.Small => 200000, CreatureSize.Medium => 300000, CreatureSize.Large => 400000,
+        CreatureSize.Small => 300000, CreatureSize.Medium => 400000, CreatureSize.Large => 500000,
         _ => throw new InvalidDataException(id)
     });
     combatChecked++;

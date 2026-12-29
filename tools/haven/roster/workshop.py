@@ -9,7 +9,7 @@ from skin import (BELT, BOOT, BRONZE, CLOTH, DARK, EDGE, FUR, GOLD, IVORY,
                   WOOD, X, Y, Z, blend, colour, unit, v)
 
 FLESH, LEATHER, PLATE = 10, 7, 13
-OLIVE, OCHRE, SHADE = '91826b', 'beb291', '5c4737'
+OLIVE, OCHRE, SHADE = '827766', 'b5a485', '4e3f36'
 BLUE, IRON = '233b81', '585459'
 
 
@@ -50,6 +50,67 @@ def loop(m, joint, path, r, colour, finish, ref=Y, n=5):
         for k in range(n):
             j = (k+1)%n
             m.tris.extend([(a+k, a+j, b+k), (a+j, b+j, b+k)])
+
+
+def comb(m, joint, path, outward, width, count, palette, weight=.0015):
+    """Loose guard hairs and creased locks over a supporting skin surface.
+    Each root starts inside its bed. Tips clump, curl and vary in length.
+    """
+    across = unit(np.cross(path[-1]-path[0],outward))
+    for i in range(count):
+        u = (i+.5)/count-.5
+        a = i*2.399
+        curve = []
+        for j,q in enumerate(path):
+            t = j/(len(path)-1)
+            offset = u*(1.9-.76*t)+.21*sin(a+4*t)+.14*cos(1.63*a+7*t)
+            crest = .037+.32*sin(3.14*t)+.15*sin(a+t*5)
+            p = (q+width*(offset*across+crest*outward)
+                 +(path[-1]-path[0])*.13*t*t*sin(1.74*a))
+            radius = .00026+weight*(1-t**3)*(.83+.17*sin(a))
+            curve.append((p,radius,palette[i%len(palette)]))
+        sweep(m,joint,curve,5,FUR,across)
+
+
+def rivet(m, joint, p, normal, radius, paint, edge, finish=METAL):
+    """Peened pin over a broad countersunk washer."""
+    normal = unit(normal)
+    axis = Z if abs(normal[2])<.9 else Y
+    m.loft(joint,paint,[(p+radius*h*normal,r*radius,r*radius,c) for h,r,c in
+           ((-.22,1.,DARK),(0,1.14,paint),(.16,1.08,edge),(.22,.85,paint),
+            (.27,.72,DARK),(.39,.66,paint),(.54,.54,edge),(.62,.27,paint))],
+           11,finish,normal,axis)
+
+
+def livery(m, start, n, rows, middle, span, trim):
+    """Sew a cloth team panel to an existing doublet or mantle.
+    Inherit each vertex's original pair of joints, including moving folds.
+    """
+    first = len(m.xyz)
+    width = 2*span+1
+    for j,row in enumerate(rows):
+        for k in range(width):
+            i = start+row*n+middle+k-span
+            p = m.xyz[i]-.0025*X
+            a,b = m.bones[i][:2]
+            amount = m.weights[i][1]
+            joint = (a,b,amount) if amount else a
+            depth = .79+.16*cos(.71*j-.86*k)+.047*cos(3.43*k)
+            m.point(joint,p,colour('254687')*depth,TEAM)
+            if j and k:
+                a = len(m.xyz)-1
+                m.tris.extend([(a-width-1,a,a-1),(a-width-1,a-width,a)])
+    for k in (0,width-1):
+        for j in range(len(rows)-1):
+            index = first+j*width+k
+            p,q = m.xyz[index],m.xyz[index+width]
+            owner = m.bones[index][0]
+            m.tube(owner,trim,p,q,.0024,n=6,finish=CLOTH)
+            # Both rings follow their respective rows on the cape.
+            for i in range(-12,0):
+                source = index if i< -6 else index+width
+                m.bones[i] = m.bones[source]
+                m.weights[i] = m.weights[source]
 
 
 def fit_crew(m, goblin):
@@ -108,7 +169,24 @@ def fit_crew(m, goblin):
 def face(m, head, spine, c, goblin):
     """Sculpt brow, orbit, nose, cheeks and nasolabial fold on one surface."""
     mid, low, high = (OLIVE, SHADE, OCHRE) if goblin else ('bd7655','7d3e2e','e6ac89')
-    m.tube(spine, low, v(0,.808), c-.054*Y, .082,.068,20,FLESH,head)
+    # A tapered neck with a continuous transition to the jaw, trachea
+    # and sternomastoid tendons following the skull/spine blend.
+    base = v(.018,.783) if goblin else v(.004,.794)
+    throat = c-(.073 if goblin else .079)*Y
+    axis = unit(throat-base)
+    m.loft(spine,mid,[(base+t*(throat-base),r,w,tint,blend(spine,head,max(0,min(1,t))))
+           for t,r,w,tint in ((-.17,.09,.08,low),(.12,.081,.082,low),
+                (.31,.079,.075,mid),(.54,.075,.069,mid),(.7,.072,.062,low),
+                (.86,.077,.061,mid),(1.02,.079,.064,mid),(1.24,.068,.064,low))],
+           28,FLESH,axis,Z)
+    for sign in SIDES:
+        a = base+.067*sign*Z
+        b = c+v(-.026,-.036,.075*sign)
+        for k in range(3):
+            m.loft(spine,mid,[(a+(b-a)*t+v(.012*k,-.004*k,sign*.007*sin(4*t)),r,r*.68,tint,
+                        blend(spine,head,t)) for t,r,tint in
+                        ((0,.009,low),(.32,.016,mid),(.69,.013,high),(.89,.01,mid),(1,.006,low))],
+                   12,FLESH,b-a,Z)
     # Heights, fore-aft centre, depth and breadth in thousandths of a model unit.
     rows = np.array([(-68,64,80,68),(-57,57,99,81),(-47,43,105,92),
                      (-35,29,103,99),(-22,14,108,108),(-11,6,105,110),
@@ -180,8 +258,10 @@ def face(m, head, spine, c, goblin):
     pigment = colour(mid)
     colour_flush = colour("b28167" if goblin else "cf664b")
     start = len(m.xyz)
-    n = 160
-    heights = np.r_[np.linspace(-68,27,73),np.linspace(30,rows[-1,0],20)]
+    # More rings through the eyelids, nasal wings and temple creases.
+    n = 196
+    heights = np.r_[np.linspace(-68,-44,17),np.linspace(-43,27,81),
+                    np.linspace(28,rows[-1,0],22)]
     for j,y in enumerate(heights):
         x,d,w = profile(y)
         for i in range(n):
@@ -200,6 +280,19 @@ def face(m, head, spine, c, goblin):
                 # broadens into the fleshy wings at the top of the moustache.
                 tip = exp(-((y+42)/9)**2-(z/24)**2)
                 lift -= 4.2*tip
+            if cos(t)>0:
+                # Small folds radiate into the temple without a razor edge
+                # where the thin eyelid meets the thicker upper cheek.
+                a = abs(z)
+                for k in range(3):
+                    crease = y-2+(k-1.6)*(a-63)*.36
+                    fold = exp(-(crease/1.53)**2-((a-76)/11)**2)
+                    dx -= (1.7 if goblin else 1.15)*fold
+                    tone -= .27*fold
+                jowl = exp(-((y+32-.13*a)/10)**2-((a-66)/21)**2)
+                dx += (4.1 if goblin else 3.2)*jowl
+                dx -= 2.9*exp(-((y+31)/12)**2-((a-34)/6)**2)
+                tone -= .12*exp(-((y+31)/12)**2-((a-34)/6)**2)
             # Redden the wind-exposed cheekbones and nasal wings. Brighter,
             # mottled skin follows the outer cheek into the sideburn.
             flush = exp(-((y+31)/18)**2-((abs(z)-61)/25)**2)
@@ -231,14 +324,24 @@ def face(m, head, spine, c, goblin):
         for i in range(37):
             t = i/36
             z = 29+34*t
-            midline = -2.6+4*t+s*.44
-            width = (.14+sin(t*tau/2)**.78)*(3.4 if goblin else 3.75)
+            midline = -1.96+3.4*t+s*.21
+            width = (.09+sin(t*tau/2)**.77)*(4.15 if goblin else 4.26)
             for k in range(13):
                 y = midline+width*(k/6-1)
                 p = at(y,z,1.3+2.9*sin(t*tau/2)*sin(k*tau/24))
-                distance = (z-42)**2+(y-.45)**2
-                eye_paint = ('261b12' if distance<10 else ('b97826' if goblin else '435854')
-                             if distance<34 else '281a17' if distance<46 else 'a59a80')
+                # Recessed limbal ring, amber / hazel iris, soft warm
+                # sclera and a shadow cast by the upper lid.
+                distance = sqrt((z-43.1)**2+(y-.32)**2)
+                spoke = cos(17*np.arctan2(y-.32,z-43.1))
+                if distance<3.12:
+                    eye_paint = colour('191413')
+                elif distance<5.96:
+                    eye_paint = colour('b87522' if goblin else '64705e')*(.85+.22*spoke)
+                elif distance<6.87:
+                    eye_paint = colour('30241f')
+                else:
+                    eye_paint = colour('9e896f' if goblin else 'ac9b86')
+                eye_paint *= (.78+.19*sin(2*tau*i/72))*(1-.38*(k/12)**3)
                 m.point(head,p,eye_paint,FLESH)
                 if i and k:
                     a = first+(i-1)*13+k-1
@@ -248,16 +351,30 @@ def face(m, head, spine, c, goblin):
             lower.append((at(midline-width,z,1.8),.0013,low))
         sweep(m,head,upper,6,FLESH,X)
         sweep(m,head,lower,6,FLESH,X)
-        m.oval(head,IVORY,at(1,42,4.7),(.0009,.0009,.0009),6)
+        m.oval(head,IVORY,at(1.38,41.8,4.57),(.00112,.00108,.00103),8)
         for level in (-1,1):
             # Rounded, heavier upper lid and a red line at the lower margin.
             path = []
             for t in np.linspace(0,1,23):
                 arc = sin(t*tau/2)
-                y = -2.6+4*t+s*.44+level*(1.9+3.4*arc)
+                y = -1.96+3.4*t+s*.21+level*(1.35+4.4*arc)
                 p = at(y,29+t*34,1.0+1.35*arc)
                 path.append((p,.00065+.0021*arc,'90503b' if not goblin and level<0 else mid))
             sweep(m,head,path,8,FLESH,X)
+        for i in range(18):
+            f = .21+.73*i/18
+            a = upper[round(f*36)][0]
+            span = v(.002,.0017+.001*cos(3*i),s*(.001+.002*f))
+            sweep(m,head,[(a,.00054,low),(a+span*.57,.00047,SHADOW),
+                          (a+span,.00024,low)],5,FUR,Y)
+        for j in range(2):
+            path = []
+            for t in np.linspace(0,1,29):
+                arch = sin(t*tau/2)
+                z = 26+45*t
+                y = -8.7+4*t-(3.7+j*3)*arch
+                path.append((at(y,z,.4),.0004+.00071*arch,mid if j==0 else low))
+            sweep(m,head,path,6,FLESH,X)
         # Weathered skin, lateral orbital creases and individual rough brows.
         for j in range(4):
             path = [(at(1+(j-2.2)*i*.39,62+1.35*i,.10),.00055-.000029*i,low)
@@ -271,6 +388,17 @@ def face(m, head, spine, c, goblin):
             points = [at(y,z),at(y+2,(z+end_z)*.5,2.8),at(y+4,end_z,1.2)]
             hair = ('695445','958679','534736') if goblin else ('6f381f','9a4921','562b22')
             sweep(m,head,[(p,r,hair[j%3]) for p,r in zip(points,(.0013,.0021,.00023))],5,FUR,X)
+        for j in range(51):
+            t = j/51
+            z = 15+55*t
+            y = 7+.14*z+1.5*sin(j*2.12)
+            path = []
+            hair = ('7e6954','473730','ac9875') if goblin else ('622b17','a25529','613923')
+            for k in range(5):
+                f = k/4
+                a = at(y+5*f+2.7*sin(2.6*f),z+f*(12+6*cos(j)),.75+2.4*sin(f*2.6))
+                path.append((a,.00021+.00093*(1-f*f),hair[j%3]))
+            sweep(m,head,path,5,FUR,X)
         # The nostril is inset into the alar fold on the continuous bridge.
         if not goblin:
             ring = []
@@ -303,6 +431,19 @@ def face(m, head, spine, c, goblin):
                 (4,-35,96),(-16,-37,128),(-48,-29,153),(-85,-17,175),
                 (-129,6,205),(-176,32,231),(-214,43,253),(-173,58,239),
                 (-131,68,218),(-85,72,194),(-48,66,163),(-18,50,128),(19,29,100))]
+            # Round the outer helix but retain a taut tip. The returning
+            # fold is separate from the thin back with a deep auditory cup.
+            rough = rim
+            rim = []
+            for j,a in enumerate(rough):
+                b = rough[(j+1)%len(rough)]
+                u = .5*(b-rough[j-1])
+                w = .5*(rough[(j+2)%len(rough)]-a)
+                for k in range(4):
+                    f = k/4
+                    p = a+(b-a)*f*f*(3-2*f)+f*(1-f)*((1-f)*u-f*w)
+                    p += v(.002*sin(j+f),.0014*cos(2*(j+f)),0)
+                    rim.append(p)
             cup = point(-73,14,164)
             start = len(m.xyz)
             for k,(t,x,col) in enumerate(((.22,-.027,low),(.84,-.016,mid),(1,0,mid),
@@ -313,13 +454,14 @@ def face(m, head, spine, c, goblin):
                 if k:
                     a = start+(k-1)*len(rim)
                     m.join(a,len(rim))
+            last = len(m.xyz)-len(rim)
             for i in range(1,len(rim)-1):
-                m.tris.extend([(start,start+i+1,start+i),(a+13,a+13+i,a+14+i)])
+                m.tris.extend([(start,start+i+1,start+i),(last,last+i,last+i+1)])
             if s > 0:
                 count = 14*len(rim)-4
                 m.tris[-count:] = [t[::-1] for t in m.tris[-count:]]
             # Trace the ear helix and subtler antihelix on the concave side.
-            sweep(m,head,[(p+.009*normal,.006+.002*cos(j*.72),OCHRE if j>6 else mid)
+            sweep(m,head,[(p+.009*normal,.005+.0013*cos(j*.18),OCHRE if j>24 else mid)
                           for j,p in enumerate(rim)],10,FLESH,X)
             for j in range(22):
                 t = j/22
@@ -328,6 +470,19 @@ def face(m, head, spine, c, goblin):
                       (root+v(.001,.013,s*.022),.0004,SHADE)],6,FUR,Y)
             sweep(m,head,[(point(15,-19,105),.013,mid),(point(-19,0,141),.009,'b57058'),
                           (point(-73,19,183),.007,'d39074'),(point(-144,40,223),.001,low)],7,FLESH,X)
+            for j in range(4,44,2):
+                p = rim[j]
+                q = rim[j+1]
+                comb(m,head,[p,p+.005*normal,.5*(p+q)+.012*normal,
+                     q+.019*normal+.007*Y],normal,.005,4,
+                     ('735844','927967','b69674'),.0007)
+            for j in range(11):
+                p = cup*.79+.21*rim[4+j*3]
+                q = cup*.34+.66*rim[5+j*3]
+                a = .66*p+.34*q+.006*normal
+                b = .41*p+.59*q+.009*normal
+                sweep(m,head,[(p,.00055,'623225'),(a,.0013,'9a5945'),
+                              (b,.0011,'8b4e3b'),(q+.009*normal,.0004,'ae7361')],6,FLESH,Y)
             # Wisps above the temples, at the jaw hinge and under the cap.
             for j in range(110):
                 a = j/109
@@ -372,6 +527,16 @@ def grin(m, head, jaw, c, master):
                        (q*.32+r*.68+.002*axis,.0038,'dabb7c'),
                        (r+.001*axis,.0016,'f1dfb6')],9,CLOTH,X)
 
+    # Ragged bristles break up the jaw edge. They move with the grin
+    # and blend the stubble into the hanging outer cheek.
+    for s in SIDES:
+        for i in range(18):
+            t = i/18
+            a = c+v(.105-.046*t,-.101+.038*t,(.033+.042*t)*s)
+            b = a+v(.011,-.01,.006*s)
+            q = b+v(-.012,-.009+.004*cos(i),.004*s)
+            comb(m,jaw,[a,b,q],s*Z,.005,3,
+                 ('695343','a18f79','765e51'),.00074)
     if master:
         m.loft(head,BELT,[(c+.033*Y,.14,.132,BOOT),(c+.039*Y,.142,.134),
                          (c+.064*Y,.145,.139),(c+v(-.025,.073),.166,.149,BOOT),
@@ -385,6 +550,50 @@ def grin(m, head, jaw, c, master):
             m.tube(head,BRONZE,p,p+Z*s*.014,.018,n=12,finish=METAL)
             m.tube(head,GOLD,p+.013*Z*s,p+.018*Z*s,.010,n=8,finish=METAL)
         compass(m,head,c+v(.151,.124),X+.16*Y,.059,rays=5)
+        # Fitted curved peak. Turn the outer edge down and add a stitched
+        # inner binding so the leather reads from the front and underneath.
+        start = len(m.xyz)
+        first_tri = len(m.tris)
+        profile = ((.073,.003,BOOT),(.11,.006,BELT),(.153,.004,'855337'),
+                   (.202,.001,'70452c'),(.218,-.002,'4b2a1e'),
+                   (.221,-.006,'ad7850'),(.218,-.01,BOOT),(.188,-.009,'3c231b'),
+                   (.116,-.005,BOOT),(.073,-.003,BOOT))
+        for i in range(51):
+            t = (i-25)/25
+            for x,y,paint in profile:
+                p = c+v(x*(1-.38*t*t),.057+y-.009*t*t+.004*cos(t*4),.117*t)
+                m.point(head,p,paint,LEATHER)
+            if i:
+                m.join(start+(i-1)*len(profile),len(profile))
+        m.tris[first_tri:] = [t[::-1] for t in m.tris[first_tri:]]
+        for i in range(50):
+            p = m.xyz[start+3+i*10]
+            q = m.xyz[start+13+i*10]
+            m.tube(head,'c0885d',p+.001*Y,.26*p+.74*q+.001*Y,.0009,n=5,finish=LEATHER)
+        # Layered band with raised seams and fasteners.
+        for j in range(2):
+            h = .043+.022*j
+            path = [c+v(.147*cos(t),h+.003*sin(4*t),.14*sin(t))
+                    for t in np.arange(93)*tau/93]
+            loop(m,head,path,.0031,'39201b' if j==0 else '815438',LEATHER,n=6)
+        for sign in SIDES:
+            rivet(m,head,c+v(.026,.054,.152*sign),sign*Z,.013,BRONZE,GOLD)
+            for i in range(3):
+                path = []
+                for t in np.linspace(0,1,16):
+                    p = c+v(-.174+.236*t,.078+.079*t+.007*i+.006*sin(2.7*t),
+                            sign*(.065+.051*sin(3.14*t)+.002*i))
+                    path.append((p,.00065+.0028*sin(3.11*t),('593527','764832','966146')[i]))
+                sweep(m,head,path,7,LEATHER,Z)
+            # Pale temple hair visible below the brim and behind the ear.
+            for j in range(18):
+                f = j/18
+                p = c+v(-.011-.042*f,.034-.017*f,(.088-.014*f)*sign)
+                q = p+v(-.056,-.014,.016*sign)
+                b = p+v(-.132,-.023-.063*f,.024*sign)
+                comb(m,head,[p,q,.56*q+.44*b+v(-.01,.012,.014*sign),
+                             b,b+v(-.056,.018*sin(j),.014*sign)],Z*sign,
+                     .011,6,('706253','bdae93','88705b','4a4039'),.00142)
         # Rolled leather crown, double welt and waxed thread under the peak.
         for h in (.04,.063):
             loop(m,head,[c+v(.145*cos(t),h+.002*sin(6*t),.138*sin(t))
@@ -448,11 +657,50 @@ def scamp_leg(m, thigh, shin, foot, hip, knee, ankle, s):
                       (a+.28*(knee-a)+v(.018,0,.018*i),.006,OLIVE),
                       (a+.62*(knee-a)+v(.009,0,.029*i),.008,OCHRE),
                       (a+.89*(knee-a)+v(.023,0,.015*i),.003,OLIVE)],7,FLESH)
+    # Subcutaneous cords and a bent patella lead into the shin. The
+    # outer knee has gathered folds over the moving thigh/shin seam.
+    for j in range(5):
+        path = []
+        for f in np.linspace(-1,1,14):
+            x = .019+.027*cos(f*1.23)
+            p = knee+v(x,.006*(j-2)+.007*sin(f*2.7+j*.19),.033*s*sin(f*1.23))
+            path.append((p,.00064+.00123*cos(f*1.4),SHADE if j==2 else OLIVE))
+        sweep(m,patella,path,7,FLESH,X)
+    for j in range(6):
+        path = []
+        for t in np.linspace(.19,.89,18):
+            r = np.interp(t,[.19,.27,.39,.58,.71,.86,.89],[.032,.028,.033,.044,.043,.036,.034])
+            x = np.interp(t,[.19,.39,.58,.71,.86,.89],[.006,.016,.023,.019,.008,.006])
+            theta = -.86+.29*j+.15*sin(t*14+j)
+            p = a+t*(knee-a)-x*X+r*v(sin(theta),0,s*cos(theta))
+            path.append((p,.00062+.00166*sin(3.2*t),('88705a','746a56','857b67')[j%3]))
+        sweep(m,shin,path,6,FLESH,Z)
+    for j in range(21):
+        t = .11+.039*j
+        p = a+t*(knee-a)+v(-.002+.021*cos(j*2.7),0,s*(.027+.011*sin(3.3*t)))
+        comb(m,shin,[p,p+v(.001,-.006,.006*s),p+v(-.01,-.019,.008*s)],
+             Z*s,.006,3,('625446','867560','4e4538'),.00063)
     m.loft(foot,OLIVE,[(ankle+v(x,y),d,r,col) for x,y,d,r,col in [
         (.043,-.063,.093,.047,SHADE),(.041,-.057,.106,.056,'81614d'),
         (.041,-.046,.107,.064,OLIVE),(.047,-.033,.099,.063,OLIVE),
         (.037,-.018,.083,.045,OCHRE),(.009,-.007,.054,.039,OLIVE),
         (0,.011,.036,.034,OLIVE),(0,.018,.024,.024,SHADE)]],24,FLESH,smooth=3)
+    # Malleolus and a fan of short metatarsal ridges. The Achilles
+    # tendon merges with the heel behind the ankle, inside the iron cuff.
+    for sign in SIDES:
+        p = ankle+v(-.011,.005,.033*sign)
+        m.loft(foot,OLIVE,[(p+w*Z*sign,d,h,col) for w,d,h,col in (
+               (-.011,.022,.024,SHADE),(-.005,.023,.021,OLIVE),
+               (.003,.021,.017,OCHRE),(.007,.016,.013,OLIVE),
+               (.011,.008,.006,SHADE))],15,FLESH,Z*sign,X,smooth=2)
+        for k in range(4):
+            path = []
+            for t in np.linspace(0,1,13):
+                a = t*2.03
+                p = ankle+v(-.038*cos(a),-.005-.004*k+.006*sin(a),
+                              sign*(.029+.011*sin(a)+.002*k))
+                path.append((p,.00067+.00073*sin(3.14*t),OLIVE if k%2 else SHADE))
+            sweep(m,foot,path,6,FLESH,Y)
     for j in range(5):
         d = (j-2)*s
         p = ankle+v(.089,-.035,d*.025)
@@ -462,8 +710,29 @@ def scamp_leg(m, thigh, shin, foot, hip, knee, ankle, s):
         sweep(m,foot,[(p-.029*X,.015*size,SHADE),(p,.021*size,OLIVE),
                       (.5*(p+q),.018*size,OLIVE),(q,.020*size,OCHRE),
                       (r,.015*size,OLIVE),(r+.008*X,.011*size,SHADE)],10,FLESH)
+        for k in range(2):
+            a = ankle+v(.025,.01,d*.008+.003*k)
+            b = p+v(.006,.026,.004*k)
+            end = q+v(0,.01,.003*k)
+            path = [(a,.0016,SHADE),(.52*a+.48*b+.009*Y,.0035,OLIVE),
+                    (b,.0028,OCHRE),(.54*b+.46*end+.003*Y,.0018,OLIVE),
+                    (end,.00046,SHADE)]
+            sweep(m,foot,path,8,FLESH,Z)
         sweep(m,foot,[(q+.007*Y,.010*size,'715340'),(r+.012*Y,.012*size,'dfc8a4'),
                       (r+v(.019,.003),.008*size,LINEN),(r+v(.028,-.009),.001,IVORY)],9,CLOTH)
+        # Wrinkled toe folds and the darker keratin seated beneath them.
+        for k in range(4):
+            line = []
+            for t in np.linspace(-1,1,7):
+                a1 = q+v(.0035*(k-1.5)+.002*cos(3*t),.018*size*cos(t),.016*size*sin(t))
+                line.append((a1,.00052+.00048*cos(1.3*t),SHADE if k==2 else OLIVE))
+            sweep(m,foot,line,6,FLESH,X)
+        for k in range(3):
+            x = .0032*(k-1)
+            sweep(m,foot,[(q+v(.003,.017*size,x),.0014,SHADE),
+                          (r+v(.004,.023*size,x),.0015,'a07858'),
+                          (r+v(.019,.011*size,x),.0009,'d0ad82'),
+                          (r+v(.026,-.006,.43*x),.00026,IVORY)],6,CLOTH,Z)
         sweep(m,foot,[(ankle+v(.024,.009,d*.007),.002,SHADE),
                       (p+v(-.024,.016),.004,OLIVE),(p+.019*Y,.002,OCHRE)],7,FLESH)
 
@@ -482,6 +751,21 @@ def irons(m, ankle, shin):
     section(m,0,ball,[(.121*sin(h),.121*cos(h),'72665d' if h>0 else '50433c')
                       for h in np.linspace(-1.54,1.54,20)],32,METAL)
     section(m,0,ball,[(.109,.035,IRON),(.12,.038,'483832'),(.131,.029,'807063')],16,METAL,X,Y)
+    # A hammered shackle with a rolled iron lip and an articulated hinge.
+    for t in (.028,.107):
+        path = [ankle+t*axis+.063*(Z*cos(u)+np.cross(axis,Z)*sin(u))
+                for u in np.arange(64)*tau/64]
+        loop(m,shin,path,.0026,'92806f',METAL,axis,7)
+    for i in range(10):
+        theta = tau*i/10
+        n = cos(theta)*Z+sin(theta)*np.cross(axis,Z)
+        q = ankle+.069*axis+.064*n
+        rivet(m,shin,q,n,.008,IRON,'b79772')
+    p = ankle+.025*axis+.056*Z
+    for i in range(4):
+        q = p+axis*(.022*i)
+        m.tube(shin,'6b5344',q,q+.019*axis,.01,.011,12,METAL)
+    m.tube(shin,'938070',p-.004*axis,p+.092*axis,.005,.005,12,METAL)
     # Pitted weld around the weight and a thick swivel at the shackle.
     loop(m,0,[ball+.12*(cos(t)*X+sin(t)*Y) for t in np.arange(60)*tau/60],
          .0027,'6b5546',METAL,Z,6)
@@ -489,6 +773,12 @@ def irons(m, ankle, shin):
     m.tube(shin,IRON,eye-.018*Y,eye+.018*Y,.021,.022,14,METAL)
     loop(m,shin,[eye-.019*X+.019*X*cos(t)+.024*Y*sin(t)
                  for t in np.arange(22)*tau/22],.008,'826954',METAL,Z,8)
+    for i in range(56):
+        t = 2.4*i
+        u = (i-27.5)/28
+        normal = v(cos(t)*sqrt(1-u*u),u,sin(t)*sqrt(1-u*u))
+        p = ball+.12*normal
+        m.oval(0,('81553c','594131','98765f')[i%3],p,(.0038,.0032,.0038),8,METAL)
     for i in range(5):
         t = i*.25
         p = ankle+v(-.048-.039*i,.065-.148*t+.117*t*t,.022)
@@ -539,7 +829,27 @@ def smock(m, spine, hem, master):
                 else:
                     m.vane(spine,a,a+v(.004,-.026-.012*cos(i*3+j),.016*s),
                            .005,X+s*Z,coat,trim,FUR,.61)
-    m.vane(spine,v(-.055,.827),v(-.141,.559),.054,-X,coat,BLUE,TEAM,.48)
+    livery(m,start,n,range(15,35),41,5,trim if master else '9f7959')
+    # Repairs and uneven seams. Each stitch lies on the underlying
+    # sculpted fold instead of cutting through the draped front.
+    for sign in SIDES:
+        for i in (7,13,27):
+            for j in range(13,36):
+                k = start+j*n+(i*sign)%n
+                outward = v(cos(tau*i/n),0,-sign*sin(tau*i/n))
+                a,b = m.xyz[k],m.xyz[k+n]
+                p = a+.001*outward
+                q = .32*a+.68*b+.001*outward
+                m.tube(spine,trim if master else '674831',p,q,.00115,n=6,finish=CLOTH)
+        if not master:
+            # Matted, threadbare edge of the armhole.
+            for j in range(17):
+                theta = j*.348
+                x = .017+.072*cos(theta)
+                a = v(x,.745+.07*sin(theta),.119*sign)
+                b = a+v(-.011,-.014,.028*sign)
+                q = b+v(-.017,-.024-.012*cos(j*2.7),.018*sign)
+                comb(m,spine,[a,b,q],sign*Z,.008,4,('75503b','9f7960','c19b74'),.0013)
     # Radial panels. Outward folds deepen below the belt. The lining returns
     # inside the ragged hem, so no triangle crosses the open space at the legs.
     n = 142
@@ -573,7 +883,30 @@ def smock(m, spine, hem, master):
             length = (.011 if master else .017)+.008*sin(i*1.72+j*4.2)
             end = p-length*Y+.004*normal+.005*cos(j*2.7)*np.cross(Y,normal)
             m.vane(hem,p+.004*Y,end,.0029,normal,trim,shade,FUR,.6)
+    # Extra layer of tow under the wool and a frayed seam at the edge.
+    for i in range(0,n,2):
+        u = tau*i/n
+        normal = v(cos(u),0,-sin(u))
+        p = m.xyz[start+3*n+i]
+        q = m.xyz[start+6*n+i]
+        b = p+.004*normal
+        comb(m,hem,[q,b,p-.01*Y+.002*normal,
+                    p-Y*(.016+.009*sin(2.34*i))+.007*normal],
+             normal,.006,3 if master else 4,(shade,trim,coat,'a27757'),.00094)
     if master:
+        # Gilt embroidery framing the star on the long split tabard.
+        for sign in SIDES:
+            path = []
+            for t in np.linspace(0,1,86):
+                x = np.interp(t,[0,.32,.61,1],[.181,.175,.159,.119])
+                z = sign*(.056+.009*sin(4*t)+.004*sin(11*tau*t))
+                p = v(x,.251+.23*t,z)
+                path.append((p,.0018,trim))
+            sweep(m,hem,path,6,CLOTH,X)
+            for i in range(10):
+                a = path[i*8+2][0]
+                b = path[i*8+7][0]
+                m.vane(hem,a,b,.0025,X,BRONZE,LINEN,CLOTH,.61)
         # Separate overlapping lapel, with a folded return on the inside.
         m.loft(hem,coat,[(v(x,y),d,r,c) for x,y,d,r,c in (
                        (.168,.206,.006,.009,trim),(.172,.236,.009,.056,trim),
@@ -588,6 +921,14 @@ def smock(m, spine, hem, master):
             (.467,.141,BOOT),(.471,.145,BELT),(.479,.144,'926345'),
             (.486,.142,BOOT),(.523,.142,BELT),(.53,.139,'9d6441')]],32,7)
         buckle(m,0,v(.119,.498,.038),X,Z,.04,.034)
+        for j in range(2):
+            path = [v(-.03+.144*cos(t),.478+.041*j,.156*sin(t))
+                    for t in np.arange(60)*tau/60]
+            loop(m,0,path,.0023,'a97646',LEATHER,n=6)
+        for j in range(13):
+            t = .72+.394*j
+            q = v(-.03+.143*cos(t),.503,.154*sin(t))
+            rivet(m,0,q,v(cos(t),0,sin(t)),.0068,'774225',GOLD)
     else:
         for i in range(19):
             t = (i+.3)*tau/19
@@ -616,6 +957,16 @@ def smock(m, spine, hem, master):
                                   .478+.019*k+.008*sin(3*t+k*.2)+.011*sin(a),
                                   (.154+.011*cos(a))*sin(t)))
                 loop(m,0,rope,.0036,'c59d64',CLOTH,n=4)
+        # A visible knot of two rope bights with curled fibres at the cut.
+        for i in range(3):
+            p = v(.069,.48+.007*i,.117)
+            for k in range(4):
+                path = []
+                for t in np.linspace(0,1,19):
+                    a = 1.12*t*tau+.58*i
+                    q = p+v(.021*cos(a),.024*sin(a),.004*k+.008*sin(2*a))
+                    path.append((q,.0026,('9e7246','b79867','c3a778','926a48')[k]))
+                sweep(m,0,path,6,CLOTH,Z)
         m.tube(0,'c8a572',v(.056,.474,.106),v(.071,.519,.097),.023,.019,12,7)
         for s in SIDES:
             p = v(.097,.365+s*.04,.158+s*.041)
@@ -649,15 +1000,53 @@ def gun(m, spine, stock, chamber, axis, up):
                    (v(-.073,.821,.132),.026,'723d29'),(v(-.146,.69,.147),.022,BELT),
                    (v(-.201,.499,.147),.014,'906043')],13,LEATHER,Z)
     buckle(m,spine,v(.139,.812,.126),X,Z,.045,.032)
+    # Stitched shoulder strap, cartridge pouches and crimped copper
+    # ferrules. Keep the strap on the spine while the gun recoils.
+    for sign in SIDES:
+        path = [v(.113,.817,.139),v(.168,.76,.081),v(.177,.711,.024),
+                v(.139,.636,-.052),v(.073,.542,-.122)]
+        for j,(p,q) in enumerate(zip(path,path[1:])):
+            n = .031*sign*unit(Y-Z)+.016*X
+            for t in np.arange(9)/9:
+                a = p+(q-p)*t+n
+                b = p+(q-p)*(t+.071)+n
+                m.tube(spine,'c49058',a,b,.00135,n=6,finish=LEATHER)
     for i in range(5):
         p = v(.182-.003*(i-1)**2,.778-.037*i,.112-.037*i)
         section(m,spine,p,[(-.037,.018,BRONZE),(-.032,.021,GOLD),(-.017,.019,'bf8e59'),
                             (-.014,.022,BOOT),(.013,.023,BELT),(.016,.018,GOLD),
                             (.029,.018,BRONZE),(.041,.013,'d7b87f')],12,METAL,unit(Y-Z))
+        d = unit(Y-Z)
+        across = np.cross(d,X)
+        for j in (-1,1):
+            path = [p+j*.015*d+.022*(X*cos(t)+across*sin(t))
+                    for t in np.arange(27)*tau/27]
+            loop(m,spine,path,.0018,'d7984f',METAL,d,6)
+            a = p+j*.033*d
+            for k in range(9):
+                t = k*tau/9
+                n = X*cos(t)+across*sin(t)
+                m.tube(spine,'986025',a+.019*n-.004*d,a+.019*n+.005*d,.0016,n=6,finish=METAL)
+        rivet(m,spine,p+.022*X,X,.0048,BRONZE,GOLD)
     sweep(m,0,[(v(-.2,.493,.148),.043,BRONZE),(v(-.217,.462,.153),.053,BOOT),
                (v(-.211,.426,.171),.055,LINEN),(v(-.185,.395,.185),.05,'b68b53'),
                (v(-.137,.376,.194),.041,IVORY),(v(-.076,.371,.188),.029,LINEN),
                (v(-.019,.389,.178),.019,'936637'),(v(.024,.41,.162),.009,GOLD)],16,CLOTH)
+    # Twist a retaining chain around the horn mount. The mouthpiece
+    # and gilded rings follow the curved taper of the ivory horn.
+    axis_horn = unit(v(.043,.021,-.016))
+    tip_horn = v(.019,.409,.166)
+    section(m,0,tip_horn,[(-.034,.015,BRONZE),(-.029,.018,GOLD),(-.022,.018,BRONZE),
+                        (-.019,.015,GOLD),(.003,.012,IRON),(.009,.013,GOLD),(.014,.007,BRONZE)],
+            18,METAL,axis_horn,Z)
+    for j in range(16):
+        t = j/15
+        p = v(-.194+.201*t,.487-.147*sin(t*2.52),.176+.026*sin(t*3))
+        d = unit(v(.201,-.37*cos(t*2.52),.078*cos(t*3)))
+        u = unit(np.cross(d,Z))
+        w = u if j%2==0 else np.cross(d,u)
+        path = [p+.013*d*cos(a)+.008*w*sin(a) for a in np.arange(16)*tau/16]
+        loop(m,0,path,.0027,'96612e' if j%3 else 'd7a259',METAL,np.cross(d,w),6)
     for i in range(3):
         q = v(-.196-.004*i,.503+.026*i,.151)
         u = Z if i==1 else X
@@ -731,6 +1120,27 @@ def gun(m, spine, stock, chamber, axis, up):
             t = j*tau/12
             a = p+.01*s*Z+.026*(axis*cos(t)+up*sin(t))
             m.tube(stock,BRONZE,a,a+.004*s*Z,.003,.002,7,METAL)
+    # Cast relief around the mouth and narrow engraved bands on the
+    # exposed steel barrel. Both rings follow its conical wall.
+    for k in range(2):
+        path = []
+        for j in range(192):
+            t = j*tau/192
+            f = .34*sin(22*t+k*3.14)
+            x = .382+.018*f
+            r = .116+.022*f
+            path.append(chamber+x*axis+r*radial(t))
+        loop(m,stock,path,.0022,BRONZE if k else GOLD,METAL,axis,6)
+    for j in range(16):
+        t = j*tau/16
+        n = radial(t)
+        p = chamber+.041*axis+.067*n
+        rivet(m,stock,p,n,.0044,'795032',GOLD)
+        q = chamber+.108*axis+.052*n
+        m.vane(stock,q,q+.045*axis-.002*n,.005,n,'543d2f','b1875c',METAL,.35)
+    for x,r in ((-.019,.072),(.074,.071),(.229,.062),(.274,.069)):
+        for t in np.arange(10)*tau/10:
+            rivet(m,stock,chamber+x*axis+r*radial(t),radial(t),.0041,BRONZE,'d9ac68')
     # Pivot, cock and flint jaws sit behind the powder pan.
     pivot = chamber-.037*axis+.048*Z+.032*up
     m.tube(stock,IRON,pivot,pivot+.021*Z,.019,.018,18,METAL)
@@ -742,6 +1152,25 @@ def gun(m, spine, stock, chamber, axis, up):
         m.tube(stock,STEEL,a,a+.044*axis,.008,.006,10,METAL)
     p = pivot+.063*up+.015*Z+.005*axis
     m.tube(stock,SHADOW,p,p+.035*axis,.009,.006,6,PLATE)
+    # Flat lock plate, slotted screws, pan and the exposed return spring.
+    lock = pivot-.019*up-.021*axis
+    m.loft(stock,IRON,[(lock+t*Z,r,w,col) for t,r,w,col in
+               ((-.004,.071,.032,DARK),(.002,.076,.036,'735546'),
+                (.007,.075,.035,'b18250'),(.01,.067,.031,IRON),(.011,.063,.029,'826754'))],
+           22,METAL,Z,axis,smooth=2)
+    for sign in SIDES:
+        p = lock+.05*sign*axis+.011*Z
+        rivet(m,stock,p,Z,.0074,'786758',STEEL)
+        m.tube(stock,DARK,p+.005*Z-.003*axis,p+.005*Z+.003*axis,.001,n=7,finish=METAL)
+    p = lock+.036*up+.047*axis
+    m.loft(stock,BRONZE,[(p+h*up,r,w,col) for h,r,w,col in (
+          (-.013,.018,.012,DARK),(-.004,.025,.02,BRONZE),(.005,.026,.021,'c38a51'),
+          (.008,.02,.018,DARK),(.004,.016,.014,'332726'))],19,METAL,up,Z,smooth=2)
+    for j in range(2):
+        a = lock+.017*Z-.011*up+.008*j*up
+        sweep(m,stock,[(a-.054*axis,.0025,DARK),(a-.026*axis-.011*up,.003,STEEL),
+                       (a+.011*axis-.006*up,.0026,IRON),(a+.039*axis+.011*up,.002,'986836')],
+              7,METAL,Z)
     loop(m,stock,[v(.205,.492,.048)+.049*cos(t)*X+.034*sin(t)*Y
                   for t in np.arange(20)*tau/20],.006,BRONZE,METAL,Z)
     sweep(m,stock,[(v(.224,.527,.051),.007,DARK),(v(.219,.491,.049),.006,IRON),
@@ -797,6 +1226,29 @@ def fingers(m, grip, hand, axis, normal, goblin, radius, s):
             p += size*axis*(.10*sin(t*4+i)-.16*t)
             path.append((p,size*r*ratio,col))
         sweep(m,grip,path,14,FLESH,axis)
+        # Compressed folds sit across the outer knuckle and each bent
+        # phalanx. The palm-side pad stays round against the handle.
+        for j,t in ((3,.13),(7,.48),(13,.77)):
+            a = bend*t-.18*(1-ratio)
+            n = normal*cos(a)+across*sin(a)
+            along = across*cos(a)-normal*sin(a)
+            center,r,_ = path[j]
+            for k in (-1,0,1):
+                line = []
+                for f in np.linspace(-1,1,7):
+                    angle = .76*f
+                    q = center+r*(cos(angle)*n+sin(angle)*axis)
+                    q += r*(.19*k+.067*sin(3*f+j))*along
+                    line.append((q,.00034+.00041*cos(f*1.5),
+                                 shade if k==0 else mid if k==1 else flush))
+                sweep(m,grip,line,5,FLESH,n)
+        for k in range(3):
+            start = path[2][0]+normal*path[2][1]*.92
+            end = path[5][0]+(normal*cos(.26*bend)+across*sin(.26*bend))*path[5][1]*.84
+            p = start+axis*(k-1)*.003
+            q = end+axis*(k-1)*.002
+            sweep(m,grip,[(p,.00065,shade),(.5*(p+q)+.006*normal,.00061,shade),
+                          (q,.00032,mid)],5,FUR,axis)
         p = path[16][0]
         n = normal*cos(.89*bend)+across*sin(.89*bend)
         nail(m,grip,p+n*size*ratio*.51,path[19][0]-path[14][0],n,size*ratio,goblin)
@@ -817,6 +1269,18 @@ def fingers(m, grip, hand, axis, normal, goblin, radius, s):
              (hand+axis*size*1.44+across*scale*.13-normal*scale,.83*size,high),
              (hand+axis*size*1.18+across*scale*.27-normal*scale,.44*size,mid)]
     sweep(m,grip,thumb,16,FLESH,normal)
+    for i in range(5):
+        a = thumb[1][0]+size*(.6*normal-(.64+.054*i)*across)
+        b = thumb[3][0]+size*((.25-.15*i)*normal-1.08*across)
+        q = thumb[5][0]-size*(.54*across+.63*normal)
+        sweep(m,grip,[(a,.0015,mid),(.56*a+.44*b-.009*across,.002,high),
+                      (b,.0016,flush),(.58*b+.42*q-.005*across,.0016,high),
+                      (q,.0004,shade)],7,FLESH,axis)
+    for i in range(4):
+        p = hand+normal*(scale+size*.87)-across*size*(.77+.3*i)
+        sweep(m,grip,[(p-axis*size*2,.0007,mid),(p+.003*normal,.0026,flush),
+                      (p+axis*size*1.03+.003*across,.0014,high),
+                      (thumb[0][0]+.019*normal,.00046,mid)],7,FLESH,across)
     nail(m,grip,thumb[6][0]-.77*size*normal,thumb[8][0]-thumb[5][0],-normal,1.24*size,goblin)
 
 
@@ -829,6 +1293,13 @@ def scamp_arm(m, upper, fore, grip, a, elbow, h, s, master):
                             (.52,.049,.046,OCHRE),(.68,.044,.043,OLIVE),
                             (.86,.036,.034,SHADE),(1,.036,.037,OLIVE),(1.1,.022,.023,OLIVE))],
            16,FLESH,d,Z)
+    # Cap the elbow with a bent olecranon and a fold of slack skin.
+    m.loft(joint,OLIVE,[(elbow+d*t-X*x,w,r,paint)
+            for t,x,w,r,paint in ((-.21,.003,.022,.021,SHADE),
+                                   (-.13,.004,.031,.034,OLIVE),(-.052,.009,.038,.038,OCHRE),
+                                   (.021,.009,.039,.037,OLIVE),(.112,.007,.029,.03,SHADE),
+                                   (.157,.005,.019,.016,OLIVE))],
+           22,FLESH,d,Z,smooth=3)
     # Tendon into the elbow, lateral triceps head and the flexor bulge.
     axis = unit(d)
     radius = unit(np.cross(axis,np.cross(X,axis)))
@@ -858,6 +1329,24 @@ def scamp_arm(m, upper, fore, grip, a, elbow, h, s, master):
                 r = (.07,.076,.064)[j]+.003*cos(7*t)
                 path.append(a+d*((.222,.417,.518)[j]+.031*sin(t*4+.9*j)+.032*sin(t))+n*r)
             loop(m,upper,path,.004,('a08560','cab28e','936b4c')[j],CLOTH,axis,6)
+            if j==2:
+                for i,p in enumerate(path):
+                    n = unit(p-a-axis*np.dot(p-a,axis))
+                    q = p-.002*n+.006*axis
+                    b = q+.018*axis+.005*cos(i)*n
+                    comb(m,upper,[p,q,b],n,.005,3,
+                         ('896848','d0b392','bb936b'),.00087)
+        # Diagonal folds between the cuff and gold sleeve binding.
+        for j in range(21):
+            t = j*tau/21
+            path = []
+            for f in np.linspace(0,1,11):
+                angle = t+.188*f+.041*sin(f*tau+j)
+                n = radius*cos(angle)+np.cross(axis,radius)*sin(angle)
+                r = np.interp(f,[0,.36,.78,1],[.069,.061,.071,.075])
+                q = a+d*(.201+.215*f)+r*n
+                path.append((q,.00074+.0027*sin(3.1*f),'b49979' if j%2 else 'bfa17e'))
+            sweep(m,upper,path,6,CLOTH,axis)
     else:
         for i in range(16):
             p = m.xyz[start+5*32+i*2]
@@ -882,6 +1371,41 @@ def scamp_arm(m, upper, fore, grip, a, elbow, h, s, master):
         sweep(m,fore,[(elbow+d*t+normal*r+across*.011*j,w,col) for t,r,w,col in (
             (.12,.035,.003,SHADE),(.28,.036,.007,OCHRE),(.59,.024,.004,OLIVE),
             (.79,.021,.003,OCHRE),(.95,.021,.001,SHADE))],7,FLESH,normal)
+    # A bent wrist needs a continuous volume between the ends of the
+    # tendons and the carpus. Roll the skin over the moving grip.
+    center = h-.029*d
+    m.loft(grip,OLIVE,[(center+d*t,w,r,col,blend(fore,grip,weight))
+            for t,w,r,col,weight in ((-.163,.019,.018,SHADE,.14),
+              (-.098,.023,.024,OLIVE,.31),(-.064,.026,.027,OLIVE,.48),
+              (-.018,.028,.027,OCHRE,.63),(.025,.027,.029,OLIVE,.8),
+              (.079,.028,.027,OLIVE,.91),(.107,.023,.024,SHADE,1))],
+           21,FLESH,d,normal)
+    for k in range(5):
+        path = []
+        for f in np.linspace(-1,1,13):
+            n = normal*cos(f*1.63)+across*sin(f*1.63)
+            p = center+d*(.026*(k-2)+.014*cos(f*4+k))+.027*n
+            path.append((p,.00048+.00067*cos(f*1.5),OLIVE if k%2 else SHADE))
+        sweep(m,grip,path,6,FLESH,unit(d))
+    # The extensor tendons disappear into the carpal sheath. The
+    # superficial veins fork where the forearm widens at the elbow.
+    for j in range(4):
+        theta = .34*j-.61
+        path = []
+        for t in np.linspace(.075,.91,18):
+            r = np.interp(t,[.075,.25,.41,.61,.78,.85,.91],[.038,.042,.035,.028,.027,.027,.024])
+            a1 = theta+.22*sin(t*9+j)+.11*cos(t*18+j*.9)
+            p = elbow+t*d+r*(normal*cos(a1)+across*sin(a1))
+            path.append((p,.00055+.00155*sin(3.21*t),'827459' if j<2 else '91846e'))
+        sweep(m,fore,path,7,FLESH,normal)
+    for j in range(13):
+        t = .065*j+.064
+        a1 = (j%3-1)*.39+.32*sin(j)
+        n = normal*cos(a1)+across*sin(a1)
+        radius = np.interp(t,[.064,.25,.41,.61,.78,.88],[.038,.042,.035,.029,.027,.025])
+        p = elbow+t*d+radius*n
+        comb(m,fore,[p,p+.005*n+.019*d,p+.011*n+.083*d],n,.005,3,
+             ('534737','8b7b62','ada186'),.00058)
     if master:
         if s<0:
             axis = v(cos(.31),-sin(.31))
@@ -907,6 +1431,22 @@ def scamp_arm(m, upper, fore, grip, a, elbow, h, s, master):
                       (.44*q+.56*r,.009,OLIVE),(.19*q+.81*r,.011,'a67658'),
                       (r,.012,OCHRE),(.72*r+.28*tip,.01,OLIVE),(.5*(tip+r),.009,OLIVE),
                       (tip,.007,'b99272')],16,FLESH,X)
+        normal = s*Z
+        for a,w in ((p,.015),(q,.013),(r,.011)):
+            for k in range(4):
+                path = []
+                for t in np.linspace(-1,1,7):
+                    crest = cos(t*.79)*normal+sin(t*.79)*X
+                    pt = a+w*(crest+Y*(.17*(k-1.5)+.07*sin(t*3)))
+                    path.append((pt,.00032+.00052*cos(1.48*t),SHADE if k==2 else OLIVE))
+                sweep(m,grip,path,5,FLESH,normal)
+        # Irregular cuticle and pale longitudinal ridges of the claw.
+        for j in range(4):
+            x = .002*(j-1.5)
+            sweep(m,grip,[(r+v(x,-.009),.00065,SHADE),
+                  (tip+v(x,-.011),.00088,'d7bc94'),
+                  (tip+v(x*.71,-.008,-.012*s),.00065,'ead3a4'),
+                  (tip+v(-.005,.006,-.017*s),.00026,IVORY)],6,CLOTH,X)
         nail(m,grip,.55*tip+.45*r-.007*Y,tip-r,-Y,.011,True)
         sweep(m,grip,[(r-.008*Y,.005,SHADE),(tip-.006*Y,.006,'b39174'),
                       (tip+v(-.002,-.004,-.009*s),.005,'d5b994'),
@@ -914,6 +1454,12 @@ def scamp_arm(m, upper, fore, grip, a, elbow, h, s, master):
                       (tip+v(-.006,.008,-.018*s),.0004,IVORY)],10,CLOTH,X)
         sweep(m,grip,[(h+v(.006*u,.019,.02*s),.002,SHADE),
                       (p+v(0,.01,.018*s),.005,OCHRE),(q+Z*.009*s,.002,OLIVE)],7,FLESH)
+    for i in range(3):
+        p = h+v(-.018+.016*i,.028,.015*s)
+        q = h+v(-.028+.021*i,-.013,.028*s)
+        b = h+v(-.021+.019*i,-.034,.021*s)
+        sweep(m,grip,[(p,.0018,SHADE),(.49*p+.51*q+.006*s*Z,.003,OLIVE),
+                      (q,.0026,OCHRE),(b,.0007,OLIVE)],7,FLESH,X)
     p = h+v(.074,-.048,-.047*s)
     sweep(m,grip,[(h+v(.021,-.006),.022,OLIVE),(h+v(.047,-.019,-.017*s),.021,OCHRE),
                   (h+v(.07,-.025,-.03*s),.016,OLIVE),(p,.012,SHADE),
@@ -934,7 +1480,7 @@ def ironbeard(m, head, beard, c, guard):
     # crossing strands pinched at a chased metal clasp.
     # Fine, uneven filaments fall over the structural locks. The channels
     # beneath them stay darker at the centre where the beard parts.
-    pigments = ('71341a','a14a25','5c2814','ba602a','dc7838','80371a')
+    pigments = ('793e28','994e2e','5a2a19','a64d24','c46a36','873e21')
     for i in range(-73,74):
         f = i/73
         strand = []
@@ -949,21 +1495,34 @@ def ironbeard(m, head, beard, c, guard):
                     f*r+.004*cos(phase*.37+j*.8))
             strand.append((p,.00015+.0037*(1-a**4),pigments[i%6]))
         sweep(m,beard,strand,5,FUR,Z)
-    # The central plait emerges from beneath the moustache. Follow the
-    # crossing locks with contrasting strands and a separate chased ring.
-    for i in range(3):
-        path = []
-        for j in range(31):
-            a = j/30
-            t = i*tau/3+2.6*tau*a
-            r = .024-.013*a
-            p = c+v(.179+.044*sin(a*2.35)+r*cos(2*t),-.123-.216*a,r*sin(t))
-            path.append((p,.022-.012*a,pigments[1+i]))
-        sweep(m,beard,path,10,FUR)
-        for k in range(5):
-            filament = [(p+w*.93*v(cos(k*1.24),0,sin(k*1.24)),.0025,pigments[(i+2*k)%6])
-                        for p,w,_ in path]
-            sweep(m,beard,filament,5,FUR,Z)
+    # Three flattened strands cross in alternation. Carry the strand
+    # orientation along each curve, so that the finest hairs follow the
+    # same over-and-under sequence as the core of the plait.
+    def plait(side):
+        for i in range(3):
+            path = []
+            for j in range(43):
+                f = j/42
+                t = i*tau/3+f*tau*(1.71 if side else 1.94)
+                r = .024-.014*f
+                if side:
+                    p = c+v(.131+.081*sin(f*1.81)+.62*r*sin(2*t),-.098-.203*f,
+                            side*(.098-.019*f+r*sin(t)))
+                else:
+                    p = c+v(.181+.04*sin(f*2.35)+.59*r*sin(2*t),-.121-.217*f,r*sin(t))
+                path.append((p,.016-.007*f,pigments[(i+2)%6]))
+            sweep(m,beard,path,10,FUR,Z)
+            for k in range(6):
+                filament = []
+                for j,(p,w,_) in enumerate(path):
+                    axis = unit(path[min(42,j+1)][0]-path[max(0,j-1)][0])
+                    b = unit(np.cross(axis,X))
+                    a = np.cross(b,axis)
+                    angle = .62*(k-2.5)+.19*sin(.27*j+2.7*k)
+                    pt = p+w*.97*(a*cos(angle)+b*sin(angle))
+                    filament.append((pt,.00143+.00055*sin(.15*j+k),pigments[(i+5*k)%6]))
+                sweep(m,beard,filament,5,FUR,Z)
+    plait(0)
     if guard:
         section(m,beard,c+v(.218,-.301),[(-.019,.025,BRONZE),(-.016,.031,GOLD),
                       (-.011,.032,BRONZE),(.009,.032,GOLD),(.013,.035,EDGE),(.018,.029,GOLD)],24,METAL)
@@ -1024,25 +1583,32 @@ def ironbeard(m, head, beard, c, guard):
                         s*(z+.004*cos(j*2.7+i)-.036*t))
                 path.append((p,.0002+.0039*(1-(j/5)**3),pigments[i%6]))
             sweep(m,beard,path,6,FUR,Y)
-        for i in range(3):
-            path = []
-            for j in range(25):
-                f = j/24
-                t = i*tau/3+f*tau*2.1
-                r = .022-.011*f
-                p = c+v(.123+.094*sin(f*1.87)+r*cos(2*t),-.096-.196*f,
-                        (.095-.016*f+r*sin(t))*s)
-                path.append((p,.022-.012*f,('713317','96431f','b25323')[i]))
-            sweep(m,beard,path,10,FUR)
-            for k in range(5):
-                theta = k*1.257+i*.59
-                filament = [(p+w*.93*v(cos(theta),0,sin(theta)),.0026,pigments[(i+2*k)%6])
-                            for p,w,_ in path]
-                sweep(m,beard,filament,5,FUR,Z)
+        plait(s)
+        # Loose cheek curls fall around the taut side braid.
+        for j in range(12):
+            f = j/12
+            path = [c+v(.067-.06*f,-.035-.016*f,(.086+.016*f)*s),
+                    c+v(.094,-.073-.018*f,(.101+.02*f)*s),
+                    c+v(.141-.034*f,-.113-.024*f,(.11+.018*f)*s),
+                    c+v(.151-.041*f,-.14-.047*f,(.107+.012*f)*s),
+                    c+v(.166-.039*f,-.173-.06*f,(.097-.017*f)*s),
+                    c+v(.174-.029*f,-.219-.052*f+.016*cos(j),(.074-.018*f)*s)]
+            comb(m,beard,path,s*Z,.011,5,pigments,.00164)
+        # Sprouting nape hair under the back of the helmet.
+        for j in range(13):
+            t = j*.113
+            outward = s*Z*sin(t)-X*cos(t)
+            p = c+.103*outward+.038*Y
+            path = [p,p+.016*outward-.023*Y,p+.013*outward-.042*Y,
+                    p+.019*outward-.067*Y,p+.011*outward-.107*Y+.008*sin(j)*X]
+            comb(m,head,path,outward,.012,6,pigments,.00239)
         p = c+v(.215,-.251,.084*s)
         section(m,beard,p,[(-.021,.023,BRONZE),(-.018,.034,GOLD),(-.014,.033,BRONZE),
                            (.012,.035,GOLD if guard else IRON),(.016,.038,GOLD),
                            (.02,.034,BRONZE)],18,METAL)
+        for i in range(9):
+            normal = X*cos(tau*i/9)+Z*sin(tau*i/9)
+            rivet(m,beard,p+.034*normal,normal,.0027,BRONZE,GOLD)
         for i in range(9):
             m.vane(beard,p-.015*Y,c+v(.241+.009*sin(i),-.304-.017*cos(i),(.071+.006*i)*s),
                    .012,X,'a84316','702a10',FUR,1.1)
@@ -1063,6 +1629,21 @@ def ironbeard(m, head, beard, c, guard):
                    .007,normal,BRONZE,EDGE,METAL,.65)
         else:
             m.tube(head,IRON,p,p+.005*normal,.007,.005,8,METAL)
+    # Bound liner, raised metal bead and interlaced wire around the crest.
+    for j in (0,1):
+        h = .023+.028*j
+        path = [c+.137*v(cos(t),0,sin(t))+h*Y for t in np.arange(93)*tau/93]
+        loop(m,head,path,.0026,EDGE if guard else '908474',METAL,n=7)
+    if guard:
+        for j in (-1,1):
+            path = [c+.136*v(cos(t),0,sin(t))+(.038+j*.008*sin(19*t))*Y
+                    for t in np.arange(192)*tau/192]
+            loop(m,head,path,.00163,'b87625',METAL,n=5)
+    else:
+        for i in range(15):
+            t = tau*i/15
+            n = X*cos(t)+Z*sin(t)
+            rivet(m,head,c+.127*n+.07*Y,n+.26*Y,.0041,'756251','b8a189')
     for i in range(-1,2):
         sweep(m,head,[(c+v(.13*cos(t),.042+.112*sin(t),i*.011),.008,trim if i else steel)
                       for t in np.linspace(0,tau/2,24)],8,METAL)
@@ -1261,6 +1842,18 @@ def doublet(m, spine, cape, guard):
             for j in range(5):
                 a = p+outward*(.078-.004*j)+tangent*sign*(.056+.004*j)+Y*(-.023+.011*j)
                 m.tube(0,'bb936f',a,a+.007*Y,.0018,n=5,finish=LEATHER)
+        for j in range(5):
+            n = unit(X+Z)
+            t = unit(X-Z)
+            a = p+(.024-.025*j)*Y
+            for sign in SIDES:
+                q = a+.073*t*sign+.026*n
+                b = a+.076*t*sign
+                sweep(m,0,[(q,.004,BOOT),(b+.01*n,.005,'92694e'),
+                           (b-.017*n,.003,'775135')],7,LEATHER,Y)
+        for k in range(14):
+            a = p+.072*outward-.023*Y+.009*(k-6.5)*tangent
+            m.tube(0,'bb916c',a,a+.006*tangent,.0014,n=5,finish=LEATHER)
         buckle(m,0,p+.059*(X+Z)-.023*Y,X+Z,unit(X-Z),.024,.018)
     # Folded cape with a fur yoke. Vary length and rake across each row
     # rather than distributing the locks in concentric circles.
@@ -1298,11 +1891,20 @@ def doublet(m, spine, cape, guard):
             for j in range(3):
                 m.vane(cape,a,b+v(-.017,-.015+.025*sin(i+j),.009*(j-1)),
                        .012,-X,'53483f','998975',FUR,1.08)
-    m.vane(cape,v(-.192,.791),v(-.368,.215,.022),.078,-X,BLUE,'385dca',TEAM,.23)
+    livery(m,start,n,range(4,16),34,4,trim if guard else '817264')
     m.loft(spine,'70655b',[(v(-.092,.751),.162,.333,'65544a'),
                      (v(-.063,.842),.207,.307,'998376'),
                      (v(-.034,.904),.194,.25,'bfaf96'),
                      (v(-.037,.95),.118,.155)],36,FUR,folds=.078,smooth=3)
+    # Fill the back of the yoke with downward-falling locks, hiding
+    # the seam of the cape at the nape.
+    for j in range(37):
+        f = (j-18)/18
+        p = v(-.113,.926-.059*f*f,.224*f)
+        path = [p,p+v(-.061,.014,.026*f),p+v(-.127,-.048,.052*f),
+                p+v(-.145,-.097,.057*f),p+v(-.161,-.165+.033*sin(j),.068*f)]
+        comb(m,spine,path,-X,.017,5,
+             ('8b8072','756656','ac9f8c','bdb29f','5b5146'),.0031)
     for s in SIDES:
         for j in range(9):
             f = j/8
@@ -1338,6 +1940,14 @@ def doublet(m, spine, cape, guard):
                 b = path[-1][0]+v(-.036+.02*sin(i+j),-.039+.035*cos(i*3.1+j),s*.018)
                 m.vane(spine,a,b,.005+.004*cos(i+j),Y+.63*s*Z,
                        '544c41' if j else 'bcb4a7','81766b',FUR,.8)
+        for i in range(19):
+            u = i/18
+            a = v(.14-.29*u,.898+.032*sin(3*u),s*.166)
+            b = a+v(-.061,.014,.077*s)
+            q = v(.028-.271*u,.798-.056*u,(.308+.023*sin(3*u)-.092*u**2)*s)
+            comb(m,spine,[a,b,.46*b+.54*q+v(-.01,.018,.021*s),q,
+                          q+v(-.058,-.053+.021*cos(i),.019*s)],Y+.8*s*Z,.014,
+                 3 if guard else 5,('4c4239','8f8577','61584b','c3b099'),.00183)
         p = v(.16,.84,.194*s)
         normal = unit(X+.58*s*Z)
         section(m,spine,p,[(0,.044,IRON),(.009,.051,trim),(.016,.049,trim),
@@ -1428,26 +2038,43 @@ def forge(m, grip, h, axis, guard):
         section(m,grip,h-(.079+.217*k)*axis,[(-.006,.022,BOOT),
                 (-.004,.024,GOLD if guard else IRON),(.003,.024,BRONZE if guard else STEEL),
                 (.006,.021,BOOT)],14,METAL,axis,Z)
+    # Interrupted wire winding and hammered collars. Small changes of
+    # pitch leave the leather grip visible between turns.
+    for sign in SIDES:
+        path = []
+        for u in np.linspace(0,1,132):
+            t = u*11*tau+.14*sign
+            p = h-(.078+.222*u)*axis+.0234*(Z*cos(t)+edge*sin(t))
+            path.append((p,.0014,'bb8651' if guard else '6b4834'))
+        sweep(m,grip,path,6,LEATHER,axis)
+    for p in (base,tip-.148*axis):
+        for j in range(8):
+            n = Z*cos(tau*j/8)+edge*sin(tau*j/8)
+            rivet(m,grip,p+.031*n,n,.0046,BRONZE if guard else IRON,GOLD if guard else STEEL)
     if guard:
         section(m,grip,base,[(-.074,.002,GOLD),(-.015,.022,EDGE),(-.012,.025,BRONZE)],8,METAL,axis,Z)
         section(m,grip,tip,[(-.122,.027,DARK),(-.11,.039,GOLD),(-.105,.041,BRONZE),
                       (-.094,.039,DARK),(-.088,.043,STEEL),(.059,.045,STEEL),
                       (.066,.049,IRON),(.071,.048,GOLD),(.079,.029,DARK)],14,PLATE,axis,Z)
+        # Turn the blade about the haft into the broadside shown in the
+        # painting. The grip, sword bone and striking arc stay on axis.
+        plane = edge*cos(.32)-Z*sin(.32)
+        normal = Z*cos(.32)+edge*sin(.32)
         # Bevelled crescent. Etched panels and chasing follow both borders.
         start = len(m.xyz)
         surface = len(m.tris)
         rows = []
         for j in range(33):
             t = (j-16)/16
-            p = tip+axis*(.153*t-.022)
-            outer = .179-.032*t*t+.004*t
-            inner = .017+.105*t*t+.017*t**4+.004*t
+            p = tip+axis*(.156*t-.015)
+            outer = .188-.031*t*t+.007*t
+            inner = .017+.114*t*t+.021*t**4+.007*t
             rows.append((p,inner,outer))
             for f,z,col in ((0,-.011,IRON),(.04,-.023,PALE),(.12,-.024,IRON),(.19,-.025,STEEL),
                     (.69,-.023,IRON),(.74,-.023,STEEL),(.82,-.017,PALE),(1,0,'fbf9ed'),
                     (.82,.017,PALE),(.74,.023,STEEL),(.69,.023,IRON),
                     (.19,.025,STEEL),(.12,.024,IRON),(.04,.023,PALE),(0,.011,IRON)):
-                m.point(grip,p+edge*(inner+f*(outer-inner))+Z*z*(.82-.51*t**4),col,PLATE)
+                m.point(grip,p+plane*(inner+f*(outer-inner))+normal*z*(.82-.51*t**4),col,PLATE)
             if j:
                 m.join(start+15*(j-1),15)
         end = start+15*32
@@ -1456,14 +2083,26 @@ def forge(m, grip, h, axis, guard):
         m.tris[surface:] = [t[::-1] for t in m.tris[surface:]]
         for s in SIDES:
             for stripe,paint in ((.188,PALE),(.641,DARK),(.694,PALE)):
-                sweep(m,grip,[(p+edge*(a+stripe*(b-a))+.0245*(.82-.51*((i-16)/16)**4)*s*Z,
+                sweep(m,grip,[(p+plane*(a+stripe*(b-a))+.0245*(.82-.51*((i-16)/16)**4)*s*normal,
                                .00155,paint) for i,(p,a,b) in enumerate(rows)],5,METAL,Z)
             # Hammer-stamped lozenges between two polished rails.
             for i in range(4,29,2):
                 p,a,b = rows[i]
-                q = p+edge*(a+.43*(b-a))+.025*(.82-.51*((i-16)/16)**4)*s*Z
-                m.vane(grip,q-.009*axis,q+.009*axis,.081*(b-a),s*Z,
+                q = p+plane*(a+.43*(b-a))+.025*(.82-.51*((i-16)/16)**4)*s*normal
+                m.vane(grip,q-.009*axis,q+.009*axis,.081*(b-a),s*normal,
                        DARK,'80909e',PLATE,.21)
+            # Two interlocking silver scrolls let the blackened recess
+            # read as engraving without large bumps on the blade.
+            for k in (-1,1):
+                line = []
+                for t in np.linspace(-.914,.914,88):
+                    a = .017+.114*t*t+.021*t**4+.007*t
+                    b = .188-.031*t*t+.007*t
+                    p = tip+axis*(.156*t-.015)
+                    f = .438+.185*k*sin(8*tau*t)
+                    vtx = p+plane*(a+f*(b-a))+.025*(.82-.51*t**4)*s*normal
+                    line.append((vtx,.0019,'b7bbbc' if k>0 else 'aaa69e'))
+                sweep(m,grip,line,6,PLATE,normal)
             compass(m,grip,tip+.045*Z*s,s*Z,.033)
     else:
         # A forged octagonal hammer with peened striking plates.
@@ -1486,6 +2125,25 @@ def forge(m, grip, h, axis, guard):
                 sweep(m,grip,[(p+t*edge,w,col) for t,w,col in
                               ((-.14,.001,IRON),(-.109,.0025,STEEL),(.092,.0025,'ac9784'),
                                (.129,.001,IRON))],6,METAL,Z)
+        # Worn bevels on both faces and the iron straps keeping the
+        # haft seated beneath the hammer eye.
+        for sign in SIDES:
+            for k in (-1,1):
+                x = sign*(.109+.018*k)
+                path = [tip+x*edge+.078*(u*axis+w*Z) for u,w in
+                        ((1,.78),(.78,1),(-.78,1),(-1,.78),(-1,-.78),
+                         (-.78,-1),(.78,-1),(1,-.78))]
+                loop(m,grip,path,.0024,'897864',METAL,edge,n=7)
+            p = tip-.179*axis+.026*sign*Z
+            q = tip-.076*axis+.027*sign*Z
+            sweep(m,grip,[(p,.006,IRON),(.47*p+.53*q,.011,'998573'),(q,.013,STEEL)],
+                  12,METAL,Z)
+            rivet(m,grip,p+.051*axis+.01*sign*Z,sign*Z,.0057,IRON,STEEL)
+            # Hammered dimples catch the light along the edge.
+            for j in range(24):
+                u = (j/23-.5)*.178
+                a = tip+.076*sign*Z+u*edge+.056*sin(j*4.12)*axis
+                m.oval(grip,'705f55' if j%2 else '857366',a,(.0032,.004,.00095),8,METAL)
         section(m,grip,tip,[(.071,.031,BOOT),(.081,.036,STEEL),(.085,.028,IRON),
                             (.088,.018,BELT)],14,METAL,axis,Z)
 
@@ -1521,12 +2179,30 @@ def shield(m, grip, hand):
         p = c+side*.926*x+Y*.926*y+facing*(.014-.77*x*x)
         m.tube(grip,BRONZE,p,p+.007*facing,.011,.01,9,METAL)
         m.tube(grip,GOLD,p+.007*facing,p+.012*facing,.009,.005,9,METAL)
-    compass(m,grip,c+.019*facing,facing,.149)
+    # Convex steel plate with planished tonal bands and a low raised
+    # rib down the centre. It rides inside the riveted brass binding.
+    first = len(m.xyz)
+    for j in range(1,13):
+        f = .835*j/12
+        for i,(x,y) in enumerate(outline):
+            q = c+f*(x*side+y*Y)+facing*(.026-.018*f*f-.86*(f*x)**2)
+            h = .95+.047*cos(1.7*i+j*.64)+.031*sin(4*i+j)
+            m.point(grip,q,colour('a9a7a5')*h,PLATE)
+        if j>1:
+            start = first+(j-2)*n
+            for i in range(n):
+                a = start+i
+                b = start+(i+1)%n
+                m.tris.extend([(a,b,a+n),(b,b+n,a+n)])
+    hub = m.point(grip,c+.026*facing,STEEL,PLATE)
+    for i in range(n):
+        m.tris.append((hub,first+(i+1)%n,first+i))
+    compass(m,grip,c+.028*facing,facing,.149)
     # Fitted corner plates follow the dished face. Their outer borders
     # disappear under the rolled rim, keeping the inlay flush at profile.
     for sign in SIDES:
         def fit(x,y):
-            return c+side*(sign*x)+Y*y+facing*(.012-.87*x*x)
+            return c+side*(sign*x)+Y*y+facing*(.024-.87*x*x)
         for corners in (((.061,.258),(.144,.233),(.154,.143)),
                         ((.024,-.276),(.091,-.211),(.081,-.147))):
             a,b,d = [fit(*pt) for pt in corners]

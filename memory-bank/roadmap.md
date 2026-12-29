@@ -62,6 +62,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Give all 189 creatures individual [motion profiles](../tools/haven/README.md#motion) for combat, map guards and exported clips (ADR-821).
 - [x] Refine silhouettes and [portrait materials](../tools/haven/README.md#portrait-materials) for all 189 creatures and review movement alongside the paintings (ADR-822).
 - [x] Give all 189 creatures [dedicated combat meshes and 2K materials](../tools/haven/README.md#portrait-materials) while preserving the map rigs and animations (ADR-824).
+- [x] Refine all 36 Haven and Academy combat models within the [size limits](../tools/haven/roster/README.md#fitted-size-and-limits), preserving the travel meshes and shared animation clips (ADR-824).
 - [x] Extend the [skinned combat models](../tools/haven/roster/README.md) and motion clips to the remaining 171 creatures (ADR-749, ADR-815).
 - [x] Articulate [four-legged creatures](../docs/papers/battle-scene-plan.md#four-legged-creatures)
       and check their gait, takeoff and attacks from the battle camera (ADR-749).

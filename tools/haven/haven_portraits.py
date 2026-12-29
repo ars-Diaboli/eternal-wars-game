@@ -191,13 +191,14 @@ def features(m, head, c, angel, bald):
         ys = np.array([np.interp(-z*.001,-r[:,2],r[:,1]) for r in p])
         return v(np.interp(y*.001,ys,xz)+.0001,y*.001,z*.001)
 
+    from haven_relief import expression
+    expression(m,head,np.array(m.xyz[start:]).reshape((-1,102,3)),
+               skin_point,bald,skin,shadow)
     if beard:
         whiskers(m,head,c,surface,beard)
     for s in SIDES:
-        eye(m, head, c, s, spirit, skin, shadow, hair, dark, skin_point)
+        eye(m, head, c, s, spirit, skin, shadow, hair, dark, skin_point, soldier=True)
         ear(m, head, c, s, skin, shadow, lit)
-        a = skin_point(-26.7 if spirit else -27.6,6.6*s)
-        m.oval(head,'542e24',a,(.00124,.00094,.00226),10,FLESH)
         # Tighten the crease under the nose, where the cheek meets the muzzle.
         rim = [skin_point(y,z*s) for y,z in ((-28,8),(-27,11),(-24,12),(-20,10))]
         cord(m,head,rim,(.16,.33,.32,.13),shadow,FLESH,X,6)
@@ -239,9 +240,9 @@ def whiskers(m,head,c,surface,density):
     growth = np.where(w<17,upper+jaw,cheek)*np.clip((x+1)/7,0,1)
     weights = (area*growth).ravel()
     rng = np.random.default_rng(59*sum(map(ord,m.name)))
-    rows,cols = np.unravel_index(rng.choice(len(weights),round(2350*density),
+    rows,cols = np.unravel_index(rng.choice(len(weights),round(3550*density),
                                   p=weights/weights.sum()),area.shape)
-    length = 4.7 if m.name == 'marksman' else 2.4 if m.name in ('archer','footman') else 1.65
+    length = 5.3 if m.name == 'marksman' else 2.8 if m.name in ('archer','footman') else 1.96
     for i,(r,j) in enumerate(zip(rows,cols)):
         u,t,d = rng.random(3)
         normal = normals[r,j]/area[r,j]
@@ -249,7 +250,9 @@ def whiskers(m,head,c,surface,density):
         outward = .68*normal-Y+.28*np.sign(z[r,j])*Z
         if y[r,j] < -48:
             outward -= .36*X
-        tip = p+.001*length*(.6+.56*d)*outward
+        if y[r,j] > -40 and w[r,j] < 17:
+            outward += .66*np.sign(z[r,j])*Z+.12*X
+        tip = p+.001*length*(.54+.71*d)*outward
         paint = ('523324','855739','4a3023','765642','aa876a')[i%5]
         m.spike(head,paint,p-.00018*normal,tip,.00022+.00012*d,FUR,3)
 
@@ -303,8 +306,25 @@ def likeness(m, start, c, angel, spirit, bald):
     y += .96*bow-.73*pad(-41,5,0,3)+.55*pad(-42,3,14,2)
     # Soften the jaw angle back into the masseter, with more fullness in
     # the younger archer and Spirit. Seat the ear just behind the cheek.
-    y += 3.1*pad(-69,8,24,16)
-    z *= 1+.067*pad(-32,13,40,9)-.088*pad(-65,8,24,10)
+    # The visible mandibular angle belongs well behind the corner of the
+    # mouth. Broaden the chin pads and lift the angle into the masseter.
+    breadth = {'footman':.95,'guardian':1.02,'pikeman':.78,'crusader':1.2,
+               'archer':.71,'marksman':1.16,'zealot':.96,'inquisitor':1.15,
+               'radiant-spirit':.35,'seraph':.93}[m.name]
+    y += (2.1-1.6*breadth)*pad(-69,8,24,16)
+    y += (1.3+2.9*breadth)*pad(-72,5,0,15)
+    z *= 1+.054*pad(-32,13,40,9)+breadth*(.11*pad(-57,13,31,18)+.115*pad(-67,8,18,14))
+    # Sculpt the pear of the nose, flared alae and the two lobes of the
+    # chin. The clerics have deep frown lines and a bony, receding temple.
+    x += 1.45*pad(-22,3.8,5.9,3.7)-1.6*pad(-24,3.8,11.8,1.9)
+    x += 1.1*pad(-31,5,3.7,1.6)-1.02*pad(-55,4,0,5)
+    x += breadth*(.93*pad(-61,5,8,5)-.63*pad(-58,5,0,2.1))
+    x += .8*pad(-6,3,23,11)-.94*pad(-9,2,23,9)
+    if bald:
+        x += 2.8*pad(12,6,12,10)-2.4*pad(19,10,3.9,1.7)
+        x -= 1.2*pad(-42,10,19,3.6)+1.2*pad(-9,4,26,10)
+        z *= 1-.057*pad(20,12,43,9)
+        x -= np.clip((y-18)/48,0,1)*4.5*a
     if spirit or m.name == 'archer':
         x += 2.3*hollow+1.4*pad(-37,14,23,11)
         y += 2.1*pad(-60,20,0,25)
@@ -316,7 +336,7 @@ def likeness(m, start, c, angel, spirit, bald):
     y += (length-1.026)*np.minimum(y,0)
     # A flatter skull vault and narrower mandible remove the round doll silhouette.
     y -= np.maximum(y-26,0)*(.08 if bald else .055)
-    z *= 1-.06*pad(-39,12,39,14) + .038*cheek
+    z *= 1-.036*pad(-39,12,39,14) + .038*cheek
     z *= 1-.054*np.exp(-((y-28)/15)**2)
     m.xyz[start:] = list(c+.001*data)
 
@@ -328,6 +348,11 @@ def likeness(m, start, c, angel, spirit, bald):
     sun = .68*cheek + .48*pad(-23,9,4,10) + .25*pad(-12,10,40,9)
     rgb *= 1 + sun[:,None]*np.array([.18,-.18,-.15])
     rgb *= (1+.12*arch-.19*hollow-.22*bags-.21*socket-.21*crease)[:,None]
+    if bald:
+        # A shaved scalp still has a cooler cast towards the occiput.
+        scalp = np.clip((y+.34*(15-x)-25)/20,0.,1.)
+        rgb *= 1.-scalp[:,None]*np.array([.27,.18,.10])
+        rgb *= (1-.27*pad(17,9,4,2)-.23*pad(-9,2,22,10))[:,None]
     if not angel:
         pores = np.sin(z*1.72+y)*np.cos(z*.54-1.6*y)
         stain = np.sin(z*.31+y*.14)*np.cos(.19*y-z*.07)
@@ -339,21 +364,31 @@ def likeness(m, start, c, angel, spirit, bald):
     m.colours[start:] = list(np.clip(rgb,0.,1.))
 
 
-def eye(m, head, c, s, spirit, skin, shadow, hair, dark, skin_point):
+def eye(m, head, c, s, spirit, skin, shadow, hair, dark, skin_point, *, soldier=False):
     '''An almond cut by two lid margins, with the iris under the top lid.'''
     start = len(m.xyz)
     ice = m.name in ('guardian','pikeman','seraph','inquisitor','radiant-spirit')
-    iris = colour('65858c' if ice else '846345')
+    # Sylvan heads share this patch and fit their own canthus and brow to
+    # its original sampling grid. Keep the two eye shapes independent.
+    iris = colour('719198' if ice else '886340') if soldier else colour('65858c' if ice else '846345')
     white, rim = colour('d7c6b3'), colour('874f3c')
     warm, low = colour(skin), colour(shadow)
     ink = colour('211919')
-    cols = 49
-    rows = 24
+    cols,samples = (61,20) if soldier else (49,12)
+    rows = samples+12
+    squint = {'zealot':.78,'archer':.85,'pikeman':.87,'guardian':.9,
+              'inquisitor':.83,'marksman':.84,'crusader':.93}.get(m.name,1.)
+    lashes = []
     for i in range(cols):
         t = i/(cols-1)*2-1
-        z = s*(20.1+10.2*t)
-        r = (1-t*t)**1.17
-        center = .18+(.92 if spirit else .66)*t+.18*s
+        if soldier:
+            z = s*(20.1+9.7*t)
+            r = (1-t*t)**.94*squint
+            center = .18+(.92 if spirit else .52)*t+.18*s-.14*t*t
+        else:
+            z = s*(20.1+10.2*t)
+            r = (1-t*t)**1.17
+            center = .18+(.92 if spirit else .66)*t+.18*s
         low_lid = center-(2.22 if spirit else 1.63)*r*(1+.19*t)
         high_lid = center+(2.75 if spirit else 2.20)*r*(1-.20*t)
         # Lay the moist cornea over the socket. Blend the far edges of the
@@ -374,35 +409,63 @@ def eye(m, head, c, s, spirit, skin, shadow, hair, dark, skin_point):
             surface = 1000*(skin_point(y,z)[0]-base)
             f = min(1.,-h/6.)
             put(y, (1-f)*(depth+delta)+f*(surface+delta),paint)
-        for j in range(12):
-            u = j/11
+        for j in range(samples):
+            u = j/(samples-1)
             y = (1-u)*low_lid+u*high_lid+.055*(u-.5)
-            d = ((abs(z)-19.7)**2+(y-.72)**2)**.5
-            shadowing = .5+.5*sin(u*2.7+.23)
-            paint = white*shadowing*(.18+.63*r)
-            if d < 3.95:
-                paint = iris*(.78+.22*cos(27*t+3*u)) if d < 3.48 else ink
-                if d < 1.91:
+            if not soldier:
+                d = ((abs(z)-19.7)**2+(y-.72)**2)**.5
+                shadowing = .5+.5*sin(u*2.7+.23)
+                paint = white*shadowing*(.18+.63*r)
+                if d < 3.95:
+                    paint = iris*(.78+.22*cos(27*t+3*u)) if d < 3.48 else ink
+                    if d < 1.91:
+                        paint = ink*.51
+                    paint = paint*shadowing
+                if (z-s*19.7+1.24)**2+(y-1.46)**2 < .29:
+                    paint = colour('f6e1bf')
+                put(y,depth+.46*r*sin(3.14*u),paint)
+                continue
+            dz,dy = abs(z)-19.62,y-.49
+            d = (dz**2+dy**2)**.5
+            shadowing = .52+.48*sin(u*2.75+.43)
+            paint = white*shadowing*(.21+.53*r)
+            if t < -.61:
+                paint = paint*(1.61+t)+rim*(-.61-t)
+            if d < 3.87:
+                ray = np.arctan2(dy,dz)
+                paint = iris*(1+.28*cos(21*ray+2*d)-.15*dy) if d < 3.4 else ink
+                if d < 1.72:
                     paint = ink*.51
                 paint = paint*shadowing
-            if (z-s*19.7+1.24)**2+(y-1.46)**2 < .29:
+            if (z-s*19.62+1.13)**2+(y-1.21)**2 < .34:
                 paint = colour('f6e1bf')
-            put(y,depth+.46*r*sin(3.14*u),paint)
+            put(y,depth+.46*r*sin(3.14*u)+.29*max(0,1-d*d/16),paint)
         for h,delta,paint in ((.21,.39,ink),(.8,1.24,colour(dark)),(1.7,1.97,warm),
                               (3.3,2.26,low),(4.1,.42,rim),(8.3,-1.2,warm)):
             y = high_lid+h
             surface = 1000*(skin_point(y,z)[0]-base)
             f = min(1.,h/6.)
             put(y,(1-f)*(depth+delta)+f*(surface+delta),paint)
+            if soldier and h == .8 and -.62 < t < .85:
+                lashes.append((m.xyz[-1],t))
         if i:
             for j in range(rows-1):
                 a = start+(i-1)*rows+j
                 b = a+rows
                 m.tris.extend([(a,a+1,b),(a+1,b+1,b)] if s>0 else
                               [(a,b,a+1),(a+1,b,b+1)])
+    for i,(p,t) in enumerate(lashes):
+        length = (1.96 if spirit else 1.43)*(.88+.34*t+.12*sin(2.4*i))
+        q = p+mm(length,-.41,s*length*(.49+.43*t))
+        cord(m,head,[p-.00019*X,p,q,q+mm(.42,.51,s*.35)],
+             (.13,.21,.132,.065),dark,FUR,Y,4,.79)
     brow = []
     for t in np.linspace(0,1,16):
-        h = (8.3 if spirit else 5.2)+5.7*sin(t*2.55)+.65*s*t
+        if soldier:
+            h = (8.3 if spirit else 3.3 if m.name in ('zealot','archer') else 5.2)
+            h += (5.7 if spirit else 4.8)*sin(t*2.83)+.65*s*t
+        else:
+            h = (8.3 if spirit else 5.2)+5.7*sin(t*2.55)+.65*s*t
         brow.append(skin_point(h,(7+33*t)*s)+.00085*X)
     radius = [.23+(1.43 if spirit else 2.2)*sin(.38+i*.181)**.79 for i in range(16)]
     cord(m,head,brow,radius,hair,FUR,Y,7,.6,2)
@@ -451,14 +514,14 @@ def field_helm(m, head, c, angel, plate):
     edge = 'c38555' if hide else EDGE if trim else PALE
     finish = 7 if hide else METAL
     wide = {'footman':109,'pikeman':113,'guardian':106,'marksman':108}.get(m.name,78)
-    cap = 97 if closed else 88 if not hide else 83
+    cap = 100 if closed else 85 if not hide else 79
     # The front of the brim tilts upward just clear of the brows. The skirt of
     # the enclosed helmet rolls down behind the ear, then out over the gorget.
     rows = ((51,-4,SHADOW),(wide-9,-6,DARK),(wide-3,-7,seam),
             (wide,-5,edge),(wide,-2,seam),(wide-4,0,shell),(77,9,shell),
             (76,11,seam),(77,14,edge),(76,20,seam),(74,22,shell),
-            (73,33,shell),(69,49,shell),(61,64,shell),(49,74,shell),
-            (32,cap-6,shell),(15,cap-1,shell),(6,cap,edge if closed else shell))
+            (73,33,shell),(69,48,shell),(61,cap*.722,shell),(49,cap*.839,shell),
+            (32,cap*.934,shell),(15,cap*.985,shell),(6,cap,edge if closed else shell))
     n = 32
     start = len(m.xyz)
     for k,(radius,h,tone) in enumerate(rows):
@@ -471,23 +534,22 @@ def field_helm(m, head, c, angel, plate):
                 if k < 6:
                     rise += 6*cos(a)
             elif k >= 7:
-                rise = 10+9*cos(a)
+                rise = 10+.122*radius*cos(a)
             drift = -4 - max(0,h-33)*.123
             z = -sin(a)*radius*(.895 if not closed else .925)
             x = radius*cos(a)+drift
-            if closed and k > 13:
-                rise += 7*(k-13)
+            if hide:
+                # Panels settle between the four leather seams.
+                dip = sin((k-10)*.45) if k > 10 else 0
+                x += 2.4*dip*cos(a)*cos(4*a)
+                z -= 2.4*dip*sin(a)*cos(4*a)
             m.point(head,c+mm(x,h+rise,z),tone,finish)
         if k:
             m.join(start+n*(k-1),n)
     refine(m,start,n)
     n *= 2
-    # Sunk rivets paced along the head band, and the comb over the skull.
-    for i in range(16):
-        a = i*tau/16
-        outward = v(cos(a),0,-sin(a))
-        p = m.xyz[start+17*n+4*i]
-        m.tube(head,seam,p-.001*outward,p+.0017*outward,.0028,.002,5,finish)
+    from haven_relief import brim
+    brim(m,head,np.array(m.xyz[start:]).reshape((-1,n,3)),hide,closed,trim)
     if closed or trim:
         for i in (0, n//2):
             line = [m.xyz[start+2*n*k+i]+.0007*Y for k in range(10,len(rows))]
@@ -496,10 +558,6 @@ def field_helm(m, head, c, angel, plate):
         for i in (4,12,20,28):
             path = [m.xyz[start+2*n*k+2*i] for k in range(10,len(rows))]
             cord(m,head,path,(1.6,1.9,1.9,1.7,1.6,1.4,1.4,.4),'593224',7,Z,4)
-        for i in range(0,n,2):
-            a = m.xyz[start+15*n+i]
-            b = m.xyz[start+18*n+i+1]
-            m.vane(head,a,b,.0013,Y,LINEN,BRONZE,CLOTH)
     if closed:
         center = c+mm(70,50)
         m.sun(head,center,X,.022 if angel else .027,rays=10)
@@ -594,7 +652,20 @@ def combat_helm(m, head, c, steel, trim, plume):
                     paint = steel
             if h < 70:
                 x += max(0.,1-abs(sin(angle)))**3*max(f,0.)*(16-max(0,h-20)*.20)
+            if 5 <= k < 13:
+                # Shallow fluting below the eye slit tapers into the rim.
+                wave = 1.65*sin((k-5)*tau/16)*cos(24*angle)*max(0,f)
+                x += wave*f
+                z -= wave*sin(angle)
+            if plume and k >= 22:
+                # Sacred Warrior's dome rises from a brow band, leaving
+                # the lower visor and its hinge in place.
+                h0 = max(0.,(h-31)/54)
+                x *= 1-.105*h0*h0
+                z *= 1-.105*h0*h0
             y = h-.22*x*max(0.,(-h-16)/65)+.17*x*max(0.,(h-34)/52)
+            if plume and k >= 22:
+                y += 14*h0+8*max(0.,1-r/80)
             # The eye slit narrows at the temples. The fluted faceplate
             # turns in below the cheek instead of hanging straight down.
             if 12 <= k <= 21:
@@ -603,7 +674,14 @@ def combat_helm(m, head, c, steel, trim, plume):
             x -= max(h,0)*.112+6*taper*taper
             z *= 1-.108*taper+.026*max(0,f)**2
             m.point(head,c+mm(x,y,z),paint,METAL)
-        if k:
+        if 8 <= k <= 10:
+            for i in range(n):
+                if min(i,n-i-1) in (1,2,4,5,7,8,10,11):
+                    continue
+                a = start+n*(k-1)+i
+                b = start+n*(k-1)+(i+1)%n
+                m.tris.extend([(a,b,a+n),(b,b+n,a+n)])
+        elif k:
             m.join(start+n*(k-1),n)
     seal(m,start,n)
 
@@ -611,16 +689,9 @@ def combat_helm(m, head, c, steel, trim, plume):
         a = tau*index/n
         return m.xyz[start+n*row+index%n]+mm(offset*cos(a),0,-offset*sin(a))
 
+    from haven_relief import ventail
+    ventail(m,head,start,n,anchor,steel,plume)
     for s in SIDES:
-        # Vent slots crimped into both sides of the raised ridge.
-        for i in range(2,12,2):
-            line = [anchor(k,s*i,1.) for k in (7,8,9,10)]
-            line[0] += .004*Y
-            line[-1] -= .004*Y
-            normal = unit(X-.105*i*s*Z)
-            cord(m,head,line,(2.,3.3,3.3,2.),BRONZE,METAL,normal,8,1.,2)
-            cord(m,head,[p+.0015*normal for p in line],(1.,2.8,2.8,1.),'151310',METAL,
-                 normal,8,.93,2)
         for i in range(2,48,3):
             for row in (6,24):
                 a = anchor(row,i*s,-1.)
@@ -665,12 +736,12 @@ def combat_helm(m, head, c, steel, trim, plume):
             t = j/17
             arc = sin(t*tau*.5)
             sway = t*sin(13*t+2*a)
-            x = -.023-reach*(t+.15*arc)-.029*sway+.037*t*sin(9*t)
-            y = (.117+.043*cos(a))*arc-fall*t*t+.019*cos(a)+.012*sway
-            z = drift*(1+1.44*arc)+.024*t*sin(9*t+a)
+            x = -.023-reach*(t+.15*arc)-.029*sway+.037*t*sin(9*t+a*.22)
+            y = (.117+.043*cos(a))*arc-fall*t*t+.019*cos(a)+.022*sway
+            z = drift*(1+1.44*arc)+.034*t*sin(9*t+a)
             points.append(v(x,y,z)*1000)
         widths = [(9+16*sin(t*tau*.5))*(1-t**5)+.52 for t in np.linspace(0,1,18)]
-        lock(m,tuft,root,points,widths,Y,('a58d68',IVORY,'fff6dd'),a,.66,10,38,5)
+        lock(m,tuft,root,points,widths,Y,('a58d68',IVORY,'fff6dd'),a,.66,10,38,7)
 
 
 def combat_hood(m, head, chest, cloth):
@@ -681,8 +752,8 @@ def combat_hood(m, head, chest, cloth):
     black = '0b0c10' if priest else '100906'
     start = len(m.xyz)
     n = 96
-    rows = ((-156,1072,8,7,shade),(-148,1087,21,19,cloth),(-116,1113,35,34,cloth),
-            (-83,1100,63,59,cloth),(-79,1076,96,79,cloth),(-48,1070,112,88,cloth),
+    rows = ((-120,1061,12,12,shade),(-118,1065,32,28,cloth),(-110,1071,58,51,cloth),
+            (-94,1077,79,67,cloth),(-76,1076,96,79,cloth),(-48,1070,112,88,cloth),
             (-13,1059,118,93,cloth),(20,1055,121,99,cloth),(45,1047,124,104,cloth),
             (61,1040,123,101,cloth),(65,1039,123,100,trim),(68,1038,122,99,trim),
             (70,1038,121,98,band),(81,1036,119,96,band),(92,1034,117,94,band),
@@ -695,13 +766,16 @@ def combat_hood(m, head, chest, cloth):
         for i in range(n):
             angle = tau*i/n
             up, side = cos(angle),sin(angle)
-            gathering = (11*cos(angle*5+.38*k)+5*sin(angle*10+.24*k)
-                         +4*cos(angle*13-.31*k)+2*sin(angle*19+.22*k))*tension
+            gathering = (9*cos(angle*5+.38*k)+4*sin(angle*10+.24*k)
+                         +3*cos(angle*13-.31*k)+1.4*sin(angle*19+.22*k))*tension
+            # Cloth lies flat over the crown and creases where it pools.
+            gathering *= 1.-.75*max(0.,up)
+            gathering += tension*(1-up)*2.1*sin(7*angle+.6*k)
             h = (r+gathering)*up-14*abs(side)*min(1.,k/5)
             if k >= 18 and h < -51:
                 h += min(1.,(k-17)/3)*(-51-h)*.48
-            depth = (d+gathering)*side*(1-.18*up)
-            overhang = min(1.,k/8)*(h*.34+26*max(0,up)**19)
+            depth = (d+gathering)*side*(1-.11*up)
+            overhang = min(1.,k/8)*(h*.31+17*max(0,up)**9)
             p = mm(x+overhang,y+h,depth)
             idx = m.point(head,p,paint,CLOTH)
             m.colours[idx] *= .91+.022*gathering
@@ -718,9 +792,26 @@ def combat_hood(m, head, chest, cloth):
     for point in m.xyz[start+19*3*n:]:
         if point[1] < 1.01:
             point[1] += .017*min(1.,(1.01-point[1])/.045)
-    m.loft(head,'060403',[(mm(x,y),r,r*.83) for x,y,r in
-           [(-21,1035,.024),(9,1031,.074),(32,1031,.08),(48,1036,.061),
-            (59,1038,.031),(61,1040,.012)]],32,CLOTH,X,Y,smooth=3)
+    m.loft(head,'060403',[(mm(x,y),r,r*.80) for x,y,r in
+           [(-21,1035,.024),(9,1031,.081),(32,1031,.09),(48,1036,.078),
+            (59,1038,.06),(61,1040,.032)]],32,CLOTH,X,Y,smooth=3)
+    # Carry the overlap below the opening and bury its ends under the
+    # shoulder rolls so the lining has an uninterrupted dark silhouette.
+    for s in SIDES:
+        line = [mm(36+46*t,969-52*t+2*sin(7*t)+4*s,
+                   s*(72-93*t)) for t in np.linspace(0,1,24)]
+        widths = [7+10*sin(t*2.7) for t in np.linspace(0,1,24)]
+        cord(m,head,line,widths,black,
+             CLOTH,Y,14,.82,2)
+    # Rolled piping, a second thread at the fold and the folded return
+    # seam over the crown. Each follows the uneven cloth under the braid.
+    for k,r,paint in ((10,1.58,trim),(12,.88,shade),(14,.93,trim),
+                      (16,1.82,trim),(17,.74,shade)):
+        path = [edge(k,i,.64) for i in range(n+1)]
+        cord(m,head,path,[r]*(n+1),paint,CLOTH,X,8)
+    for i in (0,1):
+        path = [edge(k,i,.36) for k in range(1,11)]
+        cord(m,head,path,[1.45 if not i else .82]*10,cloth if not i else shade,CLOTH,Y,7,1,3)
     # Contrasting blanket stitches and figured braid.
     for i in range(n):
         line = [edge(k,i+j,1.3) for k,j in ((12,0),(13,1),(14,0))]
@@ -737,6 +828,8 @@ def combat_hood(m, head, chest, cloth):
             for i in range(n):
                 a = tau*i/n
                 sag = -29*cos(a)+13*sin(3*a+k*2)+7*sin(6*a-k)
+                if k==2:
+                    sag += 27*max(0,cos(a))**4
                 radius = r+6*cos(5*a+k)+4*sin(11*a+.38*j)-9*k
                 p = mm(radius*cos(a),914+21*k+h+sag,-1.04*radius*sin(a))
                 m.point(chest,p,col,CLOTH)

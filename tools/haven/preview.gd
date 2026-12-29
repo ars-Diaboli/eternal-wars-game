@@ -2,7 +2,7 @@
 extends SceneTree
 
 const GUARD_CAP := 10000
-const COMBAT_CAPS := {"Small": 200000, "Medium": 300000, "Large": 400000}
+const COMBAT_CAPS := {"Small": 300000, "Medium": 400000, "Large": 500000}
 const CELL := Vector2i(380, 404)
 const HEIGHT := 2.12
 var palettes := {}

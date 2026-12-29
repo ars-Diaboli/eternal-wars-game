@@ -21,6 +21,89 @@ def drape(hem,legs,z,u,pull):
     return blend(hem,legs[1 if z>0 else -1],pull*abs(z)*(1-u))
 
 
+def mail_edge(m, first, n, hem):
+    """Interleave two courses at the free edge of the hauberk.
+
+    Follow the existing vent, including the bias cut over the leading thigh.
+    Opposite inclinations let the second row thread through the first.
+    """
+    rim = np.asarray(m.xyz[first:first+n])
+    for row in (0, 1):
+        for i in range(n):
+            p, q = rim[i], rim[(i+1) % n]
+            tangent = unit(q-p)
+            normal = unit(np.cross(tangent, Y))
+            lift = unit(np.cross(normal,tangent))
+            centre = p if not row else (p+q)*.5
+            width = min(.010, .51*np.linalg.norm(q-p))
+            tilt = unit(normal+(.62 if row else -.62)*lift)
+            ring(m,hem,centre+.0023*normal+(.005 if row else -.003)*Y,tilt,
+                 width,.00155,'868078' if (i+row)%3 else '676465',
+                 tangent,n=12,sides=6,stretch=1.09)
+
+
+def bound_edge(m, edge, facing, fine, ragged):
+    """Roll the seam back under the cloth and follow the same skin weights."""
+    n = 8
+    for k,j in enumerate(edge):
+        p = m.xyz[j]
+        tangent = unit(m.xyz[edge[min(k+1,len(edge)-1)]] - m.xyz[edge[max(0,k-1)]])
+        rise = unit(m.xyz[j+1]-p)
+        outside = unit(np.cross(tangent,rise))
+        along = unit(np.cross(outside,tangent))
+        tint = 'b98b49' if fine else '876748' if ragged else '735638'
+        width = .0024+.00036*cos(2.3*k)
+        begin = len(m.xyz)
+        for s in range(n):
+            a = tau*s/n
+            pos = p + width*(cos(a)*along+.83*sin(a)*outside)
+            vtx = m.point(0,pos,tint,CLOTH)
+            m.bones[vtx],m.weights[vtx] = m.bones[j],m.weights[j]
+            m.colours[vtx] *= .87+.34*sin(a)
+        if k:
+            for step in range(n):
+                a,b = previous+step,previous+(step+1)%n
+                c,d = begin+step,begin+(step+1)%n
+                m.tris.extend([(a,b,c),(b,d,c)])
+        previous = begin
+        # A few broken tufts at the exposed, cut ends of the coarser fabrics.
+        if ragged and (k%4 != 1):
+            for h in range(2 if m.name=='zealot' else 1):
+                length = .004+.007*(1+sin(7.43*k+4*h))
+                off = (.0026*h+.001*sin(4*k))*tangent
+                start = len(m.xyz)
+                m.tube(0,'b6976c',p+off,p+off+.0012*outside-length*Y+.002*cos(k)*tangent,
+                       .00085,.00034,n=5,finish=CLOTH)
+                for vtx in range(start,len(m.xyz)):
+                    m.bones[vtx],m.weights[vtx] = m.bones[j],m.weights[j]
+    if ragged:
+        return
+    # A shallow raised running stitch follows the folds above the binding.
+    # Stitch ends take their joint pairs from the corresponding grid point.
+    for i,(a,b) in enumerate(zip(edge,edge[1:])):
+        a += 5
+        b += 5
+        p,q = m.xyz[a],m.xyz[b]
+        tangent = unit(q-p)
+        normal = unit(np.cross(tangent,m.xyz[a+1]-p))
+        rise = unit(np.cross(normal,tangent))
+        z = (-1 if i%2 else 1)*(.0027 if fine else .00064)
+        if fine and facing and m.name in KNIGHTS+ANGELS:
+            z *= 1.65
+        start = len(m.xyz)
+        for k,t in enumerate((.05,.34,.66,.95)):
+            mid = (1-t)*p+t*q+(.0012+.0008*sin(pi*t))*normal+(1-2*t)*z*rise
+            for j in range(6):
+                angle = tau*j/6
+                w = .00135 if fine else .00097
+                pos = mid+w*(cos(angle)*rise+sin(angle)*normal)
+                vertex = m.point(0,pos,EDGE if fine else 'c8aa79',CLOTH)
+                source = a if k<2 else b
+                m.bones[vertex],m.weights[vertex] = m.bones[source],m.weights[source]
+            if k:
+                m.join(start+6*(k-1),6)
+
+
 def skirt(m, cloth, legs, stride, spread):
     """Bias one side of the cloth over the advancing thigh. Use a much narrower
     front piece for the split surcoats so the tassets show through at the sides.
@@ -52,19 +135,21 @@ def skirt(m, cloth, legs, stride, spread):
             p[0] += k*(.55*stride*sin(a)+.008*cos(6*a))
             p[1] += k*(.009*sin(3*a)+.034*max(0,-cos(a))**16)
             p[2] += .005*k*sin(11*a)
+        mail_edge(m,first,n,hem)
     if cleric or zeal:
         # A second, heavier habit shows below the slanted overskirt.
         first = len(m.xyz)
         bottom = .063 if cleric else .235
-        n = 96
+        n = 138
         m.loft(hem,'65402b' if name=='monk' else '977152' if zeal else 'd7c6a9',
                [(v(-.015*(1-t),bottom+(.592-bottom)*t),
-                 .093+.083*(1-t),.12+.085*(1-t)) for t in np.linspace(0,1,18)],n,CLOTH)
+                 .093+.083*(1-t),.12+.085*(1-t)) for t in np.linspace(0,1,34)],n,CLOTH)
         for i,p in enumerate(m.xyz[first:]):
             a = tau*(i%n)/n
             t = (p[1]-bottom)/(.592-bottom)
             fold = sin(11*a+2*t)+.64*cos(17*a-2*t)+.58*cos(6*a-5*t)
-            p += (1-t)*v(.012*fold*cos(a)-.028*sin(a),.011*fold,-.012*fold*sin(a))
+            fold += .29*sin(28*a+.77*sin(9*a)+3*t)*(.44+.56*t)
+            p += (1-t)*v(.012*fold*cos(a)-.028*sin(a),.008*fold,-.012*fold*sin(a))
             m.colours[first+i] *= .77+.12*fold
 
     for front in (True,False):
@@ -72,25 +157,26 @@ def skirt(m, cloth, legs, stride, spread):
                 1.54 if not front else 1.07 if stock else .76 if soldier else .61)
         if not front and field:
             half = 1.57
-        count = 72 if field else 96 if cleric or zeal else 60 if front else 86
+        count = 86 if field else 144 if cleric or zeal else 116 if great else 72 if front else 96
         pull = .29 if cleric else .64 if front else .47
         # Parameterise the braid as part of the underlying surface so there
         # is no second sheet to flicker or drift away as the mantle turns.
         border = .036 if fine else .029
         rows = [0,.007,.013,border,border+.008,border+.014,border+.022]
-        rows.extend(np.linspace(.084,1,23 if field else 33))
+        rows.extend(np.linspace(.084,1,34 if field else 55 if cleric or zeal or great else 42))
         first = len(m.xyz)
         for i in range(count+1):
             t = 2*i/count-1
             a = half*t+(0 if front else pi)
             x,z = cos(a),-sin(a)
             h = .347 if field else .22 if stock else .236
-            h += .012*sin(a*3)+.008*sin(6*a)
+            h += .005*sin(a*3)+.003*sin(6*a)
             wind = 0.
             if cleric:
                 h = .104+.014*sin(5*a)+(.118*(.5+.5*sin(a+.28)) if name=='monk' else 0)
             if zeal:
-                h = .19+.091*t+.042*cos(5*a)+.016*sin(14*a)-.04*(i%3==0)
+                h = .207+.102*t+.033*cos(5*a)+.018*sin(14*a)
+                h -= .025*max(0,sin(51*a+.78*sin(35*a)))**3+.024*(i%13==0)
             if soldier or great or angel:
                 if front:
                     h = {'paladin':.25,'inquisitor':.146,'seraph':.173,
@@ -110,7 +196,12 @@ def skirt(m, cloth, legs, stride, spread):
                 ripple = cos(17*a+4*u)+.52*sin(29*a-5*u)
                 depth = (.011 if field else .018)*valley*(.46+.54*fall)
                 depth += .004*ripple+.006*sin(33*u+5*a)*u**4
-                lift = .011*valley+.006*sin(8*a+4*u)
+                # Finer compression fans out from the side seam at the belt.
+                bias = (a if front else a-pi)+.052*sin(11*u+3*t)+.06*u
+                pinch = (.5+.5*cos(24*bias+1.5*sin(6*t)))**4
+                tuck = pinch*u**2*(1-u)*.038
+                depth += .002*sin(21*bias-11*u)*sin(pi*u)-tuck
+                lift = (.005 if field or soldier else .009)*valley+.003*sin(8*a+4*u)
                 dx = length if front else length*.89
                 if front and (soldier or great or angel):
                     dx = .193+.38*stride if soldier else .188+.23*stride
@@ -153,10 +244,11 @@ def skirt(m, cloth, legs, stride, spread):
                     tint = '825132' if name=='monk' else '866448'
                 bone = drape(hem,legs,z,u,pull)
                 k = m.point(bone,p,tint,CLOTH)
-                m.colours[k] *= .89+.12*valley+.041*ripple
+                m.colours[k] *= .91+.103*valley+.041*ripple-22*tuck
                 if j and i and (front or j != 3):
                     l = k-len(rows)
                     m.tris.extend([(l-1,k-1,k),(l-1,k,l)])
+        bound_edge(m,range(first,first+(count+1)*len(rows),len(rows)),front,fine,zeal or name=='monk')
         if not front:
             # Weave the player's colour into the back hem. Duplicate the two
             # boundary rows for the distinct material, inheriting their exact
@@ -223,27 +315,50 @@ def tassets(m,legs,steel,heavy):
             profile = [(0,-.006,DARK),(.015,.002,BRONZE),(.046,.004,EDGE),
                        (.09,.003,GOLD),(.116,.002,BRONZE),(.15,.001,steel),
                        (.47,.002,steel),(.86,0,steel),(1,-.002,IRON)]
-            for i,t in enumerate(np.linspace(-1,1,39)):
+            # The ridge fans over the upper thigh. The flange flattens
+            # under the plate above it while the lower lip curls inwards.
+            noble = m.name in KNIGHTS
+            if noble:
+                profile[6:7] = [(.186,.001,BRONZE),(.21,.0018,GOLD),(.24,.0013,steel),
+                                (.36,.002,steel),(.47,.002,steel),(.68,.001,steel)]
+            steps = 124 if noble else 68 if heavy else 58
+            for i,t in enumerate(np.linspace(-1,1,steps+1)):
                 for j,(u,r,tint) in enumerate(profile):
-                    p = at(t,u,r)
-                    idx = m.point(joint,p,BRONZE if i in (0,38) else tint,METAL)
+                    line = t*(1+.12*u)
+                    flute = (.5+.5*cos((36 if noble else 24)*line))**4
+                    p = at(t,u,r+.0028*flute*sin(pi*u))
+                    idx = m.point(joint,p,BRONZE if i in (0,steps) else tint,METAL)
+                    m.colours[idx] *= .94+.11*flute
                     if i and j:
                         b = idx-len(profile)
                         pair = [(b-1,idx-1,idx),(b-1,idx,b)]
                         m.tris.extend(pair if s>0 else [t[::-1] for t in pair])
             for t in (-.81,.81):
                 pin(m,joint,at(t,.23,.002),unit(v(sin(t*1.6),.2,s*cos(t*1.6))),.005,GOLD)
+            if noble:
+                # Brass leaf pairs worked into the reveal between two lames.
+                for t in np.linspace(-.68,.68,9):
+                    d = unit(v(sin(t*1.71),.12,s*cos(t*1.71)))
+                    for side in SIDES:
+                        m.vane(joint,at(t,.22,.004),at(t+.066*side,.5,.005),
+                               .0027,d,BRONZE,GOLD,METAL,.46)
+                    pin(m,joint,at(t,.29,.003),d,.0028,'d6a64c')
 
 
 def collar(m,chest,plate,steel):
     # The collar rests on a dark mail standard. The throat of the cuirass
     # rises behind the chin, with a folded rim and a lower articulated flange.
-    m.loft(chest,'4b4643',[(v(0,.881),.102,.139),(v(.003,.916),.094,.103),
-           (v(.012,.948),.069,.074),(v(.014,.964),.061,.063)],40,MAIL,smooth=2)
+    if plate:
+        # Tuck the mail under the two sloping plates at the throat.
+        m.loft(chest,'4b4643',[(v(0,.881),.083,.112),(v(.003,.916),.074,.089),
+               (v(.009,.948),.063,.068),(v(.011,.96),.059,.061)],40,MAIL,smooth=2)
+    else:
+        m.loft(chest,'4b4643',[(v(0,.881),.102,.139),(v(.003,.916),.094,.103),
+               (v(.012,.948),.069,.074),(v(.014,.964),.061,.063)],40,MAIL,smooth=2)
     if plate:
         for j in range(2):
             start = len(m.xyz)
-            n = 64
+            n = 148
             for i,(h,d,w,col) in enumerate([
                     (.888,.118,.165,BRONZE),(.89,.124,.167,EDGE),
                     (.894,.125,.166,GOLD),(.898,.122,.165,BRONZE),
@@ -255,17 +370,48 @@ def collar(m,chest,plate,steel):
                     (.946,.084,.093,BRONZE),(.948,.087,.095,GOLD),
                     (.951,.087,.095,EDGE),(.952,.08,.087,IRON)]):
                 for a in np.arange(n)*tau/n:
-                    drop = (.038 if not j else .023)*max(0,cos(a))**4
-                    p = v(.002+d*cos(a),h-drop+.006*sin(a)**2,-w*sin(a))
-                    m.point(chest,p,col,METAL)
+                    front = max(0,cos(a))
+                    drop = (.029 if not j else .016)*front**4
+                    # The forward edge needs clearance over both the breast
+                    # and the mail. Return the top lip towards the neck.
+                    flare = .018*front**2*min(1.,(.953-h)/.04)
+                    p = v(.002+(d+flare)*cos(a),h-drop+.006*sin(a)**2,
+                          -(w+.009*front)*sin(a))
+                    flute = (.5+.5*cos(24*a+.28*i))**4
+                    if i in (4,5):
+                        p += .0023*flute*v(cos(a),0,-sin(a))
+                    k = m.point(chest,p,col,METAL)
+                    m.colours[k] *= .92+.13*flute
                 if i:
                     m.join(start+n*(i-1),n)
+            # Flush rivet heads and folded brass piping follow the dip of
+            # each plate below the jaw, including the hidden rear closure.
+            if m.name != 'sacred-warrior':
+                for k in range(0,n,7):
+                    a = k*tau/n
+                    axis = unit(v(cos(a),.58,-sin(a)))
+                    p = m.xyz[start+n*4+k]
+                    pin(m,chest,p,axis,.0034,GOLD)
+                    ring(m,chest,p+.0007*axis,axis,.0038,.00088,BRONZE,n=12)
+                edge = [(m.xyz[start+n+k%n],.0018,.0018,GOLD) for k in range(n+1)]
+                sweep(m,chest,edge,Y,METAL,8)
     else:
         # Bound edge around the open neck of the sleeveless linen surcoat.
         n = 52
         m.loft(chest,'927855',[(v(0,.886),.108,.156,'76583a'),
                (v(0,.89),.109,.158,'d1ac76'),(v(0,.896),.107,.155,'886e51'),
                (v(0,.9),.103,.15,'bd9f75')],n,CLOTH)
+        # Alternate link pitch at the exposed neck of the mail shirt. The
+        # upper course shrinks towards the throat under the helmet rim.
+        for j in range(2 if m.name=='footman' else 3):
+            for i in range(n):
+                a = tau*(i+.5*(j%2))/n
+                p = v(.002+.002*j+(.101-.006*j)*cos(a),.902+.011*j,
+                      -(.121-.011*j)*sin(a))
+                normal = v(cos(a),1.25 if j%2 else .13,-sin(a))
+                ring(m,chest,p,normal,.0078-.0005*j,.00156,
+                     'a1998d' if (i+j)%3 else '67605a',v(sin(a),0,cos(a)),
+                     n=12,sides=5,stretch=1.09)
 
 
 def stole(m,hem,zeal):
@@ -306,21 +452,56 @@ def stole(m,hem,zeal):
 def habit(m,chest,cloth,priest):
     # A short, separate shoulder cape with an asymmetric dip on the breast.
     first = len(m.xyz)
-    n = 112
-    for j,u in enumerate(np.linspace(0,1,21)):
+    n = 184
+    for j,u in enumerate(np.linspace(0,1,36)):
         for a in np.arange(n)*tau/n:
             front = max(0,cos(a))
-            wave = .009*sin(11*a+u)+.007*cos(6*a-2*u)
+            pleat = (.5+.5*sin(22*a+5*u+sin(7*a)))**3
+            wave = .009*sin(11*a+u)+.007*cos(6*a-2*u)-.007*pleat
             depth = .104+(.059+wave)*(1-u)**.56
             width = .122+(.115+wave)*(1-u)**.64
             low = .801-.086*front**3+.013*sin(4*a)
             p = v(depth*cos(a),low*(1-u)+.966*u,-width*sin(a))
-            tint = (GOLD if priest else '45291b') if j in (0,2) else cloth
+            if j < 5:
+                p += (.0025 if j in (1,3) else -.0006)*v(cos(a),0,-sin(a))
+            tint = (GOLD if priest else '45291b') if j in (0,3) else cloth
+            if priest and j in (1,2):
+                tint = INDIGO
             index = m.point(chest,p,tint,CLOTH)
             m.colours[index] *= .87+wave*11
         if j:
             m.join(first+(j-1)*n,n)
+    if priest:
+        # A scalloped bullion edging, worked into the lower fold of the cape.
+        for i in range(0,n,4):
+            path = []
+            for k in range(9):
+                t = k/8
+                a = tau*(i+4*t)/n
+                idx = first+(i+k//2)%n
+                j = 4+round(2.8*sin(t*pi))
+                p = m.xyz[idx+j*n]
+                b = m.xyz[first+(i+k//2+1)%n+j*n]
+                mid = (p+b)*.5 if k%2 else p
+                path.append((mid+.002*v(cos(a),0,-sin(a)),.0016,.0014,GOLD))
+            sweep(m,chest,path,Y,CLOTH,7)
     if not priest:
+        # Cast a broken shadow across the sleeves with loose, uneven yarns
+        # issuing from the edge of the coarse wool capelet.
+        for idx in range(n):
+            p,q = m.xyz[first+idx],m.xyz[first+(idx+1)%n]
+            a = tau*idx/n
+            normal = v(cos(a),0,-sin(a))
+            for k in range(3):
+                phase = 7.18*idx+2.3*k
+                root = p+(q-p)*(k+.5)/3
+                length = .004+.007*(1+sin(phase))+.003*cos(7*a)
+                yarn = []
+                for t in (0,.25,.61,1):
+                    pos = root+normal*(.002+.003*sin(4*t+phase)*t)-Y*t*length
+                    r = .0013*(1-.72*t)
+                    yarn.append((pos,r,r,'99724f' if k else '57311d'))
+                sweep(m,chest,yarn,q-p,CLOTH,5)
         # Small hanging medallion and individual links in the neck chain.
         for s in SIDES:
             for j in range(16):
@@ -348,9 +529,20 @@ def habit(m,chest,cloth,priest):
                 path.append((r,.004,.004,LINEN if j else '90704d'))
             sweep(m,0,path,Z,CLOTH,6)
         m.oval(0,LINEN,q,(.013,.018,.013),14)
-        for j in range(13):
-            d = v(cos(tau*j/13),0,sin(tau*j/13))
-            m.tube(0,OCHRE,q+.006*d,q+.016*d-.061*Y,.002,.003,6,CLOTH)
+        # Bound neck and splayed, uneven ends of each tassel.
+        for j in range(4):
+            ring(m,0,q-(.005+j*.003)*Y,Y,.012-.0006*j,.0019,
+                 GOLD if priest else '9b7643',across=X,n=22)
+        for j in range(32):
+            a = tau*j/32
+            strands = []
+            for t in np.linspace(0,1,7):
+                direction = a+.18*sin(5*t+j)
+                radius = .008+(.007+.004*sin(3.57*j))*t**2
+                pos = q + radius*v(cos(direction),0,sin(direction))
+                pos += t*v(.008*t,-.061+.006*sin(2.3*j),.006*s*t)
+                strands.append((pos,.0018,.0018,OCHRE if j%3 else LINEN))
+            sweep(m,0,strands,Z,CLOTH,6)
 
 
 def leather_jerkin(m,chest):
@@ -424,16 +616,29 @@ def pilgrim(m,chest):
                   'b3966f' if i%2 else 'bfa783') for t,p in enumerate(path)]
         sweep(m,chest,strip,Z,CLOTH,10)
     for s in SIDES:
-        line = [(v(.142-.089*t*t,.774+.161*t,-.032+.102*s*t),.0025,.0025,BOOT)
-                for t in np.linspace(0,1,18)]
-        sweep(m,chest,line,Z,LEATHER,8)
+        # Carry the cord over both clavicles and around the nape. Interpolate
+        # in the direction of the chain so the flat lace never twists at the top.
+        knots = [v(x,y,s*z+shift) for x,y,z,shift in (
+            (.146,.77,.002,-.032),(.135,.812,.025,-.024),(.114,.851,.048,-.015),
+            (.088,.883,.067,-.007),(.057,.909,.081,0),(.021,.923,.087,0),
+            (-.009,.925,.084,0),(-.039,.92,.075,0),(-.063,.913,.048,0),
+            (-.074,.91,.023,0),(-.075,.909,0,0))]
+        line = [(p,.0028,.0028,BOOT) for p in knots]
+        sweep(m,chest,line,unit(Y-X),LEATHER,10)
+        for i in range(1,4):
+            p = knots[i]
+            ring(m,chest,p,unit(knots[i+1]-knots[i-1]),.0032,.00093,BRONZE,X,n=12)
     rosette(m,chest,v(.146,.759,-.032),X,.024)
     for i in range(4):
-        path=[]
-        for a in np.linspace(0,tau,95):
-            p = v((.125-.003*i)*cos(a),.56+.015*i+.016*sin(a+1.6*i),(.143-.003*i)*sin(a))
-            path.append((p,.012,.011,'835339' if i%2 else 'ad895c'))
-        sweep(m,0,path,Y,CLOTH,10)
+        for strand in range(3):
+            path=[]
+            for a in np.linspace(0,tau,216):
+                turn = 19*a+strand*tau/3+.9*i
+                r = .006*cos(turn)-.003*i
+                p = v((.125+r)*cos(a),.56+.015*i+.016*sin(a+1.6*i)+.006*sin(turn),
+                      (.143+r)*sin(a))
+                path.append((p,.006,.006,('835339','ad895c','b89970')[(i+strand)%3]))
+            sweep(m,0,path,Y,CLOTH,7)
 
 
 def dress_infantry(m,chest,legs,stride,spread,steel,cloth):
