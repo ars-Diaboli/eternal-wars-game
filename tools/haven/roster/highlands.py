@@ -405,12 +405,6 @@ def regalia(m, spine, sash, mantle, weapon, pivot, axis, storm):
         if storm:
             p = center+s*.133*edge
             f.studs(weapon,p,.106,.106,12,axis=edge,across=normal)
-            for t in SIDES:
-                root = p+.1*t*normal
-                tip = center+s*.185*edge+.061*t*normal+.104*axis
-                spark = [root+j*(tip-root)+.008*sin(j*39)*edge+.01*cos(j*17)*axis
-                         for j in np.linspace(0,1,17)]
-                sweep(m,weapon,ICE,spark,[.0029]*17,6,LIGHT,'e9ffff')
         else:
             for t in SIDES:
                 scale = 1 if t<0 else .69

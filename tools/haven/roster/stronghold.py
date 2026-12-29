@@ -539,9 +539,9 @@ def dress(m, spine, name, hide, w, gob, gnoll, big, cyclops, mage, king, rage, t
 
 
 def arms(m, spine, name, hide, w, big, cyclops, king, rage, troll, gnoll, gear):
-    lift = m.bone('Throw', spine, v(0, 1.073 if king else .886)) if cyclops else None
+    lift = m.bone('Throw', spine, v(0, .879)) if cyclops else None
     if cyclops:
-        rock = v(.242 if king else .135, 1.569 if king else 1.19, .0 if king else -.41)
+        rock = v(.513, .664) if king else v(.341, .647, -.412)
         # A single weathered slab with broken, asymmetrical edges.
         rx, ry, rz = (.293, .232, .377) if king else (.205, .192, .193)
         # Jagged strata climb obliquely to the broken face. Split the main
@@ -576,9 +576,14 @@ def arms(m, spine, name, hide, w, big, cyclops, king, rage, troll, gnoll, gear):
         shoulder = v(0, .879, w*s)
         armed = (s == -1 or rage) and not cyclops
         raising = cyclops and (king or s == -1)
-        elbow = v(.078 if raising else -.028, 1.195 if king else .925 if raising else .631, (w+.122)*s)
-        hand = v(.239 if king else .132, 1.45 if king else 1.081, (.313 if king else .363)*s) if raising else v(
-            .239 if armed else .145, (.706 if s == -1 else .481) if armed else .423, (w+.109)*s)
+        if raising:
+            # Support the mass from below. Both palms and the release socket
+            # share the same shoulder-height pivot during the throw.
+            elbow = v(.174 if king else .067, .578, (w+.122)*s)
+            hand = v(.454, .523, .292*s) if king else v(.313, .51, .389*s)
+        else:
+            elbow = v(-.028, .631, (w+.122)*s)
+            hand = v(.239 if armed else .145, (.706 if s == -1 else .481) if armed else .423, (w+.109)*s)
         if troll:
             hand += v(.15, -.164)
         if name == 'ogre' and armed:
@@ -745,23 +750,20 @@ def mounted(m):
             m.oval(head, BONE, p+.063*Y, (.117, .084, .103), 9)
             m.spike(head, IVORY, p+v(.082, .084), p+v(.104, .012), .039, CLOTH)
             cape = m.bone('Mantle', rider, v(x, .937))
-            # A single billowing mantle. Its gilt selvedge follows every fold.
-            for j in range(10):
-                t = j/9
-                for i in range(-8,9):
-                    u = i/8
-                    drop = (.077+.093*t)*u*u
-                    ripple = (.018+.019*t)*sin(11*u+3*t)+.06*sin(6*t)
-                    pos = v(x-.76*t+.069*t*u*u,1.022-.18*t-drop+ripple, u*(.186+.152*t))
-                    colour = 'e09c46' if j==8 or abs(i)==7 else '8c1e19' if i%2 else 'b43620'
+            rows, half = (36,32) if m.detail else (9,8)
+            stride = 2*half+1
+            for j in range(rows+1):
+                for i in range(-half,half+1):
+                    pos = stronghold_gear.riding_cape(j/rows,i/half)
+                    edge = j==rows-1 or abs(i)==half-1
+                    colour = 'e09c46' if edge else '8c1e19' if (i*8//half)%2 else 'b43620'
                     k=m.point(cape,pos,colour,CLOTH)
-                    if j and i>-8:
-                        m.tris.extend([(k-18,k-1,k),(k-18,k,k-17)])
+                    if j and i>-half:
+                        m.tris.extend([(k-stride-1,k-1,k),(k-stride-1,k,k-stride)])
             for s in SIDES:
                 a = v(x, .94, .156*s)
                 m.oval(cape, 'a73724', a, (.138, .093, .088), 9, LEATHER)
                 m.oval(cape, BRONZE, a+.124*X, (.018, .034, .034), 8, METAL)
-                m.vane(cape, a+.065*Y, v(-.485, .725, .341*s), .061, Y+s*Z, 'b43929', RUST, LEATHER, .73)
     if wolf:
         locks(m, head, p, 6, .141, .088)
         pelt(m, rider, v(x, .987), .104, .159, .215, 12, '745539', TAR, .067)
@@ -921,12 +923,6 @@ def pinions(m, parent, folded, dark, middle, pale):
             if not folded:
                 m.vane(bone, a+.086*Y, a+v(-.267, -.123, .088*s)+.098*face,
                        .081, face, middle, pale, FUR, .52)
-        if storm:
-            for i in range(3):
-                a = wrist+v(-.111*i, -.073*i, .047*i*s)+.068*face
-                for j, d in enumerate((v(-.173, .061, .167*s), v(.032, -.097, -.055*s), v(-.252, .071, .192*s))):
-                    m.tube(fan, PALE if j == 1 else '77d9fc', a, a+d, .012, .008, 4, LIGHT)
-                    a += d
 
 
 def bird(m):

@@ -99,6 +99,7 @@
 | [480](#adr-480-the-pegasus-is-ridden-an-elf-rider-with-a-long-hafted-sabre-glaive-owner-adr-360-adr-479-2026-12-04) | The Pegasus is ridden: an elf rider with a long-hafted sabre glaive (owner, ADR-360, ADR-479, 2026-12-04) | implemented |
 | [805](#adr-805-haven-field-tunics-and-ten-approved-creature-portraits-2026-12-28) | Haven field tunics and ten approved creature portraits (2026-12-28) | accepted |
 | [806](#adr-806-complete-the-haven-portrait-set-with-distinct-upgrade-poses-2026-12-28) | Complete the Haven portrait set with distinct upgrade poses (2026-12-28) | implemented |
+| [831](#adr-831-resting-poses-and-fitted-cloaks-for-creature-portraits-and-skinned-models-2026-12-29) | Resting poses and fitted cloaks for creature portraits and skinned models (2026-12-29) | implemented |
 
 ### ADR-285: Creature portraits in 2 × 2 sheets; creature and puzzle prompts redone to the key paintings; rocky ground is dark granite (owner, ADR-284, 2026-11-22)
 **Status**: accepted. Asset prompts and two placeholder colours; no rule or format change.
@@ -1210,7 +1211,7 @@ the gold and teal faerie dragon.
 
 ### ADR-805: Haven field tunics and ten approved creature portraits (2026-12-28)
 
-**Status**: accepted
+**Status**: accepted. ADR-831 supersedes only the attack poses.
 
 The owner approved [ten Haven portraits](../../docs/content/art/creature-portrait-review-2026-12-28-haven.csv).
 The Footman, Pikeman and Archer wear belted tunics over chainmail with no plate armour. The shared field dress
@@ -1225,7 +1226,7 @@ Use the approved contours for the adventure guards and both paint sizes (ADR-744
 
 ### ADR-806: Complete the Haven portrait set with distinct upgrade poses (2026-12-28)
 
-**Status**: implemented
+**Status**: implemented. ADR-831 supersedes only the attack poses.
 
 The owner approved the remaining eight [Haven portraits](../../docs/content/art/creature-portrait-review-2026-12-28-haven.csv).
 Keep each upgrade recognisable at army-slot size through its stance and equipment. The Crusader raises his sword above a kite
@@ -1235,3 +1236,21 @@ The Griffin folds its wings and the Royal Griffin raises its wings and a talon. 
 
 Together with ADR-805 this covers all nine [Haven lines](../../docs/content/prompts/creature-icons/haven.md).
 Use these outlines and both world paint sizes for the adventure guards (ADR-744). Keep the separate battle models and rules.
+
+### ADR-831: Resting poses and fitted cloaks for creature portraits and skinned models (2026-12-29)
+
+**Status**: implemented
+
+The same creature appears in small army slots, as a map guard and in battle. A permanent
+spell or raised weapon can hide the face or imply an attack before a turn starts. Use
+[resting poses](../../docs/content/prompts/creature-icon-prompts.md#resting-poses) across
+the three views. Keep anatomy, equipment and upgrade silhouettes distinct. An elemental's
+body may itself be flame or cloud. Animate attacks from rest and preserve the release sockets.
+
+This supersedes the attack poses in ADR-805 and ADR-806, including the raised swords and
+charging Champion. The Haven armour choices, gameplay and mesh limits stay in force.
+
+Cloaks keep their length but fall close to the body so they leave hands, weapons, legs and
+mounts visible. Match the twelve fitted portraits on both meshes, including the Arch Lich's
+ivory and bronze crown-helmet with a teal brow stone. Keep the existing animation tracks and
+fit the cloth to the mantle joints. Check the edges and lining in profile, from behind and in motion.

@@ -106,8 +106,8 @@ close-fitting mask of dark grey-green leather that covers the whole face from br
 face showing, fitted grey-green leather armour, two long slim curved sabers held low and ready; 2 the same creature as the one to its
 left, clearly upgraded and told apart at a glance: the same masked face and build but larger, heavier armed, more ornate and richer in
 colour: the same man caught mid-spin, his face hidden behind a smooth carved mask of pale wood with gold-leaf vine inlay that covers
-the whole face from brow to chin, only two narrow eye slits, no skin of the face showing, longer curved sabers with gold-etched blades
-flashing, gold-leaf trimmed armour, a green sash trailing, the leaf tattoos glowing pale green
+the whole face from brow to chin, only two narrow eye slits, no skin of the face showing, longer gold-etched sabers held across
+the waist and down to one side, gold-leaf trimmed armour, a green sash trailing, the leaf tattoos glowing pale green
 ```
 
 | # | File |
@@ -136,10 +136,14 @@ growing on bodies, fur or weapons. 2 separate icons side by side in one row, eac
 the creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same
 scale and with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell.
 No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right:
-1 an elf huntress, a woman with braided auburn hair, a green hooded cloak over leather armour, drawing a recurve composite bow of horn
-and dark lacquered wood, the arrow at her cheek; a clean crafted bow, no roots, no branches, no leaves; 2 now a man: an elf master
-archer with a stern face, a tall composite recurve bow of dark wood and horn with silver fittings, an arrowhead of pale-green light, a
-silver-trimmed green cloak and leaf-shaped steel pauldrons; a clean crafted bow, no roots, no branches, no leaves
+1 an elf huntress, a woman with braided auburn hair, a green hooded cloak falling close to the calves behind her quiver over
+leather armour, holding an undrawn recurve
+composite bow of horn and dark lacquered wood, her arrow lowered; a clean crafted bow, no roots, no branches, no leaves; 2 now a
+man: an elf master
+archer with a stern face, a tall composite recurve bow of dark wood and horn with silver fittings, the string at rest and a
+lowered arrow with a pale-green tip, a
+silver-trimmed green cloak hanging straight behind the quiver to the lower calf and leaf-shaped steel pauldrons; a clean crafted
+bow, no roots, no branches, no leaves
 ```
 
 | # | File |
@@ -171,8 +175,9 @@ No grid lines, no borders, no frames, no text, no labels, no numbers. Transparen
 1 a male elf druid, a man with long brown hair and a short beard, plain brown-green hooded robes, a simple wooden staff with a small
 pale-green crystal; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build
 but larger, heavier armed, more ornate and richer in colour: an old man with a long white beard, a tall antler crown, a grand
-green-and-gold embroidered mantle with a bearskin over the shoulders, a tall staff of carved white wood crowned with a blazing
-silver-white crystal crackling with lightning
+long fitted green mantle with a gold oak-leaf border reaching to the boots and a bearskin over the shoulders, a tall staff of
+carved white wood crowned with a blazing
+faceted silver-white crystal
 ```
 
 | # | File |
@@ -306,7 +311,7 @@ scale and with the same light; a weapon, tail or wing that runs past its cell's 
 No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right:
 1 a long-tailed bird of flame, red and orange feathers burning at the tips, the whole body shown; 2 the same creature as the one to its
 left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier armed, more ornate and richer in colour:
-wings of white-gold fire spread wide, a crest of flame, embers falling from it
+wings of white-gold fire half spread, a continuous flame crest
 ```
 
 | # | File |

@@ -44,14 +44,6 @@ def hook(m, b, a, bend, tip, radius, paint=COAL, edge=SLATE, n=6):
     m.spike(b, edge, bend, tip, radius*.72, LIGHT if edge in (HOT, FIRE) else METAL, n)
 
 
-def flame(m, b, a, height):
-    if m.detail:
-        return high.fire(m, b, a, height)
-    for i in (-1, 0, 1):
-        m.vane(b, a+v(i*.015, -.01, .01*i), a+height*v(-.33+i*.29, 1-.34*abs(i), .28*i),
-               .25*height, Z, HOT if not i else EMBER, FIRE, LIGHT, .45)
-
-
 def link(m, b, p, radius, colour=STEEL, sections=8):
     if m.detail:
         return high.ring(m, b, p, radius, colour)
@@ -105,9 +97,7 @@ def charger_leg(m, coat, s, front, wild):
     m.tube(shank, FIRE if wild else EMBER, base, base+.008*Y, .06, .058, 9, LIGHT)
     if m.detail:
         high.charger_leg(m, leg, shank, hip, knee, ankle, front, coat, s, wild)
-    if wild:
-        flame(m, shank, base+v(-.046, .016, .016*s), .057)
-    else:
+    if not wild:
         # Tendon highlight, continuing into a teardrop of shoulder muscle.
         m.vane(leg, hip+v(.059, .093, .065*s), knee+v(.002, .041, .033*s),
                .037, Z*s, tendon, coat, FUR, .58)
@@ -282,8 +272,6 @@ def canine(name, detail=False):
               [coat,ruff,coat,COAL,coat,COAL,coat,COAL],HIDE,6)
         for i,a in enumerate(path[1:-1]):
             m.spike(tail, COAL, a, a+v(-.042, .057-.004*i), .019, HIDE)
-    if triple:
-        flame(m, tail, tip, .165)
     for s in SIDES:
         for front in (False, True):
             hip = v(.225 if front else -.33, .495 if front else .441, s*(.166+lift if front else .113))
@@ -477,8 +465,6 @@ def bat(m, spine, root, s, span, burning, skeletal=False):
             hook(m, hand, tip-.12*(tip-joint), tip+span*v(.026, .046, .017*s), end, .018, rib, SLATE, 4)
         if skeletal:
             m.spike(hand, SLATE, joint, joint+v(-.066, .124, .071*s), .027)
-            if burning and i%2 == 0:
-                flame(m, hand, joint, .133)
         if not skeletal and previous is not None:
             old, end = previous
             # A web with a hollow trailing edge and a raised central fold.
@@ -773,7 +759,6 @@ def brute(name, detail=False):
                 for i in range(3):
                     a = shoulder+v(.163-.072*i, .096, .264*s)
                     cracks(m, spine, a, .145, s)
-                    flame(m, spine, a+.037*Y, .097+i*.033)
 
         root = shoulder+width*.93*s*Z
         elbow = root+v(.006, -.342, .107*s)
@@ -833,7 +818,6 @@ def brute(name, detail=False):
         root = shoulder+v(-.072*i, .093-.014*i*i)
         m.spike(spine, COAL if rock else HORN, root, root+v(-.122, .132), .042)
     if big:
-        flame(m, skull, head+.102*Y, .108)
         if not rock:
             for i in range(-1, 2):
                 m.vane(skull, head+v(.11, -.118, .018*i), head+v(.057, -.263, .028*i),
@@ -905,7 +889,6 @@ def pole(m, hand, palm, scythe=False, little=False):
         for i in range(6):
             a = blade[i+1][0]+blade[i+1][1]*Y
             hook(m, haft, a-.054*Y, a+v(-.03, .024), a+v(-.106, .084), .028, COAL, GOLD, 5)
-            flame(m, haft, a-.133*Y, .063+.064*abs(sin(i)))
     else:
         for i in (-1, 0, 1):
             x = i*(.113 if little else .142)
@@ -947,8 +930,6 @@ def cleaver(m, hand, palm, burning):
         link(m, blade, a-.084*edge, .032, STEEL, 6)
     for s in SIDES:
         hook(m, blade, guard+.173*s*edge, guard+.237*s*edge, guard+.248*s*edge+.103*d, .045)
-    if burning:
-        flame(m, blade, palm+.032*Z, .184)
 
 
 def talons(m, b, hand, s, length, colour, bright=False):
@@ -1126,8 +1107,6 @@ def humanoid(name, detail=False):
                     m.vane(thigh, knee+v(-.026*i, .176, .059*s),
                            knee+v(.049-.034*i, .015, .05*s), .036, s*Z,
                            WINE, skin, FLESH, .51)
-            if pit and elite:
-                flame(m, head, face+v(-.062, .159, .064*s), .146)
             if rake:
                 hook(m, leg, knee, knee+v(.064, .065, .018*s),
                      knee+v(.098, .17 if elite else .116, .041*s), .03, HORN, HOT if elite else IVORY)
@@ -1176,8 +1155,8 @@ def humanoid(name, detail=False):
             elbow += v(-.044, .015, .048*s)
             palm = v(.449, .769, .412)
         if cast:
-            elbow = root+v(.167, -.163, .057*s)
-            palm = elbow+v(.223, -.021, .042*s)
+            elbow = root+v(.014, -.215, .071*s)
+            palm = elbow+v(.118, -.18, .046*s) if witch else elbow+v(.184, -.129, .066*s)
         if rake:
             palm += v(.083, -.107, -.044*s)
         elif witch and not cast:
@@ -1186,7 +1165,7 @@ def humanoid(name, detail=False):
         elif devil and not polearm:
             elbow = root+v(-.039, -.223, .075*s)
             palm = elbow+v(.048, -.211, .027*s)
-        arm = m.bone('Cast' if cast else 'UpperArm', spine, root, s)
+        arm = m.bone('Throw' if cast else 'UpperArm', spine, root, s)
         hand = m.bone('Grip' if cast else 'Elbow', arm, elbow, s)
         r = .114 if pit else .076 if devil else .042 if witch else .05
         m.loft(arm, skin, [(elbow-.02*Y,r*.72,r*.71),
@@ -1273,10 +1252,7 @@ def humanoid(name, detail=False):
             talons(m, hand, palm, s, (.354 if elite else .257) if rake else .117,
                    gauntlet, elite and (rake or pit))
         if cast:
-            origin = palm+v(.109, .063)
-            muzzle = m.bone('Grip', hand, origin, label='muzzle')
-            m.oval(muzzle, HOT, origin, (.058, .067, .059), 7, LIGHT)
-            flame(m, muzzle, origin, .146 if elite else .092)
+            m.bone('Grip', hand, palm+v(.088, -.044), label='muzzle')
     if devil:
         tabard(m, thighs, elite)
     if pit:
@@ -1292,8 +1268,6 @@ def humanoid(name, detail=False):
         for i in range(5):
             p = shoulder+v(-radius*.74-.027*i, .035-.067*i)
             m.spike(spine, COAL if pit else HORN, p, p+v(-.196, .151 if elite else .083), .051)
-            if pit and elite:
-                flame(m, spine, p-.092*X, .173)
     return m
 
 

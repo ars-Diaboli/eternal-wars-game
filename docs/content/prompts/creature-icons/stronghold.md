@@ -123,14 +123,11 @@ each alone in its own equal upright cell 2 wide by 3 tall, the creature standing
 under its feet and its head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its
 cell's edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
 Transparent background, PNG with alpha. The icons, left to right: 1 a centaur with a dusty dun horse body and a weathered human torso,
-a steppe nomad's horse archer: a short, strongly curved recurve bow of horn and wood held in the left hand, its string drawn back to
-the cheek with an arrow nocked and aimed ahead, a hide quiver full of arrows hanging at the horse's flank, no spear and no shield; 2 the
+a steppe nomad's horse archer: a short, strongly curved recurve bow of horn and wood held in the left hand, the string at rest and
+an arrow carried low in the right hand, a hide quiver full of arrows hanging at the horse's flank, no spear and no shield; 2 the
 same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier armed,
-more ornate and richer in colour: a horned beast-skull helmet, a red-ochre painted war cape, caught in the act of throwing a long
-javelin: the right arm cocked back above the shoulder, elbow high and hand beside the ear, gripping the javelin overhand near its
-middle, the shaft lying almost level and slanting a little upward toward the front, its leaf-shaped iron head aimed forward past the
-face and its butt running back over the horse's back; a long, slender, straight wooden shaft about as long as the centaur's human torso
-and head together, never a short dart or a stubby stick, never held upright like a staff or a standard and never touching the ground;
+more ornate and richer in colour: a horned beast-skull helmet, a red riding mantle resting along the horse’s back above the
+javelins, a long wood-shafted javelin held securely at rest with its iron point clear of the face;
 a bundle of three more javelins of the same length, hung with feathers, tied in a hide case lying flat on top of the horse's back, from
 just behind the human waist to the top of the rump, their iron heads pointing backward and stopping above the tail, nothing of them
 reaching past the horse's hindquarters or into the other cell; no bow and still no shield
@@ -226,7 +223,7 @@ under its feet and its head inside the cell, both at the same scale and with the
 cell's edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
 Transparent background, PNG with alpha. The icons, left to right: 1 a giant eagle-like bird with dusty plumage, wings spread, a hooked
 beak; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger,
-heavier armed, more ornate and richer in colour: dark grey-blue feathers crackling with lightning, a crest of white feathers, eyes
+heavier armed, more ornate and richer in colour: dark grey-blue feathers with pale edges, a crest of white feathers, eyes
 glowing white
 ```
 
@@ -257,11 +254,12 @@ cell's edge is cut off there and never enters the other cell. No grid lines, no 
 Transparent background, PNG with alpha. The icons, left to right: 1 a cyclops, a towering muscular giant with grey skin like an ogre's,
 a weathered dull stone-grey with a faint cool tint, not green and not olive: a completely bald, smooth head with one single huge round
 eye in the middle of the face and no other eyes, no eyebrows, a heavy brow, a wide mouth with a jutting lower jaw and two short tusks,
-no beard and no hair anywhere, not an ape, a broad bare chest and long powerful arms, a loincloth of hide on a rope belt, bare feet, a
-rough boulder raised in one hand ready to throw; 2 the same creature as the one to its left, clearly upgraded and told apart at a
+no beard and no hair anywhere, not an ape, a broad bare chest and long powerful arms, a loincloth of hide on a rope belt, bare
+feet, a rough boulder carried in one arm by his hip; 2 the same creature as the one to its left, clearly upgraded and told apart
+at a
 glance: the same face and build but larger, heavier armed, more ornate and richer in colour: a cyclops king, the same bald one-eyed
 grey giant, still no hair or beard, darker slate-grey skin, never green, a crude crown of rusted iron spikes on the bald head, iron
-bracers, red-ochre war paint across the chest, a much larger boulder raised overhead in both hands
+bracers, red-ochre war paint across the chest, a much larger boulder cradled at the waist in both hands
 ```
 
 | # | File |

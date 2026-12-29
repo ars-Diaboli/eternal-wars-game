@@ -113,6 +113,8 @@ def dark_court(m,chest,witch,medusa,elite):
             w=np.cross(out,Y)
             drop=(.33+.046*j if witch else .24+.041*j)+.032*sin(j*7+s)
             end=v(-.039*j+.056*s,.542-drop)+(.195+.026*j)*out
+            if m.name=='shadow-matriarch':
+                end=v(-.016*j+.025*s,max(.112,.542-drop))+.18*out
             rails=[(v(0,.542)+.118*out,.045*w),
                    (v(.003,.451)+.159*out,.071*w),
                    (v(.034*s-.024*j,.54-.62*drop)+.186*out,.077*w),

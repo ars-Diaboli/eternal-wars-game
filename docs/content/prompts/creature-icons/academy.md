@@ -169,12 +169,13 @@ with the same light; a weapon, tail or wing that runs past its cell's edge is cu
 lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a
 snow spirit of the high peaks, not human: a slender woman's shape with skin of frost-white packed snow and a faint ice-blue sheen,
 glowing pale-blue eyes with no pupils, long white hair streaming upward and breaking into falling snowflakes, thin fingers tipped with
-icicles, a gown of hoarfrost and drifting snow growing out of her body, no cloth, a ball of swirling frost in her hand; solid snow and
+icicles, a gown of hoarfrost and packed snow growing out of her body, no cloth, empty hands relaxed beside her hips; solid snow
+and
 ice, not a ghost, no mist, no smoke or cloud tail, white not blue like the djinn; 2 the same creature as the one to its left, clearly
 upgraded and told apart at a glance: the same face and build but larger, heavier armed, more ornate and richer in colour: a tall crown
 of jagged ice crystals growing from her head, her skin turning to clear cracked blue ice at the shoulders and arms, hair of long
-hanging icicles, a mantle of sharp ice shards over her shoulders, a long glaive of clear blue ice with a curved blade, a whirling
-blizzard spreading from her hand
+hanging icicles, a mantle of sharp ice shards over her shoulders, a long glaive of clear blue ice with a curved blade, her free
+hand lowered and empty
 ```
 
 | # | File |
@@ -203,10 +204,11 @@ wear no cloth. 2 separate icons side by side in one row, each alone in its own e
 standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same scale and
 with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell. No grid
 lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a
-human sorcerer in a plain dark-blue robe with a grey fur collar, a small ice-blue rune glowing in an open palm; 2 the same creature as
+human sorcerer in a plain dark-blue robe with a grey fur collar, empty hands hanging comfortably beside his robe; 2 the same
+creature as
 the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier armed, more ornate and
 richer in colour: older with a grey beard, a gold circlet, a heavy royal-blue robe embroidered with gold stars, a staff topped with a
-brass orrery of rings, a bright orange flame in the other hand
+brass orrery of rings, the free hand resting at his side
 ```
 
 | # | File |
@@ -239,7 +241,7 @@ bound air spirit, a muscular bald man with smoky grey-blue skin, his body below 
 iron shackles with broken chains on his wrists; 2 the same creature as the one to its left, clearly upgraded and told apart at a
 glance: the same face and build but larger, heavier armed, more ornate and richer in colour: now a woman: a regal female djinn with
 vivid saturated sapphire-blue skin, long black hair, a cloud tail of deep cobalt blue, a crown of floating gold rings, gold jewellery,
-the shackles turned to gold bracelets lit with runes, small lightning around her hands
+the shackles turned to gold bracelets lit with runes, both hands lowered and empty
 ```
 
 | # | File |
@@ -310,8 +312,8 @@ sandals, both bare fists clenched, no weapon, no armour and no beard; alive and 
 creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, more ornate and
 richer in colour: a titan, the same giant with the same burnished grey-silver metal skin, a tall Greek helmet of polished steel with
 gold edges, cheek guards and a high grey horsehair crest, in gleaming classical armour of polished silver steel with gold edges: a
-sculpted breastplate, broad layered pauldrons, a skirt of armoured strips over grey cloth, steel greaves and bracers, no cape, one arm
-raised high hurling a jagged bolt of white-blue lightning from his bare hand, no spear and no other weapon, no storm cloud; alive and
+sculpted breastplate, broad layered pauldrons, a skirt of armoured strips over grey cloth, steel greaves and bracers, no cape,
+standing tall with both arms lowered and hands loosely closed, no spear and no other weapon, no storm cloud; alive and
 moving, not a statue
 ```
 
@@ -344,7 +346,7 @@ lines, no borders, no frames, no text, no labels, no numbers. Transparent backgr
 tall half-giant of the peaks with pale blue skin, bald, ice-blue rune tattoos on the scalp and arms, a long braided white beard, steel
 bracers and a royal-blue sash, a great two-handed steel axe; a warrior, not an old man; 2 the same creature as the one to its left,
 clearly upgraded and told apart at a glance: the same face and build but larger, heavier armed, more ornate and richer in colour:
-lightning crackling over the runes and in the beard, a gold storm crown, a heavy steel war hammer wrapped in lightning
+engraved gold runes and a braided beard, a gold storm crown, a heavy steel war hammer carried low across the body
 ```
 
 | # | File |
@@ -374,8 +376,9 @@ standing in the lower part of its cell with about 4 % margin under its feet and 
 with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell. No grid
 lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a
 bound fire spirit drawn like the Academy's djinn: a muscular bald man with smooth deep red-orange skin glowing faintly like embers from
-within, a stern face, no horns, no hair and no flames on the head, his body below the waist a swirl of orange flame and dark smoke
-instead of legs, gold shackles with ice-blue runes and broken chains on his wrists; 2 a hulking golem hammered from thick plates of
+within, a stern face, no horns, no hair and no flames on the head, his body below the waist a solid tapering spiral of orange fire
+and dark ash instead of legs, gold shackles with ice-blue runes and broken chains on his wrists; 2 a hulking golem hammered from
+thick plates of
 polished gold by the Academy's smiths, built like the iron golem: a crude forged statue of a broad heavy man, a blank head of riveted
 gold plates with no face, no eyes, no nose and no mouth, only a narrow slit glowing ice-blue, huge bare gold fists and no weapon, heavy
 rivets and fine engraved runes on the plates, a royal-blue enamel star on the chest; not slender, not a man in armour, not a robot, no

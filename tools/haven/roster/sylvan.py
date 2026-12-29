@@ -205,10 +205,9 @@ def woodland(name, detail):
         if archer and not detail:
             for s in SIDES:
                 leaf(cloak,v(-.04,.927,s*.079),v(-.129,.565,s*.232),s*Z,.105,green,trim,curve=.028)
-                leaf(cloak,v(-.049,.896,s*.133),v(-.213,.297,s*.318),s*Z,.09,green,trim,curve=.02)
-        # Fold the open mantle in cross sections that widen and trail at the hem.
+                leaf(cloak,v(-.049,.896,s*.133),v(-.173,.297,s*.182),s*Z,.09,green,trim,curve=.02)
+        from .sylvan_detail import FIELD_HEMS, field_cloak, mantle
         if detail:
-            from .sylvan_detail import mantle
             mantle(m, cloak, green, trim, high, druid)
         for i in range(0 if detail else 17):
             u = i/8-1
@@ -218,6 +217,8 @@ def woodland(name, detail):
                 fold = .023*cos(i*tau/3 + 1.4*t)
                 p = v(-.113-(.265-.44*u*u)*(1-t)**1.39+fold+.142*t*u*u,
                       hem+t*(.938-hem), u*(.322-.171*t+fold))
+                if m.name in FIELD_HEMS:
+                    p = field_cloak(m.name,u,t)
                 edge = t == .031 or i in (0,16)
                 idx = m.point(cloak,p,GOLD if high and druid and edge else trim if edge else green,CLOTH)
                 m.colours[idx] *= .77 + fold*9
@@ -250,8 +251,8 @@ def woodland(name, detail):
             elif dance:
                 b, h = v(-.052, .667, .214*s), v(.05, .503+.034*s, .298*s)
                 if high:
-                    b = v(-.114*s, .824, .307*s)
-                    h = v(.138-.137*s, .664+.073*s, .398*s)
+                    b = v(-.083*s, .701, .254*s)
+                    h = v(.157-.069*s, .576+.046*s, .293*s)
             elif high and s < 0:
                 h = v(.225,.633,-.268)
             shield = goat and high and s == -1
@@ -264,7 +265,8 @@ def woodland(name, detail):
             if druid and s == -1:
                 staff(m, grip, h, high)
             if dance:
-                direction = unit(v(1, -.57, -.17*s)) if not high else unit(v(.6,-.27,-.92*s) if s>0 else v(-.23,-.33,1))
+                from .sylvan_detail import blade_axis
+                direction = blade_axis(s, high)
                 sabre(m, grip, h, direction, .595 if high else .49, trim)
             if goat:
                 satyr_gear(m, chest, grip, h, s, high)
@@ -278,8 +280,8 @@ def hind(m, s, goat):
     fey = m.name in ('pixie', 'sprite')
     druid = m.name in ('druid', 'druid-elder')
     war = m.name == 'war-dancer'
-    stance = .312 if war else .18 if not fey else .041
-    stride = .159 if war else .029 if fey else .121
+    stance = .206 if war else .18 if not fey else .041
+    stride = .124 if war else .029 if fey else .121
     hip = v(-.015, .513, .068*s)
     knee = v(.045-s*stride*.46, .304, stance*s*.68)
     ankle = v(-.014-s*stride, .059, stance*s)
@@ -1137,8 +1139,8 @@ def phoenix(name, detail):
         # spreads the same joints wide with a separate fan of flaming primaries.
         root = v(.121, .772, .139*s)
         if high:
-            middle, hand = v(-.033, .841, .401*s), v(.053, 1.155, .641*s)
-            flank, outer, top = v(-.352, .344, .187*s), v(-.476, .609, .889*s), v(.098, 1.566, 1.083*s)
+            middle, hand = v(-.033, .843, .396*s), v(.028, .951, .61*s)
+            flank, outer, top = v(-.352, .344, .187*s), v(-.472, .338, .836*s), v(.073, .693, 1.139*s)
             normal = unit(v(1, .25, s*.45))
         else:
             middle, hand = v(-.054, .767, .195*s), v(-.26, .652, .226*s)

@@ -33,7 +33,7 @@ PNG with alpha. The icons, left to right: 1 a medieval peasant, a gaunt weathere
 brown wool tunic belted with rope, a ragged grey hood, legs wrapped in muddy rags and worn leather shoes, an old wooden pitchfork with
 iron tines held in both hands; 2 a halfling, a small stocky man half the height of a human, grown and weathered, not a child, a wary
 grim round face with a stubbled jaw, curly brown hair, big bare hairy feet, a patched green-brown jerkin, a leather belt with pouches,
-a leather sling whirling above his head in one hand, a pouch of sling stones at the hip
+a leather sling hanging from one hand beside his leg, a pouch of sling stones at the hip
 ```
 
 | # | File |

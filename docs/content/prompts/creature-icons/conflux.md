@@ -36,11 +36,11 @@ packed swirling air, a small round head of dense swirling mist with no face, a w
 it or flying around it; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: much larger and
 heavier: a storm elemental, a tall figure of storm cloud, clearly taller than it is wide, its shoulders only moderately broad and never
 spreading wide like an anvil cloud, the whole figure fitting easily inside its cell's width: dense dark charcoal and slate-purple storm
-cloud, opaque and dark, not white and not pale blue, bright yellow-white lightning forking through its arms and chest, a yellow crystal
+cloud, opaque and dark, not white and not pale blue, layers of dense cloud along its arms and chest, a yellow crystal
 in the chest; a small round head of cloud sitting low on top of the billowing shoulders; two long arms of rolling cloud hanging close
 to its sides, ending in clawed hands of cloud; no legs and no feet: below the chest its body narrows downward the same way as the air
-spirit's, into a long twisting funnel of dark cloud that tapers to a thin point near the ground; a light rain, a few thin streaks
-falling from the underside of its chest and arms, not a dense curtain or wall of rain; nothing like legs, pillars or feet beneath it
+spirit's, into a long twisting funnel of dark cloud that tapers to a thin point near the ground; the cloud edges fully contained
+in the silhouette; nothing like legs, pillars or feet beneath it
 ```
 
 | # | File |
@@ -150,12 +150,13 @@ armour. 2 separate icons side by side in one row, each alone in its own equal up
 the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same scale and with the same
 light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell. No grid lines, no
 borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a slender
-flickering figure of orange flame, a humanoid upper body with thin arms of fire, a head of licking flames with no face, embers and
-sparks drifting off it; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same shape and
+flickering figure of orange flame, a humanoid upper body with thin arms of fire, a head of licking flames with no face, all fire
+contained within its silhouette; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same
+shape and
 build but larger, more powerful and richer in colour: a tall powerful fire elemental with a clearly humanoid body made entirely of
 bright living flame: a head, a chest, broad shoulders, two arms with fists of white-hot flame and two legs standing on the ground, not
 a column or a swirl; bright yellow, orange and gold fire with a white-hot glowing heart, no dark tones, no black, no charred core and
-no smoke, a head of fire with no face, sparks and embers drifting off it
+no smoke, a head of fire with no face, all fire contained within its silhouette
 ```
 
 | # | File |
@@ -193,8 +194,8 @@ vertical folds, the hem brushing the ground and hiding any feet; no arms showing
 glowing faintly at its chest between the edges of the mantle; dark, sombre and solemn, no energy crackling, no swirling tail and no
 aura; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same tall, still, upright cloaked
 figure but larger and richer in colour: a magic elemental, its head a smooth domed helm of polished silver metal like a closed helmet
-with a fine latticed grille over the face, no features behind it; a long bright crimson-red cloak sweeping from the shoulders down to
-the ground and flaring behind it, its edges lined in deep red, over a long dark slate-blue robe that reaches the ground and hides any
+with a fine latticed grille over the face, no features behind it; a crimson mantle with long straight panels edged in old gold,
+falling close to the robe and stopping just above its hem, over a long dark slate-blue robe that reaches the ground and hides any
 feet; no arms showing; a crystal at its chest shimmering with every colour of the rainbow; no energy crackling, no swirling tail and no
 rainbow bands on its body
 ```
@@ -226,10 +227,11 @@ armour. 2 separate icons side by side in one row, each alone in its own equal up
 the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same scale and with the same
 light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell. No grid lines, no
 borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a tall humanoid
-of deep black-violet nothingness edged with faint starlight, light bending into it, its outline flickering, a smooth featureless head,
-tiny stars deep inside its body; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same
-shape and build but larger, more powerful and richer in colour: blazing with bright blue-white crackling electric energy, arcs of
-lightning leaping off its arms and shoulders, a dazzling white core, still a smooth featureless head
+of deep black-violet nothingness edged with faint starlight, light bending into it, a steady outline, a smooth featureless head
+and violet veins beneath the skin; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the
+same
+shape and build but larger, more powerful and richer in colour: a dark cobalt body with bright blue-white seams running flush
+along the muscles, still a smooth featureless head
 ```
 
 | # | File |

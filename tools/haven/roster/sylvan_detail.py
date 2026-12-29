@@ -195,9 +195,25 @@ def shoulder_wrap(m,chest,green,trim,high,druid,archer):
             cord(m,chest,trim,[p,p+v(.009,-.016,-.037*s),v(.145,.841)],.004,METAL)
 
 
+FIELD_HEMS = {'hunter': .211, 'arcane-archer': .157, 'druid-elder': .111}
+
+
+def field_cloak(name,u,t):
+    """Use one surface for the linen, rolled hems and leaf embroidery."""
+    elder = name=='druid-elder'
+    hem = FIELD_HEMS[name]+.023*u*u+.008*sin(11*u)
+    rib = .016*cos(16.75*u+1.4*t)+.007*sin(35*u-2.7*t)+.003*cos(57*u+4*t)
+    wrap = .211 if elder else .114
+    x = -.112-.146*(1-t)**1.39+rib+wrap*u**4*(1-.39*t)
+    return v(x,hem+t*(.921-hem)+.008*sin(14*u+4*t)*(1-t),
+             u*(.186+(.074 if elder else .038)*(1-t)+.44*rib)-.01*u**9)
+
+
 def mantle(m, bone, green, trim, high, druid):
     """Let the embroidery follow the waves and the raised hem of the cape."""
     def fold(u, t):
+        if m.name in FIELD_HEMS:
+            return field_cloak(m.name,u,t)
         hem = .062+.122*u*u+.032*sin(11*u)
         rib = .032*cos(16.75*u+1.4*t)+.014*sin(35*u-2.7*t)+.006*cos(57*u+4*t)
         wrap = .21 if druid else .117
@@ -661,7 +677,9 @@ def arm_and_hand(m, arm, fore, grip, a, b, hand, cloth, trim, opened, dance, hig
 
 
 def blade_axis(s, high):
-    return unit(v(1,-.57,-.17*s)) if not high else unit(v(.6,-.27,-.92*s) if s>0 else v(-.23,-.33,1))
+    if high:
+        return unit(v(1, -.114, -.34) if s > 0 else v(.85, -.68, .22))
+    return unit(v(1, -.57, -.17*s))
 
 
 def blade(m, grip, hand, axis, length, trim):

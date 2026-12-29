@@ -101,11 +101,11 @@ def skirt(m,cloth):
     for j in range(n):
         angle = tau*(j+.21)/n
         d = v(cos(angle),0,sin(angle))
-        end = length*(1+.18*sin(8*j))
+        end = length*(1+.048*sin(8*j) if rich else 1+.18*sin(8*j))
         if rich and d[0]>.64:
             continue
         p = v(0,.558)+width*d
-        q = p+v(-.044,-end)+(.116 if rich else .076)*d
+        q = p+v(-.019 if rich else -.044,-end)+(.044 if rich else .076)*d
         path = [p,p+.061*d-.33*end*Y,q+.021*d+.34*end*Y,q]
         tint = ('4c3933' if guard else '6b5744' if broad else '554531' if short else cloth)
         ribbon(m,0,path,[.053,.088,.089,.073],d,tint,VOID,

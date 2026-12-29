@@ -24,7 +24,7 @@ spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long fea
 body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
 cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
 outline. Not a photograph, not a plastic CGI render, no pixel art. Inferno creatures: demons born from the ash of burned cities,
-obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and smoke;
+obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and charred edges;
 hungry and cruel. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall, the creature
 standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same scale and
 with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell. No grid
@@ -63,7 +63,7 @@ spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long fea
 body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
 cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
 outline. Not a photograph, not a plastic CGI render, no pixel art. Inferno creatures: demons born from the ash of burned cities,
-obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and smoke;
+obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and charred edges;
 hungry and cruel. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall, the creature
 standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same scale and
 with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell. No grid
@@ -79,8 +79,8 @@ ending in cloven hooves; no weapon, no armour and no fire; 2 the same creature a
 at a glance: a horned overseer, the same hunched knuckle-walking brute but bigger and heavier: deeper glossy crimson-red skin, huge
 ridged ram horns curling down and around the face and a second pair of shorter horns curving down beside the jaw, the same bestial
 face, not human-like, with heavier bony ridges, glowing yellow-orange eyes and the same huge lipless maw of jagged fangs, a ragged tuft
-of coarse goat-like hair under the jaw, a few small glowing ember spots on the shoulders and back, the top of the skull split open with
-only a small low flame, not a blaze; thick grey iron shackle cuffs with iron rings on both wrists; shaggy grey-brown fur on the
+of coarse goat-like hair under the jaw, a few small glowing ember spots on the shoulders and back, a ridged skull between heavy
+horns; thick grey iron shackle cuffs with iron rings on both wrists; shaggy grey-brown fur on the
 goat-like legs above dark cloven hooves; still no weapon and no other fire
 ```
 
@@ -104,7 +104,7 @@ spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long fea
 body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
 cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
 outline. Not a photograph, not a plastic CGI render, no pixel art. Inferno creatures: demons born from the ash of burned cities,
-obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and smoke;
+obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and charred edges;
 hungry and cruel. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall, the creature
 standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same scale and
 with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell. No grid
@@ -144,7 +144,7 @@ spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long fea
 body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
 cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
 outline. Not a photograph, not a plastic CGI render, no pixel art. Inferno creatures: demons born from the ash of burned cities,
-obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and smoke;
+obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and charred edges;
 hungry and cruel. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall, the creature
 standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same scale and
 with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell. No grid
@@ -181,7 +181,7 @@ spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long fea
 body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
 cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
 outline. Not a photograph, not a plastic CGI render, no pixel art. Inferno creatures: demons born from the ash of burned cities,
-obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and smoke;
+obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and charred edges;
 hungry and cruel. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall, the creature
 standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same scale and
 with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell. No grid
@@ -219,7 +219,7 @@ spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long fea
 body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
 cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
 outline. Not a photograph, not a plastic CGI render, no pixel art. Inferno creatures: demons born from the ash of burned cities,
-obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and smoke;
+obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and charred edges;
 hungry and cruel. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall, the creature
 standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same scale and
 with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell. No grid
@@ -228,11 +228,8 @@ hell charger, unmistakably a horse shown whole: a lean muscular warhorse with a 
 a long horse's head and neck, glowing red eyes, a black mane and tail with only a few embers glowing at their tips, hooves glowing
 ember-red with only a thin wisp of flame, two short curved horns on the brow, no armour, no barding, no saddle and no chamfron, the
 bare muscled black body; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: still clearly a
-horse, bigger and wilder, the same jet-black coat, long black horns sweeping back, spiked blackened bronze barding, a long black mane
-and tail of real hair burning with small flames: short tongues of orange and red fire licking along the top of the mane and at the end
-of the tail, kept close to the hair, not a huge blaze, not a mane or tail made of fire, not blue, not white, the black hair showing
-through; small low orange flames around the hooves, not reaching above the fetlocks, a fanged mouth, a thin wisp of smoke from its
-nostrils
+horse, bigger and wilder, the same jet-black coat, long black horns sweeping back, spiked blackened bronze barding, a long black
+mane and tail of real hair with copper-red tips, dark hooves and a fanged mouth
 ```
 
 | # | File |
@@ -255,7 +252,7 @@ spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long fea
 body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
 cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
 outline. Not a photograph, not a plastic CGI render, no pixel art. Inferno creatures: demons born from the ash of burned cities,
-obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and smoke;
+obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and charred edges;
 hungry and cruel. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall, the creature
 standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same scale and
 with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell. No grid
@@ -268,9 +265,8 @@ branches, black jagged bone spars with thorny spikes and no membrane; a long thi
 ground; thick crouched legs with black claws; one arm gripping a huge heavy black iron sword held point down beside it, a broad notched
 blade with a round open ring in the guard, chains wrapped around the blade; the other hand clawed; 2 the same creature as the one to
 its left, clearly upgraded and told apart at a glance: a pit lord, one head only, never two heads, the same crouched demon, wings, tail
-and sword but bigger and burning: its skin bright molten red-orange glowing from within, real orange flames rising from the top of its
-head and horns, along the bone spars of its wings and down its back, the horn crest and wing spars charred black under the fire, the
-black sword glowing red through its cracks and runes, its fist on the hilt wreathed in flame
+and sword but larger, with dark red skin, a charred horn crest and black wing spars, gripping the hilt of a black sword with inset
+red runes
 ```
 
 | # | File |
@@ -293,7 +289,7 @@ spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long fea
 body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
 cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
 outline. Not a photograph, not a plastic CGI render, no pixel art. Inferno creatures: demons born from the ash of burned cities,
-obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and smoke;
+obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and charred edges;
 hungry and cruel. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall, the creature
 standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same scale and
 with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell. No grid
@@ -309,7 +305,7 @@ same hunched horned brute and pose but bigger and burning from within: its whole
 veined with bright orange and dark red, instead of tan skin, glowing eyes and longer glowing tusks; more and larger horns, the great
 ram horns joined by a crown of short horns whose tips glow like embers; much more black volcanic rock: jagged black spiked shards
 growing from the shoulders, back, forearms and legs, all cracked with glowing lava-red, the fists and lower legs huge clubs of black
-rock; faint red smoke rising from its shoulders; still no weapon
+rock; dark shoulders outlined by glowing cracks; still no weapon
 ```
 
 | # | File |
@@ -332,7 +328,7 @@ spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long fea
 body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
 cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
 outline. Not a photograph, not a plastic CGI render, no pixel art. Inferno creatures: demons born from the ash of burned cities,
-obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and smoke;
+obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and charred edges;
 hungry and cruel. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall, the creature
 standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same scale and
 with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell. No grid
@@ -342,7 +338,8 @@ and cold yellow eyes, long black horns sweeping back from the brow, great red-bl
 bronze pauldrons and a belt over a bare chest, a long black trident held upright; 2 the same creature as the one to its left, clearly
 upgraded and told apart at a glance: the same face and build but larger, heavier armed, more ornate and richer in colour: darker
 crimson skin, larger horns ringed with gold, wings edged in ember red, ornate black and gold half-armour, a crown of black iron spikes,
-no trident: a great war scythe instead, a long black haft taller than he is and a huge curved blade of blackened steel edged in fire
+no trident: a great war scythe instead, a long black haft taller than he is and a huge curved blade of blackened steel with a
+polished edge
 ```
 
 | # | File |
@@ -365,7 +362,7 @@ spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long fea
 body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
 cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
 outline. Not a photograph, not a plastic CGI render, no pixel art. Inferno creatures: demons born from the ash of burned cities,
-obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and smoke;
+obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and charred edges;
 hungry and cruel. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall, the creature
 standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same scale and
 with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell. No grid
@@ -374,10 +371,10 @@ gog, a wiry hunched demon shown whole: red-orange skin, a demon's face and never
 hooked nose and no pointed chin, instead a broad flat skull-like face with a heavy bony brow ridge, deep-set glowing ember-orange eyes,
 a short flat snout with slit nostrils, bony spurs on the cheekbones, a wide lipless mouth of jagged fangs, two short thick horns
 curving back from the brow, small ears flat against the skull, a crest of short spikes from between the horns over the head and down
-the spine, long thin arms and clawed hands, bent clawed legs, a ragged loincloth, a ball of orange fire held up ready to throw, no
+the spine, long thin arms and clawed hands, bent clawed legs, a ragged loincloth, empty claws hanging beside its hips, no
 wings; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger,
 heavier armed, more ornate and richer in colour: deeper red skin, the same demon's face, longer horns curving back and up, a taller
-crest of spikes, blackened bronze bracers and collar, a large fireball blazing in both hands
+crest of spikes, blackened bronze bracers and collar, both hands open and empty below the waist
 ```
 
 | # | File |
@@ -400,7 +397,7 @@ spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long fea
 body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
 cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
 outline. Not a photograph, not a plastic CGI render, no pixel art. Inferno creatures: demons born from the ash of burned cities,
-obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and smoke;
+obsidian-black and ash-grey skin cracked with seams glowing red like lava, natural orange fire, blackened bronze, horns and charred edges;
 hungry and cruel. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall, the creature
 standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same scale and
 with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell. No grid

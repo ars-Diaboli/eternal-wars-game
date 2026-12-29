@@ -48,14 +48,6 @@ def breast(m, spine, colour, w, depth, finish=CLOTH, waist=.63):
            ROYAL, COBALT, TEAM, .72)
 
 
-def arc(m, bone, a, b, offset, r=.012):
-    start = a
-    for t, d in ((.33, .85), (.53, -.68), (.82, .64), (1, 0)):
-        p = a+(b-a)*t+offset*d
-        m.tube(bone, FROST, start, p, r, r*.73, 4, LIGHT)
-        start = p
-
-
 def ring(m, bone, p, u, w, radius, thickness, colour=GOLD, n=10):
     for i in range(n):
         def at(j):
@@ -1488,15 +1480,15 @@ def caster(m, spine):
     for s in SIDES:
         cast = s < 0
         rod = not cast and (queen or mage)
-        hand = v(.321, .813, -.244) if cast else v(-.101, .615, .31) if queen else v(.067, .768, .403) if mage else v(-.115, .496, .308) if snow else v(.005, .468, .245)
+        hand = v(.123, .468, -.238 if snow else -.27) if cast else v(-.101, .615, .31) if queen else v(.067, .768, .403) if mage else v(-.115, .496, .308) if snow else v(.005, .468, .245)
         root = v(0, .864, .127*s if snow else .156*s)
-        elbow = v(.127 if cast else -.053, .65 if not rod else .656, s*(.238 if rod else .206))
-        upper = m.bone('Cast' if cast else 'Relic', spine, root, s)
+        elbow = v(-.023 if cast else -.053, .65 if not rod else .656, s*(.238 if rod or cast else .206))
+        upper = m.bone('Throw' if cast else 'Relic', spine, root, s)
         fore = m.bone('Forearm', upper, elbow, s)
         wrist = m.bone('Grip', fore, hand, s)
         if m.detail:
             carve.caster_arm(m, upper, fore, root, elbow, hand, skin, coat, trim,
-                             snow, queen, mage, cast or rod)
+                             snow, queen, mage, rod)
         else:
             r = .042 if snow else .078
             m.loft(upper, skin if snow else coat, [(root-.047*(elbow-root), r, r), (root*.71+elbow*.29, r*1.14, r),
@@ -1508,7 +1500,7 @@ def caster(m, spine):
                                     (hand, .021, .019, skin, wrist)], 7, 15 if queen else 10, axis, Z)
             else:
                 end = hand-.065*axis
-                if cast or rod:
+                if rod:
                     fall = unit(v(axis[0], 0, axis[2]))
                     width = np.cross(fall, Y)
                     cuff = end-.136*Y
@@ -1525,33 +1517,10 @@ def caster(m, spine):
                                         (end-.049*axis, .073, .082, trim),
                                         (end, .046, .044)], 10, CLOTH, axis, Z, .16)
                 m.tube(fore, skin, elbow-.017*axis, hand, .043, .024, 6, 10, wrist)
-        arcanist_hand(m, wrist, hand, skin, X if cast else Z if rod else -Y+.21*X, s, 1, rod)
+        arcanist_hand(m, wrist, hand, skin, unit(hand-elbow) if cast else Z if rod else -Y+.21*X, s, 1, rod)
         if cast:
-            orb = hand+v(.056, .108)
-            m.bone('Grip', wrist, orb, label='muzzle')
-            if m.detail:
-                carve.spell(m, wrist, orb, snow, mage)
-                continue
-            if mage:
-                m.oval(wrist, 'f38c19', orb, (.061, .082, .061), 7, LIGHT)
-                for i in range(-2, 3):
-                    m.vane(wrist, orb+v(-.039, -.046, .022*i), orb+v(.036*sin(i+1), .161-.031*abs(i), .024*i),
-                           .033, v(.7,.1,i+.4), 'ff5421', EDGE, LIGHT, .58)
-            elif snow:
-                m.loft(wrist, PALE, [(orb+.078*cos(a)*Y, .078*sin(a), .078*sin(a), col)
-                                    for a,col in zip((2.96,2.38,1.9,1.35,.76,.21),
-                                                     ('5275b0',FROST,SNOW,'738ed8',FROST,SNOW))], 10, 15)
-                for i in range(4):
-                    d = v(cos(i*tau/4), -.26, sin(i*tau/4))
-                    m.vane(wrist, orb+.069*d-.024*Y, orb+.082*np.cross(Y,d)+.039*Y,
-                           .012, d, ICE, SNOW, LIGHT, 1.53)
-            else:
-                m.oval(wrist, '5372ce', orb, (.052,.061,.052), 6, 15)
-                m.sun(wrist, orb+.032*unit(X+Z), unit(X+Z), .071, True, 6)
-                for j in range(4):
-                    p = orb+v(-.018,.012,.021*(j-2))
-                    m.vane(wrist,p,p+v(-.035+.023*j,.11-.02*j,.021),.012,Z,ICE,FROST,LIGHT,.6)
-                m.tube(wrist, ICE, orb-.063*Y, orb+.06*Y, .012, n=6, finish=LIGHT)
+            # Rotate the loose sleeve and hand forward together on release.
+            m.bone('Grip', wrist, hand+.086*unit(hand-elbow), label='muzzle')
         elif rod:
             p = hand+v(-.093,.261) if queen else hand+.332*Y
             base = hand+v(.219,-.608) if queen else hand-.746*Y
@@ -1675,16 +1644,11 @@ def spirit(m, spine):
     vortex(m, skin, royal)
     if not royal:
         for s in SIDES:
-            # Oblique muscle crests and curved trails of smoke peeling off the shoulders.
+            # Oblique muscle crests along the ribcage.
             for j in range(3):
                 root = v(.132,.621+.052*j,s*(.053+.008*j))
                 m.vane(spine, root, root+v(-.103,.086,s*.089), .025,
                        v(.62,0,s), shadow, skin, 10, .45)
-            for k in range(3):
-                p = v(-.039,.845-.093*k,s*(.18-.032*k))
-                points = [p+v(-(.215+.026*k)*t, (.061+.018*k)*sin(5.4*t+k*.47)-.033*t, .048*s*sin(4*t))
-                          for t in np.linspace(0,1,9)]
-                streamer(m, spine, points, np.linspace(.016,.0008,9), [skin]*6+[STEEL]*3, CLOTH,4)
     m.vane(spine, v(-.1, .889), v(-.165, .673), .061, -X, ROYAL, COBALT, TEAM, .7)
     for s in SIDES:
         # Chest, rib cage, deltoids and latissimus taper down towards the smoke.
@@ -1745,8 +1709,8 @@ def spirit(m, spine):
             m.vane(head, c+v(.004, -.075, s*.076), c+v(.006, -.128, s*.082),
                    .013, Z, GOLD, EDGE, METAL)
     for s in SIDES:
-        hand = v(.146, .525-.013*s, s*.401) if royal else v(.086, .502+.014*s, s*.417)
-        elbow = v(.011, .678, s*(.298 if royal else .324))
+        hand = v(.128, .498-.013*s, s*.334) if royal else v(.075, .483+.014*s, s*.367)
+        elbow = v(.011, .678, s*(.272 if royal else .302))
         shoulder = v(0, .859, s*radius)
         upper = m.bone('UpperArm', spine, shoulder, s)
         fore = m.bone('Elbow', upper, elbow, s)
@@ -1773,12 +1737,10 @@ def spirit(m, spine):
                                 (band+.027*axis, r*.84, r*.83),
                                 (band+.048*axis, r*.92, r*.92, EDGE if royal else BRONZE)],
                    11, 13 if royal else METAL, axis, Z)
-        arcanist_hand(m, wrist, hand, skin, v(.93, -.28, -.39*s), s, 1.46 if royal else 1.82)
+        arcanist_hand(m, wrist, hand, skin, v(.55, -.68, -.28*s), s, 1.46 if royal else 1.82)
         if royal:
             if not m.detail:
                 m.tube(upper, GOLD, shoulder+.078*d, shoulder+.102*d, .071, .069, n=10, finish=13)
-            for i in SIDES:
-                arc(m, wrist, hand+.042*X, hand+v(.155, .096+.076*i, .073*s), .045*Z, .006)
         elif not m.detail:
             chain(m, fore, band-.079*Y, band+v(-.081, -.296), 5)
 
@@ -2211,18 +2173,18 @@ def sentinel_arms(m, spine, titan, trim, bronze):
     for s in SIDES:
         throw = titan and s < 0
         shoulder = v(0, .875, s*.188)
-        elbow = v(.165, .985, -.287) if throw else v(-.008, .665, s*.272)
-        hand = v(.367, 1.114, -.303) if throw else v(.088, .489+.019*s, s*.279)
-        # A high guard at rest. The two opposing pitch channels swing the
-        # lightning down into a level cast and let it rise during recoil.
-        upper = m.bone('DrawArm' if throw else 'Fist', spine, shoulder, s)
-        fore = m.bone('Bow' if throw else 'Forearm', upper, elbow, s)
+        elbow = v(.011 if throw else -.008, .665, s*.272)
+        hand = v(.118 if throw else .088, .489+.019*s, s*.279)
+        # A downward fist needs the underarm release channel. The former
+        # overhead draw channel would swing through the hip.
+        upper = m.bone('Throw' if throw else 'Fist', spine, shoulder, s)
+        fore = m.bone('Forearm', upper, elbow, s)
         wrist = m.bone('Grip', fore, hand, s)
         if m.detail:
             from roster.monuments import giant_arm
-            giant_arm(m, upper, fore, wrist, shoulder, elbow, hand, titan, s, throw)
+            giant_arm(m, upper, fore, wrist, shoulder, elbow, hand, titan, s)
             if throw:
-                m.bone('Grip', wrist, hand+v(.058,.071)+v(.247,.148), label='muzzle')
+                m.bone('Grip', wrist, hand+v(.052,-.033,.048), label='muzzle')
             continue
         axis = unit(hand-elbow)
         shaft = unit(elbow-shoulder)
@@ -2246,10 +2208,7 @@ def sentinel_arms(m, spine, titan, trim, bronze):
                 p = elbow+.083*axis+i*.034*axis
                 r = .078-.008*i
                 m.tube(fore, '54493f', p, p+.017*axis, r, r-.005, 11, 7)
-        if throw:
-            m.loft(upper, 'b5ad9e', [(shoulder-.034*Y, .11, .093, BRONZE), (shoulder, .11, .094, GOLD),
-                                     (shoulder+.056*Y, .073, .072)], 8, 13)
-        elif titan:
+        if titan:
             for i in range(3):
                 q = shoulder+v(0, .041-.042*i, s*.027*i)
                 m.loft(upper, SILVER, [(q, .117, .112, GOLD), (q+.015*Y, .118, .111),
@@ -2257,17 +2216,12 @@ def sentinel_arms(m, spine, titan, trim, bronze):
         m.oval(wrist, bronze, hand, (.047, .06, .053), 7, METAL)
         for i in range(4):
             p = hand+(.026*(i-1.5))*Y+.024*X
-            q = p+(v(.072, .041, .013*i) if throw else v(.031, .003, -.041*s))
+            q = p+v(.031, .003, -.041*s)
             m.tube(wrist, bronze, p+.03*s*Z, q, .019, .015, 5, METAL)
-            m.tube(wrist, bronze, q, q+(v(.046, -.003, .014) if throw else -.035*X), .015, .011, 5, METAL)
+            m.tube(wrist, bronze, q, q-.035*X, .015, .011, 5, METAL)
         m.tube(wrist, bronze, hand+.044*Y, hand+v(.077, .021, -.03*s), .024, .016, 6, METAL)
         if throw:
-            origin = hand+v(.058, .071)
-            end = origin+v(.247, .148)
-            arc(m, wrist, origin, end, .032*Y, .017)
-            for i in SIDES:
-                arc(m, wrist, origin, end+v(-.069, .037*i, .065*i), .028*Z, .009)
-            m.bone('Grip', wrist, end, label='muzzle')
+            m.bone('Grip', wrist, hand+v(.052,-.033,.048), label='muzzle')
 
 
 def thane_leg(m, s, storm):
@@ -2386,9 +2340,7 @@ def thane_face(m, spine, skin, storm):
             p = c+.029*Y+.091*normal
             m.vane(head, p-.024*Y, p+(.102 if i==0 else .079)*Y+.009*normal,
                    .019, normal, BRONZE, EDGE, METAL, .34)
-    else:
-        for s in SIDES:
-            arc(m, head, c+v(.052,.049,.061*s), c+v(-.063,.043,.072*s), .014*Y, .003)
+
 
 
 def thane_weapon(m, joint, p, axis, storm):
@@ -2420,9 +2372,6 @@ def thane_weapon(m, joint, p, axis, storm):
                 for t in SIDES:
                     m.vane(joint, root, center+.105*s*normal+.044*k*edge+.056*t*axis,
                            .009, s*normal, GOLD, EDGE, METAL,.28)
-            tip = center+.143*s*edge+.092*normal
-            arc(m, joint, tip-.134*axis, tip+.134*axis, .041*edge, .007)
-        arc(m,joint,center+.14*edge-.106*axis,p+.155*axis+.059*Y,.059*normal,.006)
     else:
         # Convex silver cutting edge and a scooped beard under the axe socket.
         for s in SIDES:
@@ -2465,15 +2414,6 @@ def thane_arm(m, spine, s, skin, storm, weapon, pivot, axis):
                          (.4*shoulder+.6*elbow+.023*X,.094,.084,'8593af'),
                          (.6*shoulder+.4*elbow+.018*X,.098,.091),
                          (shoulder,.102,.107),(shoulder+.068*Y,.064,.071)], 10,10)
-    if not storm:
-        for i in range(2):
-            root = .65*shoulder+.35*elbow+.089*s*Z
-            arc(m,upper,root,elbow+v(-.026+.054*i,.031,.067*s),.052*X,.004)
-    for i in range(2 if storm else 1):
-        a = shoulder+v(.068,-.047*i,.073*s)
-        b = .55*shoulder+.45*elbow+v(.105,-.038*i,.023*s)
-        arc(m, upper, a, b, .021*Z, .007 if storm else .004)
-        arc(m, upper, b, .31*shoulder+.69*elbow+v(.07,-.03*i,.052*s), .021*Z, .005 if storm else .003)
     if storm:
         m.loft(upper, '846f52', [(shoulder-.083*Y, .119,.126,GOLD),
                                 (shoulder-.055*Y,.121,.137),

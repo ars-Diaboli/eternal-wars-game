@@ -718,18 +718,6 @@ def hand(m, wrist, p, skin, forward, s, scale, hold):
              np.array([.0013,.0023,.0027,.001])*scale,skin,FLESH,7)
         if snow:
             m.spike(wrist,ICE,f,f+unit(f-e)*.012,.0037,CRYSTAL)
-    if m.name=='djinn-sultan':
-        # The two main lightning forks are built by the shared rig. Run
-        # subsidiary arcs back along the knuckles into the open palm.
-        for i in range(7):
-            line = []
-            for t in np.linspace(0,1,23):
-                a = tau*i/7+t*4.31
-                p0 = p+v(.025+.139*t,.04*t+.061*sin(a)*t,s*.066*t*cos(a))
-                p0 += .011*sin(3.14*t)*v(sin(29*t+i),cos(31*t+i),sin(19*t+i))
-                line.append(p0)
-            widths = .00034+.0019*np.sin(np.linspace(.07,3.14,23))
-            cord(m,wrist,line,widths,AZURE if i%2 else ICE,LIGHT,6)
     # Thenar pad and thumb arise behind the base of the index finger.
     reach = 1.23 if spirit else .67 if relaxed else 1.
     thumb = [pos(-.022,.011*s,.002),pos(-.009,.022*s,.011),
@@ -737,90 +725,6 @@ def hand(m, wrist, p, skin, forward, s, scale, hold):
              pos(.037,.045*s,.032*reach)]
     cord(m,wrist,[thumb[0],thumb[1],thumb[2]],[.012*scale,.014*scale,.01*scale],skin,FLESH,16)
     digit(m,wrist,thumb,skin,nail,.0106*scale,s*across)
-
-
-def spell(m, wrist, orb, snow, mage):
-    """The socket is always at the core of the flame, star or spiral of snow."""
-    if snow:
-        # Draw a spiral of wind-borne ice around the core. Denser sections
-        # alternate with clear gaps through which the frost crystal shows.
-        for k in range(21):
-            trail = []
-            for t in np.linspace(0,1,29):
-                angle = 2.4*k+4.49*t
-                d = v(cos(angle),0,sin(angle))
-                latitude = .91*sin(k*1.72)+.19*sin(t*4.13+k)
-                radius = .079+.009*sin(t*3.14)+.006*cos(7*t+2*k)
-                trail.append(orb+radius*(d*cos(latitude)+Y*sin(latitude)))
-            widths = .00032+.0049*np.sin(np.linspace(.03,3.14,29))**1.41
-            cord(m,wrist,trail,widths,ICE if k%3 else SNOW,LIGHT if k%2 else CRYSTAL,6,.49)
-        for k in range(37):
-            a = tau*k/37
-            p = orb+v(.109*cos(a),.084*sin(4*a),.112*sin(a))
-            m.oval(wrist,ICE,p,(.0022,.0038,.0022),6,LIGHT)
-        rows = []
-        for i in range(13):
-            a = .16+(tau*.5-.32)*i/12
-            r = .073*sin(a)
-            rows.append((orb-.073*cos(a)*Y, r, r, [GLASS, ICE, PALE, AZURE][i % 4]))
-        m.loft(wrist, ICE, rows, 18, CRYSTAL)
-        for j in range(4):
-            path = []
-            for t in np.linspace(0, 1, 15):
-                a = t*tau*.94+j*tau/4
-                d = v(cos(a), 0, sin(a))
-                b = .356+2.42*t
-                path.append(orb+.076*(sin(b)*d-cos(b)*Y))
-            cord(m, wrist, path, [.001+.007*sin(i*tau/28)**2 for i in range(15)],
-                 SNOW if j % 2 else ICE, LIGHT, 5)
-        for i in range(11):
-            a = i*tau/11
-            p = orb+v(.096*cos(a), .067*sin(3*a), .098*sin(a))
-            m.vane(wrist, p-.005*Y, p+.007*Y, .004, X+Z, ICE, SNOW, LIGHT)
-    else:
-        m.oval(wrist, 'ffb431' if mage else AZURE, orb, (.046, .069, .046), 12, LIGHT)
-        # Filaments curl away from the luminous centre, narrow as they
-        # rise and separate at the tips. Leave a darker return in the flame.
-        for i in range(21 if mage else 33):
-            line = []
-            dye = []
-            reach = (.138 if mage else .106)+.055*cos(2.6*i)**2
-            for t in np.linspace(0,1,31):
-                theta = 2.4*i+5.33*t+.47*sin(8*t+i)
-                radial = v(cos(theta),0,sin(theta))
-                p = orb+(.056+.011*sin(i+t*8))*(1-t**2)*radial
-                p += v(.029*sin(7*t)-.027*t*t,t*reach-.046,.015*t*t*sin(11*t+i))
-                p += .024*t**1.93*v(cos(i),sin(4.79*i),sin(i))
-                line.append(p)
-                cols = ('ffbc39','ffe084','ff9817','f45917','be361e') if mage else (
-                        '8ac6ef','dfeaff','62a4ed','5879bb','436eac')
-                dye.append(cols[min(4,int(t*5))])
-            widths = .0003+(.0027+.004*sin(i*7)**2)*np.sin(np.linspace(.015,3.14,31))
-            cord(m,wrist,line,widths,dye,LIGHT if mage or i%3 else CRYSTAL,6,.53)
-        for i in range(9 if mage else 6):
-            a = i*tau/9
-            path = []
-            for t in np.linspace(0, 1, 10):
-                b = a+t*5.4
-                d = v(cos(b), 0, sin(b))
-                path.append(orb-.052*Y+.047*d*(1-t*t)+
-                            t*Y*(.174+.038*sin(3*i+.21))-.051*X*t*t+.029*X*sin(t*6))
-            dye = (['ffec80']*2+['ffad22']*3+['ff6f1c']*3+['bd3824']*2 if mage else
-                   [SNOW]*3+[ICE]*3+[AZURE]*2+[GLASS]*2)
-            cord(m, wrist, path, [.008, .016, .024, .022, .017, .014, .012, .008, .005, .0008],
-                 dye, LIGHT, 6, .69)
-        if not mage:
-            n = unit(X+Z)
-            u = unit(X-Z)
-            centre = orb+.066*n
-            for i in range(8):
-                d = Y*cos(tau*i/8)+u*sin(tau*i/8)
-                m.spike(wrist,SNOW,centre,centre+d*(.043 if i%2 else .079),.006,LIGHT,8)
-                for side in SIDES:
-                    p = centre+.034*d
-                    cord(m,wrist,[p,p+.009*d+.014*side*np.cross(d,n),p+.019*d+.02*side*np.cross(d,n)],
-                         [.002,.0017,.00033],ICE,LIGHT,6)
-            m.oval(wrist, SNOW, centre, (.022, .026, .022), 7, LIGHT)
 
 
 def staff(m, wrist, base, p, queen):

@@ -58,6 +58,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Articulate [weapons on foot](../docs/papers/battle-scene-plan.md#weapons-on-foot)
       for Haven troops, constructs, Pit Fiends, Pit Lords and Sylvan archers (ADR-749).
 - [x] Rig all [18 Haven combat models](../tools/haven/README.md) and check them on both graphics presets (ADR-815).
+- [x] Match [resting poses and fitted cloaks](../docs/content/prompts/creature-icon-prompts.md#resting-poses) across portraits, combat models and adventure guards (ADR-831).
 - [x] Fit all 189 models to their [portrait designs](../tools/haven/README.md#portrait-materials) and inspect five views and an attack pose per creature (ADR-820).
 - [x] Give all 189 creatures individual [motion profiles](../tools/haven/README.md#motion) for combat, map guards and exported clips (ADR-821).
 - [x] Refine silhouettes and [portrait materials](../tools/haven/README.md#portrait-materials) for all 189 creatures and review movement alongside the paintings (ADR-822).

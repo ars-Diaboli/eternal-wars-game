@@ -394,7 +394,8 @@ def court_face(m, head, p, flesh, elf, mask, hood, helm):
 
 def cloak(m, bone, origin, hem, outside, lining, width):
     # Two linked surfaces with a narrow turned hem, compression folds at
-    # the shoulders and a torn, irregular lower edge.
+    # the shoulders and a bound edge on the Matriarch's silk.
+    silk = m.name=='shadow-matriarch'
     n, rows = 90, 37
     first = len(m.xyz)
     for k in range(rows):
@@ -406,8 +407,13 @@ def cloak(m, bone, origin, hem, outside, lining, width):
             phase = 16*u + .81*sin(t*4.3+2*u)
             y = (1-t)**5*(.07*u*u-.039*abs(sin(17*u))**4+.021*cos(14*u)-.015*sin(54*u))
             x = .079*u*u-.036-.082*t*(1-t)+.022*cos(phase)+.008*sin(phase*2)-.009*sin(t*17)*u
+            if silk:
+                x = .083*u*u-.034+.014*cos(phase)+.005*sin(phase*2)
+                y = (1-t)**4*(.017*u*u+.006*cos(14*u))
             p = (1-t)*hem+t*origin+v(x+(-.006 if outer else .006),y,r*u)
             paint = outside if outer else lining
+            if silk and (k==1 or abs(u)>.958):
+                paint = lining
             m.point(bone, p, colour(paint)*(.88+.21*sin(phase)), CLOTH)
         if k:
             m.join(first+(k-1)*2*n, 2*n)
@@ -680,14 +686,14 @@ def sleeve(m, s, root, elbow, hand, arm, fore, grip, elite, magic, scaled, base)
                                                                          sin(-.86 if s>0 else -.54))
         fingers(m,grip,hand,s,axis,base if scaled else INK,.92,SCALES if scaled else LEATHER)
         return
-    d = X if magic else -Y
-    up = Y if magic else X
+    d = unit(hand-elbow)
+    up = unit(np.cross(d, -Z))
     muscle(m,grip,hand-.021*d,hand+.046*d,.038,.023,INK,LEATHER,side)
     for i in range(4):
         offset = (i-1.5)
         a = hand+.027*d+offset*.018*side
         b = a+d*(.049-.007*abs(offset))+.012*offset*side
-        c = b+(.04 if magic else .007)*up+.012*d
+        c = b+.009*up+.012*d
         distal = c+(.014+.005*sin(2*i))*up-.008*d
         cord(m,grip,[a,.57*a+.43*b-.006*up,b,.53*b+.47*c,c,distal],
              [.01,.008,.009,.0067,.007,.004],INK,LEATHER,12,SLATE)
@@ -784,18 +790,6 @@ def diadem(m, head, pony, p, tie, elite):
                 cord(m,head,[a,.61*a+.39*tip+v(.021,.011),tip],
                      [.004,.005,.0004],EDGE,METAL,7)
         cabochon(m,head,p+v(.077,.041),X,.012,EDGE,IRIS)
-
-
-def shadow_spell(m, grip, center, s):
-    for j in range(5):
-        path = []
-        for i in range(16):
-            t=i/15
-            a = s*(tau*1.37*t+.37*j)
-            r = .033+.013*cos(9.3*t+j*.51)
-            path.append(center+v(r*cos(a)-.062*t*t,.199*t-.039,r*sin(a)))
-        cord(m,grip,path,[.0005+.0042*sin(tau*.5*i/15)**2 for i in range(16)],
-             '52136c' if j%2 else IRIS,LIGHT,7,VIOLET,steps=2)
 
 
 def coils(m, tail, flesh, belly, keys, widths, elite):

@@ -662,9 +662,6 @@ def fire_feather(m, bone, a, end, normal, width, colours, curve, flame):
                      for sign in SIDES]
             tracery(m,bone,forks,.00047+width*.084*np.sin(np.linspace(.1,3.14,16)),
                     (colours[1],colours[2]),LIGHT)
-        if m.name == 'phoenix' and sin(phase) > .63:
-            p = path[11]+edge*width*1.24
-            m.vane(bone,p,p+.042*along+.017*Y,.008,face,EDGE,PALE,LIGHT)
         return
     rows = 16 if outer else 9
     ribs = (-1,-.74,-.45,-.09,0,.09,.43,.69,1) if outer else (-1,-.59,-.085,0,.085,.59,1)

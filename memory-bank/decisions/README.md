@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-831**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-832**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -25,7 +25,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 18 |
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
-| [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 93 |
+| [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 94 |
 | [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 60 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 27 |
 | [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 84 |
@@ -864,3 +864,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [828](presentation-towns.md#adr-828-grade-the-town-terrain-and-allow-32-million-triangles-per-town-2026-12-29) | presentation-towns | Grade the town terrain and allow 3.2 million triangles per town (2026-12-29) | implemented, triangle limits superseded by ADR-829 |
 | [829](presentation-towns.md#adr-829-allow-four-million-triangles-for-town-architecture-and-its-surroundings-2026-12-29) | presentation-towns | Allow four million triangles for town architecture and its surroundings (2026-12-29) | implemented |
 | [830](presentation-towns.md#adr-830-keep-scenery-out-of-3d-town-skies-and-reflections-2026-12-29) | presentation-towns | Keep scenery out of 3D town skies and reflections (2026-12-29) | implemented |
+| [831](presentation-portraits.md#adr-831-resting-poses-and-fitted-cloaks-for-creature-portraits-and-skinned-models-2026-12-29) | presentation-portraits | Resting poses and fitted cloaks for creature portraits and skinned models (2026-12-29) | implemented |

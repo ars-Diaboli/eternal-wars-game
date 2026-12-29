@@ -1502,59 +1502,14 @@ def helmet(m, head, plume, c, titan):
     fit_head(m, first, c, False)
 
 
-def giant_arm(m, upper, fore, wrist, shoulder, elbow, hand, titan, s, throw):
-    # The elbow hangs just clear of the waist. Leave the casting hand
-    # on the exact line between the forearm and the release socket.
+def giant_arm(m, upper, fore, wrist, shoulder, elbow, hand, titan, s):
     shoulder = shoulder*v(1,1,.902)
-    elbow = elbow*v(1,1,.85 if not throw else .965)
-    if not throw:
-        hand = hand*v(1,1,.832)+.016*Y
+    elbow = elbow*v(1,1,.85)
+    hand = hand*v(1,1,.832)+.016*Y
     cuirass_arm(m, upper, fore, wrist, shoulder, elbow, hand, CAST, METAL, .057, PALE)
-    axis = unit(hand-elbow)
     if titan:
         gauntlet(m, fore, elbow, hand, .058, True)
-        if not throw:
-            shell_arm(m, upper, shoulder, s, True)
-        else:
-            d = unit(elbow-shoulder)
-            for i in range(3):
-                q = shoulder+(.023+.027*i)*d
-                r = .079-.004*i
-                m.loft(upper, STEEL, [(q-.019*d, r, r), (q, r+.002, r+.002),
-                        (q+.007*d, r+.003, r+.003, SHINE), (q+.011*d, r, r, INLAY)],
-                        36, 13, d, Z, smooth=2)
+        shell_arm(m, upper, shoulder, s, True)
     else:
-        bindings(m, fore, hand, -axis, .038, .135, .047, .065)
-    if throw:
-        palm(m, wrist, hand, axis, -Z, CAST, METAL, 1.45)
-        start = hand+v(.058, .071)
-        end = start+v(.247, .148)
-        # Each successive arc subdivides the last. Keep the end of the
-        # discharge at the existing muzzle and let the offshoots taper.
-        def stroke(a, b, seed, width, count):
-            path = []
-            for i in range(count+1):
-                t = i/count
-                q = a+t*(b-a)
-                envelope = width*sin(pi*t)**.52
-                shift = v(.74*sin(37*t+seed)+.51*sin(89*t),
-                          1.64*sin(29*t+seed)+.69*sin(73*t+.4*seed),
-                          1.2*sin(24*t-seed)+.6*sin(92*t+seed))
-                path.append(q+envelope*shift)
-            path[0],path[-1] = a,b
-            cord(m,wrist,path,np.linspace(.72*width,.053*width,count+1),
-                 'eefbff' if seed==0 else 'badcff',LIGHT,7)
-            return path
-        path = stroke(start,end,0,.008,48)
-        for i,j in enumerate((5,11,18,26,34)):
-            q = path[j]
-            a = q+v(.072+.04*sin(.59*j),.052*(-1)**i,.074*sin(j))
-            branch = stroke(q,a,j,.0035,24)
-            for k in (8,15):
-                b = branch[k]+v(.031,.023*cos(j),.039*cos(i+k))
-                stroke(branch[k],b,j+k,.0014,12)
-        for i in range(5):
-            q = hand+v(.039+.013*cos(i),.019+.013*i,.021*sin(i))
-            stroke(q,path[2+i],i+1,.0024,18)
-    else:
-        grasp(m, wrist, hand, unit(Y-.14*X), s, CAST, METAL, 1.34)
+        bindings(m, fore, hand, unit(elbow-hand), .038, .135, .047, .065)
+    grasp(m, wrist, hand, unit(Y-.14*X), s, CAST, METAL, 1.34)

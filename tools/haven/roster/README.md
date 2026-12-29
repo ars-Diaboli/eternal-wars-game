@@ -7,6 +7,10 @@ shader and exporter. Model the entire body from all angles. Give upgrades distin
 anatomy or stance, keep weapons attached and support team colour. The same rigs stand guard on the
 [adventure map](../../../docs/design/presentation/adventure-map.md#creature-guards).
 
+Match the [resting pose](../../../docs/content/prompts/creature-icon-prompts.md#resting-poses)
+on both mesh tiers. Check the hands at rest and at the release frame. Attach the shot socket
+to the moving hand, string or muzzle even when there is no visible projectile at rest.
+
 Budget the complete skinned actor with weapons and wings at 2560 × 1440 High, 15 m travel reference,
 63 px/m. Keep the 2 px² review threshold and [authoring limits](../../../docs/technical/geometry.md#authoring-limits).
 Use 1.5–2× the visible detail of comparable scenery. Check battle fit on the actual formation plates.

@@ -284,11 +284,14 @@ def reach(m,s,arm,fore,shoulder,elbow,hand,flesh,cloth,gripped):
     heavy = name=='flesh-golem'
     ghost = name in SHADE
     wide = name in SHADE+LICH
-    if guard:
+    if guard or name in LICH:
         bony_joint(m,arm,shoulder,elbow,18)
         for i in SIDES:
             bony_joint(m,fore,elbow+.017*Z*i,hand+.014*Z*i,12)
-        if name=='skeleton-warrior':
+        if name in LICH:
+            pauldron(m,arm,shoulder,s,cloth,BRASS if name=='arch-lich' else IRON,
+                     .83,name=='arch-lich')
+        elif name=='skeleton-warrior':
             pauldron(m,arm,shoulder,s,RUST,BRASS,.91)
             for t in (.24,.44,.69):
                 collar(m,fore,elbow+t*(hand-elbow),hand-elbow,.046,.069,IRON,METAL,RUST)
@@ -322,7 +325,7 @@ def reach(m,s,arm,fore,shoulder,elbow,hand,flesh,cloth,gripped):
                 a = tau*j/12
                 direction = v(.31*cos(a),cos(a),sin(a))
                 p = elbow+.058*direction
-                drape = .156 if name in LICH and s<0 else .22
+                drape = .22
                 q = hand+.095*direction+v(-.018,-drape*(1-cos(a)),.021*s)
                 tatter(m,fore,p,q,direction,.052,cloth,VOID,twist=.041)
         elif name in ('mummy','bandit'):
@@ -341,9 +344,8 @@ def reach(m,s,arm,fore,shoulder,elbow,hand,flesh,cloth,gripped):
                 a = tau*i/9
                 p = hand+.043*v(cos(a),0,sin(a))
                 tatter(m,fore,p+.074*Y,p-.019*Y,v(cos(a),0,sin(a)),.021,LINEN,ASH,fray=.009)
-        if name in LICH+('mummy',):
-            pauldron(m,arm,shoulder,s,cloth,BRASS if name!='lich' else IRON,
-                     .68 if name=='mummy' else .83,name=='arch-lich')
+        if name=='mummy':
+            pauldron(m,arm,shoulder,s,cloth,BRASS,.68)
     if gripped:
         axis = (Y if name=='skeleton-warrior' and s<0 else
                 v(.123,.62) if name in LICH else v(.91,-.44) if name in GUARD+('bandit',)
@@ -352,12 +354,6 @@ def reach(m,s,arm,fore,shoulder,elbow,hand,flesh,cloth,gripped):
     else:
         open_hand(m,fore,hand,s,flesh,.138 if ghost else .086,VOID if ghost else ASH,
                   ghost or name in LICH+GUARD)
-        if name=='arch-lich':
-            p = hand+v(.043,.09)
-            ball(m,fore,p,(.057,.073,.058),CYAN,LIGHT)
-            for j in range(9):
-                d = v(cos(.7*j),0,sin(.7*j))
-                curl(m,fore,p+.034*d,p+.172*Y+.064*d-.075*X,.033*d,13,CYAN,'b6ffff',LIGHT,8)
 
 
 def double_grip(m,s,chest,bent,grip,hinge,elbow,hand,axis,cloth,flesh,lord):
@@ -556,32 +552,54 @@ def reliquary(m,joint,p,hand,arch):
 
 
 def cloak(m,joint,tail,root,cloth,rider):
-    # Radial pleats get deeper as they hang away from the back.
-    n = 88
+    """Gather at the shoulders, then fall beside the legs or over the cantle."""
+    lich = m.name in LICH
+    ornate = m.name in ('arch-lich','vampire-lord')
+    depth = .556 if rider else .802 if ornate else .753
+    lining = BLOOD if m.name in VAMPIRE else '574448'
+    if m.name=='death-knight':
+        cloth, lining = '851828', '581426'
+    elif lich:
+        lining = '792433' if ornate else '586478'
+    n, rows = (97,43) if m.detail else (25,9)
     start = len(m.xyz)
-    shadow = colour(VOID)
-    for k in range(37):
-        t = k/36
+    for k in range(rows):
+        t = k/(rows-1)
+        weight = blend(joint,tail,min(1.,t*(1.9 if lich else 2.9)))
         for i in range(n):
             u = 2*i/(n-1)-1
-            fold = cos(tau*5.33*u+1.6*t+.36*sin(u*6+t*3))
-            drift = (.019+.033*t)*fold
-            x = -(.794 if rider else .313)*t+.164*u*u-.073+drift+.047*sin(t*9)*t
-            y = -(.686 if rider else .84)*t+.052*u*u*t
-            y += (.133 if rider else .068)*sin(i*.943)**2*t**9
-            z = (.202+.196*t)*u+.041*sin(4*t)*u+drift*u
-            liner = BLOOD if not rider or m.name=='death-knight' else '574448'
-            tone = liner if abs(u)>.91 else cloth
-            pigment = .65-.32*fold
-            m.point(blend(joint,tail,min(1.,t*2.9)),root+v(x,y,z),
-                    colour(tone)*pigment+shadow*(1-pigment),CLOTH)
+            fold = cos(tau*4.3*u+1.6*t+.36*sin(u*6+t*3))
+            drift = (.013+.011*t)*fold
+            x = -.079+.142*u*u+drift
+            y = -depth*t+.024*u*u*t
+            z = (.189+.029*t+.009*sin(4*t)+drift*.51)*u
+            if rider:
+                x -= .393*t+.043*sin(3*t)
+                y += .096*(1-u*u)*sin(t*3.14)
+                z += .047*sin(2.42*t)*u
+            else:
+                x -= (.089 if lich else .112)*t+.019*sin(3*t)
+            if not ornate:
+                y += (.048 if rider else .036)*sin(u*43)**2*t**9
+            edge = min(i,n-1-i)
+            tone = lining if edge<3 else cloth
+            m.point(weight,root+v(x,y,z),colour(tone)*(.82-.28*fold),CLOTH)
             if k and i:
                 a = start+(k-1)*n+i-1
                 m.tris.extend([(a,a+n,a+1),(a+1,a+n,a+n+1)])
-    for i in range(12):
-        p = m.xyz[start+26*n+3+7*i]
-        tatter(m,tail,p,p+v(-.321 if rider else -.157,-.187-.042*sin(i),.024*sin(i*3)),
-               -X,.044,cloth,VOID,twist=.03)
+    if ornate:
+        # Keep the gold edging separate so a simplified fold cannot spread
+        # a single gold vertex across a whole panel on the adventure map.
+        for col in (0,n-1):
+            for k in range(rows):
+                p = m.xyz[start+k*n+col]
+                weight = blend(joint,tail,min(1.,k/(rows-1)*(1.9 if lich else 2.9)))
+                for j in range(6):
+                    a = j*tau/6
+                    m.point(weight,p+.004*v(cos(a),0,sin(a)),BRASS,METAL)
+                if k:
+                    m.join(len(m.xyz)-12,6)
+        curve(m,tail,m.xyz[start+(rows-1)*n:start+rows*n],4,BRASS,METAL,Y,n=6,smooth=1)
 
 
 def vestment(m,chest,hem,cloth,trim):
@@ -592,6 +610,7 @@ def vestment(m,chest,hem,cloth,trim):
                (v(.058,.971),.133,.143)],20,folds=.12,smooth=3)
     else:
         ball(m,chest,v(-.075,.733),(.076,.263,.166),cloth)
+        cloak(m,chest,hem,v(-.084,.913),cloth,False)
     n = 88
     start = len(m.xyz)
     for k in range(26):
@@ -599,9 +618,14 @@ def vestment(m,chest,hem,cloth,trim):
         for i in range(n):
             a = tau*i/n+.19*t+.032*sin(t*4+i*.44)
             fold = cos(13*a+.72*t)*.5+.5
-            r = (.122+t*.128)*(1-.18*fold)
-            sweep = -.068*t-(.419 if ghost else .105)*t*t
-            y = .604-.571*t+(.17 if ghost else .104)*sin(i*.94)**2*t**8
+            if ghost:
+                r = (.122+t*.128)*(1-.18*fold)
+                sweep = -.068*t-.419*t*t
+                y = .604-.571*t+.17*sin(i*.94)**2*t**8
+            else:
+                r = (.122+t*.066)*(1-.16*fold)
+                sweep = -.023*t
+                y = .604-.489*t+.072*sin(i*.94)**2*t**8
             tone = colour(cloth)*(1-.81*fold)
             m.point(blend(0,hem,min(1.,t*5)),v(sweep+r*cos(a),y,r*sin(a)),tone,CLOTH)
         if k:
@@ -610,27 +634,27 @@ def vestment(m,chest,hem,cloth,trim):
         a = tau*i/20
         d = v(cos(a),0,sin(a))
         p = v(0,.577+.11*sin(i*4))+.141*d
-        q = v(-.58-.18*sin(4*a)**2 if ghost else -.171,.043+.142*sin(i*3)**2)+.252*d
+        if ghost:
+            q = v(-.58-.18*sin(4*a)**2,.043+.142*sin(i*3)**2)+.252*d
+        else:
+            q = v(-.023,.098+.092*sin(i*3)**2)+.189*d
         tatter(m,hem,p,q,d,.058,cloth,'484149' if ghost else BLACK,.066,.059)
     for s in SIDES:
-        # A second torn layer follows the hem joint, sweeping past the
-        # shoulders on the shades and hanging down the lich's sides.
-        for j in range(11):
-            d = v(cos(.51+j*.23),0,s*sin(.51+j*.23))
-            root = v(-.021,.76+.084*cos(4*j))+.167*d
-            mid = root+.118*d-.123*Y
-            end = v(-.654-.104*sin(j) if ghost else -.17,.084+.059*cos(j*6.83))+.226*d
-            ribbon(m,hem,[root,mid,end+.243*Y+.135*d,end],
-                   [.043,.102,.056,.009],d,cloth,VOID,steps=25,
-                   fray=.045,folds=3,piping=trim if not ghost and j==0 else None)
-        for i in range(6):
-            a = .71+i*.51
-            d = v(cos(a),0,s*sin(a))
-            p = v(0,.927+.051*cos(a))+.155*d
-            q = v(-.269 if ghost else -.161,.208+.082*sin(i))+.283*d
-            ribbon(m,chest,[p,p+.177*d-.191*Y,q+.39*Y+.07*d,q],
-                   [.077,.132,.095,.044],d,cloth,BLACK,steps=23,fray=.094,
-                   piping=trim if i==0 and not ghost else None)
+        if ghost:
+            for j in range(11):
+                d = v(cos(.51+j*.23),0,s*sin(.51+j*.23))
+                root = v(-.021,.76+.084*cos(4*j))+.167*d
+                mid = root+.118*d-.123*Y
+                end = v(-.654-.104*sin(j),.084+.059*cos(j*6.83))+.226*d
+                ribbon(m,hem,[root,mid,end+.243*Y+.135*d,end],
+                       [.043,.102,.056,.009],d,cloth,VOID,steps=25,fray=.045,folds=3)
+            for i in range(6):
+                a = .71+i*.51
+                d = v(cos(a),0,s*sin(a))
+                p = v(0,.927+.051*cos(a))+.155*d
+                q = v(-.269,.208+.082*sin(i))+.283*d
+                ribbon(m,chest,[p,p+.177*d-.191*Y,q+.39*Y+.07*d,q],
+                       [.077,.132,.095,.044],d,cloth,BLACK,steps=23,fray=.094)
         p = v(.096,.887,.139*s)
         ball(m,chest,p,(.023,.04,.038),trim,METAL)
         ring(m,chest,p+.017*X,Y,Z,.031,.031,4,BRASS if arch else IRON)
@@ -662,21 +686,25 @@ def costume(m,chest,cloth,flesh):
     name = m.name
     if name in SHADE:
         return
-    if name in VAMPIRE+LICH+('bandit','mummy','peasant'):
-        # A continuous cutaway coat under the ragged outer panels. The
-        # sides drape over the hips and the front falls clear of the legs.
-        long = name in LICH+VAMPIRE+('mummy',)
+    if name in VAMPIRE+('bandit','mummy','peasant'):
+        # Keep the cutaway coat inside the cloak. The liches already have
+        # a separate tattered skirt following their hem joint.
+        long = name=='mummy'
         for s in SIDES:
             for i in range(7):
                 a = .66+.38*i
                 d = v(cos(a),0,s*sin(a))
                 p = v(0,.564)+.147*d
-                q = v(-.122 if long else -.065,.058 if long else .312)+.306*d
-                q += Y*(.083*cos(i*8)**2+.043*cos(a))
-                ribbon(m,0,[p,p+.071*d-.149*Y,q+.18*Y-.044*d,q],
-                       [.052,.089,.092,.073],d,cloth,BLACK,steps=23,
-                       fray=.031 if name in VAMPIRE else .058,
-                       piping=BRASS if name=='vampire-lord' and not i else None)
+                if name in VAMPIRE:
+                    q = v(-.023,.149+.033*cos(i*8)**2)+.184*d
+                    ribbon(m,0,[p,p+.024*d-.149*Y,q+.18*Y-.021*d,q],
+                           [.052,.076,.074,.065],d,cloth,BLACK,steps=23,fray=.009,
+                           piping=BRASS if name=='vampire-lord' and not i else None)
+                else:
+                    q = v(-.122 if long else -.065,.058 if long else .312)+.306*d
+                    q += Y*(.083*cos(i*8)**2+.043*cos(a))
+                    ribbon(m,0,[p,p+.071*d-.149*Y,q+.18*Y-.044*d,q],
+                           [.052,.089,.092,.073],d,cloth,BLACK,steps=23,fray=.058)
     if name in RISEN+GUARD+('mummy','bandit','peasant'):
         for i in range(17):
             a = tau*i/17
@@ -698,7 +726,7 @@ def costume(m,chest,cloth,flesh):
                    [.064,.066,.033,.027],X,cloth,VOID,fray=0,piping=ASH)
             if name in VAMPIRE:
                 p = v(.103,.607,.084*s)
-                q = v(.166,.144,.212*s)
+                q = v(.134,.153,.158*s)
                 # Pin the braid and embroidery to the sampled folds of the
                 # moving cutaway, including the pointed tips of the train.
                 start=len(m.xyz)

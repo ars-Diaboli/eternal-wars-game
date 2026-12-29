@@ -74,7 +74,7 @@ the one to its left, clearly upgraded and told apart at a glance: larger, older 
 turtle: a big high-domed turtle shell of thick ridged scutes covering its whole back and sides down to the legs, moss and algae on it;
 a turtle-like head on a short thick wrinkled neck, a hard horny hooked turtle beak instead of the toad lips, the same bulging gold
 eyes; thick leathery scaly turtle skin on the neck and legs instead of the smooth warty toad skin, olive and dark pine green; sturdy
-scaly legs with short thick claws on the webbed feet; faint glowing teal markings on the skin; a jet of water spat from its open beak;
+scaly legs with short thick claws on the webbed feet; faint glowing teal markings on the skin; its beak closed;
 still no water pool on the head; no necklace, no beads, no shells hanging on it, no jewellery and no clothing
 ```
 

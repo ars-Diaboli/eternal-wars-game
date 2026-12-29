@@ -313,18 +313,6 @@ def chain(m, bone, path, count, radius, tint, other=None):
         ring(m, b, p, radius, tint, normal, d, 1.36, 12, .31)
 
 
-def fire(m, bone, p, h):
-    for j in range(5):
-        a = tau*j/5
-        side = v(cos(a), 0, sin(a))
-        q = p+side*h*.105
-        curve(m, bone, [q-.037*h*Y, q+h*(.21*Y+.11*side),
-                        q+h*(.43*Y-.08*X), q+h*(.57*Y+.14*side-.09*X),
-                        q+h*(Y*(.84+.16*cos(j*1.7))+.22*side-.245*X)],
-              h*np.array([.096, .154, .102, .058, .003]),
-              [EMBER, HOT, FIRE, EMBER, 'b5291c'], LIGHT, 6, .48, side, 2)
-
-
 def seam(m, bone, a, b, normal, radius):
     """Jagged, branching vein with a fine hot centre inside a dark rim."""
     q = np.cross(normal, b-a)
@@ -1382,8 +1370,6 @@ def wing(m, arm, hand, spine, root, elbow, wrist, s, span, tips, rib, hot, skele
                 curve(m,hand,[a-.014*out,a+.03*out,b+.014*out,b],
                       [.013,.021,.014,.006],[COAL,'604c46',SLATE,COAL],HIDE,9)
                 knot(m,hand,a+.018*out,(.008,.009,.011),'614a43',HIDE,10)
-            if hot and i%2==0:
-                fire(m,hand,joint,.117)
         elif previous is not None:
             # Use exactly the same spline for the visible finger and its two flanking membranes.
             def web(t, f):
@@ -1694,11 +1680,6 @@ def portrait(m, head, face, skin, devil, witch, elite):
                       [.015,.027,.023,.019,.012,.0006],
                       ['781a14','ae3020','911915','be351b',EMBER if elite else WINE,
                        FIRE if elite else '501413'],FUR,8,.6,steps=2)
-            if elite:
-                for i in range(5):
-                    p = face+v(-.189-.038*i,.01-.034*i,.104*s)
-                    fire(m,head,p,.073)
-
 
     # Raise the expression and lengthen the facial oval, fading to zero
     # along the trailing mane so that the shoulders keep their clearance.
@@ -2259,11 +2240,11 @@ def pole(m, haft, palm, axis, butt, crown, metal, scythe, little):
                 [(-.142,0,.026,.016),(-.057,-.003,.067,.028),(0,0,.081,.033),
                  (.112,.054,.083,.027),(.25,.079,.08,.024),(.398,.059,.073,.021),
                  (.526,.001,.059,.017),(.63,-.099,.036,.01),(.696,-.239,.002,.002)]]
-        forged(m,haft,X,Y,rows,True,True)
+        forged(m,haft,X,Y,rows,True,False)
         for s in SIDES:
             path = [p+s*w*Y for p,w,_ in rows]
             curve(m,haft,path,np.linspace(.011,.003,len(path)),
-                  ([FIRE]*len(path)) if s<0 else [GOLD]*len(path), LIGHT if s<0 else INLAY,10)
+                  [EDGE if s<0 else GOLD]*len(path), INLAY,10)
             mask(m,haft,crown+.039*s*Z,.069,trim)
             for i in range(6):
                 p,w,d = rows[i+2]
@@ -2272,13 +2253,6 @@ def pole(m, haft, palm, axis, butt, crown, metal, scythe, little):
             p = crown+v(.039,.067-.041*i)
             curve(m,haft,[p,p+v(-.088,.026),p+v(-.153,.016),p+v(-.201,-.047)],
                   [.032,.021,.014,.001],[BRONZE,GOLD,COAL,COPPER],METAL,12)
-        for i in range(39):
-            t = i/39
-            p = spline([c+w*Y for c,w,_ in rows[2:]],t)
-            height = .052+.029*cos(i*1.87)+.015*sin(i*2.7)
-            curve(m,haft,[p-.008*Y,p+.016*Y,p+v(-.015,.72*height),
-                          p+v(.004*sin(i)-.012,height+.012,.006*cos(i))],
-                  [.01,.009,.005,.0004],[HOT,FIRE,EMBER,'ab2219'],LIGHT,7,.45,Z,3)
         for j in range(2):
             for i in range(1,21):
                 t = i/23
@@ -2351,7 +2325,6 @@ def sword(m, blade, palm, guard, d, burning):
         if burning:
             curve(m,blade,[a+.036*s*Z,a+.18*d+.036*s*Z,a+.43*d+.004*s*Z],
                   [.008,.006,.001],[EMBER,FIRE,HOT],LIGHT,10)
-            fire(m,blade,palm+.061*s*Z,.154)
         for i in range(15):
             height = .146+.02*i
             width = np.interp(height,[.142,.174,.348,.445],[.112,.096,.078,.059])

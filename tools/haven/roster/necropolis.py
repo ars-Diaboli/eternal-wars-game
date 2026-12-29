@@ -139,8 +139,11 @@ def face(m, neck, c, flesh):
             fall = .096 if name == 'vampire' else .225
             m.vane(head, root, root+v(-.153, -fall-.065*sin(i*7), .055*sin(a)),
                    .013 if dead else .034, v(cos(a), 0, sin(a)), hair, shade, FUR, .69)
-    if name in LICH or name == 'vampire-lord':
-        trim = BRASS if name == 'arch-lich' else STEEL
+    if name == 'arch-lich':
+        from .necro_faces import crown_helm
+        crown_helm(m, head, c)
+    elif name in ('lich', 'vampire-lord'):
+        trim = STEEL
         m.tube(head, trim, c+.042*Y, c+.061*Y, .091, .088, 10, METAL)
         for i in range(11):
             a = tau*i/11
@@ -263,18 +266,16 @@ def ribs(m, chest, arch):
 
 
 def robe(m, chest, cloth, trim):
-    ghost = m.name in SHADE
     hem = m.bone('Mantle', 0, v(0, .56))
-    if m.detail:
+    if m.detail or m.name in LICH:
         from .necro_body import vestment
         vestment(m, chest, hem, cloth, trim)
         return
     # Each pleat is drawn downwind, with a different torn edge at its end.
-    n = 32 if ghost else 28
+    n = 32
     start = len(m.xyz)
-    for k, (height, radius, drift) in enumerate(((.042, .257, .458 if ghost else .109),
-                                                  (.191, .232, .291 if ghost else .06),
-                                                  (.349, .201, .131 if ghost else .025),
+    for k, (height, radius, drift) in enumerate(((.042, .257, .458), (.191, .232, .291),
+                                                  (.349, .201, .131),
                                                   (.457, .184, .067), (.59, .13, 0))):
         for i in range(n):
             a = tau*i/n+.056*(k-2)+.046*sin(i+2*k)
@@ -285,59 +286,26 @@ def robe(m, chest, cloth, trim):
                     VOID if i%2 else cloth, CLOTH)
         if k:
             m.join(start+n*(k-1), n)
-    if ghost:
-        for i in range(13):
-            a = tau*i/13
-            d = v(cos(a), 0, sin(a))
-            p = v(.003, .63+.204*cos(i*4))+.126*d
-            m.vane(hem, p, v(-.43-.26*sin(4*a)**2, .071+.31*sin(i*3)**2)+.24*d,
-                   .072, d, cloth, '504c50' if i%4 == 0 else BLACK, bend=.83)
-    if ghost:
-        m.loft(chest, VOID, [(v(0, .52), .114, .12), (v(.03, .867), .158, .231),
-               (v(.058, .971), .133, .143)], 14, folds=.14)
-    else:
-        m.oval(chest, cloth, v(-.082, .754), (.089, .261, .191), 8)
+    for i in range(13):
+        a = tau*i/13
+        d = v(cos(a), 0, sin(a))
+        p = v(.003, .63+.204*cos(i*4))+.126*d
+        m.vane(hem, p, v(-.43-.26*sin(4*a)**2, .071+.31*sin(i*3)**2)+.24*d,
+               .072, d, cloth, '504c50' if i%4 == 0 else BLACK, bend=.83)
+    m.loft(chest, VOID, [(v(0, .52), .114, .12), (v(.03, .867), .158, .231),
+           (v(.058, .971), .133, .143)], 14, folds=.14)
     for s in SIDES:
         m.loft(chest, cloth, [(v(.054, .49, s*.112), .086, .071, BLACK),
                (v(.017, .71, s*.141), .117, .067), (v(0, .858, s*.165), .146, .091),
                (v(-.022, .926, s*.158), .152, .105),
-               (v(-.106, .995 if ghost else 1.049, s*.175), .037, .017, trim)], 7)
-        if m.name in LICH:
-            for i in range(4 if m.name == 'lich' else 1):
-                p = v(-.038, .936-.035*i, s*(.149+.019*i))
-                m.vane(chest, p+.135*X, p+v(-.146, -.036, .179*s), .066, Y+s*Z, trim, BLACK, METAL, .99)
+               (v(-.106, .995, s*.175), .037, .017, trim)], 7)
         m.tube(chest, trim, v(.124, .556, s*.079), v(.16, .911, s*.107), .014, .021, 5)
-        if m.name == 'arch-lich':
-            for i in range(3):
-                p = v(.02, .901, s*(.174+.037*i))
-                m.spike(chest, BONE, p, p+v(-.076, .137-.025*i, .067*s), .038)
 
 
 def cape(m, joint, root, colour, rider=False):
     tail = m.bone('Mantle', joint, root)
-    if m.detail:
-        from .necro_body import cloak
-        cloak(m, joint, tail, root, colour, rider)
-        return
-    # One continuous drape with folds that radiate from the neck fastening.
-    n = 34 if rider else 26
-    start = len(m.xyz)
-    for k in range(6):
-        t = k/5
-        for i in range(n):
-            u = 2*i/(n-1)-1
-            gather = (.013+.033*t)*cos(3.21*i+.93*t)
-            x = -(.77 if rider else .309)*t+.158*u*u-.073+gather
-            y = -(.684 if rider else .84)*t+.052*u*u*t
-            y += (.122 if rider else .049)*sin(i*7)**2*t**5
-            z = (.202+.196*t)*u+.041*sin(4*t)*u+gather*u
-            liner = BLOOD if not rider or m.name == 'death-knight' else '574448'
-            paint = liner if abs(u) > .91 else BLACK if i%2 else colour
-            m.point(blend(joint, tail, min(1., t*2.9)), root+v(x, y, z), paint, CLOTH)
-        if k:
-            for i in range(n-1):
-                a = start+(k-1)*n+i
-                m.tris.extend([(a, a+n, a+1), (a+1, a+n, a+n+1)])
+    from .necro_body import cloak
+    cloak(m, joint, tail, root, colour, rider)
 
 
 def staff(m, joint, hand, arch):
@@ -400,7 +368,7 @@ def weapon(m, s, arm, hand):
     elif name in LICH:
         staff(m, m.bone('Relic', arm, hand), hand, name == 'arch-lich')
     elif name == 'halfling':
-        stone = hand+v(.526, .174)
+        stone = hand+v(.044, -.312, .043)
         if m.detail:
             from .necro_garb import sling
             sling(m,arm,hand,stone)
@@ -477,11 +445,11 @@ def arms(m, chest, s, flesh, cloth):
         elbow += v(.142, .097)
         hand = v(.394, .775-.078*s, .225*s)
     elif sling:
-        elbow, hand = v(-.173, .9, .217), v(-.185, 1.192, .219)
+        elbow, hand = v(-.039, .641, .244), v(.134, .485, .263)
     elif name in GUARD or name == 'bandit':
         hand = v(.113, .463, .247*s) if s > 0 else v(.151, .532, -.239)
     elif name == 'halfling':
-        elbow, hand = v(.168, .789, -.245), v(.349, .672, -.289)
+        elbow, hand = v(.032, .66, -.247), v(.18, .576, -.194)
     elif heavy:
         hand = v(.159, .465+.05*s, .306*s)
     elif upright or (s < 0 and name in LICH):
@@ -542,8 +510,6 @@ def arms(m, chest, s, flesh, cloth):
         weapon(m, s, fore, hand)
     else:
         claws(m, fore, hand, flesh, .148 if ghost else .082, VOID if ghost else flesh)
-        if name == 'arch-lich':
-            m.oval(fore, CYAN, hand+v(.043, .064), (.055, .074, .059), 6, LIGHT)
 
 
 def shroud(m, chest, shade):
@@ -720,13 +686,6 @@ def walker(name, detail):
         for s in SIDES:
             m.oval(0, BELT, v(.068, .491, s*.17), (.071, .108, .069), 7)
             m.oval(0, BRASS, v(.118, .516, s*.208), (.015, .018, .017), 5, METAL)
-    if name == 'arch-lich':
-        for i in range(-3, 4):
-            p = c+v(-.087, -.039, i*.021)*(.81 if detail else 1.)
-            if detail:
-                p += v(.006,-.025)
-            m.vane(head, p, p+v(-.041, .234-.022*abs(i), .044*i), .014, -X,
-                   BRASS, 'dcc39d', METAL, .77)
     # Bend the torso over the leading foot. Transform the motion pivots
     # with the bind pose so the shoulders still follow the spine.
     lean = {'zombie': .248, 'skeleton': .14, 'skeleton-warrior': .085, 'bandit': .249,

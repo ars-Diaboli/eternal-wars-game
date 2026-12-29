@@ -463,6 +463,50 @@ def hood(m,head,c,cloth):
             curve(m,head,path,17,'4c3227' if i%2 else '644639',CLOTH,Y,.55,10)
 
 
+def crown_helm(m,head,c):
+    """Ivory skullcap, articulated cheek guards and a pierced bronze coronet."""
+    brass, gold, recess = '996231', 'edbc69', '38241d'
+    centre = c-.014*X
+    m.loft(head,'dfcbab',[(centre+h*Y,r,.92*r) for h,r in
+           ((.022,.097),(.062,.11),(.094,.103),(.126,.079),(.145,.044),(.15,.009))],
+           32,BONE_SURFACE,smooth=3)
+    collar(m,head,centre+.046*Y,Y,.112,.032,brass,METAL,gold,48)
+    for s in SIDES:
+        # Keep the zygomatic arch and eye socket exposed below the brow.
+        jaw = [(centre+v(x,y,s*z),w,.014) for x,y,z,w in
+               ((-.004,-.08,.054,.047),(-.029,-.055,.066,.059),
+                (-.034,-.012,.076,.064),(-.023,.024,.077,.081),(-.008,.049,.071,.088))]
+        m.loft(head,'ccb28a',jaw,18,BONE_SURFACE,smooth=3)
+        curve(m,head,[p+w*X for p,w,_ in jaw],5,gold,METAL)
+        curve(m,head,[p+.71*w*X+.01*s*Z for p,w,_ in jaw],3,brass,METAL)
+    for i in range(8):
+        a = i*tau/8
+        d, side = v(cos(a),0,sin(a)),v(-sin(a),0,cos(a))
+        # Open pointed arches stand proud of the dome. The front arch is tallest.
+        foot = centre+.108*d+.059*Y
+        apex = .126 if i==0 else .094 if i%2==0 else .077
+        for s in SIDES:
+            path = [foot+t*apex*Y+s*w*side-r*d for t,w,r in
+                    ((0,.034,0),(.44,.031,.003),(.72,.02,.008),(1,0,.014))]
+            curve(m,head,path,(8,8,7,5),brass,METAL,side)
+            curve(m,head,[p+.006*d for p in path],3,gold,METAL,side)
+        ball(m,head,foot+apex*Y-.014*d,(.006,.008,.006),gold,METAL,9,6)
+        # Recessed lozenges sit between the ribs of the coronet.
+        p = foot+.35*apex*Y
+        m.loft(head,brass,[(p-.016*d,.33*apex,.019),(p+.003*d,.33*apex,.019,gold),
+               (p+.006*d,.23*apex,.012,recess),(p+.009*d,.09*apex,.005,brass)],
+               4,METAL,d,Y)
+        for j in range(2):
+            b = a+j*tau/16
+            p = centre+.114*v(cos(b),0,sin(b))+.046*Y
+            ball(m,head,p,(.006,.008,.006),recess,METAL,8,5)
+    # Planar stone facets on a stepped gold bezel.
+    bezel = centre+.046*Y
+    m.loft(head,brass,[(bezel+.102*X,.038,.027),(bezel+.121*X,.037,.026,gold),
+           (bezel+.126*X,.03,.021,recess),(bezel+.128*X,.026,.016,'0b6867'),
+           (bezel+.139*X,.011,.007,'56cfbe')],4,METAL,X,Y)
+
+
 def headdress(m,head,c):
     name = m.name
     if name in SHADE+('peasant','bandit'):
@@ -473,19 +517,19 @@ def headdress(m,head,c):
             d=v(cos(k*tau/9),0,sin(k*tau/9))
             p=c+v(-.028,.049)+.086*d
             ball(m,head,p,(.006,.009,.006),STEEL,METAL)
-    if name in ('arch-lich','vampire-lord'):
-        arch = name=='arch-lich'
-        trim = BRASS if arch else STEEL
+    if name=='arch-lich':
+        crown_helm(m,head,c)
+    if name=='vampire-lord':
+        trim = STEEL
         centre = c+v(-.012,.059)
         collar(m,head,centre,Y,.101,.034,trim,METAL,IRON,34)
         for i in range(19):
             a = tau*i/19
             d = v(cos(a),0,sin(a))
             p = centre+.097*d
-            reach = .133 if arch else .043
+            reach = .043
             curl(m,head,p,p+.61*reach*d+(reach+.034*(i%2))*Y,-.014*d,13,trim,LINEN)
-            ball(m,head,p+.005*d,(.009,.011,.009),BLOOD if not arch else CYAN,
-                 METAL if not arch else LIGHT,8,5)
+            ball(m,head,p+.005*d,(.009,.011,.009),BLOOD,METAL,8,5)
     if name=='mummy':
         ball(m,head,c+v(-.012,.075),(.08,.035,.068),'836c50',CLOTH,24,12)
         for j in range(-2,3):

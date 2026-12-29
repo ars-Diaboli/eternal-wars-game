@@ -60,8 +60,8 @@ wings, not a humanoid: a heavy, low, powerful wingless drake on four thick clawe
 broad horned dragon head with strong jaws full of fangs, granite-grey scales, a ridge of sharp blade-like dorsal plates along its back
 and tail, the whole body shown; no wings at all, no stubs of wings, no arms holding anything, never standing upright on two legs, no
 weapon, no axe, no clothing, no cloak, no belt and no armour; 2 a small faerie dragon with butterfly wings, its scales and wings deep
-dark purple, the wings dark violet with deeper plum-black veins and a few faint pale lilac eye-spots, tiny violet-white lightning
-sparks on its whiskers, the whole body shown; no gold and no teal on it
+dark purple, the wings dark violet with deeper plum-black veins and a few faint pale lilac eye-spots, fine purple whiskers,
+the whole body shown; no gold and no teal on it
 ```
 
 | # | File |
@@ -118,8 +118,7 @@ icons side by side in one row, each alone in its own equal upright cell 2 wide b
 its cell with about 4 % margin under its feet and its head inside the cell, both at the same scale and with the same light; a weapon,
 tail or wing that runs past its cell's edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no
 text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 the whole body of a deep-blue dragon
-with frost-white horns, icy breath; 2 the whole body of a gold dragon with a mane of fine tendrils, lightning crackling between its
-horns
+with frost-white horns and closed jaws; 2 the whole body of a gold dragon with a mane of fine tendrils, two cleanly outlined horns
 ```
 
 | # | File |

@@ -29,7 +29,7 @@ def hand_mesh(m, wrist, p, side, grip, plated, palm):
     skin = 'ab7255' if not plated else '939499'
     finish = METAL if plated else CLOTH
     if palm:
-        axis = unit(v(.72, .24, .69*side)) if m.name == 'seraph' else direction(.21)
+        axis = unit(v(.47, -.85, .19*side)) if m.name == 'seraph' else direction(.21)
         across = np.cross(axis, Y)
         m.loft(wrist, skin, [(p-.041*axis, .023, .017), (p, .032, .018),
                              (p+.029*axis, .034, .012)], 6, finish, axis, across)
@@ -185,9 +185,9 @@ def duelist(m, chest, sleeve):
     seraph = m.name == 'seraph'
     raised = m.name != 'footman'
     if seraph:
-        elbow, hand, angle = v(.015, .717, .295), v(.124, .79, .508), 1.18
+        elbow, hand, angle = v(-.026, .69, .236), v(.102, .573, .322), 1.14
     elif raised:
-        elbow, hand, angle = v(-.034, .895, .344), v(.093, 1.062, .397), .486
+        elbow, hand, angle = v(-.051, .682, .236), v(.047, .493, .253), -.52
     else:
         elbow, hand, angle = v(-.067, .678, .192), v(-.084, .488, .263), -.33
     arm = m.bone('UpperArm', chest, socket(1), 1)
@@ -195,17 +195,11 @@ def duelist(m, chest, sleeve):
     grip = m.bone('Sword', fore, hand, 1)
     axis = direction(angle)
     sleeve(1, arm, elbow, fore, hand, grip, grip=axis)
-    blade = len(m.xyz)
     haven_blade(m, grip, hand, axis, .673 if seraph else .533 if raised else .483,
-                GOLD if raised else DARK, flame=seraph)
-    if seraph:
-        # Turn the flame across the open palm instead of sighting down its edge.
-        for i in range(blade, len(m.xyz)):
-            x, y, z = m.xyz[i] - hand
-            m.xyz[i] = hand + v(.6*x+.8*z, y, -.8*x+.6*z)
+                GOLD if raised else DARK)
     free = m.bone('Prayer' if seraph else 'Shield', chest, socket(-1), -1)
-    elbow = v(.021, .742, -.317) if seraph else v(.062, .683, -.206)
-    hand = v(.158, .829, -.517) if seraph else v(.267, .695, -.129)
+    elbow = v(-.028, .679, -.226) if seraph else v(.062, .683, -.206)
+    hand = v(.074, .483, -.274) if seraph else v(.267, .695, -.129)
     fore = m.bone('Forearm', free, elbow, -1)
     wrist = m.bone('Grip', fore, hand, -1)
     sleeve(-1, free, elbow, fore, hand, wrist, open_palm=seraph)
@@ -368,7 +362,7 @@ def two_handed(m, chest, sleeve):
     spear = angel or m.name in ('pikeman', 'guardian')
     kind = 'Greatsword' if great else 'Pike' if spear else 'Polearm'
     pivot = {'radiant-spirit': v(.282, .811, -.289), 'paladin': v(.251, .846),
-             'sacred-warrior': v(.255, .801), 'pikeman': v(.196, .777),
+             'sacred-warrior': v(.263, .686), 'pikeman': v(.196, .777),
              'guardian': v(.235, .703), 'zealot': v(.229, .637),
              'inquisitor': v(.224, .668)}[m.name]
     haft = m.bone(kind, chest, pivot)

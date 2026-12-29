@@ -53,8 +53,8 @@ def infantry(name, detail=False):
     equip(m, chest, metal, cloth, plate, monk)
     # Shift the weight over the supporting foot. Move the whole upper body,
     # including the grips and all their pivots, by the same amount.
-    shift = {'crusader': .036, 'guardian': .022, 'sacred-warrior': .049,
-             'zealot': .063, 'monk': .018, 'seraph': -.031, 'radiant-spirit': -.022}.get(name, 0)
+    shift = {'crusader': .011, 'guardian': .022, 'sacred-warrior': .017,
+             'zealot': .063, 'monk': .018, 'seraph': -.008, 'radiant-spirit': -.022}.get(name, 0)
     if shift:
         torso_joints = {chest}
         for i, (joint, parent, pivot) in enumerate(m.joints):
@@ -95,20 +95,20 @@ def boot(m, s, plate, steel, trim, angel, great, monk):
 
 # Stride, stance width and how far the lead knee bends, in battle units.
 STANCES = {
-    'footman': (.114, .094, .046), 'crusader': (.234, .141, .115),
+    'footman': (.114, .094, .046), 'crusader': (.132, .107, .052),
     'pikeman': (.046, .072, .029), 'guardian': (.206, .138, .115),
     'archer': (.149, .104, .055), 'marksman': (.131, .106, .048),
     'zealot': (.195, .118, .145), 'inquisitor': (.102, .093, .043),
     'monk': (.052, .070, .025), 'priest': (.064, .072, .029),
-    'paladin': (.107, .089, .047), 'sacred-warrior': (.264, .149, .136),
-    'radiant-spirit': (.054, .069, .081), 'seraph': (.130, .088, .103),
+    'paladin': (.107, .089, .047), 'sacred-warrior': (.144, .116, .063),
+    'radiant-spirit': (.054, .069, .081), 'seraph': (.099, .088, .054),
 }
 
 
 def stance(m, s, plate, steel, angel, great, monk):
     stride, spread, bend = STANCES[m.name]
     hip = v(0, .531, .054*s)
-    ankle = v(-s*stride-.015, .055+(.086 if angel and s < 0 else 0), s*spread)
+    ankle = v(-s*stride-.015, .055+(.086 if m.name == 'radiant-spirit' and s < 0 else 0), s*spread)
     knee = .53*hip+.47*ankle+v(bend if s < 0 else .02, .014 if angel else 0, .01*s)
     thigh = m.bone('Thigh', 0, hip, s)
     shin = m.bone('Shin', thigh, knee, s)

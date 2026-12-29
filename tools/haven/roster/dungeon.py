@@ -190,8 +190,9 @@ def court(m, witch, medusa, elite, flesh):
     if not medusa:
         elf_legs(m, witch)
         if not witch or elite:
-            cloak(m, chest, v(-.086, .921), v(-.399 if witch else -.278, .161 if witch else .106),
-                  '43152a' if witch else '302535' if elite else '2b2527', BLOOD if witch else PLATE, .238)
+            cloak(m, chest, v(-.086, .921), v(-.19 if witch else -.278, .106),
+                  '301c2c' if witch else '302535' if elite else '2b2527',
+                  BLOOD if witch else PLATE, .168 if witch else .238)
         for s in SIDES:
             for i in range(2 if witch else 3):
                 a = v(.115-.064*i, .555, (.04+.047*i)*s)
@@ -367,21 +368,12 @@ def witch(m, elite):
             d = v(-.145, .099-.058*i, .087*s) if elite else v(-.103, .045-.042*i, .051*s)
             m.vane(chest, a, a+d, .043, Z*s, SLATE, INK, METAL, .59)
         active = elite or s == 1
-        arm = m.bone('Cast' if active else 'Shield', chest, shoulder(s), s)
-        hand = v(.333, .88+.037*s, .272*s) if active else v(.042, .474, s*.225)
-        grip = sleeve(m, s, arm, v(.105 if active else -.079, .666, .248*s), hand, None, elite, active)
-        if active:
-            centre = hand+v(.067, .082)
-            if m.detail:
-                fine.shadow_spell(m, grip, centre, s)
-            for j in range(2):
-                drift = .0008 if m.detail else .002
-                points = [centre+v(.037*cos(1.13*i+j*2.7)-drift*i*i, .026*i-.059, .042*sin(1.13*i+j*2.7))
-                          for i in range(7)]
-                curve(m, grip, VIOLET, points, [.006, .01, .015, .012, .013, .008, .001],
-                      4, LIGHT, IRIS)
-            if s == 1:
-                muzzle(m, grip, centre+.092*X)
+        arm = m.bone('Throw' if active else 'Shield', chest, shoulder(s), s)
+        elbow = v(-.031 if active else -.079, .666, .248*s)
+        hand = v(.099 if active else .042, .474, s*.238)
+        grip = sleeve(m, s, arm, elbow, hand, None, elite, active)
+        if s == 1:
+            muzzle(m, grip, hand+.097*unit(hand-elbow))
 
 
 def medusa(m, elite):

@@ -191,10 +191,12 @@ that runs past its cell's edge is cut off there and never enters the other cell.
 labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a vampire nobleman, a pale gaunt man gone
 feral, black hair falling loose and wild, pointed ears, red eyes and a snarling mouth of long bared fangs, standing upright and
 straight like the vampire lord, feet planted, shoulders only slightly hunched, head thrust a little forward, never crouching or
-lunging; both hands held low at his sides with fingers curled like claws, long curved black nails like talons, a black cape with a tall
-stiff collar lined in red, a dark doublet with a ruffled collar, no wings, no bat-wing cloak; 2 the same creature as the one to its
+lunging; both hands held low at his sides with fingers curled like claws, long curved black nails like talons, a charcoal cape
+hanging straight to mid-calf with a tall stiff collar and crimson lining, a dark doublet with a ruffled collar, no wings, no
+bat-wing cloak; 2 the same creature as the one to its
 left, clearly upgraded and told apart at a glance: the same face and build but more ornate and richer in colour: a vampire lord, silver
-hair, a tarnished iron crown, a black and deep red coat embroidered in dark red, a red-lined cape hanging from the shoulders, standing
+hair, a tarnished iron crown, a black and deep red coat embroidered in dark red, a narrow red velvet cape hanging straight to the
+ankles with a fine gold border, standing
 tall and composed, a long two-handed greatsword of dark steel with a black cross-guard and a red jewel in the pommel held upright
 before him, point resting on the ground, both hands on the long hilt, no wings
 ```
@@ -225,10 +227,12 @@ about 4 % margin under its feet and its head inside the cell, both at the same s
 that runs past its cell's edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no
 labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a dark knight, an undead rider in full black
 plate armour, deep black lacquered steel with dull highlights, not grey and not rusted, a closed black helm with a narrow visor and a
-faint cold glow in the slit, no face, no skull and no bone showing, a black cape, a long black lance, riding a black undead warhorse
+faint cold glow in the slit, no face, no skull and no bone showing, a charcoal riding cloak hanging close beside the stirrup, a
+long black sword, riding a black undead warhorse
 with dark rotting hide, a ragged black mane and glowing eyes, no exposed horse skeleton; 2 the same creature as the one to its left,
 clearly upgraded and told apart at a glance: the same build but larger, heavier armed and more ornate: a death knight, the same black
-plate, heavier, with spiked black pauldrons and a horned black helm, a blood-red cape and red trim on the armour, a black greatsword,
+plate, heavier, with spiked black pauldrons and a horned black helm, a crimson riding cloak falling beside the saddle clear of the
+horse’s tail and red trim on the armour, a black greatsword,
 the horse barded in black iron with cold cyan fire in its eyes; still no face and no skull showing
 ```
 
@@ -258,18 +262,17 @@ about 4 % margin under its feet and its head inside the cell, both at the same s
 that runs past its cell's edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no
 labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a lich, a tall gaunt skeleton of a dead
 sorcerer, a bare grinning skull with a dim cold cyan glow deep in each eye socket, soft and not too bright, a thin coronet of tarnished
-silver around the skull, no hood; a long tattered robe of black and faded slate-blue cloth hanging from the shoulders and falling into
-ragged strips below the knees, open down the front to show the bare ribcage and spine, a stiff mantle over the shoulders with a tall
+silver around the skull, no hood; a narrow slate-blue cloak hanging behind the bony arms with a frayed hem above the feet, a dark
+tattered robe, open down the front to show the bare ribcage and spine, a stiff mantle over the shoulders with a tall
 pointed collar rising behind the skull, a belt of old iron chain hung with small bones and a few tarnished silver clasps, bony feet
 showing under the ragged hem; a tall staff of dark twisted wood topped with a small horned skull; the free hand empty and bony, held
 open at its side, no mist, fire or glow on the hand; 2 the same creature as the one to its left, clearly upgraded and told apart at a
-glance: the same skull and build but more ornate and richer in colour: an arch lich, the same dim cyan glow in the eye sockets, a tall
-crown of tarnished gold with a fan of long dark iron spikes rising behind the skull like a dark halo, the same amount of cloth and the
-same cut of robe as the lich, just as broad and full in the shoulders and body, never thinner or skinnier than the lich: the same long
-tattered robe falling into ragged strips below the knees with the same wide sleeves, now of dark maroon and black, the maroon deep and
-dark like dried blood, never bright red, with thin tarnished gold edging, open down the front to show the ribcage with a faint cyan
+glance: the same skull and build but more ornate and richer in colour: an arch lich, the same dim cyan glow in the eye sockets, an
+ivory crown-helmet with cheek guards, short pointed bronze arches, a raised central arch and a teal diamond at the brow, bare jaw
+and no spike fan, a straight ankle-length burgundy cloak with fine tarnished gold edging behind the bare skeletal arms, a tattered
+dark maroon and black robe, open down the front to show the ribcage with a faint cyan
 glow inside it, the same stiff shoulder mantle set with jagged spurs of bone, a tall collar behind the head, a long staff of black iron
-ending in a bony claw that grips a glowing cyan gem, a small cloud of cold cyan death mist in the free hand. Both bony and skeletal
+ending in a bony claw that grips a glowing cyan gem, the free hand relaxed and empty. Both bony and skeletal
 under worn, tattered sorcerer's robes, ancient and sinister rather than clean or regal, no haze or halo of light around either figure
 ```
 
@@ -368,7 +371,7 @@ sorcery outlived its flesh: two long necks rising from the shoulders, each endin
 visible side by side and snarling, a skeleton of old blackened and grey bone held together by cold cyan light, scraps of dried dark
 hide hanging from the ribs and the torn wing membranes, a tall crown of rusted iron and bone horns on each skull, tattered black robes
 of a sorcerer draped over the shoulders and spine, a cracked phylactery gem glowing cyan inside the rib cage, rune-carved bones, cyan
-witch-fire in the eye sockets of both skulls and a faint cold mist pouring from both open jaws; larger, darker and more regal than any
+witch-fire in the eye sockets of both skulls and both jaws at rest; larger, darker and more regal than any
 bone or ghost dragon
 ```
 

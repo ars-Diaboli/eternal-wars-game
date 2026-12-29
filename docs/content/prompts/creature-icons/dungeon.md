@@ -93,10 +93,12 @@ cold, elegant, patient. 2 separate icons side by side in one row, each alone in 
 creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same
 scale and with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell.
 No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right:
-1 a medusa archer with green scales, hair of small snakes and a long serpent tail, bare-headed, drawing a short recurved bow of black
-horn with an arrow on the string, a quiver at her hip, no blade, eyes glowing faint violet; 2 the same creature as the one to its left,
+1 a medusa archer with green scales, hair of small snakes and a long serpent tail, bare-headed, holding a short recurved bow of
+black horn upright and an arrow at her hip, a quiver at her hip, no blade, eyes glowing faint violet; 2 the same creature as the
+one to its left,
 clearly upgraded and told apart at a glance: the same face and build but larger, heavier armed, more ornate and richer in colour: pale
-diseased scales, the hair-snakes dripping venom, a longer recurved bow of bone and silver drawn to the cheek, a full quiver, the snake
+diseased scales, coiled hair-snakes, a longer undrawn bow of bone and silver in one hand and a lowered arrow in the other, a full
+quiver, the snake
 hair bare with no hood, veil or cloth over the head
 ```
 
@@ -190,12 +192,13 @@ No grid lines, no borders, no frames, no text, no labels, no numbers. Transparen
 face with high cheekbones, black lips and narrow glowing violet eyes, long white hair pulled up into a high tail, close-fitting armour
 of black lacquered leather moulded to the body with thin silver edges, a ribbed corset, a high blade-like collar, small angular
 pauldrons, long split panels of dark crimson and black cloth hanging from the belt to the ankles over fitted black leggings, tall
-pointed black boots, long black gloves, one hand thrust forward with a coil of violet shadow between her clawed fingers, no orb, no
+pointed black boots, long black gloves, her empty hands resting at her sides, no orb, no
 staff, no frills, ruffles or layered skirts; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance:
 the same face and build but larger, heavier armed, more ornate and richer in colour: the same young face, never old, no wrinkles; a
 tall angular headdress of black steel blades fanning up and back from her brow, heavier black-and-silver armour with long curved spikes
-on the shoulders, a long black cape lined in dark crimson trailing behind her, the same narrow split cloth panels and fitted
-silhouette, never a wide gown, both hands raised with violet shadow streaming from them, violet glowing eyes. Both in a sleek, bold,
+on the shoulders, a narrow black cape lined in dark crimson hanging down her back to the ankles, the same narrow split cloth
+panels and fitted
+silhouette, never a wide gown, her arms relaxed and hands empty, violet glowing eyes. Both in a sleek, bold,
 stylised game-art look: hard angular shapes, blades and spikes, black and dark crimson with violet magic, menacing and warlike rather
 than gothic or regal
 ```

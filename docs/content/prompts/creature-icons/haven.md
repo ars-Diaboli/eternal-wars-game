@@ -31,7 +31,8 @@ Transparent background, PNG with alpha. The icons, left to right: 1 a human medi
 levy wearing a dented kettle helmet and a belted sand-coloured tunic over chainmail. Show the mail sleeves and skirt, a small ochre
 sun on the chest and a faded blue hem. No plate armour. Hold a single straight arming sword low beside a round wooden shield with an
 iron rim and boss. The one-handed sword has a crossguard and a blade as long as his arm. On the right give the Crusader a wide
-stance. Raise his sword above his head and carry a tall pointed kite shield painted off-white with a gold sun. Show the brass sun
+stance. Point his sword down and to the side and carry a tall pointed kite shield painted off-white with a gold sun. Show the
+brass sun
 on the brow of his polished steel helmet, brass-edged plate over mail and an off-white surcoat with sky-blue trim.
 ```
 
@@ -127,8 +128,8 @@ alone in its own equal upright cell 2 wide by 3 tall, the creature standing in t
 its feet and its head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its cell's
 edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
 Transparent background, PNG with alpha. First a human Archer in a brown leather cap and belted sand-coloured tunic over chainmail.
-Show the mail sleeves and skirt, a small ochre sun and faded blue hem. No plate armour. He draws a tall
-English longbow of yew with an arrow on the string and a quiver of goose-feathered arrows at the hip. On the right the Marksman
+Show the mail sleeves and skirt, a small ochre sun and faded blue hem. No plate armour. He holds a tall undrawn English longbow of
+yew with a loose arrow angled down and a quiver of goose-feathered arrows at the hip. On the right the Marksman
 stands at rest with a steel crossbow held diagonally across his torso. Leave the stock, steel limbs and triangular string clearly
 visible. Two spare bolts at the hip, a brass-rimmed kettle helmet, riveted chestnut brigandine with a brass sun over mail and an
 off-white tunic with a broad blue hem.
@@ -228,8 +229,10 @@ Transparent background, PNG with alpha. The icons, left to right: Both wear clos
 shows on either of them, only a dark eye slit. 1 a knight in plain steel plate on a stationary grey horse barded in mail, a closed great helm, a
 long wooden lance about three times his height held upright, its shaft reaching down past the horse's shoulder and its steel head
 rising out of the top of the cell; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same
-build in gilded plate leaning forward over a galloping white horse. The off-white caparison with its gold sun and blue border streams
-behind. A brass sun crest crowns the closed helmet. Lower the lance for the charge so it extends beyond the right edge of the cell.
+build in gilded plate sitting upright on a stationary white horse. The off-white caparison with its gold sun and blue border hangs
+in heavy folds. A brass sun crest crowns the closed helmet. Carry the lance at a shallow downward angle so it extends beyond the
+right edge of
+the cell.
 ```
 
 | # | File |
@@ -264,7 +267,8 @@ great helm with a narrow eye slit, a huge two-handed zweihander sword as tall as
 on the blade above it, held vertically in both hands, a sun etched on the breastplate; 2 the same creature as the one to its
 left, clearly upgraded and told apart at a glance: the same build but larger, heavier armed, more ornate and richer in colour: the same
 full plate with gilded edges and a white plume on the closed great helm, no fire, no brazier and no flame anywhere, the same huge
-zweihander with a gilded guard raised diagonally. Step into a long stride with the plume and split blue-lined cloth streaming behind.
+zweihander with a gilded guard held diagonally across the chest. Plant both feet and let the plume and blue-lined cloth hang
+naturally.
 ```
 
 | # | File |
@@ -299,7 +303,8 @@ with a gold sun-shaped head and one pair of swept amber wings. Keep the fiery li
 between the crest and wings. 2 the same creature as the one to its left, clearly upgraded and told apart at a
 glance: larger, heavier armed, more ornate and richer in colour: now an archangel, a towering powerful male angel with a strong bare
 face, long fair hair and a stern gaze, ornate gold plate armour over white cloth, gold greaves and a short white skirt of armoured
-strips, a raised greatsword with holy fire along the blade and the other palm extended. One pair of wings only, never more than two
+strips, a plain steel greatsword held diagonally at waist height and the free hand relaxed. One pair of wings only, never more
+than two
 wings: huge white feathered wings of a real great bird, rooted at the shoulder blades, spread wide and higher than the head, each wing
 longer than the body, layered coverts and long primary feathers, real weight and shadow in them
 ```

@@ -351,7 +351,9 @@ def cloth_panel(m,b,rows,paint,trim,frayed=False,body=False,braid=False):
                     scroll.append(p+.005*out+(.58+.23*s*sin(tau*i/12))*(q-p))
                 path(m,b,scroll,.00165,trim,13,6,1,GOLD)
         if braid:
-            for i in range(3,n-2,6 if wail else 4):
+            # Space the gilt flowers farther apart along the narrower red panels.
+            spacing = 10 if m.name=='magic-elemental' else 6 if wail else 4
+            for i in range(3,n-2,spacing):
                 p = m.xyz[start+i+n+1]
                 up = unit(m.xyz[start+i+2*(n+1)]-p)
                 right = unit(m.xyz[start+i+n+2]-p)
@@ -558,14 +560,21 @@ def vestments(m,j):
                 (.154,-.037,.213,.231,0),(.304,-.013,.177,.211,0),(.494,-.01,.14,.164,0),
                 (.634,0,.117,.141,0),(.805,.003,.125,.166,0),(.913,0,.121,.156,0),
                 (.967,0,.081,.087,0)],cloth,cloth,body=True)
-    if mage or ghost:
+    if mage:
+        cloth_panel(m,cape,[(.094,-.054,.262,.275,1.06),(.153,-.049,.245,.263,1.04),
+              (.29,-.028,.217,.245,1.01),(.526,-.025,.18,.209,.91),
+              (.785,-.014,.166,.202,.63),(.91,0,.155,.191,.19),(.99,0,.104,.112,.12)],
+              trim,border,braid=True)
+    elif ghost:
         cloth_panel(m,cape,[(.012,-.196,.401,.352,.74),(.11,-.139,.337,.329,.76),
               (.29,-.091,.262,.275,.76),(.526,-.063,.206,.246,.65),
               (.785,-.014,.183,.22,.46),(.91,0,.155,.191,.19),(.99,0,.104,.112,.12)],
-              cloth if ghost else trim,border,frayed=ghost,braid=mage)
+              cloth,border,frayed=True)
     for i in range(2):
-        cloth_panel(m,cape,[(.621+.104*i,-.041,.214,.312+.01*i,.73-.14*i),
-              (.728+.081*i,-.031,.207,.28,.59-.11*i),(.814+.054*i,-.014,.194,.258,.36),
+        width = .254 if mage else .312
+        cloth_panel(m,cape,[(.621+.104*i,-.041,.214,width+.01*i,.73-.14*i),
+              (.728+.081*i,-.031,.207,.238 if mage else .28,.59-.11*i),
+              (.814+.054*i,-.014,.194,.228 if mage else .258,.36),
               (.896+.023*i,-.009,.173,.219,.24),(.943+.021*i,0,.134,.173,.15),
               (.978+.018*i,0,.118,.128,.09)],cloth if ghost else trim,border,
               frayed=ghost,braid=not ghost or wail)
@@ -737,29 +746,6 @@ def embers(m,b,root,size,n,phase=0):
                     strand.append(p+r*(off*.71+curl*j)+drift-X*size*t*t*.14)
                 path(m,b,strand,np.array(radii)*(.44 if j>0 else .15),
                      'ffd357',LIGHT,7,2,'ec3f0b',.58)
-        if k%2==0:
-            strand = [p+r*(off+.32*curl) for p,r in zip(pts,radii)]
-            path(m,b,strand,np.array(radii)*.126,IVORY,LIGHT,5,1,'ff6506')
-
-
-def flash(m,b,p,q,hue,seed,size=.005):
-    """A streamer that forks twice, with a bright line at the centre."""
-    d = unit(q-p)
-    u = unit(np.cross(d,X if abs(d[0])<.87 else Z))
-    w = np.cross(d,u)
-    line = []
-    for i,t in enumerate(np.linspace(0,1,21)):
-        k = i*4.77+seed
-        line.append((1-t)*p+t*q+size*(.17+2.7*sin(3.14*t))*
-                    (u*(sin(k*.13)+.29*sin(k*2))+w*(.54*cos(k*.73)+.21*cos(k*4))))
-    widths = size*(.04+np.sin(np.linspace(.1,3.01,21)))
-    path(m,b,line,widths,hue,LIGHT,6,1,'ffeaae' if hue=='ffb42c' else 'ebfaff')
-    for i in (6,13):
-        g = line[i]
-        side = 1 if i==6 else -1
-        fork = [g+size*(d*(13*t+sin(11*t))+side*u*(9*t+.8*sin(7*t))+
-                w*sin(18*t)*.76) for t in np.linspace(0,1,10)]
-        path(m,b,fork,size*np.linspace(.56,.05,10),hue,LIGHT,5,1)
 
 
 def swirl(m,b,c,size,seed,kind):
@@ -1138,8 +1124,6 @@ def contours(m,b,p,q,r,kind,paint,lit,finish,lower=False):
                 seam.append(p+t*(q-p)+r*factor*(u*cos(a)+w*sin(a)))
             path(m,b,seam,.004 if not charged else .006,'5893ff' if charged else
                  'ffba17' if kind=='fire' else '774397',LIGHT,7,2)
-            if charged and lower:
-                flash(m,b,seam[7],seam[-1]+.067*w,'66adff',i,.0029)
     if kind in ('air','water','storm'):
         for i in range(7):
             a = i*tau/7
@@ -1561,26 +1545,6 @@ def incarnate(m,j):
                      c+v(.132,-.016,.063*s)],[.0007,.0038,.0006],glow,LIGHT,10,5)
         else:
             fingers(m,hand,palm,s,lit,finish,min(.061,t*.69),open_hand=kind=='efreet')
-        if spectral or hot or kind=='efreet':
-            p = v(r*.76,h-.095,.61*r*s)
-            if spectral:
-                for i in range(4):
-                    target = p+v(.008,.028*i-.049,.124*s)
-                    flash(m,chest,v(.179,h-.098),target,glow,i*7,.0019)
-                for k in range(3):
-                    g = b+side*.086+v(.04,-.062*k)
-                    flash(m,hand,g,g+v(.03,.129,.034*s),glow,k,.0027)
-                # Curved fragments of the ancient armillary surround the arm,
-                # each accompanied by minute slivers of the same broken metal.
-                for k in range(3):
-                    q = a+v(-.082,.071-.194*k,s*.115)
-                    arc = [q+v(.063*sin(t),.056*cos(t),s*.041*sin(t))
-                           for t in np.linspace(-.73,.74,12)]
-                    path(m,arm,arc,[.001+.009*sin(i*3.14/11) for i in range(12)],
-                         'a18d6a',13,8,2,'6d5f48',.6)
-                    for i in (0,8):
-                        p0 = arc[i]+v(.013,.006,s*.008)
-                        m.spike(arm,'8f744c',p0,p0+.012*Y,.005,13,6)
         if kind=='efreet':
             chain = j['Censer'+suffix]
             p = m.joints[chain][2]
@@ -1612,10 +1576,6 @@ def incarnate(m,j):
                 hoop(m,chain,p-Y*(.097+.041*i),Y,X if i%2 else Z,.028,.006,BRONZE,13,19)
                 if i%2==0:
                     bulb(m,chain,p-Y*(.093+.041*i)-.028*X,.008,GOLD,13,9)
-        if kind=='storm':
-            flash(m,chest,v(.153,h-.03),a+.117*X,glow,7*s,.006)
-            flash(m,arm,a+.117*X,b+.108*X,glow,9*s,.006)
-            flash(m,hand,b+.108*X,palm+.059*X,glow,11*s,.005)
         if hot:
             embers(m,hand,palm-.031*Y,.188,7)
         if kind=='water':
@@ -1623,12 +1583,9 @@ def incarnate(m,j):
                 angle = tau*i/9
                 p = a+.144*v(cos(angle),.21,sin(angle))
                 swirl(m,arm,p,.096,3*i+7,kind)
-                bulb(m,hand,palm+v(.014*i,-.18-.062*sin(i*3),.043*s*cos(i)),
-                     .006+.009*cos(i)**2,'7fdfde',15,10)
     p = v(1.28*r,h-.077)
     if kind in ('water','storm','ice'):
-        # A submerged beacon shines through the current. On the storm form
-        # the same centre feeds branching forks that cross the cloud bank.
+        # Keep the inset core as a solid landmark in the rolling surface.
         p = v(.236 if kind!='ice' else .219,h-.048)
         m.loft(chest,lit,[(p-.175*X,.121,.118,paint),(p-.067*X,.111,.094),
                (p-.013*X,.089,.073),(p,.074,.048,glow)],12,finish,X,Y,smooth=3)
@@ -1637,11 +1594,7 @@ def incarnate(m,j):
         for s in SIDES:
             path(m,chest,[p-.092*Y,p+v(.004,0,.068*s),p+.092*Y],
                  [.002,.007,.002],glow,LIGHT,7,3)
-            if kind=='storm':
-                flash(m,chest,p,v(.192,.926,.332*s),glow,37*s,.005)
-                flash(m,chest,p,v(.184,.671,.29*s),glow,19*s,.006)
-                flash(m,chest,p,v(.191,.541,.123*s),glow,7*s,.004)
-            elif kind=='water':
+            if kind=='water':
                 for i in range(3):
                     path(m,chest,[p-.04*i*Y,p+v(-.028,.016-.025*i,.098*s),
                          p+v(-.083,.062-.029*i,.168*s),p+v(-.167,.067-.041*i,.252*s)],
@@ -1695,10 +1648,10 @@ def horn(m,b,p,s,h,r,sweep):
 def artillery(m,j):
     large = m.name=='magog'
     chest,head,jaw = j['Spine_C'],j['Skull_C'],j['Jaw_C']
-    throw = j['Cast_C' if large else 'Prayer_C']
+    from .conflux import thrower_arm
+    throw = j['Throw_C']
     paint,lit = ('73211e','a6382b') if large else ('923121','bd5033')
     shade = '501d1b'
-    ball = m.joints[j['Grip_C_muzzle']][2]
     # High humped spine flowing into the short neck.
     bulb(m,0,v(-.096,.399),(.144,.105,.139),paint,10,26)
     first = len(m.xyz)
@@ -1835,41 +1788,25 @@ def artillery(m,j):
             path(m,shin,[p,p+v(.024,0,.009*k),p+v(.042,-.011,.016*k),p+v(.053,-.037,.019*k)],
                  [.022,.017,.011,.001],'774533',16,12,4,'e0b389')
         a = v(.012,.758,s*.146)
-        elbow = v(.151,.553,s*.241) if large or s<0 else v(-.218,.693,.267)
-        hold = large or s>0
-        hand = ball+v(-.046,-.074,s*(.11 if large else 0)) if hold else v(.356,.434,-.296)
-        arm = throw if hold else j['UpperArm_L']
+        elbow,hand = thrower_arm(s,large)
+        arm = throw if large or s>0 else j['UpperArm_L']
         bulb(m,arm,a,(.077,.081,.075),paint,10,24)
         contours(m,arm,a,elbow,.067,'demon',paint,lit,10)
         contours(m,arm,elbow,hand,.049,'demon',paint,lit,10)
         bulb(m,arm,hand,(.052,.045,.038),paint)
         for k in range(5):
-            if hold:
-                # The thumb and fingers curl around opposite sides of the actual
-                # projectile, sharing its release joint without moving its pivot.
-                radius = .127 if large else .079
-                axis = unit(hand-ball)
-                across = unit(np.cross(axis,X))
-                tangent = np.cross(across,axis)
-                delta = (k-1.5)*.37
-                finger = (cos(delta)*tangent+sin(delta)*across) if k<4 else -.7*tangent-.71*across
-                span = 1.21-.06*abs(k-1.5)
-                line = [hand+.017*finger]
-                for a in (.28,.61,.90,1.14):
-                    ang = a*span
-                    line.append(ball+(radius+.011)*(cos(ang)*axis+sin(ang)*finger))
-                tip = line[-1]+.028*(cos(ang)*finger-sin(ang)*axis)
-            else:
-                d = v(cos((k-2)*.32),sin((k-2)*.32),0)
-                p = hand+.034*d
-                reach = .118-.009*abs(k-2)
-                line = [p,p+.21*reach*d,p+.5*reach*d,p+.86*reach*d-.018*Y,
-                        p+reach*d-.052*Y]
-                tip = line[-1]-v(.017,.041,.013*s)
+            # Relaxed hooked claws, with the shorter thumb rotated inwards.
+            angle = -.72+.289*(k-1.5)
+            d = v(cos(angle),sin(angle),0) if k<4 else unit(v(.72,.1,-s*.59))
+            p = hand+.034*d
+            reach = .118-.009*abs(k-2)
+            line = [p,p+.21*reach*d,p+.5*reach*d,p+.86*reach*d-.018*Y,
+                    p+reach*d-.052*Y]
+            tip = line[-1]-v(.017,.041,.013*s)
             path(m,arm,line,[.019,.016,.014,.011,.008],paint,10,14,5,lit)
             # Paired sinews ridge the backs of the fingers where they meet
             # the palm. Bend all five with the thrower's projectile joint.
-            outside = unit(hand-ball) if hold else s*Z
+            outside = s*Z
             for edge in SIDES:
                 across = unit(np.cross(line[2]-line[0],outside))
                 tendon = [p+r*(.9*outside+.38*edge*across)
@@ -1954,24 +1891,6 @@ def artillery(m,j):
             m.tris.extend([(start,start+k+1,start+k),(last,last+k,last+k+1)])
         if i%2:
             path(m,0,[p+.009*d for p in line],.0017,'8b6441',7,5,1,'523024')
-    r = .127 if large else .079
-    bulb(m,throw,ball,r,'ff9816',LIGHT,32)
-    # Flames sweep around the cupped palm and lash outwards toward the shot.
-    # Limit the highest tongues near the Magog's lower jaw.
-    embers(m,throw,ball-.52*r*Y,r*(1.55 if large else 2.45),15)
-    for i in range(17):
-        line = []
-        for t in np.linspace(0,1,16):
-            a = 2.4*i+1.6*t+.31*sin(t*7+i)
-            d = v(cos(a),0,sin(a))
-            q = ball+r*(d*(.82+.26*sin(t*3.14))+(.02+.39*t)*X+(1.45*t-.6)*Y)
-            line.append(q+r*t*t*v(.27*sin(2*i),.31*sin(i),.42*sin(i+6*t)))
-        widths = .0004+r*(.022+.101*sin(i*7)**2)*np.sin(np.linspace(.03,3.14,16))**1.31
-        path(m,throw,line,widths,'ffe8a3',LIGHT,7,1,'ff3b0a',.58)
-    for k in range(8):
-        line = [ball+r*v(cos(t)*sin(u),-cos(u),sin(t)*sin(u))
-                for u in np.linspace(.1,2.95,30) for t in (tau*k/8+u*1.41,)]
-        path(m,throw,line,.006,'ffe783',LIGHT,7,2,'fc5006')
 
 
 def hatchling(m,b,p,d):

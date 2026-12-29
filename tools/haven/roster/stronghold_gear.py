@@ -9,6 +9,14 @@ from skin import (BELT, BOOT, BRONZE, CLOTH, DARK, FUR, IVORY, LINEN, METAL, SID
                   STEEL, X, Y, Z, blend, unit, v)
 
 
+def riding_cape(t,u):
+    """The cloth drops from the withers and settles onto the croup."""
+    drop = .314*(1-(1-t)**3)-.021*t**4
+    fold = (.016-.007*t)*sin(11*u+3*t)+.006*cos(24*u-4*t)
+    return v(.209-.618*t+.056*t*u*u,1.022-drop-(.077+.039*t)*u*u+fold,
+             u*(.186+.017*t))
+
+
 def leather(m, bone, at, dye, lining, steps=14, cols=26, thick=.004, mat=LEATHER):
     """A closed flexible panel. Along is shoulder to hem, across is -1 to 1."""
     start = len(m.xyz)
@@ -257,12 +265,10 @@ def tack(m, joints):
             trail(m,rider,[(p,.026,BOOT),(.5*(p+q)-.033*X,.031,'805032'),
                   (q,.022,'76492a')],LEATHER,12,4)
     if chief:
-        # Gold piping follows the points of the windblown mantle.
+        # Trace the same drape as the velvet, just above the surface.
         mantle,_ = joints['Mantle_C']
         def cape(t,u):
-            y = 1.022-.18*t-(.077+.093*t)*u*u
-            y += (.018+.019*t)*sin(11*u+3*t)+.06*sin(6*t)
-            return v(.209-.76*t,y+.007,u*(.186+.152*t))
+            return riding_cape(t,u)+.004*Y
         for s in SIDES:
             for u in (.88,.975):
                 trail(m,mantle,[(cape(t,s*u),.005,'d09741') for t in np.linspace(.035,.985,24)],

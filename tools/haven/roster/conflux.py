@@ -156,18 +156,11 @@ def fire(m, bone, p, scale, count):
                4,LIGHT if i%3==1 else CLOTH,across=unit(v(cos(a),0,sin(a))))
 
 
-def fireball(m, bone, p, scale, count):
-    # Keep the demon throwers' compact fan clear of the muzzle.
-    for i in range(count):
-        a = i*tau/count
-        points = []
-        for j in range(6):
-            t = j/5
-            turn = a+1.5*t
-            sweep = .065*sin(6*t+a)-.167*t*t
-            points.append(p+scale*v(sweep+.056*cos(turn),(.13+.056*(i%3))*t,.067*sin(turn)))
-        strand(m,bone,'ff6c08' if i%2 else 'ffb725',points,
-               np.array([.032,.04,.031,.019,.012,.001])*scale,4,LIGHT if i%3 else CLOTH)
+def thrower_arm(s, large):
+    # Both hands stay below the ribcage until release, with staggered claws.
+    elbow = v(.018 if s>0 else .094, .535, s*.246)
+    hand = v(.203 if s>0 else .306, .361 if s>0 else .405, s*(.295 if large else .263))
+    return elbow, hand
 
 
 def vortex(m, chest, paint, ridge, smoke=False):
@@ -271,13 +264,6 @@ def muscle(m,joint,a,b,r,paint,edge,finish):
     m.loft(joint,paint,[(a,.88*r,.84*r),(.73*a+.27*b,1.08*r,r,edge),
                          (.45*a+.55*b,.92*r,.88*r),(.17*a+.83*b,.69*r,.68*r),
                          (b,.55*r,.54*r)],n,finish,axis=axis,across=Z)
-
-
-def lightning(m, bone, a, b, paint, radius=.012):
-    d = unit(b-a)
-    side = unit(np.cross(d, Z if abs(d[2]) < .9 else X))
-    strand(m, bone, paint, [a, .68*a+.32*b+.043*side, (a+b)/2-.031*side,
-                            .36*a+.64*b+.028*side, b], [radius*k for k in (.4,1,.72,.92,.19)], 4, LIGHT)
 
 
 def glacier(m, bone, c, r):
@@ -471,12 +457,6 @@ def spirit(name):
                     p = v(.03,.94-.054*j,.089*s)
                     strand(m,chest,edge,[p,p+v(-.134,.034),p+v(-.207,.009),p+v(-.222,-.039),
                            p+v(-.176,-.068),p+v(-.152,-.036)],[.031,.032,.024,.016,.009,.002],5)
-    if kind=='storm':
-        for s in SIDES:
-            a = v(.248,h-.071,s*.044)
-            b = v(.123,h+.034,s*.197)
-            lightning(m,chest,a,b,'ffdf81',.009)
-            lightning(m,chest,b,v(.073,h-.092,s*.31),'ffdf81',.007)
     if energy or kind=='efreet' or firebody:
         for s in SIDES:
             a = v(.047,h-.071,s*.034)
@@ -578,11 +558,6 @@ def spirit(name):
         if kind=='efreet':
             m.loft(arm,paint,[(a-.098*Y,.063,.078),(a-.008*Y,.113,.11,edge),
                    (a+.067*Y,.092,.081),(a+.1*Y,.046,.039)],9,10)
-        if kind in ('storm','energy'):
-            for joint,start,end in ((arm,a,b),(hand,b,d),(chest,v(r*1.22,h-.07),a)):
-                off = (side+.84*X)*.65*t
-                lightning(m,joint,start+off,end+off,light)
-                lightning(m,joint,start+off,(start+end)/2+1.6*off,light,.008)
         if kind=='efreet':
             m.loft(chest,paint,[(v(.092,h-.153,s*.092),.051,.074),
                    (v(.111,h-.121,s*.097),.073,.089,edge),
@@ -602,14 +577,6 @@ def spirit(name):
         if energy:
             for joint,start,end in ((arm,a,b),(hand,b,d),(chest,v(.113,.571),a)):
                 stream(m,joint,start,end,t*.84,paint,edge,2,finish)
-                for i in range(2):
-                    u = .46*i
-                    p = (1-u)*start+u*end+.074*(cos(i*4)*X+sin(i*4)*side)
-                    m.oval(joint,light,p,(.011,.013,.011),5,LIGHT)
-                if kind=='energy':
-                    lightning(m,joint,start+side*.067,end+side*.118,'5698ff')
-                else:
-                    lightning(m,joint,start+side*.067,end+side*.094,'8855c4',.006)
         if kind=='efreet':
             p = .34*b+.66*d
             along = unit(d-b)
@@ -739,9 +706,9 @@ def shroud(name):
     else:
         velvet(m,chest,cloth)
     if magic:
-        drape(m,cape,trim,border,[(.008,-.124,.43,.439,.764),(.068,-.101,.363,.389,.72),
-              (.29,-.06,.253,.313,.68),(.62,-.037,.21,.274,.65),(.83,-.014,.193,.249,.42),
-              (.936,0,.173,.206,.24),(.982,0,.113,.125,.19)],57)
+        drape(m,cape,trim,border,[(.094,-.054,.262,.275,1.06),(.153,-.049,.245,.263,1.04),
+              (.29,-.028,.217,.245,1.01),(.526,-.025,.18,.209,.91),
+              (.785,-.014,.166,.202,.63),(.91,0,.155,.191,.19),(.99,0,.104,.112,.12)],57)
     if not ghost:
         for j in range(2):
             drape(m,cape,trim,border,[(.641+j*.097,-.031,.221,.313+j*.018,.8-.19*j),
@@ -935,9 +902,7 @@ def firethrower(name):
         m.spike(head if i<2 else chest,'693427',a,a+v(-.114,.117 if large else .086),.029,10)
     if large:
         m.tube(chest,BRONZE,v(.075,.802),v(.117,.858),.155,.157,10,METAL)
-    ball = v(.441,.591) if large else v(-.081,.949,.344)
-    # Both hands pivot around the same point to keep the large fireball cupped.
-    throw = m.bone('Cast' if large else 'Prayer',chest,v(0,.766))
+    throw = m.bone('Throw',chest,v(.012,.758))
     for s in SIDES:
         hip = v(-.087,.411,s*.084)
         knee = v(.071+s*.071,.259,s*.153)
@@ -956,8 +921,7 @@ def firethrower(name):
             strand(m,shin,'b09475',[p-.035*X,p+.003*Y,p+v(.028,-.013,.009*j),p+v(.052,-.049,.016*j)],
                    [.026,.022,.015,.001],4,7)
         a = v(.012,.758,s*.146)
-        b = v(.151,.553,s*.241) if large or s<0 else v(-.218,.693,.267)
-        d = ball+v(-.026,-.059,s*(.113 if large else 0)) if large or s>0 else v(.356,.434,-.296)
+        b,d = thrower_arm(s,large)
         arm = throw if large or s>0 else m.bone('UpperArm',chest,a,s)
         m.oval(arm,paint,a,(.091,.102,.088),7,10)
         muscle(m,arm,a,b,.061,paint,'ad402c',10)
@@ -976,9 +940,8 @@ def firethrower(name):
                    [.017,.015,.011,.002],4,10)
         if large:
             m.tube(arm,BRONZE,.67*b+.33*d,.21*b+.79*d,.061,.055,8,METAL)
-    sphere(m,throw,ball,.123 if large else .083,'ff8c09',sides=9)
-    fireball(m,throw,ball,1.16 if large else .76,6)
-    m.bone('Grip',throw,ball,label='muzzle')
+    _, palm = thrower_arm(1,large)
+    m.bone('Grip',throw,palm+v(.109,-.041),label='muzzle')
     return m
 
 

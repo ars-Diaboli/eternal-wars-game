@@ -13,6 +13,21 @@ imitate another game's creatures.
 3. Generate at the size on the sheet's line, cut the sheet and save each cell as the **File** its table gives (`<File>.png`).
 4. Do not paraphrase a prompt or a subject.
 
+## Resting poses
+
+Use the same resting silhouette in the portrait, combat model and adventure guard. Balance the
+weight over the feet or mount. Keep a natural bend in the elbows, a relaxed grip and a clear view of
+the face. Leave bows undrawn, keep blades clear of the face and carry heavy objects near the body.
+Show a caster's empty hand at rest. Reserve the swing, draw, throw and spell release for animation.
+
+Remove suspended projectiles, lightning bolts, drifting smoke, loose embers, sparks and ice shards.
+Keep the creature's own material, including living flame, a cloud tail or luminous seams in stone.
+Show equipment and posture clearly enough to distinguish upgrades without an effect.
+
+Let long cloaks fall close to the body, ending near the boots. Keep the hands, weapons and feet
+readable. Set riding cloaks against the saddle or along the back of the mount, clear of the tail.
+Use the same fall and border on both skinned models. Check the sides and rear during movement.
+
 ## Negative prompt
 
 **`NEG-CREATURE`** (every creature sheet):
@@ -26,7 +41,7 @@ smooth airbrushed gradients, oversaturated colours, candy colours, background sc
 the cell's edge, a man-sized creature's feet cut off, the body drawn smaller to fit a weapon, tail or wings inside the cell, a giant
 creature drawn small, a riderless mount where a rider is asked for, monster-toy look, friendly expression, modern clothes, real-world symbols, another
 game's creature design, faded colours, washed out, low contrast, desaturated, hazy, glow, aura, mist or haze around the figure, grey cast, muddy colours, sci-fi, robot, mecha,
-upgrade identical to its base
+upgrade identical to its base, mid-attack pose, spell effects, lightning bolts, smoke trails, floating sparks, ice balls, fireballs
 ```
 
 ## Shared wording
