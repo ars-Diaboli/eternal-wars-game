@@ -18,9 +18,7 @@ float link(vec2 p) {
 }
 
 #include "creature_livery.gdshaderinc"
-#ifdef COMBAT_SURFACE
 #include "portrait_finish.gdshaderinc"
-#endif
 
 void fragment() {
     if (!FRONT_FACING) NORMAL = -NORMAL;
@@ -37,17 +35,14 @@ void fragment() {
     float specular = .32;
     float fill = .082;
     float edge = .56;
-#ifdef COMBAT_SURFACE
-    // Low-detail combat uses this shader without the per-creature sheet.
+    // Both the guard atlas and individual battle sheets are 2048 pixels wide.
     if (textureSize(combat_surface, 0).x == 2048) {
         vec3 ray = mat3(INV_VIEW_MATRIX) * reflect(-VIEW, NORMAL);
         portrait_finish(slot, int(material_id), rest, colour, rim, ray,
                         ALBEDO, reflection, ROUGHNESS, METALLIC, specular, height);
         fill = .055;
         edge = .16;
-    } else
-#endif
-    {
+    } else {
         portrait_surface(slot, int(material_id), rest, colour, NORMAL, VIEW,
                          ALBEDO, reflection, ROUGHNESS, METALLIC, height);
     }

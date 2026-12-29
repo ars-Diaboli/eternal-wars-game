@@ -31,9 +31,35 @@ Apply the [geometry limits](../../docs/technical/geometry.md#authoring-limits) t
 | Radiant Spirit, Seraph | 76 × 65 | 4,000 | 300,000 |
 
 The [guard cap](roster/README.md#fitted-size-and-limits) applies to every travel version.
-The exporter writes all 189 combat meshes under `scenes/battle/detail`
-and keeps the base files for guards. Both use the same bone order, rest positions,
-scale, release sockets and clips.
+The exporter writes all 189 combat meshes under `scenes/battle/detail` and derives
+the adventure guards under `scenes/battle` from those meshes. Both use the same
+bone order, rest positions, scale, release sockets and clips.
+
+## Adventure guards
+
+Budget the complete guard at 2560 × 1440 High, 15 m travel zoom. Use the
+[fitted sizes and travel targets](roster/README.md#fitted-size-and-limits) for
+the imported detail levels. Keep the 2 px² review threshold. At the nearest
+zoom allow up to 10,000 triangles, including weapons, mounts and wings.
+
+[The reducer](guard_mesh.mjs) collapses edges to original vertex samples.
+It gives extra weight to faces, hands, weapons, fangs and heraldry and retains
+the original two-joint skin weights and both paint channels. Check the lowest
+contact point and the silhouette at travel zoom after importing. The map uses
+the same surface regions as combat, packed into one 16 × 14 atlas of 128 px
+tiles. Each tile contains mip 4 of the corresponding combat sheet, indexed
+by the creature's [primary paint slot](panels.csv). Repack it after any change
+to the sheets or palette. Import as linear data with VRAM compression and mipmaps.
+
+To rebuild guards from installed combat assets without resampling the poses,
+run the following commands, then follow [rebuild and review](#rebuild-and-review)
+from the geometry audit onwards.
+
+```powershell
+npm install --prefix tools/haven
+python -B tools/haven/generate.py --guards-only --jobs 4
+python -B tools/haven/guard_textures.py
+```
 
 ## Portrait materials
 
@@ -105,8 +131,9 @@ UV2 carries rest XY or local coordinates on shields, wings, scales, faces and sh
 
 ## Rebuild and review
 
-From the repository root, use Python 3 with NumPy and the project's .NET 10 SDK. The first
-command samples the [motion profiles](#motion) on the actual joints
+From the repository root, use Python 3 with NumPy and Pillow, Node.js with npm
+for the offline reducer, and the project's .NET 10 SDK. The generator samples
+the [motion profiles](#motion) on the actual joints
 for the entire catalogue, checks joints, skin weights and size budgets, then writes the
 [combat scenes](../../src/Godot/EternalWars.Godot.Assets/scenes/battle). Edit the Python
 geometry and pose source before regenerating. Rebuilding replaces edits made directly to the GLBs.
@@ -115,6 +142,7 @@ Use `--jobs 4` to build four pairs in parallel. The exporter holds completed pai
 until the selected set passes validation. Use `--out .shots/rebuilt` to compare files before installing them.
 
 ```powershell
+npm install --prefix tools/haven
 python -B tools/haven/generate.py
 dotnet run --file tools/geometry-audit.cs
 dotnet build EternalWars.sln
@@ -124,6 +152,7 @@ foreach ($app in 'Game','MapEditor','Harness2D') {
 $preview = (Resolve-Path tools/haven/preview.gd).Path
 $out = New-Item -ItemType Directory -Force artifacts/creature-combat
 & $env:GODOT --path src/Apps/EternalWars.Game --script $preview -- $out.FullName
+./tools/smoke-godot.ps1 -NoBuild -Only 'game-adventure-guards-*,editor-adventure-guards'
 ./tools/smoke-godot.ps1 -NoBuild -Only 'game-roster-high-*,game-roster-low-*,game-actor-pursuit-seraph,game-actor-counter-sacred-warrior,game-actor-return-fire,game-actor-crossbow'
 ```
 

@@ -306,6 +306,12 @@ func gallery(actors: Array, info: Array, destination: String) -> bool:
         sheet.add_child(light)
     var mat := ShaderMaterial.new()
     mat.shader = load("res://shared/shaders/battle_creature.gdshader")
+    if not actors[0].has_meta("combat_surface"):
+        var atlas := load("res://shared/textures/guard_surfaces.png") as Texture2D
+        if not atlas or atlas.get_size() != Vector2(2048, 1792):
+            push_error("Missing adventure guard material atlas")
+            return false
+        mat.set_shader_parameter("combat_surface", atlas)
     mat.set_shader_parameter("creature_livery", load("res://shared/textures/creature_livery.png"))
     mat.set_shader_parameter("creature_panels", load("res://shared/textures/creature_panels.png"))
     var labels: Array[Label] = []

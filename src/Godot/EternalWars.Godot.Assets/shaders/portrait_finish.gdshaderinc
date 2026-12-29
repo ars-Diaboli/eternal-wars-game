@@ -1,11 +1,17 @@
-// Detailed combat sheets. Each region has its own texel density.
-// Clamp the coarser of the two mip levels inside the mirrored tile as well.
-vec3 finish_sample(vec2 origin, float side, vec2 st) {
+// A battle sheet occupies the whole texture. Guards share a 16 by 14 atlas
+// of the same sheets at mip 4. Keep both filter levels inside each region.
+vec3 finish_sample(float id, vec2 origin, float side, vec2 st) {
+    vec2 resolution = vec2(textureSize(combat_surface, 0));
+    if (resolution.y == 1792.) {
+        vec2 cell = vec2(mod(id, 16.), floor(id/16.));
+        origin = 128.*cell + origin/16.;
+        side /= 16.;
+    }
     float span = max(length(dFdx(st)), length(dFdy(st)));
     float lod = clamp(log2(max(.01, .64*side*span)), 0., log2(side)-1.);
     float inset = .5*exp2(ceil(lod))/side;
     vec2 uv = clamp(turn_back(st), vec2(inset), vec2(1.-inset));
-    return textureLod(combat_surface, (origin+uv*side)/2048., lod).rgb-.5;
+    return textureLod(combat_surface, (origin+uv*side)/resolution, lod).rgb-.5;
 }
 
 void portrait_finish(float id, int field, vec3 p, vec3 paint, float rim, vec3 ray,
@@ -118,17 +124,17 @@ void portrait_finish(float id, int field, vec3 p, vec3 paint, float rim, vec3 ra
     } else if (field == 18) {
         uv = plane*vec2(1.43,1.8) + .11*sin(8.*crossgrain.yx)+.065*sin(17.*plane.yx);
     }
-    vec3 detail = finish_sample(origin, side, uv);
+    vec3 detail = finish_sample(id, origin, side, uv);
     // Cross the exposure on curved metal, folded cloth and skin. Keep
     // directional grain, the quill and the interlaced rings uninterrupted.
     if (side > 512. && !face && !shirt && !tree && !shell && field != 18) {
         vec2 second = crossgrain*(flesh ? 6.35 : 3.13)+vec2(.31,.77);
-        detail = mix(detail, finish_sample(origin, side, second), .35);
+        detail = mix(detail, finish_sample(id, origin, side, second), .35);
     }
     if (serpent) {
         // The large scale edges are modelled on the coil and the cuirass.
         // Smaller facets break their highlight between those raised edges.
-        detail = mix(detail, finish_sample(vec2(0.), 1024., plane*3.7), .48);
+        detail = mix(detail, finish_sample(id, vec2(0.), 1024., plane*3.7), .48);
     }
     float span = max(length(dFdx(uv)), length(dFdy(uv)));
     float lod = clamp(log2(max(.01, 102.*span)), 0., 5.);
@@ -235,7 +241,7 @@ void portrait_finish(float id, int field, vec3 p, vec3 paint, float rim, vec3 ra
                 }
                 reflected += vec3(.19,.052,.014)*rim;
                 if (id == 212.) {
-                    float fire = finish_sample(vec2(0.),1024.,plane*1.61).r;
+                    float fire = finish_sample(id, vec2(0.),1024.,plane*1.61).r;
                     reflected += vec3(.81,.168,.006)*smoothstep(.067,.32,fire)*glow;
                 }
             }
@@ -245,7 +251,7 @@ void portrait_finish(float id, int field, vec3 p, vec3 paint, float rim, vec3 ra
             }
         }
         if (djinn) {
-            vec3 haze = finish_sample(vec2(0.), 1024., plane*1.52);
+            vec3 haze = finish_sample(id, vec2(0.), 1024., plane*1.52);
             base *= .81+1.94*haze.r;
             reflected += sqrt(base)*(.09+.45*rim)*(.66+1.7*haze.r);
             height += .22*haze.g;

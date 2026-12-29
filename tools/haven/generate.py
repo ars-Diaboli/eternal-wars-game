@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from beasts import griffin, rider
-from glb import export
+from glb import export, guard
 from people import infantry
 from patina import dress
 from roster import academy, conflux, dragons, dungeon, inferno, necropolis, stronghold, swamp, sylvan
@@ -66,8 +66,6 @@ def build(job):
     muzzle = sum(bone.endswith('_muzzle') for bone, _, _ in m.joints)
     if faction != 'haven' and actor['IsRanged'] and muzzle != 1:
         raise ValueError(f'{key} needs a single release socket')
-    dress(m, faction)
-    (scratch / f'{key}.glb').write_bytes(export(m, actor))
     # Both meshes must accept the same sampled animation, including release sockets.
     close = model(faction, name, True)
     if (not close.detail or close.name != name or close.metres != m.metres or
@@ -76,8 +74,19 @@ def build(job):
                 for a, b in zip(m.joints, close.joints))):
         raise ValueError(f'{key}: combat and guard rigs differ')
     dress(close, faction)
-    (scratch / f'{key}.detail.glb').write_bytes(export(close, actor))
-    return len(m.tris), len(close.tris), len(m.joints), max(p[1] for p in close.xyz) * close.metres
+    detailed = scratch / f'{key}.detail.glb'
+    detailed.write_bytes(export(close, actor))
+    data, triangles = guard(detailed)
+    (scratch / f'{key}.glb').write_bytes(data)
+    return triangles, len(close.tris), len(m.joints), max(p[1] for p in close.xyz) * close.metres
+
+
+def reduce_guard(job):
+    key, scratch = job
+    relative = Path(*key.split('.')).with_suffix('.glb')
+    data, triangles = guard(ART / 'detail' / relative)
+    (scratch / f'{key}.glb').write_bytes(data)
+    return relative, triangles
 
 
 def main():
@@ -86,6 +95,7 @@ def main():
     parser.add_argument('--out', type=Path, default=ART, help='Root of the combat scene folders')
     parser.add_argument('--faction', action='append', help='Only rebuild these catalogue groups')
     parser.add_argument('--jobs', type=int, default=1, help='Parallel model builders')
+    parser.add_argument('--guards-only', action='store_true', help='Reduce the installed detailed combat skins')
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error('--jobs must be positive')
@@ -96,8 +106,21 @@ def main():
     factions = {key.split('.')[0] for key in ids}
     if args.faction and not set(args.faction) <= factions:
         parser.error('Choose from ' + ', '.join(sorted(factions)))
-    selection = {key: [bone[0] for bone in model(*key.split('.')).joints] for key in ids
-                 if not args.faction or key.split('.')[0] in args.faction}
+    ids = [key for key in ids if not args.faction or key.split('.')[0] in args.faction]
+    if args.guards_only:
+        with TemporaryDirectory(dir=args.work) as temp:
+            scratch = Path(temp)
+            with ProcessPoolExecutor(args.jobs) as pool:
+                results = list(pool.map(reduce_guard, [(key, scratch) for key in ids]))
+            for key, (relative, triangles) in zip(ids, results):
+                path = args.out / relative
+                data = (scratch / f'{key}.glb').read_bytes()
+                if not path.exists() or path.read_bytes() != data:
+                    path.parent.mkdir(exist_ok=True, parents=True)
+                    path.write_bytes(data)
+                print(f'{key:32} {triangles:8}')
+        return
+    selection = {key: [bone[0] for bone in model(*key.split('.')).joints] for key in ids}
     rigs = (args.work / 'joints.json').resolve()
     rigs.write_text(json.dumps(selection), encoding='utf-8')
     subprocess.run(['dotnet', 'run', '--file', 'tools/haven/poses.cs', '--', library, rigs], cwd=ROOT, check=True)

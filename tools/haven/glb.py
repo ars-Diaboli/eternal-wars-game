@@ -1,6 +1,8 @@
 """Store one painted skin and its preview actions in a self-contained glTF 2.0 binary."""
 import json
-from struct import pack
+from pathlib import Path
+from struct import pack, unpack_from
+import subprocess
 
 import numpy as np
 
@@ -35,6 +37,51 @@ class Buffer:
         total = 28 + len(header) + len(self.binary)
         return (pack('<4sIII4s', b'glTF', 2, total, len(header), b'JSON') + header
                 + pack('<I4s', len(self.binary), b'BIN\0') + self.binary)
+
+
+def guard(source):
+    """Reduce a detailed GLB from this exporter, keeping its entire animated rig."""
+    data = source.read_bytes()
+    end = 20 + unpack_from('<I', data, 12)[0]
+    scene = json.loads(data[20:end])
+    binary = memoryview(data)[end+8:]
+    primitive, = scene['meshes'][0]['primitives']
+    attrs = primitive['attributes']
+
+    def values(i):
+        accessor = scene['accessors'][i]
+        view = scene['bufferViews'][accessor['bufferView']]
+        dtype = {5121: 'u1', 5126: '<f4'}[accessor['componentType']]
+        raw = binary[view['byteOffset']:][:view['byteLength']]
+        return np.frombuffer(raw, dtype).reshape(accessor['count'], -1)
+
+    # Keep indices into the original attribute streams. A straight shaft can
+    # end in a collinear triangle after reduction, so drop it before packing.
+    command = ['node', Path(__file__).with_name('guard_mesh.mjs'), source]
+    faces = np.frombuffer(subprocess.check_output(command), '<u4').reshape(-1, 3)
+    a, b, c = values(attrs['POSITION'])[faces].astype(float).transpose(1, 0, 2)
+    faces = faces[np.any(np.cross(b-a, c-a), axis=1)]
+    if not 0 < len(faces) <= 10000:
+        raise ValueError(f'{source}: invalid guard triangle count {len(faces)}')
+    fields = values(attrs['TEXCOORD_0'])[faces, 0]
+    if not np.all(fields == fields[:, :1]) or not np.any(abs(fields) % 32 == 3):
+        raise ValueError(f'{source}: mixed materials or missing heraldry')
+    keep, compact = np.unique(faces.ravel(), return_inverse=True)
+    joints, weights = values(attrs['JOINTS_0']), values(attrs['WEIGHTS_0'])
+    if not np.array_equal(np.unique(joints[weights > 0]), np.unique(joints[keep][weights[keep] > 0])):
+        raise ValueError(f'{source}: reduction lost an animated joint')
+
+    # Preserve accessor order, bind matrices, sampler inputs and outputs.
+    buf = Buffer()
+    for i, acc in enumerate(scene['accessors']):
+        if i == primitive['indices']:
+            buf.store(compact, '<u2')
+        elif i in attrs.values():
+            buf.store(values(i)[keep], 'u1' if i == attrs['JOINTS_0'] else '<f4', bounds='min' in acc)
+        else:
+            samples = values(i)
+            buf.store(samples.ravel() if acc['type'] == 'SCALAR' else samples, bounds='min' in acc)
+    return buf.finish(scene), len(faces)
 
 
 def animation(buf, m, nodes, clip):

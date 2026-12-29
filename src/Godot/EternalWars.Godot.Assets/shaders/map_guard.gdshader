@@ -2,6 +2,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D idle_bones : repeat_enable, filter_linear;
+uniform sampler2D combat_surface : filter_linear_mipmap, repeat_disable;
 uniform float idle_seconds = 6.4;
 uniform vec3 heraldry = vec3(0.32);
 const float battle_flash = 0.0;
