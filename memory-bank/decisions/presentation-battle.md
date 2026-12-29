@@ -24,6 +24,7 @@
 | [821](#adr-821-creature-specific-motion-for-the-entire-roster-2026-12-28) | Creature-specific motion for the entire roster (2026-12-28) | implemented |
 | [822](#adr-822-tailored-creature-surfaces-and-movement-previews-2026-12-28) | Tailored creature surfaces and movement previews (2026-12-28) | implemented |
 | [824](#adr-824-separate-close-combat-meshes-from-the-travel-budget-2026-12-28) | Separate close combat meshes from the travel budget (2026-12-28) | implemented |
+| [833](#adr-833-use-a-shared-humanoid-reference-for-creature-bind-poses-2026-12-29) | Use a shared humanoid reference for creature bind poses (2026-12-29) | implemented |
 
 ### ADR-314: The battle HUD restyle: side plates, a bottom row of the stack panel, the timeline and a 4 × 2 action grid; spells and warcries in a battle spell book; an attack estimate with kills and the return blow (ADR-110, ADR-156, ADR-195, ADR-309, owner, 2026-11-26)
 
@@ -258,3 +259,14 @@ and one mipmapped 2K material sheet for each of the 189 creatures. Keep a
 single guard ceiling across sizes so repeated stacks on the adventure map retain bounded
 geometry costs. Both views use identical rigs, release positions and sampled clips. Verify
 the two meshes against each other on export and inspect each at its own camera distance.
+
+### ADR-833: Use a shared humanoid reference for creature bind poses (2026-12-29)
+
+**Status**: implemented
+
+The different sculpting workshops placed hips, shoulders and grips independently. Use a
+[common anatomical reference](../../tools/haven/README.md#humanoid-proportions) to fit both the
+skinned surface and its rest pivots before guard reduction. Keep racial proportions and
+fit only the human parts of mounted and hybrid creatures. Changing the motion hierarchy
+would disconnect weapon and release controls, so keep each actor's channels, attachments
+and animation timing. Share the fitted skeleton between combat and adventure.

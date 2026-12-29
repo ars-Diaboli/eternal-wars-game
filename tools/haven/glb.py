@@ -39,6 +39,69 @@ class Buffer:
                 + pack('<I4s', len(self.binary), b'BIN\0') + self.binary)
 
 
+def fit_humanoid(data):
+    """Retarget an unfitted workshop export before making its guard mesh."""
+    from human_rig import BUILDS, Skeleton
+    from skin import Skin
+
+    end = 20 + unpack_from('<I', data, 12)[0]
+    scene = json.loads(data[20:end])
+    nodes = scene['nodes']
+    name = nodes[0]['name']
+    if name not in BUILDS:
+        return data
+    skin, = scene['skins']
+    if 'extras' in skin:
+        raise ValueError(f'{name} already fitted')
+    buf = Buffer()
+    buf.views = scene['bufferViews']
+    buf.accessors = scene['accessors']
+    buf.binary = bytearray(data[end+8:])
+
+    def values(i):
+        acc = buf.accessors[i]
+        view = buf.views[acc['bufferView']]
+        dtype = np.dtype({5121: 'u1', 5123: '<u2', 5125: '<u4', 5126: '<f4'}[acc['componentType']])
+        return np.frombuffer(buf.binary, dtype, view['byteLength']//dtype.itemsize,
+                             view['byteOffset']).reshape(acc['count'], -1)
+
+    primitive, = scene['meshes'][0]['primitives']
+    attrs = primitive['attributes']
+    scale = nodes[1]['translation'][1]/.39
+    parent = {child: i for i, node in enumerate(nodes) for child in node.get('children', [])}
+    joints = []
+    for i, node in enumerate(nodes[1:], 1):
+        p = parent.get(i)
+        pivot = np.array(node['translation'])/scale
+        if p is not None:
+            pivot += joints[p-1][2]
+        joints.append((node['name'], nodes[p]['name'] if p is not None else None, pivot))
+    rig = Skeleton(name, joints)
+    points = values(attrs['POSITION'])
+    xyz, rest = rig.apply(points.astype(float)/scale, values(attrs['JOINTS_0']), values(attrs['WEIGHTS_0']))
+    if not np.isfinite(xyz).all() or not np.isfinite(rest).all():
+        raise ValueError(f'{name}: non-finite bind position')
+    points[:] = xyz*scale
+    buf.accessors[attrs['POSITION']].update(min=points.min(0).tolist(), max=points.max(0).tolist())
+    mesh = Skin(name,scale,True)
+    mesh.xyz = points.astype(float)
+    mesh.tris = values(primitive['indices']).reshape(-1,3)
+    mesh.angle_normals = True
+    values(attrs['NORMAL'])[:] = mesh.normals()
+    values(skin['inverseBindMatrices'])[:,12:15] = -rest*scale
+    for i, node in enumerate(nodes[2:], 2):
+        local = (rest[i-1]-rest[parent[i]-1])*scale
+        # Keep translation animation deltas relative to the new rest pose.
+        for clip in scene['animations']:
+            for channel in clip['channels']:
+                target = channel['target']
+                if target['node']==i and target['path']=='translation':
+                    output = clip['samplers'][channel['sampler']]['output']
+                    values(output)[:] += local-node['translation']
+        node['translation'] = local.tolist()
+    skin['extras'] = {'reference': 'Rigify human', 'stature': rig.h*scale}
+    return buf.finish(scene)
+
 def guard(source):
     """Reduce a detailed GLB from this exporter, keeping its entire animated rig."""
     data = source.read_bytes()

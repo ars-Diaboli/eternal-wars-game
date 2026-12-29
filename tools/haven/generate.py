@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from beasts import griffin, rider
-from glb import export, guard
+from glb import export, fit_humanoid, guard
 from people import infantry
 from patina import dress
 from roster import academy, conflux, dragons, dungeon, inferno, necropolis, stronghold, swamp, sylvan
@@ -75,7 +75,7 @@ def build(job):
         raise ValueError(f'{key}: combat and guard rigs differ')
     dress(close, faction)
     detailed = scratch / f'{key}.detail.glb'
-    detailed.write_bytes(export(close, actor))
+    detailed.write_bytes(fit_humanoid(export(close, actor)))
     data, triangles = guard(detailed)
     (scratch / f'{key}.glb').write_bytes(data)
     return triangles, len(close.tris), len(m.joints), max(p[1] for p in close.xyz) * close.metres

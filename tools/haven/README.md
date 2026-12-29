@@ -216,6 +216,33 @@ $out = New-Item -ItemType Directory -Force artifacts/creature-march/frames
 & $env:GODOT --path src/Apps/EternalWars.Game --script $march -- $out.FullName
 ```
 
+## Humanoid proportions
+
+Use the [Rigify human metarig](https://docs.blender.org/manual/en/dev/addons/rigify/metarigs.html)
+as a common adult reference (ADR-833). [The fitter](human_rig.py) uses measurements from
+Blender 5.3's `rigify/metarigs/human.py` divided by its 1.9796 standing height.
+Measure to the bare crown, excluding helmets, hair, horns and plumes.
+
+| Landmark or length | Fraction of standing height |
+|---|---:|
+| Ankle, knee and hip joint heights | 0.043, 0.271, 0.542 |
+| Shoulder, neck base and head pivot heights | 0.800, 0.838, 0.900 |
+| Chin to crown | 0.121 |
+| Upper arm and forearm | 0.146, 0.133 |
+| Open hand, wrist to fingertip | 0.107 |
+
+These are rest measurements. A bent knee lowers the hip and a closed grip ends at the palm.
+Choose stature, shoulder line and unadorned head length per sculpt. Adjust breadth, reach,
+leg length and hand scale for the race. Keep the rider's seat and the feet of the mount
+fixed. Fit the upper body of hybrids above the waist, retaining secondary arms, wings and tails.
+Leave animal and crawling rigs, trees, the Kappa pair and the Behemoth pair on their own frames.
+
+The export step fits the existing animated joints and weighted vertices together, rebuilds
+normals and inverse binds, and preserves each translation relative to its new rest position.
+Reduce the fitted combat mesh once for the guard. Use the existing motion names and parents
+for both tiers. Check boot contact, cuffs, necklines, the draw and release, and both grips
+on shared weapons from multiple angles. Run `python tools/haven/test_human_rig.py` with NumPy.
+
 ## Editing the skeleton
 
 The GLBs include vertex colours, two UV channels and a single skinned mesh. The first UV

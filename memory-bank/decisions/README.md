@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-833**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-834**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -22,7 +22,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 22 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 | [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 60 |
-| [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 18 |
+| [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 19 |
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 94 |
@@ -866,3 +866,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [830](presentation-towns.md#adr-830-keep-scenery-out-of-3d-town-skies-and-reflections-2026-12-29) | presentation-towns | Keep scenery out of 3D town skies and reflections (2026-12-29) | implemented |
 | [831](presentation-portraits.md#adr-831-resting-poses-and-fitted-cloaks-for-creature-portraits-and-skinned-models-2026-12-29) | presentation-portraits | Resting poses and fitted cloaks for creature portraits and skinned models (2026-12-29) | implemented |
 | [832](presentation-towns.md#adr-832-anchor-town-atmosphere-to-the-landscape-2026-12-29) | presentation-towns | Anchor town atmosphere to the landscape (2026-12-29) | implemented |
+| [833](presentation-battle.md#adr-833-use-a-shared-humanoid-reference-for-creature-bind-poses-2026-12-29) | presentation-battle | Use a shared humanoid reference for creature bind poses (2026-12-29) | implemented |
