@@ -8,6 +8,7 @@ from skin import (BELT, BOOT, BRONZE, CLOTH, DARK, EDGE, FUR, GOLD, IVORY, LIGHT
 from . import swamp_anatomy as sculpt
 from . import swamp_fauna as fauna
 from . import swamp_tribe as tribe
+from .swamp_hide import courses, tortoise_plate
 
 MOSS, JADE, SEA, REED = '696137', '455952', '5eaf97', 'ab965d'
 BLOOD, INK, RUST = '672632', '19171a', '9c5129'
@@ -110,6 +111,9 @@ def torso(m, paint, size, y=.48, finish=CLOTH):
                               (-.38, 0, .92, .99), (.05, 0, .94, .94), (.47, .031, 1.12, 1.04),
                               (.77, .043, 1, .92), (1, .039, .58, .69))], 26 if m.detail else 14,
            finish, X, Y, smooth=4 if m.detail else 1)
+    if m.detail and m.name in ('basilisk','wyvern','wyvern-monarch','hydra'):
+        # Exposed underside runs from flank to flank beneath the dorsal armour.
+        courses(m,26,25,14,16,paint,'756441',reverse=True,arc=(1.34,3.54))
 
 
 def tail(m, paint, belly, base, whip=False):
@@ -321,11 +325,15 @@ def cobra_head(m, neck, p, paint, bronze, royal):
         (.136, .034, .084, .143), (.2, .024, .061, .113), (.266, .011, .061, .102),
         (.307, -.006, .045, .088), (.328, -.014, .022, .064))], 24 if m.detail else 12, SCALE, X, Y,
            smooth=3 if m.detail else 1)
+    if m.detail:
+        courses(m,24,22,14,21,paint,bronze,reverse=True,arc=(-1.61,3.22),finish=13)
     m.loft(jaw, bronze, [(p+v(x, y), ry, rz) for x, y, ry, rz in (
         (-.063, -.039, .071, .12), (.028, -.055, .066, .149),
         (.107, -.112, .042, .124), (.155, -.188, .034, .105),
         (.227, -.25, .026, .085), (.28, -.245, .013, .051))], 16 if m.detail else 9, SCALE, X, Y,
            smooth=3 if m.detail else 1)
+    if m.detail:
+        courses(m,16,16,12,16,bronze,'f2c583',arc=(1.45,3.38))
     m.loft(jaw, '722632', [(p+v(x, y), ry, rz) for x, y, ry, rz in (
         (.014, -.023, .06, .126), (.084, -.04, .063, .121),
         (.132, -.108, .05, .103), (.176, -.178, .027, .093),
@@ -673,6 +681,8 @@ def insect(name, detail=False):
                           (v(.064, .817), .048, .052), (v(.082, .883), .073, .082, trim),
                           (v(.116, .958), .054, .061)], 18 if detail else 10, SCALE,
            smooth=3 if detail else 1)
+    if detail:
+        courses(m,18,19,12,16,paint,trim,reverse=True,finish=METAL)
     if fly:
         coil = m.bone('Tail', 0, v(-.114, .487))
         path = [(v(-.076, .535), .106, 0), (v(-.199, .485), .115),
@@ -715,6 +725,8 @@ def insect(name, detail=False):
                      (v(.205, .991), .066, .097), (v(.17, 1.041), .087, .122, paint),
                      (v(.098, 1.083), .051, .071, paint)], 19 if detail else 10, METAL,
            smooth=3 if detail else 1)
+    if detail:
+        courses(m,19,13,9,16,paint,trim,finish=METAL)
     jaw = m.bone('Jaw', h, v(.207, .96))
     for s in SIDES:
         z = s*Z
@@ -745,12 +757,16 @@ def insect(name, detail=False):
         m.loft(limb, paint, [(root, .052, .036), (.52*root+.48*bend, .039, .035),
                              (bend, .047, .042, trim)], 15 if detail else 7, SCALE, bend-root, Z,
                smooth=3 if detail else 1)
+        if detail:
+            courses(m,15,7,9,9,paint,trim,finish=METAL)
         m.loft(limb, paint, [(bend-.026*Y, .024, .027),
                              (.8*bend+.2*hinge, .056, .042, trim),
                              (.47*bend+.53*hinge, .072, .046),
                              (.18*bend+.82*hinge, .061, .041),
                              (hinge, .035, .031, trim)], 18 if detail else 6, METAL, hinge-bend, X,
                smooth=3 if detail else 1)
+        if detail:
+            courses(m,18,13,15,12,paint,trim,finish=METAL)
         if not detail:
             m.vane(limb, bend-.025*Y, hinge+.031*Y, .087, z, paint, trim, METAL, .63)
         for i in range(0 if detail else 6):
@@ -942,6 +958,8 @@ def gorgon(name, detail=False):
                 ridge = '758577' if i>3 else '834047'
                 m.vane(0, q+.102*X, tip, .116, d, shade, ridge, METAL, .57)
                 m.vane(0, q+.078*X+.021*d, tip+.014*d, .021, d, coat, shade, METAL, 1.53)
+            elif detail:
+                tortoise_plate(m,0,q,d,X,.105,.099,shade,'998557')
             else:
                 carapace(m, 0, q, d, X, .105, .099, shade, '998557')
     base = v(-.431, .581)
@@ -1069,6 +1087,8 @@ def kappa(name, detail=False):
     m.loft(h, paint, [(v(.064,.882),.099,.159), (v(.171,.896),.157,.25),
                       (v(.313,.902),.168,.257), (v(.438,.898),.105,.171),
                       (v(.51,.89),.055,.083)], 25 if detail else 10, SCALE, X, Y, smooth=3 if detail else 1)
+    if detail:
+        courses(m,25,13,11,18,paint,'8e8256',soft=not elder,arc=(-1.59,3.18))
     jaw = m.bone('Jaw', h, v(.246, .838))
     if detail:
         fauna.frog(m, h, jaw, paint, elder)
@@ -1104,8 +1124,14 @@ def kappa(name, detail=False):
         m.loft(leg, paint, [(hip-.059*X,.101,.126), (hip,.143,.128),
                            (.48*hip+.52*knee+.031*Y,.177,.169), (knee,.148,.123),
                            (knee+.087*X,.083,.073)], 18 if detail else 9, SCALE, X, Y, smooth=3 if detail else 1)
+        if detail:
+            courses(m,18,13,8 if elder else 11,11,paint,'847654',soft=not elder,
+                    arc=(s*tau/4-1.82,3.64))
         m.loft(shin, paint, [(knee,.109,.098), (.63*knee+.37*heel-.031*Y,.132,.125),
                             (heel,.071,.066)], 18 if detail else 8, SCALE, heel-knee, Z, smooth=4 if detail else 1)
+        if detail:
+            courses(m,18,9,8 if elder else 11,10,paint,'917453',soft=not elder,
+                    arc=(s*tau/4-3.23,3.32))
         m.tube(shin, paint, heel, heel+v(.131, -.051), .069, .058)
         if detail and not elder:
             # The raised, irregular warts follow the compression of the folded hind limbs.
@@ -1127,9 +1153,13 @@ def kappa(name, detail=False):
         m.loft(limb, paint, [(root,.11,.105), (.4*root+.6*elbow,.139,.116),
                              (elbow,.105,.094), (elbow-.054*Y,.068,.071)], 18 if detail else 8,
                SCALE, elbow-root, Z, smooth=3 if detail else 1)
+        if detail:
+            courses(m,18,10,8 if elder else 10,12,paint,'957654',soft=not elder)
         m.loft(hand, paint, [(elbow,.094,.084), (.64*elbow+.36*foot,.136 if elder else .103,.123),
                              (foot,.075,.061)], 18 if detail else 8, SCALE, foot-elbow, Z, smooth=4 if detail else 1)
         if detail:
+            if not elder:
+                courses(m,18,9,12,12,paint,'96815a',soft=True)
             fauna.forearm(m, hand, elbow, foot, s, elder, paint)
         elif not elder:
             for j in range(3):
@@ -1265,6 +1295,8 @@ def lizardfolk(name, detail=False):
     m.loft(spine, paint, [(v(-.071, .342), .106, .129, paint, 0), (v(-.033, .529), .113, .114),
                           (v(.009, .708), .146, .187), (v(.038, .816), .152, .214 if warrior else .19),
                           (v(.061, .918), .107, .117)], 25 if detail else 10, SCALE)
+    if detail and not (caster or warrior):
+        courses(m,25,5,8,24,paint,'7a724c',reverse=True,extent=(.24,.98))
     tail(m, paint, REED, v(-.088, .427))
     m.loft(spine, '5a492f', [(v(-.058, .324), .165, .19), (v(-.038, .48), .146, .151),
                          (v(-.034, .521), .127, .141 )], 10, folds=.13)
@@ -1312,6 +1344,9 @@ def lizardfolk(name, detail=False):
                 (.34*foot+.66*knee-.029*X,.072,.062,paint,shin),
                 (knee,.071,.074,paint,blend(thigh,shin,.43)),
                 (.6*knee+.4*hip+.031*X,.104,.092), (hip,.109,.094)], 18 if detail else 7, SCALE)
+        if detail:
+            courses(m,18,6,14 if not (warrior or caster) else 11,12,paint,'867045',
+                    reverse=True,extent=(.07,.92))
         clawed(m, shin, foot, paint, .79)
         if detail and not (warrior or caster):
             # The hunter wears no leg armour. Follow his long outer tendons with
@@ -1350,9 +1385,13 @@ def lizardfolk(name, detail=False):
         m.loft(spine, paint, [(shoulder+.047*Y,.068,.071), (shoulder,.093,.091),
                       (.44*shoulder+.56*elbow,.079,.077,paint,blend(spine,arm,.54)),
                       (elbow,.057,.055,paint,arm)], 17 if detail else 7, SCALE, elbow-shoulder, X)
+        if detail:
+            courses(m,17,4,7 if warrior else 9,13,paint,'82704d')
         m.loft(arm, paint, [(elbow-.02*X,.059,.054), (.66*elbow+.34*fist,.074,.061),
                              (fist,.036,.039)], 16 if detail else 6, SCALE, fist-elbow, Y,
                smooth=3 if detail else 1)
+        if detail:
+            courses(m,16,7,9,13,paint,'7c6a48',extent=(.04,.91))
         if not (warrior or doctor):
             for i in range(4):
                 q = hip+v(.054-.051*i,.079,.057*s)

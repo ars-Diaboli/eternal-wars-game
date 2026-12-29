@@ -8,6 +8,7 @@ from skin import (BOOT, BRONZE, CLOTH, EDGE, FUR, GOLD, IVORY, LIGHT, METAL, PAL
 from wings import sample
 from .sylvan_detail import (EMERALD, LEATHER, MALT, PINE, SILVER, SKIN, TIMBER, UMBER,
                             band, cord, fingers, jewel, leaf_panel, lens, wind)
+from .sylvan_relief import tracery
 
 
 def conformation(m, deer, mounted):
@@ -40,6 +41,12 @@ def conformation(m, deer, mounted):
     z *= np.interp(y,[0,.15,.4,.6,.8,1.05],[.91,.96,.93,.95,.98,1])
     belly = (group=='Body') & (y<.56)
     y[belly] += .034*np.exp(-((x[belly]+.14)/.15)**2)*np.clip((.56-y[belly])/.15,0,1)
+    if not mounted:
+        # Round the croup and tighten the flanks just behind the rib cage.
+        barrel = (group=='Body') & (y>.4)
+        z[barrel] *= 1+.08*np.exp(-((x[barrel]+.335)/.085)**2)-.08*np.exp(-((x[barrel]+.16)/.079)**2)
+        if deer:
+            z[neck] *= 1-.105*np.exp(-((y[neck]-.75)/.22)**2)
     y += np.interp(y,[0,.09,.26,.43,.65,.82,1.04,1.58],
                    [0,0,.026,.046,.054,.072,.088,.088])*(1.3 if deer else 1)
     m.xyz = list(p)
@@ -154,6 +161,23 @@ def features(m, neck, head, jaw, eye, nose, coat, w, mounted, deer, silver):
             cord(m,head,SHADOW,path,.0018,FUR,7)
             cord(m,head,shade,[q+.004*side*Y-.004*n for q in path],
                  [.001,.003,.004,.005,.006,.006,.005,.005,.004,.003,.001],FUR,9,3,coat)
+        # The pupil sits in a warm or moonlit iris beneath the upper lid.
+        # Each radial strand terminates at the darker limbal ring.
+        iris = []
+        for i in range(41):
+            a = tau*i/41
+            iris.append([p+(.0238-.0025*t)*n+(.009+.005*t)*cos(a)*X
+                         +(.0055+.005*t)*sin(a)*Y for t in np.linspace(0,1,6)])
+        tracery(m,head,iris,[.00027,.00055,.0007,.00067,.00055,.00024],
+                ('566a89','9aadbd','748697') if deer else ('69442b','432d1e','966238'),CLOTH)
+        # A fan of pale hairs parts over the inner fold of the ear.
+        paths = []
+        for i in range(28):
+            t = (i+.35)/29
+            a = ear+t*.79*(apex-ear)+(.011+.009*sin(t*3.14))*X
+            paths.append([a+u*.026*unit(apex-ear)+(.009*u+.004*sin(3.14*u))*X+
+                          width*(.33+.14*u)*sin(i*2.39)*across for u in np.linspace(0,1,8)])
+        tracery(m,head,paths,.00035+.0013*np.sin(np.linspace(.11,3.14,8)),(coat,PALE,shade),FUR)
         cord(m,head,coat,[p+v(-.062,.003),p+v(-.031,.021,.005*s),
              p+v(.007,.023,.003*s),p+v(.042,.012,-.018*s)],
              [.006,.009,.009,.002],FUR,12,4,PALE)
@@ -281,6 +305,19 @@ def courser_leg_detail(m, leg, hock, hip, knee, ankle, coat, s, front, deer, rai
         q = muscle+v(.036*i,0,.053*s)*width
         cord(m,leg,coat,[p,.5*(p+q)+.019*s*Z*width,q,knee+.033*s*Z*width],
              np.array([.017,.038,.024,.006])*width,FUR,14,5,PALE)
+    # A spiral of fine coat follows the powerful muscle on the upper leg.
+    # Stop above the knee where the hock takes over the motion.
+    paths = []
+    for i in range(36):
+        a = i*tau/36
+        line = []
+        for t in np.linspace(0,1,11):
+            c = hip+(.033-.12*t)*Y+(muscle-hip)*(.72*t)
+            u = a+.22*t+.07*sin(8*t+i)
+            line.append(c+width*((.114-.043*t)*cos(u)*X+(.09-.024*t)*sin(u)*Z))
+        paths.append(line)
+    tracery(m,leg,paths,width*(.00048+.0019*np.sin(np.linspace(.3,3.14,11))),
+            (coat,shade,coat,PALE),FUR)
     d = unit(knee-ankle)
     stations = [(-.024,.024,.029),(-.009,.038,.037),(.009,.041,.039),
                 (.033,.033,.033),(.059,.026,.024),(.121,.026,.025),
@@ -299,6 +336,19 @@ def courser_leg_detail(m, leg, hock, hip, knee, ankle, coat, s, front, deer, rai
         for t,r in ((.024,.044),(.139,.044),(.184,.052)):
             band(m,hock,GOLD,ankle+t*d,d,r,.004)
     else:
+        # Uneven fringe at the coronet, longer on the unicorn's fetlocks.
+        paths = []
+        for i in range(32 if not deer else 19):
+            a = i*2.4
+            length = (.045 if deer else .066)+.009*sin(i)
+            line = []
+            for t in np.linspace(0,1,10):
+                radial = cos(a+.14*t)*X+sin(a+.14*t)*Z
+                p = ankle+.024*d+(.033+.021*t+.005*sin(4*t+i))*width*radial
+                line.append(p+t*(.004*X-length*Y))
+            paths.append(line)
+        tracery(m,hock,paths,width*(.00043+.0027*np.sin(np.linspace(.29,3.14,10))),
+                (shade,coat,coat,IVORY),FUR)
         for i in range(14):
             a = tau*i/14
             radial = v(cos(a),0,sin(a))
@@ -318,6 +368,25 @@ def courser_leg_detail(m, leg, hock, hip, knee, ankle, coat, s, front, deer, rai
 def mane(m,bone,nodes,radius,normal,moon,mounted):
     # The doe trails light, the horse has distinct locks with shorter pale guard hairs.
     count = 3 if mounted else 5
+    loose = 8 if m.name=='silver-pegasus' else 12 if mounted else 27 if moon else 23
+    locks = []
+    # Let neighbouring hairs follow the same curling mass before the ends
+    # separate into smaller waves. Follow the existing tail and neck bones.
+    u = np.linspace(0,1,21)
+    centers = np.array([sample(nodes,t) for t in u])
+    tangents = np.gradient(centers,axis=0)
+    edge = np.cross(normal,tangents)
+    edge /= np.linalg.norm(edge,axis=1,keepdims=True)
+    for i in range(loose):
+        phase = i*2.399+nodes[1][1]*61
+        roll = phase+1.4*u+.51*np.sin(9*u+phase)
+        spread = radius*(.49+.54*(i%4)/3)*(1.-.52*u)
+        path = centers+spread[:,None]*(edge*np.cos(roll)[:,None]+normal*np.sin(roll)[:,None])
+        path += ((.011 if mounted else .022)*u**2*np.sin(10*u+phase))[:,None]*Y
+        path -= (.028*u**3*cos(phase))[:,None]*X
+        locks.append(path)
+    tracery(m,bone,locks,.00033+.113*radius*(1-u**2.5),
+            ('b2bdd6','dfecff','a5bedd',PALE) if moon else ('a2988c',IVORY,'c8bfb6','f5ede1'),FUR)
     for i in range(count):
         t = i/(count-1)-.5
         path = []
@@ -399,7 +468,7 @@ def knight_detail(m, knight, head, bridle, nose, hinge, seat, plate, trim, cloth
     from .sylvan_heads import features as face
     c = hinge+v(.018,.056)
     start = len(m.xyz)
-    face(m,head,c,False,False,False,silver,False)
+    face(m,head,c,False,False,False,silver,False,woodland=True)
     for i in range(start,len(m.xyz)):
         m.xyz[i] = c+.896*(m.xyz[i]-c)
     m.loft(head,plate if silver else '97673a',[(c+v(-.026,-.036),.032,.048),
@@ -544,6 +613,22 @@ def flight_feather(m,bone,root,tip,width,normal,curve,palette,short=False):
     edge = unit(np.cross(tip-root,normal))
     face = unit(np.cross(edge,tip-root))
     remex(m,bone,root,tip,width,curve,palette,edge,face,short)
+    # Barbs separate along the swept edge, with a second layer over the
+    # shoulder. Taper into the vane where the flight feather narrows.
+    barb = []
+    for sign in SIDES:
+        for i in range(4 if short else 8):
+            t = .16+.65*i/(3 if short else 7)
+            path = []
+            for u in np.linspace(0,1,7):
+                a = t+.127*u
+                p = root+(tip-root)*a+curve*(4*a*(1-a))
+                w = width*sin(a*3.14)**.78
+                path.append(p+w*(sign*u*(.88 if sign>0 else 1.04)*edge+
+                            (.24-.224*u+.063*sin(u*3.14))*face))
+            barb.append(path)
+    tracery(m,bone,barb,[.001,.002,.0026,.0023,.0018,.0012,.00035],
+            (palette[3],palette[2],palette[4]),FUR,4)
     if not short:
         path = [root+t*(tip-root)+(curve+.021*face)*(4*t*(1-t)) for t in (0,.18,.41,.62,.81,.94)]
         cord(m,bone,palette[4],path,[.007,.007,.005,.004,.002,.0008],FUR,6,3)
@@ -570,6 +655,13 @@ def fire_feather(m, bone, a, end, normal, width, colours, curve, flame):
                 m.point(bone,p+r*(cos(u)*edge-.34*sin(u)*face),tint,LIGHT)
             if i:
                 m.join(k-6,6)
+        if width>.009:
+            # A bright inner fork breaks free of the broader outer flame.
+            forks = [[p+edge*width*sign*(.39+.29*sin(.51*j+phase)+.44*(j/15)**2)
+                      +width*.16*face+.024*(j/15)**3*along for j,p in enumerate(path)]
+                     for sign in SIDES]
+            tracery(m,bone,forks,.00047+width*.084*np.sin(np.linspace(.1,3.14,16)),
+                    (colours[1],colours[2]),LIGHT)
         if m.name == 'phoenix' and sin(phase) > .63:
             p = path[11]+edge*width*1.24
             m.vane(bone,p,p+.042*along+.017*Y,.008,face,EDGE,PALE,LIGHT)
@@ -596,6 +688,24 @@ def fire_feather(m, bone, a, end, normal, width, colours, curve, flame):
                 for b in range(k,k+len(ribs)-1):
                     q = b-len(ribs)
                     m.tris.extend([(q,q+1,b),(q+1,b+1,b)])
+    # Rib the visible web with swept, tapering filaments. Longer primaries
+    # split near the edge; smaller breast feathers keep a single V-shaped barb.
+    tufts = []
+    for sign in SIDES:
+        for i in range(7 if outer else 1):
+            line = []
+            root = .184+.102*i if outer else .44+.081*sin(phase)
+            for u in np.linspace(0,1,8):
+                t = root+u*(.154 if outer else .37)
+                w = width*(.022+sin(t*tau*.5)**.77)*(1.09-.29*t)
+                p = a+(end-a)*t+curve*4*t*(1-t)
+                p += face*(width*.38*sin(t*3.14))+edge*width*.15*sin(phase+t*3.7)
+                drift = .06*sin(phase+i*5+u*3.14)*u
+                line.append(p+w*(edge*sign*u*(1+drift)+face*(.238-.216*u)
+                             +.36*u*along))
+            tufts.append(line)
+    tracery(m,bone,tufts,.00032+width*(.033 if outer else .048)*np.sin(np.linspace(.42,3.14,8)),
+            (colours[2],colours[1],colours[1]),FUR,4)
 
 
 def breast_feathers(m,neck,high):
@@ -789,6 +899,36 @@ def branch(m, bone, path, radii, n, paint, joints, bark, outer, root, moss):
     last = origin+span*count
     for i in range(1,count-1):
         m.tris.extend([(origin,origin+i+1,origin+i),(last,last+i,last+i+1)])
+    # Strip bark follows the existing spiral of the bough, including the
+    # animated bends around wrists and knees. Young bare twigs carry buds.
+    if size>.020 or not mature:
+        grid = np.asarray(m.xyz[origin:]).reshape(span+1,count,3)
+        amount = (18 if mature else 21) if size>.038 else 12 if size>.020 else 10
+        splits = []
+        weights = []
+        for i in range(amount):
+            line = []
+            offset = int((.12+.1*sin(i*8))*span)
+            for t in np.linspace(0,1,11):
+                u = offset+t*(span-offset)*.89
+                k = int(u)
+                a = count*i/amount+.45*sin(i*7+6*t)
+                j = int(a%count)
+                p = (1-u+k)*grid[k,j]+(u-k)*grid[k+1,j]
+                d = unit(p-sample(path,u/span))
+                q = p+size*d*(.04*sin(8*t+i*3)+.02)
+                q[1] = max(.009,q[1])
+                line.append(q)
+                weights.append(origin+round(u)*count+j)
+            splits.append(line)
+        first = len(m.xyz)
+        radii = .00045+min(.006,size*.107)*np.sin(np.linspace(.06,3.14,11))
+        tracery(m,bone,splits,radii,(outer,bark,root,moss if mature else outer),TIMBER)
+        if joints:
+            for j,idx in enumerate(weights):
+                a = first+5*j
+                m.bones[a:a+5] = [m.bones[idx]]*5
+                m.weights[a:a+5] = [m.weights[idx]]*5
     if m.joints[bone][0].startswith('Grip') and radii[-1] < .007:
         # Splintered tips grow out along the hooked branch fingers.
         direction = unit(path[-1]-path[-2])
@@ -824,6 +964,8 @@ def branch(m, bone, path, radii, n, paint, joints, bark, outer, root, moss):
 
 def foliage(m, bone, p, count, radius, seed, ancient):
     """Thin red petioles carry lobed green blades in layered sprays."""
+    if not ancient:
+        count += 11
     for j in range(count):
         angle = 2.4*j+seed
         d = v(cos(angle),0,sin(angle))
@@ -839,6 +981,7 @@ def foliage(m, bone, p, count, radius, seed, ancient):
         tone = ('839642','586816','6e7429','a9a947','304617')[j%5] if ancient else (
                 '919531','6c6d14','829032','827923','545f19')[j%5]
         # Two opposing lobes and an extended central tip.
+        origin = len(m.xyz)
         for i,(u,r) in enumerate(((0,.05),(.17,.61),(.27,.96),(.35,.68),
                                   (.52,1.22),(.64,.42),(.76,.52),(.88,.24),(1,.011))):
             centre = start+u*(b-start)+.23*radius*sin(u*tau*.5)*Y
@@ -850,6 +993,13 @@ def foliage(m, bone, p, count, radius, seed, ancient):
             if i:
                 for k2 in range(k,k+4):
                     m.tris.extend([(k2-5,k2-4,k2),(k2-4,k2+1,k2)])
+        grid = np.array(m.xyz[origin:]).reshape(9,5,3)
+        tracery(m,bone,[grid[:,2]],np.linspace(.0017,.00033,9),
+                ('adb954' if ancient else 'c7b458',),12,4)
+        for s in SIDES:
+            for k in (1,3):
+                a,c = grid[k,2],grid[k+1,2+s*2]
+                m.vane(bone,a,c,.002,Y,'c4ba67',tone,12,.53)
 
 
 def knot(m,crown,eye,s,bark,root):

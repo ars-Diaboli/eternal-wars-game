@@ -50,6 +50,18 @@ def animal_eye(m, joint, p, outward, iris, size, lid, finish=FUR, glow=False, sl
         cord(m,joint,path,[.074*size]*13,INK,SKIN,8,steps=2)
         fold=[q+size*(.154*sign*Y-.112*out) for q in path]
         cord(m,joint,fold,[size*(.18+.056*sign)]*13,lid,finish,10,steps=2)
+        # A wet lower margin rounds the socket. Leave a small tear duct
+        # between the two rims at the inside corner.
+        wet = [q+size*(.053*out-.033*sign*Y) for q in path]
+        cord(m,joint,wet,[size*(.017+.017*sin(tau*i/24)) for i in range(13)],
+             '654041',SKIN,8,'8f756b')
+    if finish==FUR:
+        for j in range(25):
+            t = (j-12)/13
+            a = surface(t,1)[0]+size*(.193*Y+.063*out)
+            d = (.65+.29*sin(j*7))*u+(.67+.19*sin(3*j))*Y
+            cord(m,joint,[a-.18*size*out,a,a+size*.46*d,a+size*d-.21*size*out],
+                 size*np.array([.056,.074,.039,.013]),lid,FUR,7,INK)
 
 
 def saurian(m, head, jaw, p, hide, trim, blind, elite):
@@ -561,6 +573,22 @@ def labrys(m,haft,pivot,top,d,cross,broad,elite):
             if i:
                 m.join(start+(i-1)*len(section),len(section))
         close(m,start,len(section))
+        # Follow the forged blade on both faces. Run a narrow line of
+        # inlay just inside the bright grind, widening at the two horns.
+        blades = np.asarray(m.xyz[start:]).reshape(n,len(section),3)
+        for normal,col in ((s*broad,5),(-s*broad,-6)):
+            path = []
+            for row in range(n):
+                p = blades[row,col]
+                path.append(p+.0009*normal)
+            cord(m,haft,path,[.0017+.0009*cos(j*tau/(n-1)) for j in range(n)],
+                 BRONZE if elite else INK,POLISH,8,GOLD if elite else SLATE,steps=2)
+            for j in range(4,n-4,3):
+                a = blades[j,col]+.001*normal
+                b = blades[j-1,col-np.sign(col)]+.0007*normal
+                c = blades[j,col-2*np.sign(col)]+.001*normal
+                cord(m,haft,[a,b,c],[.0014,.0026,.00071],BRONZE if elite else INK,
+                     POLISH,7,GOLD if elite else STEEL)
         # Damascened chevrons follow the arc, on both sides.
         for sign in SIDES:
             for j in SIDES:
@@ -571,6 +599,13 @@ def labrys(m,haft,pivot,top,d,cross,broad,elite):
     for j in range(24):
         a=pivot+(.032*j-.299)*d
         m.tube(haft,BOOT,a,a+.027*d,.037,.036,17,LEATHER)
+        # An asymmetric wrap compressed under the fists. A raised welt
+        # closes the joint and follows the pitch of the leather strip.
+        welt = []
+        for k in range(25):
+            angle=tau*k/24
+            welt.append(a+.032*(k/24)*d+.0368*(cross*cos(angle)+broad*sin(angle)))
+        cord(m,haft,welt,[.0021]*25,'865646',LEATHER,7,BOOT,steps=1)
     for t in (-.351,.503,.631,.732):
         p=pivot+t*d
         r=.076 if t>0 else .052

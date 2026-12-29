@@ -12,9 +12,7 @@ from roster.academy_sculpt import POLISHED, Forge, articulated_glove, plate_fit,
 
 
 class AcademyForge(Forge):
-    """Turned fasteners and drawn edges for the two Academy harnesses only.
-    The neutral gold guardian uses an independent set of tools and proportions.
-    """
+    """Turned fasteners and drawn edges shared by all three forged suits."""
     def boss(self, joint, p, normal, radius=.011):
         d = unit(normal)
         guide = Y if abs(d[1]) < .9 else X

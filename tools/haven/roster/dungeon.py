@@ -375,7 +375,8 @@ def witch(m, elite):
             if m.detail:
                 fine.shadow_spell(m, grip, centre, s)
             for j in range(2):
-                points = [centre+v(.037*cos(1.13*i+j*2.7)-.002*i*i, .026*i-.059, .042*sin(1.13*i+j*2.7))
+                drift = .0008 if m.detail else .002
+                points = [centre+v(.037*cos(1.13*i+j*2.7)-drift*i*i, .026*i-.059, .042*sin(1.13*i+j*2.7))
                           for i in range(7)]
                 curve(m, grip, VIOLET, points, [.006, .01, .015, .012, .013, .008, .001],
                       4, LIGHT, IRIS)
@@ -1471,6 +1472,8 @@ def horror(m, elite):
             path.append(a+v(-run*t, wave-fall)+t*.116*d)
         curve(m, plume, '393544', path, [.023, .021, .02, .018, .017, .015, .014, .012, .009, .006, .001],
               4, FUR, SLATE)
+        if m.detail:
+            abyss.smoke(m,plume,path,.022,i,5 if elite else 7)
     m.oval(chest, VIOLET, v(.091, .964), (.043, .081, .031), 9, LIGHT)
     m.vane(chest, v(.139, .874), v(.139, 1.051), .027 if elite else .015, X, IRIS, PALE, LIGHT)
     for s in SIDES:
@@ -1593,5 +1596,8 @@ def model(name, detail=False):
                 from roster.dungeon_anatomy import proportions
                 m.round_lofts()
                 proportions(m, build.__name__)
+                if build in (cat,minotaur,reptile,raider):
+                    from roster.dungeon_hide import patches
+                    patches(m, build.__name__)
             return m
     raise KeyError(name)

@@ -10,7 +10,7 @@ FLESH = 10
 SHADE = '231711'
 
 
-def visage(m, head, c, mid, half, highline, feminine, goat, bearded):
+def visage(m, head, c, mid, half, highline, feminine, goat, bearded, woodland):
     """Continuous orbital rim, malar, philtrum, lip and jaw contours in millimetres."""
     from wings import sample
     # Height, breadth, nape and forward ordinates from the midline to the ear.
@@ -108,6 +108,35 @@ def visage(m, head, c, mid, half, highline, feminine, goat, bearded):
     for _ in range(6):
         x = shells[:,:,0]
         x += .23*w*(np.roll(x,1,0)+np.roll(x,-1,0)-2*x)
+    if woodland:
+        # Form a distinct orbital rim, philtrum, malar plane and masseter.
+        # The small fey have full cheeks and a short, upturned nose. The
+        # older hunters and priests have a hollow below each cheekbone.
+        young = m.name in ('pixie','sprite')
+        elder = m.name == 'druid-elder'
+        forward = np.clip((x-c[0])/.032,0,1)
+        def form(y,height,width,depth):
+            return forward*np.exp(-((h-y)/height)**2-((z-width)/depth)**2)
+        cheek = form(-18+.19*z,9,31,11)
+        hollow = form(-32,14,33,12)
+        brow = form(8+.16*z,5,21,15)
+        orbit = form(.3,5,20,11)
+        lip = form(-40,2.1,4,4)+form(-46,2.2,0,9)
+        d = (1.7 if feminine else 3.1)*brow-1.6*orbit+2.35*cheek
+        d -= (1.05 if young else 2.45 if feminine else 5.3 if elder or goat else 3.6)*hollow
+        d += 2.4*form(-24,4,8,4)-1.4*form(-27,2,6,3)-.73*form(-32,4,0,1.8)
+        d += (1.45 if feminine else 1.1)*lip-1.25*form(-43,2,0,15)
+        d += (3.4 if bearded else -2.05 if young else 1.27)*form(-16,9,0,6)
+        d += 2.1*form(-57,6,6,7)-1.13*form(-52,3,1,11)
+        d -= (2.1 if elder else 1.15)*form(-35,11,13-.4*(h+27),2.6)
+        x += .001*d
+        shells[:,:,2] *= 1+.08*form(-56,11,24,16)-.046*form(21,15,43,9)
+        shells[:,:,1] += .001*(.74*form(-40,3,5,3)+.9*form(-46,4,12,4)
+                                +(.94 if young else -1.)*form(-22,5,1,8))
+        pigment = np.array(m.colours[start:last+count]).reshape(shells.shape)
+        pigment *= (1+.075*brow-.12*orbit-.13*hollow)[:,:,None]
+        pigment *= 1+(cheek+.7*lip)[:,:,None]*np.array([.12,-.16,-.10])
+        m.colours[start:last+count] = list(pigment.clip(0,1).reshape((-1,3)))
     m.xyz[start:last+count] = list(shells.reshape((-1,3)))
 
     # Sample the finished mesh for lids, wrinkles and nostrils, including the
@@ -156,16 +185,19 @@ def faceplate(m, head, c, rows, mid, half, paint):
         m.tris.extend([(base,base+i+1,base+i),(last,last+i,last+i+1)])
 
 
-def portrait(m, head, c, rows, mid, half, highline, feminine, goat, mask, high, bearded):
+def portrait(m, head, c, rows, mid, half, highline, feminine, goat, mask, high, bearded, woodland):
     from .sylvan_detail import band, cord, lens
     from wings import sample
     paint = METAL if mask else FLESH
     skin = 'c79774' if mask else mid
     if mask:
         faceplate(m, head, c, rows, mid, half, paint)
+        if woodland:
+            from .sylvan_relief import leaf_mask
+            leaf_mask(m,head,c,high)
     else:
         from haven_portraits import eye as eyelids
-        point = visage(m, head, c, mid, half, highline, feminine, goat, bearded)
+        point = visage(m, head, c, mid, half, highline, feminine, goat, bearded, woodland)
     for s in SIDES:
         n = unit(X+.25*s*Z)
         if mask:
@@ -189,7 +221,7 @@ def portrait(m, head, c, rows, mid, half, highline, feminine, goat, mask, high, 
             elder = m.name == 'druid-elder'
             brown = '886043' if feminine else '938479' if elder else '503022'
             start = len(m.xyz)
-            eyelids(m,head,c,s,feminine,mid,half,brown,'40261a',point)
+            eyelids(m,head,c,s,feminine,mid,half,brown,'40261a',point,soldier=woodland)
             # A slight upward cant at the outer corner and a shallower brow.
             for p in m.xyz[start:]:
                 outer = (abs(p[2]-c[2])-.02)/.011
@@ -246,6 +278,8 @@ def tresses(m, head, lock, c, hair, glint, fey, goat, druid, dance, high, hooded
     palette = (hair, 'd9c8ac' if dance or druid and high else
                'c28048' if fey else '9c5426' if m.name == 'hunter' else
                'a78156' if hooded and not druid else '66402c', glint)
+    from .sylvan_relief import wisps
+    wisps(m,head,c,palette,goat,druid,high)
     for s in SIDES:
         for i in range(10):
             # Layer the banks of locks so the inner ones fall on the nape and
@@ -256,7 +290,7 @@ def tresses(m, head, lock, c, hair, glint, fey, goat, druid, dance, high, hooded
                         (16-10*i,10,s*(54+7*sin(i*.33))),
                         (-36-i*4,-18+7*sin(2*i),s*61),
                         (-83+14*sin(i),-67-36*abs(sin(i)),s*(53+10*sin(3*i)))]
-            strand(m,head,c,controls,[1,7,9,10,7,.4],Y,palette,i+s,.87,12,23,3)
+            strand(m,head,c,controls,[1,7,9,10,7,.4],Y,palette,i+s,.87,12,23,5)
     if goat or druid:
         # Keep the cheekbones, lips and underside of the nose visible above
         # the whiskers. Each side of the beard is tied separately on the warrior.
@@ -298,6 +332,21 @@ def tresses(m, head, lock, c, hair, glint, fey, goat, druid, dance, high, hooded
         return
     if dance:
         band(m,head,GOLD,c+v(-.079,.066),X,.034,.006)
+    if dance or fey:
+        # A few long strands leave the main sweep and settle on the shoulder.
+        # The dancers wear a high tie. The fae's loose locks curl over the ear.
+        for s in SIDES:
+            for j in range(6):
+                phase = 2.4*j+s
+                end = -193-45*sin(phase)
+                path = [(-67,58,8*s),(-98,87,27*s),(-135,79,51*s),
+                        (-174,23,70*s),(-198,-43,80*s),(-228,-103,102*s),
+                        (-241+22*cos(phase),end,(108+21*sin(phase))*s)] if dance else [
+                        (16,26,47*s),(25,5,49*s),(4,-18,76*s),(-24,-53,73*s),
+                        (3,-71,96*s),(-6,-113,110*s),(-42,end,(111+21*sin(phase))*s)]
+                controls = [(x+10*sin(phase+i),y+9*cos(phase+i),z+8*sin(i-phase))
+                            for i,(x,y,z) in enumerate(path)]
+                strand(m,lock,c,controls,[3,7,9,8,7,4,.28],X,palette,phase,.7,10,24,4)
     for i in range(-17,18):
         u = i/17
         p = v(-73,51+12*cos(i),u*37)
@@ -314,10 +363,10 @@ def tresses(m, head, lock, c, hair, glint, fey, goat, druid, dance, high, hooded
             line.append(p+t*(q-p)+v((-18 if hooded else -57)*sin(t*3.14)+curl*sin(14*t+i),
                         (111 if dance else 51)*sin(t*3.14),curl*cos(14*t+i*.55)))
         strand(m,lock,c,line,[13*(1-(j/12)**1.85)+.43 for j in range(13)],
-               X if hooded else Z,palette,i,.68,11,27,3)
+               X if hooded else Z,palette,i,.68,11,27,4 if hooded else 5)
 
 
-def features(m, head, c, feminine, goat, dance, high, bearded):
+def features(m, head, c, feminine, goat, dance, high, bearded, *, woodland=False):
     # Rows follow jaw, mouth, nose, socket, brow and temples. The side profile
     # follows the planes of the cheekbones rather than a round ball.
     if dance:
@@ -344,7 +393,7 @@ def features(m, head, c, feminine, goat, dance, high, bearded):
                  (22, (61, 58, 47, 3), 52, -64, mid),
                  (47, (49, 46, 35, -1), 44, -58, half)])
     if m.detail:
-        return portrait(m, head, c, rows, mid, half, highline, feminine, goat, dance, high, bearded)
+        return portrait(m, head, c, rows, mid, half, highline, feminine, goat, dance, high, bearded, woodland)
     start = len(m.xyz)
     for k, (h, xs, radius, rear, centre) in enumerate(rows):
         if feminine and h < -10:
@@ -464,6 +513,30 @@ def hood(m, head, c, high, druid):
         m.tris.append((start, start+i+1, start+i))
     if m.detail:
         from .sylvan_detail import cord
+        from .sylvan_relief import tracery
+        grid = np.asarray(m.xyz[start:]).reshape((-1,count,3))
+        # Gather the fabric under the jaw and break up the rigid edge of
+        # the hood before placing its bound hem and blanket stitches.
+        for row in range(1,len(grid)):
+            for i,p in enumerate(grid[row]):
+                a = i*tau/count
+                d = v(0,cos(a),sin(a))
+                p += d*(.004*cos(7*a+.4*row)+.0022*sin(13*a))*(1-.63*max(0,cos(a)))
+                if row>=3:
+                    p[0] += .004*sin(3*a)-.003*cos(9*a)
+        m.xyz[start:] = list(grid.reshape(-1,3))
+        if not high:
+            for k in (3,5):
+                path = list(grid[k])+[grid[k,0]]
+                cord(m,head,braid,path,.0018,CLOTH,7,2)
+            stitches = []
+            for i in range(count):
+                p = grid[4,i]
+                d = unit(v(0,p[1]-c[1],p[2]))
+                for s in SIDES:
+                    q = grid[3,(i+s)%count]
+                    stitches.append([p*(1-t)+t*q+.002*d*sin(3.14*t) for t in np.linspace(0,1,9)])
+            tracery(m,head,stitches,.00121,(braid,'a27d45'),CLOTH,5)
         line = m.xyz[start+4*count:start+5*count]
         cord(m,head,braid,line+[line[0]],.0033,CLOTH,6,1)
         for i in range(-16,17):
@@ -538,7 +611,7 @@ def sculpt(m, head, high, goat, fey, dance, druid):
                    ('86633a','dfc495') if m.name == 'arcane-archer' else ('452e23','876047'))
     start = len(m.xyz)
     joint = len(m.joints)
-    features(m, head, c, feminine, goat, dance, high, goat or druid)
+    features(m, head, c, feminine, goat, dance, high, goat or druid,woodland=True)
     # A swept hairline and temple locks, banded where a braid folds over.
     if m.detail:
         m.loft(head,hair,[(c+v(-.055,-.052),.026,.041),(c+v(-.033,.003),.049,.058),

@@ -47,11 +47,15 @@ def ribcage(m,chest,arch):
     # Seven visible vertebral bodies between the shoulders and occiput.
     for i in range(7):
         p = v(-.021+.0045*i,.906+.0195*i)
-        collar(m,chest,p,Y,.034-.0008*i,.018,BONE,BONE_SURFACE,ASH,16)
+        p -= (.004*i)*Y
+        ball(m,chest,p,(.026,.011,.021),ASH,BONE_SURFACE)
+        m.loft(chest,BONE,[(p+v(x,y),r,r*.82,tone) for x,y,r,tone in (
+               (0,-.008,.022,ASH),(.006,-.005,.023,BONE),(.004,.002,.019,BONE),
+               (.004,.006,.022,BONE),(.002,.009,.019,ASH))],18,BONE_SURFACE,smooth=2)
         for s in SIDES:
-            path = [p+.018*s*Z,p+v(-.009,.002,.033*s),p+v(-.015,.007,.041*s)]
+            path = [p+.012*s*Z,p+v(-.009,.002,.022*s),p+v(-.015,.007,.029*s)]
             curve(m,chest,path,(7,9,4),BONE,BONE_SURFACE,X,n=12)
-        curl(m,chest,p-.02*X,p+v(-.065,.017),.006*Y,9,ASH,BONE,n=10)
+            curl(m,chest,p-.012*X,p+v(-.054+.002*i,-.012,.011*s),.007*Y,8,ASH,BONE,n=10)
     # The upper costal arches attach to the sternum. Shorter lower ribs float.
     for i in range(15):
         p = v(-.046-.039*sin(i*.24),.536+.027*i)
@@ -244,6 +248,36 @@ def pauldron(m,arm,shoulder,s,metal,trim,size=1.,spikes=False):
             curl(m,arm,p,p+v(-.051,.109+.018*i,.077*s),v(.016,.023),27,metal,trim,13)
 
 
+def armature(m,s,arm,fore,shoulder,elbow,hand,flesh,heavy,r):
+    """Deltoid fans and extensor tendons tied to the original arm segments."""
+    for joint,a,b in ((arm,shoulder,elbow),(fore,elbow,hand)):
+        upper = a is shoulder
+        axis = unit(b-a)
+        front = unit(np.cross(Z,axis))
+        side = unit(np.cross(axis,front))*s
+        for i in range(7):
+            angle = .14+i*.466
+            line = []
+            for t,reach in ((.01,.71),(.19,.98),(.32,1.),(.54,.89),(.76,.71),(.96,.5)):
+                theta = angle+(.37 if upper else -.56)*t
+                normal = np.cos(theta)*front+np.sin(theta)*side
+                line.append(a+t*(b-a)+reach*r*normal)
+            profile = (11,28,30,19,11,4) if upper else (11,19,17,11,6,3)
+            curve(m,joint,line,[w*r/.1 for w in profile],flesh,SKIN_SURFACE,axis,1.28,12,3)
+        if heavy:
+            # Suture the graft circumferentially with interrupted knots.
+            path=[]
+            for i,angle in enumerate(np.linspace(-.37,3.55,36)):
+                normal = np.cos(angle)*front+np.sin(angle)*side
+                p = a+(.27+.04*sin(angle*4))*(b-a)+1.2*r*normal
+                path.append(p)
+                if i%2:
+                    curve(m,joint,[p-.016*axis-.013*normal,p-.012*axis+.007*normal,
+                          p+.009*normal,p+.014*axis+.005*normal,p+.019*axis-.014*normal],
+                          (2,3,2,3,2),'39231f',7,axis,n=7)
+            curve(m,joint,path,6,'632e24',SKIN_SURFACE,axis,n=8)
+
+
 def reach(m,s,arm,fore,shoulder,elbow,hand,flesh,cloth,gripped):
     name = m.name
     guard = name in GUARD
@@ -293,17 +327,14 @@ def reach(m,s,arm,fore,shoulder,elbow,hand,flesh,cloth,gripped):
                 tatter(m,fore,p,q,direction,.052,cloth,VOID,twist=.041)
         elif name in ('mummy','bandit'):
             winding(m,fore,elbow,hand,.061,.038,WRAP if name=='mummy' else BELT,5)
+            if name=='mummy':
+                winding(m,arm,shoulder,elbow,.074,.054,WRAP,7)
         elif exposed:
+            armature(m,s,arm,fore,shoulder,elbow,hand,flesh,heavy,r)
             for i in range(4):
                 line = [elbow+(hand-elbow)*t+v((i-1.5)*.021,0,z*s*r) for t,z in
                        ((.06,.75),(.29,1.07),(.5,.87),(.72,.67),(.96,.43))]
                 curve(m,fore,line,(5,12,7,5,3),flesh,SKIN_SURFACE,Z,1.37)
-            if heavy:
-                for k in range(3):
-                    a = shoulder+v(.013,.078-.051*k,.096*s)
-                    for i in range(8):
-                        p = a+v(.056*cos(.3*i),-.005*i,.029*sin(.3*i)*s)
-                        m.tube(arm,'4e241f',p-.017*Y,p+.016*Y+.008*X,.004,n=6)
         else:
             collar(m,fore,hand+.187*(elbow-hand),hand-elbow,.061,.041,IRON,7,BRASS)
             for i in range(9):
@@ -582,6 +613,16 @@ def vestment(m,chest,hem,cloth,trim):
         q = v(-.58-.18*sin(4*a)**2 if ghost else -.171,.043+.142*sin(i*3)**2)+.252*d
         tatter(m,hem,p,q,d,.058,cloth,'484149' if ghost else BLACK,.066,.059)
     for s in SIDES:
+        # A second torn layer follows the hem joint, sweeping past the
+        # shoulders on the shades and hanging down the lich's sides.
+        for j in range(11):
+            d = v(cos(.51+j*.23),0,s*sin(.51+j*.23))
+            root = v(-.021,.76+.084*cos(4*j))+.167*d
+            mid = root+.118*d-.123*Y
+            end = v(-.654-.104*sin(j) if ghost else -.17,.084+.059*cos(j*6.83))+.226*d
+            ribbon(m,hem,[root,mid,end+.243*Y+.135*d,end],
+                   [.043,.102,.056,.009],d,cloth,VOID,steps=25,
+                   fray=.045,folds=3,piping=trim if not ghost and j==0 else None)
         for i in range(6):
             a = .71+i*.51
             d = v(cos(a),0,s*sin(a))
@@ -718,20 +759,38 @@ def costume(m,chest,cloth,flesh):
             for j in range(3):
                 p = v(.163,.628+.053*j,.066*s)
                 ball(m,chest,p,(.049,.045,.067),flesh,SKIN_SURFACE)
-            for i in range(13):
-                a = i*.21
-                p = v(.21-.055*sin(a),.826+.091*cos(a),s*(.116+.089*sin(a)))
-                m.tube(chest,'4b2723',p+v(.014,.019),p+v(.008,-.011,.023*s),.004,n=6)
+            for i in range(5):
+                p = v(.159,.745+i*.037,.025*s)
+                path = [p,p+v(.03,.013,.067*s),p+v(.011,.026,.134*s),
+                        p+v(-.013,.051,.172*s),v(.083,.873,.239*s)]
+                curve(m,chest,path,(21,32,31,24,8),'92745f' if s>0 else 'aa897a',
+                      SKIN_SURFACE,Y,1.08,14,4)
+            p = v(-.023,.983,.077*s)
+            curve(m,chest,[p,p+v(-.029,.009,.067*s),p+v(-.037,-.013,.152*s),
+                  p+v(-.029,-.094,.203*s)],(42,57,51,13),flesh,SKIN_SURFACE,X,n=12)
             # Raised scar follows the intersection of chest and grafted shoulder.
             path = [v(.101,.949,.176*s),v(.133,.898,.227*s),v(.142,.854,.225*s),
                     v(.138,.786,.222*s),v(.093,.719,.189*s)]
             curve(m,chest,path,(4,9,7,9,3),'532e25',10,X,n=8,smooth=3)
     if name=='skeleton-warrior':
         for s in SIDES:
+            # Crossed cuirass straps terminate under the shoulder plates.
+            line=[v(.016,.913,.151*s),v(.108,.873,.082*s),
+                  v(.136,.783,-.036*s),v(.112,.674,-.097*s),v(.037,.569,-.146*s)]
+            curve(m,chest,line,(27,26,23,21,19),BOOT,7,Z,.32,16,6)
+            for j in SIDES:
+                curve(m,chest,[p+.018*j*Z+.005*X for p in line],2.6,RUST,7,Z,n=7,smooth=5)
+            for k in range(4):
+                p = v(.106+.011*k,.874-.019*k,s*(.082-.021*k))
+                ball(m,chest,p,(.006,.007,.006),BRASS,METAL)
             for i in range(3):
                 p = v(-.007,.5-.043*i,.117*s)
                 m.loft(0,RUST,[(p,.119,.078,BRASS),(p+.008*Y,.123,.078),
                        (p+.059*Y,.094,.069)],18,METAL,smooth=2)
+        boss=v(.144,.809)
+        ball(m,chest,boss,(.011,.037,.036),RUST,METAL)
+        ring(m,chest,boss+.009*X,Y,Z,.031,.031,4,BRASS)
+        rivets(m,chest,boss+.011*X,Y,Z,.022,.022,.003,BRASS)
 
 
 def pitchfork(m,grip,fork,axis,edge):

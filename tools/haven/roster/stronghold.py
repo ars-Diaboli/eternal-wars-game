@@ -558,6 +558,9 @@ def arms(m, spine, name, hide, w, big, cyclops, king, rage, troll, gnoll, gear):
                 x,z = rx*k*cos(a),-rz*k*sin(a)
                 points.append((rock+v(x-.051*y,ry*y+.21*x-.12*z+.014*sin(3*i+j),z),dye))
         def fragment(a,b,c):
+            if m.detail:
+                fine.sculpt.granite(m,lift,points,a,b,c,rock,v(rx,ry,rz))
+                return
             m.tris.append(tuple(m.point(lift,points[k][0],points[k][1],ROCK) for k in (a,b,c)))
         for j in range(1,len(beds)):
             for i in range(sides):
@@ -1213,7 +1216,9 @@ def mammoth(m):
                (v(1.217, .57, .246*s), .018, IVORY),
                (v(1.195, .703, .182*s), .003, FANG)]
         if m.detail:
-            fine.trail(m,tusk,path,LEATHER,24,5)
+            start = len(m.xyz)
+            fine.trail(m,tusk,path,LEATHER,68,8)
+            fine.sculpt.wrinkles(m,start,68,True)
         else:
             sweep(m,tusk,path,10,LEATHER)
         for front in (False, True):

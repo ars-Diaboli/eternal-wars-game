@@ -346,20 +346,24 @@ def sleeve(m, arm, fore, grip, a, b, hand, cloth, trim, open_palm, dance, high):
     mat = CLOTH if druid or archer else 10
     cloth = '485932' if archer and high else '886846' if archer else cloth
     hinge = blend(arm, fore, .46)
-    m.loft(arm, cloth, [(a-.043*d,width*.48,width*.48),(a-.017*d,width*.94,width*.94),
+    if m.detail:
+        from .sylvan_relief import sleeve as fitted
+        fitted(m,arm,fore,grip,a,b,hand,cloth,trim,width,fey,archer,druid)
+    else:
+        m.loft(arm, cloth, [(a-.043*d,width*.48,width*.48),(a-.017*d,width*.94,width*.94),
                         (a+.014*d,width,width),
                         (a*.7+b*.3,width*.78,width*.82),
                         (a*.45+b*.55+.007*X,width*.92,width*.94),(b+.01*d,width*.59,width*.65,cloth,hinge)],
            6 if archer or druid else 8, mat, d, Z)
     wrist = b+(hand-b)*.8
-    if druid:
+    if druid and not m.detail:
         drop = .09*Y
         m.loft(fore, cloth, [(b-.037*f, .06, .07,cloth,hinge), (b+.024*f, .077,.086),
                               (.39*b+.61*wrist-.6*drop,.084,.093), (wrist-drop, .089, .129,trim),
                               (wrist+.024*f-drop,.081,.12), (wrist-drop-.012*f,.066,.09,BOOT)],
                8, CLOTH, f, Z,.14)
         m.tube(fore, SKIN, wrist-.103*f,hand,.035,.025,6,10,tip=grip)
-    else:
+    elif not m.detail:
         paint = cloth if fey or m.name == 'satyr' else '68503d' if archer else HIDE
         m.loft(fore, paint, [(b-.029*f, width*.56,width*.65,cloth,hinge), (b+.035*f,width*.8,width*.76),
                               (wrist,width*.52,width*.54),(hand,width*.45,width*.45,paint,grip)],

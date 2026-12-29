@@ -861,6 +861,8 @@ def tail(m, s, colour, thick=False, burning=False):
             m.vane(bone, path[-1]-.025*unit(path[-1]-path[-2]), path[-1]+v(.11,.04,.034*s),
                    .034, s*Z, WINE, COAL, HIDE, .22)
         return
+    if m.detail:
+        return high.pit_tail(m, bone, path, colour)
     radius = .122
     for i, (a, end) in enumerate(zip(path, path[1:])):
         m.tube(bone, colour, a, end, radius, .78*radius, 6, LIGHT if burning else CLOTH)

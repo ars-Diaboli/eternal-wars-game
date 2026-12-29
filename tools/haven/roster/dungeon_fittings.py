@@ -118,9 +118,23 @@ def dark_court(m,chest,witch,medusa,elite):
                    (v(.034*s-.024*j,.54-.62*drop)+.186*out,.077*w),
                    (.12*v(.028,.43)+.88*end,.062*w),
                    (end+.033*sin(j+s)*w,.009*w)]
-            panel(m,blend(0,thigh,.46 if j<2 else .2),rails,out,
+            first = len(m.xyz)
+            hinge = blend(0,thigh,.46 if j<2 else .2)
+            panel(m,hinge,rails,out,
                   ('60202f' if j==0 else '271f28') if witch else ('2c262e' if j%2 else '363239'),
                   '98374b' if witch and j==0 else '453b42',CLOTH,j+s)
+            skirt = np.asarray(m.xyz[first:]).reshape(-1,26,3)
+            # Raised twisted piping sewn to each split skirt panel. Sample
+            # the fitted cloth to preserve its local folds and bone weights.
+            for col in (0,12):
+                for strand in (SIDES if witch or not elite else (1,)):
+                    points=[]
+                    for row,section in enumerate(skirt):
+                        points.append(section[col]+.0009*out+strand*.0014*(
+                                      out*sin(row*2.35)+w*cos(row*2.35)))
+                    paint = 'b6a6a8' if witch and strand>0 else '51454f' if elite else '473a3e'
+                    cord(m,hinge,points,[.0015]*len(points),paint,
+                         POLISH if witch else CLOTH,8,'6d545a',steps=2)
         for i in range(4):
             y=.574+i*.052
             r=.102+(.66-y)**2*2.7
@@ -132,11 +146,19 @@ def dark_court(m,chest,witch,medusa,elite):
                   base,rim,POLISH if witch else LEATHER,i)
         if witch:
             # Raised steel collar, clasp and black enamel over the upper chest.
+            first = len(m.xyz)
             panel(m,chest,[(v(.129,.772,.023*s),.017*Z),
                   (v(.141,.812,.062*s),.051*Z),
                   (v(.131,.842,.074*s),.058*Z),
                   (v(.079,.894,.124*s),.023*Z),
                   (v(.044,.938,.14*s),.006*Z)],X+.37*side,base,rim,POLISH)
+            pauldron = np.asarray(m.xyz[first:]).reshape(-1,26,3)
+            for col in (1,3,6,9,11):
+                line = pauldron[:,col]+.001*X
+                cord(m,chest,line,[.0015+.0011*sin(k*tau/32) for k in range(len(line))],
+                     rim if col in (1,11) else '57485a',POLISH,8,SLATE,steps=2)
+            for k in range(3,14,2):
+                cabochon(m,chest,pauldron[k,6]+.002*X,X+.37*side,.0033,rim)
             for j in range(4):
                 a=v(.117-.029*j,.83+.017*j,(.083+.013*j)*s)
                 leaf(m,chest,a,a+v(-.036,.073,.028*s),.018,

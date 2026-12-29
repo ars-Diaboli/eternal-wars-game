@@ -72,23 +72,54 @@ def cabochon(m, bone, p, normal, size, metal=EDGE, jewel=None):
 
 
 def leaf(m, bone, a, b, width, normal, base, tip, finish=POLISH, bend=.45, border=False):
-    """A fluted, convex blade or projecting overlapping scale with a rolled edge."""
+    """Pressed plate, soft lamellar skirt or overlapping reptile scute.
+
+    Section through a folded rim. The hollow on the underside follows the
+    crest, so the pointed edge has a thin return even on the large shells.
+    """
     d = unit(b-a)
     u = unit(np.cross(normal, d))
     w = np.cross(d, u)
     first = len(m.xyz)
-    rows = ((0,.18),(.083,.61),(.25,.953),(.39,1),(.56,.91),(.72,.72),(.91,.28),(1,.019))
+    cloth = finish in (CLOTH,LEATHER)
+    shell = finish==SCALES
+    n = 18 if width<.031 else 26 if width<.08 else 34
+    rows = ((0,.17),(.039,.44),(.088,.633),(.17,.821),(.271,.961),(.375,1),
+            (.485,.973),(.61,.888),(.744,.691),(.851,.46),(.916,.283),(.962,.143),(1,.027))
+    face, edge = colour(base),colour(tip)
+    phase = np.dot(a,v(53,29,81))
     for k, (t, r) in enumerate(rows):
-        p = a+t*(b-a)+w*(bend*width*4*t*(1-t))
-        for j in range(10):
-            angle = tau*j/10
-            edge = cos(angle)
-            relief = sin(angle)
-            dye = tip if (border and abs(edge) > .89) or t >= .91 else base
-            m.point(bone, p+max(.00024,r*width)*(edge*u+relief*(.37 if relief > 0 else .19)*w), dye, finish)
+        p = a+t*(b-a)+w*(bend*width*3.25*t*(1-t))
+        for j in range(n):
+            front = j<n//2
+            x = ((j if front else n-1-j)/(n//2-1))*2-1
+            lip = abs(x)>.98
+            rail = max(0,1-abs(abs(x)-.77)*5)
+            if cloth:
+                wave = cos(x*5.2+phase+1.91*t)+.46*sin(x*11-4*t)
+                h = .14*(1-x*x)+.121*wave
+                shade = .8+.24*wave
+            else:
+                ridge = (1-abs(x))**5
+                h = .26*(1-x*x)+.109*ridge+.044*rail+.054*lip
+                shade = .81+.22*ridge-.23*rail+.12*cos(t*5+phase)
+                if shell:
+                    h += .038*(1-abs(x))*cos(17*t+4*x)
+            thick = (.052 if cloth else .087)*max(.31,r)
+            q = p+width*(x*r*u+(h*r+(thick if front else -thick))*w)
+            dye = edge if (border and lip) or t>=.96 else face
+            m.point(bone,q,dye*(shade if front else .59),finish)
         if k:
-            m.join(first+(k-1)*10, 10)
-    close(m, first, 10)
+            # The face runs from the left return to the right along u.
+            origin = first+(k-1)*n
+            for j in range(n):
+                p,q = origin+j,origin+(j+1)%n
+                m.tris.extend(((p,p+n,q),(q,p+n,q+n)))
+    for row in (0,len(rows)-1):
+        for j in range(n//2-1):
+            p,q = first+row*n+j,first+row*n+n-1-j
+            for tri in ((p,p+1,q),(q,p+1,q-1)):
+                m.tris.append(tri if not row else tri[::-1])
 
 
 def wrap(m, bone, a, b, radius, end, paint=INK, edge=EDGE, finish=LEATHER, n=18):
@@ -172,6 +203,39 @@ def expression(m, start, pts, dye, x, y, z, elf, mask):
         dye[hair] = .37*dye[hair]+.63*colour(base)
 
 
+def eyebrows(m, head, p, points, feminine, elf):
+    """Anchor individual hairs to the sculpt after the expression pass."""
+    origin = p-.005*Y
+    front = (points-origin)/.00124
+    for s in SIDES:
+        x,y,z = front.T
+        samples = front[(x>33)&(y>3)&(y<27)&(s*z>5)&(s*z<42)]
+        def surface(h,w):
+            # Interpolate the actual expression, including its lifted temple.
+            dist = (samples[:,1]-h)**2+(samples[:,2]-s*w)**2
+            nearest = np.argpartition(dist,5)[:5]
+            depth = np.average(samples[nearest,0],weights=1/(.4+dist[nearest]))
+            return origin+.00124*v(depth,h,w*s)
+        tone = '584552' if elf else '573632' if m.name=='putrid-medusa' else '51411e'
+        for i in range(29):
+            t=i/28
+            w = 8.6+25*t
+            y = 11.6+4.4*t+2.6*sin(3.2*t)+.64*sin(12*i)
+            a = surface(y,w)
+            b = surface(y+2.53-2.9*t,w+2.7+1.9*t)
+            cord(m,head,[a-.00082*X,.6*a+.4*b+.00083*X,b+.0003*X],
+                 [.00035,.00068,.00021],tone,FUR,7,SLATE,steps=3)
+        for i in range(21):
+            t = (i-10)/11
+            w = (20.3 if feminine else 20.8)+(8.86 if feminine else 8.21)*t
+            y = 6.05+1.9*t+2.4*(1-t*t)**.73+.68
+            a = surface(y,w)
+            d = unit(X+(.41+.16*t)*Y+(.59+.44*t)*s*Z)
+            length = (.0039 if feminine else .0027)*(1+.22*cos(i*7.4))
+            cord(m,head,[a-.001*X,a+.44*length*d,a+d*length+.0008*Y],
+                 [.00039,.00041,.00016],INK,FUR,6,steps=3)
+
+
 def court_face(m, head, p, flesh, elf, mask, hood, helm):
     # Share the anatomical face surface with the Academy. Keep the low hood,
     # high cheek, long swept ear and cold pigments particular to the dark court.
@@ -220,11 +284,20 @@ def court_face(m, head, p, flesh, elf, mask, hood, helm):
         flare = np.exp(-((t-.05)/.31)**2)
         pts[neck,2] *= .79+1.09*flare+.21*t*t
         pts[neck,0] = .009+(pts[neck,0]-.009)*(.84+.53*flare+.15*t)
+    if 'raider' in m.name:
+        # The mounted rider's shoulder line is higher and farther back than
+        # an infantryman's. Refit the blended neck into the gorget.
+        neck = np.array([b[1]==head for b in m.bones[start:]])
+        t = np.clip((pts[neck,1]-.875)/(p[1]-.89984),0,1)
+        pts[neck,1] += .115*(1-t)
+        pts[neck,0] -= .061-.018*t
+        pts[neck,2] *= .79+.17*t
     iris = (x>56)&(((side-20.6)/3.3)**2+((y-6.1)/2.3)**2<1)&(dye[:,2]>.049)&(dye[:,0]<.4)
     dye[iris] *= [2.4,.72,1.52] if elf else [5.4,1.3,.21]
     expression(m,start,pts,dye,x,y,z,elf,mask)
     m.xyz[start:] = list(pts)
     m.colours[start:] = list(np.clip(dye,0,1))
+    eyebrows(m,head,p,pts,feminine,elf)
     for s in SIDES:
         side = s*Z
         if elf and not hood:
@@ -253,6 +326,15 @@ def court_face(m, head, p, flesh, elf, mask, hood, helm):
         m.loft(head, INK, [(p+v(.018,-.115),.052,.064),(p+v(.02,-.079),.078,.071,PLATE),
                (p+v(.018,-.049),.086,.072),(p+v(.018,-.018),.076,.071)], 28, LEATHER, smooth=3)
         for s in SIDES:
+            for h in range(7):
+                path = []
+                for j in range(17):
+                    t = j/16
+                    drop = (.024+.011*h)+.007*t+.003*sin(5*t+h)
+                    r = .083+.003*sin(3*t+h*1.6)
+                    path.append(p+v(.021+r*cos(1.86*t),-drop,.89*r*s*sin(1.86*t)))
+                cord(m,head,path,[(.0038,.0028)]*len(path),INK if h%2 else PLATE,
+                     CLOTH,9,SLATE,Y,steps=2)
             for j in range(4):
                 cord(m, head, [p+v(.101,-.025-.021*j), p+v(.085,-.028-.019*j,.041*s),
                      p+v(.056,-.017-.023*j,.066*s), p+v(-.011,-.021-.019*j,.079*s)],
@@ -279,6 +361,16 @@ def court_face(m, head, p, flesh, elf, mask, hood, helm):
             if i:
                 m.join(start+n*(i-1), n)
         close(m,start,n)
+        rim = m.xyz[start+n*5:start+n*6]
+        # Rolled face opening with alternating stitches following the folds.
+        for k in range(2):
+            points = [q+(.002+k*.0015)*X+(q-p)*(.011-.04*k) for q in rim]
+            cord(m,head,points+points[:1],[.0024]*(n+1),INK if k else SLATE,
+                 LEATHER,10,PLATE,steps=3)
+        for i,a in enumerate(rim):
+            b=rim[(i+1)%n]
+            cord(m,head,[a,.67*a+.33*b+.003*X,.36*a+.64*b+.003*X,.12*a+.88*b],
+                 [.00081,.001,.001,.00077],'867575',CLOTH,6,SLATE,steps=2)
         for s in SIDES:
             for j in range(7):
                 a = p+v(.044-.009*j,.044-.007*j,.055*s)
@@ -325,6 +417,21 @@ def cloak(m, bone, origin, hem, outside, lining, width):
             a,b = start+i,start+2*n-1-i
             for tri in ((a,b,a+1),(b,b-1,a+1)):
                 m.tris.append(tri if start==first else tri[::-1])
+    if m.name in ('scout','stalker'):
+        # A bound edge runs over the undulating shoulders of the hood.
+        # The scout's plainer cloak hangs in tattered overlapping strips.
+        cloth = np.asarray(m.xyz[first:]).reshape(rows,2*n,3)
+        for col in (0,1,n-2,n-1):
+            line = cloth[:,col]-.001*X
+            cord(m,bone,line,[.0024]*rows,SLATE if col%2 else INK,CLOTH,8,INK,steps=2)
+        if m.name=='scout':
+            for j in range(22):
+                col = 2+j*4
+                path = list(cloth[:14,col]-.003*X)[::-1]
+                path.extend([path[-1]+v(-.009,-.024,.007*cos(j)),
+                             path[-1]+v(-.018,-.042+.025*sin(3*j),.014*sin(j))])
+                widths = [(.002+.012*sin(t*tau/30),.0021) for t in range(16)]
+                cord(m,bone,path,widths,INK if j%2 else outside,CLOTH,9,SLATE,Z,steps=3)
 
 
 def quiver(m, a, b, short, full):
@@ -351,19 +458,57 @@ def boot(m, thigh, shin, shoe, hip, knee, ankle, s, witch):
     elite = m.name in ('stalker', 'shadow-matriarch')
     edge = EDGE if elite else '746678'
     side = Z*s
+    boot_start = len(m.xyz)
     m.loft(thigh, PLATE, [(knee-.029*Y,.031,.033,INK,blend(thigh,shin,.6)),
            (knee-.013*Y,.047,.044,INK,blend(thigh,shin,.43)),
            (knee+.015*Y,.054,.049), (.69*knee+.31*hip+.009*X,.064,.057),
            (.47*knee+.53*hip+.009*X,.074,.065), (.21*knee+.79*hip,.079,.075),
            (hip,.081,.076,INK), (hip+.041*Y,.079,.073,INK)], 28, LEATHER)
+    # Draw stretch creases across the knee. The rear seam gathers where
+    # the leather buckles. The upper leather stays under the split skirt.
+    for i,point in enumerate(m.xyz[boot_start:]):
+        row,col = divmod(i,28)
+        t = row/7
+        axis = .5*(hip+knee)
+        radial = point-axis
+        radial[1] = 0
+        wave = sin(6*t+col*tau/7)
+        point += (.031*wave)*radial+.0047*wave*Y
+        m.colours[boot_start+i] *= .91+.13*wave
+    boot_start = len(m.xyz)
     m.loft(shin, INK, [(ankle-.021*Y,.041,.039), (ankle+.027*Y,.039,.037),
            (.72*ankle+.28*knee,.037,.036), (.52*ankle+.48*knee-.009*X,.049,.043),
            (.35*ankle+.65*knee-.013*X,.058,.053,PLATE), (.12*ankle+.88*knee-.01*X,.051,.047),
            (knee,.054,.048), (knee+.025*Y,.05,.05,SLATE)], 24, LEATHER, smooth=3)
+    calf = np.asarray(m.xyz[boot_start:]).reshape(-1,24,3)
+    # A sewn split runs up the outer calf, between rows of lacing eyelets.
+    col = -s*6
+    for t in SIDES:
+        seam = [row[col+t*2]+.001*side for row in calf]
+        cord(m,shin,seam,[.0022]*len(seam),edge,LEATHER,8,SLATE,steps=2)
+        for j in range(3,19,2):
+            a = calf[j,col+t*2]
+            b = calf[j+2,col-t*2]
+            c = calf[j+1,col]+.003*side
+            cabochon(m,shin,a+.001*side,side,.0033,edge)
+            cord(m,shin,[a+.002*side,.5*(a+c)+.003*side,c+.002*t*side,
+                 .5*(b+c)+.003*side,b+.002*side],[.0014,.0018,.0016,.0018,.0014],
+                 '785854' if not elite else PLATE,LEATHER,8,INK)
+    shoe_start = len(m.xyz)
     m.loft(shoe, INK, [(ankle+v(.045,-.077),.096,.049), (ankle+v(.048,-.068),.103,.051),
            (ankle+v(.048,-.061),.101,.051,edge), (ankle+v(.048,-.043),.089,.046,PLATE),
            (ankle+v(.026,-.028),.071,.043), (ankle+.008*Y,.047,.041),
            (ankle+.024*Y,.039,.04)], 22, LEATHER, smooth=3)
+    shoe_rings = np.asarray(m.xyz[shoe_start:]).reshape(-1,22,3)
+    for j in (2,6):
+        points = list(shoe_rings[j])
+        cord(m,shoe,points+points[:1],[.0023]*23,'443644' if j==2 else edge,
+             LEATHER,8,PLATE,steps=3)
+    for j in range(22):
+        a = shoe_rings[7,j]
+        b = shoe_rings[7,(j+1)%22]
+        cord(m,shoe,[a,.69*a+.31*b+.003*Y,.23*a+.77*b+.003*Y],
+             [.00081,.0011,.00072],edge,LEATHER,6,INK,steps=2)
     if elite or witch:
         leaf(m, shin, knee+.064*Y+.041*X, ankle+.043*X, .051, X, SLATE, INK, border=True)
         for t in SIDES:
@@ -391,6 +536,39 @@ def cuirass(m, chest, witch, medusa, elite, flesh):
     trim = 'bf936b' if medusa else EDGE if elite else '8e7871'
     surface = '674d43' if medusa else PLATE
     mat = POLISH if elite or witch else LEATHER
+    if medusa or witch:
+        # A fitted neck guard dips toward the central jewel and rises behind
+        # the jaw. Fit to the shoulder arc instead of a horizontal cylinder.
+        n = 64
+        start = len(m.xyz)
+        for i,(y,x,z,col) in enumerate(((.853,.122,.147,INK),(.865,.127,.155,surface),
+                   (.877,.128,.159,trim),(.881,.127,.158,surface),
+                   (.899,.112,.156,surface),(.913,.103,.139,surface),
+                   (.927,.082,.105,surface),(.938,.071,.084,trim),(.942,.069,.081,EDGE),
+                   (.945,.064,.076,trim),(.941,.058,.07,INK))):
+            for k in range(n):
+                angle=tau*k/n
+                toward=max(0,cos(angle))
+                q=v(x*cos(angle),y-.048*toward**5+.011*cos(4*angle),z*sin(angle))
+                m.point(chest,q,col,mat)
+            if i:
+                # Positive increments of angle go toward +Z around Y.
+                for k in range(n):
+                    a=start+(i-1)*n+k
+                    b=start+(i-1)*n+(k+1)%n
+                    m.tris.extend(((a,a+n,b),(b,a+n,b+n)))
+        for k in range(n):
+            a=start+10*n+k
+            b=start+10*n+(k+1)%n
+            m.tris.extend(((a,a-10*n,b),(b,a-10*n,b-10*n)))
+        for k in range(-19,20):
+            a=m.xyz[start+3*n+k%n]
+            b=m.xyz[start+7*n+(k+1)%n]
+            normal=v(cos(k*tau/n),0,sin(k*tau/n))
+            c=m.xyz[start+5*n+k%n]
+            cord(m,chest,[a,c+.001*normal,b],[.0007,.0019,.0007],
+                 trim if k%3==0 else surface,mat,7,SLATE)
+        cabochon(m,chest,v(.12,.858),X,.019,trim,IRIS)
     # Straps and the boning of the corset follow the ribcage around to the back.
     for s in SIDES:
         side = s*Z
@@ -570,6 +748,22 @@ def diadem(m, head, pony, p, tie, elite):
               a+v(-.284,-.495+.055*sin(1.7*j),.089*f),a+v(-.238-.043*sin(j),-.625+.081*f,.092*f)],
               [.004,.01,.012,.011,.008,.004,.0003],
               ('b7a99f','d6ceca','e3ddd4')[j%3],FUR,7,PALE)
+    # The outer locks divide into fine sweeping strands. Offset the phase
+    # along the ponytail so the lower half reads as falling silk.
+    for s in SIDES:
+        for j in range(39):
+            f = .37+.63*j/38
+            phase = j*4.77
+            points = []
+            for k in range(21):
+                t=k/20
+                y=.058*sin(t*5)-.55*t*t+.029*sin(6*t+phase)*t
+                x=-.048-.279*sin(2.35*t)+.024*sin(7*t+phase)*t
+                z=s*f*(.034+.079*t)+.016*sin(8*t+phase)*t
+                points.append(tie+v(x,y,z))
+            widths = [.00036+.0037*(1-k/21)**.77 for k in range(21)]
+            cord(m,pony,points,widths,('a19ba6','d5c9c4','e7dad1')[j%3],
+                 FUR,8,PALE,steps=2)
     if elite:
         # A continuous silver fillet seats the blades of the crown against
         # the swept hairline, including the deep recesses at the temples.
@@ -599,8 +793,8 @@ def shadow_spell(m, grip, center, s):
             t=i/15
             a = s*(tau*1.37*t+.37*j)
             r = .033+.013*cos(9.3*t+j*.51)
-            path.append(center+v(r*cos(a)-.17*t*t,.206*t-.039,r*sin(a)))
-        cord(m,grip,path,[.0007+.006*sin(tau*.5*i/15)**2 for i in range(16)],
+            path.append(center+v(r*cos(a)-.062*t*t,.199*t-.039,r*sin(a)))
+        cord(m,grip,path,[.0005+.0042*sin(tau*.5*i/15)**2 for i in range(16)],
              '52136c' if j%2 else IRIS,LIGHT,7,VIOLET,steps=2)
 
 
@@ -651,13 +845,27 @@ def coils(m, tail, flesh, belly, keys, widths, elite):
 
 def viper(m, snake, end, side, elite, i):
     hide = 'ac748b' if elite else '818337'
+    start = len(m.xyz)
     m.loft(snake, hide, [(end+v(-.047,.014),.018,.017),(end-.024*X,.016,.029),
            (end,.016,.024),(end+v(.018,-.003),.013,.018),(end+v(.031,-.006),.007,.014)],
            16,SCALES,X,Y,smooth=3)
+    brow = np.asarray(m.xyz[start:]).reshape(-1,16,3)
+    # A shield of small scales over the forehead giving way to two
+    # supraocular ridges and a pair of small recessed nostrils.
+    for row in (2,5,8):
+        for col in range(-2,3):
+            normal = cos(col*tau/16)*Y+sin(col*tau/16)*Z
+            a = brow[row,col]
+            b = brow[row+3,col]
+            cord(m,snake,[a-.001*normal,.5*(a+b)+.001*normal,b-.0005*normal],
+                 [(.001,.0008),(.0045,.0017),(.0007,.00045)],
+                 hide,SCALES,8,'c898a4' if elite else 'a2a259',np.cross(normal,X),steps=2)
     m.loft(snake, MOUTH, [(end+v(-.013,-.009),.011,.023),(end+v(.007,-.014),.008,.02),
            (end+v(.026,-.019),.004,.012,BONE)],12,SKIN,X,Y)
     for s in SIDES:
         eye = end+v(.008,.004,.021*s)
+        p = end+v(.025,-.002,.015*s)
+        muscle(m,snake,p-.004*X,p+.001*X,.0016,.0014,MOUTH,SKIN,n=12)
         m.oval(snake,INK,eye,(.007,.005,.004),8)
         m.oval(snake,IRIS if elite else GOLD,eye+.002*s*Z,(.005,.004,.003),8,LIGHT)
         m.oval(snake,INK,eye+.004*s*Z,(.0012,.0038,.0016),8,SKIN)

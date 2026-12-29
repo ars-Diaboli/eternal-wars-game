@@ -5,7 +5,7 @@ import numpy as np
 
 from roster.dungeon_fine import (BONE, EDGE, INK, IRIS, MOUTH, PLATE, POLISH, SCALES,
                                 SKIN, SLATE, VIOLET, cabochon, cord, leaf, muscle)
-from skin import CLOTH, FUR, LIGHT, METAL, PALE, SIDES, X, Y, Z, unit, v
+from skin import CLOTH, FUR, LIGHT, METAL, PALE, SIDES, X, Y, Z, curved_sections, unit, v
 
 
 def cornea(m, joint, c, size, elite):
@@ -41,6 +41,30 @@ def cornea(m, joint, c, size, elite):
             m.join(start+n*(k-1),n)
     m.oval(joint, PALE,c+size*v(-.009,.041,.025),size*v(.005,.009,.006),12,LIGHT)
     m.oval(joint,'c49fe4',c+size*v(-.008,.033,.016),size*v(.003,.003,.003),10,LIGHT)
+    if size==1:
+        # Fine radial iris fibres lie against the same convex sections as
+        # the pupil. The bright fibres stop short of the pigmented limbus.
+        surface = np.asarray(m.xyz[start:start+n*17]).reshape(17,n,3)
+        for i in range(0,n):
+            last = 9+int(2*cos(i*4.31))
+            line = []
+            for k in range(2,last+1):
+                j = i+.66*sin(.71*k+2.72*i)
+                u = int(np.floor(j))
+                q = surface[k,u%n]*(1-j%1)+surface[k,(u+1)%n]*(j%1)
+                line.append(q+.00031*X)
+            radii = [.00036+.00063*sin(tau*.5*k/(len(line)-1)) for k in range(len(line))]
+            cord(m,joint,line,radii,'702283' if i%3 else 'cc75ee',LIGHT,6,
+                 'ac56c4' if i%2 else '4d165c',steps=2)
+        # Thin, branching blood vessels at the two exposed corners.
+        for s in SIDES:
+            for j in range(17):
+                k = s*(n//4+j-8)
+                line = [surface[r,(k+round(2*sin(j*4+r*2)))%n]+.001*X
+                        for r in range(12,17)]
+                cord(m,joint,line,[.00042,.001,.0013,.002,.003],'713351',SKIN,7,MOUTH)
+                cord(m,joint,[line[2],surface[13,(k+2)%n],surface[12,(k+5)%n]],
+                     [.001,.00077,.00029],'813650',SKIN,6,MOUTH)
 
 
 def carapace(m, head, p, plate, elite):
@@ -130,6 +154,25 @@ def stalk(m, joint, a, b, d, plate, elite):
         leaf(m,joint,b+v(-.067,.01),b+v(.059,.026,.042*s),.052,Y,plate,EDGE,POLISH,.51,True)
     m.oval(joint,plate,b,(.056,.042,.054),12,POLISH)
     cornea(m,joint,b+.072*X,.228,elite)
+    # Socket lips partially hood the smaller eyes. Interrupt the top line
+    # with a ridge of chitin rather than leaving a bare luminous hemisphere.
+    for sign in SIDES:
+        for k in range(3):
+            path = []
+            radii = []
+            for j in range(19):
+                t = (j-9)/9
+                p = b+v(.062-.023*t*t-.006*k,
+                        .004+sign*(.023+.005*k)*(1-.65*t*t),.047*t)
+                path.append(p)
+                radii.append(.0012+.0033*(1-t*t))
+            cord(m,joint,path,radii,SLATE if k!=1 else plate,POLISH,8,INK,steps=1)
+    for j in range(5):
+        on = a+(b-a)*(.29+j*.029)-d*(.046+j*.004)+Y*(.013+.004*j)
+        axis = unit(b-a+.063*Y)
+        m.loft(joint,plate,[(on+t*axis,r,r,c) for t,r,c in
+               ((-.004,.026,INK),(-.001,.031,plate),(.001,.032,SLATE),(.005,.027,plate))],
+               16,SCALES,axis,across)
 
 
 def tendril(m, joint, path, out, elite, i):
@@ -137,6 +180,25 @@ def tendril(m, joint, path, out, elite, i):
     # separate the fleshy root of each tendril from its neighbours.
     across=np.cross(out,Y)
     radii=[.073,.059,.041,.031,.025,.016,.009,.001]
+    # Stagger the paired suckers over the two free flanks. Follow the
+    # original tendril's curved sections and narrow the cups toward the tip.
+    rings = curved_sections([(p,r,r) for p,r in zip(path,radii)],3,INK)
+    steps = 11 if elite else 20
+    for s in SIDES:
+        for j in range(steps):
+            t = 1.7+(j+.21*s)*15.9/steps
+            k = int(t)
+            center,r,_ = [(1-t%1)*a+t%1*b for a,b in zip(rings[k][:3],rings[k+1][:3])]
+            axis = unit(rings[k+1][0]-rings[k][0])
+            radial = unit(out-np.dot(axis,out)*axis)
+            normal = unit(.54*radial+s*np.cross(axis,radial))
+            q = center+.91*r*normal
+            w = min(.0125 if elite else .0096,.33*r)
+            m.loft(joint,SLATE,[(q+h*w*normal,w*width,.89*w*width,c) for h,width,c in (
+                   (-.48,.61,'3c263c'),(-.11,.82,'5d3d5a'),(.16,.76,'6c4457'),
+                   (.43,.96,'784a65'),(.58,1,'93647c'),(.64,.86,'a87588'),
+                   (.57,.62,'6d415e'),(.39,.53,MOUTH),(.25,.32,INK))],
+                   14,SKIN,normal,axis)
     for j in (-1,0,1):
         vein=[p+r*(.79*out+.51*j*across) for p,r in zip(path,radii)]
         cord(m,joint,vein,[.014,.011,.008,.006,.004,.003,.002,.0005],
@@ -149,6 +211,58 @@ def tendril(m, joint, path, out, elite, i):
         cord(m,joint,[path[0],path[1]+.038*across,path[2]+.057*across,
              path[3]-.086*across,path[4]+.072*out,path[5]-.079*Y],
              [.024,.017,.015,.012,.007,.001],'352235',SKIN,9,'56394a')
+
+
+def smoke(m,bone,path,thickness,phase,locks):
+    """Split the wake off the main strand, with a second, slower rolling wave.
+
+    The flattened strands start inside their parent and open out near the
+    tip. A half turn exposes their brighter edges as they curl back under.
+    """
+    from roster.dungeon_fine import sweep_frames
+    radii = [thickness*(1-.91*i/(len(path)-1)) for i in range(len(path))]
+    rings = curved_sections([(p,r,r) for p,r in zip(path,radii)],4,INK)
+    frames = list(sweep_frames([r[0] for r in rings]))
+    for j in range(locks):
+        ribbon = []
+        width = []
+        theta = j*tau/locks+.56*phase
+        for i,(p,u,w) in enumerate(frames):
+            t = i/(len(frames)-1)
+            a = theta+t*(1.63+.8*sin(phase+j))+.34*sin(11*t+phase)
+            d = cos(a)*u+sin(a)*w
+            drift = .72+.97*t+.22*cos(t*13+2*phase)
+            q = p+thickness*drift*d+.013*t*Y*sin(18*t+j)
+            ribbon.append(q)
+            width.append((thickness*(.031+.37*(1-t)**.65),thickness*(.014+.119*(1-t))))
+        cord(m,bone,ribbon,width,('464157','69647b','423c51','58526f')[j%4],
+             FUR,10,'242033',steps=1)
+
+
+def fascia(m,joint,a,b,s,upper):
+    # Muscle fibres twist around the elbow and narrow into the extensor
+    # tendons. A few fissures let the light of the heart through the skin.
+    axis = unit(b-a)
+    lateral = unit(Z*s-axis*np.dot(axis,Z*s))
+    front = np.cross(axis,lateral)
+    for j in range(19):
+        path, widths = [],[]
+        phase = tau*j/19
+        for i in range(15):
+            t = i/14
+            angle = phase+(.68 if upper else -.93)*t+.067*cos(t*12+j)
+            normal = cos(angle)*lateral+sin(angle)*front
+            swell = sin(t*tau*.5)**.77
+            radius = np.interp(t,[0,.15,.31,.52,.78,1],
+                      [.056,.087,.08,.072,.062,.032] if upper else [.037,.061,.068,.064,.05,.024])
+            path.append(a+t*(b-a)+radius*normal)
+            widths.append((.0016+.0097*swell,.0013+.0061*swell))
+        cord(m,joint,path,widths,('4c465a','676581','4f4a61','52506a')[j%4],SKIN,10,PLATE)
+        if j%4==1:
+            line = [p+.005*unit(np.cross(np.cross(axis,p-a),axis))
+                    for p in path[1:-1]]
+            cord(m,joint,line,[.0007+.0016*sin(i*tau/24) for i in range(13)],
+                 VIOLET,LIGHT,7,SLATE,steps=2)
 
 
 def torso(m,chest,head,p,elite):
@@ -172,6 +286,31 @@ def torso(m,chest,head,p,elite):
     dye*= (1-.43*fold)[:,None]
     m.xyz[start:]=list(pts)
     m.colours[start:]=list(dye)
+    # A returned rim around the smooth mask exposes a layered cuticle
+    # over the temples. No sockets or mouth on this eyeless creature.
+    surface = pts.reshape(-1,60,3)
+    for s in SIDES:
+        for j in range(12):
+            line = []
+            widths = []
+            for row in range(2,40):
+                t = row/40
+                col = s*(6+j*.92+2.17*cos(4.5*t+j*.17))
+                k = int(np.floor(col))
+                q = surface[row,k%60]*(1-col%1)+surface[row,(k+1)%60]*(col%1)
+                line.append(q+.0006*unit(q-p))
+                widths.append(.00053+(.0015+.001*sin(2*j))*sin(t*tau*.5))
+            cord(m,head,line,widths,SLATE if j%4 else PLATE,METAL,9,'8c8fa1',steps=1)
+    # The glowing core sits behind thin septa, recessed below the sternum.
+    core = v(.104,.963)
+    for j in range(22):
+        a = tau*j/22
+        d = unit(Y*cos(a)+Z*sin(a)*.56)
+        r = .045+.036*abs(cos(a))
+        path = [core+X*x+d*h*r for h,x in
+                ((-.08,.021),(.15,.024),(.46,.021),(.71,.017),(.94,.009),(1.24,-.014))]
+        cord(m,chest,path,[.001,.0035,.004,.005,.003,.001],
+             'd8a4ff' if j%3 else VIOLET,LIGHT,10,INK)
     for i in range(13):
         t=tau*i/13
         d=cos(t)*Y+sin(t)*Z
@@ -195,6 +334,22 @@ def torso(m,chest,head,p,elite):
             b=v(-.093,.775+.053*j,s*(.108+.022*j))
             mid=.52*a+.48*b+v(.051,-.015)
             edge=.19*a+.81*b+.029*X
+            # Distinct bone arches interleaved with elastic intercostal fibres.
+            rib = [a,mid,edge,b,b-.063*X]
+            for k in range(7):
+                theta = (k-3)*.51
+                d = Y*sin(theta)+unit(X+side)*cos(theta)
+                line = [q+d*r for q,r in zip(rib,(.009,.02,.021,.017,.006))]
+                cord(m,chest,line,[.001,.0035,.004,.0028,.0006],
+                     INK if elite else SLATE,POLISH if elite else SKIN,10,
+                     '5f5778' if elite else '86849c',steps=4)
+            if j<5:
+                for k in range(5):
+                    f = k/5
+                    p0 = mid+f*(edge-mid)
+                    line = [p0,p0+v(.003,.019,.008*s),p0+v(.006,.039,.018*s),
+                            p0+v(.008,.054,.024*s)]
+                    cord(m,chest,line,[.005,.003,.004,.003],PLATE,SKIN,8,SLATE)
             cord(m,chest,[a-.018*Y,mid-.016*Y,edge-.021*Y,b-.012*Y],
                  [.006,.014,.013,.008],'332d4b',SKIN,12)
             cord(m,chest,[a+.014*Y,mid+.014*Y,edge+.014*Y,b+.013*Y],
@@ -223,6 +378,8 @@ def torso(m,chest,head,p,elite):
 
 def arm(m,upper,fore,hand,root,elbow,wrist,s,elite):
     side=Z*s
+    fascia(m,upper,root,elbow,s,True)
+    fascia(m,fore,elbow,wrist,s,False)
     muscle(m,upper,root+.079*Y,elbow-.027*Y,.069,.077,'545066',SKIN,n=21)
     muscle(m,upper,root+.079*Y,root-.108*Y,.087,.089,SLATE,SKIN,n=21)
     muscle(m,fore,elbow+.033*Y,wrist-.033*Y,.071,.061,PLATE,SKIN,n=18)
@@ -282,6 +439,7 @@ def leg(m,thigh,shin,hip,knee,foot,s,elite):
         c=foot+v(-.14-.054*sin(j),.037+.032*cos(j),.043*s)
         path=[a,a+v(-.079,-.091,.066*s),b,b+v(-.04,-.071,.066*s),
               b+v(.071,-.116,.064*s),c+.087*Y,c]
+        smoke(m,thigh,path,.042 if elite else .027,j*s,7 if elite else 10)
         cord(m,thigh,path,[.038,.042,.034,.027,.014,.01,.001] if elite else
              [.024,.028,.022,.017,.009,.005,.001],INK,FUR,10,'484454')
         a=knee+v(.027*j-.094,-.046,.03*s)

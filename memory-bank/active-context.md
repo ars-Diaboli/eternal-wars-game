@@ -6,7 +6,7 @@
 
 - [School shrines and warcry sites](../docs/design/adventure-map.md#magic) (ADR-825). After footprint edits, check the 24 models at both zooms. Verify random school selection in the editor and the resolved emblem in play.
 - [Guard towers](../docs/papers/gothic-guards/README.md#guard-towers-at-travel-zoom) (ADR-823). Check the shields and book at 15 m with indicators on. Permanent gates keep their rings.
-- [Creatures](../docs/technical/asset-pipeline.md#skinned-adventure-guards) (ADR-819, ADR-824). Compare Haven and Academy faces, hands, weapons, armor and wings with `preview.gd --studio`. Check shared motion on the battle roster pages and keep the 189 travel meshes within the guard budget.
+- [Creatures](../docs/technical/asset-pipeline.md#skinned-adventure-guards) (ADR-819, ADR-824). Compare all 189 combat models with `preview.gd --studio`. Check faces, grips, wings and mounted figures against their portraits. Verify the shared clips in battle and preserve the separate travel meshes.
 - [Town layouts and architecture](../docs/papers/town-models/README.md) (ADR-817, ADR-826, ADR-827, ADR-828, ADR-829). Check faction lighting, ridge silhouettes, both dwelling choices, tier-five sightlines and castle and hall approaches. Inspect rooflines and entrances at both turn limits. Verify the [building and frame budgets](../docs/technical/geometry.md#town-screen-models) separately.
 - [Shipped maps](../docs/content/shipped-maps.md#optional-routes-and-finds) (ADR-818). After site changes, compose all 16 recipes and run `ShippedMapFilesTests`. Check Mootmark and the Shattered Coast return paths.
 

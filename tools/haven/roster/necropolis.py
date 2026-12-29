@@ -19,12 +19,18 @@ GHOUL = ('ghoul', 'alghoul')
 
 def model(name, detail=False):
     if name in ('death-weaver', 'fate-weaver'):
-        return spider(name, detail)
-    if name in ('dark-knight', 'death-knight'):
-        return cavalry(name, detail)
-    if name in GHOUL:
-        return crawler(name, detail)
-    return walker(name, detail)
+        builder = spider
+    elif name in ('dark-knight', 'death-knight'):
+        builder = cavalry
+    elif name in GHOUL:
+        builder = crawler
+    else:
+        builder = walker
+    m = builder(name, detail)
+    if detail:
+        from .necro_relief import finish
+        finish(m, builder in (spider, cavalry))
+    return m
 
 
 def blade(m, joint, hand, axis, length, steel, trim):
@@ -672,7 +678,7 @@ def walker(name, detail):
             for i in range(4):
                 m.vane(chest, v(.082, .943, .074*s), v(.181, .862-.023*i, .016*i*s),
                        .034, X, LINEN, BONE)
-    if heavy:
+    if heavy and not detail:
         for s in SIDES:
             p = v(.01, .873, s*.246)
             m.loft(chest, '805944' if s>0 else '947767', [(p+v(-.061,.059), .106, .119),
@@ -717,6 +723,8 @@ def walker(name, detail):
     if name == 'arch-lich':
         for i in range(-3, 4):
             p = c+v(-.087, -.039, i*.021)*(.81 if detail else 1.)
+            if detail:
+                p += v(.006,-.025)
             m.vane(head, p, p+v(-.041, .234-.022*abs(i), .044*i), .014, -X,
                    BRASS, 'dcc39d', METAL, .77)
     # Bend the torso over the leading foot. Transform the motion pivots

@@ -63,6 +63,16 @@ def mantle(m,chest,cloth):
                 q = p+v(-.121-.069*sin(i),-.14-.073*sin(4*i),.071*s)
                 tatter(m,chest,p,q,s*Z,.031,cloth,BOOT if light else VOID,.036,.055)
         if rich:
+            # Continuous inlaid scrolls follow the cut of each mantle.
+            for k in (8,13):
+                line=[]
+                for i in range(1,n-1):
+                    row=k+round(2.4*sin(i*.88))
+                    a=i*3.14/(n-1)
+                    line.append(m.xyz[start+row*n+i]+.003*v(cos(a),1,s*sin(a)))
+                curve(m,chest,line,2.1,trim,METAL,Y,n=7,smooth=2)
+                for q in line[2::6]:
+                    ball(m,chest,q,(.005,.006,.005),trim,METAL,9,5)
             p = m.xyz[start+14*n+6]
             ball(m,chest,p,(.016,.031,.033),IRON,METAL)
             ring(m,chest,p+.012*X,Y,Z,.025,.025,3,trim)
@@ -133,8 +143,8 @@ def regalia(m,chest,cloth):
     if name == 'halfling':
         # Stitched suede vest over the green shirt.
         for s in SIDES:
-            path=[v(.035,.925,.143*s),v(.156,.839,.133*s),
-                  v(.18,.657,.029*s),v(.146,.543,.018*s)]
+            path=[v(.035,.925,.143*s),v(.191,.839,.133*s),
+                  v(.213,.657,.029*s),v(.146,.543,.018*s)]
             start=len(m.xyz)
             ribbon(m,chest,path,[.05,.093,.088,.066],X,'67422b',BOOT,
                    7,28,.014,2,ASH)
@@ -147,9 +157,20 @@ def regalia(m,chest,cloth):
         collar(m,chest,v(0,.923),Y,.117,.038,'675b3a',CLOTH,BOOT,22)
     if name in ('bandit','halfling','peasant'):
         # Shoulder strap and inset flap over the travel purse.
-        path=[v(.026,.948,-.127),v(.153,.884,-.051),
-              v(.201,.736,.041),v(.12,.524,.179)]
+        path=[v(.026,.948,-.127),v(.224,.884,-.051),
+              v(.227,.736,.041),v(.12,.524,.179)]
+        start=len(m.xyz)
         ribbon(m,chest,path,[.029,.028,.027,.035],X,BELT,BOOT,7,26,0,1,RUST)
+        for i in (1,11):
+            edge=[m.xyz[start+k*13+i]+.002*X for k in range(27)]
+            curve(m,chest,edge,2.4,ASH,7,X,n=7,smooth=2)
+            for p,q in zip(edge[::2],edge[1::2]):
+                curve(m,chest,[p,p+.003*X,q],(1,1.3,1),'b3986c',7,Z,n=6)
+        center = m.xyz[start+16*13+6]+.009*X
+        axis = unit(path[3]-path[1])
+        cross = unit(np.cross(X,axis))
+        ring(m,chest,center,axis,cross,.033,.039,4.2,BRASS)
+        curve(m,chest,[center-.034*axis,center+.006*X,center+.024*axis],4,BRASS,METAL,X)
         for s in SIDES:
             p=v(.072,.511,.208*s)
             ribbon(m,0,[p,p+.075*X,p+.103*X-.052*Y,p+.07*X-.084*Y],

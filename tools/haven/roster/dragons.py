@@ -93,8 +93,13 @@ def model(name, detail=False):
 
 def ribcage(m, kind):
     hide, belly, horn, web, eye, edge = PAINT[kind]
+    if m.detail:
+        from roster.drake import thorax
+        draw = thorax
+    else:
+        draw = sweep
     m.tube(0, belly, v(-.425, .523), v(.24, .768), .046, .063, 8, BONE)
-    sweep(m, 0, hide, [(v(-.14,.406),.016), (v(.025,.357),.031),
+    draw(m, 0, hide, [(v(-.14,.406),.016), (v(.025,.357),.031),
           (v(.262,.416),.051,edge), (v(.324,.605),.042)], BONE, 7)
     m.oval(0, hide, v(-.33, .50), (.122, .089, .192), 8, BONE)
     for i in range(9):
@@ -106,7 +111,7 @@ def ribcage(m, kind):
             # Floating caudal ribs flare into a vaulted breast. Sweep each
             # rib back under the spine then forward to the curved sternum.
             low = .419-.053*sin(.45*i)
-            sweep(m, 0, hide, [(spine, .029,belly), (spine+v(-.049,-.037,width*.68),.022,edge),
+            draw(m, 0, hide, [(spine, .029,belly), (spine+v(-.049,-.037,width*.68),.022,edge),
                    (v(x-.066,.567+.32*x,width),.017), (v(x-.053,low+.09,width*.97),.016,edge),
                    (v(x+.009,low+.016,width*.66),.014),
                    (v(x+.091,low+.009,width*(.38 if i < 2 else .046)),.011,belly)],
@@ -117,16 +122,16 @@ def ribcage(m, kind):
         for i in range(4):
             y = .483+.058*i
             w = .216-.014*i
-            sweep(m,0,hide,[(v(.166,y+.082,w*s),.024,belly),
+            draw(m,0,hide,[(v(.166,y+.082,w*s),.024,belly),
                   (v(.235,y+.024,w*s),.018,edge),
                   (v(.302,y-.022,w*.77*s),.016),
                   (v(.329,y-.038,w*.41*s),.014,edge),
                   (v(.328,y-.017,0),.017)],BONE,5,X)
         # Blade of the scapula arches around the wing root.
-        sweep(m, 0, hide, [(v(-.061,.741,.16*s),.029),
+        draw(m, 0, hide, [(v(-.061,.741,.16*s),.029),
               (v(.067,.765,.187*s),.051,edge),(v(.153,.694,.235*s),.046),
               (v(.188,.607,.198*s),.031,belly)],BONE,6)
-        sweep(m, 0, hide, [(v(-.425,.522,.031*s),.036),
+        draw(m, 0, hide, [(v(-.425,.522,.031*s),.036),
               (v(-.378,.604,.157*s),.069,edge),(v(-.297,.536,.193*s),.053),
               (v(-.248,.433,.117*s),.024)],BONE,5)
     if kind == 'ghost':

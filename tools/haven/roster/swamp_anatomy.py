@@ -2,6 +2,7 @@
 from math import cos, sin, tau
 
 import numpy as np
+from . import swamp_hide as hide
 
 from skin import (BELT, BOOT, BRONZE, CLOTH, DARK, EDGE, FUR, GOLD, IVORY, LIGHT, LINEN, METAL,
                   SHADOW, SIDES, TEAM, X, Y, Z, blend, colour, unit, v)
@@ -286,6 +287,15 @@ def coil(m, bone, path, paint, belly, finish=SCALE, sections=None, adorn=True, g
         m.tris.extend(((first, first+j+1, first+j), (start, start+j, start+j+1)))
     if not stations:
         return
+    motion = m.joints[bone][0].split('_')[0] if isinstance(bone,int) else ''
+    if motion == 'Tail' and m.name != 'chaos-hydra':
+        rows = 22 if 'hydra' in m.name or 'wyvern' in m.name else 17
+        hide.courses(m,count,len(path),rows,12,paint,belly,extent=(.05,.88))
+    if motion == 'Neck' and 'hydra' not in m.name:
+        rows = 22 if 'wyvern' in m.name else 10
+        hide.courses(m,count,len(path),rows,14,paint,belly,reverse=True,arc=(2.54,4.32))
+    if motion == 'Neck' and m.name == 'hydra':
+        hide.courses(m,count,len(path),11,9,paint,belly,reverse=True,arc=(2.57,4.25))
     haspid = 'haspid' in m.name
     neck = 'Neck' in m.joints[bone][0] if isinstance(bone,int) else False
     row, last = 0, -.2
@@ -420,6 +430,14 @@ def leg(m, leg, shin, hip, knee, foot, s, bulk, paint):
                          (hip+.013*Y,bulk*1.29,bulk*.96),
                          (hip+.084*Y,bulk*1.08,bulk*.89),
                          (hip+.112*Y,bulk*.71,bulk*.66)], 21, SCALE)
+    if m.name == 'basilisk' or 'wyvern' in m.name:
+        rows,cols=15,16
+    elif m.name == 'chaos-hydra':
+        rows,cols=8,10
+    else:
+        rows,cols=10,12
+    hide.courses(m,21,12,rows,cols,paint,'68674b',reverse=True,extent=(.055,.95),
+                 arc=(-s*tau/4-2.34,4.68))
     for side in (-1,1):
         path = [(hip+.077*Y+.067*z+.044*side*X,.031),
                 (hip+.069*z+.054*side*X,.063),
@@ -517,6 +535,7 @@ def reptile(m, h, jaw, at, k, paint, throat, iris, hunter, hydra, dragon):
             (.178,-.031,.72,.016,.075),(.239,-.031,.98,.009,.053),(.26,-.033,1,.005,.04))],
                13,CLOTH,X-.36*Y,Y,smooth=2)
     gape(m,h,jaw,at,k,paint,throat,mass,drop,hunter)
+    hide.face(m,h,jaw,at,k,paint,throat,mass,drop,hunter)
     for s in SIDES:
         z = s*Z
         socket = at(.101,.051,(.128*mass+.004)*s)
@@ -636,6 +655,7 @@ def hood(m, neck, flaps, p, k, paint, rim, royal):
            25,SCALE,smooth=3)
     for s in SIDES:
         flap = flaps[s]
+        cobra = 'haspid' in m.name
         def surface(i, t, face):
             x,y,z = rows[i]
             depth = (.049-.037*t*t)*face
@@ -648,9 +668,9 @@ def hood(m, neck, flaps, p, k, paint, rim, royal):
                 for j in (range(25) if face==-s else reversed(range(25))):
                     t = j/24
                     q = surface(i,t,face)
-                    colour = rim if j>=24 or i>39 else paint
+                    tint = rim if j>=24 or i>39 else paint
                     joint = blend(neck,flap,t)
-                    m.point(joint,q,colour,SCALE)
+                    m.point(joint,q,tint,SCALE)
                     if j==24 and face==1:
                         border.append((q,.016*k,joint))
             if i:
@@ -681,11 +701,29 @@ def hood(m, neck, flaps, p, k, paint, rim, royal):
                 joint=blend(neck,flap,t)
                 q=surface(i,t,1)+k*v(.032+.013*sin(3*t),.029*sin(3*t),.006*s)
                 path.append((q,.043*k,.016*k,paint,joint))
-                if j%2:
+                if j%2 and not cobra:
                     scute(m,joint,q+.014*k*X,X,Y,.049*k,.039*k,paint,rim,13,12)
             m.loft(flap,paint,path,14,13,s*Z+.5*X,Y)
             edge=[(q-.038*k*Y,.005*k,joint) for q,_,_,_,joint in path]
             coil(m,flap,edge,rim,'eab871',METAL,7,False)
+        if cobra:
+            # Sweep the mantle from the cheeks to a flexible rim. Each course
+            # rolls over the previous one, with a bright edge on the royal hood.
+            bronze=colour('efbb62' if royal else 'bf8754')
+            shell=colour('a76c2e' if royal else '48565b')
+            for side in SIDES:
+                for i in range(2,40,2):
+                    for j in range(12):
+                        t=.038+.081*(j+.45*(i%4==0))
+                        q=surface(i,t,side)
+                        across=surface(i,t+.015,side)-surface(i,t-.015,side)
+                        growth=surface(i-1,t,side)-surface(i+1,t,side)
+                        d=unit(s*side*np.cross(across,growth))
+                        offset=.045 if side==1 else .018
+                        w=.021+.007*sin(.083*i)
+                        pigment=shell*(.97+.19*cos(2.6*i+4.9*j))
+                        hide.scale(m,blend(neck,flap,t),q+k*offset*d,d,growth+1.4*across,
+                                   k*(.048-.01*t),w*k,pigment,bronze,finish=13)
         a = p+k*v(-.283,-.105,.202*s)
         m.vane(flap,a,a+k*v(.103,-.242,.091*s),.03,-X+s*Z,paint,rim,TEAM)
         if royal:
@@ -693,6 +731,15 @@ def hood(m, neck, flaps, p, k, paint, rim, royal):
                 (.067,.092,.119,.042),(-.126,.153,.204,.054),(-.28,.141,.266,.045),
                 (-.39,.102,.292,.036),(-.471,.036,.313,.021),(-.503,-.082,.318,.002))],
                 'b57a38',EDGE,METAL,18)
+        if cobra:
+            for i in range(10):
+                q=surface(37-3*i,.94,1)
+                end=q+k*v(-.125-.064*royal,-.066-.013*i,.046*s)
+                m.loft(flap,paint,[(q-.049*k*s*Z,.02*k,.041*k),
+                                 (q,.049*k,.027*k,rim),
+                                 (.57*q+.43*end+.028*k*Y,.034*k,.019*k),
+                                 (.26*q+.74*end+.033*k*Y,.021*k,.013*k),
+                                 (end,.001*k,.001*k,rim)],16,13,end-q,Y,smooth=4)
 
 
 def cobra(m, h, jaw, p, paint, bronze, royal):
@@ -863,14 +910,17 @@ def bat(m, fan, wrist, elbow, knuckle, tips, paint, lining, s, monarch):
             # Consecutive ribs bound each cell. The membrane recedes from the
             # free edge and wrinkles across the load lines nearer the root.
             border=[]
+            def membrane(u,r):
+                bow=sin(.5*tau*u)
+                edge=(1-u)*(knuckle+r*prev+4*r*(1-r)*arch)+u*rib(r)
+                gather=.041+.004*sin(9*tau*u+4*r)*r+.003*cos(7*tau*r+3*u)
+                return edge-z*(gather*bow*sin(r*3.14)+.008*bow*r)
             for j in range(32):
                 u = j/31
                 bow = sin(.5*tau*u)
                 for a in range(38):
                     r = (.024+.976*a/37)*(1-.194*bow)
-                    edge = (1-u)*(knuckle+r*prev+4*r*(1-r)*arch)+u*rib(r)
-                    gather = .041+.004*sin(9*tau*u+4*r)*r+.003*cos(7*tau*r+3*u)
-                    q = edge-z*(gather*bow*sin(r*3.14)+.008*bow*r)
+                    q = membrane(u,r)
                     shade = lining if 2<j<29 else bone
                     m.point(fan,q,shade if a<36 else light,VEIN)
                     m.finish[-1]=(VEIN,u,r)
@@ -878,6 +928,18 @@ def bat(m, fan, wrist, elbow, knuckle, tips, paint, lining, s, monarch):
                 if j:
                     strip(m,38,s<0)
             horn(m,fan,border,bone,light,METAL,7)
+            # Vessels fork out of the hollow fingers, thinning to almost
+            # translucent threads before the free edge of the flight skin.
+            for j in range(8):
+                root=.2+.061*j
+                side=j%2
+                def vein(u):
+                    return membrane(side+(1-2*side)*(.48*u+.052*sin(5*u+j)),root+.141*u)
+                horn(m,fan,[(vein(t),.0042-.0033*t) for t in np.linspace(0,1,7)],
+                     bone,light,VEIN,7)
+                horn(m,fan,[(membrane(side+(1-2*side)*(.25+.082*t+.052*sin(2.5+j)),
+                                      root+.071+.083*t),.0025-.0019*t)
+                             for t in np.linspace(0,1,4)],bone,light,VEIN,6)
             for sign in SIDES:
                 for t in (.19,.32,.49,.66):
                     q=rib(t)+.018*sign*z

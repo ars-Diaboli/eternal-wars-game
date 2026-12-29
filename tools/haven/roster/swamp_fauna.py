@@ -7,6 +7,7 @@ from skin import (BOOT, BRONZE, CLOTH, DARK, EDGE, FUR, IVORY, LIGHT, LINEN, MET
                   SIDES, TEAM, X, Y, Z, blend, unit, v)
 from .swamp_anatomy import (BLOOD, INK, MOSS, SCALE, VEIN, coil, eye, fang, horn, moss, nostril,
                              plume, scute, strip, stud)
+from . import swamp_hide as hide
 
 
 def mantid(m, h, jaw, spine, s, paint, trim):
@@ -30,8 +31,12 @@ def mantid(m, h, jaw, spine, s, paint, trim):
             q = origin+.059*a*x+.063*b*w+.043*(1-a*a-b*b)**.5*d
             shine = (a-.26*s)**2+(b-.23)**2<.029
             colour = 'c0fff3' if shine else '286858' if b<-.28 else '589b83' if (i+j)%3 else '428275'
-            m.loft(h,colour,[(q-.004*normal,.006,.006,'173936'),(q,.0056,.0056),
-                             (q+.0024*normal,.0037,.0037)],6,LIGHT if shine else METAL,normal,x)
+            # Each ommatidium has a dark hexagonal socket and a convex lens.
+            m.loft(h,colour,[(q-.004*normal,.006,.006,'173936'),(q,.0056,.0056,'153830'),
+                             (q+.0011*normal,.0054,.0054),(q+.002*normal,.0048,.0048),
+                             (q+.003*normal,.0034,.0034),
+                             (q+.0034*normal,.0014,.0014,'8cddbd' if b>.07 else colour)],
+                   6,LIGHT if shine else METAL,normal,x)
     # Hard lateral cutting edge articulated by the mandible.
     horn(m,jaw,[(v(.208,.95)+.044*z,.022),(v(.263,.931)+.067*z,.026),
                 (v(.301,.906)+.044*z,.017),(v(.319,.898)+.013*z,.011),
@@ -92,6 +97,7 @@ def sickle(m, limb, blade, bend, hinge, arc, tip, s, paint, trim):
     rings=arc+[(tip+v(-.026,-.074),.011,.005,'683326'),
                (tip+v(-.083,-.163),.001,.001,'442419')]
     m.loft(blade,trim,rings,17,METAL,-Y,X,smooth=4)
+    hide.courses(m,17,29,14,8,'87451f',trim,finish=METAL,extent=(.08,.72))
     for side in SIDES:
         path=[(p+side*d*z,.53*d) for p,r,d,_ in rings]
         horn(m,blade,path,'865027','c5954a',METAL)
@@ -164,12 +170,29 @@ def forewing(m, wing, a, b, t, z, paint, trim):
             u=.09+.109*i
             path=[(point(u+.134*f,side*f),.0036-.002*f) for f in (0,.4,.7,1)]
             horn(m,wing,path,'9f6836','bd8449',CLOTH,6)
+            if i<6:
+                # Amber cells between adjacent branches in the pterostigma.
+                for j in range(5):
+                    w=.17+j*.17
+                    vein=[(point(u+.134*w+.109*k,side*(w+.034*sin(3.14*k))),
+                           .0017-.0008*k) for k in (0,.5,1)]
+                    horn(m,wing,vein,'ad793c','d0a151',CLOTH,6)
 
 
 def insect_legs(m, leg, lower, a, b, c, z, paint, trim, s):
     m.loft(lower,paint,[(b,.034,.029),(.86*b+.14*c,.046,.032,trim),
                         (.36*b+.64*c,.027,.02),(c,.015,.013,'623926')],
            15,SCALE,c-b,X,smooth=3)
+    # Rows of short lateral spurs alternate with the heavy rear-facing barbs.
+    for j in range(14):
+        t=.052+.063*j
+        axis=unit(c-b)
+        edge=unit(np.cross(axis,z))
+        for side in (-1,0,1):
+            d=unit(z+.9*side*edge)
+            q=b+t*(c-b)+(.034-.019*t)*d
+            tip=q+.043*d-.049*axis+.011*sin(4.36*j)*edge
+            fang(m,lower,q,tip,.008*(1-.48*t),trim,.01*d,METAL)
     for j in range(5):
         q = a+(.14+.176*j)*(b-a)
         r=.043+.01*sin(4*j)
@@ -507,6 +530,18 @@ def owl(m, h, jaw, neck, coat, disc, edge, elder):
         center=v(.552,.868)+.091*z
         look=unit(X+.34*z)
         eye(m,h,center+.025*X,look,.041,'ffbe1d' if elder else 'ff7516',False,INK)
+        # A bristly pale eyebrow turns into the swept ear tuft. The softer
+        # down on the lower disk narrows toward the cere and leaves the eye clear.
+        for i in range(52):
+            a=.079*i-.38
+            d=sin(a)*z+cos(a)*Y
+            for j in range(3):
+                wave=cos(7.84*i+3.1*j)
+                w=.051+.033*j+.007*wave
+                p=center+w*d+(.039-.31*w*max(0,sin(a)))*X-.011*j*Y
+                tip=(.063+.012*wave)*d-.037*Y-.017*X+.006*wave*z
+                tone='d5b999' if cos(a)>.83 else 'a46130' if elder else 'dfc8a9'
+                hide.lock(m,h,p,tip,look,.008,INK if j==0 else disc,tone)
         nostril(m,h,v(.583,.841)+.046*z,X+.52*Y+z,X-Y,.012,'7d6a53','ab937a')
         # A narrow, dark lower bill frames the red tongue even in profile.
         horn(m,jaw,[(v(.481,.754)+.071*z,.013),(v(.539,.702)+.054*z,.012),
@@ -584,6 +619,7 @@ def owl(m, h, jaw, neck, coat, disc, edge, elder):
 def bear_paw(m,leg,bend,foot,s,front,elder,fur,coat):
     z=s*Z
     axis=unit(foot-bend)
+    hide.sleeves(m,leg,bend,foot,s,coat,elder and front,True)
     m.loft(leg,fur,[(bend-.13*(foot-bend),.106,.11,coat),
                     (.77*bend+.23*foot,.152,.135),(.47*bend+.53*foot,.149,.129),
                     (.23*bend+.77*foot,.129,.114),(foot,.096,.117)],
@@ -638,6 +674,7 @@ def bear_paw(m,leg,bend,foot,s,front,elder,fur,coat):
 
 def shoulder_ruff(m,limb,root,bend,s,coat,elder):
     """Layer shaggy fur over the rounded upper arm and the shoulder joint."""
+    hide.sleeves(m,limb,root,bend,s,coat,elder,False)
     m.loft(limb,coat,[(root+.223*Y,.072,.062),(root+.185*Y,.141,.129),
                       (root+.099*Y,.191,.159),(root,.209,.179),
                       (.56*root+.44*bend,.182,.153),(bend,.122,.114)],
@@ -735,7 +772,7 @@ def bull_face(m,h,jaw,neck,s,coat,plate,mighty):
         if mighty:
             shield_plate(m,h,q,z,-.75*X-Y,.138,.073,plate,edge)
         else:
-            scute(m,h,q,z,X,.092,.065,plate,coat,METAL,15)
+            hide.tortoise_plate(m,h,q,z,X,.092,.065,plate,coat)
     # Flaring muzzle with a curled upper lip and wet nostril.
     p=v(.829,.611)+.087*z
     n=unit(X+.5*z+.09*Y)
@@ -768,6 +805,26 @@ def bull_face(m,h,jaw,neck,s,coat,plate,mighty):
         q=v(.412-.008*i,.824-.005*i)+(.217+.013*i)*z
         plume(m,h,q,q+v(-.082,.031*sin(4.09*i))+.042*z,.011,Y+z,coat,'967456',.57)
     base=v(.492,.896)+.13*z
+    # Rounded plates bridge the otherwise smooth forehead to the horn
+    # cores. Short directional hair follows the masseter into the dewlap.
+    for row in range(4):
+        for j in range(6):
+            t=j/5
+            p=v(.496+.201*t+.014*row,.96-.151*t-.019*row)+(.024+.033*row)*z
+            d=unit(Y+.92*X+row*.43*z)
+            scute(m,h,p,d,X-Y,.048,.035,plate,edge,METAL,15)
+    for row in range(6):
+        for i in range(19):
+            wave=sin(4.5*i+2.6*row)
+            p=v(.492+.011*i,.76-.039*row-.005*i)+(.164+.017*sin(i*.21))*z
+            delta=v(-.054+.024*wave,-.081+.019*wave)+.035*z
+            hide.lock(m,h,p,delta,z,.011+.003*wave,coat,'484031' if not mighty else '293733')
+    for row in range(7):
+        for j in range(14):
+            wave=sin(j*3.1+row*2.7)
+            p=v(.645-.033*row,.522-.014*row)+(.012*j)*z
+            tip=v(-.109+.024*wave,-.193+.036*wave)+.047*z
+            hide.lock(m,neck,p,tip,unit(X+z),.017,coat,'342d25' if not mighty else '182425')
     horn(m,h,[(base,.089),(base+v(-.016,.006)+.104*z,.084),
               (base+v(-.021,.021)+.192*z,.069),(base+v(-.017,.056)+.247*z,.058),
               (base+v(.008,.113)+.282*z,.042),(base+v(.038,.169)+.293*z,.029),
@@ -785,7 +842,7 @@ def bull_face(m,h,jaw,neck,s,coat,plate,mighty):
             if mighty:
                 shield_plate(m,neck,p,z,-.57*X-Y,.162,.076,plate,edge)
             else:
-                scute(m,neck,p,z,X-Y,.091,.069,plate,coat,METAL,14)
+                hide.tortoise_plate(m,neck,p,z,X-Y,.091,.069,plate,coat)
     moss(m,h,v(.513,.67)+.178*z,.207,s)
     moss(m,neck,v(.271,.57)+.274*z,.197,s)
     for i in range(8):
@@ -836,6 +893,7 @@ def bull_leg(m,leg,shin,root,knee,ankle,s,plate,coat,mighty):
             m.loft(bone,plate,[(a-.061*Y,r*.88,r*.89,coat),(a-.051*Y,r*.99,r*.98),
                                (a-.028*Y,r*1.14,r*1.15),(a+.009*Y,r*1.12,r*1.1),
                                (a+.044*Y,r*.83,r*.82,coat)],21,METAL,smooth=2)
+            hide.tortoise_plate(m,bone,a+1.04*r*z,z,Y,.061,r*.88,plate,'918057')
     # Tuck successively smaller protective scales over the shin and fetlock.
     for i in range(4):
         t=.089+.23*i
@@ -853,3 +911,10 @@ def bull_leg(m,leg,shin,root,knee,ankle,s,plate,coat,mighty):
                                (p+v(.047,-.082),.111,.044),(p+v(.024,-.031),.09,.042),
                                (p,.068,.034,'6d5b44'),(p+.013*Y,.057,.032,coat)],
                18,CLOTH,smooth=2)
+    for row in range(3):
+        for i in range(24):
+            a=.184*i-2.11
+            d=cos(a)*z+sin(a)*X
+            wave=sin(7.1*i+row*2.46)
+            p=ankle+(.082+.005*wave)*d+(.015+.019*row)*Y
+            hide.lock(m,shin,p,.025*d-(.043+.014*wave)*Y,d,.009,coat,'463929')

@@ -81,6 +81,10 @@ def leaf_panel(m, joint, root, point, normal, width, body, edging, mat, curve):
             for b in range(start, start+len(rails)-1):
                 a = b-len(rails)
                 m.tris.extend([(a,a+1,b), (b,a+1,b+1)])
+    if width>.033:
+        from .sylvan_relief import veins
+        grid = np.asarray(m.xyz[start-9*len(rails):]).reshape((10,len(rails),3))
+        veins(m,joint,grid,normal,width,edging,body,mat)
     if mat == METAL or width > .06:
         for s in SIDES:
             for i in range(2, 6):
@@ -127,6 +131,21 @@ def membrane(m, joint, high, upper, root, axis, width, across, normal, edge):
     for u in (-1, 0, 1):
         line = [surface(i/56,u) for i in range(57)]
         cord(m, joint, edge, line, [.005-.003*i/56 for i in range(57)], METAL, 5, 1, GOLD)
+    # Secondary cells between the main veins, elongated on the dragonfly
+    # and scalloped near the ocelli on the upper butterfly wings.
+    from .sylvan_relief import tracery
+    cells = []
+    for sign in SIDES:
+        for i in range(23):
+            start_t = .056+i*.037
+            line = []
+            for u in np.linspace(0,1,11):
+                t = start_t+(.061 if high else .083)*u+.006*sin(6.28*u)
+                w = (.09+.85*u) if i%2 else (.42+.53*u)
+                line.append(surface(t,sign*w)+.00085*normal)
+            cells.append(line)
+    tracery(m,joint,cells,np.linspace(.0017,.00045,11),
+            ('76579e','c39775','6671b8') if high else ('6f853d','99a254','407154'),CLOTH)
     for s in SIDES:
         for i in range(1, 7):
             vein = [surface((i-1.08+1.05*q**.74)/7.08+.014,s*q)
@@ -147,8 +166,9 @@ def shoulder_wrap(m,chest,green,trim,high,druid,archer):
                 edge += .124*(1-t)**3
             ripple = sin(29*t+1.6*h)+.38*cos(51*t+3*h)
             r = (.193+.061*sin(a)+.016*ripple)*(1-h)+.088*h
+            r += .034*sin(a)**4*sin(3.14*h)
             r += .039*sin(3.14*h)+.008*cos(6*tau*h+2*t)
-            y = edge*(1-h)+(.932-.015*cos(a))*h
+            y = edge*(1-h)+(.932-.015*cos(a))*h+.024*sin(a)**4*sin(3.14*h)
             return v(r*d[0],y+.051*sin(3.14*h)-.007*ripple*(1-h),r*d[2])
         for i in range(53):
             for j in range(23):
@@ -158,6 +178,8 @@ def shoulder_wrap(m,chest,green,trim,high,druid,archer):
                 if i and j:
                     m.tris.extend([(k-24,k-1,k),(k-24,k,k-23)] if s>0 else
                                   [(k-24,k,k-1),(k-24,k-23,k)])
+        from .sylvan_relief import collar
+        collar(m,chest,s,surface,fur,trim,druid)
         if not fur:
             for h in (.014,.131,.49):
                 cord(m,chest,trim if h<.1 else green,[surface(i/52,h) for i in range(53)],
@@ -184,6 +206,8 @@ def mantle(m, bone, green, trim, high, druid):
                  u*(.349-.165*t+rib)-.054*u**9)
     base = colour(green)
     braid = GOLD if high and druid else trim
+    from .sylvan_relief import cape
+    cape(m,bone,fold,braid,druid)
     for i in range(97):
         u = i/48-1
         start = len(m.xyz)
@@ -421,6 +445,31 @@ def leg(m, thigh, shin, foot, hip, knee, ankle, s, goat, fey, druid):
                  [.006,.0054,.003],SKIN,9)
         return
     if goat:
+        if m.name=='satyr':
+            # The unarmoured satyr has a heavy goat pelt following his
+            # backwards knee and a shorter layer on the outside of the thigh.
+            from .sylvan_relief import tracery
+            for joint,levels,length in ((thigh,4,.095),(shin,3,.066)):
+                paths = []
+                for j in range(38*levels):
+                    a = j*2.399
+                    u = .09+.74*j/(38*levels)
+                    line = []
+                    for t in np.linspace(0,1,11):
+                        d = v(cos(a+.09*sin(t*5+j)),0,sin(a+.09*sin(t*5+j)))
+                        f = u+(.21+.08*sin(j*9))*t
+                        if joint==thigh:
+                            c = hip+(knee-hip)*f
+                            w = .094-.034*f
+                        else:
+                            c = sample([knee,heel,ankle],f)
+                            w = .046+.018*sin(f*3.14)
+                        q = c+(.009*t+.006*sin(t*5+j)+w)*d
+                        q -= length*t*.26*Y
+                        line.append(q)
+                    paths.append(line)
+                tracery(m,joint,paths,.0005+.006*np.sin(np.linspace(.6,3.14,11)),
+                        ('73523c','866755','523d30','9e815c','584334'),FUR)
         for i in SIDES:
             m.loft(foot,UMBER,[(ankle+v(.039,-.078,.027*i),.071,.024,SHADOW),
                                (ankle+v(.038,-.071,.027*i),.077,.026,'533e30'),
@@ -460,6 +509,19 @@ def leg(m, thigh, shin, foot, hip, knee, ankle, s, goat, fey, druid):
     for i in range(5):
         p = calf(.23+.131*i)+s*.042*Z
         cord(m,shin,MALT,[p-.032*X,p+.017*Y,p+.025*X+.04*Y],.0034,LEATHER)
+    if 'dancer' in m.name or m.name=='hunter':
+        # Lacing passes under brass eyelets, crossing a dark leather tongue.
+        for i in range(9):
+            t = .103+.086*i
+            p = calf(t)
+            r = .036+.011*sin(3.14*t)
+            for side in SIDES:
+                d = unit(s*Z+side*.4*X)
+                eyelet = p+r*d
+                band(m,shin,MALT,eyelet,d,.004,.0012,count=12)
+                path = [eyelet,calf(t+.037)+(r+.006)*s*Z,
+                        calf(t+.086)+r*unit(s*Z-side*.4*X)]
+                cord(m,shin,'aa8457',path,.0018,LEATHER,6,3)
 
 
 def fingers(m, grip, hand, axis, outward, s, paint, size, radius, finish=SKIN):
@@ -501,7 +563,7 @@ def fingers(m, grip, hand, axis, outward, s, paint, size, radius, finish=SKIN):
             if i==3:
                 end += .012*out
                 last += .005*out
-        digit(m,grip,(root,middle,last,end),w*k,axis,out+front,palette,finish)
+        digit(m,grip,(root,middle,last,end),w*k,axis,out+front,palette,finish,fine=True)
         if finish == METAL:
             scale_plate(m,grip,root,middle,axis,out+front,w*k,MALT)
             scale_plate(m,grip,middle,last,axis,front,w*k,MALT)
@@ -513,7 +575,7 @@ def fingers(m, grip, hand, axis, outward, s, paint, size, radius, finish=SKIN):
              hand+.029*k*axis-(radius+.009*k)*front,
              hand+k*(.036*axis-.009*front)-(radius+.008*k)*out,
              hand+k*(.022*axis+.016*front)-(radius+.012*k)*out)
-    digit(m,grip,thumb,.0116*k,axis,-front-out,palette,finish)
+    digit(m,grip,thumb,.0116*k,axis,-front-out,palette,finish,fine=True)
 
 
 def spread_palm(m, grip, hand, f, s, paint, fey):
@@ -541,11 +603,11 @@ def spread_palm(m, grip, hand, f, s, paint, fey):
         last = middle+.30*length*unit(ray+(.18+1.6*bend)*up)
         end = last+.24*length*unit(ray+(.31+3*bend)*up)
         digit(m,grip,(root,middle,last,end),scale*(.0079,.0079,.0074,.0066)[i],
-              across,-up,palette,SKIN)
+              across,-up,palette,SKIN,fine=True)
         cord(m,grip,paint,[p(-23,-14,8*t),p(-1,-14,13*t),root-.009*up],
              [.001,.0025,.003],SKIN,8,4,palette[2])
     digit(m,grip,(p(-19,3,17),p(2,13,39),p(19,22,51),p(39,34,52)),
-          .011*scale,up,across,palette,SKIN)
+          .011*scale,up,across,palette,SKIN,fine=True)
 
 
 def arm_and_hand(m, arm, fore, grip, a, b, hand, cloth, trim, opened, dance, high, width):
@@ -646,6 +708,20 @@ def blade(m, grip, hand, axis, length, trim):
             for i in range(8):
                 p = hilt+axis*(.029+i*.032)-.011*up+.008*s*side
                 m.vane(grip,p,p+.031*axis+.011*up,.003,side*s,GOLD,IVORY,METAL)
+    # Inlaid scrolls along the fuller, tapering away from the cutting edge.
+    from .sylvan_relief import tracery
+    for s in SIDES:
+        scrolls = []
+        for i in range(18):
+            for sign in SIDES:
+                line = []
+                for u in np.linspace(0,1,12):
+                    x,y,w = sample(profile,.043+.041*(i+u))
+                    a = .05+.28*sign*sin(3.14*u)
+                    line.append(hilt+x*axis*length+up*(y+a*w)+s*.0088*side)
+                scrolls.append(line)
+        tracery(m,grip,scrolls,.00041+.00068*np.sin(np.linspace(.02,3.14,12)),
+                (GOLD,EDGE) if gold else (PALE,SILVER),METAL)
 
 
 def wind(m,bone,p,axis,length,r,turns,paint):
@@ -765,6 +841,20 @@ def quiver(m,bow,centre,up,base,lip,trim,high):
 
 
 def totem(m,grip,hand,axis,crown,tip,high):
+    # Braided fibres orbit the staff. The elder's narrow silver strands
+    # twist into the crystal socket, while the novice's roots remain exposed.
+    from .sylvan_relief import tracery
+    lines = []
+    for i in range(17):
+        line = []
+        for t in np.linspace(0,1,75):
+            angle = i*tau/17+t*14+.061*sin(t*74+5*i)
+            p = hand+axis*(t*(np.linalg.norm(crown-hand)+.778)-.778)
+            radial = Z*cos(angle)+np.cross(axis,Z)*sin(angle)
+            line.append(p+(.017+.015*t+.002*sin(i*3+t*24))*radial+.013*X*sin(7*t))
+        lines.append(line)
+    tracery(m,grip,lines,np.linspace(.0013,.0033,75),
+            (IVORY,PALE,GOLD) if high else (UMBER,MALT,WOOD),TIMBER)
     for j in range(5):
         line = []
         for i in range(38):

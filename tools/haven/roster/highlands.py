@@ -3,7 +3,7 @@ from math import cos, exp, sin, tau
 
 import numpy as np
 
-from roster.academy_plate import arm, cuirass, leg
+from roster.academy_plate import AcademyForge, arm, cuirass, leg
 from roster.academy_sculpt import Forge, articulated_glove, plate_fit, sweep
 from skin import (BRONZE, EDGE, FUR, GOLD, LIGHT, METAL, SIDES, X, Y, Z,
                   colour, curved_sections, unit, v)
@@ -12,8 +12,21 @@ FLESH, BRASS = 10, 13
 ICE, SILVER, WOOL, IRON = '85ceff', 'd4deeb', '938e92', '59515d'
 
 
+class Goldsmith(AcademyForge):
+    """Octagonal seats and a polished head peened over the dark gasket."""
+    def boss(self,joint,p,normal,radius=.011):
+        d = unit(normal)
+        guide = Y if abs(d[1])<.9 else X
+        self.m.loft(joint,BRONZE,[(p+d*radius*t,w*radius,w*radius,col)
+                    for t,w,col in ((-.48,.84,self.dark),(-.08,1.21,BRONZE),
+                                    (.13,1.22,self.trim),(.19,1.08,self.bright),
+                                    (.2,.89,self.dark),(.41,.89,self.trim),
+                                    (.64,.78,self.plate),(.83,.56,self.trim),
+                                    (.92,.25,self.bright))],16,BRASS,d,guide)
+
+
 def golden_guardian(m, spine, head, limbs):
-    forge = Forge(m, True)
+    forge = Goldsmith(m, True)
     forge.mat = BRASS
     forge.plate, forge.trim, forge.dark, forge.bright = 'da9738','f5ba52','4a2817','ffde78'
     cuirass(forge, spine)
@@ -30,6 +43,14 @@ def golden_guardian(m, spine, head, limbs):
     arc = [c+v(.115*cos(a),.01,.11*sin(a)) for a in np.linspace(-.97,.97,45)]
     sweep(m,head,'288bf4',arc,[.008]*len(arc),12,LIGHT,'b2efff',Y)
     sweep(m,head,'89eaff',[p+.006*unit(p-c) for p in arc],[.003]*len(arc),10,LIGHT)
+    # Return the two edges of the eye slit into a dark, recessed seat.
+    for lower in SIDES:
+        for i,col in enumerate((forge.dark,BRONZE,EDGE)):
+            path = []
+            for a in np.linspace(-1.06,1.06,89):
+                h = .01+lower*(.009+.002*i-.002*a*a)
+                path.append(c+v((.117+.002*i)*cos(a),h,(.114+.002*i)*sin(a)))
+            sweep(m,head,col,path,[.0029-.0006*i]*len(path),8,BRASS,across=Y)
     for s in SIDES:
         normal = unit(.35*X+s*Z)
         forge.boss(head,c+normal*.114+.01*Y,normal,.021)
@@ -90,8 +111,8 @@ def elder(m, head, beard, c, storm):
               (.057,.097,.083,.073),(.074,.091,.073,.065),(.094,.071,.051,.041),
               (.103,.048,.02,.025),(.107,.025,.001,.012)]
     first = len(m.xyz)
-    n = 176
-    heights = np.linspace(levels[0][0],levels[-1][0],125)
+    n = 216
+    heights = np.linspace(levels[0][0],levels[-1][0],158)
     profile = np.array(levels).T
     rear, front, span = [np.interp(heights,profile[0],row) for row in profile[1:]]
     base = colour('92a5bd' if storm else '8297b2')
@@ -121,11 +142,21 @@ def elder(m, head, beard, c, storm):
                             +.018*bridge+.024*tip+.017*ala-.003*furrow
                             -.002*trough+.003*bag-.007*temple)
                 tint += .09*cheek+.13*ridge-.52*socket-.24*fold-.26*furrow-.22*trough-.09*temple
+                # Broken smile folds radiate into the temple. Deepen the
+                # cheeks below a high zygomatic arch and model the alar crease.
+                hollow = exp(-((z-.049)/.019)**2-((y+.039)/.017)**2)
+                crease = exp(-((z-.019+.21*(y+.032))/.0022)**2-((y+.03)/.008)**2)
+                depth += a*(.0028*cheek-.0041*hollow-.0026*crease)
+                tint -= .11*hollow+.24*crease
                 for k in range(3):
                     crease = y-.026-.008*k+.1*z+.0015*sin(128*z+k)
                     line = exp(-(crease/.00135)**2-((z-.025)/.023)**2)
                     depth -= .0012*a*line
                     tint -= .19*line
+                    fan = exp(-((y+.003-.33*(k-1.6)*(z-.045))/.00146)**2
+                              -((z-.053)/.009)**2)
+                    tint -= .21*fan
+                    depth -= .0016*a*fan
                 if not storm:
                     # Interlaced frost markings curve around the temples.
                     d = abs(abs((y-.044-.85*z+.014) % .028-.014)-.006)
@@ -164,11 +195,16 @@ def elder(m, head, beard, c, storm):
         sweep(m,head,'869ab5',[ear+v(x,y)+z*s for x,y,z in
               [(.008,-.017,.014),(-.003,-.012,.016),(-.007,.0,.019),(.002,.012,.018)]],
               [.002,.003,.003,.001],10,FLESH)
-        for j in range(12):
-            root = c+v(.098,.008+j*.00055)+.011*s
-            sweep(m,head,'878791',[root,root+v(-.005,.006)+.022*s,
-                  root+v(-.024,.012)+.039*s,root+v(-.045,.009+.003*sin(j))+.05*s],
-                  [.0019,.0023,.0018,.0006],7,FUR,SILVER)
+        # A swept brow with coarse silver hairs breaking its upper edge.
+        for j in range(26):
+            root = c+v(.097,.006+j*.00047)+.009*s
+            arch = .005+.005*sin(j*4)
+            path = []
+            for t in np.linspace(0,1,16):
+                p = root+v(.011*sin(4*t)-.038*t*t,.008*t+arch*sin(3*t))
+                path.append(p+(.043+.009*sin(j*2.7))*t*s)
+            sweep(m,head,('b5ada4','9a98a2','777681')[j%3],path,
+                  [.00035+.0023*sin(.7+2.42*t) for t in np.linspace(0,1,16)],7,FUR,SILVER,Y)
         # Part the moustache at the philtrum. The upper ends follow the
         # head and overlap the independently animated plaits below.
         for j in range(24):
@@ -181,11 +217,16 @@ def elder(m, head, beard, c, storm):
             strand = curved_sections(locks,4,WOOL)
             sweep(m,head,('cdc9c4','e7dfd6','a7a5a9')[j%3],[r[0] for r in strand],
                   [r[1:3] for r in strand],8,FUR,SILVER)
-        for j in range(24):
-            root = c+v(.009+.002*j,-.027-.003*sin(j))+.053*s
-            sweep(m,beard,'a5a1a1',[root, root+v(.006,-.022)+.012*s,
-                  root+v(.018,-.042)+.021*s,root+v(.035,-.069-.003*sin(4*j))+.02*s],
-                  [.001,.005,.006,.001],7,FUR,SILVER)
+        for j in range(36):
+            root = c+v(.003+.00185*j,-.021-.004*sin(j))+.053*s
+            path = []
+            for t in np.linspace(0,1,17):
+                curl = .007*sin(j*2.7+6*t)
+                path.append(root+(.026*t+.022*t*t+curl*t)*X
+                            +(.025*sin(2*t)+.002*cos(j)+curl)*s
+                            -(.089+.019*sin(2*j))*t*Y)
+            sweep(m,beard,'aaa5a2',path,[.0007+.0051*sin(3.1*t)
+                  for t in np.linspace(0,1,17)],8,FUR,SILVER)
     m.loft(beard,WOOL,[(c+v(.124,-.233),.029,.049),(c+v(.092,-.137),.051,.077),
                        (c+v(.062,-.083),.055,.094),(c+v(.037,-.039),.05,.072)],24,FUR,smooth=3)
     for group in (-1,0,1):
@@ -201,17 +242,28 @@ def elder(m, head, beard, c, storm):
                 a = t*tau*2.35+phase
                 points.append(root+t*(tip-root)+.041*sin(t*3)*X+r*(cos(a)*Z+.55*sin(2*a)*X))
             sweep(m,beard,'ccc7c1',points,[r*(.73+.26*sin(t*3)) for t in np.linspace(0,1,42)],16,FUR,SILVER)
-            for k in range(3):
-                offset = (.69+.07*k)*r*X+(k-1)*.38*r*Z
-                sweep(m,beard,WOOL,[p+offset for p in points],[.0017]*42,5,FUR,'f0ede6')
+            # Fine locks follow both halves of a plait. The curved ends
+            # draw back together beneath the collar instead of fanning out.
+            for k in range(10):
+                lock = []
+                widths = []
+                for t,p in zip(np.linspace(0,1,len(points)),points):
+                    a = (k-4.5)*.352+.24*sin(t*19+k*.77)
+                    wave = .77+.26*sin(t*3)+.069*sin(t*31+1.33*k)
+                    lock.append(p+r*wave*(cos(a)*X+sin(a)*Z))
+                    widths.append(.0012+.00072*cos(15*t+k))
+                sweep(m,beard,('8c8787',WOOL,SILVER)[k%3],lock,widths,6,FUR,'f0ede6')
         m.loft(beard,GOLD,[(tip+t*direction,r*w,r*w,col) for t,w,col in [
             (-.033,1.77,BRONZE),(-.029,1.92,EDGE),(-.024,1.84,GOLD),
             (-.013,1.75,BRONZE),(-.009,1.89,EDGE),(-.005,1.74,BRONZE)]],24,BRASS,direction,Z)
         for k in range(15):
             angle = tau*k/15
             p = tip+r*(cos(angle)*X+sin(angle)*Z)
-            m.vane(beard,p-.016*direction,tip+.066*direction+.011*cos(angle)*Z,
-                   .009,unit(X+.53*sin(angle)*Z),SILVER,WOOL,FUR,.69)
+            end = tip+(.054+.018*sin(k*2.15))*direction+.011*cos(angle)*Z
+            tuft = [p-.02*direction,p+.016*direction,
+                    (p+end)*.5+.007*sin(angle)*X,end]
+            rings = curved_sections([(pt,r0,r0*.67) for pt,r0 in zip(tuft,(.005,.006,.004,.00045))],5,WOOL)
+            sweep(m,beard,WOOL,[row[0] for row in rings],[row[1:3] for row in rings],8,FUR,SILVER)
     if storm:
         m.loft(head,'8c7449',[(c-.005*X+y*Y,r,r*.9,tint) for y,r,tint in [
             (.025,.099,GOLD),(.029,.102,EDGE),(.035,.1,BRONZE),(.057,.098,'806338'),
@@ -242,8 +294,16 @@ def fist(m, wrist, p, axis, sign, upper, shoulder, elbow, skin, storm):
             (.039,.029,.93,.91),(.047,.01,.99,.96),(.046,-.002,1.0,1.02),
             (.044,-.01,.92,.89),(.036,-.024,.84,.86),(.029,-.035,.85,.85),
             (.02,-.04,.76,.72),(.005*i,-.041,.72,.69),(-.01+.005*i,-.037,.4,.42)]]
-        smooth = curved_sections(path,3,skin)
-        sweep(m,wrist,skin,[k[0] for k in smooth],[k[1:3] for k in smooth],18,FLESH,'8296b2',axis)
+        smooth = curved_sections(path,5,skin)
+        sweep(m,wrist,skin,[k[0] for k in smooth],[k[1:3] for k in smooth],24,FLESH,'8296b2',axis)
+        # Tendons rise out of the knuckles and fade into the gauntlet.
+        line = []
+        for t in np.linspace(0,1,18):
+            a = path[1][0]+r*.92*up
+            b = p+.074*toward+(.043-.026*i)*sign*axis+.035*up
+            line.append(a*(1-t)+b*t+sin(t*tau*.5)*.009*up)
+        sweep(m,wrist,'7787a0',line,[.002+.0032*sin(t*3.1) for t in np.linspace(0,1,18)],
+              9,FLESH,across=axis)
         nail = path[10][0]-.009*up
         m.loft(wrist,'a3a8b7',[(nail+x*u,w,d) for x,w,d in [
             (-.008,.005,.0015),(-.006,.008,.002),(.004,.008,.0025),
@@ -307,6 +367,20 @@ def regalia(m, spine, sash, mantle, weapon, pivot, axis, storm):
                         tip+.015*Y+.006*normal,tip]
                 sweep(m,spine,('948777','635956','a29286')[(i+row)%3],path,
                       [.012,.017,.013,.006,.0008],7,FUR,'cebcaa')
+                # Loose guard hairs reach past the coarse undercoat. Wind
+                # across both shoulders follows the trailing cloak.
+                fur = curved_sections([(p,r,r) for p,r in zip(path,(.009,.014,.012,.007,.0008))],
+                                      3,WOOL)
+                for side in SIDES:
+                    strand = []
+                    for j,(pos,r,_,_) in enumerate(fur):
+                        t = j/(len(fur)-1)
+                        out = normal*.76+side*.64*np.cross(Y,normal)
+                        strand.append(pos+r*out+t*t*v(-.023,-.017+.012*cos(3*i+side),
+                                      .011*sin(5*t+i+row)))
+                    sweep(m,spine,'6b6053' if side<0 else '90826e',strand,
+                          [(.0038*(1-t)+.00054,.0028*(1-t)+.0004)
+                           for t in np.linspace(0,1,len(fur))],6,FUR,'d6cfbf')
         # Two stamped clasps pin the fur into the harness.
         boss = v(.145,.988,.142*s)
         f.boss(spine,boss,X,.044)

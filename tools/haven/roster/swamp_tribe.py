@@ -6,6 +6,7 @@ import numpy as np
 from skin import (BELT, BOOT, BRONZE, CLOTH, DARK, EDGE, FUR, IVORY, LIGHT, LINEN, METAL,
                   SHADOW, SIDES, X, Y, Z, blend, unit, v)
 from .swamp_anatomy import strip, BLOOD, INK, MOSS, SCALE, eye, fang, horn, moss, plume, scute, stud
+from .swamp_hide import courses
 
 TIMBER, LEATHER = 6, 7
 
@@ -231,6 +232,12 @@ def hood(m,h,spine,doctor):
                 a=v(.21,1.197-.021*i)+.105*z
                 end=a+v(-.457+.014*i-.043*sin(i*2.7),.184-i*.034)+(.095+.008*i)*z
                 plume(m,h,a,end,.034,Y+.61*z,BLOOD if i%3==0 else '292327',INK,2.4)
+                # The war bonnet flares above a second, shorter tier of russet coverts.
+                for layer in range(4):
+                    q=a+(.006+.019*layer)*z-.012*layer*Y
+                    tip=q+(.89-.15*layer)*(end-a)+.049*z
+                    plume(m,h,q,tip,.033-.002*layer,z+.19*Y,'371f23',
+                          '993b37' if (i+layer)%4==0 else '422d2f',1.18)
         else:
             # Uneven torn ends break up the round lip of the woven hood.
             for i in range(12):
@@ -248,6 +255,17 @@ def hood(m,h,spine,doctor):
                 horn(m,h,[(q+.023*X,.008),(q+.057*z-.065*Y,.01),
                           (q+.092*z-.142*Y,.008),(q+.058*z-.221*Y,.003)],
                      '896736','c89c69',LEATHER,7)
+            # Alternating strands of sedge interlock with the willow hoops.
+            for i in range(18):
+                a=.146*i
+                d=cos(a)*Y+sin(a)*z
+                path=[]
+                for j in range(24):
+                    t=j/23
+                    p=v(-.074+.374*t,1.056-.088*t)
+                    p+=(.143+.036*sin(3.14*t)+.006*cos(32*t+3.14*i))*d
+                    path.append((p,.004,.006))
+                m.loft(h,'908044' if i%3 else MOSS,path,7,FUR,X,d)
         for j in range(3):
             for i in range(9):
                 a=v(.104-.033*i,.928-.047*j)+(.11+.031*j)*z
@@ -292,6 +310,23 @@ def attire(m,spine,mantle,doctor,warrior):
         z=s*Z
         if caster:
             # A wide gathered shoulder fan with a strand of carved skulls.
+            for j in range(21):
+                a=.133*j+.14
+                d=cos(a)*X+sin(a)*z
+                for row in range(5):
+                    wave=sin(j*3.25+row*2.42)
+                    q=v(-.012-.024*row,.867-.058*row)+(.178+.019*row)*d
+                    tip=q+v(-.087,-.179+.037*wave)+.093*d
+                    tint='a03c32' if doctor and j%4 else '837164' if doctor else 'd7c8b3'
+                    plume(m,mantle,q,tip,.026+.007*wave,d,'462c2b' if doctor else DARK,tint,.95)
+            for row in range(2):
+                for j in range(17):
+                    a=.17*j
+                    d=cos(a)*X+sin(a)*z
+                    q=v(-.036,.55+.063*row-.049*cos(a))+.232*d
+                    m.loft(mantle,'94603b',[(q-.018*Y,.008,.008),(q-.009*Y,.016,.016),
+                                              (q,.014,.014,LINEN),(q+.009*Y,.016,.016),
+                                              (q+.018*Y,.008,.008)],10,LEATHER)
             for j in range(10):
                 a=.27*j
                 d=cos(a)*X+sin(a)*z
@@ -364,6 +399,7 @@ def hunter(m, spine, paint, warrior):
                         (v(.034,.888),.119,.12),(v(.052,.937),.105,.096,paint,blend(spine,h,.36)),
                         (v(.078,.989),.093,.084,paint,blend(spine,h,.75)),
                         (v(.093,1.018),.076,.071,paint,h)],20,SCALE)
+    courses(m,20,6,9,16,paint,'7b734a',reverse=True,arc=(.63,5.02))
     for i in range(6):
         p=v(.137+.006*i,.858+.018*i)
         m.loft(spine,'83704b',[(p-.043*X-.089*Z,.011,.014),
