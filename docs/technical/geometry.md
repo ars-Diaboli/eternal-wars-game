@@ -895,6 +895,11 @@ through four rings at LOD1 and three at LOD2. Keep the UV seam and original tip.
 Its two foliage cuts use the shrub card lists below, including strips with the
 opposite diagonal. Review stem continuity under the crown as well as the outline.
 
+Scots pine, betel nut palm and Chinese fan palm use the same branch and leaf card
+controls as shrubs. In [tree-lod.json](../../tools/tree-lod.json), the optional
+`restore` lists identify whole wood and leaf components to keep from the preceding
+level. Check exposed stems and the outer bends of fronds at both switches.
+
 For shrubs, [shrub-lod.json](../../tools/shrub-lod.json) specifies two independent cuts
 from LOD0 (ADR-838). Each level sets a wood triangle target, simplification error limit
 and protected wood vertices. The `flatten` and `drop` lists identify each connected leaf card

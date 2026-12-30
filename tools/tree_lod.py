@@ -139,8 +139,29 @@ def shrub_levels(path, data, simplify, extra=None):
     profile = SHRUB_PROFILES[path.stem]
     if data["signature"] != profile["signature"]:
         raise ValueError(f"{path.stem}: review shrub-lod.json against the changed import")
+    return card_levels(data, profile, simplify, extra)
+
+
+def restore_parts(source, reduced, previous, keep):
+    """Replace exposed stems or leaf cards with the same components from the preceding band."""
+    faces = np.asarray(source["indices"]).reshape(-1, 3)
+    labels = np.zeros(len(source["positions"]) // 3, dtype=int)
+    parts, groups = card_groups(faces, len(labels))
+    if any(i < 0 or i >= len(parts) for i in keep):
+        raise ValueError("Invalid tree component")
+    labels[faces.ravel()] = np.repeat(groups, 3)
+
+    def select(indices, restore):
+        triangles = np.asarray(indices).reshape(-1, 3)
+        mask = np.isin(labels[triangles[:, 0]], keep)
+        return triangles[mask == restore].ravel().tolist()
+
+    return select(reduced, False) + select(previous, True)
+
+
+def card_levels(data, profile, simplify, extra=None):
     if len(profile["levels"]) != 2:
-        raise ValueError(f"{path.stem}: expected two shrub cuts")
+        raise ValueError("Expected two foliage cuts")
     wood, leaves = data["surfaces"]
     cuts = [[], []]
     totals = [sum(len(s["indices"]) for s in data["surfaces"]) // 3]
@@ -153,7 +174,11 @@ def shrub_levels(path, data, simplify, extra=None):
             pins |= extra[0]
         branches = branch_level(wood, simplify, pins, recipe["target"], recipe["error"])
         foliage = shrub_cards(leaves, recipe, extra[1] if extra is not None else None)
-        for surface, indices in zip(cuts, (branches, foliage)):
+        for i, (surface, indices) in enumerate(zip(cuts, (branches, foliage))):
+            if "restore" in recipe:
+                source = data["surfaces"][i]
+                previous = surface[-1] if surface else source["indices"]
+                indices = restore_parts(source, indices, previous, recipe["restore"][i])
             if not surface or len(indices) < len(surface[0]):
                 surface.append(indices)
         totals.append(sum(len(surface[-1]) for surface in cuts) // 3)
@@ -225,10 +250,15 @@ def tree_levels(path, data, side, simplify, extra=None):
     if data["signature"] != profile["signature"]:
         raise ValueError(f"{path.stem}: review tree-lod.json pins against the changed import")
     wood, leaves = data["surfaces"]
-    if "stems" in profile:
+    if "levels" in profile:
         if extra is not None:
             raise ValueError(f"{path.stem}: review tree-lod.json before applying new silhouette constraints")
-        return palm_levels(wood, leaves, profile, simplify)
+        if "stems" in profile:
+            return palm_levels(wood, leaves, profile, simplify)
+        cuts, totals = card_levels(data, profile, simplify)
+        if totals != profile["counts"] or index_digest(cuts) != profile["digest"]:
+            raise ValueError(f"{path.stem}: regenerated tree differs from the reviewed cuts")
+        return cuts, totals
     trunk, crown = (np.asarray(s["positions"], dtype=float).reshape(-1, 3) for s in (wood, leaves))
     points = np.vstack([trunk, crown])
     crown -= (points.min(axis=0) + points.max(axis=0))/2

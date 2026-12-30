@@ -1,12 +1,20 @@
-"""Regression checks for the oil palm's indexed frond supports and cutouts."""
+"""Regression checks for indexed palm frond supports and cutouts."""
 import unittest
 
 import numpy as np
 
-from tree_lod import palm_corners, palm_stem, strip_corners
+from tree_lod import palm_corners, palm_stem, restore_parts, strip_corners
 
 
 class PalmLodTests(unittest.TestCase):
+    def test_restore_keeps_the_previous_band_on_only_the_exposed_component(self):
+        source = {"positions": [0] * 27, "indices": [0, 1, 2, 0, 2, 3, 0, 3, 4, 5, 6, 7, 5, 7, 8]}
+        middle = [0, 1, 3, 0, 3, 4, 5, 6, 7, 5, 7, 8]
+        far = [0, 1, 4, 5, 6, 8]
+        self.assertEqual(restore_parts(source, far, middle, [0]), [5, 6, 8, 0, 1, 3, 0, 3, 4])
+        with self.assertRaisesRegex(ValueError, "component"):
+            restore_parts(source, far, middle, [2])
+
     def test_alternate_diagonal_keeps_outer_corners_and_winding(self):
         card = np.array([0, 1, 2, 3, 1, 0, 0, 2, 4, 4, 2, 5])
         self.assertIsNone(strip_corners(card))
