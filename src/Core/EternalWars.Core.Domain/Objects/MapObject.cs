@@ -31,7 +31,7 @@ public abstract class MapObject
 
     public MapObjectId Id { get; }
 
-    public MapObjectDefinition Definition { get; }
+    public MapObjectDefinition Definition { get; private protected set; }
 
     public MapObjectKind Kind => Definition.Kind;
 
@@ -356,13 +356,13 @@ public static class DwellingGuards
 
 /// <summary>
 /// A dwelling of one creature line on the adventure map (ADR-054). It grows by the creature's weekly growth every Monday,
-/// owned or not; a hero standing on its entrance can recruit from it, and visiting flags it for the visitor's owner, whose
+/// owned or not. A hero visits from beside the dwelling to recruit and flag it for the visitor's owner, whose
 /// towns with a caravan may then hire from it. <see cref="Available"/> null = one week's growth, filled when the game starts.
 /// </summary>
 public sealed class CreatureDwelling(
     MapObjectId id, MapObjectDefinition definition, MapPosition position,
     Common.CreatureId? creature = null, PlayerId? owner = null, int? available = null)
-    : MapObject(id, definition, position, MapObjectKind.Dwelling), IFlaggable, IBattleGuard
+    : MapObject(id, creature is { } line ? BuiltInMapObjects.DwellingFor(definition, line) : definition, position, MapObjectKind.Dwelling), IFlaggable, IBattleGuard
 {
     /// <inheritdoc/>
     GuardOutcome IBattleGuard.Survived() => new SiteGuardSurvives(this);
@@ -381,8 +381,43 @@ public sealed class CreatureDwelling(
 
     public int ScoutingRadius => DwellingScoutingRadius;
 
-    /// <summary>Id of the creature recruited here (the base creature of its line).</summary>
-    public Common.CreatureId Creature { get; internal set; } = creature ?? MonsterGuard.DefaultCreature;
+    private static readonly Footprint WalkOnLayout = new(["BBB", "BVB"]);
+
+    /// <summary>Old command logs depend on both the tile the hero stood on and the blocked column to its right.</summary>
+    internal void RestoreRecordedLayout(GameState state)
+    {
+        if (Definition.Id != BuiltInMapObjects.Dwelling || (!BuiltInMapObjects.IsSmallDwelling(Definition) && Footprint.Rows is not ["BBB", "BAB"]))
+            return;
+
+        var walkOn = state.TravelVersion <= GameStateDigest.SeventhVersion;
+        // Version 8 introduced adjacent visits everywhere, but only these four lines used two columns.
+        if (!walkOn && (!BuiltInMapObjects.IsSmallDwelling(Definition) || Creature.Value is
+            Creatures.BuiltInCreatures.Footman or Creatures.BuiltInCreatures.Pikeman or Creatures.BuiltInCreatures.Zealot or Creatures.BuiltInCreatures.Archer))
+            return;
+
+        var index = state.RemoveObject(this);
+        Definition = walkOn ? Definition with { Footprint = WalkOnLayout } : BuiltInMapObjects.FullDwelling(Definition);
+        state.AddObject(this, index);
+    }
+
+    /// <summary>A remembered recruit can be on a wider site in a game resumed from an older recording.</summary>
+    internal void RecallRecruit(CreatureId recruit)
+    {
+        var remembered = Definition;
+        Creature = recruit;
+        Definition = remembered;
+    }
+
+    /// <summary>The base creature recruited here. Remove the dwelling from the map index before switching to a line with a different footprint.</summary>
+    public Common.CreatureId Creature
+    {
+        get;
+        internal set
+        {
+            Definition = BuiltInMapObjects.DwellingFor(Definition, value);
+            field = value;
+        }
+    } = creature ?? MonsterGuard.DefaultCreature;
 
     public PlayerId? Owner { get; internal set; } = owner;
 

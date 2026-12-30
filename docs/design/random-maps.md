@@ -142,7 +142,7 @@ even after terrain patches and roads have been added. Unset zones follow each ti
   piles, 16 treasure bands, a pile's value and a guard 100,000, a band's density 50 or count 13,107); warnings for unfair start zones.
 
 ## Pipeline
-Generator version 46 uses the [hamlet footprints](../technical/asset-pipeline.md#hamlet-scale)
+Generator version 48 fits [dwellings by recruit](adventure-map.md#creature-dwellings) (ADR-863) and uses the [hamlet footprints](../technical/asset-pipeline.md#hamlet-scale)
 for scenery placement (ADR-811, ADR-812) and the [reviewed site layouts](adventure-map.md#map-objects). Asymmetric
 sites can face left or right. Border gates place their two posts across the wall with the central
 cell open to travel. Routes keep the approach to a permanent blocked entrance clear (ADR-803).

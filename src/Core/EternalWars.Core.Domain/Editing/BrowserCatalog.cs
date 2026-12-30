@@ -187,7 +187,7 @@ public sealed class BrowserCatalog
                 foreach (var creature in creatures.All.Where(c => !creatures.IsUpgrade(c.Id)))
                 {
                     yield return new($"{definition.Id}/{creature.Id}", Texts.Line("browse.dwelling", ("creature", creature.Name)), category,
-                        Faction(creature), definition)
+                        Faction(creature), BuiltInMapObjects.DwellingFor(definition, creature.Id))
                     {
                         Placement = BrowserPlacement.Dwelling, Creature = creature.Id, Order = creature.Tier, GroupOrder = creature.Town is null ? 1 : 0,
                         Words = Words(category, Faction(creature), Texts.Line("browse.words.dwelling", ("tier", creature.Tier))),

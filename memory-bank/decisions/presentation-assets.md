@@ -66,6 +66,7 @@
 | [811](#adr-811-scale-hamlet-scenery-against-the-tree-canopy-2026-12-28) | Scale hamlet scenery against the tree canopy (2026-12-28) | implemented |
 | [812](#adr-812-fit-living-trees-and-rural-scenery-against-towns-2026-12-28) | Fit living trees and rural scenery against towns (2026-12-28) | implemented |
 | [817](#adr-817-shape-each-town-around-its-terrain-and-turn-buildings-towards-their-streets-2026-12-28) | Shape each town around its terrain and turn buildings towards their streets (2026-12-28) | partly superseded by ADR-826 |
+| [863](#adr-863-recruit-specific-adventure-dwellings-and-adjacent-visits-2026-12-30) | Recruit-specific adventure dwellings and adjacent visits (2026-12-30) | implemented |
 
 ### ADR-208: Map objects are drawn in batches; captions show nearby or under the pointer (ADR-031, ADR-207, 2026-11-18)
 **Status**: implemented. Rendering only: no rule, save or map format changes.
@@ -1055,3 +1056,19 @@ turn their entrances towards the street and use the sides of the frame. Give bui
 the same function different proportions, rooflines and construction in each faction.
 Compare the [game views](../../docs/papers/town-models/README.md) with the key paintings.
 Keep the open edges, two spare sites, building rules and frame limits of ADR-807 through ADR-809.
+
+### ADR-863: Recruit-specific adventure dwellings and adjacent visits (2026-12-30)
+
+**Status**: implemented
+
+A faction lodge cannot distinguish the troops on offer. Show the base creature remembered by
+the viewer, independent of nearby towns and ownership. Reuse the silhouette of the first town
+building where one exists. Give independents and non-playable factions their own recognisable
+lairs. Keep the faction and neutral fallback lodges for custom content (ADR-635).
+
+Use the [adjacent gate](../../docs/design/adventure-map.md#creature-dwellings) of ADR-803 so a
+hero remains visible outside and a working yard, stair or platform can fill the front cell.
+The first two tiers need only four cells. Resolve size from the recruit, keeping the top left
+and gate fixed, and check space before expanding a site in the editor. Generator 48 uses
+the resolved shape. Older command records retain the layout on which their paths were chosen
+(ADR-213). See the [site workshop](../../docs/technical/asset-pipeline.md#roadside-services-and-town-exteriors).

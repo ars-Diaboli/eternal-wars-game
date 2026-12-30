@@ -629,7 +629,7 @@ public static partial class TreasurePlacer
         if (random.Next(DwellingOdds) == 0 && PickDwelling(map.Content.Creatures, context.DwellingTiers, value, random) is { } creature)
         {
             // Tiers 3-5 fight for themselves when the game starts (ADR-068); a tier 1 or 2 dwelling worth guarding gets its own creature on the mouth.
-            var definition = map.Definition(BuiltInMapObjects.Dwelling);
+            var definition = BuiltInMapObjects.DwellingFor(map.Definition(BuiltInMapObjects.Dwelling), creature.Id);
             var worth = DwellingValue(creature);
             return [new Part(definition, (id, at, _) => new CreatureDwelling(id, definition, at, creature.Id), worth, DwellingGuards.Count(creature.Tier) is null ? worth : 0, Dwelling: creature)];
         }

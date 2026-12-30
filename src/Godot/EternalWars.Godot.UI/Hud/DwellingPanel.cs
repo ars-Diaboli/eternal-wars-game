@@ -87,7 +87,7 @@ public partial class DwellingPanel : PanelContainer
     {
         var state = _session.State;
         if (_dwelling is not { } id || state.FindObject(id) is not CreatureDwelling dwelling
-            || state.HeroAt(dwelling.VisitPosition) is not { } hero || hero.Owner != state.CurrentPlayer.Id || state.PendingDecision is not null)
+            || MapObjectVisitors.At(state, dwelling, state.CurrentPlayer.Id) is not { } hero || state.PendingDecision is not null)
         {
             if (_dwelling is not null)
             {

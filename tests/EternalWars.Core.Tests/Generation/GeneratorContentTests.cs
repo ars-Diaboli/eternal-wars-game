@@ -82,7 +82,7 @@ public sealed class GeneratorContentTests : IDisposable
         var plain = Build(null);
 
         Assert.NotEmpty(state.Objects);
-        Assert.All(state.Objects, o => Assert.Same(objects.Get(o.Definition.Id), o.Definition));
+        AssertDefinitionsFrom(state, objects);
         Assert.Equal(plain.Objects.Select(o => (o.Id, o.Definition.Id, o.Position)), state.Objects.Select(o => (o.Id, o.Definition.Id, o.Position)));
     }
 
@@ -123,7 +123,7 @@ public sealed class GeneratorContentTests : IDisposable
         Assert.Same(content.Objects, state.ObjectCatalog);
         Assert.Same(content.Terrains, state.Terrains);
         Assert.Same(content.Heroes, state.HeroRoster);
-        Assert.All(state.Objects, o => Assert.Same(content.Objects.Get(o.Definition.Id), o.Definition));
+        AssertDefinitionsFrom(state, content.Objects);
 
         var session = new GameSession(MapConverter.ToGameState(document, options: new GameOptions(Seed: 5)));
         session.Start();
@@ -132,8 +132,23 @@ public sealed class GeneratorContentTests : IDisposable
 
         Assert.Same(content.Creatures, loaded.State.Creatures);
         Assert.Same(content.Objects, loaded.State.ObjectCatalog);
+        AssertDefinitionsFrom(loaded.State, content.Objects);
         Assert.Equal(GameStateDigest.Compute(session.State), GameStateDigest.Compute(loaded.State));
     }
+
+    private static void AssertDefinitionsFrom(GameState state, MapObjectCatalog catalog) =>
+        Assert.All(state.Objects, site =>
+        {
+            var definition = catalog.Get(site.Definition.Id);
+            if (site is CreatureDwelling dwelling)
+            {
+                // Compact layouts are cached per catalog entry and must lead back to that exact entry.
+                Assert.Same(definition, BuiltInMapObjects.FullDwelling(dwelling.Definition));
+                definition = BuiltInMapObjects.DwellingFor(definition, dwelling.Creature);
+            }
+
+            Assert.Same(definition, site.Definition);
+        });
 
     private static Town HavenTown(GameState state) => state.Objects.OfType<Town>().First(t => t.Owner == new PlayerId(0));
 }

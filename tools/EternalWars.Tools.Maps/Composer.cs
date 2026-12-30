@@ -21,10 +21,11 @@ internal sealed partial class Composer
     /// <summary>Keep the original lots of recipes with exact scenery coordinates. Their buildings still use the current catalog.</summary>
     public bool FixedPlots { get; init; }
 
-    private MapObjectDefinition Plot(string id)
+    private MapObjectDefinition Plot(string id, string? creature = null)
     {
         var site = Content.Objects.Get(id);
-        return FixedPlots ? BuiltInMapObjects.Legacy(site) : site;
+        if (FixedPlots) return BuiltInMapObjects.Legacy(site);
+        return creature is null ? site : BuiltInMapObjects.DwellingFor(site, creature);
     }
 
     /// <summary>The entrances where a hero's route ends (<see cref="Core.Domain.Editing.MapConnectivity"/>): nothing leads on through them.</summary>
@@ -46,7 +47,7 @@ internal sealed partial class Composer
         /// <summary>A blocked cell of an object.</summary>
         Body = 1,
 
-        /// <summary>The cell an object is visited on.</summary>
+        /// <summary>The interaction point, including sites visited from beside it.</summary>
         Entrance = 2,
 
         /// <summary>Kept clear beside an entrance, so it can be reached and seen.</summary>

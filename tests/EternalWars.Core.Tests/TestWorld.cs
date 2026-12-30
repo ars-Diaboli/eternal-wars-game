@@ -102,6 +102,15 @@ internal static class TestWorld
     public static T Add<T>(GameState state, string definitionId, int x, int y, int level = 0)
         where T : MapObject => Add<T>(state, MapObjectCatalog.Default.Get(definitionId), x, y, level);
 
+    /// <summary>Choose the recruit before indexing the dwelling so its occupied cells match its line.</summary>
+    public static CreatureDwelling AddDwelling(GameState state, CreatureId creature, int x, int y, int level = 0)
+    {
+        var site = state.ObjectCatalog.Get(BuiltInMapObjects.Dwelling);
+        var dwelling = new CreatureDwelling(state.NextObjectId(), site, new MapPosition(x, y, level), creature);
+        state.AddObject(dwelling);
+        return dwelling;
+    }
+
     /// <summary>Anchor a visit at a fixed point in the ASCII map, regardless of the building around it.</summary>
     public static T AddAtEntrance<T>(GameState state, string definitionId, int x, int y, int level = 0)
         where T : MapObject

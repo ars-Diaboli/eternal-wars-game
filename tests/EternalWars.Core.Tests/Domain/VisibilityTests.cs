@@ -299,11 +299,9 @@ public class VisibilityTests
     public void AnObjectTaken_RevealsTheGroundAroundIt_ToItsNewOwnerOnly(string definition, bool defended)
     {
         var state = Create(WithHeroes(('A', 8, 6), ('B', 19, 11)));
-        var taken = Add<MapObject>(state, definition, 7, 3);
-        if (taken is CreatureDwelling dwelling)
-        {
-            dwelling.Creature = BuiltInCreatures.Footman;
-        }
+        var taken = definition == BuiltInMapObjects.Dwelling
+            ? AddDwelling(state, BuiltInCreatures.Footman, 7, 3)
+            : Add<MapObject>(state, definition, 7, 3);
 
         if (defended)
         {

@@ -102,6 +102,7 @@ public partial class SelectionView : Node3D
         new RefreshScheduler(this, RebuildAll)
             .On<SelectionChanged>(context.Events)
             .On<MapObjectMoved>(context.Events)
+            .On<MapObjectChanged>(context.Events)
             .On<MapObjectPlaced>(context.Events)
             .On<MapObjectRemoved>(context.Events)
             .On<GateLinkChanged>(context.Events)

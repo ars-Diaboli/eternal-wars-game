@@ -18,7 +18,7 @@ Carry the same local materials across site foundations, mine yards and town wall
 Break up the seam with low ferns, sedges or dry grass where an outer wall borders open land.
 Leave metalwork, moving parts and the entrance lane clear. Loose pickups and artifacts disturb
 only the ground immediately beneath them. Remove the mark when the viewer loses the object.
-Creature dwellings retain their existing treatment.
+At creature dwellings carry the worn approach up to the raised gate, keeping the neighbouring visitor visible (ADR-863).
 
 Keep small identifying details legible against similar ground. The Magi eyes carry their
 colour across the glass petals. Pale armour picks out the fallen adventurer at dusk.

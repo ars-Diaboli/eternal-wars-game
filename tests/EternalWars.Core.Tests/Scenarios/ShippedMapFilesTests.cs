@@ -209,6 +209,8 @@ public class ShippedMapFilesTests
         foreach (var site in state.Objects.Where(o => o.Footprint.HasVisit))
         {
             var definition = state.ObjectCatalog.Get(site.Definition.Id);
+            if (site is CreatureDwelling dwelling)
+                definition = BuiltInMapObjects.DwellingFor(definition, dwelling.Creature);
             Assert.True(definition.Allows(site.Orientation));
             Assert.Equal(definition.Footprint.Oriented(site.Orientation).Rows, site.Footprint.Rows);
         }

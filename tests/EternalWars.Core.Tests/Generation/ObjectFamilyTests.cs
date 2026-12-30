@@ -40,6 +40,8 @@ public class ObjectFamilyTests
             Assert.InRange(worth, (pile.Value + 1) / 2, pile.Value);
             Assert.Equal(worth, map.TreasureValues[dwelling.Id]);
             Assert.False(creatures.IsUpgrade(creature.Id));
+            Assert.Equal(FootprintCell.Adjacent, map.CellAt(dwelling.VisitPosition));
+            Assert.All(dwelling.OccupiedCells(), cell => Assert.Equal(cell.Cell, map.CellAt(cell.Position)));
             if (DwellingGuards.Count(creature.Tier) is not null)
             {
                 Assert.Null(pile.Guard); // tiers 3-5 fight for themselves (ADR-068)

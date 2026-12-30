@@ -61,6 +61,15 @@ public class ContentDigestTests
     }
 
     [Fact]
+    public void TheDigest_IncludesPerLineDwellingCells_EvenWhenTheCatalogEntryIsRenamed()
+    {
+        var renamed = new ContentCatalogs(objects: ObjectsWith(o => o.Id == BuiltInMapObjects.Dwelling, o => o with { Name = "Renamed" }));
+        Assert.Equal(Shipped, ContentDigest.Of(renamed));
+        var layouts = ContentDigest.Describe(renamed).Split('\n').Where(row => row.StartsWith("dwelling ", StringComparison.Ordinal));
+        Assert.Contains(layouts, row => row.Contains(BuiltInCreatures.Archer, StringComparison.Ordinal) && row.Contains("\"BB\";\"BA\"", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void ShownTextsAndLooks_AreLeftOut()
     {
         var content = new ContentCatalogs(

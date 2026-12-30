@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-863**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-864**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -21,7 +21,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 83 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 22 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
-| [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 60 |
+| [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 61 |
 | [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 21 |
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 21 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
@@ -896,3 +896,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [860](presentation-rendering.md#adr-860-fit-wide-adventure-shadows-to-the-strategy-camera-2026-12-30) | presentation-rendering | Fit wide adventure shadows to the strategy camera (2026-12-30) | implemented |
 | [861](presentation-rendering.md#adr-861-specialise-opaque-adventure-scenery-shaders-2026-12-30) | presentation-rendering | Specialise opaque adventure scenery shaders (2026-12-30) | implemented |
 | [862](presentation-rendering.md#adr-862-index-shown-scenery-batches-for-camera-updates-2026-12-30) | presentation-rendering | Index shown scenery batches for camera updates (2026-12-30) | implemented |
+| [863](presentation-assets.md#adr-863-recruit-specific-adventure-dwellings-and-adjacent-visits-2026-12-30) | presentation-assets | Recruit-specific adventure dwellings and adjacent visits (2026-12-30) | implemented |

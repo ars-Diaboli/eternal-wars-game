@@ -15,13 +15,32 @@ public sealed class RegionalArchitecture(AdventureMap map, CreatureCatalog creat
 {
     private const int Radius = 12;
     private static readonly string[] CivicStyles = BuiltInMapObjects.PlayableTowns.Select(t => t.Value).ToArray();
-    private static readonly string[] LodgeStyles = [.. CivicStyles, TownIds.Conflux, TownIds.DragonUtopia];
+    private static readonly string[] FactionLodges = [.. CivicStyles, TownIds.Conflux, TownIds.DragonUtopia];
+    // Only the shipped base lines have individual models. Custom recruits keep their faction's lodge.
+    private static readonly Dictionary<(TownTypeId? Town, CreatureId Line), string> RecruitLodges =
+        CreatureCatalog.Default.All.Where(c => !CreatureCatalog.Default.IsUpgrade(c.Id))
+            .ToDictionary(c => (c.Town, c.Id), c => c.Id.Value.Replace('.', '_'));
+    private static readonly string[] LodgeStyles = [.. FactionLodges, .. RecruitLodges.Values];
     private readonly Dictionary<MapObjectId, (MapPosition Gate, string Style)> _towns = [];
     private readonly Dictionary<MapObjectId, (KnownObject Site, string? Style)> _shown = [];
 
     /// <summary>Suffixes with authored models. No custom content id is used directly as a file name.</summary>
     public static IReadOnlyList<string> Styles(string id) =>
         id == BuiltInMapObjects.Dwelling ? LodgeStyles : IsRegional(id) ? CivicStyles : [];
+
+    /// <summary>Pair every authored suffix with its actual layout for model intake and interaction checks.</summary>
+    public static IEnumerable<(string Style, MapObjectDefinition Site)> VariantsOf(MapObjectDefinition site)
+    {
+        if (site.Id == BuiltInMapObjects.Dwelling)
+        {
+            foreach (var style in FactionLodges) yield return (style, site);
+            foreach (var (key, style) in RecruitLodges) yield return (style, BuiltInMapObjects.DwellingFor(site, key.Line));
+        }
+        else
+        {
+            foreach (var style in Styles(site.Id)) yield return (style, site);
+        }
+    }
 
     // Art-only exteriors for previews and intake checks. These are outside the playable catalog.
     public static IEnumerable<MapObjectDefinition> NeutralTownArt()
@@ -65,8 +84,10 @@ public sealed class RegionalArchitecture(AdventureMap map, CreatureCatalog creat
         var id = known.Definition.Id;
         if (id == BuiltInMapObjects.Dwelling)
         {
-            return known.Look.Creature is { } recruit && creatures.TryGet(recruit, out var creature)
-                && creature.Town is { } origin && LodgeStyles.Contains(origin.Value) ? origin.Value : null;
+            if (known.Look.Creature is not { } recruit || !creatures.TryGet(recruit, out var creature) || creatures.IsUpgrade(recruit))
+                return null;
+            if (RecruitLodges.TryGetValue((creature.Town, recruit), out var lodge)) return lodge;
+            return creature.Town is { } origin && FactionLodges.Contains(origin.Value) ? origin.Value : null;
         }
 
         if (!IsRegional(id)) return null;

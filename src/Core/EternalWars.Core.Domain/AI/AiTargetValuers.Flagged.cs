@@ -84,7 +84,7 @@ internal static partial class AiTargetValuers
                     : null;
             }
 
-            if (!scan.GuardsPlausible(visit) || !scan.Away(visit))
+            if (scan.Hero.AdjacentVisit == dwelling.Id || !scan.GuardsPlausible(visit) || !scan.Away(visit))
             {
                 return null;
             }

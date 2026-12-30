@@ -181,8 +181,7 @@ public class AdventureAiTests
     public void ItFlagsAMapDwelling_AndBuysCreaturesThere()
     {
         var state = Create("A.......B", ".........", ".........", ".........");
-        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 3, 0); // entrance (4, 1)
-        dwelling.Creature = BuiltInCreatures.Footman;
+        var dwelling = AddDwelling(state, BuiltInCreatures.Footman, 3, 0); // entrance (4, 1)
         Steady(state);
         var session = Start(state);
         state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 20_000);
@@ -212,8 +211,7 @@ public class AdventureAiTests
         outpost.LastBuilt = state.Date; // it builds nothing today, so it stays empty
         home.Garrison.Set(0, new CreatureStack(BuiltInCreatures.Footman, 5));
         home.Garrison.Set(1, new CreatureStack(BuiltInCreatures.Wolf, 3));
-        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 25, 3);
-        dwelling.Creature = BuiltInCreatures.Footman;
+        var dwelling = AddDwelling(state, BuiltInCreatures.Footman, 25, 3);
         dwelling.Owner = Blue;
         var session = Start(state);
         state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 50_000, Lumber: 50, Ore: 50);

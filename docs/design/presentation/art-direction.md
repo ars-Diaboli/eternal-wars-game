@@ -46,8 +46,10 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Decorative workshops have a bench in place of the approach and carry no flag.
   The timber inn with its great cask and the striped market with hanging scales each have one
   design across all regions. A shield between towers marks a dwelling.
-  Dwellings take their style from the recruits, including Conflux and Dragon Utopia. Independent
-  creatures share the neutral dwelling.
+  Every base recruit has a distinct dwelling, including independents, Conflux and Dragon Utopia
+  (ADR-863). Show the recruit last seen there. Carry the first town building's silhouette onto
+  the map and give its yard a recognisable purpose, such as a weapon rack, a shooting range or
+  a feeding platform. Keep upgrade variants in town. Custom lines can use the faction or neutral lodge.
   At a [blocked interaction cell](../../technical/asset-pipeline.md#site-entrances) the building meets
   the visitor at the edge of the site (ADR-803). Extend the crypt vault, set the mill's hoist over a
   loading stage or project the shopfront. Give the visitor a clear destination at travel zoom. Show

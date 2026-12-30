@@ -31,8 +31,7 @@ public class CaravanTests
         var state = Create(Grass(width, special));
         var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
         town.SetLevel(BuiltInBuildings.Caravan, 1);
-        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, dwellingX, 3);
-        dwelling.Creature = Footman;
+        var dwelling = AddDwelling(state, Footman, dwellingX, 3);
         dwelling.Owner = Blue;
         var session = Start(state);
         state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 100_000, Lumber: 100, Ore: 100, Crystal: 50, Mercury: 50, Sulfur: 50);
@@ -49,8 +48,7 @@ public class CaravanTests
     public void ADwelling_OpensWithOneWeek_AndGrowsEveryMonday_OwnedOrNot()
     {
         var state = Create(Grass(20));
-        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 10, 3);
-        dwelling.Creature = Footman;
+        var dwelling = AddDwelling(state, Footman, 10, 3);
         var session = Start(state);
         var growth = state.Creatures.Get(Footman).WeeklyGrowth;
         var grew = new List<DwellingCreaturesGrew>();
@@ -71,8 +69,7 @@ public class CaravanTests
     public void AVisitingHero_FlagsTheDwelling_AndRecruitsFromIt()
     {
         var state = Create(Grass(20));
-        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 6, 5); // entrance (7, 6)
-        dwelling.Creature = Footman;
+        var dwelling = AddDwelling(state, Footman, 6, 5); // entrance (7, 6)
         var session = Start(state);
         state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 10_000);
         var changes = new List<ObjectOwnerChanged>();
@@ -97,8 +94,7 @@ public class CaravanTests
     public void RecruitingAtADwelling_UsesTheHeroesOwnStewardship()
     {
         var state = Create(Grass(20));
-        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 6, 5);
-        dwelling.Creature = Footman;
+        var dwelling = AddDwelling(state, Footman, 6, 5);
         state.GetHero(A).Skills.Set(BuiltInSkills.Stewardship, SkillLevel.Expert);
         var session = Start(state);
         state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 10_000);
@@ -166,8 +162,7 @@ public class CaravanTests
         var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
         town.SetLevel(BuiltInBuildings.Caravan, 1);
         town.SetLevel(BuiltInBuildings.Fort, 3);
-        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 12, 3);
-        dwelling.Creature = BuiltInCreatures.Lancer;
+        var dwelling = AddDwelling(state, BuiltInCreatures.Lancer, 12, 3);
         dwelling.Owner = Blue;
         var hero = state.GetHero(A);
         hero.Skills.Set(BuiltInSkills.Stewardship, SkillLevel.Expert);
@@ -249,8 +244,7 @@ public class CaravanTests
         char? Walls(int x, int y) => (x == 12 && y != 5) || (x == 30 && y < 11) || (x > 30 && y == 10) ? '#' : null;
         var (session, town, dwelling) = Setup(special: Walls);
         var state = session.State;
-        var closedIn = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 34, 3);
-        closedIn.Creature = Footman;
+        var closedIn = AddDwelling(state, Footman, 34, 3);
         closedIn.Owner = Blue;
         state.GetHero(B).Position = new MapPosition(12, 5); // an enemy in the gap
 
@@ -264,8 +258,7 @@ public class CaravanTests
     {
         var (session, town, near) = Setup(dwellingX: 10);
         var state = session.State;
-        var far = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 30, 3);
-        far.Creature = BuiltInCreatures.Wolf;
+        var far = AddDwelling(state, BuiltInCreatures.Wolf, 30, 3);
         far.Owner = Blue;
         far.Available = 10;
         session.Execute(new OrderCaravanCommand(Blue, town.Id, far.Id, 2)).ThrowIfRejected();
@@ -308,8 +301,7 @@ public class CaravanTests
         }));
         var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
         town.SetLevel(BuiltInBuildings.Caravan, 1);
-        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 43, 3);
-        dwelling.Creature = Footman;
+        var dwelling = AddDwelling(state, Footman, 43, 3);
         dwelling.Owner = Blue;
         var session = Start(state);
         var visible = fog == FogMode.PermanentReveal;
@@ -478,8 +470,7 @@ public class CaravanTests
     public void ADwelling_SurvivesTheMapFormat_AndTheEditorEditsIt()
     {
         var state = Create(Grass(20));
-        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 6, 5);
-        dwelling.Creature = Footman;
+        var dwelling = AddDwelling(state, Footman, 6, 5);
         dwelling.Owner = Blue;
         dwelling.Available = 12;
 
@@ -501,12 +492,53 @@ public class CaravanTests
         Assert.Equal((Footman, Blue, 12), (copy.Creature, copy.Owner, copy.Available));
     }
 
+    [Theory]
+    [InlineData(BuiltInCreatures.Footman)]
+    [InlineData(BuiltInCreatures.Pikeman)]
+    [InlineData(BuiltInCreatures.Zealot)]
+    [InlineData(BuiltInCreatures.Archer)]
+    [InlineData(BuiltInCreatures.Imp)]
+    [InlineData(BuiltInCreatures.Wolf)]
+    [InlineData("conflux.wisp")]
+    [InlineData("conflux.fire-spirit")]
+    public void FirstTwoTiers_UseThreeBlockedCellsAndTheBottomRightInteraction(string line)
+    {
+        var state = Create("A...B", ".....", ".....");
+        var site = AddDwelling(state, line, 1, 1);
+        Assert.Equal(["BB", "BA"], site.Footprint.Rows);
+        Assert.Equal(new MapPosition(2, 2), site.VisitPosition);
+        Assert.Equal(FootprintCell.Adjacent, state.ObjectCellAt(site.VisitPosition)?.Cell);
+        Assert.Null(state.ObjectCellAt(new MapPosition(3, 1)));
+        Assert.Null(state.ObjectCellAt(new MapPosition(3, 2)));
+
+        // A second site can use the freed column and reach exactly to the map edge.
+        AddDwelling(state, line, 3, 1);
+        var loaded = MapConverter.ToGameState(MapConverter.ToDocument(state));
+        var edge = Assert.IsType<CreatureDwelling>(loaded.ObjectCellAt(new MapPosition(4, 2))?.Object);
+        Assert.Equal(new MapPosition(4, 2), edge.VisitPosition);
+        Assert.Equal(line, edge.Creature.Value);
+        Assert.Same(site.Definition, edge.Definition);
+    }
+
+    [Theory]
+    [InlineData(BuiltInCreatures.Monk)]
+    [InlineData(BuiltInCreatures.Succubus)]
+    [InlineData(BuiltInCreatures.Troll)]
+    [InlineData(BuiltInCreatures.RedDragon)]
+    public void OtherDwellings_KeepTheFullWidthAndSameEntrance(string line)
+    {
+        var state = Create("A...B", ".....", ".....");
+        var site = AddDwelling(state, line, 1, 1);
+        Assert.Equal(["BBB", "BAB"], site.Footprint.Rows);
+        Assert.Equal(new MapPosition(2, 2), site.VisitPosition);
+        Assert.Equal(FootprintCell.Blocked, state.ObjectCellAt(new MapPosition(3, 2))?.Cell);
+    }
+
     [Fact]
     public void MapDwellings_SellBaseCreaturesOnly()
     {
         var state = Create(Grass(20));
-        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 6, 5);
-        dwelling.Creature = Footman;
+        var dwelling = AddDwelling(state, Footman, 6, 5);
         var crusader = state.Creatures.Get(Footman).UpgradesTo!.Value;
         var editor = new MapEditorSession(state);
 
@@ -514,10 +546,14 @@ public class CaravanTests
         Assert.Equal(Footman, dwelling.Creature);
 
         // A map made before the rule: the validator rejects the upgrade, and loading turns it into its line's base creature.
+        state.RemoveObject(dwelling);
         dwelling.Creature = crusader;
+        state.AddObject(dwelling);
         Assert.Contains(MapValidator.Validate(state), i => i.Severity == IssueSeverity.Error && i.Message.Contains("base creatures only", StringComparison.Ordinal));
         var loaded = MapConverter.ToGameState(MapConverter.ToDocument(state));
-        Assert.Equal(Footman, Assert.Single(loaded.ObjectsOf<CreatureDwelling>()).Creature);
+        var restored = Assert.Single(loaded.ObjectsOf<CreatureDwelling>());
+        Assert.Equal(Footman, restored.Creature);
+        Assert.Equal(["BB", "BA"], restored.Footprint.Rows);
         Assert.Equal((Footman, Footman), (state.Creatures.BaseOf(crusader), state.Creatures.BaseOf(Footman)));
     }
 
@@ -686,8 +722,7 @@ public class CaravanTests
         var edge = Enumerable.Range(0, 8).SelectMany(i => new[] { (1 + (i * 4), 6), (136 + (i * 4), 6), (3 + (i * 4), 10), (139 + (i * 4), 10) });
         foreach (var (x, y) in Enumerable.Range(0, 42).SelectMany(i => new[] { (i * 4, 2), (i * 4, 14) }).Where(p => p.Item2 != 2 || p.Item1 is < 74 or > 90).Concat(edge))
         {
-            var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, x, y);
-            dwelling.Creature = Footman;
+            var dwelling = AddDwelling(state, Footman, x, y);
             dwelling.Owner = Blue;
             dwellings.Add(dwelling);
         }

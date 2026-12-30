@@ -402,13 +402,21 @@ class ModelPartsTests(unittest.TestCase):
 
     def test_faction_buildings(self):
         sites = runpy.run_path(str(TOOLS / "site-models.py"))
+        with (TOOLS.parent / "src/Core/data/creatures.csv").open(encoding="utf-8-sig") as file:
+            roster = list(csv.DictReader(file))
+        upgrades = {row["upgrade"] for row in roster}
+        base = [row for row in roster if row["id"] not in upgrades]
         with TemporaryDirectory() as folder:
-            for faction in site_architecture.STYLES:
+            for faction in [*site_architecture.STYLES, "neutral"]:
                 with self.subTest(faction=faction):
                     keys = sites["assemble"](Path(folder), faction=faction)
-                    self.assertCountEqual(keys, ["dwelling." + faction, "town." + faction])
-                    self.check_masonry(Path(folder) / ("object_town_" + faction + ".glb"))
-            self.compare_models(Path(folder), "objects", 20)
+                    recruits = ["dwelling." + row["id"] for row in base if (row["town"] or "neutral") == faction]
+                    if faction == "neutral":
+                        self.assertCountEqual(keys, recruits)
+                    else:
+                        self.assertCountEqual(keys, ["dwelling." + faction, "town." + faction, *recruits])
+                        self.check_masonry(Path(folder) / ("object_town_" + faction + ".glb"))
+            self.compare_models(Path(folder), "objects", 20 + len(base))
 
     def test_rural_vehicles(self):
         with TemporaryDirectory() as folder:

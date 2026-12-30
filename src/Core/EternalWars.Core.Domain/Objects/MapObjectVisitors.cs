@@ -25,7 +25,17 @@ public static class MapObjectVisitors
     internal static void Approach(GameState state, Hero hero, MapObject site)
     {
         hero.AdjacentVisit = null;
-        if (site is Marketplace or HillFort or WarMachineFactory or MapTavern or SkillSchool
+        if (site is CreatureDwelling)
+        {
+            // Capturing the dwelling also closes its previous owner's recruitment panel.
+            foreach (var previous in state.Heroes.Where(h => h.AdjacentVisit == site.Id))
+            {
+                previous.AdjacentVisit = null;
+            }
+
+            hero.AdjacentVisit = site.Id;
+        }
+        else if (site is Marketplace or HillFort or WarMachineFactory or MapTavern or SkillSchool
             or ArtifactMerchant or RefugeeCamp or SacrificialAltar or Sanctuary)
         {
             if (At(state, site, hero.Owner) is { } previous)

@@ -65,7 +65,14 @@ and rocky ground. Check paving, cloth trim and slate in motion at travel zoom an
 inspect the diagonal foundation faces at close range.
 
 Use `tools/site-models.py` with `--group roadside` for the [shared tavern and marketplace](../../tools/site_roadside.py),
-`--group towns` for [ten fallback exteriors](../../tools/site_towns.py) and `--group lodges` for ten dwellings.
+`--group towns` for [ten fallback exteriors](../../tools/site_towns.py) and `--group lodges` for ten faction lodges.
+Use `--group dwellings` for the [103 base creature sites](../../tools/site_dwellings.py).
+Limit generation to one faction with `--faction haven` or to independent creatures with `--faction neutral`.
+Exclude upgrade targets, including those whose tier differs from their base. Keep base lines with no upgrade.
+Fit the yard to the [recruit's layout](../design/adventure-map.md#creature-dwellings). Check raised
+geometry occupies the gate through the full turn and leaves the adjacent visitor clear. Retain the
+fallback lodges for town streets and custom lines. Match the names to `RegionalArchitecture.VariantsOf`,
+bind the [shared finishes](#shared-object-finishes) and regenerate the [site levels](geometry.md#regenerate-the-catalog-buffers).
 Compare each skyline with [the faction paintings](../content/faction-art.md). Keep the 7 × 7 town
 corners open and the recessed gate clear of courtyard additions. Check both the current adjacent
 approach and the older walk-in entrance on roadside services. Keep gate lights and smoke aligned

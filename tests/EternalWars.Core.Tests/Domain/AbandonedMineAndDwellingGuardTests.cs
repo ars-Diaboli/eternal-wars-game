@@ -29,8 +29,7 @@ public class AbandonedMineAndDwellingGuardTests
 
     private static CreatureDwelling Dwelling(GameState state, string creature, PlayerId? owner = null)
     {
-        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 2, 1);
-        dwelling.Creature = creature;
+        var dwelling = AddDwelling(state, creature, 2, 1);
         dwelling.Owner = owner;
         return dwelling;
     }

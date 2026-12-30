@@ -361,8 +361,7 @@ public class TownTests
         var state = Create(Rows);
         var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
         town.SetLevel(BuiltInBuildings.Fort, 3);
-        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 9, 2);
-        dwelling.Creature = BuiltInCreatures.Footman;
+        var dwelling = AddDwelling(state, BuiltInCreatures.Footman, 9, 2);
         dwelling.Owner = Blue;
         var session = Start(state);
         Assert.Equal(18, dwelling.Available);
@@ -382,8 +381,7 @@ public class TownTests
         var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
         town.SetLevel(BuiltInBuildings.Fort, fort);
         town.SetDwelling(BuiltInCreatures.Lancer, 1);
-        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 9, 2);
-        dwelling.Creature = BuiltInCreatures.Lancer;
+        var dwelling = AddDwelling(state, BuiltInCreatures.Lancer, 9, 2);
         var session = Start(state);
         var lancer = state.Creatures.Get(BuiltInCreatures.Lancer);
         Assert.Equal((opened, 2), (town.AvailableOf(lancer.Id), dwelling.Available)); // a map dwelling opens with week 1's growth

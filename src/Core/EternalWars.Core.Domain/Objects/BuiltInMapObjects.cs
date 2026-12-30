@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.Objects;
@@ -19,6 +20,35 @@ public static class BuiltInMapObjects
 
     /// <summary>The creature dwelling of the adventure map (ADR-054); the creature is per instance.</summary>
     public const string Dwelling = "dwelling";
+
+    private static readonly Footprint SmallDwellingShape = new(["BB", "BA"]);
+    public static bool IsSmallDwelling(MapObjectDefinition site) => site.Footprint == SmallDwellingShape;
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MapObjectDefinition, MapObjectDefinition> SmallDwellings = new();
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MapObjectDefinition, MapObjectDefinition> FullDwellings = new();
+
+    /// <summary>The second layout under the same catalog id, used by the first two tiers.</summary>
+    public static MapObjectDefinition SmallDwelling(MapObjectDefinition site) =>
+        SmallDwellings.GetValue(site, static definition =>
+        {
+            if (definition.Id != Dwelling || definition.Footprint.Rows is not ["BBB", "BAB"])
+                return definition;
+            var small = definition with { Footprint = SmallDwellingShape };
+            FullDwellings.Add(small, definition);
+            return small;
+        });
+
+    internal static MapObjectDefinition FullDwelling(MapObjectDefinition definition) =>
+        FullDwellings.TryGetValue(definition, out var full) ? full : definition;
+
+    /// <summary>Both sizes of the built-in dwelling have the same top-left anchor and entrance. Custom definitions keep their authored cells.</summary>
+    public static MapObjectDefinition DwellingFor(MapObjectDefinition definition, CreatureId creature)
+    {
+        // Look up the shipped line on demand. Building the creature catalog itself reads PlayableTowns.
+        var catalog = CreatureCatalog.Default;
+        return catalog.TryGet(creature, out var line) && line.Tier is 1 or 2 && !catalog.IsUpgrade(creature)
+            ? SmallDwelling(definition)
+            : FullDwelling(definition);
+    }
 
     /// <summary>The marketplace of the adventure map (ADR-067).</summary>
     public const string Marketplace = "marketplace";
@@ -245,7 +275,7 @@ public static class BuiltInMapObjects
         new(OneWayMonolithEntrance, "One-way portal", MapObjectKind.OneWayGateEntrance, Footprint.Adjacent),
         new(OneWayMonolithExit, "One-way portal exit", MapObjectKind.OneWayGateExit, MonolithFootprint),
         new(Monster, "Monster", MapObjectKind.Monster, Footprint.Single),
-        new(Dwelling, "Creature dwelling", MapObjectKind.Dwelling, new(["BBB", "BVB"])),
+        new(Dwelling, "Creature dwelling", MapObjectKind.Dwelling, BuildingFootprint),
         new(Marketplace, "Marketplace", MapObjectKind.Marketplace, ProviderFootprint),
 
         Provider(WaterWheel, "Water wheel", ProviderRule.WaterWheel),

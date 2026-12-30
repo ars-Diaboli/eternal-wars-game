@@ -160,7 +160,11 @@ internal sealed class MapSketch
 
     public void WitchHut(int x, int y, string first, string second) => ((WitchHut)Place(BuiltInMapObjects.WitchHut, x, y)).Skills = [first, second];
 
-    public void Dwelling(Common.CreatureId creature, int x, int y) => ((CreatureDwelling)Place(BuiltInMapObjects.Dwelling, x, y)).Creature = creature;
+    public void Dwelling(Common.CreatureId creature, int x, int y)
+    {
+        var site = BuiltInMapObjects.DwellingFor(_content.Objects.Get(BuiltInMapObjects.Dwelling), creature);
+        _objects.Add(new CreatureDwelling(new MapObjectId(_objects.Count + 1), site, At(x, y, site.Footprint.Width, site.Footprint.Height), creature));
+    }
 
     /// <summary>
     /// A hero placeholder (ADR-126): a random hero of its owner's faction. It keeps <paramref name="army"/> rather than its own starter

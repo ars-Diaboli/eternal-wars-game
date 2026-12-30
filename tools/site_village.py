@@ -107,14 +107,21 @@ def flue(x, z, height, c):
 
 
 def dwelling():
-    # The gable sign hangs over the left lean-to so the approach stays open.
+    # A deep awning shades the timber porch between the two workshops.
     tiles = ("42584d", "495d52", "344945", "51655a", "475454")
     hall(0, -.48, 2.26, .67, .844, .468, tiles, "b39974")
-    for i in range(5):
-        w = .28-.022*i
-        for side in (-1, 1):
-            box(side*w*.52+rand(-.018, .018), 0, .155*i,
-                w, .039-.006*i, .147, pick(m.limestone), .021)
+    for i in range(6):
+        box(0, 0, -.047+i*.099, .778, .127, .095, pick((timber, wood, post)))
+    for i in range(3):
+        box(0, 0, .558+.129*i, .704+.04*i, .096-.031*i, .126, pick(m.limestone), .023)
+    for side in (-1, 1):
+        x = side*.37
+        box(x, .01, .411, .093, .721, .106, bark)
+        box(x, .01, .411, .159, .193, .172, pick(m.granite), .024)
+        beam((x, .458, .411), (x, .756, .12), .081, wood)
+        beam((x, .48, .411), (side*.159, .708, .411), .066, timber)
+    box(0, .684, .411, .986, .082, .084, bark)
+    roof(0, .176, 1.042, .674, .727, .319, tiles, lean=True)
     door(0, -.147, .253, pave=False)
     flue(.633, -.461, 1.582, "836c5b")
     box(-1.074, .02, .226, .095, 1.264, .112, bark)

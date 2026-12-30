@@ -442,7 +442,8 @@ public partial class AdventureHud : CanvasLayer
         _visited = null;
         var state = _session.State;
         if (IsInsideTree() && WalkOwners.IsCurrentPlayers(state, e.Hero) && state.MapHero(e.Hero) is { } hero
-            && state.FindObject(e.Object) is { } visited && hero.Position == visited.VisitPosition && !IsPassing(hero.Id))
+            && state.FindObject(e.Object) is { } visited && !IsPassing(hero.Id)
+            && (visited.Footprint.IsAdjacent ? hero.AdjacentVisit == visited.Id : hero.Position == visited.VisitPosition))
         {
             _screens.OpenVisited(e);
         }

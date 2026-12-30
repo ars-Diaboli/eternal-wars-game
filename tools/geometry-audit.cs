@@ -316,6 +316,8 @@ class Placements
         objects.Add(oldArena.Id.Replace('.', '_'), oldArena);
         foreach (var town in RegionalArchitecture.NeutralTownArt())
             objects.Add(town.Id.Replace('.', '_'), town);
+        foreach (var (style, site) in RegionalArchitecture.VariantsOf(objects[BuiltInMapObjects.Dwelling]))
+            objects.Add($"dwelling_{style}", site);
         foreach (var art in plants.Values.Where(a => a.Role != SceneryRole.Clutter))
             Add(art.Model, art.Row == null ? null : objects[art.Row.Replace('.', '_')], art);
         foreach (var variant in SceneryVariants.All)
@@ -809,6 +811,8 @@ static class Tests
         var yard = placements.For("objects/object_mine_gold.glb", building).Single();
         Check(yard.Cells == 6 && trial.Estimate(yard, 1).Cap == 36000);
         Check(placements.For("objects/object_town_haven.glb", building).Single().Cells == 45);
+        Check(placements.For("objects/object_dwelling_haven_radiant-spirit.glb", building).Single().Cells == 6);
+        Check(placements.For("objects/object_dwelling_haven_archer.glb", building).Single().Cells == 4);
         var hall = placements.For("towns/haven/town-hall_1.glb", building).Single();
         Check(hall.Group == "town-screen" && hall.Target == (2560, 1440) && !CellBudgets.Includes(hall.Group));
         Check(hall.Use == "town-hall" && hall.Town!.Name == "haven");

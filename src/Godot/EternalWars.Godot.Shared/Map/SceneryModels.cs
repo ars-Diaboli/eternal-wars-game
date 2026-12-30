@@ -625,13 +625,13 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
             {
                 BuiltInMapObjects.Windmill => new Vector3(-0.252f, 0, -0.558f),
                 BuiltInMapObjects.MysticalGarden => new Vector3(-0.47f, 0, -0.42f),
+                BuiltInMapObjects.Dwelling when BuiltInMapObjects.IsSmallDwelling(known.Definition) => new Vector3(.66f, 0, -.62f),
                 BuiltInMapObjects.Dwelling => new Vector3(1.05f, 0, -0.32f),
                 _ when known.Definition.Town.HasValue => new Vector3(0.65f, 0, -1.42f),
                 _ => new Vector3(0, 0, -0.505f),
             };
             var anchor = place * mast;
-            top.X = anchor.X;
-            top.Z = anchor.Z;
+            top = new Vector3(anchor.X, top.Y, anchor.Z);
         }
 
         top.Y = Math.Max(top.Y, bounds.End.Y + (known.Definition.Town.HasValue ? 0.28f : 0.16f));

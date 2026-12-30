@@ -65,6 +65,9 @@ public sealed record KnownObject(MapObjectId Id, MapObjectDefinition Definition,
             case Town town:
                 town.SetLevel(BuiltInBuildings.Fort, Look.FortLevel);
                 break;
+            case CreatureDwelling dwelling when Look.Creature is { } recruit:
+                dwelling.RecallRecruit(recruit);
+                break;
             case QuestSite site:
                 site.Stage = QuestStage ?? 0;
                 break;

@@ -25,8 +25,7 @@ public class OwnershipTests
     {
         var town = AddTown(state, TownIds.Haven, 0, 1, Red);
         var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Ore), 8, 1);
-        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 13, 1);
-        dwelling.Creature = BuiltInCreatures.Footman;
+        var dwelling = AddDwelling(state, BuiltInCreatures.Footman, 13, 1);
         var provider = Add<ResourceProvider>(state, BuiltInMapObjects.WaterWheel, 18, 1);
         var garrison = Add<MapGarrison>(state, BuiltInMapObjects.Garrison, 24, 1);
         garrison.Troops.Set(0, new CreatureStack(BuiltInCreatures.Footman, 3));

@@ -2,7 +2,10 @@
 
 Use each town's roof profile, masonry and light. The outlying courts draw
 on the same key paintings (docs/content/art/towns). +Z faces the player.
-The visit tile in front of the threshold stays clear for the rider.
+The front centre of BBB/BAB holds the porch. Heroes stop outside.
+15 m at 2560×1440, fit about 2.45 × 1.62 m, height 1.5–2.5 m (~150 × 120 px).
+Target 6,400 travel triangles at 2 px², cap 12,000 or the lower fitted limit.
+Six-cell planning allowance 54,000–76,500.
 """
 from math import cos, sin, tau
 
@@ -13,7 +16,7 @@ from site_ironwork import panel, plate
 
 
 def threshold(style, wood=False):
-    """Sunken double doors, a pair of crossed spears and low approach steps."""
+    """Sunken double doors and a pair of crossed spears behind the porch."""
     trim = m.oak if wood else style.trim
     door = m.wood if wood else m.bark
     if style in (town.inferno, town.dungeon, town.academy):
@@ -33,16 +36,60 @@ def threshold(style, wood=False):
         m.box(s*.264, 0, -.136, .09, .43, .129, trim)
         for i in range(3):
             m.box(s*(.037+i*.067), .019, -.106, .064, .543-i*i*.021, .021, door)
-        for y in (.16, .426):
+        for y in (.217, .426):
             m.box(s*.127, y, -.087, .154, .031, .025, m.iron)
         m.rod((s*.062, .287, -.094), (s*.062, .287, -.061), .024, m.brass)
         m.rod((s*.185, .563, -.084), (-s*.176, .968, -.084), .021, trim, 5)
         town.taper((-s*.14, .929, -.084), (-s*.224, 1.03, -.084), .046, .003, m.iron)
     for z, r, colour in ((-.077, .135, m.brass), (-.055, .106, style.foot), (-.044, .049, trim)):
         m.rod((0, .768, z-.026), (0, .768, z), r, colour, 10)
+
+
+def stoop(style, width=.65):
+    """Jointed landing between masonry cheeks, spreading out at the foot."""
+    for i in range(3):
+        x = (i-1)*width/3
+        m.box(x, 0, .125, width/3-.004, .161, .424, m.pick((style.foot, style.wall)))
     for i in range(4):
-        m.box(0, 0, -.005+i*.191, .72-.043*i, .039-.007*i, .189,
-              m.pick((m.oak, m.wood)) if wood else m.pick((style.foot, style.wall)), .018)
+        m.box(0, 0, .405+i*.137, width+.051*i, .132-.031*i, .138, m.pick((style.foot, style.wall)), .024)
+    for s in (-1, 1):
+        x = s*(width/2+.058)
+        m.box(x, 0, .13, .121, .272, .46, style.foot)
+        for i in range(3):
+            m.box(x+.024*s*i, 0, .433+i*.127, .138, .238-.066*i, .133, style.wall, .052)
+        m.beam((x, .267, .368), (x+.057*s, .131, .741), .134, style.foot, .54)
+
+
+def portico(style):
+    """The hall's arch projects across the raised landing on two free columns."""
+    stoop(style)
+    for s in (-1, 1):
+        x = s*.379
+        town.drum(x, .337, .223, .108, .117, style.foot, 8)
+        town.taper((x, .326, .337), (x, .649, .337), .079, .062, style.wall, 8)
+        m.box(x, .632, .337, .19, .092, .19, style.trim)
+        m.box(x, .658, .086, .124, .091, .501, style.wall)
+    m.arch(0, .714, .337, .379, 11, (style.wall, style.trim), .115)
+    for s in (-1, 1):
+        m.beam((s*.44, .727, .337), (0, 1.179, .337), .068, style.roof)
+        m.beam((0, 1.151, .337), (s*.22, .925, -.152), .049, style.roof)
+
+
+def gangway(height):
+    """Deck on piles, with a knee-high rail and three treads down to the road."""
+    with finish("Timber"):
+        for s in (-1, 1):
+            x = .336*s
+            m.box(x, .021, .157, .092, height-.048, .542, m.bark)
+            for z in (.023, .409):
+                town.drum(x, z, .003, height+.306, .053, m.post, 7)
+                town.drum(x, z, height+.232, .041, .06, m.oak, 7)
+            m.beam((x, height+.21, -.048), (x, height+.21, .453), .061, m.wood)
+            m.beam((x, height+.209, .413), (x, height+.031, .142), .041, m.post)
+        for i in range(5):
+            m.box(.009*sin(i), height-.04, -.04+i*.105, .649, .04, .099, m.pick((m.wood, m.timber)))
+        for i in range(3):
+            m.box(0, 0, .501+i*.147, .683+.033*i, height*(3-i)/4, .144, m.pick((m.timber, m.wood)), .014)
 
 
 def rail(s, colour):
@@ -76,7 +123,7 @@ def brazier(style, x, z, height):
 
 
 def edge_stones(style):
-    """Erosion along the two yard fronts. Keep rock and plants clear of the rider."""
+    """Erosion along the two yard fronts, either side of the steps."""
     for s in (-1, 1):
         for i in range(6):
             x = (.728+.108*i)*s
@@ -111,6 +158,14 @@ def haven():
     style = town.haven
     town.hall_shell(style, -.041, -.497, 1.975, .57, .81)
     threshold(style)
+    stoop(style)
+    # A slate hood backed by the watchtower over the muster yard.
+    for side in (-1, 1):
+        x = .38*side
+        m.box(x, .215, .329, .083, .475, .088, m.post)
+        m.beam((x, .469, .329), (x, .711, .089), .076, m.timber)
+    m.box(0, .643, .329, .935, .078, .094, m.bark)
+    m.roof(0, .18, .981, .534, .683, .272, ("465269", "44586e", "546479"), lean=True)
     m.roof(-.269, -.481, 2.146, .804, .82, .436,
            ("465269", "44586e", "546479", "496374"))
     town.turret(style, .995, -.302, .293, 1.176, .526)
@@ -156,6 +211,7 @@ def academy():
     style = town.academy._replace(wall="b3ae9f", trim="cfc4a5", roof="466762", foot="656665")
     town.hall_shell(style, -.081, -.487, 1.743, .608, .951)
     threshold(style)
+    portico(style)
     m.roof(-.16, -.485, 1.916, .795, .952, .39, ("516869", "445955", "516865", "54716d"))
     for x in (-.964, .721):
         buttress(style, x, .08, .891)
@@ -217,8 +273,14 @@ def crypt_door(style):
                         corner(u, v, ring+1), corner(u, v, ring)]
                 plate(at, quad[::s], .043, .162+.029*ring,
                       m.pick((style.wall, "878078", style.trim)) if ring else "6e6964", .993)
-    for i in range(4):
-        m.box(0, 0, -.013+i*.197, .616-.04*i, .041-.006*i, .193, m.pick((style.foot, style.wall)), .026)
+    stoop(style, .596)
+    # The iron fence ends in stepped obelisks above the crypt stairs.
+    for s in (-1, 1):
+        x = s*.361
+        m.box(x, .24, .343, .193, .114, .191, style.wall)
+        m.strip((x, .351, .343), (x, .798, .343), style.foot,
+                [(0, .121), (.76, .073), (1, .003)], 4, tau/8)
+        m.box(x, .562, .343, .134, .042, .134, style.trim)
 
 
 def grave_fire(style, x, z, s):
@@ -293,6 +355,13 @@ def inferno():
     style = town.inferno
     town.hall(style, 0, -.497, 1.67, .586, .966, .292)
     threshold(style)
+    stoop(style, .573)
+    for s in (-1, 1):
+        x = s*.34
+        m.box(x, .249, .289, .171, .207, .171, m.iron)
+        town.horn(x, .45, .289, s, .438, "573c32")
+        for y in (.298, .41):
+            m.box(x, y, .289, .19, .029, .19, "915f44")
     for s, h in ((-1, 1.41), (1, .836)):
         x = .978*s
         town.turret(style, x, -.335, .299, h, h*.308)
@@ -337,6 +406,15 @@ def dungeon():
             z = .724 + m.rand(-.074, .042)
             m.stone(x, .007, z, .106, m.rand(.117, .279), m.pick(("4c4a4b", "4f525f", "36343a")))
     threshold(style)
+    stoop(style, .581)
+    for s in (-1, 1):
+        x = s*.352
+        for i in range(3):
+            z = .075+i*.158
+            h = .831-.163*i
+            town.drum(x, z, .184, h-.184, .11, style.foot, 6)
+            town.drum(x, z, h-.066, .068, .117, "646574", 6)
+            crystal(x, h, z, .055, .174, .039*s, "8564a7")
     for s in (-1, 1):
         x = .966*s
         town.turret(style, x, -.32, .296, .954 if s < 0 else 1.155, .823)
@@ -363,6 +441,13 @@ def elemental():
     style = conflux
     town.hall(style, 0, -.497, 1.674, .57, .866, .32)
     threshold(style)
+    stoop(style)
+    for s in (-1, 1):
+        x = .388*s
+        town.taper((x, .233, .291), (x, .49, .291), .118, .068, style.wall, 8)
+        town.taper((x, .479, .291), (x, .568, .291), .071, .164, style.trim, 8)
+        town.drum(x, .291, .566, .018, .133, "578492")
+        town.lantern(x, .581, .291, .063, "74c1d1")
     for side in (-1, 1):
         m.beam((side*.504, .869, -.101), (side*.308, 1.187, -.481), .055, style.trim)
         traceried_bay(style, side*.474, -.183, .179, .239, .609)
@@ -437,6 +522,13 @@ def sylvan():
     with finish("Timber"):
         town.hall_shell(style, 0, -.497, 1.674, .57, .788)
     threshold(style, True)
+    gangway(.157)
+    for s in (-1, 1):
+        # A bent branch from each post rises to meet the green eave.
+        town.taper((s*.332, .412, .408), (s*.426, .749, .262), .066, .047, m.bark)
+        town.taper((s*.426, .749, .262), (s*.281, .967, -.109), .047, .093, m.wood)
+        for i in range(5):
+            m.stone(s*(.408-.03*i), .734+.043*i, .242-.078*i, .096, .116, m.pick(m.moss))
     timber_frame(style, ("435348", "33473e", "435958", "526549", "596645"))
     bank(style, -1, .162)
     with finish("Timber"):
@@ -484,6 +576,12 @@ def stronghold():
         town.lodge(style, 1.018, -.287, .394, 1.24, .452, True)
         m.box(-.935, .016, -.481, .519, .769, .628, m.wood)
     threshold(style, True)
+    gangway(.153)
+    for s in (-1, 1):
+        x = s*.336
+        m.strip((x, .449, .411), (x+s*.147, .819, .363),
+                town.bone, [(0, .064), (.46, .041), (1, .006)], 6)
+        town.drum(x, .411, .417, .074, .085, m.iron, 7)
     m.roof(-.243, -.449, 2.035, .787, .81, .436, ("73513e", "80553f", "995e40", "734732"))
     # One carved ridge timber and horned skull, lashed behind the gable.
     m.beam((-.518, 1.243, -.45), (.36, 1.273, -.45), .109, m.bark)
@@ -531,11 +629,7 @@ def bestiary():
             for y in (.39, .638):
                 m.box(s*.131, y, -.119, .174, .033, .03, m.iron)
     timber_frame(style, None, reeds=True)
-    # Landward steps descend to grade before the centre of the visit cell.
-    for i in range(9):
-        z = -.114+.101*i
-        m.box(m.rand(-.019, .019), 0, z, m.rand(.565, .647),
-              max(.025, .174-i*.132), .097, m.pick((m.bark, m.wood, m.timber)), .024)
+    gangway(.279)
     for s in (-1, 1):
         for i in range(12):
             x, z = m.rand(.713, 1.273)*s, m.rand(.063, .734)
@@ -563,6 +657,12 @@ def dragon_utopia():
     style = utopia
     town.hall(style, 0, -.497, 1.674, .57, .847, .157)
     threshold(style)
+    stoop(style, .733)
+    for s in (-1, 1):
+        x = .436*s
+        m.box(x, .266, .281, .206, .102, .246, style.trim, .023)
+        town.taper((x, .348, .281), (x*.92, .74, .214), .113, .067, town.bone, 8)
+        town.taper((x*.92, .74, .214), (x*.48, .965, .148), .069, .004, town.bone, 8)
     for s in (-1, 1):
         x = .966*s
         # Break the flanks into six fire-cracked courses of stone.

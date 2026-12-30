@@ -116,11 +116,22 @@ def _lance(x, z, h, direction):
                 [(0, .065), (.19, .145), (1, .014)], 5, aspect=.38)
 
 
-def _barracks(up):
+def _heater(x, y, z, r):
+    """Pointed field shield for the map. Only the shooting range has painted rings."""
+    for scale, depth, colour in ((1, 0, m.brass), (.86, .04, "792e25")):
+        rim = [(x+u*r*scale, y+v*r*scale, z+depth)
+               for u, v in ((-.86, .93), (-.77, -.41), (0, -1.35), (.77, -.41), (.86, .93))]
+        for i, p in enumerate(rim):
+            m.face([rim[i-1], p, (x, y, z+depth+.13)], colour)
+    m.box(x, y-.7*r, z+.146, r*.24, r*1.39, .041, haven.trim)
+    m.box(x, y+.14*r, z+.146, r, r*.22, .041, haven.trim)
+
+
+def _barracks(up, shield=_shield):
     _nave(haven, 2.71, 3.61, 2.94, 1.24, -.35, clay, timber=True)
     parish.portal(0, 1.48, 1.06, parish.stone)
     for s in (-1, 1):
-        _shield(s*1.02, 1.74, 1.57, .354)
+        shield(s*1.02, 1.74, 1.57, .354)
         m.barrel(1.23*s, 1.97, .257)
         m.beam((-.55*s, 2.84, 1.84), (.54*s, 3.75, 1.84), .101, "c4cbd0")
         m.beam((-.58*s, 3.17, 1.86), (-.18*s, 2.84, 1.86), .085, m.brass)
@@ -131,7 +142,7 @@ def _barracks(up):
         parish.standard(1.07, 3.13, 1.92, .74, 1.52)
 
 
-def _pikes(up):
+def _pikes(up, shield=_shield):
     m.box(0, 0, -.35, 3.06, 3.29, 3.25, haven.foot)
     m.box(0, 3.16, -.35, 3.39, .24, 3.57, haven.trim)
     for s in (-1, 1):
@@ -146,7 +157,7 @@ def _pikes(up):
                 m.box(s*1.52, .03+k*.44, u-.35, .17, .42, .65, pick(parish.stone))
         for j in range(4):
             _lance(s*(.87+.188*j), 1.67, 3.05+j*.32, s*(j-.78)*.134)
-        _shield(1.17*s, .92, 1.75, .5)
+        shield(1.17*s, .92, 1.75, .5)
         m.box(s*1.18, .15, 1.67, .81, .21, .29, m.post)
     parish.portal(0, 1.32, 1.02, parish.stone)
     if up:
@@ -230,8 +241,8 @@ def _range(up):
                       (s*2.87+.263*sin(b), h, .44+.263*cos(b)), .022, m.iron, 5)
 
 
-def _abbey(up):
-    _nave(haven, 5.76, 10.1, 5.44, 3.15, -.31, clay, rows=11)
+def _abbey(up, depth=10.1):
+    _nave(haven, 5.76, depth, 5.44, 3.15, -.31+(10.1-depth)*.5, clay, rows=11)
     for s in (-1, 1):
         lancet(2.06*s, 1.23, 4.75, .77, 3.01, haven.light)
         if up:
@@ -303,7 +314,7 @@ def _perch(up):
         _sun(0, 6.94, -.73, .94)
 
 
-def _lists(up):
+def _lists(up, lean=1.14, shield=_shield):
     _nave(haven, 3.72, 2.14, 2.47, 1.29, -1.11, parish.slate, timber=True)
     for s in (-1, 1):
         x = 1.02*s
@@ -315,8 +326,8 @@ def _lists(up):
             m.box(s*2.08, .01, j*1.12, .17, 1.27, .17, m.post)
         for y in (.49, 1.09):
             m.box(s*2.08, y, 1.15, .12, .13, 2.52, m.timber)
-        _lance(s*1.96, 2.28, 4.12, -1.14*s)
-        _shield(s*1.79, 1.16, 2.39, .58)
+        _lance(s*1.96, 2.28, 4.12, -lean*s)
+        shield(s*1.79, 1.16, 2.39, .58)
         m.barrel(s*1.58, .73, .27)
     parish.standard(0, 3.44, .36, .86, 1.84)
     if up:
@@ -337,12 +348,12 @@ def _wings(y, z, width, colour):
         taper((s*.19, y+.14, z+.13), (s*width*.91, y+width*.73, z-.29), .16, .033, m.brass)
 
 
-def _palace(up):
+def _palace(up, shield=_shield):
     _nave(haven, 3.79, 3.84, 3.97, 1.69, -.27, parish.slate)
     parish.portal(0, 1.66, 1.47, parish.stone)
     for s in (-1, 1):
         parish.lookout(1.57*s, 1.37, .672, 4.34, 1.34)
-        _shield(1.56*s, 2.11, 2.08, .489)
+        shield(1.56*s, 2.11, 2.08, .489)
     # Sword of office and its jewelled quillons.
     taper((0, 3.54, 2.24), (0, 6.58, 2.24), .33, .009, "dce6e6", 4)
     m.rod((-.83, 3.62, 2.24), (.83, 3.62, 2.24), .109, gold)
@@ -371,7 +382,7 @@ def _terrace(radius, stone, trim):
             m.rod((r*sin(a), .709, r*cos(a)), (r*sin(a), .777, r*cos(a)), .102, gold, 8)
 
 
-def _dawn(up):
+def _dawn(up, core=1):
     _terrace(2.66, parish.stone, haven.trim)
     for i in range(1, 8):
         a = tau*i/8
@@ -388,7 +399,7 @@ def _dawn(up):
         sunburst(0, 4.07, .27, .87, 2.18, .16, .021)
     with finish("Glow"):
         m.strip((0, 2.72, .29), (0, 5.42, .29), "ffc460",
-                [(0, .02), (.45, .78), (.65, .71), (1, .02)], 10)
+                [(0, .02), (.45, .78*core), (.65, .71*core), (1, .02)], 10)
     if up:
         for s in (-1, 1):
             _column(1.49*s, -1.09, .65, 5.34, .182, haven.wall)
@@ -778,10 +789,24 @@ def _verge(style, radius):
             m.box((j-2)*.314, .004, radius-.44+i*.262, .305, rand(.035, .081), .247, pick(rock))
 
 
+def dwelling_shell(key, upgraded=False, *, compact=False):
+    """Share the town silhouette independently of its plot dressing."""
+    if key in ("footman", "pikeman", "paladin") and compact:
+        _homes[key](upgraded, shield=_heater)
+    elif key == "monk" and compact:
+        _abbey(upgraded, depth=3.9)
+    elif key == "lancer" and compact:
+        _lists(upgraded, lean=.77, shield=_heater)
+    elif key == "radiant-spirit" and compact:
+        _dawn(upgraded, core=.61)
+    else:
+        _homes[key](upgraded)
+
+
 def draw(town, plot, level):
     if plot == "town-hall":
-        north.hall(level)
-        detail.academy_council(level)
+        _council(town, level)
+        detail.council(town, level)
     else:
         key = plot.removeprefix(f"dwelling-{town}.")
         if key in ("footman", "pikeman", "zealot", "paladin", "lancer", "gremlin", "dwarf", "gargoyle",

@@ -110,7 +110,7 @@ internal static class SiteLooks
     internal static void Lodge(Kit kit, Color tint)
     {
         Hall(kit, new Color(0.56f, 0.46f, 0.34f), tint.Darkened(0.25f), towerRight: true);
-        foreach (var at in new[] { kit.FrontLeft, kit.FrontRight })
+        foreach (var at in kit.BackWidth == 2 ? new[] { kit.FrontLeft } : new[] { kit.FrontLeft, kit.FrontRight })
         {
             kit.Cyl(0.03f, 0.3f, at + new Vector3(-0.25f, 0, 0.2f), Paint.Timber);
             kit.Cyl(0.03f, 0.3f, at + new Vector3(0.25f, 0, 0.2f), Paint.Timber);

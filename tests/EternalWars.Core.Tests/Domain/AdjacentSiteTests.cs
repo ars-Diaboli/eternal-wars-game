@@ -13,6 +13,37 @@ namespace EternalWars.Core.Tests.Domain;
 
 public class AdjacentSiteTests
 {
+    [Theory]
+    [InlineData(BuiltInCreatures.Footman)]
+    [InlineData(BuiltInCreatures.Imp)]
+    public void TheDwellingRecruitsOnlyForThePaidVisitor_UntilDepartureOrCapture(string line)
+    {
+        var state = Create(".....", ".....", ".AB..", ".....");
+        var dwelling = AddDwelling(state, line, 0, 0);
+        state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 10000);
+        var session = Start(state);
+        var hero = state.GetHero(A);
+        var buy = new RecruitAtDwellingCommand(Blue, dwelling.Id, 1);
+        Assert.False(session.Execute(buy).IsAccepted);
+        Assert.False(RouteRules.Passable(state, hero, dwelling.VisitPosition, RouteView.Owner));
+        var before = hero.MovementPoints;
+        Assert.Equal(MoveResult.CollectedFromAdjacent, session.Step(A, Direction.North));
+        Assert.Equal(before - 100, hero.MovementPoints);
+        Assert.Equal(new MapPosition(1, 2), hero.Position);
+        Assert.Null(state.HeroAt(dwelling.VisitPosition));
+        Assert.True(session.Execute(buy).IsAccepted);
+        Assert.Equal(MoveResult.Moved, session.Step(A, Direction.West));
+        Assert.False(session.Execute(buy).IsAccepted);
+        Assert.Equal(MoveResult.CollectedFromAdjacent, session.Step(A, Direction.NorthEast));
+        session.EndTurn();
+        Assert.Equal(MoveResult.CollectedFromAdjacent, session.Step(B, Direction.NorthWest));
+        Assert.Equal(Red, dwelling.Owner);
+        Assert.Null(MapObjectVisitors.At(state, dwelling, Blue));
+        Assert.Equal(B, MapObjectVisitors.At(state, dwelling, Red)?.Id);
+        session.EndTurn();
+        Assert.False(session.Execute(buy).IsAccepted);
+    }
+
     [Fact]
     public void ThePayingVisitorUsesTheMarketUntilAnotherVisitOrMovement()
     {

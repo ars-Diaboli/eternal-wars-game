@@ -67,8 +67,7 @@ public class FogInvarianceTests
         var pile = Add<ResourcePile>(state, BuiltInMapObjects.PileId(ResourceType.Gold), 18, 12);
         var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Gold), 20, 3);
         var deposit = Add<Deposit>(state, DepositRules.Id(ResourceType.Crystal), 24, 11);
-        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 16, 9);
-        dwelling.Creature = BuiltInCreatures.Footman;
+        var dwelling = AddDwelling(state, BuiltInCreatures.Footman, 16, 9);
         var town = AddTown(state, TownIds.Haven, 25, 1);
         state.Fog.RevealAll(Red); // Red's routes go anywhere; what it has in sight is still its heroes' and towns'
         var session = Start(state, revealAll: false);
@@ -118,7 +117,7 @@ public class FogInvarianceTests
             },
         ],
         "mine flagged" => [w => Assert.True(w.Session.Visit(B, w.Mine).StopReason == MoveResult.CollectedFromAdjacent && w.Mine.Owner == Red)],
-        "dwelling flagged" => [w => Assert.True(w.Session.MoveTo(B, w.Dwelling.VisitPosition).Arrived && w.Dwelling.Owner == Red)],
+        "dwelling flagged" => [FlagDwelling],
         "town taken" => [w => Assert.True(w.Session.MoveTo(B, w.Town.VisitPosition).Arrived && w.Town.Owner == Red)],
         "hero comes and goes" =>
         [
@@ -137,6 +136,13 @@ public class FogInvarianceTests
         ],
         _ => throw new ArgumentOutOfRangeException(nameof(change), change, null),
     };
+
+    private static void FlagDwelling(World world)
+    {
+        Assert.Equal(MoveResult.CollectedFromAdjacent, world.Session.Visit(B, world.Dwelling).StopReason);
+        Assert.Equal(Red, world.Dwelling.Owner);
+        Assert.Null(world.State.HeroAt(world.Dwelling.VisitPosition));
+    }
 
     private static void Fight(World world, MapPosition target)
     {
@@ -221,7 +227,7 @@ public class FogInvarianceTests
         Assert.Contains($"{world.Monster.Id} caption Footman figure {BuiltInCreatures.Footman} flag -", Before.Value.Shown);
         Fight(world, world.Monster.Position);
         NextTurnOf(world, Red);
-        Assert.True(world.Session.MoveTo(B, world.Dwelling.VisitPosition).Arrived && world.Dwelling.Owner == Red);
+        FlagDwelling(world);
         NextTurnOf(world, Red);
         Assert.True(world.Session.MoveTo(B, world.Town.VisitPosition).Arrived && world.Town.Owner == Red);
         Assert.Equal(Before.Value.Shown, Shown(world.State));

@@ -63,7 +63,7 @@ public static class FrostfangPassScenario
         "wccwww#wwwwwwwkkw#wwwrrr",
         "wccwwwrrrwwwwkkkkwwwwrrr",
         "#ccwwrrrrwwwwwwwwwwwwww#",
-        "ccccwwwwwwwwwwwwwwwwcccc",
+        "cccwwwwwwwwwwwwwwwwwcccc",
         "cwwwwwwwwwwwwwwwwwwwcwwc",
         "cccwwwwwwwwwwwwwwwwwwccc",
     ];

@@ -17,15 +17,15 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
 {
     private Game.GameState State => context.State;
 
-    /// <summary>A hero on a map dwelling's entrance buys creatures into its army, discounted by its own Stewardship (ADR-054).</summary>
+    /// <summary>A visiting hero buys creatures into its army, discounted by its own Stewardship (ADR-054).</summary>
     internal void RecruitAtDwelling(PlayerId player, MapObjectId dwellingId, int count)
     {
         var dwelling = State.FindObject(dwellingId) as CreatureDwelling ?? throw new CommandRefusedException(KeyedLine.Of("refusal.not-a-dwelling",
             ("object", dwellingId)));
         CommandGuard.NothingPending(State);
 
-        var hero = State.HeroAt(dwelling.VisitPosition);
-        if (hero is null || hero.Owner != player)
+        var hero = MapObjectVisitors.At(State, dwelling, player);
+        if (hero is null)
         {
             throw new CommandRefusedException(KeyedLine.Of("refusal.hero-not-at", ("object", dwelling.Definition.Name)));
         }

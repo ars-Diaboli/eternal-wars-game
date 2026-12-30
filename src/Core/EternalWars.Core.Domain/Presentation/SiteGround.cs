@@ -10,7 +10,6 @@ public static class SiteGrounding
 {
     private static readonly Dictionary<MapObjectKind, SiteGround> Exceptions = new()
     {
-        [MapObjectKind.Dwelling] = SiteGround.None,
         [MapObjectKind.PandorasBox] = SiteGround.Loose,
     };
 

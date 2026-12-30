@@ -35,7 +35,7 @@ internal sealed partial class Composer
             {
                 var power = (int)((region.Danger switch { 0 => i < 2 ? 220 : i == 2 ? 300 : 800, 1 => 800, 2 => 1500, 3 => 2700, _ => 4500 })
                     * (mine == ResourceType.Gold ? 1.5 : mine is ResourceType.Lumber or ResourceType.Ore ? 1 : 1.25));
-                if (Auto(BuiltInMapObjects.MineId(mine), tiles, steps, Drawn($"{region.Name} mine {i}"), region.Danger == 0 ? (i < 3 ? 7 + (2 * i) : 8 + (3 * i)) : null, 6,
+                if (Auto(Plot(BuiltInMapObjects.MineId(mine)), tiles, steps, Drawn($"{region.Name} mine {i}"), region.Danger == 0 ? (i < 3 ? 7 + (2 * i) : 8 + (3 * i)) : null, 6,
                         o => (MineDocument)o with { Guard = MineGuard(power, new MapPosition(o.X, o.Y, o.Level)) }) is { } placed)
                 {
                     Track(placed, hub);
@@ -87,7 +87,7 @@ internal sealed partial class Composer
             var ring = danger == 0 ? 5 + (22 * i / Math.Max(1, sites)) : (int?)null;
             var seed = Drawn($"{region.Name} {find.Id} {i}");
             var guard = find.OwnGuard || find.Value <= Unguarded[danger] ? 0 : (int)(find.Value * GuardShare[danger]);
-            var placed = Auto(find.Id, tiles, steps, seed, ring, find.Id == BuiltInMapObjects.Dwelling ? 6 : 5, Fill(find));
+            var placed = Auto(Plot(find.Id, find.Creature), tiles, steps, seed, ring, find.Id == BuiltInMapObjects.Dwelling ? 6 : 5, Fill(find));
             if (placed is not null && guard > 150)
             {
                 GuardOf(placed, guard, region.Kit.Beasts);
@@ -104,7 +104,7 @@ internal sealed partial class Composer
         for (var i = 0; i < left; i++)
         {
             var pile = Pile(danger, draw);
-            Auto(pile.Id, tiles, steps, Drawn($"{region.Name} pile {i}"), danger == 0 ? 3 + (26 * i / left) : null, 3, Fill(pile));
+            Auto(Plot(pile.Id), tiles, steps, Drawn($"{region.Name} pile {i}"), danger == 0 ? 3 + (26 * i / left) : null, 3, Fill(pile));
         }
     }
 
@@ -209,9 +209,8 @@ internal sealed partial class Composer
     /// Puts an object where it stands best among some of the region's tiles: apart from the others, near a road but not on it and, when
     /// <paramref name="ring"/> asks, that many steps from the town. Null when it fits nowhere.
     /// </summary>
-    private Placed? Auto(string id, List<MapPosition> tiles, Dictionary<MapPosition, int> steps, ulong seed, int? ring, int spacing, Func<MapObjectDocument, MapObjectDocument>? make = null)
+    private Placed? Auto(MapObjectDefinition definition, List<MapPosition> tiles, Dictionary<MapPosition, int> steps, ulong seed, int? ring, int spacing, Func<MapObjectDocument, MapObjectDocument>? make = null)
     {
-        var definition = Plot(id);
         var (vx, vy) = definition.Footprint.VisitOffset;
         var best = Candidates(tiles, seed, 90).Select(entrance => (Entrance: entrance, At: entrance.Offset(-vx, -vy)))
             .Where(c => steps.ContainsKey(c.Entrance) && Fits(definition, c.At) && KeepsOpen(definition, c.At))

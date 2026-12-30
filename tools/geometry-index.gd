@@ -81,10 +81,10 @@ func catalog(family: String, targeted := false) -> PackedStringArray:
     # Keep the dated survey immutable. Include regional workshops and authored scenery.
     if family == "site":
         for file in DirAccess.get_files_at("res://shared/models/objects"):
-            if file.begins_with("object_shrine_") and file.ends_with(".glb"):
-                var shrine := "objects/" + file.get_basename()
-                if shrine not in names:
-                    names.append(shrine)
+            if file.ends_with(".glb") and (file.begins_with("object_shrine_") or file.begins_with("object_dwelling_")):
+                var site := "objects/" + file.get_basename()
+                if site not in names:
+                    names.append(site)
     if family == "mine":
         for file in DirAccess.get_files_at("res://shared/models/objects"):
             if file.ends_with(".glb") and (file.begins_with("object_mine_ore_") or file.begins_with("object_mine_lumber_") or

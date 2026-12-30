@@ -238,8 +238,7 @@ public class WeekEventTests
         var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
         town.SetDwelling(BuiltInCreatures.Footman, 1);
         town.SetDwelling(BuiltInCreatures.Lancer, 1);
-        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 8, 0);
-        dwelling.Creature = BuiltInCreatures.Footman;
+        var dwelling = AddDwelling(state, BuiltInCreatures.Footman, 8, 0);
         dwelling.Owner = Blue;
         var session = Start(state);
         return (state, session, town, dwelling);

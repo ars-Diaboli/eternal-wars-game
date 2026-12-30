@@ -16,9 +16,11 @@ internal sealed partial class Composer
     /// An object of the catalogue with its top-left cell as near (<paramref name="x"/>, <paramref name="y"/>) as it fits.
     /// <paramref name="make"/> fills in what the plain object lacks.
     /// </summary>
-    public Placed? Put(string id, int x, int y, Func<MapObjectDocument, MapObjectDocument>? make = null, int reach = 7)
+    public Placed? Put(string id, int x, int y, Func<MapObjectDocument, MapObjectDocument>? make = null, int reach = 7) =>
+        Put(Plot(id), x, y, make, reach);
+
+    private Placed? Put(MapObjectDefinition definition, int x, int y, Func<MapObjectDocument, MapObjectDocument>? make, int reach)
     {
-        var definition = Plot(id);
         foreach (var at in Outwards(new MapPosition(x, y, Level), reach))
         {
             if (Fits(definition, at))
@@ -27,7 +29,7 @@ internal sealed partial class Composer
             }
         }
 
-        Problems.Add($"No room for {id} near {x}, {y} on level {Level}.");
+        Problems.Add($"No room for {definition.Id} near {x}, {y} on level {Level}.");
         return null;
     }
 
@@ -87,7 +89,7 @@ internal sealed partial class Composer
 
     /// <summary>A map dwelling of the creature line.</summary>
     public Placed? Dwelling(string creature, int x, int y) =>
-        Put(BuiltInMapObjects.Dwelling, x, y, o => (DwellingDocument)o with { Creature = new CreatureId(creature) });
+        Put(Plot(BuiltInMapObjects.Dwelling, creature), x, y, o => (DwellingDocument)o with { Creature = new CreatureId(creature) }, reach: 7);
 
     public Placed? Sign(int x, int y, string text) => Put(BuiltInMapObjects.Sign, x, y, o => (SignDocument)o with { Message = text }, reach: 4);
 

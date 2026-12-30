@@ -15,14 +15,14 @@ public class SiteGroundTests
     private static KnownObject Known(string id) => new(new(1), MapObjectCatalog.Default.Get(id), new(3, 3), null);
 
     [Fact]
-    public void EverySiteHasAFootingOrALooseMarkAndDwellingsKeepTheirExistingPaths()
+    public void EverySiteHasAFootingOrALooseMark()
     {
         foreach (var definition in BuiltInMapObjects.All.Append(BuiltInMapObjects.LegacyVerticalCombatPlace))
         {
             var known = new KnownObject(new(1), definition, new(3, 3), null);
             var door = Doorway.Site(known, Vector2.UnitY);
             var treatment = SiteGrounding.For(definition);
-            if (definition.Kind is MapObjectKind.Scenery or MapObjectKind.Monster or MapObjectKind.Dwelling)
+            if (definition.Kind is MapObjectKind.Scenery or MapObjectKind.Monster)
             {
                 Assert.Equal(SiteGround.None, treatment);
                 Assert.Empty(SiteVerge.Walls(known));
@@ -42,10 +42,31 @@ public class SiteGroundTests
                 Assert.Equal(known.VisitPosition, door.Value.Tile);
             }
         }
+    }
 
-        var old = Doorway.Site(Known(BuiltInMapObjects.Dwelling), Vector2.UnitY)!.Value;
-        Assert.Equal(.23f, old.Radius);
-        Assert.Empty(new EntrancePaths(Clearing(), old, _ => true, _ => true, _ => null).Approaches());
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void BothDwellingSizesWearTheApproachAndKeepTheVergeBesideIt(bool small)
+    {
+        var known = Known(BuiltInMapObjects.Dwelling);
+        if (small) known = known with { Definition = BuiltInMapObjects.SmallDwelling(known.Definition) };
+        Assert.True(known.Footprint.IsAdjacent);
+        Assert.Equal(small ? 2 : 3, known.Footprint.Width);
+        Assert.Equal(SiteGround.Foundation, SiteGrounding.For(known.Definition));
+        var door = Doorway.Site(known, Vector2.UnitY)!.Value;
+        Assert.True(door.Worn);
+        Assert.Equal(new MapPosition(4, 4), door.Tile);
+        var path = Assert.Single(new EntrancePaths(Clearing(), door, _ => true, _ => true, _ => null).Approaches());
+        Assert.Equal(door.Point, path.Start);
+        Assert.True(path.Fades && path.End.Y > door.Point.Y);
+        var walls = SiteVerge.Walls(known).ToDictionary(w => w.Tile, w => w.Verge);
+        foreach (var y in new[] { 3, 4 })
+        {
+            Assert.Equal(new SiteVerge(-1, 0), walls[new(3, y)]);
+            Assert.Equal(new SiteVerge(1, 0), walls[new(small ? 4 : 5, y)]);
+        }
+        if (!small) Assert.False(walls.ContainsKey(door.Tile));
     }
 
     [Fact]

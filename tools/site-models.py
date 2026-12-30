@@ -11,7 +11,7 @@ import site_architecture
 import site_art as art
 
 groups = ("providers", "sacred", "village", "towns", "banks", "schools", "relics", "wayposts",
-          "lodges", "roadside", "shrines")
+          "lodges", "roadside", "shrines", "dwellings")
 
 
 def surfaces():
@@ -116,6 +116,7 @@ def export(folder, name, town):
         colors[~mask] *= .79
     elif (name.startswith(("object_bank_", "object_warehouse_", "object_provider_", "object_training_",
                            "object_keymaster_", "object_magi_window_", "object_shrine_"))
+          or name.startswith("object_dwelling")
           or name in object_finishes.IRONWORK
           or name in object_finishes.LANDMARKS and name != "object_buff_temple"
           or name in {"object_combat-place", "object_monolith_entrance"}):
@@ -181,10 +182,10 @@ def assemble(folder, selected=None, faction=None):
     folder.mkdir(parents=True, exist_ok=True)
     built = []
     for group in selected or groups:
-        if faction and group not in ("towns", "lodges"):
+        if faction and group not in ("towns", "lodges", "dwellings"):
             continue
         for key, draw in importlib.import_module("site_"+group).MODELS.items():
-            if faction and key.partition(".")[2] != faction:
+            if faction and key.split(".")[1] != faction:
                 continue
             art.reset(key)
             draw()
@@ -197,8 +198,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--group", choices=groups, action="append")
-    parser.add_argument("--faction", choices=site_architecture.STYLES,
-                        help="Build one faction's town exterior and dwelling.")
+    parser.add_argument("--faction", choices=[*site_architecture.STYLES, "neutral"],
+                        help="Build one faction's town exterior, lodge and recruit dwellings.")
     args = parser.parse_args()
     if not assemble(args.folder, args.group, args.faction):
         parser.error("No buildings of this faction in the selected groups")

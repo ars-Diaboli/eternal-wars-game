@@ -279,7 +279,6 @@ public sealed partial class AdventureAi
             }
 
             EquipBest(player, hero);
-            RecruitHere(player, hero);
             UseServicesHere(player, hero);
 
             // The Grail's spot, known from the whole puzzle (ADR-140): dig with the day's full movement, or wait there for the next day.
@@ -372,11 +371,10 @@ public sealed partial class AdventureAi
     private HeroId? MainHero(PlayerId player) =>
         _state.HeroesOf(player).OrderByDescending(h => _ai.ArmyPower(h.Army)).ThenBy(h => h.Id.Value).FirstOrDefault()?.Id;
 
-    /// <summary>A hero standing on a map dwelling buys what it can afford (keeping <see cref="AiWeights.KeptGoldPart"/> of the gold back) into its army (ADR-054).</summary>
-    private void RecruitHere(PlayerId player, Hero hero)
+    /// <summary>A dwelling visitor buys what it can afford (keeping <see cref="AiWeights.KeptGoldPart"/> of the gold back) into its army (ADR-054).</summary>
+    private void RecruitHere(PlayerId player, Hero hero, CreatureDwelling dwelling)
     {
-        if (_state.ObjectCellAt(hero.Position) is not { Object: CreatureDwelling { Available: > 0 } dwelling, Cell: FootprintCell.Visit }
-            || !_state.Creatures.TryGet(dwelling.Creature, out var creature) || !hero.Army.CanAccept(creature.Id))
+        if (!_state.Creatures.TryGet(dwelling.Creature, out var creature) || !hero.Army.CanAccept(creature.Id))
         {
             return;
         }
@@ -390,13 +388,16 @@ public sealed partial class AdventureAi
         }
     }
 
-    /// <summary>A hero visiting a hill fort, war machine factory or school uses it (ADR-068).</summary>
+    /// <summary>Use the service the hero is visiting, including recruitment at a map dwelling.</summary>
     private void UseServicesHere(PlayerId player, Hero hero)
     {
         var service = hero.AdjacentVisit is { } id ? _state.FindObject(id)
             : _state.ObjectCellAt(hero.Position) is { Cell: FootprintCell.Visit } here ? here.Object : null;
         switch (service)
         {
+            case CreatureDwelling { Available: > 0 } dwelling:
+                RecruitHere(player, hero, dwelling);
+                break;
             case HillFort fort:
                 foreach (var (slot, _, _, _) in _values.HillFortUpgrades(hero))
                 {

@@ -262,6 +262,10 @@ A defeated player's providers turn neutral and keep their store.
 
 ## Creature dwellings
 A map dwelling is one creature line with its own growth (ADR-054; recruiting and caravans: [towns-and-economy.md](towns-and-economy.md#map-dwellings-and-caravans)).
+- All cells block travel. Heroes pay the approach cost and visit the marked gate from a neighbouring cell
+  to fight, flag or recruit (ADR-863). Simply standing beside the gate does not grant recruitment.
+  Tiers 1–2 use `BB/BA` (2 × 2) and tiers 3–5 use `BBB/BAB` (3 × 2).
+  In both layouts the gate `A` is one tile right and one tile down from the top left.
 - A neutral dwelling of **tier 3 / 4 / 5** is guarded by **9 / 6 / 3** base creatures of its line, set at game start; tiers 1–2 and owned
   dwellings are unguarded. The guard always fights; beating it flags the dwelling (ADR-068).
 - **Base creatures only** (ADR-073): the editor refuses an upgrade, the validator reports one, and loading turns it into the line's base.

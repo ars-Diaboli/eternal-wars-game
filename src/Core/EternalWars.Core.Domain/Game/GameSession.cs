@@ -56,6 +56,14 @@ public sealed class GameSession
         }
 
         state.TravelVersion = Math.Max(GameStateDigest.FifthVersion, digestVersion);
+        if (state.TravelVersion <= GameStateDigest.EighthVersion)
+        {
+            foreach (var dwelling in state.ObjectsOf<CreatureDwelling>())
+            {
+                dwelling.RestoreRecordedLayout(state);
+            }
+        }
+
         return new GameSession(state);
     }
 

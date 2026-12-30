@@ -81,8 +81,7 @@ public class ModelTextureFilesTests
         var issues = new List<string>();
         var sites = BuiltInMapObjects.All.Concat(RegionalArchitecture.NeutralTownArt())
             .Where(d => d.Footprint.HasVisit && d.Id != BuiltInMapObjects.Monster && !d.ArtifactTier.HasValue);
-        foreach (var site in sites)
-        foreach (var name in ModelsOf(site))
+        foreach (var (name, site) in sites.SelectMany(ModelsOf))
         {
             var path = Path.Combine(root, name + ".glb");
             if (!File.Exists(path) || !File.Exists(path + ".import"))
@@ -141,7 +140,8 @@ public class ModelTextureFilesTests
             // Shrines and the town gate use the current entrance. Some older meshes still
             // use the legacy entrance. Check both fitted placements below.
             var centre = (max + min) * .5f;
-            var currentApproach = site.Id == BuiltInMapObjects.TownGate || name.StartsWith("object_shrine_", StringComparison.Ordinal);
+            var currentApproach = site.Id == BuiltInMapObjects.TownGate ||
+                name.StartsWith("object_shrine_", StringComparison.Ordinal);
             var authored = currentApproach ? site.Footprint : footprint;
             var (dx, dy) = authored.VisitOffset;
             var x = centre.X + dx - ((authored.Width - 1) * .5f);
@@ -215,13 +215,13 @@ public class ModelTextureFilesTests
         Assert.True(issues.Count == 0, string.Join(Environment.NewLine, issues));
     }
 
-    private static IEnumerable<string> ModelsOf(MapObjectDefinition site)
+    private static IEnumerable<(string Name, MapObjectDefinition Site)> ModelsOf(MapObjectDefinition site)
     {
         var name = "object_" + site.Id.Replace('.', '_');
-        yield return name;
-        foreach (var style in RegionalArchitecture.Styles(site.Id))
+        yield return (name, site);
+        foreach (var (style, variant) in RegionalArchitecture.VariantsOf(site))
         {
-            yield return name + "_" + style;
+            yield return (name + "_" + style, variant);
         }
     }
 

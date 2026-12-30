@@ -132,8 +132,7 @@ public class ObjectLookTests
     public void ADwellingChanged_OutOfSight_KeepsTheCreatureItWasSeenWith_AndShowsTheNewOneOnceSeenAgain()
     {
         var state = Create(Refog, Field);
-        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 9, 3);
-        dwelling.Creature = BuiltInCreatures.Footman;
+        var dwelling = AddDwelling(state, BuiltInCreatures.Footman, 9, 3);
         var session = Start(state, revealAll: false);
         Assert.True(session.MoveTo(A, Near).Arrived);
         Assert.True(session.MoveTo(A, Home).Arrived);

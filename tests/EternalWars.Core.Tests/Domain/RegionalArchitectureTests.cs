@@ -134,11 +134,46 @@ public class RegionalArchitectureTests
         Assert.Null(region.Variant(Site(3, "mine.gold", 12)));
     }
 
+    [Fact]
+    public void EachBaseRecruitHasItsOwnDwellingAndUpgradesHaveNone()
+    {
+        var catalog = CreatureCatalog.Default;
+        var region = new RegionalArchitecture(Plain(), catalog);
+        var dwelling = Site(1, BuiltInMapObjects.Dwelling, 10);
+        var styles = RegionalArchitecture.Styles(BuiltInMapObjects.Dwelling);
+        region.Reset([Town(2, TownIds.Necropolis, 11)]);
+        var variants = RegionalArchitecture.VariantsOf(dwelling.Definition).ToDictionary(v => v.Style, v => v.Site);
+        Assert.Equal(styles.Count, variants.Count);
+        foreach (var line in catalog.All.Where(c => !catalog.IsUpgrade(c.Id)))
+        {
+            var known = dwelling with { Look = new() { Creature = line.Id } };
+            var style = line.Id.Value.Replace('.', '_');
+            Assert.Contains(style, styles);
+            Assert.Equal(line.Tier <= 2 ? 2 : 3, variants[style].Footprint.Width);
+            Assert.True(variants[style].Footprint.IsAdjacent);
+            Assert.Equal(style, region.Record(known));
+            Assert.Equal(style, region.Variant(known with { Owner = TestWorld.Red }));
+            if (line.UpgradesTo is not { } upgrade) continue;
+            Assert.DoesNotContain(upgrade.Value.Replace('.', '_'), styles);
+            Assert.Null(region.Variant(dwelling with { Look = new() { Creature = upgrade } }));
+        }
+    }
+
+    [Fact]
+    public void CustomHavenRecruitKeepsTheFactionLodge()
+    {
+        var custom = CreatureCatalog.Default.Get(BuiltInCreatures.Footman) with { Id = "haven.sellsword", UpgradesTo = null };
+        var region = new RegionalArchitecture(Plain(), CreatureCatalog.Default.With([custom]));
+        var dwelling = Site(1, BuiltInMapObjects.Dwelling, 10) with { Look = new() { Creature = custom.Id } };
+        Assert.Equal(TownIds.Haven, region.Variant(dwelling));
+    }
+
     [Theory]
-    [InlineData("academy.gremlin", TownIds.Academy)]
-    [InlineData("conflux.wisp", TownIds.Conflux)]
-    [InlineData("dragon-utopia.haspid", TownIds.DragonUtopia)]
-    [InlineData("neutral.wolf", null)]
+    [InlineData("academy.gremlin", "academy_gremlin")]
+    [InlineData("conflux.wisp", "conflux_wisp")]
+    [InlineData("dragon-utopia.haspid", "dragon-utopia_haspid")]
+    [InlineData("neutral.wolf", "neutral_wolf")]
+    [InlineData("neutral.bandit", "neutral_bandit")]
     [InlineData("missing", null)]
     public void DwellingsFollowRecruitsEvenInAForeignTown(string creature, string? expected)
     {

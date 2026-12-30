@@ -79,6 +79,8 @@ public static class ContentDigest
     {
         private readonly Dictionary<Type, IReadOnlyList<PropertyInfo>?> _properties = [];
 
+        private sealed record DwellingLayout(CreatureId Creature, Footprint Footprint);
+
         public void Write(ContentCatalogs content)
         {
             Rows("creature", content.Creatures.All, c => c.Id.Value);
@@ -93,6 +95,12 @@ public static class ContentDigest
             Rows("artifact-set", content.Artifacts.Sets, s => s.Id);
             Rows("spell", content.Spells.All, s => s.Id.Value);
             Rows("object", content.Objects.All, o => o.Id);
+            // These cells affect routes and placement but share the ordinary dwelling's catalog id.
+            if (content.Objects.TryGet(BuiltInMapObjects.Dwelling, out var site))
+            {
+                var layouts = content.Creatures.All.Select(c => new DwellingLayout(c.Id, BuiltInMapObjects.DwellingFor(site, c.Id).Footprint));
+                Rows("dwelling", layouts.Where(l => l.Footprint != site.Footprint), l => l.Creature.Value);
+            }
             Rows("terrain", content.Terrains.All, t => t.Terrain.ToString());
         }
 

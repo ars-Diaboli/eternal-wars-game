@@ -2,12 +2,14 @@ using EternalWars.Core.Data.Maps;
 using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Visibility;
 using EternalWars.Core.Events;
 using EternalWars.Core.Network;
 
@@ -55,6 +57,26 @@ public class StateCodecTests
         var back = RoundTrip(state, custom);
         Assert.True(back.Footprint.IsAdjacent);
         Assert.Equal(custom.Footprint.Rows, back.Footprint.Rows);
+    }
+
+    [Theory]
+    [InlineData(GameStateDigest.EighthVersion, BuiltInCreatures.Imp, 3)]
+    [InlineData(GameStateDigest.CurrentVersion, BuiltInCreatures.Imp, 2)]
+    [InlineData(GameStateDigest.CurrentVersion, BuiltInCreatures.Archer, 2)]
+    public void Dwelling_KeepsItsRecordedLayoutAndRecruitInSightAndInMemory(int version, string creature, int width)
+    {
+        var state = TestWorld.Create("A...B", ".....", ".....");
+        var site = TestWorld.AddDwelling(state, creature, 2, 1);
+        GameSession.FromRecord(state, version);
+        var live = RoundTrip(state, site);
+        Assert.Equal(width, live.Footprint.Width);
+        Assert.Same(site.Definition, live.Definition);
+        var remembered = RoundTrip(state, KnownObject.Of(site));
+        var placeholder = Assert.IsType<CreatureDwelling>(remembered.CreatePlaceholder());
+        Assert.Same(site.Definition, placeholder.Definition);
+        Assert.Equal(site.Creature, placeholder.Creature);
+        Assert.Equal(site.VisitPosition, placeholder.VisitPosition);
+        Assert.Equal(width * 2, remembered.Cells().Count());
     }
 
     [Theory]

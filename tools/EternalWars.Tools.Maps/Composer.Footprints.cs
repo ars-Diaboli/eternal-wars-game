@@ -25,6 +25,8 @@ internal sealed partial class Composer
             .SelectMany(Cells).Concat(_heroes.Select(h => h.At)).ToHashSet();
         foreach (var plot in _placed.Where(p => p.Definition.Footprint.HasVisit))
         {
+            // Dwellings already fit their recruit. Fixed plots reserve the wider lot with the same interaction point.
+            if (plot.Definition.Kind == MapObjectKind.Dwelling) continue;
             var site = Content.Objects.Get(plot.Definition.Id);
             if ((site.Footprint == plot.Definition.Footprint && !site.CanMirror && !site.CanRotate)
                 || site.Kind is MapObjectKind.Mine or MapObjectKind.Deposit)

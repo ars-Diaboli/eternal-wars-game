@@ -171,7 +171,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Adopt [reviewed site footprints](../docs/design/adventure-map.md#map-objects), mirror asymmetric sites, turn border and quest gates, and use one arena marker across new and shipped maps (ADR-803).
 - [x] Collect [pickups](../docs/design/adventure-map.md#map-objects) from an adjacent tile at the final step’s movement cost (ADR-801).
 - [x] Distinguish blocked interaction cells from walk-on entrances in footprints, pathfinding, the editor and the [site planner](../docs/technical/asset-pipeline.md#site-footprint-planner) (ADR-802).
-- [x] Adapt [81 interactable models](../docs/papers/site-entrances/README.md) to their revised footprints (ADR-802, ADR-803). Keep walk-in visits clear on older maps. Creature dwellings remain deferred.
+- [x] Adapt [81 interactable models](../docs/papers/site-entrances/README.md) to their revised footprints (ADR-802, ADR-803). Keep walk-in visits clear on older maps.
 - [x] Compare [quarter-cell block budgets with a reduced upper rate](../docs/technical/geometry.md#cell-budget-trial) with current intake limits in the geometry audit (ADR-774).
 - [x] Record the [26 December model inventory](../docs/papers/geometry-cell-trial.md#models-by-budget-use) by family (ADR-774). [Run the audit](../docs/technical/geometry.md#check-generation) for current counts.
 - [x] Restore existing [ground cover textures](../docs/technical/asset-pipeline.md#walkable-ground-cover) on 160 meshes with 83 shared images (ADR-775).
@@ -211,7 +211,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Vary repeated natural scenery on [all 16 shipped maps and 12 generator templates](../docs/papers/scenery-composition/README.md) while keeping routes, mirrored footprints and authored scenes intact (ADR-795).
 - [x] Add [39 alternatives for ice, volcanic terrain, fungi, fissures, mounds, conifers, understory and blight](../docs/papers/wild-scenery/README.md). Place the five wetland pieces, two graveyard ruins and talus ridge on shipped maps (ADR-796).
 - [x] Blend scenery into local ground with moss, silt, dampness and snow. Give [eight maps seasonal crops, irregular orchards, harvest rows and abandoned plots](../docs/papers/landcare/README.md) (ADR-797).
-- [x] Ground [adventure interactables](../docs/design/presentation/adventure-map.md#adventure-map-readability) with local deposits, wall vegetation, worn entrances and pickup marks, excluding creature dwellings (ADR-810).
+- [x] Ground [adventure interactables](../docs/design/presentation/adventure-map.md#adventure-map-readability) with local deposits, wall vegetation, worn entrances and pickup marks (ADR-810, ADR-863).
 - [x] Review [294 interactables at travel zoom](../docs/papers/interactables-2026-12-28/README.md) and strengthen the Magi inlays, fallen adventurer’s armour, clover field and forest glen (ADR-582).
 - [x] Rework [seven enchanted sites, five water and mana sites and ten mineral and timber sites](../docs/technical/asset-pipeline.md#enchanted-sites-water-and-deposits) with shared materials, animated effects and two geometry reductions (ADR-639, ADR-743).
 - [x] Rework [the other twelve creature banks and both training courts](../docs/technical/asset-pipeline.md#creature-banks-and-training-courts) with distinct entrances, shared surface maps and two geometry reductions (ADR-743).
@@ -336,7 +336,8 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [ ] Platform pass: Linux/Steam Deck builds, controller-friendly UI, Deck performance budget (ADR-034)
 - [x] Establish the visual reference in production with [terrain, lighting and volumetric fog](../docs/technical/geometry.md#map-lighting-and-occlusion), [creatures](../docs/technical/asset-pipeline.md#skinned-adventure-guards), [towns and map sites](../docs/technical/asset-pipeline.md#roadside-services-and-town-exteriors).
 - [x] Complete the [asset reuse plan](../docs/papers/asset-reuse-plan.md) for shared geometry, texture sources and modular scenery (ADR-740, ADR-742, ADR-743, ADR-744, ADR-758).
-- [ ] Review hero models and PBR materials at travel zoom. Keep creature dwelling artwork for a separate pass.
+- [x] Give all 103 [base recruits](../docs/design/adventure-map.md#creature-dwellings) distinct adventure dwellings, sized by tier and visited from beside the gate (ADR-863).
+- [ ] Review hero models and PBR materials at travel zoom.
 - [ ] Audio files: the effects, the moods' music and the ambient loops (`audio/README.md`); faction town themes
 - [x] French, German, Italian, Russian and Spanish, with the content's names, the shipped maps and the campaign (ADR-773)
 - [ ] What ADR-773 left: readers whose own language it is go through each translation; a carved face for the Russian headings (Forum); the

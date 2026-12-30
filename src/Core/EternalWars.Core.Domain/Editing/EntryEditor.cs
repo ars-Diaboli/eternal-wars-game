@@ -282,7 +282,7 @@ public sealed class EntryEditor
         var (result, made) = (EditResult.Ok, default(MapObjectId));
         _context.AsOneStep(Texts.Line("edit.object.place", ("object", entry.Name)), () =>
         {
-            result = _objects.Place(definition.Id, tile, out made);
+            result = _objects.Place(definition.Id, tile, out made, entry.Placement == BrowserPlacement.Dwelling ? entry.Creature : null);
             if (result == EditResult.Ok)
             {
                 if (setUp(made) is var setUpResult and not EditResult.Ok)

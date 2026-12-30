@@ -36,12 +36,26 @@ public sealed class ObjectEditor
     }
 
     /// <summary>Places an object; a multi-tile one with an entrance (a town, a mine…) gets its ground levelled in the same command (ADR-182 f).</summary>
-    public EditResult Place(string definitionId, MapPosition topLeft, out MapObjectId id)
+    public EditResult Place(string definitionId, MapPosition topLeft, out MapObjectId id) => Place(definitionId, topLeft, out id, null);
+
+    // The browser knows the recruit before placement. Check and level just its cells, even against the map edge.
+    internal EditResult Place(string definitionId, MapPosition topLeft, out MapObjectId id, Common.CreatureId? recruit)
     {
         id = default;
         if (!_context.Catalog.TryGet(definitionId, out var definition))
         {
             return EditResult.InvalidTarget;
+        }
+
+        // Direct placement by catalog id has no browser entry. Its default recruit still determines the footprint.
+        if (recruit is null && definition.Id == BuiltInMapObjects.Dwelling && MapObject.Create(default, definition, default) is CreatureDwelling dwelling)
+        {
+            recruit = dwelling.Creature;
+        }
+
+        if (recruit is { } line)
+        {
+            definition = BuiltInMapObjects.DwellingFor(definition, line);
         }
 
         var check = CanPlace(definition, topLeft);
@@ -56,7 +70,9 @@ public sealed class ObjectEditor
             return limit;
         }
 
-        var mapObject = MapObject.Create(Scenario.NextObjectId(), definition, topLeft);
+        var mapObject = recruit is { } sold
+            ? new CreatureDwelling(Scenario.NextObjectId(), definition, topLeft, sold)
+            : MapObject.Create(Scenario.NextObjectId(), definition, topLeft);
         id = mapObject.Id;
         var ground = _heights.Under(mapObject); // levelled first, so the object's view is built on its ground
         _context.RunPlacement(
@@ -307,18 +323,54 @@ public sealed class ObjectEditor
             return EditResult.InvalidValue;
         }
 
-        _context.Edit<(Common.CreatureId Creature, PlayerId? Owner, int? Available)>(Texts.Line("edit.object.dwelling"),
-            () => (dwelling.Creature, dwelling.Owner, dwelling.Available), value =>
+        var previous = (dwelling.Creature, dwelling.Owner, dwelling.Available);
+        if (previous == (creature, owner, available))
+        {
+            return EditResult.Ok;
+        }
+
+        var footprint = BuiltInMapObjects.DwellingFor(dwelling.Definition, creature).Footprint;
+        var resize = footprint != dwelling.Footprint;
+        GroundEdit? ground = null;
+        if (resize)
+        {
+            foreach (var (dx, dy, cell) in footprint.OccupiedCells.Except(dwelling.Footprint.OccupiedCells))
+            {
+                var check = PlacementRules.Fits(Scenario, dwelling.Position.Offset(dx, dy), cell, placing: dwelling.Kind);
+                if (check != EditResult.Ok)
+                {
+                    return check;
+                }
+            }
+
+            ground = _heights.Under(dwelling);
+        }
+
+        _context.Run(Texts.Line("edit.object.dwelling"),
+            () => Set((creature, owner, available), undo: false),
+            () => Set(previous, undo: true),
+            () => UndoHistory.SmallStep + (ground?.Bytes ?? 0));
+        return EditResult.Ok;
+
+        void Set((Common.CreatureId Creature, PlayerId? Owner, int? Available) value, bool undo)
         {
             var before = dwelling.Owner;
+            // Unindex the old footprint, keeping the same object, selection and order for the inspector and undo.
+            var index = resize ? Scenario.RemoveObject(dwelling) : -1;
             (dwelling.Creature, dwelling.Owner, dwelling.Available) = value;
+            if (resize)
+            {
+                Scenario.AddObject(dwelling, index);
+                if (undo) ground?.Revert();
+                else ground?.Apply();
+            }
+
             _context.Publish(new MapObjectChanged(dwelling.Id));
             if (before != value.Owner)
             {
                 Ownership.Announce(dwelling, before, _context.Bus); // after the change as a whole, as SetOwner would
             }
-        }, (creature, owner, available));
-        return EditResult.Ok;
+        }
     }
 
     /// <summary>The owner step of every edit that gives an object to a player (<see cref="Ownership.SetOwner"/>, which tells the views).</summary>

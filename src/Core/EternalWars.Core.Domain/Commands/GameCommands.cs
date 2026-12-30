@@ -177,7 +177,7 @@ public sealed record BuildDwellingCommand(PlayerId Player, MapObjectId Town, Cre
 /// </summary>
 public sealed record RecruitCommand(PlayerId Player, MapObjectId Town, CreatureId Creature, int Count, HeroId? Hero = null) : GameCommand(Player);
 
-/// <summary>A hero standing on a map dwelling's entrance buys <paramref name="Count"/> of its creatures into its army (ADR-054).</summary>
+/// <summary>The visiting hero buys <paramref name="Count"/> of a map dwelling's creatures into its army (ADR-054).</summary>
 public sealed record RecruitAtDwellingCommand(PlayerId Player, MapObjectId Dwelling, int Count) : GameCommand(Player);
 
 /// <summary>Hires <paramref name="Count"/> creatures from an owned map dwelling for a town with a caravan; they travel there (ADR-054).</summary>

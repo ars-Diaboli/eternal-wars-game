@@ -3,7 +3,9 @@ using System.Reflection;
 using EternalWars.Core.Data.Maps;
 using EternalWars.Core.Data.Records;
 using EternalWars.Core.Domain.Battles;
+using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
@@ -92,6 +94,34 @@ public class DecisionDigestTests
         GameReplay.Replay(record);
         GameReplay.Replay(third); // a save of version 3 loads as it did
         ReplayPlayer.Open(third);
+    }
+
+    [Theory]
+    [InlineData(GameStateDigest.SixthVersion, BuiltInCreatures.Footman, 1, 3)]
+    [InlineData(GameStateDigest.SeventhVersion, BuiltInCreatures.Footman, 1, 3)]
+    [InlineData(GameStateDigest.EighthVersion, BuiltInCreatures.Footman, 2, 2)]
+    [InlineData(GameStateDigest.EighthVersion, BuiltInCreatures.Imp, 2, 3)]
+    [InlineData(GameStateDigest.CurrentVersion, BuiltInCreatures.Footman, 2, 2)]
+    [InlineData(GameStateDigest.CurrentVersion, BuiltInCreatures.Imp, 2, 2)]
+    public void ReplayingADwellingVisit_PreservesTheVisitorAndOccupiedCells(int version, string creature, int y, int width)
+    {
+        var state = Create(".....", ".....", ".A...", "....B");
+        var site = AddDwelling(state, creature, 0, 0);
+        var map = MapConverter.ToDocument(state);
+        var session = GameSession.FromRecord(MapConverter.ToGameState(map, options: new GameOptions(Difficulty: Difficulty.Normal)), version);
+        session.Start();
+        session.Step(A, Direction.North);
+        session.Execute(new RecruitAtDwellingCommand(Blue, site.Id, 1)).ThrowIfRejected();
+
+        var record = GameReplay.Record(map, session);
+        var loaded = GameReplay.Replay(GameRecordSerializer.Deserialize(GameRecordSerializer.Serialize(record)));
+        var dwelling = Assert.Single(loaded.State.ObjectsOf<CreatureDwelling>());
+        Assert.Equal(version, loaded.RecordDigestVersion);
+        Assert.Equal(width, dwelling.Footprint.Width);
+        Assert.Equal(width == 3, loaded.State.ObjectCellAt(new MapPosition(2, 1)) is not null);
+        Assert.Equal(new MapPosition(1, y), loaded.State.GetHero(A).Position);
+        Assert.Equal(A, MapObjectVisitors.At(loaded.State, dwelling, Blue)?.Id);
+        loaded.Execute(new RecruitAtDwellingCommand(Blue, site.Id, 1)).ThrowIfRejected();
     }
 
     [Theory]

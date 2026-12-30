@@ -82,8 +82,15 @@ public class EditorBrowserTests
         Assert.All(monsters.GroupBy(e => e.Group), group => Assert.Equal(group.OrderBy(e => e.Order), group)); // the catalog's order is the tier's
 
         var dwellings = Browser.Of(BrowserCategory.Dwellings).Where(e => e.Placement == BrowserPlacement.Dwelling).ToList();
-        Assert.NotEmpty(dwellings);
-        Assert.All(dwellings, e => Assert.False(CreatureCatalog.Default.IsUpgrade(e.Creature!.Value)));
+        var catalog = CreatureCatalog.Default;
+        var lines = catalog.All.Where(c => !catalog.IsUpgrade(c.Id)).Select(c => c.Id).Order();
+        Assert.Equal(lines, dwellings.Select(e => e.Creature!.Value).Order());
+        Assert.All(dwellings, e =>
+        {
+            var line = catalog.Get(e.Creature!.Value);
+            string[] rows = line.Tier <= 2 ? ["BB", "BA"] : ["BBB", "BAB"];
+            Assert.Equal(rows, e.Footprint.Rows);
+        });
     }
 
     [Fact]
@@ -178,6 +185,82 @@ public class EditorBrowserTests
         }
 
         Assert.Equal(full, Snapshot(editor));
+    }
+
+    [Theory]
+    [InlineData(BuiltInCreatures.Footman)]
+    [InlineData(BuiltInCreatures.Pikeman)]
+    [InlineData(BuiltInCreatures.Archer)]
+    [InlineData(BuiltInCreatures.Zealot)]
+    [InlineData(BuiltInCreatures.Imp)]
+    [InlineData(BuiltInCreatures.Bandit)]
+    [InlineData("conflux.water-spirit")]
+    public void SmallDwelling_PreviewsAndFitsAtTheRightEdge(string creature)
+    {
+        var editor = Editor();
+        var small = Browser.Find($"{BuiltInMapObjects.Dwelling}/{creature}")!;
+        var large = Browser.Find($"{BuiltInMapObjects.Dwelling}/{BuiltInCreatures.Griffin}")!;
+        var at = new MapPosition(38, 26); // immediately above the second hero
+        Assert.Equal(["BB", "BA"], small.Footprint.Rows);
+        var preview = editor.Placing.Preview([small], at, snapToRoad: false);
+        Assert.Equal(EditResult.Ok, preview.Check.Result);
+        Assert.Equal(4, preview.Check.Cells.Count);
+        Assert.Equal(EditResult.OutOfBounds, editor.Placing.Check(large, at).Result);
+
+        Assert.Equal(EditResult.Ok, editor.Placing.Place(small, at, out var placed));
+        var site = Assert.IsType<CreatureDwelling>(editor.Scenario.GetObject(placed.Object!.Value));
+        Assert.Equal(new MapPosition(39, 27), site.VisitPosition);
+        Assert.Equal(FootprintCell.Adjacent, editor.Scenario.ObjectCellAt(site.VisitPosition)?.Cell);
+        Assert.Contains(site.VisitPosition, MapConnectivity.Reachable(editor.Scenario, editor.Scenario.Heroes[1].Position));
+        Assert.Equal(creature, site.Creature.Value);
+        Assert.Equal(EditResult.OutOfBounds, editor.Objects.SetDwelling(site.Id, BuiltInCreatures.Griffin, null, null));
+        Assert.Single(editor.History.Steps);
+        Assert.True(editor.Undo());
+        Assert.Empty(editor.Scenario.Objects);
+        Assert.True(editor.Redo());
+        Assert.Same(site, editor.Scenario.ObjectCellAt(site.VisitPosition)?.Object);
+    }
+
+    [Fact]
+    public void DirectPlacement_UsesTheDefaultWolfsTwoColumns()
+    {
+        var editor = Editor();
+        Assert.Equal(EditResult.Ok, editor.Objects.Place(BuiltInMapObjects.Dwelling, new(38, 26), out var id));
+        var dwelling = Assert.IsType<CreatureDwelling>(editor.Scenario.GetObject(id));
+        Assert.Equal(BuiltInCreatures.Wolf, dwelling.Creature.Value);
+        Assert.Equal(["BB", "BA"], dwelling.Footprint.Rows);
+    }
+
+    [Fact]
+    public void ChangingDwellingRecruit_ChecksAndReindexesTheExtraColumnInOneStep()
+    {
+        var editor = Editor();
+        var entry = Browser.Find($"{BuiltInMapObjects.Dwelling}/{BuiltInCreatures.Archer}")!;
+        Assert.Equal(EditResult.Ok, editor.Placing.Place(entry, new(6, 5), out var placed));
+        var site = Assert.IsType<CreatureDwelling>(editor.Scenario.GetObject(placed.Object!.Value));
+        var extra = new MapPosition(8, 6);
+        var owner = editor.Scenario.Players[0].Id;
+        Assert.Equal(EditResult.Ok, editor.Placing.Place(Browser.Find(BuiltInMapObjects.TreasureChest)!, extra, out _));
+        var blocked = Snapshot(editor);
+        Assert.Equal(EditResult.Overlaps, editor.Objects.SetDwelling(site.Id, BuiltInCreatures.Monk, owner, 12));
+        Assert.Equal(blocked, Snapshot(editor));
+        Assert.True(editor.Undo()); // remove just the chest
+
+        editor.Heights.Raise(new(9, 5), 0, 4, falloff: 0);
+        var small = Snapshot(editor);
+        Assert.Equal(EditResult.Ok, editor.Objects.SetDwelling(site.Id, BuiltInCreatures.Monk, owner, 12));
+        var large = Snapshot(editor);
+        Assert.Equal(["BBB", "BAB"], site.Footprint.Rows);
+        Assert.Equal(FootprintCell.Adjacent, editor.Scenario.ObjectCellAt(new(7, 6))?.Cell);
+        Assert.Same(site, editor.Scenario.ObjectCellAt(extra)?.Object);
+        Assert.True(editor.Undo());
+        Assert.Equal(small, Snapshot(editor));
+        Assert.Null(editor.Scenario.ObjectCellAt(extra));
+        Assert.True(editor.Redo());
+        Assert.Equal(large, Snapshot(editor));
+        Assert.Same(site, editor.Scenario.ObjectCellAt(extra)?.Object);
+        Assert.Equal(EditResult.Ok, editor.Objects.SetDwelling(site.Id, BuiltInCreatures.Wolf, null, null));
+        Assert.Null(editor.Scenario.ObjectCellAt(extra));
     }
 
     [Fact]
