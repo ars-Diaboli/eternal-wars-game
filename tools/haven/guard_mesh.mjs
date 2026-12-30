@@ -35,6 +35,17 @@ const skeletalDragon = tier === 'map' && ['bone-dragon', 'ghost-dragon'].include
 // shapes. Increase its local scale in both guard passes, before it vanishes.
 function attachmentScale(name, kind, paint, span) {
     switch (name) {
+        case 'scout': case 'stalker':
+            // The quiver shafts support the separate vanes above the rim.
+            if (kind === 'Body' && paint === 6) return 9;
+            if (kind === 'Body' && paint === 4) return 3;
+            break;
+        case 'psychic-elemental':
+            // Preserve the cowl opening and its recessed lining without
+            // losing the small amethyst clasp below the hood.
+            if (kind === 'Skull' && paint === 0) return 12;
+            if (kind === 'Spine' && paint === 2) return 7;
+            break;
         case 'priest':
             if (kind === 'Censer') return span < .032 ? 6 : 1.6;
             break;

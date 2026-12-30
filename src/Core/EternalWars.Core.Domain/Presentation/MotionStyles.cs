@@ -51,7 +51,7 @@ public static class MotionStyles
         // Academy
         ["academy.gremlin"] = new(Gait.Run, Gesture.Twitch, AttackForm.Punch, 4.70f, 1.27f, 0.22f, 0.68f, Habit: Habit.Glance),
         ["academy.gremlin-master"] = new(Gait.Walk, Gesture.Aim, AttackForm.Volley, 5.35f, 1.12f, 0.30f, 0.47f, Habit: Habit.Sight),
-        ["academy.dwarf"] = new(Gait.Walk, Gesture.March, AttackForm.Bash, 5.83f, 0.95f, 0.57f, 0.29f, BladeLift: 2.37f, Habit: Habit.Swagger),
+        ["academy.dwarf"] = new(Gait.Walk, Gesture.March, AttackForm.Bash, 5.83f, 0.95f, 0.57f, 0.29f, Habit: Habit.Swagger),
         ["academy.dwarf-defender"] = new(Gait.Lumber, Gesture.Brace, AttackForm.Chop, 6.51f, 0.83f, 0.73f, 0.67f, BladeLift: 0.28f, Habit: Habit.ShieldSet),
         ["academy.gargoyle"] = new(Gait.Soar, Gesture.Scan, AttackForm.Claw, 6.62f, 0.90f, 0.70f, 0.61f, Habit: Habit.WingStretch),
         ["academy.obsidian-gargoyle"] = new(Gait.Soar, Gesture.Watch, AttackForm.Dive, 7.15f, 0.82f, 0.78f, 0.35f, Habit: Habit.Sentry),

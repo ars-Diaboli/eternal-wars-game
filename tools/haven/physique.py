@@ -285,6 +285,30 @@ def portrait_details(m):
             return
 
 
+def fit_motion(m):
+    """Fit the finished costume and grips around the animated joints on both tiers."""
+    import fit_beasts
+    import fit_launch
+    import fit_mantles
+    import fit_polearms
+    import fit_robes
+
+    # The pikeman needs both the sleeve adjustment and the tunic clearance.
+    groups = (fit_polearms, fit_mantles, fit_launch, fit_beasts, fit_robes)
+    adjustments = [group.fit for group in groups if m.name in group.NAMES]
+    if not adjustments:
+        return
+    start = m.points.astype(float) / m.scale
+    m.xyz = start.copy()
+    for adjust in adjustments:
+        adjust(m)
+    if not np.array_equal(start, m.xyz):
+        free = np.any(m.xyz != start, axis=1).astype(float)
+        preserve_winding(start, m.xyz, m.faces, free)
+        m.points[:] = m.xyz * m.scale
+        rotate_normals(start, m.points.astype(float) / m.scale, m.normal, m.faces)
+
+
 def sculpt(data, *, guard=False):
     """Finish each reduced mesh once. Keep the rig and motion tracks intact."""
     import json
@@ -356,10 +380,12 @@ def sculpt(data, *, guard=False):
         points[:] = xyz*scale
         rotate_normals(start, points.astype(float)/scale, normal, faces)
     np.clip(color,0.,1.,out=color)
-    portrait_details(SimpleNamespace(
+    fitted = SimpleNamespace(
         name=name, guard=guard, bones=bones, points=points, scale=scale,
         xyz=points.astype(float)/scale, normal=normal, color=color, uv=uv,
-        joints=joints, weights=weights, faces=faces))
+        joints=joints, weights=weights, faces=faces)
+    portrait_details(fitted)
+    fit_motion(fitted)
     if not all(np.isfinite(s).all() for s in (points,normal,color)):
         raise ValueError(f'{name} has non-finite sculpt data')
     buf.accessors[attrs['POSITION']].update(min=points.min(0).tolist(),max=points.max(0).tolist())

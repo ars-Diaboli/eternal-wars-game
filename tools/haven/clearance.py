@@ -14,19 +14,29 @@ def hems(name, p, bones, joints, weights, uv):
     front = np.clip((x + .06)/.15, 0, 1)
     lateral = np.clip(abs(z)/.042, 0., 1.)
     swing = fall * lateral * (.19 + .62 * front)
+    if name == 'pikeman':
+        # The short hauberk travels with the knees as they rise.
+        swing += .23 * fall * lateral * front
     joints[panel, 1] = np.where(z > 0, names.index('Thigh_R'), names.index('Thigh_L'))
     weights[panel, 0] = 1 - swing
     weights[panel, 1] = swing
 
     # Leave room for the second layer. The front of the hauberk underneath
     # the split tabard lies especially close to the left-hand cloth panel.
-    mail = np.isin(np.abs(uv[panel, 0]) % 32, (1, 5)) if name == 'marksman' else False
-    inset = .035 * mail * np.clip(x/.064, 0, 1)
+    mail = np.isin(np.abs(uv[panel, 0]) % 32, (1, 5)) if name in ('marksman', 'pikeman') else False
+    inset = (.018 if name == 'pikeman' else .035) * mail * np.clip(x/.064, 0, 1)
     clearance = .045
     if name == 'priest':
         clearance += .037 * np.clip(-z/.08, 0, 1)
+    elif name == 'pikeman':
+        clearance += .013
     p[panel, 0] += front * np.interp(y, [.1, .32, .636], [.81, 1., 0.]) * (clearance - inset)
     p[panel, 2] *= 1 + (.145 - .14 * front * mail) * fall
+    if name == 'pikeman':
+        # Tuck the upper mail ridges underneath both pleats below the belt.
+        taper = 1. - .27 * mail * np.clip((y - .49)/.09, 0., 1.)
+        p[panel, 0] *= taper
+        p[panel, 2] *= taper
 
     # Keep the covered portion of the thigh within the trouser silhouette.
     for side in ('L', 'R'):

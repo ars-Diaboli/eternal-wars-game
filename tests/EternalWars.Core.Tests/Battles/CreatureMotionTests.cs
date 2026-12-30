@@ -143,6 +143,23 @@ public class CreatureMotionTests
     }
 
     [Fact]
+    public void DwarfLeadsWithTheHammerHeadAtImpact()
+    {
+        var creature = CreatureCatalog.Default.Get("academy.dwarf");
+        var style = MotionStyles.For(creature.Id.Value);
+        var strike = BattleMotion.Strike(creature);
+        foreach (var swing in new[] { new CreatureAttack(style, strike.Approach(1), 1, false, false),
+                                      new CreatureAttack(style, strike.Recover(0), 0, true, false) })
+        {
+            var pitch = .86f; // Grip to head in the fitted hammer's rest pose.
+            foreach (var joint in new[] { CreatureJoint.Body, CreatureJoint.Spine, CreatureJoint.UpperArm,
+                CreatureJoint.Elbow, CreatureJoint.Sword })
+                pitch += swing.Rotation(joint, 1).Pitch;
+            Assert.InRange(pitch, -.20f, .20f);
+        }
+    }
+
+    [Fact]
     public void FootmanCarriesTheBladePastContactBeforeReturningToGuard()
     {
         var creature = CreatureCatalog.Default.Get("haven.footman");
