@@ -93,10 +93,17 @@ internal sealed class SceneryVisibility
 
         var pose = camera.GetCameraTransform();
         var lens = camera.GetCameraProjection();
-        Span<System.Numerics.Plane> planes = stackalloc System.Numerics.Plane[6];
+        // Most scenery misses the sides during a pan. Test those first so both
+        // the camera and swept shadow tests can reject it before checking depth.
+        ReadOnlySpan<Projection.Planes> order =
+        [
+            Projection.Planes.Left, Projection.Planes.Top, Projection.Planes.Right,
+            Projection.Planes.Bottom, Projection.Planes.Near, Projection.Planes.Far,
+        ];
+        Span<System.Numerics.Plane> planes = stackalloc System.Numerics.Plane[order.Length];
         for (var i = 0; i < planes.Length; i++)
         {
-            var side = pose * lens.GetProjectionPlane((Projection.Planes)i);
+            var side = pose * lens.GetProjectionPlane(order[i]);
             var normal = side.Normal;
             planes[i] = new(normal.X, normal.Y, normal.Z, -side.D);
         }
