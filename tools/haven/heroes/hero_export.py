@@ -12,7 +12,7 @@ import numpy as np
 from glb import export
 from skin import FUR, LIGHT, TEAM, X, Y, Z, v
 from casting import cast
-from gait import move
+from gait import articulate, move
 
 CAPS = {'combat': 250_000, 'lod0': 100_000}
 STRANDS = 26
@@ -329,7 +329,8 @@ def write_pair(m, root):
     m.metres = 1.86 / m.xyz[:,1].max()
     m.tris = np.asarray(m.tris,dtype=int)
     m.bones = np.asarray(m.bones,dtype=int)
-    m.weights = np.asarray(m.weights)
+    m.weights = np.asarray(m.weights,dtype=float)
+    articulate(m)
     m.colours = np.clip(np.asarray(m.colours),0,1)
     styles = np.array([s[0] for s in m.finish],dtype=int)
     m.finish = np.column_stack((styles,m.xyz[:,2]))

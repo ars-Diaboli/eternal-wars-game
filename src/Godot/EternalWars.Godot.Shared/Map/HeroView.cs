@@ -374,7 +374,7 @@ public partial class HeroView : Node3D
         if (_body.Skinned)
         {
             var delta = at - Position;
-            _body.Walk(new Vector2(delta.X, delta.Z).Length());
+            _body.Walk(new Vector2(delta.X, delta.Z).Length(), stride.Seconds, t);
             _body.RotationDegrees = new Vector3(0, turn, 0);
         }
         else

@@ -12,7 +12,7 @@ from hero_export import CAPS, STRANDS, surface, relief
 from skin import FUR
 
 
-def verify(path, limit):
+def verify(path, limit, motion=None):
     def require(ok, what):
         if not ok:
             raise ValueError(f'{path}: {what}')
@@ -111,8 +111,10 @@ def verify(path, limit):
     require([a['name'] for a in animations]==['Idle','Move','Cast'],'expected idle, movement and cast')
     samples = []
     keyed = None
+    poses = {}
     for animation in animations:
         clip = animation['name']
+        poses[clip] = {}
         tracks, moving = set(), set()
         for channel in animation['channels']:
             sampler = animation['samplers'][channel['sampler']]
@@ -124,6 +126,7 @@ def verify(path, limit):
             bone = node['name']
             require(bone in names and (bone,kind) not in tracks,'duplicated or unknown target')
             tracks.add((bone,kind))
+            poses[clip][target['node'],kind] = values
             if kind=='rotation':
                 require(np.allclose(np.linalg.norm(values,axis=1),1,atol=1.e-5),'rotation length')
                 rest = [0,0,0,1]
@@ -144,6 +147,13 @@ def verify(path, limit):
             require(len(legs)>=2 and legs|{'Body_C','Rider_C_hero'}<=moving,'stationary gait')
         if clip=='Cast':
             require({'Rider_C_hero','UpperArm_L_hero','UpperArm_R_hero'}<=moving,'stationary cast')
+    if motion is not None:
+        from motion_check import measure
+        try:
+            metrics = measure(pivots,parent,names,poses,xyz,joints,weights)
+        except ValueError as error:
+            raise ValueError(f'{path}: {error}') from error
+        motion.append((path.stem,path.parent.name,*metrics))
     return len(ids), (nodes,bind.tobytes(),animations,samples), xyz, ids
 
 
@@ -167,7 +177,10 @@ def travel(xyz, ids):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root',type=Path,default=ROOT/'artifacts/mounted-heroes')
-    root = parser.parse_args().root
+    parser.add_argument('--motion',action='store_true',help='Measure animated foot contact and cast reach')
+    args = parser.parse_args()
+    root = args.root
+    motion = [] if args.motion else None
     names = {'-'.join(k) for k in roster()}
     savings = root/'savings.csv'
     reduced = {}
@@ -183,7 +196,7 @@ def main():
             raise ValueError(f'Unexpected roster in {tier}')
     rows = []
     for name in sorted(names):
-        base, lod = [verify(root/tier/(name+'.glb'),limit) for tier,limit in CAPS.items()]
+        base, lod = [verify(root/tier/(name+'.glb'),limit,motion) for tier,limit in CAPS.items()]
         if reduced:
             for tier,count in zip(CAPS,(base[0],lod[0])):
                 before,after = reduced[name,tier]
@@ -191,8 +204,8 @@ def main():
                     raise ValueError(f'{name} {tier}: incorrect reduction or stale report')
         if base[1]!=lod[1] or base[0]<=lod[0]:
             raise ValueError(f'{name}: mismatched hierarchy or clip, or no reduction')
-        middle = verify(root/'lod1'/(name+'.glb'),35_000) if has_map else None
-        view = verify(root/'map'/(name+'.glb'),10_000) if has_map else lod
+        middle = verify(root/'lod1'/(name+'.glb'),35_000,motion) if has_map else None
+        view = verify(root/'map'/(name+'.glb'),10_000,motion) if has_map else lod
         if middle and (view[1]!=base[1] or middle[1]!=base[1] or not view[0]<middle[0]<lod[0]):
             raise ValueError(f'{name}: incompatible map levels')
         rows.append((name,base[0],lod[0],middle[0] if middle else '',len(base[1][0])-1,view[0],*travel(*view[2:])))
@@ -200,6 +213,10 @@ def main():
         csv.writer(fp).writerows([('hero','combat','lod0','lod1','joints','review_triangles',
                                   'travel_width_px','travel_height_px','under_2px2_percent'),*rows])
     print(f'{len(rows)} mounted heroes verified')
+    if motion:
+        with (root/'motion.csv').open('w',newline='',encoding='utf-8') as fp:
+            csv.writer(fp).writerows([('hero','tier','ground_min_mm','slip_mm_per_sample',
+                                       'max_slip_mm','cast_reach_mm','cast_foot_shift_mm'),*motion])
     tiers = {'combat': 1, 'lod0': 2}
     if has_map:
         tiers.update(lod1=3, lod2=5)

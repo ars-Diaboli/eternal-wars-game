@@ -151,8 +151,15 @@ def assemble(town, role, sex):
     saddle(m,seat,width,town)
     pivot = m.bone('Rider',0,seat,label='hero')
     first = len(m.xyz)
-    # Keep the far hand clear of the horse's crest in the three-quarter pose.
-    grip = seat+v(.239 if sex=='female' else .25,.292 if role=='might' else .277,-.124)
+    # Carry the shaft outside the neck on the far side. On mounts with
+    # flared barding or horns keep a shorter return inboard of the ornament.
+    reach = .195
+    if role=='might' and town in ('necropolis','dungeon','stronghold'):
+        reach = .214
+    if (role=='magic' and town in ('necropolis','stronghold') or
+            role=='might' and town in ('inferno','swamp-bestiary')):
+        reach = .124
+    grip = seat+v(.205 if sex=='female' else .216,.308 if role=='might' else .293,-reach)
     hand = riders.add(m,town,role,sex,pivot,seat,width,grip)
     skull = m.bone('Skull',pivot,seat+v(.04,.375),label='hero')
     heads.add(m,town,role,sex,skull,seat+v(.04,.45))

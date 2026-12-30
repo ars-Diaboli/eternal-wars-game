@@ -4,6 +4,51 @@ from math import tau
 import numpy as np
 
 
+def articulate(m):
+    """Split fused shin/foot bones before reduction. Preserve existing ankles."""
+    from skin import FUR
+    parents = {parent for _, parent, _ in m.joints}
+    for i, (_, parent, _) in enumerate(tuple(m.joints)):
+        if i in parents or parent is None:
+            continue
+        hip = m.joints[parent][0]
+        if not hip.startswith(('Foreleg_', 'Haunch_')) or hip.endswith('_hero'):
+            continue
+        ids = np.flatnonzero(m.bones[:, 0] == i)
+        pts = m.xyz[ids]*m.metres
+        y = pts[:, 1]
+        ground = y.min()
+        # A lifted equine forehoof is sculpted pointing almost straight down.
+        # Its fetlock is above and a little behind the end of the pastern.
+        offset = .135 if m.name.startswith('swamp-bestiary-magic') else .088
+        height = ground + (.095 if ground > .04 else offset)
+        band = pts[np.abs(y-height) < .024]
+        pivot = .5*(band.max(axis=0)+band.min(axis=0))
+        pivot[1] = height
+        raised = ground > .04
+        if raised:
+            # A folded hoof has a nearly vertical sole in the sculpt. Its
+            # heel sits as high as the joint, but must rotate with the toe.
+            pivot[0] += .012
+        side = hip[-1]
+        suffix = 'rear' if hip.startswith('Haunch') else 'front'
+        toe = len(m.joints)
+        m.joints.append((f'Toe_{side}_{suffix}', i, pivot/m.metres))
+        # Smooth weights across the ankle, keeping heel, claws and toe together.
+        width = .061
+        f = np.clip(.5+(height-y)/(2*width), 0, 1)
+        f = f*f*(3-2*f)
+        if raised:
+            shell = np.array([m.finish[j][0] != FUR for j in ids])
+            f[shell & (y < ground+.125)] = 1.
+        rows = ids[f > 0]
+        f = f[f > 0]
+        m.bones[rows, 0] = np.where(f >= .5, toe, i)
+        m.bones[rows, 1] = np.where(f >= .5, i, toe)
+        m.weights[rows, 0] = np.maximum(f, 1-f)
+        m.weights[rows, 1] = np.minimum(f, 1-f)
+
+
 def _rotation(angle, axis=2):
     q = np.zeros((len(angle), 4))
     q[:, axis] = np.sin(angle * .5)
@@ -17,67 +62,63 @@ def _support(points, angle):
             np.outer(np.cos(angle), points[:, 1])).min(axis=1)
 
 
-def _leg(tracks, joints, feet, hip, phase, rise, height, spread, max_bend):
+def _leg(tracks, joints, feet, hip, phase, rise, height, wide):
     # Follow the links, including the mirrored rear hock names on the swamp rigs.
     links = [hip]
     while children := [k for k, (p, _) in joints.items() if p == links[-1]]:
         child, = children
         links.append(child)
-    upper, lower, *ankle = links
-    a, b = joints[upper][1][:2], joints[lower][1][:2]
-    points = feet[links[-1]][:, :2]
-    ground = points[:, 1].min()
-    sole = points[points[:, 1] < ground + .013, 0]
-    c = joints[ankle[0]][1][:2] if ankle else np.array([.5*(sole.min()+sole.max()), ground])
+    upper, lower, ankle = links
+    a, b, c = (joints[k][1][:2] for k in links)
+    points = feet[ankle][:, :2]
     u, v = b-a, c-b
     r, s = np.linalg.norm(u), np.linalg.norm(v)
     bind1, bind2 = np.arctan2([u[0], v[0]], [-u[1], -v[1]])
-    # Use the sculpted flexion on strongly bent legs. In near-straight poses
-    # the front knee folds forward and the hind hock trails behind the hip.
-    sign = 1 if hip.startswith(('Foreleg', 'Thigh')) else -1
-    if abs(bind1-bind2) > .16:
-        sign = np.sign(bind1-bind2)
+    # Raptors, dragon hind legs and horse forelegs flex forward. Respect
+    # the sculpted bend of the gorgon's exceptionally short leading joint.
+    raised = points[:, 1].min() > .04
+    forward = (hip.startswith('Thigh') or
+               (hip.startswith('Haunch') and 'Train_R_tip' in joints) or
+               (hip.startswith('Foreleg') and ('Rein_C' in joints or raised)) or
+               (bind2 < -.4 and s < .16))
+    sign = 1 if forward else -1
 
-    # Near contact the foot sweeps backwards at ~2 m per cycle. The return
-    # arc clears the ground, with the toe trailing then turning up to land.
-    swing = np.maximum(0., (.72-np.cos(phase))/1.72)
-    lift = height*swing**1.25
-    reach = min(.318, .47*(r+s))
-    dx = spread - reach*np.sin(phase)
-    foot_angle = -.35*swing*np.sin(phase)
-    if ankle:
-        # A separate ankle lets us plant the entire sole, even on long claws.
-        height_at_tip = lift - _support(points-c, foot_angle)
-    else:
-        height_at_tip = lift
+    # Sweep back exactly two metres per cycle through stance, decelerate
+    # smoothly at lift-off and swing forward to catch the ground again.
+    phase = np.arctan2(np.sin(phase), np.cos(phase))
+    d = abs(phase)
+    stance = min(.63, 1.33*(r+s))
+    # Owlbears and dragons need a wider stance and a shorter follow-through
+    # to clear the long hind claws as the forefoot passes them.
+    spread = (-1 if hip.startswith('Haunch') else 1)*(.18 if wide else .061)
+    peak = (1.28 if wide else 1.49)*stance
+    ease = np.maximum(0., d-stance)
+    arc = d - .5*ease**2/(peak-stance)
+    arc = np.where(d < peak, arc,
+                   .5*(peak+stance)*np.cos((d-peak)*np.pi/(2*(np.pi-peak))))
+    dx = spread - np.sign(phase)*arc/np.pi
+    # Unload the heel before deceleration. Leave two millimetres for
+    # interpolated keys and variation among the simplified meshes.
+    # The short gorgon stride and long claws need to start lifting before
+    # the return stroke, otherwise they drag across the last part of stance.
+    short = height < .06
+    toe_off = (.32 if wide or short else .54)*stance
+    swing = np.sin(np.pi*.5*np.maximum(0., d-toe_off)/(np.pi-toe_off))**(1.52 if short else 1.73)
+    lift = .002+height*swing
+    foot_angle = -.26*swing*np.sin(phase)
+    if raised:
+        foot_angle += 1.60-1.20*swing
+    dy = a[1]+rise-lift+_support(points-c, foot_angle)
 
-    def pose(bend):
-        # Angles are measured from down towards +X. Keep the two links
-        # rigid and solve for their combined horizontal reach first.
-        offset = np.arctan2(s*np.sin(bend), r+s*np.cos(bend))
-        length = np.hypot(r+s*np.cos(bend), s*np.sin(bend))
-        theta = np.arcsin(np.clip(dx/length, -.99, .99)) + offset
-        return theta, theta-bend
-
-    # The toe on two-link rigs is rigidly part of the shin. Account for
-    # rolling across its actual contact patch as the knee bends. In particular
-    # the horses have one raised, tilted hoof in their idle pose.
-    lo, hi = np.full_like(phase, .21), np.full_like(phase, max_bend)
-    for _ in range(11):
-        mid = (lo+hi)*.5
-        first, second = pose(sign*mid)
-        if not ankle:
-            height_at_tip = lift - _support(points-c, second-bind2)
-        short = a[1]+rise-r*np.cos(first)-s*np.cos(second) > height_at_tip
-        lo, hi = np.where(short, lo, mid), np.where(short, mid, hi)
-    # Ease the extension around the limit of reach and around hard heel/toe
-    # changes on broad paws. Sample across the seam of the closed loop.
-    bend = sign*(lo+hi)*.5
-    first, second = pose(.56*bend + .22*(np.r_[bend[-2],bend[:-1]] + np.r_[bend[1:],bend[1]]))
+    # Smooth the angular velocity near maximum extension.
+    bend = np.arccos(np.clip((dx*dx+dy*dy-r*r-s*s)/(2*r*s), -1, 1))
+    bend = sign*np.clip(bend, .31, 2.15)
+    bend = .72*bend + .14*(np.r_[bend[-2],bend[:-1]] + np.r_[bend[1:],bend[1]])
+    first = np.arctan2(dx, dy) + np.arctan2(s*np.sin(bend), r+s*np.cos(bend))
+    second = first-bend
     tracks[upper, 'rotation'] = _rotation(first-bind1)
     tracks[lower, 'rotation'] = _rotation(second-bind2-first+bind1)
-    if ankle:
-        tracks[ankle[0], 'rotation'] = _rotation(foot_angle-second+bind2)
+    tracks[ankle, 'rotation'] = _rotation(foot_angle-second+bind2)
 
 
 def move(slug, joints, times, feet):
@@ -88,12 +129,12 @@ def move(slug, joints, times, feet):
     heavy = dragon or slug.startswith(('swamp-bestiary', 'stronghold-magic',
                                        'conflux-magic-male', 'academy-might', 'inferno-magic'))
     lift = .115 if raptor else .073 if heavy else .099
+    if slug.startswith('swamp-bestiary-might'):
+        lift = .056
     bounce = .022 if raptor else .012 if heavy else .019
-    # Short-legged gorgons have limited room under their bellies. The wolf's
-    # long rigid forepaws need a shallower bend to avoid folding onto the heel.
-    rise = (-.01 if slug.startswith('swamp-bestiary-might') else -.036) - bounce*np.cos(2*t)
-    max_bend = 1.65 if slug.startswith('stronghold-might') else 2.15
-    sway = (.025 if raptor or dragon else .013)*np.cos(t)
+    rise = -.041 - bounce*np.cos(2*t)
+    wide = slug.startswith('swamp-bestiary-magic') or dragon
+    sway = (.011 if raptor or dragon else .007)*np.cos(t)
     tracks = {('Body_C', 'translation'): np.column_stack((0*t, rise, sway))}
     for hip in joints:
         if not hip.startswith(('Thigh_', 'Haunch_', 'Foreleg_')) or hip.endswith('_hero'):
@@ -104,8 +145,7 @@ def move(slug, joints, times, feet):
         phase = t + (np.pi if hip.endswith('_L') != rear else 0)
         if rear:
             phase += .61 if dragon else .33 if heavy else .09
-        spread = .055 if raptor else -.033 if rear else .044
-        _leg(tracks, joints, feet, hip, phase, rise, lift, spread, max_bend)
+        _leg(tracks, joints, feet, hip, phase, rise, lift, wide)
 
     def turn(name, angle, axis=2):
         if name in joints:

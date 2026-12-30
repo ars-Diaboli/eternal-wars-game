@@ -295,8 +295,18 @@ def _reins(m,kind):
                         v(.405,.749,.218*s),v(.266,.758,.215*s)]
                 collar(m,0,path[-1]-.018*z,z,.018,.052,'76737c',METAL,BRIGHT,16)
                 ring(m,0,path[-1]+.005*z,X,Y,.016,.016,3,GOLD)
-            curve(m,0,path,(5,7,8,7,5),leather,7,Y,.62,12,8)
-            curve(m,0,[p+.004*Y+.004*z for p in path],(1,1,1.3,1,1),metal,METAL,n=6,smooth=6)
+            # The loose return follows the bit at the muzzle but stays tied
+            # to the saddle (or crinet). Feather both strips over the same
+            # span so the edging doesn't separate when the horse nods.
+            first = len(m.xyz)
+            curve(m,0,path,(7,9,10,9,7),leather,7,Y,.75,12,8)
+            curve(m,0,[p+.004*Y+.005*z for p in path],(1,1,1.3,1,1),metal,METAL,n=6,smooth=6)
+            start, end = path[-1][0]+.026, bit[0]-.035
+            for i in range(first,len(m.xyz)):
+                t = min(1.,max(0.,(m.xyz[i][0]-start)/(end-start)))
+                follow = t*t*(3-2*t)
+                m.bones[i] = (0,head,0,0)
+                m.weights[i] = (1-follow,follow,0,0)
 
 
 def _bridle(m, head, nose, bit, ear, metal=GOLD):

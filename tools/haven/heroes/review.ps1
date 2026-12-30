@@ -9,7 +9,7 @@ if (!$Godot) { throw 'Set GODOT or supply -Godot with the Godot console executab
 . "$PSScriptRoot/../../project-python.ps1"
 $root = (Resolve-Path -LiteralPath $Output).Path
 $studio = (New-Item -ItemType Directory -Force -Path "$PSScriptRoot/../../../.shots/hero-studio").FullName
-Invoke-ProjectPython "$PSScriptRoot/check.py" --root $root
+Invoke-ProjectPython "$PSScriptRoot/check.py" --root $root --motion
 foreach ($tier in 'combat','lod0','portraits','motion') {
     $folder = switch ($tier) { 'combat' {'previews'} 'lod0' {'travel'} default { $tier } }
     $source = if ($tier -in 'portraits','motion') { 'combat' }

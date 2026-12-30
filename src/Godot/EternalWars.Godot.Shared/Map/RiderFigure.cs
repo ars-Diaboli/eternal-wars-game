@@ -51,12 +51,15 @@ internal partial class RiderFigure : Node3D
 
     // Sample one cycle per two metres. The walk clock already accounts for speed,
     // easing and pauses. Freeze the clip's own clock so it cannot drift between steps.
-    internal void Walk(float metres)
+    internal void Walk(float metres, float stepSeconds, float progress)
     {
         if (_player is null) return;
         if (!_moving)
         {
-            _player.Play("Move", customBlend: .06, customSpeed: 0);
+            // The first sample can be most of a fast step. Godot starts the blend
+            // at full idle weight, so catch it up before drawing the moving mount.
+            _player.Play("Move", customBlend: Math.Min(.06, stepSeconds * .25), customSpeed: 0);
+            if (progress > 0) _player.Advance(stepSeconds * progress);
             _moving = true;
         }
 

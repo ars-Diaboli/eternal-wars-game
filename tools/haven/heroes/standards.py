@@ -258,7 +258,14 @@ def add(m, town, role, sex, bone, grip):
             'dungeon':'443531','conflux':'945c26'}.get(town,OAK)
     # A long spear butt passes down the far side of the wolf or raptor,
     # clear of the empty gap between its withers and the reaching hand.
-    base = grip-(.455 if spear and town in ('stronghold','dungeon') else .341)*Y
+    length = .285
+    if spear and town in ('stronghold','dungeon'):
+        length = .385
+    elif spear and town=='inferno':
+        length = .18
+    elif (spear and town=='swamp-bestiary') or (not spear and town=='stronghold'):
+        length = .23
+    base = grip-length*Y
     # Extend for exceptional crests. The .155 pennant needs room above helmets
     # throughout its sway, including the small downward dip in the cloth.
     highest = max((p[1] for p in m.xyz),default=grip[1])

@@ -112,7 +112,19 @@ The second UV channel samples the finish, grain, normal and emission maps. Hair
 uses tile 26. U folds around each lock to keep adjacent strands together at the
 seam, and V runs from root to tip. All four tiers preserve this mapping.
 In the orbit viewer, switch tiers and play, pause or scrub the three animations.
-The motion sheets in `motion/` show four samples each of travel and casting.
+Open **Stride and cast** for a motion sheet. The first row shows a stride at
+quarter-cycle intervals. The second shows rest, wind-up, release and recovery.
+Inspect the far side too, where the lower end of the standard passes the mount.
+
+The review runs `check.py --motion` on all tiers. In `motion.csv`, read the
+lowest foot height relative to the ground, mean and peak absolute forward slip during
+contact, maximum free-hand reach ahead of the head and largest displacement
+of a foot during casting. Distances are in millimetres at map scale. Slip
+tracks the same surface vertex across adjacent samples within 10 mm of the
+ground, with 1/32 of the two-metre stride added to the mount's forward position.
+Use these measurements alongside the renders. They sample a straight run on
+flat ground and cannot predict every turn or contact with uneven terrain.
+
 Use the standalone gallery GLBs to inspect the full-precision mesh.
 The installer shares the two detail atlases across the roster and leaves the
 skinned geometry, UV sets, bind poses and animations in each runtime GLB.

@@ -568,7 +568,9 @@ function inspect(h) {
     $('name').textContent=h.mount;
     $('meta').textContent=h.faction+' / '+label(h);
     $('links').innerHTML=downloads(h);
-    for (const [url, title] of [[h.reference,'Reference sheet'], [h.travel && 'travel/'+h.slug+'.png','Travel angles']]) {
+    for (const [url, title] of [[h.reference,'Reference sheet'],
+                                [h.motion && 'motion/'+h.slug+'.png','Stride and cast'],
+                                [h.travel && 'travel/'+h.slug+'.png','Travel angles']]) {
         if (!url) continue;
         const button = document.createElement('a');
         button.href=url;

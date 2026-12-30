@@ -48,16 +48,22 @@ def cast(slug, joints, times):
     raise_arm = 37*gather + 52*reach + 7*recover
     extend = -26*gather - 63*reach - 8*recover
     aim = 8*gather - (31 if mage else 37)*reach + 4*recover
-    pose(shoulder, raise_arm, 0, 14*gather+16*reach)
-    pose(elbow, extend, 0, -6*gather-8*reach)
-    pose(wrist, aim-lean-raise_arm-extend, 0, -6*gather-4*reach)
+    # Open the elbow to the far side *before* turning the wrist. The long
+    # spear butt must stay outside the neck through both thrust and recoil.
+    arc = np.clip(np.minimum(times/.15, (1-times)/.19), 0, 1)
+    outward = .5-.5*np.cos(np.pi*arc)
+    pose(shoulder, raise_arm, 8*outward, 25*outward)
+    pose(elbow, extend, 0, -17*outward)
+    pose(wrist, aim-lean-raise_arm-extend, 0, 14*outward)
 
-    palm = pulse(.035, .29, .72)
-    send = pulse(.31, .49, .88)
-    power = 1 if mage else .77
-    pose('UpperArm_R_hero', power*(18*palm+40*send), 0, -13*palm-6*send)
-    pose('Forearm_R_hero', power*(64*palm+13*send), 0, 8*palm)
-    pose('Wrist_R_hero', 18*palm+26*send, -9*send, 12*palm)
+    # Unfold the free arm as the gathering hand passes the chest. Let
+    # fingertips point out along the spell rather than back at the face.
+    palm = pulse(.035, .255, .49)
+    send = pulse(.24, .46, .855)
+    power = 1 if mage else .90
+    pose('UpperArm_R_hero', power*(19*palm+65*send), 0, -13*palm-6*send)
+    pose('Forearm_R_hero', power*(62*palm-18*send), 0, 8*palm)
+    pose('Wrist_R_hero', 17*palm+14*send, -9*send, 12*palm)
 
     sweep = pulse(.31,.53,.80)
     ripple = pulse(.54,.77,1)

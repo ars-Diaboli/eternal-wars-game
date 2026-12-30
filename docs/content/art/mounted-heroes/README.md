@@ -21,7 +21,11 @@ The [three map meshes and the combat mesh](../../../technical/geometry.md#mounte
 share the same skeleton and animation clips. Review the four-second `Idle` loop, the
 [ground stride](../../../design/presentation/controls-and-navigation.md#speed-settings) in
 `Move` and the [spell gesture](../../../design/presentation/battle.md#battle-screen) in `Cast`.
-Check that the rider keeps a grip on the standard and that the pennant clears the headgear.
+In the gallery, open **Stride and cast** for four travel poses above four casting poses.
+Check the weight shift between planted hooves or paws and the way the reins follow
+the muzzle. At release, the free hand should reach toward the target while the
+staff or spear clears the mount. The mount keeps its resting stance throughout the cast.
+Check both sides in the orbit viewer, especially the far hand and the end of the shaft.
 Use the [gallery instructions](../../../../tools/haven/heroes/README.md) to generate standalone
 GLBs with embedded textures and compare each pose with its painting.
 

@@ -20,6 +20,47 @@ from optimise import reduce_file
 LIMITS = {'travel': 10_000, 'lod1': 35_000}
 
 
+def protect_tack(arrays, mount, locks, attrs):
+    """Keep long leather reins intact, including the small fitting at the bit."""
+    p = arrays['POSITION']
+    finish = arrays['TEXCOORD_0'][:,0]
+    leather = mount[finish[mount[:,0]]==7]
+    # Find individual straps by connectivity. Never pin a nearby breastplate
+    # in place of a rein, even if they have the same finish and owner bone.
+    parent = np.arange(len(p))
+    while True:
+        roots = parent[leather]
+        low = roots.min(axis=1)
+        if (roots==low[:,None]).all():
+            break
+        np.minimum.at(parent,roots,low[:,None])
+        parent = parent[parent]
+    components = parent[leather[:,0]]
+    for root in np.unique(components):
+        strip = leather[components==root]
+        ids = np.unique(strip)
+        x,y,_ = p[ids].T
+        # A long return runs across the open space below the jaw. Short
+        # cheek and nose bands meet it at the front of the head.
+        if x.max()<.62 or y.min()<.72 or y.min()>1.0 or np.ptp(x)<.35:
+            continue
+        attrs[ids] *= 3
+        # Pin triangles, not single vertices. Otherwise the tube can collapse
+        # into disconnected slivers even with the two end points held.
+        for at in np.linspace(x.min(),x.max(),1+int(np.ceil(np.ptp(x)/.10))):
+            nearest = np.abs(p[strip,0]-at).mean(axis=1).argmin()
+            locks[strip[nearest]] = 1
+        bit = p[ids[x.argmax()]]
+        nearby = np.linalg.norm(p-bit,axis=1)<.034
+        ring = mount[(finish[mount[:,0]]==1) & nearby[mount].all(axis=1)]
+        if len(ring):
+            centres = p[ring,:2].mean(axis=1)
+            locks[ring[centres.argmin(axis=0)]] = 1
+            locks[ring[centres.argmax(axis=0)]] = 1
+        cheek = leather[nearby[leather].any(axis=1)]
+        attrs[np.unique(cheek)] *= 2
+
+
 def simplify(arrays, faces, names, cap):
     p = arrays['POSITION']
     joint = arrays['JOINTS_0'][:,0]
@@ -50,6 +91,7 @@ def simplify(arrays, faces, names, cap):
     attrs = np.column_stack((arrays['NORMAL'],arrays['COLOR_0']))
     attrs *= np.asarray([4 if n.startswith(('Skull_','Wrist_')) else 1.6
                          if n.endswith('_hero') else 1 for n in names])[joint,None]
+    protect_tack(arrays,faces[~hero],locks,attrs)
     packet = (pack('<5I',len(p),indices.size,int(flag.sum())*3,cap,int(hero.sum())*3)
               +p.tobytes()+attrs.astype('<f4').tobytes()+indices.tobytes()+locks.tobytes())
     raw = subprocess.check_output(['node',HERE/'travel.mjs'],input=packet)

@@ -136,6 +136,7 @@ def collect(root, offline=False):
                       for tier in ('combat', 'lod0','lod1','map') if (root/tier/f'{slug}.glb').exists()}
             yield dict(slug=slug, faction=faction.replace('-', ' ').title(), reference=reference,
                        portrait=(root / 'portraits' / f'{slug}.png').is_file(),
+                       motion=(root / 'motion' / f'{slug}.png').is_file(),
                        travel=(root / 'travel' / f'{slug}.png').is_file(),
                        role=role, sex=sex, mount=mount, **counts)
 
