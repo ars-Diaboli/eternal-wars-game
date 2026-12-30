@@ -88,6 +88,7 @@
 | [859](#adr-859-use-earlier-shadow-cuts-on-screened-adventure-map-objects-2026-12-30) | Use earlier shadow cuts on screened adventure map objects (2026-12-30) | implemented |
 | [860](#adr-860-fit-wide-adventure-shadows-to-the-strategy-camera-2026-12-30) | Fit wide adventure shadows to the strategy camera (2026-12-30) | implemented |
 | [861](#adr-861-specialise-opaque-adventure-scenery-shaders-2026-12-30) | Specialise opaque adventure scenery shaders (2026-12-30) | implemented |
+| [862](#adr-862-index-shown-scenery-batches-for-camera-updates-2026-12-30) | Index shown scenery batches for camera updates (2026-12-30) | implemented |
 
 ### ADR-453: Code health Phase 4: the question card by one builder per decision with Core's words; the object panel's refusals and texts from Core (ADR-170, ADR-438, 2026-11-30)
 **Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S7, part). Two buttons follow their command's refusal
@@ -1148,3 +1149,17 @@ primitive counts matched. Keep the fragment face test on one-sided surfaces.
 At 24°, 32° and 55° the corrected variants preserved the reference shadow
 masks on ordinary and mirrored pairs with and without snow. See
 [opaque scenery surfaces](../../docs/technical/geometry.md#opaque-scenery-surfaces).
+
+### ADR-862: Index shown scenery batches for camera updates (2026-12-30)
+
+**Status**: implemented
+
+Track shown scenery batches in a bit set per viewport. During a dense map pan,
+only about a third of registered batches passed the existing visibility check.
+Skip hidden slots before accessing the batch and keep the original traversal
+order across visibility changes and slot reuse. Retain the viewport subscription
+until its final participant leaves, even when every batch is hidden.
+
+Use the existing visibility notifications. A camera-frustum test would exclude
+off-screen casters that still affect the map. Keep their colour and shadow
+histories independent under the [geometry rules](../../docs/technical/geometry.md#map-pilot-levels).

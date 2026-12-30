@@ -456,7 +456,12 @@ thinning so changing the visible prefix cannot change its mesh level. The baked 
 vertex colours. Procedural grass, particles and fallback shapes retain their own render paths.
 
 The [selector](../../src/Core/EternalWars.Core.Domain/Presentation/SceneryDetail.cs) runs once per
-batch after coalescing changes to the view. A local bias steers the two Godot cuts, whose edge
+shown batch after coalescing changes to the view. Each viewport indexes these batches by
+stable slot (ADR-862). Hiding a batch clears its bit and resets its detail history. Showing
+it restores the bit and queues selection even when the camera is stationary. Keep off-screen
+casters in this walk whenever their nodes are shown.
+
+A local bias steers the two Godot cuts, whose edge
 lengths differ by a factor of 3.5. Both bias settings draw the same medium level around 100 px.
 This keeps the selected index buffer through each overlap without an extra draw, a transform
 upload or a global threshold change. See the [rendered checks](../papers/geometry-hysteresis-2026-12-19.md).

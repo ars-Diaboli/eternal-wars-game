@@ -16,6 +16,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
     private float _bias;
     private float _applied;
     private bool _shown;
+    private int _viewSlot = -1;
     private SceneryDetail? _detail;
     private SceneryShadowBands _bands;
     private SceneryDetail? _shadowDetail;
@@ -50,7 +51,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
         {
             _shown = IsVisibleInTree();
             _detail = _shadowDetail = null;
-            _view?.Queue();
+            _view?.VisibilityChanged(this);
         }
     }
 
@@ -189,7 +190,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
     private sealed class View
     {
         private readonly Viewport _viewport;
-        private readonly HashSet<SceneryBatch> _batches = [];
+        private readonly SceneryBatchIndex<SceneryBatch> _batches = new();
         private readonly HashSet<RiderFigure> _riders = [];
         private readonly HashSet<GroundClutterView> _cover = [];
         private readonly HashSet<SelectDetail> _individuals = [];
@@ -208,13 +209,20 @@ internal partial class SceneryBatch : MultiMeshInstance3D
 
         public void Add(SceneryBatch batch)
         {
-            _batches.Add(batch);
+            batch._viewSlot = _batches.Add(batch, batch._shown);
+            Queue();
+        }
+
+        public void VisibilityChanged(SceneryBatch batch)
+        {
+            _batches.SetShown(batch._viewSlot, batch._shown);
             Queue();
         }
 
         public void Remove(SceneryBatch batch)
         {
-            _batches.Remove(batch);
+            _batches.Remove(batch._viewSlot);
+            batch._viewSlot = -1;
             ReleaseIfEmpty();
         }
 
@@ -259,7 +267,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
             ReleaseIfEmpty();
         }
 
-        private bool Empty => _batches.Count == 0 && _riders.Count == 0 && _cover.Count == 0 && _individuals.Count == 0;
+        private bool Empty => _batches.Empty && _riders.Count == 0 && _cover.Count == 0 && _individuals.Count == 0;
 
         private void ReleaseIfEmpty()
         {
