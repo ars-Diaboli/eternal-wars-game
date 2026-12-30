@@ -33,7 +33,7 @@ internal static class TownCascades
         }
 
         using var rock = TownGround.Rock();
-        rock.SetShaderParameter("shelf", new Color(lava ? "634537" : "657637"));
+        rock.SetShaderParameter("shelf", new Color(lava ? "492d35" : "657637"));
         rock.SetShaderParameter("cover", lava ? 0f : .76f);
         rock.SetShaderParameter("bedding", lava ? 0f : .52f);
         using var flow = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/town_cascade.gdshader") };
@@ -163,7 +163,7 @@ internal static class TownCascades
 
     private static void Pillar(TownLakeside.Stone stone, Vector3 p, float radius, bool lava, int seed)
     {
-        var rock = new Color(lava ? "4a3631" : "6a6e62").Darkened(.32f * Noise(seed));
+        var rock = new Color(lava ? "352631" : "6a6e62").Darkened(.32f * Noise(seed));
         var crown = lava ? rock.Lightened(.06f) : rock.Lerp(new Color("566638"), .49f + .46f * Noise(seed));
         TownLakeside.Crag(stone, new(p.X, p.Z), radius, p.Y, rock, crown, seed, lava);
     }

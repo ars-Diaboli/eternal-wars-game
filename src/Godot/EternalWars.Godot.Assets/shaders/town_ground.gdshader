@@ -3,6 +3,7 @@ shader_type spatial;
 render_mode depth_prepass_alpha;
 uniform sampler2D gravel : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D earth : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D lava_light : source_color, hint_default_black, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D earth_normal : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D earth_ao : filter_linear_mipmap, repeat_enable;
 uniform sampler2D earth_roughness : filter_linear_mipmap, repeat_enable;
@@ -87,6 +88,10 @@ void fragment() {
     traffic += smoothstep(.0, .22, traffic) * (.72 * (grain - .22) + .86 * (wear - .22));
     float lane = smoothstep(.08, .73, traffic);
     vec2 soil_uv = (p + bends + basin * 6.0) / 76.0;
+    // The map's cooled plates and their fissures must share UVs, even on a steep bank.
+    if (lava) {
+        soil_uv = (p + .42 * bends + vec2(basin, cloud) * 5.0) / 118.0;
+    }
     vec3 ground = texture(earth, soil_uv).rgb;
     float drainage = .51 * basin + .32 * outcrop + .17 * fleck;
     // Sample loose stones independently of the fine gravel. Projecting the cliff's
@@ -100,11 +105,15 @@ void fragment() {
     float exposure = mix(debris * (frozen ? .16 : .58), 1.0, ledge);
     vec3 mineral = mix(soil, vec3(.23, .216, .19), frozen ? .48 : .34);
     if (lava) {
-        mineral = vec3(.062, .046, .044);
-        exposure = max(exposure, .64);
+        mineral = vec3(.043, .033, .041);
+        exposure = max(ledge, .45 * debris);
     }
     mineral *= clamp(.71 + .92 * fracture + 1.35 * grain, .34, 1.69);
     vec3 surface = mix(soil, ground, frozen ? .72 : .49);
+    if (lava) {
+        // Keep the dark ropes of solidified basalt visible between hot seams.
+        surface = ground * vec3(1.59, .73, .71);
+    }
     vec3 shade = mix(vec3(.54,.65,.76), vec3(1.46,1.27,1.04), smoothstep(.26,.76,drainage));
     surface *= mix(shade, vec3(1.0), frozen ? .52 : .0);
     surface *= clamp(.65 + 1.45 * grain, .62, 1.42);
@@ -225,15 +234,18 @@ void fragment() {
         float bank = 1.0 - smoothstep(2.1, 4.2, edge);
         surface *= 1.0 - .34 * bank;
         if (lava) {
-            // Cooling rafts break up the flow. Keep the distant channel below the glow of the keep.
+            // The paving and the aprons around buildings sit on a cooled crust.
+            float open_rock = (1.0 - smoothstep(.0, .48, max(shoulder, foot))) * (1.0 - exposure);
+            float hot = smoothstep(.26, .71, .63 * basin + .37 * outcrop);
+            vec3 seams = texture(lava_light, soil_uv).rgb * open_rock * (.28 + 1.49 * hot);
+            // Slower, darker rafts near the banks, small orange cores in the current.
             float flow = texture(cliff, current.yx + bends * .014).g;
             float core = 1.0 - smoothstep(.65, 2.4, edge);
-            float heat = smoothstep(.13, .57, flow + .36 * core + .24 * (fleck - .5));
-            vec3 melt = mix(vec3(.22,.009,.001), vec3(3.2,.52,.021), heat);
-            melt += vec3(1.7,.76,.19) * smoothstep(.7, 1.0, heat);
-            float cracks = bank * smoothstep(.22, .58, -fracture) * smoothstep(.24, .72, outcrop);
-            vec3 glow = vec3(.25,.023,.002) * (bank + 3.0 * cracks);
-            EMISSION = (melt * water + glow) * mix(.35, 1.0, smoothstep(-400.0, -70.0, p.y));
+            float heat = smoothstep(.14, .56, flow + .28 * core + .26 * (fleck - .5));
+            vec3 melt = mix(vec3(.25,.002,.001), vec3(2.4,.083,.005), heat);
+            melt += vec3(.95,.24,.018) * smoothstep(.83, 1.0, heat);
+            vec3 glow = vec3(.27,.005,.001) * bank;
+            EMISSION = seams + (melt * water + glow) * mix(.35, 1.0, smoothstep(-400.0, -70.0, p.y));
         } else {
             float reeds = smoothstep(.6, 2.3, edge + wear);
             vec3 pool = mix(vec3(.012,.048,.057), vec3(.087,.127,.056), reeds);

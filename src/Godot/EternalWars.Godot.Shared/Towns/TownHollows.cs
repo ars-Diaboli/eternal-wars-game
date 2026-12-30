@@ -7,7 +7,7 @@ namespace EternalWars.Godot.Shared.Towns;
 /// <summary>Burial grounds and cavern shelves beyond the last inhabited streets.</summary>
 internal static class TownHollows
 {
-    // At 1440p the smallest roots and fungi span ~40 × 28 px (1,500 triangles maximum).
+    // At 1440p the smallest roots span ~40 × 28 px (1,500 triangles maximum).
     // Grave groups and outcrops span at least ~88 × 52 px (6,000 maximum). Use the same
     // reviewed meshes at the horizon, with no sun passes. Leave gaps between the groups.
     public static void Dress(Node3D layout, string townType, SceneryModels models)
@@ -46,7 +46,7 @@ internal static class TownHollows
             (-94, -67, 16, 23, .52f), (-94, -73, 10, 14, 2.44f), (-136, -166, 18, 26, -.6f),
             (-140, -180, 8, 13, 1.21f), (-180, -316, 26, 43, -.18f), (-171, -330, 18, 25, 2.27f),
             (-39, -382, 8, 18, -.93f), (129, -140, 15, 21, 1.4f), (123, -126, 7, 11, 1.2f),
-            (-72, -5, 12, 16, 2.2f), (73, -7, 9, 13, 1.3f),
+            (-111, -89, 12, 16, 2.2f), (103, -65, 9, 13, 1.3f),
         ]);
         Group(land, models, "forsaken_arch",
         [
@@ -96,19 +96,6 @@ internal static class TownHollows
             (93, -51, 18, 21, 1.1f), (82, -25, 11, 10, -.2f), (-99, -71, 14, 17, 1.78f),
             (-97, -79, 10, 11, -.35f), (-155, -218, 18, 24, .63f), (-198, -310, 20, 22, 1.25f),
             (-104, -383, 8, 13, -.56f), (-59, -349, 14, 11, -1.34f), (150, -187, 12, 23, .54f),
-        ]);
-        Group(land, models, "wild_fungi_inkcaps",
-        [
-            (-77, -31, 9, 9, 2.62f), (-69, -13, 5, 4, .28f), (-111, -99, 8, 8, 1.42f),
-            (-120, -126, 6, 4, 1.51f), (-140, -176, 8, 9, -.3f), (-183, -321, 7, 6, -.71f), (71, 4, 9, 7, 1.6f),
-            (-63, 18, 8, 7, -.5f), (58, 23, 6, 4, .3f), (-39, 45, 5, 2.7f, .45f), (34, 41, 6, 2.3f, .83f),
-            (-53, 34, 6, 3, -1),
-        ]);
-        Group(land, models, "wild_fungi_antlers",
-        [
-            (-61, 7, 6, 5, -.92f), (-82, -45, 5, 3, .25f), (-96, -79, 7, 6, 1.63f), (-129, -151, 6, 5, 1.58f),
-            (-167, -334, 6, 4, -.49f), (67, 12, 6, 4, .2f), (-56, 23, 5, 4, .9f), (-32, 42, 6, 2, .8f),
-            (40, 39, 5, 1.9f, -.72f), (22, 45, 5, 1.5f, .2f),
         ]);
 
         // Small seams spring from the rock foot. Each group spans ~45–95 px

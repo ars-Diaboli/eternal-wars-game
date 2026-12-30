@@ -88,7 +88,8 @@ internal sealed class TownLanes
             {
                 ground(root, material);
                 cover(root);
-                TownWoodland.Groves(root, town, models, this);
+                if (town == TownIds.Dungeon) TownFungi.Dress(root, this);
+                else TownWoodland.Groves(root, town, models, this);
                 trees(root);
                 cliffs(root);
                 Paint(material);

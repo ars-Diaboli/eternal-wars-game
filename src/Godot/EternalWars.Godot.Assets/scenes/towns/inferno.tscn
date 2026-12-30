@@ -14,7 +14,7 @@ sky_material = SubResource("sky_material")
 background_mode = 2
 sky = SubResource("sky")
 ambient_light_source = 2
-ambient_light_color = Color(0.752941, 0.72549, 0.811765, 1)
+ambient_light_color = Color(0.73, 0.74, 0.86, 1)
 ambient_light_energy = 0.38
 reflected_light_source = 2
 tonemap_mode = 2
@@ -31,7 +31,7 @@ glow_intensity = 0.59
 glow_bloom = 0.009
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.317647, 0.27451, 0.305882, 1)
+fog_light_color = Color(0.38, 0.209, 0.224, 1)
 fog_sun_scatter = 0.055
 fog_density = 0.26
 fog_depth_begin = 185.0
@@ -40,7 +40,7 @@ fog_depth_curve = 1.55
 fog_sky_affect = 0.0
 adjustment_enabled = true
 adjustment_contrast = 1.103
-adjustment_saturation = 0.73
+adjustment_saturation = 1.0
 
 [sub_resource type="StandardMaterial3D" id="mat_ash"]
 albedo_color = Color(0.09, 0.085, 0.08, 1)
@@ -818,7 +818,7 @@ environment = SubResource("environment")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.544639, 0.367649, -0.753792, 0, 0.898794, 0.438371, 0.838671, -0.238754, 0.489518, 0, 40, 0)
-light_color = Color(0.976471, 0.839216, 0.776471, 1)
+light_color = Color(1, 0.815, 0.8, 1)
 light_energy = 1.34
 shadow_enabled = true
 directional_shadow_max_distance = 740.0

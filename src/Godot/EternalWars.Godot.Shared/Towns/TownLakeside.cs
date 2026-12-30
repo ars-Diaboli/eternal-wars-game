@@ -60,11 +60,11 @@ internal static class TownLakeside
         Pine(66, 24, 9);
         Pine(60, 30, 4);
         Pine(71, 3, 10);
-        Pine(78, 1, 17);
+        Pine(106, -64, 17);
         Pine(72, 10, 7);
         Pine(67, 13, 5);
-        Pine(92, -54, 18);
-        Pine(97, -62, 24);
+        Pine(116, -94, 18);
+        Pine(139, -153, 24);
         Pine(87, -46, 11);
         Pine(122, -114, 22);
         Pine(128, -126, 28);

@@ -24,18 +24,18 @@ internal static class TownWilds
         Crossing(land);
         Cluster(land, models, "tree_pedunculate_oak",
         [
-            new(-119, -104, 37, 47, .5f), new(-197, -283, 59, 66, 2.8f), new(-44, -374, 37, 44, -1.2f),
-            new(18, -414, 67, 77, 1.8f), new(139, -163, 26, 37, 1.1f), new(-76, -5, 18, 23, -.83f),
-            new(80, -33, 17, 23, .55f),
+            new(-154, -189, 23, 29, .5f), new(-189, -296, 41, 52, 2.8f), new(-44, -374, 37, 44, -1.2f),
+            new(18, -414, 67, 77, 1.8f), new(175, -216, 26, 37, 1.1f), new(-115, -93, 14, 16, -.83f),
+            new(119, -109, 16, 21, .55f),
         ]);
         Cluster(land, models, "obstacle_old_root",
         [
-            new(-113, -95, 24, 9, .4f), new(-166, -242, 36, 14, -1.3f), new(-75, -13, 13, 6, .22f),
+            new(-113, -95, 24, 9, .4f), new(-166, -242, 36, 14, -1.3f), new(-106, -73, 13, 6, .22f),
         ]);
         Cluster(land, models, "obstacle_moss_twins",
         [
             new(-65, 16, 15, 6, .24f), new(60, 25, 12, 5, -1.1f), new(-147, -192, 21, 11, .8f),
-            new(-71, -8, 15, 6, 1.2f), new(-29, -389, 41, 18, 2.8f), new(85, -31, 16, 8, .3f),
+            new(-110, -81, 15, 6, 1.2f), new(-29, -389, 41, 18, 2.8f), new(85, -31, 16, 8, .3f),
             new(-48, 41, 9, 2.6f, .42f), new(45, 42, 10, 3, -.52f),
         ]);
         Cluster(land, models, "obstacle_fern_ledge",
@@ -65,12 +65,12 @@ internal static class TownWilds
         ]);
         Cluster(land, models, "tree_bald_cypress",
         [
-            new(76, 8, 15, 24, -.2f), new(83, -3, 12, 17, -1), new(-91, -45, 24, 43, .6f),
+            new(105, -58, 15, 21, -.2f), new(117, -81, 12, 17, -1), new(-146, -194, 19, 26, .6f),
             new(-211, -299, 36, 55, 2.8f), new(-36, -389, 26, 50, -1.2f), new(132, -148, 21, 36, .4f),
         ]);
         Cluster(land, models, "obstacle_weeping_willow",
         [
-            new(-71, 4, 19, 21, 1), new(-157, -218, 31, 34, .2f), new(-12, -393, 38, 41, -.8f),
+            new(-101, -78, 14, 16, 1), new(-157, -218, 31, 34, .2f), new(-12, -393, 38, 41, -.8f),
         ]);
         Cluster(land, models, "obstacle_flooded_arch",
         [

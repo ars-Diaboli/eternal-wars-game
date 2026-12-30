@@ -23,7 +23,7 @@ internal static class TownUnderstory
             TownIds.Stronghold => new Habitat("a36d42", "8b5825", "f7c874", "f08539", 93, 73_000),
             TownIds.Necropolis => new Habitat("696469", "463f3e", "968677", "b3bec3", 51, 79_000),
             TownIds.Dungeon => new Habitat("534866", "39304a", "955cbd", "e2a6ff", 65, 123_000),
-            TownIds.Inferno => new Habitat("4a3834", "322421", "8c4732", "ff8534", 89, 154_000),
+            TownIds.Inferno => new Habitat("392b31", "221921", "8c3027", "fc3918", 89, 154_000),
             _ => new Habitat("716a53", "3b5731", "afb855", "dabd82", 35, 29_000),
         };
         return new Cover(town, habitat, lanes).Scatter();
@@ -210,18 +210,16 @@ internal static class TownUnderstory
         private void Outcrop(Vector2 p, float r, bool tall)
         {
             var centre = new Vector3(p.X, lanes.Height(p.X, p.Y), p.Y);
-            bool crystal = town == TownIds.Dungeon && tall;
             bool basalt = town == TownIds.Inferno;
-            float height = r * (.41f + .46f * Next()) * (crystal ? 3.2f : tall ? 1.43f : 1);
+            float height = r * (.41f + .46f * Next()) * (tall ? 1.43f : 1);
             var lean = new Vector3(.37f * Signed(), 0, .22f * Signed()) * r;
             var top = centre + lean + Vector3.Up * height;
             if (r > 1.1f || height > 1.6f)
-                _shadows.Rock(centre, top, r, .8f, crystal ? .61f : basalt ? .12f : .38f);
+                _shadows.Rock(centre, top, r, .8f, basalt ? .12f : .38f);
             var colour = _stone.Lightened(.11f * Next());
             var cap = town switch
             {
                 TownIds.Academy => new Color("d0deeb"),
-                TownIds.Dungeon when crystal => _tip.Lerp(_bloom, .28f),
                 TownIds.Inferno when tall => colour.Lerp(_tip, .3f),
                 TownIds.Haven or TownIds.Sylvan or TownIds.SwampBestiary => colour.Lerp(_stem, Next() * .74f),
                 _ => colour,
@@ -240,7 +238,7 @@ internal static class TownUnderstory
                 bottom.Y = Math.Min(centre.Y, lanes.Height(bottom.X, bottom.Z)) - .18f;
                 foot[k] = bottom;
                 belt[k] = centre + .38f * lean + spoke * (.88f + Next() * .21f) + Vector3.Up * (height * .38f);
-                float slope = basalt ? .89f : crystal ? .52f : .51f + Next() * .36f;
+                float slope = basalt ? .89f : .51f + Next() * .36f;
                 rim[k] = centre + lean + spoke * (basalt ? .85f : .44f + Next() * .34f) + Vector3.Up * (height * slope);
             }
             for (int k = 0; k < sides; k++)
@@ -256,9 +254,8 @@ internal static class TownUnderstory
                     baseA = belt[k];
                     baseB = belt[n];
                 }
-                var facet = crystal ? colour.Lerp(_tip, .38f + .47f * Next()) : colour;
-                Face(baseA, baseB, rim[n], facet);
-                Face(baseA, rim[n], rim[k], facet);
+                Face(baseA, baseB, rim[n], colour);
+                Face(baseA, rim[n], rim[k], colour);
                 Face(rim[k], rim[n], top, cap);
             }
         }

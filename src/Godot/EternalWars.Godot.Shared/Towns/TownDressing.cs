@@ -47,8 +47,7 @@ internal sealed class TownDressing
                 "regional_lava_flow", "obstacle_obsidian_scree", "cinder_vent", "wild_lava_skylight"],
             TownIds.Stronghold => ["obstacle_fortress_mesa", "obstacle_sandstone_wave", "obstacle_ochre_hoodoos",
                 "obstacle_sandstone_steps", "dryland_pillars", "obstacle_desert_sage", "obstacle_yucca_bells", "dryland_plum"],
-            TownIds.Dungeon => ["peak_cavern", "tor_cavern", "obstacle_basalt_pipes", "wild_fungi_inkcaps",
-                "wild_fungi_antlers", "wild_fungi_trumpets"],
+            TownIds.Dungeon => ["peak_cavern", "tor_cavern", "obstacle_basalt_pipes"],
             TownIds.Haven or TownIds.Academy => ["tree_engelmann_spruce"],
             _ => [],
         };

@@ -22,7 +22,7 @@ internal static class TownRidges
         TownIds.Sylvan => new("494f43", "244127", "b3ceab", .91f, .08f, 1f, 31),
         TownIds.Academy => new("748298", "93a8c1", "b3c2d5", 1.0f, .04f, 0f, 47),
         TownIds.Necropolis => new("302f39", "44434f", "888797", .96f, .21f, 0f, 59),
-        TownIds.Inferno => new("32272a", "241c21", "a46e62", .95f, .68f, 0f, 67),
+        TownIds.Inferno => new("30222a", "221822", "a44041", .95f, .68f, 0f, 67),
         TownIds.Dungeon => new("201e2e", "39324d", "625383", .93f, .19f, 0f, 73),
         TownIds.Stronghold => new("793c23", "ac6535", "d7a375", .94f, .95f, 0f, 83),
         TownIds.SwampBestiary => new("343e39", "213c2c", "526d60", .56f, .05f, .99f, 97),

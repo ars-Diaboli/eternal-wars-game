@@ -48,7 +48,7 @@ internal static class TownSky
             TownIds.Sylvan => ("203e51", "87b7a3", "314c55", "fff1b3", -.212f, .116f, .54f, .34f),
             TownIds.Academy => ("1d518d", "c8dcf3", "5a759b", "fff2d6", -.325f, .111f, 1.14f, .38f),
             TownIds.Necropolis => ("141627", "865e5d", "252438", "d5a19a", -.302f, .091f, .18f, .21f),
-            TownIds.Inferno => ("251622", "d74117", "251726", "ff541e", -.269f, .101f, .60f, .44f),
+            TownIds.Inferno => ("15121d", "c82716", "2e2430", "ff361c", -.269f, .101f, .35f, .48f),
             TownIds.Dungeon => ("0b1021", "482f68", "211c3e", "a583ee", .202f, .108f, .15f, .32f),
             TownIds.Stronghold => ("2e507b", "f1b878", "805c50", "ffdd94", .256f, .101f, 1.06f, .36f),
             _ => ("233d42", "858759", "414843", "ffc15e", .253f, .125f, .50f, .44f),
@@ -69,6 +69,7 @@ internal static class TownSky
         material.SetShaderParameter("radiance_tint", new Color(sun));
         material.SetShaderParameter("break_angle", new Vector2(bearing, altitude));
         material.SetShaderParameter("strength", power);
+        material.SetShaderParameter("volcanic", townType == TownIds.Inferno);
         material.SetShaderParameter("clear_sun", townType is TownIds.Haven or TownIds.Stronghold or TownIds.Academy);
         using var sky = new Sky { SkyMaterial = material };
         environment.Sky = sky;

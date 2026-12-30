@@ -39,8 +39,8 @@ void fragment() {
         float edge = smoothstep(.0, .18, min(UV.x, 1. - UV.x) + .21 * (flow - .5));
         if (lava) {
             float heat = smoothstep(.29, .72, flow + .07 * COLOR.r);
-            ALBEDO = mix(vec3(.22, .006, .001), vec3(1., .19, .009), heat);
-            EMISSION = vec3(1., .24, .009) * heat * heat * 1.92;
+            ALBEDO = mix(vec3(.22, .006, .001), vec3(1., .055, .004), heat);
+            EMISSION = vec3(1., .065, .004) * heat * heat * 1.92;
         } else {
             float froth = smoothstep(.21, .92, flow + .12 * COLOR.r);
             ALBEDO = mix(vec3(.018, .112, .155), vec3(.66, .8, .89), froth);

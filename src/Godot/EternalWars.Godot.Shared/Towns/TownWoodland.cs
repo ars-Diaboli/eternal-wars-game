@@ -82,7 +82,6 @@ internal static class TownWoodland
             TownIds.Necropolis => ("deadtree_charred_oak", .68f),
             TownIds.Stronghold => ("dryland_plum", 1.18f),
             TownIds.Inferno => ("obstacle_basalt_fangs", 1.31f),
-            TownIds.Dungeon => ("wild_fungi_trumpets", .94f),
             _ => (null, 0f),
         };
         if (source is null || models.BattleProp(source) is not { } model) return;
@@ -99,8 +98,6 @@ internal static class TownWoodland
             TownIds.Stronghold => [(-163,-295,12,5), (162,-281,10,5), (-40,-164,8,4), (64,-239,9,6),
                 (-85,-98,6,4), (64,-76,5,4), (-27,-66,4,3), (38,-88,5,4)],
             TownIds.Inferno => [(163,-261,22,2), (-56,-154,9,2), (89,-110,10,2), (39,-91,5,1)],
-            TownIds.Dungeon => [(-152,-258,14,5), (150,-224,17,5), (-76,-193,13,5), (82,-198,9,3),
-                (49,-113,8,3), (-53,-78,5,4), (69,-50,5,4), (-9,-42,3,3)],
             _ => [(-154,-318,29,6), (178,-315,27,6), (3,-232,21,6), (-86,-181,18,5),
                 (124,-152,15,5), (-74,-104,14,5), (46,-96,11,3), (-21,-71,9,4)],
         };
@@ -202,7 +199,6 @@ internal static class TownWoodland
             TownIds.Academy => "winter_brush",
             TownIds.Necropolis => "wild_curse_root",
             TownIds.Inferno => "wild_lava_skylight",
-            TownIds.Dungeon => "wild_fungi_trumpets",
             TownIds.Stronghold => "dryland_plum",
             TownIds.SwampBestiary => "tidal_arrowhead",
             _ => null,
@@ -224,7 +220,6 @@ internal static class TownWoodland
             TownIds.Sylvan => [new(-21, 41), new(18, 45), new(36, 39)],
             TownIds.Necropolis => [new(-40, 42), new(-21, 46), new(34, 41)],
             TownIds.Inferno => [new(-29, 42), new(-16, 45), new(40, 44)],
-            TownIds.Dungeon => [new(-36, 40), new(18, 43), new(33, 46)],
             TownIds.Stronghold => [new(-20, 44), new(13, 46), new(29, 41)],
             TownIds.SwampBestiary => [new(-17, 43), new(8, 39), new(36, 42)],
             _ => [],
@@ -271,11 +266,7 @@ internal static class TownWoodland
                 parts[i + 1].Mesh is not SphereMesh crown || parts[i + 2].Mesh is not SphereMesh) continue;
             giant.Visible = parts[i + 1].Visible = parts[i + 2].Visible = false;
             var height = trunk.Height * giant.Scale.Y;
-            // The nearest pair would cross the centre of the market on a full turn.
-            // Root them farther up the banks to frame the village through the orbit.
-            var centre = giant.Position;
-            if (centre.Z > 0) centre = new Vector3(Mathf.Sign(centre.X) * 142, centre.Y, -136);
-            places.Add(Fit(model, centre, height, height, crown.Radius * 2 * parts[i + 1].Scale.X));
+            places.Add(Fit(model, giant.Position, height, height, crown.Radius * 2 * parts[i + 1].Scale.X));
         }
 
         Plant(land, model, places);

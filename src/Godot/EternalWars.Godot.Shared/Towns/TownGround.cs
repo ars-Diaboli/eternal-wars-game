@@ -16,6 +16,8 @@ internal static class TownGround
         return finish;
     }
 
+    private const string LavaGlow = "res://shared/textures/terrain/lava_emissive.png";
+
     private static (string Soil, string Track, string Terrain) Palette(string town) => town switch
         {
             TownIds.Haven => ("829344", "c0a57b", "highlands"),
@@ -23,7 +25,7 @@ internal static class TownGround
             TownIds.Academy => ("cedce8", "939399", "snow"),
             TownIds.Necropolis => ("514f4b", "857970", "cursed_lands"),
             TownIds.Dungeon => ("494451", "867d95", "subterranean"),
-            TownIds.Inferno => ("4a3531", "856152", "coal_mine"),
+            TownIds.Inferno => ("462329", "666065", "lava"),
             TownIds.Stronghold => ("ad6d43", "d9a770", "wasteland"),
             _ => ("485934", "927d56", "swamp"),
         };
@@ -33,6 +35,7 @@ internal static class TownGround
         var terrain = Palette(town).Terrain;
         foreach (var suffix in new[] { "", "_normal", "_ao", "_roughness" })
             yield return $"res://shared/textures/terrain/{terrain}{suffix}.png";
+        if (town == TownIds.Inferno) yield return LavaGlow;
     }
 
     public static Action<SceneryModels>? Prepare(Node3D root, string town)
@@ -59,7 +62,11 @@ internal static class TownGround
         mat.SetShaderParameter("river", town == TownIds.Sylvan);
         mat.SetShaderParameter("frozen", town == TownIds.Academy);
         mat.SetShaderParameter("marsh", town == TownIds.SwampBestiary);
-        mat.SetShaderParameter("lava", town == TownIds.Inferno);
+        if (town == TownIds.Inferno)
+        {
+            mat.SetShaderParameter("lava", true);
+            mat.SetShaderParameter("lava_light", TownLayoutLoader.Fetch<Texture2D>(LavaGlow));
+        }
         mat.SetShaderParameter("cavern", town == TownIds.Dungeon);
         if (town is TownIds.Academy or TownIds.Necropolis or TownIds.Dungeon or TownIds.Inferno &&
             root.GetNodeOrNull<Marker3D>("Town/plot_fort") is { } fort)

@@ -272,6 +272,10 @@ the channel in `town_ground.gdshader` and the dry interval in `TownLanes.BanksAt
 Check the outlets from both turn limits. `TownUnderstory` scatters low cover and
 stone using the road and plot masks. Keep tall scenery outside door and roof sightlines.
 
+Inferno shares the adventure map's lava textures. Sample the crust and its glowing
+fissures at the same coordinates. Fade the glow around foundations and along the
+roads, and keep the strongest reflected red on the underside of the ash clouds.
+
 `TownRelief` grades the continuous ground into the authored plot elevations,
 leaving room for both stair runs. The lanes follow the resulting surface.
 Use `TownLanes.Height(x, z)` to seat new scenery on the rendered triangles.
@@ -287,7 +291,13 @@ in the opening view and at both turn limits.
 
 Keep the town perimeter open at all settlement and fort levels (ADR-809). Frame the side
 and back of the settlement with scenery from its painting. Leave breaks between groups
-for sightlines to the distance. Use the fort plot for the keep's defences. Siege walls,
+for sightlines to the distance. Set the largest trees back from the camera so the
+opening view and both turns show the riverbanks and routes between the plots.
+In Dungeon, place cyan and violet mushrooms in separate colonies on rocky shelves
+with dark ground between them. `TownFungi` seats each stem on the terrain and
+provides the cap positions for local wisps. Keep the lanes clear.
+
+Use the fort plot for the keep's defences. Siege walls,
 their towers, gates and moat belong to the battlefield.
 
 `TownDressing` uses `TownScenery` for settlement growth (ADR-301).

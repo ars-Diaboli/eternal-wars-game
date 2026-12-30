@@ -12,6 +12,7 @@ uniform vec3 radiance_tint : source_color;
 uniform vec2 break_angle;
 uniform float strength;
 uniform bool clear_sun;
+uniform bool volcanic;
 uniform float azimuth;
 
 vec3 bank(vec2 angles) {
@@ -65,6 +66,12 @@ void sky() {
         vec3 high = bank(vec2(-a.x * 1.32, a.y * .79 + a.x * .035 - .035));
         vec3 cloud = bank(a);
         float fibre = AT_CUBEMAP_PASS ? .43 : cirrus(a);
+        // Inferno's light comes up from the caldera. Only the torn lower
+        // edges of the ash cloud catch it, leaving the high bank in shadow.
+        if (volcanic) {
+            float height = altitude + .039 * (high.r - .5) + .022 * (fibre - .5);
+            sun *= 1.0 - .88 * smoothstep(.024, .17, height);
+        }
         float opacity = cloud.r;
         float thin = (1. - opacity) * opacity;
         vec3 veil = shade * (.55 * high.r + high.b) + sun * high.g;

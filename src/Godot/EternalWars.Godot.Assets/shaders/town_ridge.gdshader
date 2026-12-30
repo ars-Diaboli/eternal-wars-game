@@ -60,13 +60,13 @@ void fragment() {
         float fault = abs(sin(arc * .115 + bend + .44 * bed + .23 * grain));
         float lava = (1.0 - smoothstep(.02, .16, fault)) * smoothstep(.16, .37, bed);
         float vent = smoothstep(.85, .99, UV.x) * (1.0 - smoothstep(.01, .19, abs(angle + .4)));
-        rock += vec3(1.0, .15, .012) * (lava * (.92 - .66 * slope) + vent * (.085 + seam));
+        rock += vec3(1.0, .034, .004) * (lava * (.92 - .66 * slope) + vent * (.085 + seam));
         // Wind-blown ash hangs against the dark rock. The hotter flecks rise from below.
         vec2 drift = vec2(arc - 2.4 * TIME, site.y - 1.5 * TIME + 1.3 * sin(arc * .12 - TIME));
         float plume = texture(cliff, drift / vec2(142.0, 57.0)).r;
         float ash = texture(cliff, drift / vec2(25.0, 19.0)).r;
-        rock = mix(rock, vec3(.33, .28, .27), .45 * smoothstep(.34, .58, plume + ash * .32));
-        rock += vec3(.94, .22, .025) * smoothstep(.55, .81, ash + plume * .23);
+        rock = mix(rock, vec3(.25, .138, .15), .45 * smoothstep(.34, .58, plume + ash * .32));
+        rock += vec3(.94, .048, .006) * smoothstep(.55, .81, ash + plume * .23);
     }
     // Drifting condensate pools in the lower folds of each pass. Scale by elevation
     // above each foot rather than drawing a fixed-height fog stripe across the basin.

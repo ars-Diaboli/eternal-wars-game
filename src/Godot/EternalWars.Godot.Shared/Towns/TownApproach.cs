@@ -19,7 +19,7 @@ internal static partial class TownApproach
     private static Ground Palette(string town) => town switch
     {
         TownIds.Academy => new("697784", "dee5ec", "a6acb9", .74f, .43f),
-        TownIds.Inferno => new("43383a", "634537", "916452", 0, 0),
+        TownIds.Inferno => new("382e38", "492d35", "77484b", 0, 0),
         TownIds.Dungeon => new("464056", "635674", "897c92", 0, .24f),
         TownIds.Stronghold => new("995837", "be8958", "d3a779", 0, 1),
         TownIds.Necropolis => new("4b4951", "68665e", "928e88", .23f, .78f),

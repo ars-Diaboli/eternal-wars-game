@@ -21,7 +21,7 @@ internal static class TownAir
             TownIds.Sylvan => ("b6dbbc", .26f),
             TownIds.Academy => ("ddebff", .29f),
             TownIds.Necropolis => ("94b2c8", .37f),
-            TownIds.Inferno => ("a45035", .24f),
+            TownIds.Inferno => ("912528", .21f),
             TownIds.Dungeon => ("9e71dc", .27f),
             TownIds.Stronghold => ("e5a564", .34f),
             _ => ("b7d596", .31f),
@@ -132,7 +132,7 @@ internal static class TownAir
         switch (town)
         {
             case TownIds.Dungeon:
-                Wisps(root, "wild_fungi_inkcaps", "c095ff", 2);
+                Wisps(root, TownFungi.Caps, "cabdff", 2);
                 break;
             case TownIds.Necropolis:
                 Wisps(root, "forsaken_graves", "81eaff", 1);
