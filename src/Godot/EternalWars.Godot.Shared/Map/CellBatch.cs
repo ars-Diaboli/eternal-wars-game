@@ -269,8 +269,10 @@ internal sealed class CellBatch
                     _casters!.Submit(_bounds, _buffer);
                     return;
                 }
+                // Dead trees can have a pending static shadow bake for the wide region.
+                _casters!.ClearStaticShadow();
                 Node.Visible = false;
-                _close ??= new CloseTreeBatches(_casters!);
+                _close ??= new CloseTreeBatches(_casters);
                 Pack(_part!.Value, null, refit: false, _close);
             }
 

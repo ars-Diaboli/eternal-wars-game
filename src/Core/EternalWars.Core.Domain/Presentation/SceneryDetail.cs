@@ -6,7 +6,7 @@ public enum SceneryDetail { Full, Medium, Low }
 
 public static class SceneryDetailBands
 {
-    /// <summary>Below this focus distance living trees and ground cover use smaller spatial groups.</summary>
+    /// <summary>Below this focus distance living trees, dead trees and ground cover use smaller spatial groups.</summary>
     public const float CloseRegionDistance = 12f;
 
     // The two native cuts are D and D / 3.5. Keep both away from the selected level:

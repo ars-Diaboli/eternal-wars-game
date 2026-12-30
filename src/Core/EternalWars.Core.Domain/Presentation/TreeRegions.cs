@@ -1,7 +1,7 @@
 namespace EternalWars.Core.Domain.Presentation;
 
-/// <summary>Living tree slots in one normal map region. Group by the trunk's placement
-/// in tile coordinates, independently of sway, visibility or the pivot of a mesh part (ADR-848).</summary>
+/// <summary>Living and dead tree slots in one normal map region. Group by the trunk's placement
+/// in tile coordinates, independently of sway, visibility or the pivot of a mesh part (ADR-848, ADR-857).</summary>
 public sealed class TreeRegions
 {
     public const int RegionTiles = 32;
@@ -12,6 +12,11 @@ public sealed class TreeRegions
     private int _occupied;
 
     public bool Split => _occupied > 1;
+
+    // Smaller fixed regions already have their own fitted bounds.
+    public static bool SupportsCloseGroups(string meshName, int? tiles) =>
+        tiles == RegionTiles && (meshName.StartsWith("tree_", StringComparison.Ordinal) ||
+            meshName.StartsWith("deadtree_", StringComparison.Ordinal));
 
     public void Add(int slot, float x, float z)
     {

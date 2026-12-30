@@ -6,6 +6,7 @@
 
 - [Town landscapes](../docs/technical/content-authoring.md#town-layouts) (ADR-828, ADR-830, ADR-832). After moving a plot, check entrances at both camera limits and the alternate dwelling choices. Recheck the Bestiary waterline and the Dungeon skyline after terrain edits.
 
+- [Close dead trees](../docs/technical/geometry.md#spatial-groups) (ADR-857). Check both directions across 12 m, including fallen trunks and off-screen casters.
 - [Site and artifact groups](../docs/technical/geometry.md#spatial-groups) (ADR-856). Check artifact collection, site visibility through fog changes and deposits becoming mines.
 - [Road and river sections](../docs/technical/geometry.md#spatial-groups) (ADR-854). Check bends, bridges and banks across section boundaries after terrain edits.
 - [Close ground cover](../docs/technical/geometry.md#spatial-groups) (ADR-853). Check both directions across 12 m and compare visible patch counts after exploration and edits.

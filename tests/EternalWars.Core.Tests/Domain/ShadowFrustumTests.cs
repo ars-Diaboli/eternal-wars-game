@@ -13,6 +13,18 @@ public class ShadowFrustumTests
         new(Vector3.UnitY, -10), new(-Vector3.UnitY, 0),
     ];
 
+    [Theory]
+    [InlineData("tree_silver_birch", 32, true)]
+    [InlineData("deadtree_charred_oak", 32, true)]
+    [InlineData("deadtree_windthrow", 32, true)]
+    [InlineData("deadtree_charred_oak", 16, false)]
+    [InlineData("deadtree_charred_oak", 8, false)]
+    [InlineData("deadtree_charred_oak", null, false)]
+    [InlineData("obstacle_weeping_willow_mesh", 32, false)]
+    [InlineData("shrub_broom", 32, false)]
+    public void OnlyFullTreeRegionsUseCloseGroups(string meshName, int? tiles, bool expected) =>
+        Assert.Equal(expected, TreeRegions.SupportsCloseGroups(meshName, tiles));
+
     [Fact]
     public void CloseTreeRegionsFollowTileBoundariesAndReusedSlots()
     {
