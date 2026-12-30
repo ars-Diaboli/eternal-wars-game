@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from struct import pack, unpack_from
 import subprocess
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
 import numpy as np
@@ -112,6 +113,14 @@ def fit_skeleton(data):
 
 def guard(source):
     """Reduce a detailed GLB from this exporter, keeping its entire animated rig."""
+    with TemporaryDirectory() as directory:
+        draft = Path(directory) / 'guard.glb'
+        draft.write_bytes(reduce_skin(source, 'draft')[0])
+        return reduce_skin(draft, 'map')
+
+
+def reduce_skin(source, tier):
+    """Reduce a fitted source once, before sampling motion. Never trim a shipped skin again."""
     data = source.read_bytes()
     end = 20 + unpack_from('<I', data, 12)[0]
     scene = json.loads(data[20:end])
@@ -128,16 +137,26 @@ def guard(source):
 
     # Keep indices into the original attribute streams. A straight shaft can
     # end in a collinear triangle after reduction, so drop it before packing.
-    command = ['node', Path(__file__).with_name('guard_mesh.mjs'), source]
+    command = ['node', Path(__file__).with_name('guard_mesh.mjs'), source, tier]
     faces = np.frombuffer(subprocess.check_output(command), '<u4').reshape(-1, 3)
     a, b, c = values(attrs['POSITION'])[faces].astype(float).transpose(1, 0, 2)
     faces = faces[np.any(np.cross(b-a, c-a), axis=1)]
-    if not 0 < len(faces) <= 10000:
-        raise ValueError(f'{source}: invalid guard triangle count {len(faces)}')
+    original = scene['accessors'][primitive['indices']]['count'] // 3
+    limit = 10000 if tier == 'draft' else original * 7 // 10
+    if not 0 < len(faces) <= limit:
+        raise ValueError(f'{source}: {tier} has {len(faces)} triangles, limit {limit}')
     fields = values(attrs['TEXCOORD_0'])[faces, 0]
     if not np.all(fields == fields[:, :1]) or not np.any(abs(fields) % 32 == 3):
         raise ValueError(f'{source}: mixed materials or missing heraldry')
     keep, compact = np.unique(faces.ravel(), return_inverse=True)
+    if tier != 'draft':
+        points = values(attrs['POSITION'])
+        if any(not np.array_equal(op(points, axis=0), op(points[keep], axis=0))
+               for op in (np.min, np.max)):
+            raise ValueError(f'{source}: reduction changed the fitted bounds')
+        finishes = values(attrs['TEXCOORD_0'])[:, 0]
+        if not np.array_equal(np.unique(finishes), np.unique(finishes[keep])):
+            raise ValueError(f'{source}: reduction lost a surface finish')
     joints, weights = values(attrs['JOINTS_0']), values(attrs['WEIGHTS_0'])
     if not np.array_equal(np.unique(joints[weights > 0]), np.unique(joints[keep][weights[keep] > 0])):
         raise ValueError(f'{source}: reduction lost an animated joint')
@@ -146,7 +165,7 @@ def guard(source):
     buf = Buffer()
     for i, acc in enumerate(scene['accessors']):
         if i == primitive['indices']:
-            buf.store(compact, '<u2')
+            buf.store(compact, '<u2' if len(keep) < 65536 else '<u4')
         elif i in attrs.values():
             buf.store(values(i)[keep], 'u1' if i == attrs['JOINTS_0'] else '<f4', bounds='min' in acc)
         else:

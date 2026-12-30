@@ -5,6 +5,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { MeshoptSimplifier as meshopt } from 'meshoptimizer/simplifier';
 
 const source = process.argv[2];
+const tier = process.argv[3];
+assert(['draft', 'combat', 'map'].includes(tier));
 const bytes = readFileSync(source);
 const end = 20 + bytes.readUInt32LE(12);
 const scene = JSON.parse(bytes.subarray(20, end));
@@ -27,6 +29,7 @@ const uv = read(attributes.TEXCOORD_1), field = read(attributes.TEXCOORD_0);
 const faces = read(indices);
 const count = xyz.length / 3;
 const style = i => Math.abs(field[2*i]) % 32;
+const skeletalDragon = tier === 'map' && ['bone-dragon', 'ghost-dragon'].includes(scene.meshes[0].name);
 
 // Score each connected piece in its own scale. Emphasise eyes, fangs,
 // hands, weapons and heraldry without changing the exported positions.
@@ -66,6 +69,11 @@ function metricPositions() {
         if (head && paint === 0 && small) scale = 2.45;
         if (paint === 3) scale = small ? 6.8 : 1.55;
         if (paint === 2) scale = head && small ? 6 : 1.5;
+        if (skeletalDragon) {
+            // Sparse knuckles and vertebrae need their own error scale.
+            if (kind === 'Primary') scale = small ? 5 : 2;
+            if (head) scale *= .75;
+        }
         size[j] = Math.max(size[j], scale);
     }
     const metric = xyz.slice();
@@ -74,6 +82,43 @@ function metricPositions() {
         for (let k = 0; k < 3; k++) metric[3*i+k] += (size[j]-1) * (xyz[3*i+k] - xyz[3*j+k]);
     }
     return metric;
+}
+
+// Preserve the full contact patches measured by foot_contacts.py. A change to
+// the median of a fused paw can move the ankle even if the bounds stay fixed.
+function protectContacts(lock) {
+    const metre = scene.nodes[1].translation[1] / .39;
+    const soles = scene.skins[0].joints.map(j =>
+        /^(Shin|Hoof|Hock|Toe|Talon)_/.test(scene.nodes[j].name) ? Infinity : -Infinity);
+    const owner = i => joint[4*i + (weights[4*i+1] > weights[4*i] ? 1 : 0)];
+    for (let i = 0; i < count; ++i) {
+        const j = owner(i);
+        soles[j] = Math.min(soles[j], xyz[3*i+1]);
+    }
+    for (let i = 0; i < count; ++i)
+        if (xyz[3*i+1] <= soles[owner(i)] + .0131 * metre) lock[i] = 1;
+}
+
+// A guard already contains tiny disconnected ornaments. Locking a single
+// vertex still lets the last face using it collapse. Retain the actual face.
+function protectFaces(lock) {
+    const needed = lock.slice();
+    const finishes = new Set(), bones = new Set();
+    for (let i = 0; i < faces.length; i += 3) {
+        let keep = false;
+        for (let k = i; k < i+3; ++k) {
+            const v = faces[k], finish = field[2*v];
+            if (needed[v] || !finishes.has(finish)) keep = true;
+            needed[v] = 0;
+            finishes.add(finish);
+            for (let n = 4*v; n < 4*v+2; ++n) {
+                if (!weights[n]) continue;
+                if (!bones.has(joint[n])) keep = true;
+                bones.add(joint[n]);
+            }
+        }
+        if (keep) lock[faces[i]] = lock[faces[i+1]] = lock[faces[i+2]] = 1;
+    }
 }
 
 function reduce() {
@@ -105,8 +150,23 @@ function reduce() {
         assert(i >= 0, 'Missing heraldry');
         lock[i] = 1;
     }
-    const [result] = meshopt.simplifyWithAttributes(faces, metricPositions(), 3, data, penalty.length, penalty,
-        lock, Math.min(3*9950, faces.length), 1, ['RegularizeLight']);
+    if (tier === 'map') protectFaces(lock);
+    if (skeletalDragon) {
+        const claws = scene.skins[0].joints.map(j => /^(Hoof|Train|Tail)_/.test(scene.nodes[j].name));
+        for (let i = 0; i < count; ++i)
+            if (claws[joint[4*i]]) lock[i] = 1;
+    }
+    if (tier === 'combat') protectContacts(lock);
+    const goal = tier === 'draft' ? Math.min(9950, faces.length / 3) : Math.floor(faces.length * 7 / 30);
+    const metric = metricPositions();
+    const collapse = flags => meshopt.simplifyWithAttributes(faces, metric, 3, data, penalty.length,
+        penalty, lock, goal * 3, 1, flags)[0];
+    let result = collapse(['RegularizeLight']);
+    // The translucent shroud has coincident seams across nearly every edge.
+    // Permit seam collapses only where the ordinary pass cannot reach the cap.
+    // The packer still checks material boundaries, bounds and skin coverage.
+    if (tier === 'map' && result.length > goal * 3)
+        result = collapse(['RegularizeLight', 'Permissive']);
     return new Uint32Array(result);
 }
 

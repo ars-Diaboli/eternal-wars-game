@@ -44,8 +44,14 @@ zoom allow up to 10,000 triangles, including weapons, mounts and wings.
 
 [The reducer](guard_mesh.mjs) collapses edges to original vertex samples.
 It gives extra weight to faces, hands, weapons, fangs and heraldry and retains
-the original two-joint skin weights and both paint channels. Check the lowest
-contact point and the silhouette at travel zoom after importing. The map uses
+the original two-joint skin weights and both paint channels.
+The authoring limits above apply to the fitted sculpture. Export the guard draft
+from that sculpture before reducing combat geometry. The final pass on each
+mesh keeps at most 70% of its input triangles. It protects ground contact patches
+on the combat rig and complete faces at the guard's silhouette extremes.
+Apply it once at build time. Resampling motion does not simplify either mesh.
+
+Check the lowest contact point and the silhouette at travel zoom after importing. The map uses
 the same surface regions as combat, packed into one 16 × 14 atlas of 128 px
 tiles. Each tile contains mip 4 of the corresponding combat sheet, indexed
 by the creature's [primary paint slot](panels.csv). Repack it after any change
@@ -60,6 +66,11 @@ npm install --prefix tools/haven
 python -B tools/haven/generate.py --guards-only --jobs 4
 python -B tools/haven/guard_textures.py
 ```
+
+The guard index packs in `models/actor_lods/guard_*.res` refer to the imported
+guard vertices. If you change vertex order or geometry, rebuild both sets of
+indices against the new Game imports, verify their mesh signatures and check
+the silhouettes at both zoom transitions.
 
 ## Portrait materials
 
