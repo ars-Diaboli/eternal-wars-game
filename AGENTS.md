@@ -22,6 +22,15 @@ HoMM3-like 3D turn-based strategy. Godot 4.8 .NET, C# on .NET 10. Read `docs/tec
 - Model packs, catalog rows and simplified-model checks (`tools/nature-models.py`, `tools/scenery-rows.py`, `tools/simplify-models.py`,
   `tools/compare-models.py`), what lies outside the repository and notes for agents: `docs/technical/development.md`.
 
+## Cleanup before handoff
+- Give each task its own folder under `.shots/` or `.perf/`. Put deliverables in `artifacts/`.
+  After inspecting each run, discard superseded frames, recordings, model copies, exports and caches.
+- Before finishing, including after a failed run, [clean up your own outputs](docs/technical/agent-workflows.md#temporary-files-and-deliverables).
+  Keep requested deliverables, cited evidence and anything needed to resume work. Check remaining sizes
+  and report large leftovers with their paths and reasons.
+- Never sweep a whole shared folder, follow links, or delete work based on age alone. Preserve other
+  tasks, source assets, active worktrees and uncommitted changes.
+
 ## Rules
 - Keep [UI controls compact](docs/design/presentation/controls-and-navigation.md#compact-controls). Prefer clear, recognisable icons and
   images for buttons and controls. Show names and shortcuts in the status bar on hover or focus. During UI reviews,

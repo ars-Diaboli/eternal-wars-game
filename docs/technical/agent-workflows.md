@@ -60,6 +60,25 @@ procedures into their guides, move completed checkboxes to the matching [history
 and update the live handoff once. Keep referenced anchors stable. Reindex and validate on the combined tree.
 Run the combined verification plan and supply its evidence to the invariant reviewer before committing.
 
+## Temporary files and deliverables
+
+Use a unique task directory for captures in `.shots/` and benchmarks in `.perf/`. Record what you create,
+including temporary worktrees. Reuse an output path only within your own task. During a long run, inspect
+each batch and keep only the comparisons needed for the next pass. Remove disposable outputs as you go.
+
+Before handoff or after a failed run, stop your own writers and check the following.
+
+1. Keep final deliverables in `artifacts/` with the files they need to open. Preserve requested versions,
+   baselines, original inputs, unresolved failure cases and evidence linked from a report or conversation.
+   Open the retained result before removing its staging copy.
+2. Remove your superseded galleries and archives, raw frames, movies, test saves, baked model copies,
+   isolated Godot caches, benchmark checkouts and temporary exports. Preserve shared app caches.
+3. Check resolved paths against your task directory and skip links and junctions. Check `git worktree list`
+   for nested checkouts. Remove your temporary worktree with `git worktree remove` only after integration,
+   checking for uncommitted files, unique commits and ignored deliverables. Leave uncertain ownership intact.
+4. Measure what remains in your task directories. Verify retained evidence still opens and mention any
+   large remaining files and their purpose in the handoff. If interrupted, do this when resuming.
+
 ## Claude Code notes
 - **Fan-out agents** (an audit, parallel reviewers) run with `model: opus`: larger models use up the session's limit before the
   agents finish. Keep the count and the briefs tight.

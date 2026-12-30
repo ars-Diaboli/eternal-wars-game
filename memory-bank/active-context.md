@@ -6,6 +6,8 @@
 
 - [Campaign hero classes](../docs/content/hero-roster.md#conflux) (ADR-864). Keep future campaign entries aligned with the mounted figures in ADR-845.
 
+- [Task cleanup](../docs/technical/agent-workflows.md#temporary-files-and-deliverables) (ADR-865). Check retained output sizes during visual and performance reviews.
+
 - [Scenery camera updates](../docs/technical/geometry.md#map-pilot-levels) (ADR-862). Profile shadow visibility separately from LOD selection during dense map pans.
 
 - [Opaque scenery surfaces](../docs/technical/geometry.md#opaque-scenery-surfaces) (ADR-861). Check low-sun shadows on mirrored branches when changing face tests.

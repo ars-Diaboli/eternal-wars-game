@@ -29,6 +29,7 @@
 | [235](#adr-235-the-godot-check-of-what-adr-148-had-not-seen-resurrection-the-intel-spells-the-ais-battle-magic-a-hand-set-guild-spell-a-dug-hole-meteor-showers-rubble-adr-148-adr-177-2026-11-19) | The Godot check of what ADR-148 had not seen: Resurrection, the intel spells, the AI's battle magic, a hand-set guild spell, a dug hole, Meteor Shower's rubble (ADR-148, ADR-177, 2026-11-19) | done |
 | [498](#adr-498-release-builds-a-commit-exported-for-windows-x64-in-a-worktree-of-its-own-after-the-tests-with-a-launch-check-2026-12-05) | Release builds: a commit exported for Windows x64 in a worktree of its own, after the tests, with a launch check (2026-12-05) | implemented |
 | [559](#adr-559-the-design-comparison-is-with-homm5-and-olden-era-not-homm3-departuresmd-sets-each-system-beside-both-and-keeps-open-twists-owner-cont-4-adr-008-adr-116-2026-12-13) | The design comparison is with HoMM5 and Olden Era, not HoMM3: departures.md sets each system beside both and keeps open twists (owner, CONT-4, ADR-008, ADR-116, 2026-12-13) | accepted |
+| [865](#adr-865-agents-clean-up-their-own-temporary-outputs-before-handoff-2026-12-30) | Agents clean up their own temporary outputs before handoff (2026-12-30) | implemented |
 
 
 ### ADR-034: Scope: slice towns, platforms, modding, tooling, random-map features
@@ -735,3 +736,13 @@ systems should depart from HoMM3?") in `open-questions.md`: "revise that doc, dr
 - **Not taken**: no rule of either game is adopted by this ADR; the page names them only as reference points, and every design stays our
   own. [missing-mechanics.md](../../docs/design/missing-mechanics.md) stays the list of what other games have and we lack (it still
   speaks of HoMM3 with HotA and HoMM5); the overview's and `docs/README.md`'s line for departures.md follows the new title.
+
+### ADR-865: Agents clean up their own temporary outputs before handoff (2026-12-30)
+
+**Status**: implemented
+
+Repeated visual reviews and benchmark runs left hundreds of gigabytes of intermediate files beside
+active checkouts and deliverables. The agent running the task knows which outputs have been replaced
+and which support a handoff. Assign cleanup to that agent during iteration and before handoff.
+Shared folders and concurrent worktrees make a blanket age cutoff unsafe.
+See [temporary files and deliverables](../../docs/technical/agent-workflows.md#temporary-files-and-deliverables).

@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-865**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-866**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -20,7 +20,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 29 |
 | [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 83 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 22 |
-| [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
+| [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 24 |
 | [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 61 |
 | [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 21 |
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 21 |
@@ -898,3 +898,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [862](presentation-rendering.md#adr-862-index-shown-scenery-batches-for-camera-updates-2026-12-30) | presentation-rendering | Index shown scenery batches for camera updates (2026-12-30) | implemented |
 | [863](presentation-assets.md#adr-863-recruit-specific-adventure-dwellings-and-adjacent-visits-2026-12-30) | presentation-assets | Recruit-specific adventure dwellings and adjacent visits (2026-12-30) | implemented |
 | [864](heroes.md#adr-864-conflux-uses-magic-heroes-and-dragon-utopia-uses-might-heroes-2026-12-30) | heroes | Conflux uses Magic heroes and Dragon Utopia uses Might heroes (2026-12-30) | implemented |
+| [865](project-and-scope.md#adr-865-agents-clean-up-their-own-temporary-outputs-before-handoff-2026-12-30) | project-and-scope | Agents clean up their own temporary outputs before handoff (2026-12-30) | implemented |

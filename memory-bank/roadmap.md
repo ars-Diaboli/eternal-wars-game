@@ -397,6 +397,8 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 
 ## Development tools
 
+- [x] [Clean up temporary outputs before handoff](../docs/technical/agent-workflows.md#temporary-files-and-deliverables) (ADR-865).
+
 [Delivery history](completed/tooling.md)
 
 ## Decided, to build
