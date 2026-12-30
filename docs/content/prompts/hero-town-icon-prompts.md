@@ -531,9 +531,10 @@ above level, the whole face clearly seen: a lean hunter in his forties with a na
 and a short grizzled beard, frost-reddened skin, a white fur hood; 2 Kasimir Lode, facing the viewer, the head tilted slightly: a
 portly dwarf in his fifties with a round jowly face, a small pursed mouth, a forked grey beard bound with gold rings and shrewd little
 eyes, rosy skin, a balding head, a heavy black fur coat and a gold chain of office; 3 Raziya, turned slightly to the left: a female
-djinn, a young ageless air spirit with a long fierce face, high sharp cheekbones, a narrow nose and glowing storm-grey eyes without
-whites, smooth faintly glowing storm-grey-blue skin, long black hair streaming upward as if in a wind, a royal-blue silk vest edged in
-gold, a broken gold chain round the neck; 4 Dorian Quill, in three-quarter view facing right, eyes on the viewer: a sharp-eyed man in
+djinn, a young ageless air spirit with a long fierce face, high sharp cheekbones, a narrow nose and glowing violet eyes without
+whites, luminous violet-blue skin with fine silver curls at the temple and cheekbone, long black hair streaming upward as if in
+a wind, a royal-blue silk vest edged in gold, a broken gold chain round the neck; 4 Dorian Quill, in three-quarter view facing right,
+eyes on the viewer: a sharp-eyed man in
 his thirties with a lean triangular face, a pencil moustache, an aquiline nose and narrow black eyes, light brown skin, slicked black
 hair, a royal-blue naval coat with a high gold-braided collar
 ```
@@ -573,7 +574,8 @@ cheeks, a short wide nose and bright curious brown eyes, pale skin with a faint 
 gown; 2 Seraphine Lux, in three-quarter view facing left: a composed woman in her forties with a long oval face, a narrow nose, thin
 arched brows and pale ice-blue eyes, very fair skin, straight silver hair to the shoulders, a white ermine collar, a pale-blue rune
 glowing on the brow; 3 Tariq, in three-quarter view facing right: a young ageless male djinn with a long serene face, high arched
-brows, a fine straight nose and calm glowing gold eyes, smooth faintly glowing deep sapphire-blue skin, beardless, a midnight-blue
+brows, a fine straight nose and calm glowing gold eyes, luminous sapphire-blue skin with a fine gold constellation curving
+from the temple to the cheekbone, beardless, a midnight-blue
 turban with a gold star pin, a small gold hourglass amulet; 4 Ivar Marrow, in three-quarter view facing right, the chin lifted only a
 little, eyes just above level, the whole face clearly seen: a severe middle-aged man with a long gaunt face, a sharp widow's peak of
 black hair, a narrow nose and one eye behind a dark-glass monocle, grey pallid skin, a black high-necked coat with steel buttons
@@ -611,15 +613,16 @@ its own equal square cell, centred with about 10 % empty margin, all at the same
 another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons,
 top row left to right, then bottom row: 1 Qadir, in three-quarter view facing left, the chin level: a male djinn, ageless but severe and
 hard rather than pretty, with a long narrow face, a strong hooked nose, heavy straight brows, a hard thin mouth and deep-set eyes
-with a dull pale-ice glow, matte pale icy-blue skin with a dusting of hoarfrost on the brows, beardless, white hair cut close to the
-skull, a tightly wound indigo wool turban, a heavy grey wool coat with a plain collar of white fox fur, a clasp of ice-blue crystal
-at the collar; 2 Sesha, in
+with a bright cyan glow, luminous glacier-blue skin with fine fernlike frost at the temple and cheekbone, a dusting of hoarfrost
+on the brows, beardless, white hair cut close to the skull, a tightly wound indigo wool turban, a heavy grey wool coat
+with a plain collar of white fox fur, a clasp of ice-blue crystal at the collar; 2 Sesha, in
 three-quarter view facing right: a naga, a serpent-woman of the Academy's guard, ageless, with a long perfectly still face that shows
 no feeling at all, high smooth cheekbones, a small straight nose and a thin unmoving mouth, unblinking pale gold eyes with slit
 pupils, super pale bone-white skin with fine white scales at the temples and down the throat, long straight black hair bound high with
 gold rings, a collar of overlapping steel and gold scales; 3 Layth, in three-quarter view facing left, the chin lifted only a little,
 eyes just above level, the whole face clearly seen: a young ageless male djinn with a long bald skull, hollow cheeks, a thin hooked
-nose and deep-set eyes glowing white, smooth faintly glowing deep indigo skin traced with pale-blue runes, beardless, gold rings in
+nose and deep-set eyes glowing lilac-white, iridescent indigo skin traced with luminous pale-blue runes from scalp to neck,
+beardless, gold rings in
 both pointed ears, a charcoal-grey silk collar; 4 Valeska Rune, facing the viewer, the head tilted slightly: a proud woman in her
 fifties with a long angular face, a strong jaw, a high-bridged nose and hooded dark eyes, olive skin, black hair streaked with white
 in a tall coil, a circlet set with rose-red crystal shards, a dark sable collar
@@ -663,8 +666,8 @@ grey-green eyes, fair weathered skin, short dark-brown hair greying at the templ
 travelling coat with a fur collar and a silver rune clasp; 3 Edvard Lunde, looking straight at the viewer: a burly bald dwarf smith in
 his fifties with a heavy brow ridge, a broken nose, a thick black beard tucked into his collar and dark eyes, swarthy skin marked by
 small burn scars, a brown leather smith's collar; 4 Nadia, turned slightly to the left: a young female djinn with a narrow elfin face,
-a sharp chin, large glowing dark-blue eyes without whites and thick straight brows, smooth faintly glowing sky-blue skin, long black
-hair in a single braid, a royal-blue high-collared jacket
+a sharp chin, glowing sapphire eyes without whites and thick straight brows, luminous sky-blue skin with fine cyan filigree
+above the brow and across the cheekbone, long black hair in a single braid, a royal-blue high-collared jacket
 ```
 
 | # | File |
@@ -1757,8 +1760,9 @@ looking straight at the viewer: an earth elemental of packed dark brown earth an
 head merging straight into lumpy hunched shoulders, no neck and no human anatomy, two faint amber glowing hollows for eyes, its
 outline rough and crumbling, a little loose soil trickling from it, no rocks and no moss, an amber crystal glowing in the chest, a
 crude collar of rough bronze sunk into the clay; 2 Zephra, in three-quarter view facing left: a female djinn, a young ageless air
-spirit with a narrow elfin face, high sharp cheekbones, a small straight nose and full lips, smooth faintly glowing pale-blue skin,
-glowing pale-blue eyes without whites, small pointed ears, long silver-white hair streaming upward as if in a gale, a high collar of
+spirit with a narrow elfin face, high sharp cheekbones, a small straight nose and full lips, pearlescent aqua skin with fine
+silver wind patterns swirling around the temples, glowing cyan-white eyes, small pointed ears, long silver-white hair
+streaming upward as if in a gale, a high collar of
 grey silk and silver; 3 Ignar, in three-quarter view facing right, the head turned to the viewer: a fire elemental, a head and broad
 shoulders made entirely of bright living flame, yellow, orange and gold fire with a white-hot heart, no dark tones and no charred
 core, a head of licking flames with no face, only two white-hot hollows for eyes, a gold crystal blazing at the chest, a collar of
