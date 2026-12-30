@@ -396,13 +396,17 @@ The static guard audit covers the portrait relief library. Check the skinned fil
 the [roster preview](../../tools/haven/README.md#rebuild-and-review) and both adventure guard fixtures.
 
 The [actor tool](../../tools/actor-lod.gd) checks every imported guard and the pinned rider
-signatures. After importing the game, run these from the repository root in PowerShell.
+signatures. A stale guard warning can mean the app still has an older skinned scene from
+`shared/scenes/battle/<faction>/<creature>.glb`. Refresh that app's imports before rebuilding
+any packs. The similarly named `models/creatures/guard_*.glb` files are static meshes.
+Run these from the repository root in PowerShell, substituting the affected app if needed.
 To check regenerated riders too, append `res://shared/models/actor_lods` and the directory
 containing `hero_mage.res` and `hero_warrior.res` to the verify command.
 
 ```powershell
-& $env:GODOT --headless --path src/Apps/EternalWars.Game --script "$PWD/tools/test_actor_lod.gd"
-& $env:GODOT --headless --path src/Apps/EternalWars.Game --script "$PWD/tools/actor-lod.gd" -- verify
+& $env:GODOT --headless --audio-driver Dummy --path src/Apps/EternalWars.Game --import
+& $env:GODOT --headless --audio-driver Dummy --path src/Apps/EternalWars.Game --script "$PWD/tools/test_actor_lod.gd"
+& $env:GODOT --headless --audio-driver Dummy --path src/Apps/EternalWars.Game --script "$PWD/tools/actor-lod.gd" -- verify
 ```
 
 The reviewed resources are the source. Use `-- export <levels>` to unpack the triangle lists

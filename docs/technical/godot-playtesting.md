@@ -30,6 +30,8 @@ the script under Movie Maker and saves frames to `.shots/<scenario>/` (`-Only` t
   Engine errors, unhandled exceptions, nonzero exits and leaked-object or RID warnings also fail the run (ADR-566), as does a text-table
   key or an unfilled `{argument}` on a visible control, menu or 3D label: `ShownKeys` looks every five frames (ADR-756). It does not see
   text that a control draws itself.
+  A stale actor LOD also fails the run, even when the original mesh still renders. Reimport the affected
+  app and [verify its actor packs](geometry.md#map-pilot-levels) before changing any index buffers.
   On Windows and Linux each scenario keeps Godot's user data, including the Vulkan cache, in its own `engine-data/`.
   For intermittent loading problems repeat the same mix with the original worker count and capture stacks before the timeout.
 - The game stops playback before a fixed frame limit so the audio mixer can release its streams. For sound checks

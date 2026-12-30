@@ -1764,7 +1764,14 @@ $run = {
     }
 
     # By case: a warning's backtrace has frames such as godot_variant_call_error, which are not errors.
-    $errors = @($log -split "`n" | Where-Object { $_ -cmatch 'ERROR|Unhandled exception|Exception:|WARNING: .* (?:was|were) leaked\b' })
+    $lines = $log -split "`n"
+    $errors = @($lines -cmatch 'ERROR|Unhandled exception|Exception:|WARNING: .* (?:was|were) leaked\b')
+    # A guard can still render and log its bone count after falling back to the uncut mesh.
+    $staleActors = @($lines -cmatch '^WARNING: Stale actor LOD for ')
+    if ($staleActors) {
+        $errors += $staleActors
+        $errors += "Refresh the app's imports with & `$env:GODOT --headless --audio-driver Dummy --path src/Apps/$($scenario.App) --import, then verify with tools/actor-lod.gd."
+    }
     $errors += @(& "$using:root/tools/check-render-device.ps1" -Log $log -Adapter $using:adapter)
     # A click missing its square can otherwise pass without firing a shot or casting a spell.
     if ($null -eq $using:Seed -and $scenario.ExpectedLog -and !$log.Contains($scenario.ExpectedLog)) {
