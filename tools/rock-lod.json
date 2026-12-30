@@ -1,0 +1,30 @@
+{
+  "scenery_rock_small_rock": {
+    "signature": "1a768e173ac9a1b2b413744b17db81647ff56f4eba4d62979b974b37131f0aa9",
+    "levels": [
+      {"target":626,"error":0.09,"ground_height":0.02,"pins":[122,126,130,157,158,179,198,217,218,270,275,277,306,324,330,366,370,372,376,393,460,495,502,506,524]},
+      {"target":375,"pins":[16,22,24,34,42,54,77,81,90,92,94,107,122,141,153,157,160,168,169,181,197,199,218,250,252,255,276,281,306,317,322,369,371,373,374,405,409,425,440,441,457,464,496,508,510,513,514,515,518,531,554,563,564,565,575,581,582,583,593],"error":0.09}
+    ]
+  },
+  "scenery_rock_medium_rock": {
+    "signature": "976a9fbc5457a97c09e192939193ef27e92dbafc0275e2d5a17322743697ebac",
+    "levels": [
+      {"target":3596,"error":0.04,"ground_fraction":0.03,"pins":[]},
+      {"use_catalog":true,"triangles":2120}
+    ]
+  },
+  "scenery_rock_large_rock": {
+    "signature": "0913b84f64b004a1c9e9dc8daa82461b214cd892914c08b1ac79d38cbb6f8319",
+    "levels": [
+      {"target":4800,"error":0.09,"ground_height":0.02,"pins":[]},
+      {"target":2880,"error":0.09,"ground_height":0.02,"pins":[361,664,1157,1159,2032,2048,2075,2333,2456,2458,3773,3785,3786,3793,4153,4155,4157,4162,4175,4559,4561]}
+    ]
+  },
+  "scenery_rock_huge_rock": {
+    "signature": "c0eed7a2fce9b146532f1c73462cd60a5105c2d531c71f2a4ab2a16202b599a8",
+    "levels": [
+      {"target":8396,"error":0.04,"ground_fraction":0.03,"pins":[]},
+      {"use_catalog":true,"triangles":3498}
+    ]
+  }
+}

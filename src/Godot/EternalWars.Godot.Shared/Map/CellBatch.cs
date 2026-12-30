@@ -42,7 +42,8 @@ internal sealed class CellBatch
         _rise = rise;
         _winter = winter;
         var lodBias = bounds is null ? SceneryLod.BiasOf(mesh) : 0f;
-        if (lodBias > 0f)
+        // A skinned guard already has its own animated material and motion bounds.
+        if (lodBias > 0f && !guard)
         {
             // A single material can ride on the batch without duplicating any vertex or index buffers.
             if (finish is null && mesh.GetSurfaceCount() == 1)

@@ -8,6 +8,10 @@ internal static class SceneryLod
 {
     private const string Bias = "scenery_lod_bias";
     internal const string ShadowWood = "imported_wood_lods";
+    private static readonly string[] MeshStreams = ["vertex_data", "attribute_data", "index_data"];
+    private static readonly string[] GuardStreams = [.. MeshStreams, "skin_data"];
+    // Rider colours depend on the owner. The geometry and index order identify the two shapes.
+    private static readonly string[] RiderStreams = ["vertex_data", "index_data"];
 
     // Resolve once per cached model, before mirroring. Only the explicit experiment uses smaller groups.
     public static int RegionTiles(Mesh source)
@@ -66,13 +70,36 @@ internal static class SceneryLod
         return ResourceLoader.Exists(levels) ? levels : null;
     }
 
+    internal static string? ActorLevels(string key)
+    {
+        if (LaunchArguments.ImportedSceneryLods || LaunchArguments.PilotSceneryLods) return null;
+        var path = $"res://shared/models/actor_lods/{key}.res";
+        return ResourceLoader.Exists(path) ? path : null;
+    }
+
+    // Actors use the same vertices and skin for colour and depth. Never replace
+    // the imported mesh used by the battle scene or its automatic LODs (ADR-842).
+    internal static ArrayMesh PrepareActor(ArrayMesh source, Resource levels, bool skinned)
+    {
+        var side = levels.GetMeta("side", 0f).AsSingle();
+        if (side > 0f && float.IsFinite(side) &&
+            WithLevels(source, levels, "main", skinned ? GuardStreams : RiderStreams) is { } copy)
+        {
+            copy.SetMeta(Bias, side / 150f);
+            return copy;
+        }
+
+        GD.PushWarning($"Stale actor LOD for {levels.ResourcePath}. Keeping the original mesh.");
+        return source;
+    }
+
     // Work on a private copy once per loaded model. Reimports can reorder the vertices
     // without changing their count, so reject both sets if either fingerprint changed.
     public static Mesh Prepare(string path, Mesh mesh, Resource levels)
     {
         var side = levels.GetMeta("side", PilotSide(path.GetFile())).AsSingle();
         if (side > 0f && float.IsFinite(side) && mesh is ArrayMesh { ShadowMesh: { } shadow } source
-            && WithLevels(source, levels, "main") is { } copy && WithLevels(shadow, levels, "shadow") is { } depth)
+            && WithLevels(source, levels, "main", MeshStreams) is { } copy && WithLevels(shadow, levels, "shadow", MeshStreams) is { } depth)
         {
             copy.ShadowMesh = depth;
             copy.SetMeta(Bias, side / 150f);
@@ -90,10 +117,10 @@ internal static class SceneryLod
         return mesh;
     }
 
-    private static ArrayMesh? WithLevels(ArrayMesh source, Resource levels, string role)
+    private static ArrayMesh? WithLevels(ArrayMesh source, Resource levels, string role, string[] streams)
     {
-        var surfaces = source.Get("_surfaces").AsGodotArray();
-        var cuts = levels.GetMeta(role + "_levels").AsGodotArray();
+        using var surfaces = source.Get("_surfaces").AsGodotArray();
+        using var cuts = levels.GetMeta(role + "_levels").AsGodotArray();
         if (cuts.Count != surfaces.Count)
         {
             return null;
@@ -102,8 +129,8 @@ internal static class SceneryLod
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         for (var i = 0; i < surfaces.Count; i++)
         {
-            var surface = surfaces[i].AsGodotDictionary();
-            foreach (var key in new[] { "vertex_data", "attribute_data", "index_data" })
+            using var surface = surfaces[i].AsGodotDictionary();
+            foreach (var key in streams)
             {
                 if (surface.TryGetValue(key, out var stream))
                 {

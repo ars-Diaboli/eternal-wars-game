@@ -112,7 +112,9 @@ public partial class HeroView : Node3D
         SetProcess(false);
         Place(OnGround(hero.Position), hero.Position.Level);
         var color = Palette.ForPlayer(context.State, hero.Owner);
-        _body = FigureMesh.Build(PlaceholderFigure.Hero(hero.Class), FigureScale, color, color.Lightened(0.25f), rider: true);
+        var rider = new RiderFigure { Name = "Figure", Scale = Vector3.One * FigureScale };
+        rider.Bind(hero.Class, color);
+        _body = rider;
         _body.Position = new Vector3(0, BodyHeight, 0);
         _body.RotationDegrees = new Vector3(0, RestingTurn, 0);
         AddChild(_body);

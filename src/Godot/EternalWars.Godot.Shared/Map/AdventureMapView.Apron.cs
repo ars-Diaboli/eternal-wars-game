@@ -38,14 +38,43 @@ public partial class AdventureMapView
         {
             BuildCliffs();
         }
-        else if (_cliffs.Mesh is { } old)
+        else
         {
-            _cliffs.Mesh = null;
-            old.Dispose();
+            TrimCliffs(0);
         }
     }
 
-    private void BuildCliffs() => Replace(_cliffs, MapCliffs.Build(_rim, _map!.Width, _map.Height, MapSpace.WaterY(_level), _material));
+    private void BuildCliffs()
+    {
+        var index = 0;
+        foreach (var mesh in MapCliffs.Build(_rim, _map!.Width, _map.Height, MapSpace.WaterY(_level), _material))
+        {
+            if (index == _cliffs.GetChildCount())
+            {
+                _cliffs.AddChild(new MeshInstance3D
+                {
+                    Name = $"Section{index}",
+                    CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                    ExtraCullMargin = 0.5f,
+                });
+            }
+
+            Replace(_cliffs.GetChild<MeshInstance3D>(index++), mesh);
+        }
+
+        TrimCliffs(index);
+    }
+
+    private void TrimCliffs(int count)
+    {
+        for (var i = _cliffs.GetChildCount() - 1; i >= count; i--)
+        {
+            var section = _cliffs.GetChild<MeshInstance3D>(i);
+            Replace(section, null);
+            _cliffs.RemoveChild(section);
+            section.QueueFree();
+        }
+    }
 
     private (GroundSurface Shown, GroundSurface? Caster) ApronSurfaces()
     {

@@ -13,11 +13,17 @@ from scipy.ndimage import binary_dilation, minimum_filter
 from artifact_solids import workshops
 from conifer_lod import CONIFERS, leaf_levels
 from cover_geometry import FIT as COVER
+from cover_lod import PROFILES as COVER_PROFILES, cover_levels
+from deadtree_lod import PROFILES as DEADTREE_PROFILES, deadtree_levels
 from geometry_levels import retained_levels, select_cuts
 from landmarks import WEATHERED_MODELS
 from obstacle_fit import CARVINGS, GROVE, OBSTACLES, WEATHERED_PROPS
 from megalith_landscapes import MODELS as MEGALITHS
 from object_finishes import IRONWORK, SLOTS
+from object_lod import PROFILES as OBJECT_PROFILES, object_levels
+from rock_lod import PROFILES as ROCK_PROFILES, rock_levels
+from scenery_lod import PROFILES as SCENERY_PROFILES, scenery_levels
+from tree_lod import PROFILES as TREE_PROFILES, SHRUB_PROFILES, shrub_levels, tree_levels
 
 builder = importlib.import_module("geometry-simplify")
 SOLID_ARTIFACTS = {"object_artifact_" + name for name in workshops()}
@@ -575,6 +581,58 @@ def branch_pair(surface, side, simplify, fixed, pins):
 
 def build(job):
     path, library, complete, misses = job
+    data = json.loads(path.read_text(encoding="utf-8"))
+    surfaces = data["surfaces"]
+    side = equivalent_side(surfaces, guard=path.stem.startswith("guard_"))
+    scripted = path.stem in DEADTREE_PROFILES or path.stem in COVER_PROFILES
+    simplify = None if scripted else builder.load_simplifier(library)
+    centre = None
+    if misses:
+        points = np.vstack([np.asarray(s["positions"]).reshape(-1, 3) for s in surfaces])
+        centre = (points.min(axis=0) + points.max(axis=0)) / 2
+    if path.stem in COVER_PROFILES:
+        if misses:
+            raise ValueError(f"{path.stem}: review cover-lod.json before applying new silhouette constraints")
+        cuts, totals = cover_levels(path, data)
+        rejected = 0
+    elif path.stem in ROCK_PROFILES:
+        if misses:
+            raise ValueError(f"{path.stem}: review rock-lod.json before applying new silhouette constraints")
+        cuts, totals = select_cuts(surfaces, *rock_levels(
+            path, data, side, simplify, catalog_levels, atlas_locks, screen))
+        rejected = 0
+    elif path.stem in SCENERY_PROFILES or path.stem in OBJECT_PROFILES:
+        profile = OBJECT_PROFILES.get(path.stem)
+
+        def original_levels():
+            # A retained band must use the original catalog pass in either CLI mode.
+            return catalog_levels(path, [s.copy() for s in surfaces], side, simplify,
+                                  misses is not None or bool(profile and profile.get("complete")), misses, centre)[0]
+
+        rebuild = object_levels if profile else scenery_levels
+        cuts, totals = rebuild(path, data, simplify, original_levels)
+        rejected = 0
+    elif path.stem in DEADTREE_PROFILES:
+        if misses:
+            raise ValueError(f"{path.stem}: review deadtree-lod.json before applying new silhouette constraints")
+        cuts, totals = select_cuts(surfaces, *deadtree_levels(path, data))
+        rejected = 0
+    elif path.stem in TREE_PROFILES or path.stem in SHRUB_PROFILES:
+        extra = [projection_locks(s, side, centre, misses) for s in surfaces] if misses else None
+        if path.stem in SHRUB_PROFILES:
+            cuts, totals = shrub_levels(path, data, simplify, extra)
+        else:
+            cuts, totals = tree_levels(path, data, side, simplify, extra)
+        cuts, totals = select_cuts(surfaces, cuts, totals)
+        rejected = 0
+    else:
+        cuts, totals, rejected = catalog_levels(path, surfaces, side, simplify, complete, misses, centre)
+    output = {"signature": data["signature"], "side": side, "surfaces": cuts}
+    path.with_suffix(".lod.json").write_text(json.dumps(output, separators=(",", ":")), encoding="utf-8")
+    return [path.stem, side, *totals, cuts.count([]), rejected]
+
+
+def catalog_levels(path, surfaces, side, simplify, complete, misses, centre):
     pool = path.stem.startswith(("scenery_lake_", "scenery_pond_", "scenery_mire_"))
     habitat = path.stem in OBSTACLES and path.stem != "obstacle_bald_cypress"
     # Keep the existing woodland and wetland switches reproducible (ADR-783).
@@ -597,13 +655,6 @@ def build(job):
     artifact = path.stem in SOLID_ARTIFACTS
     ironwork = path.stem in IRONWORK
     complete |= grove or path.stem in WEATHERED_PROPS or fitted_cover or landscape or pickup or artifact or ironwork
-    simplify = builder.load_simplifier(library)
-    data = json.loads(path.read_text(encoding="utf-8"))
-    surfaces = data["surfaces"]
-    side = equivalent_side(surfaces, guard=path.stem.startswith("guard_"))
-    if misses:
-        points = np.vstack([np.asarray(s["positions"]).reshape(-1, 3) for s in surfaces])
-        centre = (points.min(axis=0) + points.max(axis=0)) / 2
     cuts = []
     totals = [0, 0, 0]
     rejected = 0
@@ -689,9 +740,7 @@ def build(job):
             totals[i] += sizes[min(i, len(sizes) - 1)] // 3
     if complete:
         cuts, totals = select_cuts(surfaces, cuts, totals)
-    output = {"signature": data["signature"], "side": side, "surfaces": cuts}
-    path.with_suffix(".lod.json").write_text(json.dumps(output, separators=(",", ":")), encoding="utf-8")
-    return [path.stem, side, *totals, cuts.count([]), rejected]
+    return cuts, totals, rejected
 
 
 def main():
@@ -710,6 +759,10 @@ def main():
             parser.error("--misses requires --complete-pairs")
         with args.misses.open(encoding="utf-8-sig") as stream:
             for row in csv.DictReader(stream):
+                if row["model"] in SCENERY_PROFILES:
+                    parser.error(f"{row['model']}: review scenery-lod.json before applying new constraints")
+                if row["model"] in OBJECT_PROFILES:
+                    parser.error(f"{row['model']}: review object-lod.json before applying new constraints")
                 group = misses.setdefault(row["model"], {})
                 key = int(row["pixels"]), int(row["yaw"])
                 group.setdefault(key, []).append((float(row["x"]), float(row["y"])))

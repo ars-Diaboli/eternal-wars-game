@@ -46,7 +46,7 @@ public partial class AdventureMapView : Node3D
     /// <summary>How far the ground goes on past the map's edge, in tiles: up to the cliff mesh or around the frame.</summary>
     public const int ApronTiles = 1;
 
-    private readonly MeshInstance3D _cliffs = new() { Name = "Cliffs", CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+    private readonly Node3D _cliffs = new() { Name = "Cliffs" };
     private Vector3[] _rim = [];
     private bool _apronDirty;
 
@@ -202,7 +202,7 @@ public partial class AdventureMapView : Node3D
                 RebuildApron();
             }
 
-            if (_cliffs.Visible && _cliffs.Mesh is null)
+            if (_cliffs.Visible && _cliffs.GetChildCount() == 0)
             {
                 BuildCliffs();
             }
@@ -553,7 +553,7 @@ public partial class AdventureMapView : Node3D
         }
 
         ReleasePiece(_apron);
-        Replace(_cliffs, null);
+        TrimCliffs(0);
         _roads?.ReleaseMeshes();
         _rivers?.ReleaseMeshes();
         _water.ReleaseResources();

@@ -66,6 +66,14 @@
 | [774](#adr-774-adventure-model-budgets-by-occupied-cells-2026-12-26) | Adventure model budgets by occupied cells (2026-12-26) | planning trial |
 | [776](#adr-776-editor-frame-rates-during-painting-and-animated-standby-2026-12-26) | Editor frame rates during painting and animated standby (2026-12-26) | implemented |
 | [794](#adr-794-shared-125-percent-ui-scale-at-1600--900-2026-12-27) | Shared 125 percent UI scale at 1600 × 900 (2026-12-27) | implemented |
+| [836](#adr-836-adventure-map-triangle-targets-per-lod-step-2026-12-29) | Adventure map triangle targets per LOD step (2026-12-29) | accepted for authoring and review |
+| [837](#adr-837-reviewed-leaf-card-reductions-for-living-trees-2026-12-29) | Reviewed leaf card reductions for living trees (2026-12-29) | implemented. Supersedes the living-tree foliage restrictions of ADR-720 and ADR-727. |
+| [838](#adr-838-paired-shrub-branch-and-foliage-levels-2026-12-29) | Paired shrub branch and foliage levels (2026-12-29) | implemented. Supersedes the shrub foliage restriction of ADR-720. |
+| [839](#adr-839-outline-preserving-dead-tree-levels-2026-12-30) | Outline-preserving dead tree levels (2026-12-30) | implemented. Extends ADR-720 and ADR-836. |
+| [840](#adr-840-screened-triangle-budgets-for-adventure-scenery-2026-12-30) | Screened triangle budgets for adventure scenery (2026-12-30) | implemented. Extends ADR-836 and ADR-839. |
+| [841](#adr-841-reviewed-reductions-for-adventure-map-interactables-2026-12-30) | Reviewed reductions for adventure map interactables (2026-12-30) | implemented. Extends ADR-836 and ADR-840. |
+| [842](#adr-842-adventure-map-detail-bands-for-mounted-heroes-and-skinned-guards-2026-12-30) | Adventure map detail bands for mounted heroes and skinned guards (2026-12-30) | implemented. Extends ADR-658 and ADR-836. |
+| [843](#adr-843-cull-the-adventure-map-perimeter-in-independent-cliff-sections-2026-12-30) | Cull the adventure map perimeter in independent cliff sections (2026-12-30) | implemented |
 
 ### ADR-453: Code health Phase 4: the question card by one builder per decision with Core's words; the object panel's refusals and texts from Core (ADR-170, ADR-438, 2026-11-30)
 **Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S7, part). Two buttons follow their command's refusal
@@ -354,7 +362,7 @@ ends of the step. The view drops temporary marks when sight or the viewer change
 effects out of game state, saves and movement rules.
 
 ### ADR-647: LOD targets for future models (2026-12-19)
-**Status**: proposed. Extends ADR-643 and ADR-644. Implementation paused.
+**Status**: proposed, triangle shares superseded by ADR-836. Extends ADR-643 and ADR-644. Implementation paused.
 
 The [survey](../../docs/papers/geometry-2026-12-19.md) found that nature obstacles and scenery
 retain nearly all their geometry at travel zoom. Record [screen-size LOD targets](../../docs/technical/geometry.md#lod-targets-for-future-models)
@@ -871,3 +879,90 @@ Supersedes the choices and normalization in ADR-672. At 1600 × 900, scaling by 
 1280 × 720 layout as 1080p at 150 % and 1440p at 200 %. Offer 125 % in both apps when both dimensions
 meet the threshold. Include it when normalizing preferences and preserve the saved choice across resizes.
 Keep the other thresholds, window bounds and HUD fitting rules.
+
+### ADR-836: Adventure map triangle targets per LOD step (2026-12-29)
+
+**Status**: accepted for authoring and review
+
+Supersedes the triangle shares in ADR-647. Dense adventure scenes show modest savings
+at both switches, especially for trees. The owner chose a 40% reduction from each
+preceding level as the current [authoring target](../../docs/technical/geometry.md#lod-targets-for-future-models).
+Apply it to the whole model. Preserve the existing screen-size bands, silhouette checks,
+intake caps and shared geometry allowed by ADR-752.
+
+### ADR-837: Reviewed leaf card reductions for living trees (2026-12-29)
+
+**Status**: implemented. Supersedes the living-tree foliage restrictions of ADR-720 and ADR-727.
+
+Most of the geometry in dense crowns is foliage. The owner approved the three-level tree
+comparison against ADR-836. Allow [reviewed canopy reductions](../../docs/technical/geometry.md#regenerate-the-catalog-buffers)
+on the 49 selected species. Keep the other four on their existing cuts. Protect exposed
+branches and cards when live zooms reveal holes, even if a model then misses its triangle
+target. Preserve the independent shadow selection and camera bands. Shrubs remain a separate trial.
+
+### ADR-838: Paired shrub branch and foliage levels (2026-12-29)
+
+**Status**: implemented. Supersedes the shrub foliage restriction of ADR-720.
+
+The owner approved all 12 shrubs against the whole-model targets in ADR-836. Branch
+reductions alone leave most of the cost in the leaves. Extend ADR-837 to shrubs with
+[independent branch and card choices](../../docs/technical/geometry.md#regenerate-the-catalog-buffers)
+at each reduced level. Keep extra geometry where the silhouette would break at a switch.
+Preserve the full mesh, materials, shadow selection and camera bands.
+
+### ADR-839: Outline-preserving dead tree levels (2026-12-30)
+
+**Status**: implemented. Extends ADR-720 and ADR-836.
+
+The owner approved all 17 dead trees at the whole-model triangle targets. Independent
+reductions lost exposed twigs and left gaps at travel zoom. Use [reviewed edge collapses](../../docs/technical/geometry.md#regenerate-the-catalog-buffers)
+that preserve branch outlines and let the far level build on the middle level.
+Keep the original vertices, bark finishes, fitted bounds and camera bands. Check the
+import signature before replaying the passes and verify the matching depth geometry.
+
+### ADR-840: Screened triangle budgets for adventure scenery (2026-12-30)
+
+**Status**: implemented. Extends ADR-836 and ADR-839.
+
+The owner approved the four shared rocks and extended the triangle targets to all
+non-interactive adventure scenery. A fixed reduction on every surface can break
+shorelines, expose gaps in foliage or erase a useful intermediate level. Apply
+[screened reductions](../../docs/technical/geometry.md#regenerate-the-catalog-buffers)
+across the whole model. Retain cheaper existing bands and keep detail where the
+switch checks require it. Preserve LOD0, fitted bounds, finishes and camera settings.
+Record enough information to reproduce the reviewed main and depth geometry.
+
+### ADR-841: Reviewed reductions for adventure map interactables (2026-12-30)
+
+**Status**: implemented. Extends ADR-836 and ADR-840.
+
+Apply the approved [interactable reductions](../../docs/technical/geometry.md#regenerate-the-catalog-buffers)
+to 310 of the 326 static adventure objects. Keep the existing cuts on the other 16.
+Check the whole model against the triangle targets. An outline can pass even when
+an emblem, inscription or fitting has disappeared. Preserve those details in the
+reviewed cuts and retain cheaper existing levels. Keep the full mesh, the camera
+switches, animations and material bindings intact. The skinned guard and mounted
+hero previews are outside this decision.
+
+### ADR-842: Adventure map detail bands for mounted heroes and skinned guards (2026-12-30)
+
+**Status**: implemented. Extends ADR-658 and ADR-836.
+
+Use the [map detail selector](../../docs/technical/geometry.md#map-pilot-levels) and reviewed
+triangle lists for both mounted hero shapes and every skinned adventure guard. Imported
+guard levels could lose important features when forced, yet the 16-guard camera sample
+stayed at full detail across the normal zoom range. Keep motion, player colours and
+selection cues intact. Reuse the group fit for guards and update individual riders
+during movement even when the camera is stationary. Leave battle assets and global
+renderer thresholds unchanged.
+
+### ADR-843: Cull the adventure map perimeter in independent cliff sections (2026-12-30)
+
+**Status**: implemented
+
+Keep the closed perimeter of ADR-613 and the terrain blend of ADR-630. A single
+bounding box spans the entire map, so interior cameras submit the full rim. Give
+the [cliff sections](../../docs/technical/geometry.md#outer-cliffs) separate bounds
+without changing the original triangles. Compute normals before partitioning
+and keep the same material instances, UV channels and shadow settings. Validate
+corners, switches between map edge styles and replacement after terrain edits.

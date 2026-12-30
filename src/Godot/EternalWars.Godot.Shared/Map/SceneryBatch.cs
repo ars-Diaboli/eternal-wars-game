@@ -64,6 +64,21 @@ internal partial class SceneryBatch : MultiMeshInstance3D
     internal static void SetLodQuality(Viewport viewport, SceneryLodQuality quality) =>
         Views.GetValue(viewport, static view => new View(view)).SetLodQuality(quality);
 
+    internal static void Track(RiderFigure rider) =>
+        Views.GetValue(rider.GetViewport(), static viewport => new View(viewport)).Add(rider);
+
+    internal static void Untrack(RiderFigure rider)
+    {
+        if (Views.TryGetValue(rider.GetViewport(), out var view)) view.Remove(rider);
+    }
+
+    internal static void Refresh(RiderFigure rider)
+    {
+        // A step can move the figure under a stationary camera. Reuse the last
+        // lens and frustum without scheduling an update for every scenery group.
+        if (Views.TryGetValue(rider.GetViewport(), out var view)) view.Refresh(rider);
+    }
+
     // An individually animated guard uses the same camera sample as the fixed batches.
     internal delegate void SelectDetail(Vector3 eye, float projection, float scale, SceneryLodQuality quality);
 
@@ -87,43 +102,20 @@ internal partial class SceneryBatch : MultiMeshInstance3D
         }
     }
 
-    private void Select(Vector3 eye, bool orthographic, float projection, float scale, ReadOnlySpan<Plane> planes, SceneryLodQuality quality)
+    private void Select(in MapLodCamera camera)
     {
         if (_bias == 0 || !_shown)
         {
             return;
         }
 
-        // Match Forward+ on the map's identity batches. The per-copy scale is already in the bias.
-        var distance = orthographic ? 1f : eye.DistanceTo(eye.Clamp(_bounds.Position, _bounds.End));
-        var pixels = distance == 0 ? float.PositiveInfinity : _bias * 150f * projection / distance;
-        // The native renderer still chooses the index buffer. Scale its bias by the same
-        // preference as the hysteresis input.
-        var distanceScale = SceneryDetailBands.ScalePixels(1f, quality);
-        var lodPixels = pixels * distanceScale;
-        var detail = SceneryDetailBands.Select(lodPixels, _detail);
-        // Keep a useful bias for shadow casters outside the view. Start fresh on re-entry.
-        _detail = InView(planes) ? detail : null;
-
-        var bias = _bias * scale * distanceScale * SceneryDetailBands.NativeBias(detail, lodPixels);
+        // On an identity batch the per-copy scale is already in the fitted bias.
+        var bias = camera.Select(_bounds, _bias, 1f, ref _detail);
         if (bias != _applied)
         {
             LodBias = _applied = bias;
             if (CachedShadow is not null) CachedShadow.LodBias = bias;
         }
-    }
-
-    private bool InView(ReadOnlySpan<Plane> planes)
-    {
-        foreach (var plane in planes)
-        {
-            if (plane.IsPointOver(_bounds.GetSupport(-plane.Normal)))
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     // Sample the final camera once after a move, resize, quality change or dirty upload.
@@ -132,8 +124,11 @@ internal partial class SceneryBatch : MultiMeshInstance3D
     {
         private readonly Viewport _viewport;
         private readonly HashSet<SceneryBatch> _batches = [];
+        private readonly HashSet<RiderFigure> _riders = [];
         private readonly HashSet<GroundClutterView> _cover = [];
         private readonly HashSet<SelectDetail> _individuals = [];
+        private readonly Plane[] _planes = new Plane[6];
+        private MapLodCamera _sample;
         private readonly Callable _update;
         private bool _queued;
         private SceneryLodQuality _lodQuality = SceneryLodQuality.Medium;
@@ -155,6 +150,23 @@ internal partial class SceneryBatch : MultiMeshInstance3D
         {
             _batches.Remove(batch);
             ReleaseIfEmpty();
+        }
+
+        public void Add(RiderFigure rider)
+        {
+            _riders.Add(rider);
+            Queue();
+        }
+
+        public void Remove(RiderFigure rider)
+        {
+            _riders.Remove(rider);
+            ReleaseIfEmpty();
+        }
+
+        public void Refresh(RiderFigure rider)
+        {
+            if (!_queued && _sample.Projection > 0) rider.Select(_sample);
         }
 
         public void Add(GroundClutterView cover)
@@ -181,7 +193,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
             ReleaseIfEmpty();
         }
 
-        private bool Empty => _batches.Count == 0 && _cover.Count == 0 && _individuals.Count == 0;
+        private bool Empty => _batches.Count == 0 && _riders.Count == 0 && _cover.Count == 0 && _individuals.Count == 0;
 
         private void ReleaseIfEmpty()
         {
@@ -220,10 +232,9 @@ internal partial class SceneryBatch : MultiMeshInstance3D
 
             var pose = camera.GetCameraTransform();
             var lens = camera.GetCameraProjection();
-            Span<Plane> planes = stackalloc Plane[6];
-            for (var i = 0; i < planes.Length; i++)
+            for (var i = 0; i < _planes.Length; i++)
             {
-                planes[i] = pose * lens.GetProjectionPlane((Projection.Planes)i);
+                _planes[i] = pose * lens.GetProjectionPlane((Projection.Planes)i);
             }
 
             var orthographic = camera.Projection == Camera3D.ProjectionType.Orthogonal;
@@ -231,6 +242,9 @@ internal partial class SceneryBatch : MultiMeshInstance3D
             // Half the render width times P00 works for both perspective and the editor's
             // top-down view. The 4.8 managed GetLodMultiplier doubles orthographic density.
             var projection = _viewport.GetTexture().GetWidth() * scale * 0.5f * lens.X.X;
+            _sample = new MapLodCamera(pose.Origin, orthographic, projection, scale, _planes,
+                SceneryDetailBands.ScalePixels(1f, _lodQuality));
+            foreach (var rider in _riders) rider.Select(_sample);
             foreach (var update in _individuals)
             {
                 update(pose.Origin, projection, scale, _lodQuality);
@@ -243,7 +257,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
 
             foreach (var batch in _batches)
             {
-                batch.Select(pose.Origin, orthographic, projection, scale, planes, _lodQuality);
+                batch.Select(_sample);
             }
         }
     }

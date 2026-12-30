@@ -9,7 +9,9 @@ from unittest.mock import patch
 
 import numpy as np
 from conifer_lod import card_errors, leaf_levels
+from deadtree_lod import PROFILES as DEADTREE_PROFILES, deadtree_levels
 from geometry_locality import Locality
+from tree_lod import PROFILES, SHRUB_PROFILES, card_groups, exposure, operations, shrub_cards, shrub_levels, tree_levels
 
 ORDER = runpy.run_path(str(Path(__file__).with_name("geometry-order.py")))
 SIMPLIFY = runpy.run_path(str(Path(__file__).with_name("geometry-simplify.py")))
@@ -61,6 +63,87 @@ class ConiferTests(unittest.TestCase):
             middle, far = leaf_levels([dict(positions=[0, -100, 0]), leaves], 1)
         self.assertEqual(middle, [0, 5, 4, 0, 1, 5, 6, 11, 10, 6, 7, 11])
         self.assertEqual(far, middle[:6])
+
+
+class TreeCanopyTests(unittest.TestCase):
+    def test_group_disconnected_cards_even_when_triangles_are_interleaved(self):
+        faces = np.array([[0, 3, 2], [4, 7, 6], [0, 1, 3], [4, 5, 7]])
+        cards, groups = card_groups(faces, 8)
+        self.assertEqual(cards, [[0, 2], [1, 3]])
+        np.testing.assert_array_equal(groups, [0, 1, 0, 1])
+
+    def test_exposure_respects_transparent_holes_in_the_upper_card(self):
+        points = np.array([[0., 0, 0], [1, 0, 0], [0, 0, 1]])
+        points = np.vstack([points, points + [0, .01, 0]])
+        faces = np.arange(6).reshape(2, 3)
+        uv = np.array([[.25, .25]] * 3 + [[.75, .25]] * 3)
+        scores = exposure(points, faces, uv, np.array([[True, False]]), 1, np.array([0, 1]))
+        self.assertGreater(scores[0], 0)
+        self.assertEqual(scores[1], 0)
+
+    def test_only_the_known_strip_is_flattened_and_keeps_winding(self):
+        strip = np.array([0, 3, 2, 0, 1, 3, 2, 3, 5, 2, 5, 4])
+        uv = np.array([[0, 1], [1, 1], [0, .5], [1, .5], [0, 0], [1, 0]])
+        choices = operations([strip, strip[::-1]], np.zeros((6, 3)), uv, [0, 0], 1)
+        self.assertEqual([(k, c.tolist()) for _, k, c in choices if c is not None],
+                         [(0, [0, 5, 4, 0, 1, 5])])
+
+    def test_changed_mesh_cannot_reuse_pins(self):
+        with patch.dict(PROFILES, {"tree_test": {"signature": "old"}}):
+            with self.assertRaisesRegex(ValueError, "review tree-lod.json"):
+                tree_levels(Path("tree_test.json"), {"signature": "new"}, 1, None)
+
+
+class ShrubCanopyTests(unittest.TestCase):
+    def setUp(self):
+        strip = [0, 3, 2, 0, 1, 3, 2, 3, 5, 2, 5, 4]
+        self.leaves = dict(indices=strip + [6, 9, 8, 6, 7, 9], positions=[0.] * 30)
+
+    def test_flatten_and_drop_use_first_triangle_and_respect_sample_pins(self):
+        recipe = dict(flatten=[0], drop=[4])
+        self.assertEqual(shrub_cards(self.leaves, recipe), [0, 5, 4, 0, 1, 5])
+        pins = np.zeros(10, dtype=np.uint8)
+        pins[[2, 7]] = 1
+        self.assertEqual(shrub_cards(self.leaves, recipe, pins), self.leaves["indices"])
+
+    def test_reviewed_edits_reject_invalid_card_ids_and_topology(self):
+        for recipe in (dict(drop=[1]), dict(flatten=[4]), dict(drop=[0], flatten=[0]), dict(drop=[0, 4])):
+            with self.subTest(recipe=recipe), self.assertRaises(ValueError):
+                shrub_cards(self.leaves, recipe)
+
+    def test_changed_mesh_cannot_reuse_card_selections(self):
+        with patch.dict(SHRUB_PROFILES, {"shrub_test": {"signature": "old"}}):
+            with self.assertRaisesRegex(ValueError, "review shrub-lod.json"):
+                shrub_levels(Path("shrub_test.json"), {"signature": "new"}, None)
+
+
+class DeadTreeTests(unittest.TestCase):
+    def replay(self, middle, far, signature="current"):
+        # Vertices 0/5 and 1/6 are copies on opposite sides of a bark seam.
+        surface = dict(indices=[1, 2, 0, 0, 2, 3, 5, 3, 4, 4, 7, 8],
+                       positions=[0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, -1, 1, 0,
+                                  0, 0, 0, 1, 0, 0, -2, 1, 0, -1, 2, 0],
+                       uv=[0, 0, .1, 0, .1, 1, .2, 1, .3, 1, 1, 0, .9, 0, .4, 1, .3, .9])
+        profile = dict(signature=signature, levels=[middle, far])
+        with patch.dict(DEADTREE_PROFILES, {"deadtree_test": profile}):
+            return deadtree_levels(Path("deadtree_test.json"), dict(signature="current", surfaces=[surface]))
+
+    def test_signed_corners_wrap_and_far_cut_uses_surviving_faces_in_order(self):
+        cuts, totals = self.replay([[3]], [[-1]])
+        self.assertEqual(totals, [4, 3, 1])
+        self.assertEqual(cuts, [[[1, 2, 3, 6, 3, 4, 4, 7, 8], [4, 7, 8]]])
+
+    def test_two_edges_can_taper_to_the_same_tip_in_one_pass(self):
+        cuts, totals = self.replay([[3]], [[1, -3]])
+        self.assertEqual(totals, [4, 3, 1])
+        self.assertEqual(cuts[0][-1], [4, 7, 8])
+
+    def test_reject_stale_import_and_invalid_or_conflicting_corners(self):
+        with self.assertRaisesRegex(ValueError, "review deadtree-lod.json"):
+            self.replay([[3]], [[-1]], signature="old")
+        for batch in ([0], [13], [3, 7], [3, 1]):
+            with self.subTest(batch=batch), self.assertRaises(ValueError):
+                self.replay([batch], [[-1]])
 
 
 class CatalogTests(unittest.TestCase):

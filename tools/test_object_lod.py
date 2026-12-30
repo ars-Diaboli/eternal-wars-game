@@ -1,0 +1,66 @@
+"""Rebuild individual interactable surfaces and keep the catalog switch contract."""
+from pathlib import Path
+import unittest
+from unittest.mock import Mock, patch
+
+from geometry_levels import retained_levels
+from object_lod import PROFILES, builder, index_digest, object_levels
+from scenery_lod import encode_locks
+
+
+class ObjectLodTests(unittest.TestCase):
+    def setUp(self):
+        self.path = Path("object_sample.json")
+        self.full = [0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5]
+        self.surface = dict(indices=self.full, positions=[0.] * 18)
+        self.data = dict(signature="import", surfaces=[self.surface])
+        self.catalog = Mock(return_value=[[self.full[:9], self.full[:6]]])
+        self.profile = dict(signature="import")
+
+    def rebuild(self):
+        with patch.dict(PROFILES, {self.path.stem: self.profile}):
+            return object_levels(self.path, self.data, None, self.catalog)
+
+    def test_keep_selected_faces_from_distinct_sources_in_order(self):
+        mid = [0, 1, 3, 0, 3, 5]
+        recipe = [2, encode_locks([0, 0, 1, 1, 0, 0]), .004, .007, .015]
+        mix = {"parts": [[recipe, encode_locks([1, 0])], ["full", encode_locks([0, 0, 1, 1])]]}
+        cuts = [[mid[:3] + self.full[6:], self.full[:6]]]
+        self.profile.update(surfaces=[[mix, "catalog2"]], counts=[4, 3, 2], digest=index_digest(cuts))
+        with patch.object(builder, "make_levels", return_value=[mid]) as reduce:
+            self.assertEqual(self.rebuild(), (cuts, [4, 3, 2]))
+            self.assertEqual(reduce.call_args.kwargs["target_triangles"], 2)
+            self.assertEqual(reduce.call_args.kwargs["pinned"].tolist(), [0, 0, 1, 1, 0, 0])
+        self.catalog.assert_called_once_with()
+
+    def test_protected_and_single_cut_surfaces_count_at_both_switches(self):
+        self.data["surfaces"] += [self.surface, self.surface]
+        cuts = [[], [self.full[:9]], [self.full, self.full[:6]]]
+        self.catalog.return_value *= 3
+        self.profile.update(surfaces=[[], ["catalog1"], ["full", "catalog2"]], counts=[12, 11, 9],
+                            digest=index_digest(cuts))
+        self.assertEqual(self.rebuild(), (cuts, [12, 11, 9]))
+        self.catalog.assert_called_once_with()
+
+    def test_changed_import_or_reordered_faces_need_review(self):
+        self.data["signature"] = "changed"
+        with self.assertRaisesRegex(ValueError, "changed import"):
+            self.rebuild()
+        self.catalog.assert_not_called()
+        self.data["signature"] = "import"
+        self.profile.update(surfaces=[["catalog1", "catalog2"]], counts=[4, 3, 2],
+                            digest=index_digest(self.catalog.return_value))
+        self.catalog.return_value[0][1].reverse()
+        with self.assertRaisesRegex(ValueError, "regenerated cuts"):
+            self.rebuild()
+
+    def test_profiles_only_apply_to_objects_and_retain_useful_steps(self):
+        for key, profile in PROFILES.items():
+            with self.subTest(model=key):
+                self.assertTrue(key.startswith("object_"))
+                self.assertEqual(retained_levels(*profile["counts"]), (0, 1, 2))
+                self.assertTrue(all(len(s) <= 2 for s in profile["surfaces"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

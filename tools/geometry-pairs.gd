@@ -58,7 +58,7 @@ func review():
             push_error("Invalid pack for " + name)
             quit(1)
             return
-        var mesh := load_mesh(paths[name])
+        var mesh := grove_materials(load_mesh(paths[name]), name)
         var levels := load(args[0].path_join(name + ".res"))
         var expected := PackedInt32Array()
         if -1 not in columns:

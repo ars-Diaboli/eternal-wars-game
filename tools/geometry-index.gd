@@ -43,6 +43,12 @@ func _initialize():
         var stem := args[1].path_join(model.get_file())
         if args[0] == "export":
             export_mesh(mesh, stem)
+            # Keep alpha separate from the geometry fingerprint and the packed levels.
+            if model.begins_with("nature/tree_") and mesh.get_surface_count() == 2:
+                if not export_leaves(mesh, stem):
+                    push_error("Could not export foliage for " + model)
+                    quit(1)
+                    return
         elif args[0] == "pack" and not pack(mesh, stem):
             push_error("Could not pack " + stem)
             quit(1)
@@ -222,6 +228,30 @@ func check_paint(paint: Texture2D, side: int, mipmaps := true) -> bool:
         return false
     var image := paint.get_image()
     return image != null and image.has_mipmaps() == mipmaps
+
+# Some grove models get their materials from the shared finish library at runtime.
+func grove_materials(mesh: ArrayMesh, name: String) -> ArrayMesh:
+    if name not in ["tree_norway_maple", "tree_pedunculate_oak", "shrub_black_elder", "shrub_common_hazel"]:
+        return mesh
+    var copy := mesh.duplicate() as ArrayMesh
+    var finish := "res://shared/models/materials/finishes/" + name.substr(name.find("_") + 1)
+    copy.surface_set_material(0, load(finish + "_bark.tres"))
+    copy.surface_set_material(1, load(finish + "_leaves.tres"))
+    return copy
+
+func export_leaves(mesh: ArrayMesh, stem: String) -> bool:
+    var painted := grove_materials(mesh, stem.get_file())
+    var leaves := painted.surface_get_material(1) as BaseMaterial3D
+    if not leaves or not leaves.albedo_texture:
+        return false
+    if painted != mesh:
+        # The finish library retains the source PNG for these external cutouts.
+        return DirAccess.copy_absolute(ProjectSettings.globalize_path(leaves.albedo_texture.resource_path), stem + ".leaves.png") == OK
+    var image := leaves.albedo_texture.get_image()
+    if not image or (image.is_compressed() and image.decompress() != OK):
+        return false
+    image.convert(Image.FORMAT_RGBA8)
+    return image.save_png(stem + ".leaves.png") == OK
 
 func export_mesh(mesh: ArrayMesh, stem: String):
     var surfaces := []

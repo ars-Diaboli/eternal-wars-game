@@ -10,7 +10,7 @@ internal static class GuardSkin
 {
     private const int Frames = 80;
 
-    public static SceneryModel Create(CreatureDefinition creature, PackedScene scene)
+    public static SceneryModel Create(CreatureDefinition creature, PackedScene scene, Resource? levels)
     {
         var model = CreatureMesh.Read(scene);
         var bounds = model.Mesh.GetAabb();
@@ -25,7 +25,8 @@ internal static class GuardSkin
         finish.SetShaderParameter("heraldry", new Vector3(c.R, c.G, c.B));
         if (OS.IsDebugBuild() && LaunchArguments.AutoInput is not null)
             GD.Print($"Map guard: {creature.Id.Value} {model.Bones.Length} bones {model.Triangles} triangles");
-        return new SceneryModel([(model.Mesh, place)], finish);
+        var mesh = levels is null ? model.Mesh : SceneryLod.PrepareActor(model.Mesh, levels, skinned: true);
+        return new SceneryModel([(mesh, place)], finish);
     }
 
     // Store three affine rows per skin bind. The mesh indexes binds, which may be

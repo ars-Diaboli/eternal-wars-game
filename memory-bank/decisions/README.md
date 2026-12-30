@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-836**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-844**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -26,7 +26,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 94 |
-| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 60 |
+| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 68 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 28 |
 | [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 84 |
 
@@ -869,3 +869,11 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [833](presentation-battle.md#adr-833-use-a-shared-humanoid-reference-for-creature-bind-poses-2026-12-29) | presentation-battle | Use a shared humanoid reference for creature bind poses (2026-12-29) | implemented |
 | [834](presentation-battle.md#adr-834-fit-non-humanoid-creatures-to-body-specific-reference-skeletons-2026-12-30) | presentation-battle | Fit non-humanoid creatures to body-specific reference skeletons (2026-12-30) | implemented |
 | [835](presentation-battle.md#adr-835-fit-creature-movement-to-the-animated-rest-skeleton-2026-12-30) | presentation-battle | Fit creature movement to the animated rest skeleton (2026-12-30) | implemented |
+| [836](presentation-rendering.md#adr-836-adventure-map-triangle-targets-per-lod-step-2026-12-29) | presentation-rendering | Adventure map triangle targets per LOD step (2026-12-29) | accepted for authoring and review |
+| [837](presentation-rendering.md#adr-837-reviewed-leaf-card-reductions-for-living-trees-2026-12-29) | presentation-rendering | Reviewed leaf card reductions for living trees (2026-12-29) | implemented. Supersedes the living-tree foliage restrictions of ADR-720 and ADR-727. |
+| [838](presentation-rendering.md#adr-838-paired-shrub-branch-and-foliage-levels-2026-12-29) | presentation-rendering | Paired shrub branch and foliage levels (2026-12-29) | implemented. Supersedes the shrub foliage restriction of ADR-720. |
+| [839](presentation-rendering.md#adr-839-outline-preserving-dead-tree-levels-2026-12-30) | presentation-rendering | Outline-preserving dead tree levels (2026-12-30) | implemented. Extends ADR-720 and ADR-836. |
+| [840](presentation-rendering.md#adr-840-screened-triangle-budgets-for-adventure-scenery-2026-12-30) | presentation-rendering | Screened triangle budgets for adventure scenery (2026-12-30) | implemented. Extends ADR-836 and ADR-839. |
+| [841](presentation-rendering.md#adr-841-reviewed-reductions-for-adventure-map-interactables-2026-12-30) | presentation-rendering | Reviewed reductions for adventure map interactables (2026-12-30) | implemented. Extends ADR-836 and ADR-840. |
+| [842](presentation-rendering.md#adr-842-adventure-map-detail-bands-for-mounted-heroes-and-skinned-guards-2026-12-30) | presentation-rendering | Adventure map detail bands for mounted heroes and skinned guards (2026-12-30) | implemented. Extends ADR-658 and ADR-836. |
+| [843](presentation-rendering.md#adr-843-cull-the-adventure-map-perimeter-in-independent-cliff-sections-2026-12-30) | presentation-rendering | Cull the adventure map perimeter in independent cliff sections (2026-12-30) | implemented |

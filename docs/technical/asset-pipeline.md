@@ -393,11 +393,12 @@ intake cap again after fitting. The quarter-cell comparison remains advisory.
   SciPy and Pillow. Stage changes to catalogue-bound models with `material-build.py`. The fitted
   dimensions in cells include placement scale. Keep the trunk foot fixed and bend wood and leaf
   bases together. Keep the 0.39 foliage threshold. Dead trees use the broken trunk and root
-  recipes in `snag_trees.py` with their existing bark slots.
+  recipes in `snag_trees.py` with their existing bark slots. Check exposed tips against the
+  [dead tree edge collapses](geometry.md#regenerate-the-catalog-buffers) after shape edits.
 - Rebuild the texture sets and import each app. Bake obstacle, tree, shrub and dead tree levels
-  by model key. Keep the dedicated profile for Eastern Hemlock, Engelmann Spruce and Subalpine Fir
-  and their alternate finishes. For other crowns the builder counts the fixed foliage when
-  choosing two reductions in the wood. Retain the three-heading checks at both switches.
+  by model key. Follow the [reviewed canopy profiles](geometry.md#regenerate-the-catalog-buffers)
+  for living trees and shrubs. Check the three conifers and their alternate finishes in wind.
+  Retain the three-heading checks at both switches.
   Run `test_grove_models.py`, `test_habitat_obstacles.py` and the material tests.
 
 #### Relics, shorelines and village scenery
@@ -746,8 +747,8 @@ See the [package and residency checks](../papers/asset-reuse-production.md#natur
 
 The game and map editor use [189 travel meshes](../../tools/haven/README.md) with the same
 rigs as combat. Every creature has a dedicated battle mesh and 2K material sheet.
-The map prefetches the GLB for each remembered creature. Both graphics presets use its skinned
-mesh, vertex paint and imported detail levels. A missing model keeps the procedural fallback.
+The map prefetches each remembered creature's GLB and [reviewed index buffers](geometry.md#map-pilot-levels).
+Both graphics presets use the same skinned mesh and vertex paint. A missing model keeps the procedural fallback.
 
 [GuardSkin](../../src/Godot/EternalWars.Godot.Shared/Map/GuardSkin.cs) samples the
 [idle poses](../../src/Core/EternalWars.Core.Domain/Presentation/CreatureRest.cs) at each creature’s own tempo into 80 frames of

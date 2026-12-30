@@ -35,8 +35,11 @@ internal sealed partial class SceneryModels
 
     private void IncludeGuard(string id, HashSet<string> paths)
     {
-        if (GuardScene(id) is { } path && !_loaded.ContainsKey(path)) paths.Add(path);
+        if (GuardScene(id) is not { } path || _loaded.ContainsKey(path) || !paths.Add(path)) return;
+        if (GuardLevels(id) is { } levels) paths.Add(levels);
     }
+
+    private static string? GuardLevels(string id) => SceneryLod.ActorLevels("guard_" + id.Replace('.', '_'));
 
     public SceneryModel? MapGuard(CreatureDefinition creature)
     {
@@ -44,7 +47,8 @@ internal sealed partial class SceneryModels
         if (_loaded.TryGetValue(path, out var guard)) return guard;
         if (TakeResource(path) is PackedScene scene)
         {
-            guard = GuardSkin.Create(creature, scene);
+            var levels = GuardLevels(creature.Id.Value) is { } resource ? TakeResource(resource) : null;
+            guard = GuardSkin.Create(creature, scene, levels);
         }
         return _loaded[path] = guard;
     }

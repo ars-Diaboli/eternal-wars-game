@@ -186,8 +186,8 @@ a large landmark can need different levels at the same camera distance.
 | Detail level | Equivalent side | Share of LOD0 triangles | Example with 10,000 at LOD0 |
 |---|---:|---:|---:|
 | LOD0 | Above 150 px | 100% | 10,000 |
-| LOD1 | 45–160 px | 50% | 5,000 |
-| LOD2 | Below 50 px | 25% | 2,500 |
+| LOD1 | 45–160 px | 60% | 6,000 |
+| LOD2 | Below 50 px | 36% | 3,600 |
 | Cull decorative objects only | Below 3 px | 0% | 0 |
 
 Use both overlaps as hysteresis to prevent repeated switches. On first appearance in either
@@ -219,11 +219,11 @@ budget while respecting the hard LOD0 caps.
 | Triangle coverage | Aim for ≥2 px² per triangle |
 | LOD transitions | No noticeable popping |
 | Materials per prop | Ideally 1–2 |
-| LOD reduction per step | 40–60% fewer triangles than the preceding level |
+| LOD reduction per step | 40% fewer triangles than the preceding level, for a 64% reduction from LOD0 to LOD2 (ADR-836) |
 
 Compare silhouettes against the original at the same camera pose and reference resolution.
 Preserve branch tips, canopy density and gaps, entrances, UVs and shading. Check slow zooms in
-both directions for rapid switching. The 100%, 50%, 25% sequence removes 50% at each step.
+both directions for rapid switching.
 
 For **nature obstacles and scenery**, keep **50–70% fewer submitted triangles** as the combined
 stretch goal at 2560 × 1440 and 16 m. Use **30%** as the first pilot checkpoint. Compare the
@@ -297,6 +297,19 @@ all family-specific checks and the original size-band calculation.
    duplicate entry or absent model fails intake. Remove the entry when the model fits the
    ordinary cap. Reassess a replacement before updating its entry.
 
+## Outer cliffs
+
+[MapCliffs](../../src/Godot/EternalWars.Godot.Shared/Map/MapCliffs.cs) builds a continuous
+wall, cap and rock outcrops (ADR-843). Assign each triangle to a 16 × 16 tile section
+by its centre. Retain the shared strip normals, vertex order within each triangle and
+the terrain cap's second UV channel. Each section uses a half-metre culling margin
+and casts no shadow. The renderer can skip distant sections even when the centre
+of the map is visible.
+
+Rebuild the sections when the apron changes. The ornamental frame hides the whole
+rim together. Check the corners and the transitions in `game-map-cliffs`, `game-map-edge`
+and `game-map-frame`. Compare dense interior views separately from the visible edge.
+
 ## Map pilot levels
 
 The [obstacle and scenery catalog](../papers/geometry-catalog-2026-12-20.md) includes the
@@ -309,10 +322,32 @@ Keep these binary Godot resources in Git LFS. They carry up to two reduced trian
 surface and the corresponding shadow indices. Both reuse the imported vertex streams. A changed
 vertex or index fingerprint triggers a warning and leaves that import on its original levels.
 
-The [skinned adventure guards](asset-pipeline.md#skinned-adventure-guards) use the travel mesh and
-its imported levels on both presets. The static model audit and guard index checks cover the
-portrait relief library. Check the skinned files with the [roster preview](../../tools/haven/README.md#rebuild-and-review)
-and both adventure guard fixtures.
+The 189 [skinned adventure guards](asset-pipeline.md#skinned-adventure-guards) and two mounted hero
+shapes use [actor index buffers](../../src/Godot/EternalWars.Godot.Assets/models/actor_lods) on both
+presets (ADR-842). They follow the [same bands and overlap rules](#lod-targets-for-future-models)
+as scenery. Guards share a fitted region including the idle motion envelope. Each rider updates
+its own selection when it moves or turns, using the last camera sample. The renderer applies
+the rider's node scale, while a batch includes the largest instance scale in its fitted bias.
+
+The map applies the cuts on private meshes. Guard fingerprints include the skin stream.
+Rider fingerprints cover geometry and index order so every player colour can share the cuts.
+Missing or stale cuts leave the original mesh in use. Battle meshes keep their own levels.
+The static guard audit covers the portrait relief library. Check the skinned files with
+the [roster preview](../../tools/haven/README.md#rebuild-and-review) and both adventure guard fixtures.
+
+The [actor tool](../../tools/actor-lod.gd) checks every imported guard and the pinned rider
+signatures. After importing the game, run these from the repository root in PowerShell.
+To check regenerated riders too, append `res://shared/models/actor_lods` and the directory
+containing `hero_mage.res` and `hero_warrior.res` to the verify command.
+
+```powershell
+& $env:GODOT --headless --path src/Apps/EternalWars.Game --script "$PWD/tools/test_actor_lod.gd"
+& $env:GODOT --headless --path src/Apps/EternalWars.Game --script "$PWD/tools/actor-lod.gd" -- verify
+```
+
+The reviewed resources are the source. Use `-- export <levels>` to unpack the triangle lists
+for editing and `-- pack <levels> <output>` to rebuild them in a fresh directory. Pass absolute
+paths. Check the result with `-- verify <output>` and review it in play before replacing the originals.
 
 The game and map editor load each copy before applying wind, snow or reversed winding. Each
 [scenery batch](../../src/Godot/EternalWars.Godot.Shared/Map/SceneryBatch.cs) remembers its current
@@ -326,15 +361,17 @@ render width and the horizontal projection coefficient. In perspective divide by
 from the eye to the nearest point of the fitted bounds. In the top-down editor use the orthographic
 projection directly. A large group can hold more detail than one copy near the edge would need.
 
-Visible partitions of a close grove each use their own fitted bounds. Foliage keeps its cutout
-triangles at all three levels. Only the supporting wood changes. Tree shadow meshes retain their
+Visible partitions of a close grove each use their own fitted bounds. Living trees and shrubs with a
+[reviewed canopy](#regenerate-the-catalog-buffers) can simplify both wood and leaf cards.
+Other grove foliage keeps its original cutout triangles. Tree shadow meshes retain their
 independent imported wood cuts, including on mirrored instances. The selector includes the
 pickup motion margin in the distance calculation, matching Forward+. Glass and glowing inlays
 keep their original materials. Procedural glints, facets and fire need no mip selection.
 Mineral paint and relief use the same native filtering as textured timber and stone.
 
-Guards use the projected area after the camera-facing tilt. Protect their front profiles as well
-as the travel and overhead silhouettes. For animated buildings, retain the vertices that encode
+Portrait relief meshes use the projected area after the camera-facing tilt. For skinned guards
+and riders use the same projected area calculation as a static model at rest. Check idle
+poses, weapon tips and pennants at both transitions. For animated buildings, retain the vertices that encode
 machinery motion, portals and glow. Keep mine smoke and heat in separate fog-masked draws with
 broad bounds. The solid model retains matching depth cuts. Fit each ground-cover chunk before
 thinning so changing the visible prefix cannot change its mesh level. The baked cover pack uses
@@ -682,35 +719,92 @@ On the protected scenery meshes, lock positions shared by different UV islands. 
 if a triangle spans more than 0.13 in either texture coordinate and exceeds the original maximum.
 Inspect water and shoreline colours inside the silhouette at both switches.
 
-For the [paired static models](../papers/geometry-pairs-2026-12-21.md), the
-[recipe](../../tools/geometry-pairs.json) names every participating mesh (ADR-735).
+For [paired static models](../papers/geometry-pairs-2026-12-21.md) without a dedicated
+profile, the [recipe](../../tools/geometry-pairs.json) selects meshes for additional passes (ADR-735).
 An empty list requests independent middle and far reductions. Each nonempty entry
 also records the projected size, yaw and pixel centres to protect relative to the
 mesh bounds. Triangle counts must never increase at a switch. Follow the
 [retention thresholds](#lod-targets-for-future-models) when adjacent bands share a mesh.
-Leave cutouts, moving parts and light markers intact. Where multiple disconnected
+Keep moving parts, light markers and cutouts outside the reviewed tree and shrub sets intact. Where multiple disconnected
 parts share a mesh, a middle cut can restore a whole part of a passing far mesh.
 
-For [fitted walkable cover](asset-pipeline.md#walkable-ground-cover), the fitting table opts
-every reworked mesh into the switch checks (ADR-790). Only the extra camera constraints need
-entries in the recipe. A failed far cut can restore individual groups of changed triangles
-that touch the lost pixels. Weld coincident corners when finding these groups, then repeat
-the full comparison against both closer levels before retaining a cut.
+For non-interactive scenery, aim for the [whole-model targets](#lod-targets-for-future-models)
+across all surfaces (ADR-840). Count protected geometry against both budgets. Keep a cheaper
+existing level and preserve useful switches. Leave extra triangles where a reduction would
+damage the silhouette, texture boundaries, water line or ground contact.
+
+- The four [shared rocks](../../tools/rock-lod.json) use separate footprint, outline and
+  seam constraints. Medium and huge rocks keep their cheaper catalog far cuts.
+- [Screened scenery](../../tools/scenery-lod.json) records the source signature, three
+  counts, a recipe per surface and a digest of the accepted index lists. An empty list
+  keeps the original surface. A single cut serves both lower bands. In a pair, `full`
+  reserves LOD0 for the middle band and `catalog` reuses that band's original catalog
+  reduction, including its [camera constraints](../../tools/geometry-pairs.json).
+  Otherwise supply the triangle target and a vertex lock mask, optionally followed by
+  `"fine"` for the tighter geometric error limit. Both cuts start from LOD0.
+  Use [encode_locks](../../tools/scenery_lod.py) on one flag per imported vertex.
+  Review changed indices even if the counts match. Recheck the affected surfaces and
+  update the digest with `index_digest` only after screening.
+- For [fitted walkable cover](asset-pipeline.md#walkable-ground-cover), the
+  [cover recipes](../../tools/cover-lod.json) use the dead tree collapse format below.
+  Keep coincident corners together, preserve ground contact and check both closer
+  bands after a far cut. Unlisted cover uses the catalog checks (ADR-790).
+
+For [static interactables](../../tools/object-lod.json), count all surfaces of each town
+exterior, mine, site, pickup and artifact against the [same targets](#lod-targets-for-future-models)
+(ADR-841). Unlisted models retain the catalog recipe. Keep the gate keys, tablet markings,
+chest hardware and other identifying details visible across switches. Check these with
+the bound materials as well as the silhouette masks.
+
+The [object reducer](../../tools/object_lod.py) checks the imported signature, triangle
+counts and digest of the final indices. As for scenery, an empty list keeps a surface
+intact and a single cut serves both lower bands. A cut can select `full`, `catalog1` or
+`catalog2`. The `complete` flag preserves a catalog retry even without recorded misses.
+For a new reduction, supply the triangle target, vertex lock mask, normal weight, UV
+weight and geometric error limit in that order. A `parts` list combines selected
+triangles from several cuts. Each entry pairs a cut with a mask in that cut's triangle
+order. Use [encode_locks](../../tools/scenery_lod.py) for either type of mask. Review
+parts and regenerate masks if the source order changes.
 
 Run [geometry-pairs.gd](../../tools/geometry-pairs.gd) on the packed results. At
 160 px allow two pixels of silhouette movement and at 50 px allow one. Use the
 three rendered views alongside the nine offline projections. After a source shape
 change, review its stored points against the new bounds and rerun the comparison.
-Horsetail, iron nodules, sea thrift, soft rush and wood chips keep full geometry
-at all texture levels.
+Buttercups, horsetail, soft rush, trailing ivy and wood chips keep full geometry
+at all distances.
 
-Eastern hemlock, subalpine fir and Engelmann spruce use [reviewed canopy cuts](../../tools/conifer_lod.py).
-Count overlapping cards from eight travel angles and overhead. Remove cards with at least five
-layers in front across all sampled pixels at the first cut, three at the second. Collapse a remaining
-two-strip card to its corners only within a 0.4 px displacement allowance including wind.
-Keep the original cards for the independent [shadow calculation](../../src/Core/EternalWars.Core.Domain/Presentation/LeafShadowLod.cs).
-Other cutouts retain full geometry. Run `tools/geometry-baseline.ps1 -RefinementSample` for the
-live camera comparisons, saved distances and additive card counts in still air and opposing gusts.
+For living trees, [tree-lod.json](../../tools/tree-lod.json) selects the reviewed meshes and
+pins vulnerable branch vertices and leaf cards (ADR-837). The [reducer](../../tools/tree_lod.py)
+counts frontmost opaque samples from eight travel directions and overhead. It can flatten a
+two-strip card to its outer corners or drop a lightly exposed card as a unit. Stop at 60% and
+36% of the full model or when the remaining cuts would remove protected detail. Keep LOD0,
+cutout materials and the original cards for the independent
+[shadow calculation](../../src/Core/EternalWars.Core.Domain/Presentation/LeafShadowLod.cs).
+
+For shrubs, [shrub-lod.json](../../tools/shrub-lod.json) specifies two independent cuts
+from LOD0 (ADR-838). Each level sets a wood triangle target, simplification error limit
+and protected wood vertices. The `flatten` and `drop` lists identify each connected leaf card
+by its first triangle. Keep unlisted cards intact. Check sparse tips and gaps from both
+zoom directions before accepting a cut, even when it meets the whole-model target.
+
+Keep the exported `.leaves.png` next to each mesh JSON while baking. Tree and shrub profiles
+take precedence over the generic paired-model recipe. Their signatures identify the imported
+vertex and index order. After a shape change, review the pins and card edits before updating
+the signature. Wood entries are zero-based bark vertex indices. Leaf entries are zero-based
+triangle indices. A tree leaf pin protects its entire connected card.
+Check both switches with the bound finishes and
+run `tools/geometry-baseline.ps1 -WoodlandSample` and `-RefinementSample` for live travel views,
+both zoom directions and the three conifers in still air and opposing gusts.
+
+For dead trees, [deadtree-lod.json](../../tools/deadtree-lod.json) records the approved
+edge collapses for all 17 meshes (ADR-839). The [reducer](../../tools/deadtree_lod.py)
+starts LOD1 from the imported triangles and LOD2 from the surviving LOD1 triangles.
+Each pass uses one-based offsets into the flat index list at the start of that pass.
+A positive entry moves a corner to the next corner of its triangle. A negative entry
+moves it to the previous one. Move coincident vertices together, matching the closest
+UV at the destination, and discard collapsed faces. Preserve the separate branches.
+If the import signature changes or a new silhouette check fails, review the affected
+passes against the new mesh. Recheck the charred oak with `-WoodlandSample`.
 
 ```powershell
 foreach ($family in 'obstacle','scenery','tree','deadtree','shrub','pickup','artifact','guard','mine','site','town','cover','fossil') {
@@ -743,16 +837,16 @@ boundaries. Keep the original pilot ordering experiment separate from these ship
   scenery list for the [fitted relics and rocks](asset-pipeline.md#relics-shorelines-and-village-scenery).
   Verify both explicitly as well as running the family checks.
 
-For woody surfaces the generator also tries a small geometry error limit. If a silhouette fails,
+For woody surfaces without a dedicated profile the generator also tries a small geometry error limit. If a silhouette fails,
 it pins vertices near the mismatched pixels and retries up to three times. It keeps the cheaper
 passing result at the first cut, breaking ties on the second. Run `tools/geometry-baseline.ps1
 -WoodlandSample` for the live tree, shrub and pickup comparisons. The sample holds the shrub
 visible at 40 m to isolate its mesh beyond the normal range fade.
 
-For the [fitted trees and shrubs](asset-pipeline.md#blighted-scenery-burial-grounds-and-trees),
-include fixed leaves in both savings calculations. If ordinary reductions miss a useful step,
-pin local tips along the bark texture and retry the rings below them. The dedicated conifer
-profile still handles its three crowns. Leave the burial ground water and fire surfaces at
+For [fitted trees and shrubs](asset-pipeline.md#blighted-scenery-burial-grounds-and-trees)
+without a reviewed canopy, include fixed leaves in both savings calculations. If ordinary
+reductions miss a useful step, pin local tips along the bark texture and retry the rings below
+them. Leave the burial ground water and fire surfaces at
 full geometry at every distance (ADR-788).
 
 Use `tools/geometry-baseline.ps1 -InteractiveSample` to check two towns, two mines, two

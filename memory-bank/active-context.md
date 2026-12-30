@@ -4,6 +4,11 @@
 
 ## Current work
 
+- [Outer cliffs](../docs/technical/geometry.md#outer-cliffs) (ADR-843). Check corner seams, the ornamental frame switch and camera submission counts after perimeter changes.
+
+- [Map heroes and guards](../docs/technical/geometry.md#map-pilot-levels) (ADR-842). Check both zoom directions and mounted movement after changing a rig or figure. Recheck the actor indices against the travel meshes.
+- [Adventure object LODs](../docs/technical/geometry.md#regenerate-the-catalog-buffers) (ADR-837, ADR-838, ADR-839, ADR-840, ADR-841). Recheck both switches after changing a source mesh. Inspect exposed branches, shorelines, ground cover, gate emblems and inscriptions at travel zoom.
+
 - [School shrines and warcry sites](../docs/design/adventure-map.md#magic) (ADR-825). After footprint edits, check the 24 models at both zooms. Verify random school selection in the editor and the resolved emblem in play.
 - [Guard towers](../docs/papers/gothic-guards/README.md#guard-towers-at-travel-zoom) (ADR-823). Check the shields and book at 15 m with indicators on. Permanent gates keep their rings.
 - [Creatures](../docs/technical/asset-pipeline.md#skinned-adventure-guards) (ADR-819, ADR-824, ADR-831, ADR-833, ADR-834, ADR-835). Compare [fitted motion](../tools/haven/README.md#motion) on both tiers. After changing a rig, remeasure foot contacts, check fast travel against a fixed floor grid and verify weapon grips and release frames. Check the wing flare, trailing limbs and coil clearance from the side and rear. Compare the melee follow-through and the 43 ranged releases at the same frames in both model tiers.

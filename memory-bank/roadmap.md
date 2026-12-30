@@ -180,6 +180,14 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Rework [47 dry scrub and cactus models, nine animal remains, the sapling bank and 68 outcrops and tors](../docs/papers/scrub-remains-rocks/README.md) and review both geometry switches and the game camera (ADR-787).
 - [x] Rework [29 blighted obstacles, 31 burial pieces, 53 living trees, 12 shrubs, 17 dead trees and five fallen timber models](../docs/papers/blight-graves-groves/README.md) and check both geometry switches and eight game camera sites (ADR-788).
 - [x] Rework [26 relics and shoreline obstacles, 12 rural props, 19 rock and mineral formations, 12 large remains and 24 houses and mills](../docs/papers/relics-shores-hamlets/README.md). Check both geometry switches and compare seven sites in play (ADR-789).
+- [x] Cull [outer cliffs](../docs/technical/geometry.md#outer-cliffs) in separate sections while retaining the complete rim (ADR-843).
+- [x] Set [per-step triangle targets](../docs/technical/geometry.md#lod-targets-for-future-models) for adventure map model briefs and reviews (ADR-836).
+- [x] Apply [reviewed living tree reductions](../docs/technical/geometry.md#regenerate-the-catalog-buffers) to 49 species and retain the other four (ADR-837).
+- [x] Apply [reviewed branch and leaf reductions](../docs/technical/geometry.md#regenerate-the-catalog-buffers) to all 12 shrubs (ADR-838).
+- [x] Apply [reviewed branch reductions](../docs/technical/geometry.md#regenerate-the-catalog-buffers) to all 17 dead trees (ADR-839).
+- [x] Screen the remaining [non-interactive adventure scenery](../docs/technical/geometry.md#regenerate-the-catalog-buffers), including shared rocks, obstacles and walkable cover, against both triangle targets (ADR-840).
+- [x] Apply [reviewed interactable reductions](../docs/technical/geometry.md#regenerate-the-catalog-buffers) to town exteriors, mines, sites, pickups and artifacts (ADR-841).
+- [x] Use [adventure map detail bands](../docs/technical/geometry.md#map-pilot-levels) for both mounted hero shapes and the 189 skinned guards (ADR-842).
 - [x] Fit [walkable ground cover](../docs/papers/ground-cover-geometry/README.md) to its projected size. Clear both the historical intake and small-triangle findings and verify all 190 meshes at both switches (ADR-790).
 - [x] Rework [76 volcanic, underground, winter, wetland and woodland models plus 16 faction workshops and villages](../docs/papers/landscape-workshops/README.md). Preserve atlas regions at both distance switches and compare seven sites in play (ADR-791).
 - [x] Review and place [all 54 dryland, cursed and northern scenery models](../docs/papers/frontier-landscapes/README.md) on The Red Canyons, Barrowlands and The Singing Stones. Keep routes and starting conditions intact (ADR-792).

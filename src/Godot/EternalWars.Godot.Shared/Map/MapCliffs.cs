@@ -41,7 +41,7 @@ internal static class MapCliffs
         return rim;
     }
 
-    public static ArrayMesh Build(Vector3[] rim, int width, int height, float sea, Material terrain)
+    public static IEnumerable<ArrayMesh> Build(Vector3[] rim, int width, int height, float sea, Material terrain)
     {
         // Each section shares its vertices with both neighbours. Vary the width
         // over several columns, break individual blocks, then step out into talus.
@@ -130,27 +130,69 @@ internal static class MapCliffs
             }
         }
 
-        using var arrays = new global::Godot.Collections.Array();
-        arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex] = points;
-        arrays[(int)Mesh.ArrayType.Normal] = WallNormals(points, wallRows);
-        arrays[(int)Mesh.ArrayType.TexUV] = uv;
-        arrays[(int)Mesh.ArrayType.Index] = StripIndices(columns, wallRows);
-        var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        var sections = new Dictionary<Vector2I, ArrayMesh>();
         var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/map_cliffs.gdshader") };
         material.SetShaderParameter("rock", GD.Load<Texture2D>("res://shared/textures/terrain/cliff.png"));
-        mesh.SurfaceSetMaterial(0, material);
-        arrays.Clear();
-        arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex] = cap;
-        arrays[(int)Mesh.ArrayType.Normal] = Enumerable.Repeat(Vector3.Up, cap.Length).ToArray();
-        arrays[(int)Mesh.ArrayType.TexUV2] = profile;
-        arrays[(int)Mesh.ArrayType.Index] = StripIndices(columns, capRows);
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-        mesh.SurfaceSetMaterial(1, terrain);
-        outcrops.Append(mesh, material);
-        return mesh;
+        Append(sections, points, WallNormals(points, wallRows), uv, StripIndices(columns, wallRows), material);
+        Append(sections, cap, Enumerable.Repeat(Vector3.Up, cap.Length).ToArray(), profile,
+            StripIndices(columns, capRows), terrain, Mesh.ArrayType.TexUV2);
+        outcrops.AppendTo(sections, material);
+        return sections.Values;
+    }
+
+    // Keep the continuous strip's normals and UVs at every seam. Each triangle
+    // belongs to exactly one section, including at the four corners.
+    private static void Append(Dictionary<Vector2I, ArrayMesh> sections, IReadOnlyList<Vector3> points,
+        IReadOnlyList<Vector3> normals, IReadOnlyList<Vector2> uv, IReadOnlyList<int> indices,
+        Material material, Mesh.ArrayType channel = Mesh.ArrayType.TexUV)
+    {
+        const int tiles = 16;
+        var groups = new Dictionary<Vector2I, List<int>>();
+        for (var i = 0; i < indices.Count; i += 3)
+        {
+            var a = indices[i];
+            var b = indices[i + 1];
+            var c = indices[i + 2];
+            var centre = (points[a] + points[b] + points[c]) / 3f;
+            var cell = new Vector2I(Mathf.FloorToInt(centre.X / tiles), Mathf.FloorToInt(centre.Z / tiles));
+            if (!groups.TryGetValue(cell, out var group)) groups[cell] = group = [];
+            group.Add(a);
+            group.Add(b);
+            group.Add(c);
+        }
+
+        var local = new Dictionary<int, int>();
+        foreach (var (cell, group) in groups)
+        {
+            if (!sections.TryGetValue(cell, out var mesh)) sections[cell] = mesh = new ArrayMesh();
+            local.Clear();
+            var faces = new int[group.Count];
+            for (var i = 0; i < faces.Length; i++)
+            {
+                var vertex = group[i];
+                if (!local.TryGetValue(vertex, out var slot)) local.Add(vertex, slot = local.Count);
+                faces[i] = slot;
+            }
+
+            var positions = new Vector3[local.Count];
+            var directions = new Vector3[local.Count];
+            var coords = new Vector2[local.Count];
+            foreach (var (vertex, slot) in local)
+            {
+                positions[slot] = points[vertex];
+                directions[slot] = normals[vertex];
+                coords[slot] = uv[vertex];
+            }
+
+            using var arrays = new global::Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex] = positions;
+            arrays[(int)Mesh.ArrayType.Normal] = directions;
+            arrays[(int)channel] = coords;
+            arrays[(int)Mesh.ArrayType.Index] = faces;
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, material);
+        }
     }
 
     // Average along the perimeter while retaining the changes of slope at each rock bed.
@@ -230,21 +272,7 @@ internal static class MapCliffs
             }
         }
 
-        public void Append(ArrayMesh mesh, Material material)
-        {
-            if (_points.Count == 0)
-            {
-                return;
-            }
-
-            using var arrays = new global::Godot.Collections.Array();
-            arrays.Resize((int)Mesh.ArrayType.Max);
-            arrays[(int)Mesh.ArrayType.Vertex] = _points.ToArray();
-            arrays[(int)Mesh.ArrayType.Normal] = _normals.ToArray();
-            arrays[(int)Mesh.ArrayType.TexUV] = _uv.ToArray();
-            arrays[(int)Mesh.ArrayType.Index] = _indices.ToArray();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-            mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, material);
-        }
+        public void AppendTo(Dictionary<Vector2I, ArrayMesh> sections, Material material) =>
+            Append(sections, _points, _normals, _uv, _indices, material);
     }
 }
