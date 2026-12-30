@@ -68,6 +68,25 @@ public class ObjectLookTests
         Assert.Null(KnownObject.Live(pickup).Look.Artifact);
     }
 
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1, 1)]
+    [InlineData(2, 2)]
+    [InlineData(3, 3)]
+    [InlineData(int.MaxValue, 3)]
+    public void FortificationIsIndependentOfTheCourtyardInMemoryAndEditor(int level, int expected)
+    {
+        var town = AddTown(Create(Refog, Field), TownIds.Haven, 9, 1, Red);
+        town.SetLevel(BuiltInBuildings.Fort, level);
+        var seen = KnownObject.Of(town);
+        town.SetLevel(BuiltInBuildings.MageGuild, 5);
+        town.SetLevel(BuiltInBuildings.TownHall, 4);
+
+        Assert.Equal(expected, seen.Look.FortLevel);
+        Assert.Equal(expected, KnownObject.Live(town).Look.FortLevel);
+        Assert.Equal(expected, Assert.IsType<Town>(seen.CreatePlaceholder()).Level(BuiltInBuildings.Fort));
+    }
+
     [Fact]
     public void ATownRenamed_OutOfSight_KeepsTheNameItWasSeenWith_AndShowsTheNewOneOnceSeenAgain()
     {

@@ -4,6 +4,8 @@
 
 ## Current work
 
+- [Adventure town exteriors](../docs/technical/asset-pipeline.md#roadside-services-and-town-exteriors) (ADR-858). Rebake after changing a shared building's bounds or a prop's imported levels. Check the gate on slopes, flags at travel zoom and fort upgrades through refog.
+
 - [Town landscapes](../docs/technical/content-authoring.md#town-layouts) (ADR-828, ADR-830, ADR-832). After moving a plot, check entrances at both camera limits and the alternate dwelling choices. Recheck the Bestiary waterline and the Dungeon skyline after terrain edits.
 
 - [Close dead trees](../docs/technical/geometry.md#spatial-groups) (ADR-857). Check both directions across 12 m, including fallen trunks and off-screen casters.

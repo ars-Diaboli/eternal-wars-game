@@ -5,6 +5,7 @@ using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.Visibility;
 
@@ -61,6 +62,9 @@ public sealed record KnownObject(MapObjectId Id, MapObjectDefinition Definition,
         var placeholder = MapObject.Create(Id, Definition, Position).WithOrientation(Orientation);
         switch (placeholder)
         {
+            case Town town:
+                town.SetLevel(BuiltInBuildings.Fort, Look.FortLevel);
+                break;
             case QuestSite site:
                 site.Stage = QuestStage ?? 0;
                 break;

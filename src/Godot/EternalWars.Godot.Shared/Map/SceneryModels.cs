@@ -14,15 +14,15 @@ namespace EternalWars.Godot.Shared.Map;
 /// The scenery's own models (ADR-429): <c>models/scenery/scenery_&lt;kind&gt;_&lt;size&gt;_&lt;family&gt;.glb</c>, the family the ground's
 /// under the piece (<see cref="SceneryFamilies"/>), or the nearest family drawn. A row with no model in any family keeps its stand-in boxes.
 /// Each model is loaded once, as its meshes; the map draws them as instances (<see cref="MapObjectsView"/>). The other objects' models
-/// (ADR-437) are <c>models/objects/object_&lt;id&gt;.glb</c>, the definition's id with its dots as underscores (<c>object_pile_gold.glb</c>),
-/// one for every ground; an object without one keeps its boxes. Each is read from the texture set asked for (<see cref="ModelTextureSets"/>,
-/// ADR-552). Shared scenes select images at load time. Bound scenes use a <c>256/</c> copy where present.
+/// (ADR-437) use <c>models/objects/object_&lt;id&gt;.glb</c> or a fitted town assembly. Shared scenes select images at load time (ADR-552).
 /// </summary>
 /// <param name="textures">The texture set, its pictures' largest side in pixels (the graphics level's, or the editor's preference).</param>
 /// <param name="coverQuality">Walkable plants in flower beds use the same tier as scattered cover.</param>
 internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full, GraphicsQuality? coverQuality = null)
 {
     private readonly Dictionary<SceneryModel, SceneryModel> _details = [];
+    private MapTownDraw? _towns;
+    internal MapTownDraw Towns => _towns ??= new(this);
 
     public const string Folder = "res://shared/models/scenery/";
     internal const string GuardFolder = "res://shared/models/creatures/";
@@ -152,6 +152,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
         _materials.Clear();
         _prepared.Clear();
         _coated.Clear();
+        _towns = null;
     }
 
     public void CollectBatch()
@@ -173,6 +174,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
         var all = drawn.ToList();
         foreach (var known in all.Where(k => k.Definition.Kind != MapObjectKind.Scenery))
         {
+            if (MapTownDraw.Supports(known)) continue;
             if (MapObjectsView.GuardOf(known) is { } guard)
             {
                 IncludeGuard(guard.Value, paths);
@@ -455,7 +457,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     /// The model <paramref name="name"/> of <paramref name="folder"/>: its first file that loads (a light copy not imported yet gives way to the full
     /// file), its meshes made to sway <paramref name="sway"/> (null: as its file name says, the family models').
     /// </summary>
-    private SceneryModel? Load(string folder, string name, float? sway = null, string? variant = null, bool tree = false)
+    internal SceneryModel? Load(string folder, string name, float? sway = null, string? variant = null, bool tree = false)
     {
         var binding = MaterialCatalog.Default.For(variant ?? name);
         if (binding is not null && (binding.Mesh != name || folder != NatureFolder) ||

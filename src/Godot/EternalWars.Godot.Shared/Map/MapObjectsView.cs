@@ -544,7 +544,6 @@ public partial class MapObjectsView : Node3D
 
     private void Add(KnownObject known)
     {
-        var map = _context.State.Map;
         var cells = new List<(CellBatch Batch, int Slot)>();
         var tiles = new List<MapPosition>();
         foreach (var (dx, dy, cell) in known.Footprint.OccupiedCells)
@@ -556,6 +555,25 @@ public partial class MapObjectsView : Node3D
             tiles.Add(tile);
         }
 
+        if (MapTownDraw.Supports(known) &&
+            _scenery.Towns.Draw(known, _context, _regions, _banners, Sites, cells) is { } place)
+        {
+            _yards.RegisterDoor(known, place);
+        }
+        else
+        {
+            AddObject(known, cells, tiles);
+        }
+        Sites.AddInteractions(_context, known, cells);
+        _cells[known.Id] = cells;
+        _tilesOf[known.Id] = tiles;
+        _drawn[known.Id] = known;
+        SetCaption(known);
+    }
+
+    private void AddObject(KnownObject known, List<(CellBatch Batch, int Slot)> cells, List<MapPosition> tiles)
+    {
+        var map = _context.State.Map;
         // The model (PlaceholderModel): every piece is one of a batch; a piece on a tile of the footprint stands on that tile's ground, the rest
         // over the ground of the top-left tile.
         var origin = MapSpace.ToGround(map, known.Position);
@@ -635,12 +653,6 @@ public partial class MapObjectsView : Node3D
         {
             AddBanner(known, model, origin, cells);
         }
-
-        Sites.AddInteractions(_context, known, cells);
-        _cells[known.Id] = cells;
-        _tilesOf[known.Id] = tiles;
-        _drawn[known.Id] = known;
-        SetCaption(known);
     }
 
     private void AddArt(SceneryModel art, Transform3D place, Color tint, List<(CellBatch Batch, int Slot)> cells, bool field = false)

@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-858**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-859**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -26,7 +26,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 21 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 94 |
-| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 78 |
+| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 79 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 29 |
 | [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 86 |
 
@@ -676,9 +676,9 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [640](architecture.md#adr-640-review-boundaries-for-rules-and-views-2026-12-18) | architecture | Review boundaries for rules and views (2026-12-18) | implemented |
 | [641](presentation-world.md#adr-641-spatial-environmental-audio-2026-12-18) | presentation-world | Spatial environmental audio (2026-12-18) | implemented |
 | [642](presentation-interface.md#adr-642-loading-and-screen-transitions-2026-12-18) | presentation-interface | Loading and screen transitions (2026-12-18) | implemented |
-| [643](presentation-rendering.md#adr-643-screen-space-geometry-budgets-2026-12-18) | presentation-rendering | Screen-space geometry budgets (2026-12-18) | implemented |
+| [643](presentation-rendering.md#adr-643-screen-space-geometry-budgets-2026-12-18) | presentation-rendering | Screen-space geometry budgets (2026-12-18) | implemented, superseded in part by ADR-858 |
 | [644](presentation-interface.md#adr-644-reference-resolutions-for-model-generation-2026-12-19) | presentation-interface | Reference resolutions for model generation (2026-12-19) | implemented, briefs superseded by ADR-648 |
-| [645](presentation-rendering.md#adr-645-adventure-map-reactions-2026-12-19) | presentation-rendering | Adventure map reactions (2026-12-19) | implemented |
+| [645](presentation-rendering.md#adr-645-adventure-map-reactions-2026-12-19) | presentation-rendering | Adventure map reactions (2026-12-19) | implemented, superseded in part by ADR-858 |
 | [646](presentation-world.md#adr-646-connected-river-flow-2026-12-19) | presentation-world | Connected river flow (2026-12-19) | implemented |
 | [647](presentation-rendering.md#adr-647-lod-targets-for-future-models-2026-12-19) | presentation-rendering | LOD targets for future models (2026-12-19) | proposed |
 | [648](presentation-rendering.md#adr-648-shared-reference-for-map-readability-2026-12-19) | presentation-rendering | Shared reference for map readability (2026-12-19) | accepted for briefs |
@@ -891,3 +891,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [855](presentation-world.md#adr-855-animate-mounted-heroes-and-add-intermediate-map-detail-2026-12-30) | presentation-world | Animate mounted heroes and add intermediate map detail (2026-12-30) | implemented |
 | [856](presentation-rendering.md#adr-856-group-sites-and-artifacts-in-sixteen-tile-regions-2026-12-30) | presentation-rendering | Group sites and artifacts in sixteen-tile regions (2026-12-30) | implemented |
 | [857](presentation-rendering.md#adr-857-group-dead-trees-in-eight-tile-regions-only-at-close-zoom-2026-12-30) | presentation-rendering | Group dead trees in eight-tile regions only at close zoom (2026-12-30) | implemented |
+| [858](presentation-rendering.md#adr-858-show-remembered-fortifications-on-playable-adventure-towns-2026-12-30) | presentation-rendering | Show remembered fortifications on playable adventure towns (2026-12-30) | implemented |

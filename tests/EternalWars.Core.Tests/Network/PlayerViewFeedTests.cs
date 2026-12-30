@@ -3,9 +3,11 @@ using EternalWars.Core.Domain.AI;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Decisions;
+using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Core.Generation;
 using EternalWars.Core.Network;
@@ -19,6 +21,44 @@ namespace EternalWars.Core.Tests.Network;
 /// </summary>
 public class PlayerViewFeedTests
 {
+    [Fact]
+    public void JoiningAfterRefogShowsOnlyTheLastSeenFortUntilRediscoveryThenTracksConstruction()
+    {
+        var row = new string('.', 30);
+        var options = new GameOptions(FogMode.ShroudWithRefog);
+        var field = new[] { row, row, row, row, "A" + new string('.', 28) + "B", row, row, row, row };
+        var state = Create(options, field);
+        var town = AddTown(state, TownIds.Haven, 9, 1, Red);
+        town.SetLevel(BuiltInBuildings.Fort, 0);
+        state.GetPlayer(Red).Resources = new ResourceSet(Gold: 20_000, Lumber: 50, Ore: 50);
+        var session = Start(state, revealAll: false);
+        var near = new MapPosition(5, 4);
+        Assert.True(session.MoveTo(A, near).Arrived);
+        Assert.True(session.MoveTo(A, new MapPosition(0, 4)).Arrived);
+        session.EndTurn();
+        session.Execute(new BuildCommand(Red, town.Id, BuiltInBuildings.Fort)).ThrowIfRejected();
+        session.EndTurn();
+
+        var feed = new PlayerViewFeed(state, Blue);
+        var bus = new EventBus();
+        var client = GameSession.FollowingHost(Create(options, field), bus);
+        var mirror = new ViewMirror(client.State, client.ViewSink!, Blue, bus);
+        mirror.Apply(feed.First());
+        session.Events.Subscribe<IEvent>(e => feed.Capture(e, []));
+        Assert.Equal(1, state.Memory.Get(Red, town.Id)!.Look.FortLevel);
+        Assert.Equal(0, client.State.Memory.Get(Blue, town.Id)!.Look.FortLevel);
+        Assert.Equal(0, Assert.IsType<Town>(client.State.GetObject(town.Id)).Level(BuiltInBuildings.Fort));
+
+        Assert.True(session.MoveTo(A, near).Arrived);
+        mirror.Apply(Assert.IsType<ViewUpdate>(feed.Next()));
+        Assert.Equal(1, client.State.Memory.Get(Blue, town.Id)!.Look.FortLevel);
+        session.EndTurn();
+        mirror.Apply(Assert.IsType<ViewUpdate>(feed.Next()));
+        session.Execute(new BuildCommand(Red, town.Id, BuiltInBuildings.Fort)).ThrowIfRejected();
+        mirror.Apply(Assert.IsType<ViewUpdate>(feed.Next()));
+        Assert.Equal(2, client.State.Memory.Get(Blue, town.Id)!.Look.FortLevel);
+    }
+
     [Fact]
     public void RefogSendsOneSnapshotThenAppliesTheEntireWalkBeforePublishing()
     {

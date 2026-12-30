@@ -84,6 +84,18 @@ Example briefs for two props that each project to 32 × 28 px at 1440p travel zo
 For either brief, count projected triangle **area strictly below 2 px²** at travel zoom. Include this
 check in review and inspect the silhouette from above and from both turn limits.
 
+### Adventure town assemblies
+
+The eight playable 7 × 7 towns use [four assemblies each](asset-pipeline.md#roadside-services-and-town-exteriors)
+(ADR-858). Count the walls, ground, all five flags and every placed mesh instance at its
+highest available detail. The limit for each assembly is 75% of the corresponding study
+in [the bake tool](../../tools/map-towns/bake.gd). For example, Haven Castle has 493,626
+triangles available. This exception applies only to the 32 complete assemblies.
+Keep the GLB intake limits for the source models, including single-piece town fallbacks.
+At travel zoom inspect the projected area below 2 px², the gateway and the skyline.
+Count the 45 occupied cells for the separate planning estimate. Runtime effects and shadow
+passes belong in the frame measurement.
+
 ### Town screen models
 
 Allow **4,000,000 source triangles per town** for the building models in `models/towns/`
@@ -101,7 +113,7 @@ Smaller buildings follow the table above.
 Use the `town-screen` rows of `dotnet run --file tools/geometry-audit.cs`. They project
 each plot at its layout transform through the town camera at 2560 × 1440, at centre
 and both 25° turn limits. Review the share below 2 px² and check the close view too.
-Adventure town exteriors have their own `town` rows. The cell trial applies only to the map.
+Single-piece adventure town exteriors have their own `town` rows. The cell trial applies only to the map.
 
 Ground, streets, scenery and people also cost time in play. Measure the complete scene
 with [the frame probe](development.md#town-scene-budget), including depth and shadows.

@@ -289,9 +289,14 @@ creatures and buildings, heraldic player colours, iconic map objects).
   starting faction of the owner the viewer last saw. Their flags stay plain when neutral or when the owner
   started without a town. The editor previews the first owned town by id and leaves a random faction unresolved.
   Light or dark stitching contrasts with the cloth and fades at overview distance so the colour remains clear.
-- **Adventure map reactions** (ADR-645). At 4, 8 and 13 permanent building and dwelling levels, a town gains
-  details inside its courtyard. Only the last observed stage appears in fog. Weekly recruitment stock leaves
-  dwellings unchanged. During a witnessed mine capture the old flag lowers, the yard changes hands and the
+- **Adventure towns** (ADR-858). The eight playable towns show Settlement, Fort, Citadel or Castle
+  according to the last fort level seen by the viewer. A faction fence gives way to stronger defences
+  around the entire town. Two of six homes become faction buildings at each upgrade. These landmarks
+  suggest the town's character and do not reveal its building list. Fly the owner's colours and the
+  town's arms on the hall, both rear towers and two hangings beside the recessed, open entrance.
+- **Adventure map reactions** (ADR-645). Single-model fallback towns gain courtyard details at
+  4, 8 and 13 permanent building and dwelling levels. Only the last observed stage appears in fog.
+  Weekly recruitment stock leaves dwellings unchanged. During a witnessed mine capture the old flag lowers, the yard changes hands and the
   new flag rises. A cleared ore mine sheds its boards. Neutral or abandoned mines are dark, still and quiet.
   Riders leave brief hoofprints on snow, stir dust on dry ground and brush nearby vegetation. The viewer must
   see the rider and both ends of a step as it happens. Battle approaches and subtle, fading ground scuffs

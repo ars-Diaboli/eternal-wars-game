@@ -1,4 +1,6 @@
+using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
+using EternalWars.Godot.Shared.Towns;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
@@ -39,11 +41,37 @@ internal sealed partial class SiteEffects(Texture2D? mask, Func<Mesh, Vector3, C
                 continue;
             }
 
-            var mesh = _siteLight ??= LastingEffects.SiteLightMesh(mask);
-            var data = new Color((light.Rgb << 8) | 255u).SrgbToLinear();
-            data.A = (int)light.Motion / 8f;
-            var basis = place.Basis.Scaled(Vector3.One * light.Radius);
-            cells.Add(batch(mesh, at).Add(new Transform3D(basis, at), data));
+            cells.Add(Light(light, place.Basis, at));
         }
+    }
+
+    // The fitted town's braziers are in the perimeter's local coordinates. Stack outlets and
+    // the Inferno grate follow the smithy, which first appears when the fort is built.
+    public void AddTownLights(string faction, Transform3D place, Transform3D? forge, List<(CellBatch Batch, int Slot)> cells)
+    {
+        foreach (var light in SiteLighting.For(BuiltInMapObjects.TownId(faction)))
+        {
+            if (light.Motion == SiteMotion.Lantern)
+            {
+                var at = place * new Vector3(MathF.CopySign(.75f, light.X), .56f, 2.15f);
+                cells.Add(Light(light with { Radius = 1.05f }, place.Basis, at));
+            }
+            else if (light.Motion == SiteMotion.Furnace && forge is { } hearth)
+            {
+                cells.Add(Light(light with { Radius = .65f }, place.Basis, hearth * new Vector3(0, 1.07f, 1.78f)));
+            }
+        }
+
+        if (forge is not { } smithy) return;
+        foreach (var outlet in TownAir.ForgeStacks(faction))
+            cells.Add(Smoke(smithy * outlet));
+    }
+
+    private (CellBatch Batch, int Slot) Light(SiteLight light, Basis basis, Vector3 at)
+    {
+        var mesh = _siteLight ??= LastingEffects.SiteLightMesh(mask);
+        var data = new Color((light.Rgb << 8) | 255u).SrgbToLinear();
+        data.A = (int)light.Motion / 8f;
+        return batch(mesh, at).Add(new Transform3D(basis.Scaled(Vector3.One * light.Radius), at), data);
     }
 }

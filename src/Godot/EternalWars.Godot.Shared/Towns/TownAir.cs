@@ -198,11 +198,9 @@ internal static class TownAir
         Batch(tree, "TownWisps", glow, lights);
     }
 
-    // Outlets in model space from _smith in tools/town_trades.py. One quad
-    // per flue (at most six triangles) follows the built model during construction.
-    internal static void ForgeSmoke(Node3D forge, string town)
-    {
-        ReadOnlySpan<Vector3> stacks = town switch
+    // Outlets in model space from _smith in tools/town_trades.py, shared with the map.
+    internal static Vector3[] ForgeStacks(string town) =>
+        town switch
         {
             TownIds.Haven => [new(.81f, 7.23f, -.72f)],
             TownIds.Academy => [new(1.912f, 7.638f, -1.23f), new(1.059f, 6.859f, -1.34f)],
@@ -214,7 +212,12 @@ internal static class TownAir
             TownIds.Stronghold => [new(-1.12f, 5.25f, -1.226f), new(1.12f, 5.25f, -1.226f)],
             _ => [],
         };
-        if (stacks.IsEmpty) return;
+
+    // One quad per flue (at most six triangles) follows the built model during construction.
+    internal static void ForgeSmoke(Node3D forge, string town)
+    {
+        var stacks = ForgeStacks(town);
+        if (stacks.Length == 0) return;
         var smoke = new List<Patch>(stacks.Length);
         for (int i = 0; i < stacks.Length; i++)
         {

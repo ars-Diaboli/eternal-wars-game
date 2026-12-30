@@ -16,8 +16,8 @@
 | [534](#adr-534-the-terrains-frame-and-the-games-start-steep-ground-alone-casts-the-suns-shadow-the-splat-shader-reads-22-tiles-the-layers-are-built-in-parallel-adr-521-2026-12-12) | The terrain's frame and the game's start: steep ground alone casts the sun's shadow, the splat shader reads 2×2 tiles, the layers are built in parallel (ADR-521, 2026-12-12) | implemented |
 | [558](#adr-558-the-memory-setting-town-layouts-kept-a-faction-where-the-machine-has-room-a-loading-panel-where-it-has-not-owner-town-24-adr-306-adr-308-adr-530-adr-545-2026-12-13) | The memory setting: town layouts kept a faction where the machine has room, a loading panel where it has not (owner, TOWN-24, ADR-306, ADR-308, ADR-530, ADR-545, 2026-12-13) | implemented |
 | [590](#adr-590-editor-hardware-and-material-review-2026-12-17) | Editor hardware and material review (2026-12-17) | accepted |
-| [643](#adr-643-screen-space-geometry-budgets-2026-12-18) | Screen-space geometry budgets (2026-12-18) | implemented |
-| [645](#adr-645-adventure-map-reactions-2026-12-19) | Adventure map reactions (2026-12-19) | implemented |
+| [643](#adr-643-screen-space-geometry-budgets-2026-12-18) | Screen-space geometry budgets (2026-12-18) | implemented, superseded in part by ADR-858 |
+| [645](#adr-645-adventure-map-reactions-2026-12-19) | Adventure map reactions (2026-12-19) | implemented, superseded in part by ADR-858 |
 | [647](#adr-647-lod-targets-for-future-models-2026-12-19) | LOD targets for future models (2026-12-19) | proposed |
 | [648](#adr-648-shared-reference-for-map-readability-2026-12-19) | Shared reference for map readability (2026-12-19) | accepted for briefs |
 | [649](#adr-649-scenery-optimization-pilots-2026-12-19) | Scenery optimization pilots (2026-12-19) | pilot implemented |
@@ -84,6 +84,7 @@
 | [854](#adr-854-draw-roads-and-rivers-in-sixteen-tile-sections-2026-12-30) | Draw roads and rivers in sixteen-tile sections (2026-12-30) | implemented |
 | [856](#adr-856-group-sites-and-artifacts-in-sixteen-tile-regions-2026-12-30) | Group sites and artifacts in sixteen-tile regions (2026-12-30) | implemented |
 | [857](#adr-857-group-dead-trees-in-eight-tile-regions-only-at-close-zoom-2026-12-30) | Group dead trees in eight-tile regions only at close zoom (2026-12-30) | implemented |
+| [858](#adr-858-show-remembered-fortifications-on-playable-adventure-towns-2026-12-30) | Show remembered fortifications on playable adventure towns (2026-12-30) | implemented |
 
 ### ADR-453: Code health Phase 4: the question card by one builder per decision with Core's words; the object panel's refusals and texts from Core (ADR-170, ADR-438, 2026-11-30)
 **Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S7, part). Two buttons follow their command's refusal
@@ -352,7 +353,7 @@ need not stop material work when a matched control shows no reproducible regress
 without changing game budgets or editor correctness and responsiveness checks.
 
 ### ADR-643: Screen-space geometry budgets (2026-12-18)
-**Status**: implemented. Extends ADR-563 and ADR-623.
+**Status**: implemented, superseded in part by ADR-858. Extends ADR-563 and ADR-623.
 
 The [survey](../../docs/papers/geometry-2026-12-18.md) found that some of the smallest props use
 more triangles than whole towns. Project the vertices at their fitted size and bound new geometry by
@@ -362,7 +363,7 @@ Measure imported LODs separately because the renderer may select much simpler ge
 The [intake rules](../../docs/technical/geometry.md) leave the visual error stop and protected silhouettes intact.
 
 ### ADR-645: Adventure map reactions (2026-12-19)
-**Status**: implemented. Resolves REACTION-1.
+**Status**: implemented, superseded in part by ADR-858. Resolves REACTION-1.
 
 Use the last observed construction stage to dress a town's inner courtyard. Weekly stocks leave
 dwellings unchanged. Animate witnessed mine handovers and tie the lamps, equipment and local
@@ -1084,3 +1085,19 @@ dead trees, superseding ADR-656 at close zoom. In 16 close views on Eight Kingdo
 the eight-tile trial saved about 12,350 dead tree triangles for 1.3 additional draws per view.
 At wide zoom it cost about 22 more draws and increased shadow submissions. Keep the
 original wide groups and the dead trees' own shadow behavior at every distance.
+
+### ADR-858: Show remembered fortifications on playable adventure towns (2026-12-30)
+
+**Status**: implemented
+
+Players need to recognize the same town from the road and inside its gates, and to read
+the strength of its defences. Replace the courtyard progression of ADR-645 on the eight
+playable exteriors with [four silhouettes](../../docs/design/presentation/art-direction.md#art-direction)
+selected by the last observed fort level. Keep the existing footprint and ownership rules.
+Use the same snapshot in the editor and over LAN. A scout must rediscover a hidden upgrade.
+
+Reuse the town screen buildings at their original detail and reduce repeated small props
+first. For these 32 assemblies, measure the [entire composition](../../docs/technical/geometry.md#adventure-town-assemblies)
+against three quarters of its original study count. This supersedes the single exterior
+budget of ADR-643 for those assemblies only. Keep the individual asset checks, projected
+triangle review and existing single-model fallbacks. Check silhouettes and gates in play.

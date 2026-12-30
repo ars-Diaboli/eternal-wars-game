@@ -21,7 +21,7 @@ internal sealed class TownFinishes(Node3D layout, string townType)
             string key = lit ? "_town_light" : "_town_" + source.ResourceName;
             if (!layout.HasMeta(key))
             {
-                using var finish = lit ? Light(townType) : Create(source);
+                using var finish = lit ? Light(townType) : Create(source, townType);
                 layout.SetMeta(key, finish);
                 building.SetSurfaceOverrideMaterial(i, finish);
             }
@@ -59,7 +59,7 @@ internal sealed class TownFinishes(Node3D layout, string townType)
         ShadowEnabled = false, ShadowContactShadowsAllow = false,
     };
 
-    private ShaderMaterial Create(StandardMaterial3D source)
+    internal static ShaderMaterial Create(StandardMaterial3D source, string townType)
     {
         using var shader = GD.Load<Shader>("res://shared/shaders/town_building.gdshader");
         var finish = new ShaderMaterial { Shader = shader };

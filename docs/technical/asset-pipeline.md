@@ -34,8 +34,24 @@ python tools/ground-scatter.py .shots/scatter
 
 ### Roadside services and town exteriors
 
+For playable adventure towns (ADR-858), import the game first and run the following
+from the repository root in PowerShell.
+
+```powershell
+& $env:GODOT --headless --path src/Apps/EternalWars.Game --script "$pwd/tools/map-towns/bake.gd"
+dotnet run --file tools/geometry-audit.cs
+```
+
+Append `-- --check` to the Godot command to verify the saved meshes and placements without writing files.
+The bake writes 32 wall meshes with cloth and placements under `models/map-towns/`.
+Its `detail/` folder holds shared reduced props with the original vertex attributes and
+remaining distance levels. The game binds their materials from the source art. Review
+the [assembly counts](geometry.md#adventure-town-assemblies) and check the four stages
+in play at 2560 × 1440. Compare with the same view using the original props, especially
+the snow ledges and tree line. Check both player and neutral flags on the editor map.
+
 Use `tools/site-models.py` with `--group roadside` for the [shared tavern and marketplace](../../tools/site_roadside.py),
-`--group towns` for [ten exteriors](../../tools/site_towns.py) and `--group lodges` for ten dwellings.
+`--group towns` for [ten fallback exteriors](../../tools/site_towns.py) and `--group lodges` for ten dwellings.
 Compare each skyline with [the faction paintings](../content/faction-art.md). Keep the 7 × 7 town
 corners open and the recessed gate clear of courtyard additions. Check both the current adjacent
 approach and the older walk-in entrance on roadside services. Keep gate lights and smoke aligned

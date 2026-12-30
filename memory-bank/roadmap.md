@@ -199,6 +199,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Apply [reviewed branch and leaf reductions](../docs/technical/geometry.md#regenerate-the-catalog-buffers) to all 12 shrubs (ADR-838).
 - [x] Apply [reviewed branch reductions](../docs/technical/geometry.md#regenerate-the-catalog-buffers) to all 17 dead trees (ADR-839).
 - [x] Screen the remaining [non-interactive adventure scenery](../docs/technical/geometry.md#regenerate-the-catalog-buffers), including shared rocks, obstacles and walkable cover, against both triangle targets (ADR-840).
+- [x] Show the last observed fort level and owner on [all 32 adventure town exteriors](../docs/technical/asset-pipeline.md#roadside-services-and-town-exteriors) (ADR-858).
 - [x] Apply [reviewed interactable reductions](../docs/technical/geometry.md#regenerate-the-catalog-buffers) to town exteriors, mines, sites, pickups and artifacts (ADR-841).
 - [x] Use [adventure map detail bands](../docs/technical/geometry.md#map-pilot-levels) for the fallback riders and the 189 skinned guards (ADR-842, ADR-852).
 - [x] Fit [walkable ground cover](../docs/papers/ground-cover-geometry/README.md) to its projected size. Clear both the historical intake and small-triangle findings and verify all 190 meshes at both switches (ADR-790).

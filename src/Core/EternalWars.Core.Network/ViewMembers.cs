@@ -483,6 +483,6 @@ internal static class ViewMembers
         ["Turns.WeekEvent"] = "Kind Creature",
         ["Turns.WeekEventSettings"] = "Enabled SkipWeeks WeeklyFactions MonthlyFactions",
         ["Visibility.KnownObject"] = "Id Definition Position Owner Orientation Look LastSeenDay TeleportTarget QuestStage",
-        ["Visibility.ObjectLook"] = "Creature RandomTier Count Name IsRandom MineGuarded Courtyard Artifact",
+        ["Visibility.ObjectLook"] = "Creature RandomTier Count Name IsRandom MineGuarded Courtyard FortLevel Artifact",
     };
 }

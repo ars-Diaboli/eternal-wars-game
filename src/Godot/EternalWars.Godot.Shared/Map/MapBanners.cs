@@ -22,6 +22,7 @@ internal sealed class MapBanners
     private readonly GameState _state;
     private readonly MapHeraldry _heraldry;
     private ShaderMaterial? _material;
+    private ShaderMaterial? _standards;
     private Mesh? _mesh;
     private IconStyle? _style;
 
@@ -58,6 +59,19 @@ internal sealed class MapBanners
         var pole = top + Vector3.Up * ((rise - depth) / 2);
         var cloth = new Transform3D(Basis.FromScale(Vector3.One * scale), top + new Vector3(Width * scale / 2, 0.04f, 0));
         return (pole, depth + rise, cloth);
+    }
+
+    // Share the same mipmapped charge layers and live icon style with the five town flags.
+    public ShaderMaterial Standards
+    {
+        get
+        {
+            if (_standards is not null) return _standards;
+            _ = Mesh;
+            _standards = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/map_town_flags.gdshader") };
+            _standards.SetShaderParameter("charges", _material!.GetShaderParameter("charges"));
+            return _standards;
+        }
     }
 
     private Mesh CreateMesh()
@@ -120,6 +134,7 @@ internal sealed class MapBanners
             }
 
             _material.SetShaderParameter("charges", charges);
+            _standards?.SetShaderParameter("charges", charges);
             _style = IconLibrary.Icons;
         }
         finally
