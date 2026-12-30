@@ -4,6 +4,7 @@
 
 ## Current work
 
+- [Pile and chest groups](../docs/technical/geometry.md#spatial-groups) (ADR-851). Check pickup visibility, collection and wide-view shadow cost after changing interactive batches.
 - [Ruins and craters](../docs/technical/geometry.md#spatial-groups) (ADR-850). Check dense ruin fields and the cost of wide views when changing scenery batches.
 - [Gentle ground](../docs/technical/geometry.md#ground-terrain) (ADR-849). Check shared edges and path contact after painting and undoing edits on flat terrain.
 - [Close tree regions](../docs/technical/geometry.md#spatial-groups) (ADR-848). Check both zoom directions and off-screen casters on High and Low after changing tree submission.

@@ -484,7 +484,7 @@ public partial class MapObjectsView : Node3D
 
             // Fit only the solid part of a mine. Its detached smoke and heat
             // sheets can travel far outside the model and keep region bounds.
-            var tiles = fitTiles ?? AdaptiveRegion(mesh);
+            var tiles = fitTiles ?? AdaptiveRegion(mesh, known.Definition.Kind);
             var batch = _regions.Batch(look, () => mesh, place.Origin, glow, finish, tiles, model.WinterBatch,
                 contact: contact, site: site);
             if (!isScenery && tiles.HasValue)
@@ -508,8 +508,18 @@ public partial class MapObjectsView : Node3D
         }
     }
 
-    private int? AdaptiveRegion(Mesh mesh) =>
-        SceneryLod.BiasOf(mesh) > 0 ? _context.InteractiveRegionTiles ?? RegionTiles : null;
+    // Scattered pickups otherwise share detail with distant copies across a whole region (ADR-851).
+    private static readonly Dictionary<MapObjectKind, int> InteractiveRegions = new()
+    {
+        [MapObjectKind.ResourcePile] = 8,
+        [MapObjectKind.TreasureChest] = 8,
+    };
+
+    private int? AdaptiveRegion(Mesh mesh, MapObjectKind? kind = null)
+    {
+        var tiles = kind is { } key ? InteractiveRegions.GetValueOrDefault(key, RegionTiles) : RegionTiles;
+        return SceneryLod.BiasOf(mesh) > 0 ? _context.InteractiveRegionTiles ?? tiles : null;
+    }
 
     // Soft contact under feet and roots, including when Low drops the sun shadow.
     private (CellBatch Batch, int Slot) Contact(MapPosition tile, float width)

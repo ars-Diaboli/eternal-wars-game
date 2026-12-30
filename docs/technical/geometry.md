@@ -442,6 +442,10 @@ through every shadow cascade. The shadow maps, mesh assets and sun settings stay
 (ADR-703). For a matched debug control use
 `--geometry-full-batches` to submit the unsplit groups without camera filtering.
 
+In play, group fitted resource piles and treasure chests in 8 × 8 tile regions at every
+zoom (ADR-851). Retain the live bounds, pickup motion margin and projected-size thresholds
+of ADR-720. Detached effects keep their own bounds.
+
 The editor sees through fog. It groups guards, static sites and pickups separately in
 8 × 8 tile regions with conservative motion bounds. Machinery, flames and flags keep
 their own bounds. Editor start-zone plates use 32 × 32 tile groups. In the default
