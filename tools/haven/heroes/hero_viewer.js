@@ -106,6 +106,8 @@ function viewer() {
         in vec3 n;
         in vec3 pigment;
         uniform sampler2D finishMap;
+        uniform sampler2D reliefMap;
+        uniform mat3 basis;
         flat in int kind;
         in vec2 lockUV;
         out vec4 pixel;
@@ -121,6 +123,17 @@ function viewer() {
 
         void main() {
             vec3 N = normalize(gl_FrontFacing ? n : -n);
+            // Reconstruct the UV frame from position derivatives in the orbit copy.
+            vec3 dp = basis*dFdx(localPos), dq = basis*dFdy(localPos);
+            vec2 dx = dFdx(lockUV), dy = dFdy(lockUV);
+            vec3 tangent = (dp*dy.y-dq*dx.y)*sign(dx.x*dy.y-dy.x*dx.y);
+            tangent -= dot(tangent,N)*N;
+            tangent *= inversesqrt(max(1.e-24,dot(tangent,tangent)));
+            vec3 bitangent = cross(N,tangent);
+            bitangent *= sign(dot(bitangent,dq*dx.x-dp*dy.x)*(dx.x*dy.y-dy.x*dx.y));
+            vec2 uv = vec2((float(kind)+lockUV.x)/32.,lockUV.y);
+            vec2 slope = texture(reliefMap,uv).rg*2.-1.;
+            N = normalize(N+tangent*slope.x+bitangent*slope.y);
             vec3 L = normalize(vec3(.92,1.44,1.26));
             vec3 R = reflect(vec3(0.,0.,-1.),N);
             vec3 warm = vec3(1.,.92,.82), cool = vec3(.79,.88,1.);
@@ -134,7 +147,7 @@ function viewer() {
             bool polished = kind == 7 || kind == 10 || kind == 16 || kind == 17;
             bool emblem = kind == 3 || kind == 2;
             vec3 paint = mix(pigment,vec3(value),emblem ? 0. : metal ? .14 : .055);
-            float relief = texture(finishMap,vec2((float(kind)+lockUV.x)/32.,lockUV.y)).r;
+            float relief = texture(finishMap,uv).r;
             paint *= relief;
 
             // Cool skylight and a softer reflection off the warm studio floor.
@@ -183,17 +196,20 @@ function viewer() {
     const vertices = Array.from({length:4},()=>gl.createBuffer()), elements = gl.createBuffer();
     const uniform = key => gl.getUniformLocation(program, key);
     let azimuth, elevation, zoom, radius, count, type, start, panX, panY;
-    const atlas = $('grain');
-    const finish = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D,finish);
-    gl.uniform1i(uniform('finishMap'),0);
-    function uploadGrain() {
-        gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
-        gl.generateMipmap(gl.TEXTURE_2D);
-        draw();
+    for (const [unit,id,name,format] of [[0,'grain','finishMap',gl.SRGB8_ALPHA8],
+                                        [1,'relief','reliefMap',gl.RGBA8]]) {
+        const atlas = $(id), texture = gl.createTexture();
+        gl.uniform1i(uniform(name),unit);
+        function upload() {
+            gl.activeTexture(gl.TEXTURE0+unit);
+            gl.bindTexture(gl.TEXTURE_2D,texture);
+            gl.texImage2D(gl.TEXTURE_2D,0,format,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
+            gl.generateMipmap(gl.TEXTURE_2D);
+            draw();
+        }
+        if (atlas.complete) upload();
+        else atlas.addEventListener('load',upload,{once:true});
     }
-    if (atlas.complete) uploadGrain();
-    else atlas.addEventListener('load',uploadGrain,{once:true});
     function draw() {
         if (!count) return;
         const size = Math.min(1600, Math.round(canvas.clientWidth * devicePixelRatio));

@@ -34,7 +34,7 @@ def _barding(m,neck,demon):
     edge = '988e9d' if demon else 'bba888'
     for s in SIDES:
         for front in (False,True):
-            for level in range(3 if demon else 2):
+            for level in range(3):
                 def flank(u,t,lift):
                     # An ogee arch opens up over the moving shoulder. The
                     # trailing points kick back clear of each fetlock.
@@ -42,6 +42,8 @@ def _barding(m,neck,demon):
                     depth = (1-t)**1.9
                     notch = (abs(sin(tau*u*1.57))**.61)
                     y = (.471 if front else .451)+level*.076+.124*t
+                    if not demon:
+                        y -= .072*(1-t)*(.66+.34*cos(tau*u*3))
                     y += .069*sin(a)+(.054*notch-.098*(1-u)**7)*depth
                     y += .026*(1-notch)**2*t*t
                     scale = (1-max(0.,y-.629)*1.58)*(1-.59*u**6)
@@ -57,9 +59,9 @@ def _barding(m,neck,demon):
                         u = .062+.134*j
                         p = flank(u,.35,-.004)
                         direct = unit((X if front else -X)*cos(u*2.39)+Z*s*sin(u*2.39))
-                        q = p+direct*.023-v(.011,.177+.09*cos(j*1.52)**2)
+                        q = p+direct*.023-v(.011+.031*sin(j*4),.127+.121*cos(j*1.52)**2)
                         ribbon(m,0,[p,p-.084*Y+.004*direct,q+.084*Y,q],
-                               [.029,.063,.042,.005],direct,'b52b3a','360f1d',
+                               [.029,.063,.042,.014+.011*sin(2.1*j)],direct,'882136','360f1d',
                                steps=22,fray=.034,folds=2,piping='6d2535')
         for level in range(4):
             def nape(u,t,lift):
@@ -101,7 +103,7 @@ def _shaffron(m,head,demon):
         if demon:
             path = [v(x,y,z*s) for x,y,z in
                     ((.624,1.001,.05),(.581,1.066,.077),(.525,1.102,.104),
-                     (.46,1.134,.119),(.389,1.151,.131),(.315,1.143,.136))]
+                     (.478,1.132,.119),(.433,1.143,.131),(.394,1.142,.136))]
             inferno_close.horn(m,head,path,[.038,.033,.027,.02,.012,.001],
                                '14121b','453633',ribs=15)
         eye = v(.655,.961,.078*s) if demon else v(.602,.936,.102*s)
@@ -117,7 +119,7 @@ def _shaffron(m,head,demon):
                    '524f59','15131c',METAL,28,0,1,edge)
             curve(m,head,path,(1,6,6,1),edge,METAL,n=9,smooth=5)
         curve(m,head,[eye+v(-.025,.013,.017*s),eye+.021*side,eye+v(.018,-.009,.013*s)],
-              (1,7,1),'ff4613' if demon else '35faff',LIGHT,n=11,smooth=6)
+              (2,10,2),'ff4613' if demon else '35faff',LIGHT,n=11,smooth=6)
         curve(m,head,[eye+v(-.058,.107,-.048*s),eye+v(.041,.032,-.041*s),
                       lower+v(-.043,.089,-.025*s),lower+v(.018,.014,-.034*s)],
               (4,13,9,2),'635c65',METAL,n=12,smooth=5)
@@ -138,13 +140,14 @@ def _mane(m,neck,flame):
                 p+v(-.211,-.014+.022*wave,.081*s),
                 p+v(-.254,-.076+.037*wave,.088*s),
                 p+v(-.293+.037*wave,-.128+.037*wave,.097*s)]
-        if flame and i%6==0:
-            line = [q+v(-.017,.014,.017*s) for q in line]
+        ember = flame and i%11 in (2,7)
+        if ember:
+            line = [q+v(-.009,.008,.011*s) for q in line]
         if not flame:
             line = [q+v(.026,-.036,-.018*s) for q in line]
-        _lock(m,neck,line,[19,22,18,14,12,7,.4],
-              'cb3d0e' if flame and i%6==0 else '29252b',
-              'ff9835' if flame and i%6==0 else '5d5253',i)
+        widths = [6,8,7,5,4,2,.25] if ember else [19,22,18,14,12,7,.4]
+        _lock(m,neck,line,widths,'e54611' if ember else '362e37',
+              'ff891a' if ember else '726366',i)
 
 
 def _courser(m,demon,armour):
@@ -185,13 +188,24 @@ def _courser(m,demon,armour):
         for front in (False,True):
             start = len(m.xyz)
             _stride(m,bones,s,front,coat,False,True)
-            for i in range(start,len(m.xyz)):
-                if m.finish[i][0] != 7:
-                    continue
-                y = m.xyz[i][1]
-                glow = demon and not armour and (y<.011 or .137<y<.151)
-                m.colours[i] = colour('ff6118' if glow else '39323a')
-                m.finish[i] = (METAL,0)
+            hoof = [i for i in range(start,len(m.xyz)) if m.finish[i][0]==7]
+            raised = front and s < 0
+            wall = 0 if raised else 1
+            base = min(m.xyz[i][wall] for i in hoof)
+            for i in hoof:
+                heat = demon and not armour
+                t = (m.xyz[i][wall]-base)/.055
+                light = (.012+.88*np.exp(-6.9*t)+.048*t**3) if heat else 0
+                m.colours[i] = colour('39323a')+light*colour('ff5112')
+                m.finish[i] = (7 if heat else METAL,0)
+            if demon and not armour:
+                # Set the flames on the coronary band, including the raised foot.
+                idx = bones[('Hoof' if front else 'Hock')+('_R' if s>0 else '_L')]
+                for j in range(13):
+                    root = m.xyz[hoof[-32+int(32*j/13)]]
+                    tip = root+v(-.019+.013*sin(2.4*j),.022+.026*cos(j*2.7)**2,.007*sin(j))
+                    curve(m,idx,[root-.013*Y,root,tip+.019*X-.021*Y,tip],
+                          (6,7,3,.3),('a32106','fb5411','b51e08','4a0b06'),LIGHT,n=7,smooth=4)
             if not demon:
                 # Fitted cannon guards end above the fetlock.
                 idx = bones[('Hoof' if front else 'Hock')+('_R' if s>0 else '_L')]
@@ -211,18 +225,18 @@ def _courser(m,demon,armour):
         if not demon:
             for j in range(19):
                 p = v(-.412+.042*j,.62+.026*cos(1.81*j),.149*s)
-                q = p+v(-.092,-.304-.126*sin(1.76*j)**2,.085*s)
-                tatter(m,0,p,q,side,.068,'982535' if armour else '554e50',
-                       '1d1921',.047,.048)
+                q = p+v(-.127+.056*cos(4.17*j),-.232-.171*sin(1.46*j+.6*s)**2,.085*s)
+                tatter(m,0,p,q,side,.065+.019*sin(3.9*j),'781727' if armour else '6b6265',
+                       '28202a',.074,.042)
             curve(m,0,[v(.421,.493),v(.381,.538,.13*s),v(.244,.58,.21*s),
                        v(.093,.68,.172*s)],(24,22,22,15),'504543',7,Y,.52,16,6)
     start = len(m.xyz)
     _brush(m,bones['Tail_C'],'312b30','635550',True)
     if demon:
         x,y,z=np.asarray(m.xyz[start:]).T
-        t = np.clip((.391-y+.049*np.sin(78*x+22*y+12*z))/.239,0.,1.)[:,None]**2
-        m.colours[start:] = list((1-t)*np.asarray(m.colours[start:])+t*colour('ff6212'))
-    _mane(m,neck,demon and armour)
+        t = np.clip((.442-y+.036*np.sin(48*x+22*y+12*z))/.222,0.,1.)[:,None]**2
+        m.colours[start:] = list((1-t)*np.asarray(m.colours[start:])+t*colour('ff6d13'))
+    _mane(m,neck,demon)
     if armour:
         _barding(m,neck,demon)
         _shaffron(m,head,demon)

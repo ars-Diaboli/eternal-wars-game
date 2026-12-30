@@ -16,6 +16,9 @@ def _stride(m, bones, s, front, coat, deer, knight):
     hip = v(.214 if front else -.302, .582 if knight else .541, depth)
     if raised:
         knee, ankle = v(.474,.357,depth), v(.494,.19,depth)
+    elif front and deer:
+        knee = v(.253-.056*s,.304,depth)
+        ankle = v(.197-.108*s,.084,depth)
     elif front:
         knee = v(.231-.066*s,.286,depth)
         ankle = v(.263-.113*s,.101,depth)
@@ -25,7 +28,7 @@ def _stride(m, bones, s, front, coat, deer, knight):
     for bone, center in ((limb,hip),(foot,knee)):
         name, parent, _ = m.joints[bone]
         m.joints[bone] = name,parent,center
-    scale = .757 if deer else 1.11 if knight else 1.026
+    scale = .818 if deer else 1.11 if knight else 1.026
     # Long pastern, rounded fetlock, recessed cannon between knee and heel.
     base = ankle+v(-.061,-.066,0) if raised else ankle+v(.047,-ankle[1],0)
     upper = hip+v(-.022,.135,-.051*s)
@@ -124,22 +127,22 @@ def _brush(m,tail,hair,shade,knight):
     root = v(-.452,.681 if knight else .629)
     for group in range(12):
         a = group*2.39996
-        wind = .052*cos(a*2.27)
+        wind = .084*cos(a*2.27)
         length = .46+.06*cos(a)+(.083 if knight else 0)
         for i in range(6):
             phase = i*2.4+.49*group
             side = .062*sin(a)+.019*sin(phase)
             path = []
             for t in np.linspace(0,1,12):
-                wave = .037*sin(13*t+1.53*cos(a))+.009*cos(17*t+phase)
+                wave = .044*sin(13*t+1.53*cos(a))+.016*cos(17*t+phase)
                 spread = .064*cos(a)+.013*cos(phase)
                 x = -.402*t**.64+(.092+wind)*t**3
-                x += (wave+spread)*sin(2.84*t)+.058*t**4*sin(a)
+                x += (wave+spread)*sin(2.84*t)+.072*t**4*sin(a)
                 y = .076*sin(tau*t)*(1-t)**2-length*t**1.42
                 y += (.027*cos(a)+.017*cos(phase))*t+.026*sin(14*t+cos(a))*t**2
                 z = side*(.39+.78*sin(2.55*t))+.018*sin(9*t+phase)
                 path.append(root+v(x,y,z))
-            radii = [w*(.75+.18*sin(phase)) for w in (25,29,31,31,31,27,24,21,15,9,4,.4)]
+            radii = [w*(.72+.24*sin(phase)) for w in (25,29,30,29,25,22,18,14,9,5,2,.4)]
             _lock(m,tail,path,radii,hair if i else shade,shade if i else hair,phase)
             if i>=3:
                 wisps = [p+v(.014*cos(phase+.49*j),.005,.014*sin(phase+.45*j))
@@ -207,18 +210,19 @@ def _moon_doe(m,bones):
         # Branching ivory crescents with the tips turned in.
         tine=[v(.529,1.113,.034*s),v(.508,1.151,.048*s),v(.478,1.179,.083*s),
               v(.474,1.212,.092*s),v(.501,1.248,.064*s),v(.525,1.261,.039*s)]
-        curve(m,h,tine,(15,13,11,8,4,.8),'ede9ef',METAL,n=20,smooth=6)
+        curve(m,h,tine,(16,15,13,9,5,.8),'eddbc3',METAL,n=20,smooth=6)
         curve(m,h,[tine[1],tine[2]+v(-.026,-.006,.026*s),
               v(.438,1.191,.12*s),v(.439,1.214,.112*s)],(8,7,5,.5),pearl,METAL,n=11,smooth=6)
-    line=[v(.577+.012*cos(a),1.123-.007*cos(a),.019*sin(a)) for a in np.linspace(-2.2,2.2,23)]
-    curve(m,h,line,[.5+4*sin(3.14*i/22) for i in range(23)],'ffe8ac',LIGHT,n=9,smooth=1)
+    line=[v(.586+.013*cos(a)-.004*sin(a)**2,1.116-.015*cos(a),.025*sin(a))
+          for a in np.linspace(-2.2,2.2,23)]
+    curve(m,h,line,[.5+6*sin(3.14*i/22) for i in range(23)],'ffe8ac',LIGHT,n=9,smooth=1)
 
 
 def living(m, kind, retain):
     bones = {joint[0]:i for i,joint in enumerate(m.joints)}
     deer, knight = kind=='doe',kind=='champion'
-    coat = {'doe':'dedff3','spirit':'c1cffb','dapple':'ada9aa'}.get(kind,'f9f3ea')
-    hair,shade = {'dapple':('403d42','655e60'),'spirit':('f6f7ff','cbd5ff')}.get(kind,('f8ebdd','c2ab92'))
+    coat = {'doe':'dedff3','spirit':'acbff7','dapple':'ada9aa'}.get(kind,'fffcfa')
+    hair,shade = {'dapple':('554e51','90888a'),'spirit':('ffffff','dee8ff')}.get(kind,('fffdf8','e9ded1'))
     replace = [i for name,i in bones.items() if name.split('_')[0] in
                ('Foreleg','Haunch','Hoof','Hock','Tail','Ram')]
     owner = np.asarray(m.bones)[:,0]
@@ -305,7 +309,7 @@ def living(m, kind, retain):
                       root+v(.096,.002,.048*side),
                       root+v(.117+.007*cos(a),-.029+.024*cos(a),.039*side)],
                       (9,12,10,7,.2),hair,shade,a)
-        w = .695 if deer else .91
+        w = .739 if deer else .91
         start=len(m.xyz)
         m.loft(neck,coat,[(v(x,y),rx*w,rz*w) for x,y,rx,rz in
             ((.237,.461,.107,.099),(.262,.556,.172,.143),(.273,.635,.18,.15),
@@ -315,13 +319,16 @@ def living(m, kind, retain):
         grid=np.asarray(m.xyz[start:]).reshape(-1,56,3)
         theta=-tau*np.arange(56)/56
         t=np.linspace(0,1,len(grid))[:,None]
+        if deer:
+            grid[:,:,0] -= .046*np.sin(3.14159*t)**2
+            grid[:,:,2] *= 1+.08*np.sin(tau*t)
         cords=np.cos(6*theta+3*t)+.47*np.sin(10*theta+5*t)
         grid[:,:,2]*=1+.016*cords
         m.xyz[start:]=list(grid.reshape(-1,3))
         pigment=np.asarray(m.colours[start:])
         pigment*= (.94+.058*cords+.093*np.cos(theta-2*t)).reshape(-1,1)
         m.colours[start:]=list(pigment.clip(0,1))
-        if deer or kind=='spirit':
+        if deer:
             for s in SIDES:
                 for off in (-.41,.2,.77):
                     line=[]
@@ -331,17 +338,17 @@ def living(m, kind, retain):
                         i=int(u)
                         p=grid[j,i]+(u-i)*(grid[j,(i+1)%56]-grid[j,i])
                         line.append(p+.001*v(cos(a),0,s*sin(a)))
-                    dye='ffdda3' if deer else 'e4e6ff'
-                    curve(m,neck,line,[.4+1.9*sin(3.14*i/37) for i in range(38)],
+                    dye='ffdda3'
+                    curve(m,neck,line,[.2+.95*sin(3.14*i/37) for i in range(38)],
                           dye,LIGHT,n=6,smooth=1)
                     for j in range(3,36,6):
                         ball(m,neck,line[j],(.003,.004,.003),dye,LIGHT,9,6)
     if not deer:
         # A continuous undercoat follows the crest below the individual locks.
         if not knight:
-            curve(m,neck,[v(.484,1.016),v(.388,1.022),v(.307,.985),
+            curve(m,neck,[v(.528,1.057),v(.428,1.038),v(.307,.985),
                           v(.232,.908),v(.164,.816),v(.098,.744),v(.06,.704)],
-                  (18,44,51,51,47,38,5),hair,FUR,n=24,smooth=6)
+                  (32,61,63,59,48,38,5),hair,FUR,n=24,smooth=6)
         for i in range(45):
             t = i/44
             a = i*2.399
@@ -352,12 +359,12 @@ def living(m, kind, retain):
                 reach = (.098 if knight else .152)+.038*cos(a)
                 z = (.043 if knight else .097)+.026*sin(a)
                 height=(.039 if knight else .066)+.022*cos(a)
-                _lock(m,neck,[p+.016*s*Z,p+v(-.045,height,.028*s),
+            _lock(m,neck,[p+.016*s*Z,p+v(-.045,height,.028*s),
                       p+v(-.085+.018*sin(a),.032+.026*sin(a),.064*s),
                       p+v(-.111+.021*sin(a),-.035,z*.88*s),
                       p+v(-reach,-.079+.019*cos(a),z*.97*s),
-                      p+v(-reach-.025+.028*cos(a),-.139+.03*sin(a),z*s)],
-                      [18,22,18,14,7,.4],hair if i%7 else shade,shade,a)
+                      p+v(-reach-.025+.038*cos(a),-.152+.048*sin(a),z*s)],
+                      [18,19,15,11,5,.3],hair if i%7 else shade,shade,a)
     if kind=='dapple':
         pts = np.asarray(m.xyz)
         x,y,z = pts.T

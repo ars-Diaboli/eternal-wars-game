@@ -1,5 +1,5 @@
 """Fitted vests, shoulder drapes and jewellery in the mounted bind pose."""
-from math import cos, exp, sin, tau
+from math import cos, exp, pi, sin, tau
 
 import numpy as np
 
@@ -123,6 +123,53 @@ def embroidery(m,j,tint,path,r=.0015,steps=2):
     cord(m,j,tint,path,r,METAL,6,steps)
 
 
+def lace(m,j,skirt,s):
+    """Draw the mourning veil over the back half of the gown.
+
+    Open eyelets reveal the dark silk beneath without adding a sorted
+    transparent material. The lighter doubled selvage follows the knee.
+    """
+    def at(t,u):
+        drop = t*(.97-.16*u+.064*sin(13*u+.8)-.052*cos(17*u))
+        along = .068+.535*u+.066*sin(3.2*t)-.18*t*t*u
+        p = skirt(drop,along)
+        edge = sin(tau*.5*u)
+        flutter = (.011*sin(24*u+3*t)+.006*cos(43*u-7*t))*edge*t
+        return p+v(-.015,.009+.003*cos(17*u+t),s*(.012+.023*t+flutter))
+    n = 64
+    vertices = {}
+    def knot(row,col):
+        if (row,col) in vertices:
+            return vertices[row,col]
+        t,u = row/80,col/n
+        weave = sin(29*u+6*t)+.44*sin(47*u-2*t)
+        border = min(u,1-u,1-t)
+        tint = 'd4c7bd' if border<.018 else 'a7a1ad'
+        dye = .59+.21*weave+.15*cos(9*u+3*t)
+        # A pearl thread runs around the small eyelets in a diamond lattice.
+        pitch = cos(tau*(col+.5)/8)*cos(tau*(row+.5)/16)
+        dye += .39*exp(-((pitch+.27)/.19)**2)
+        if border<.11:
+            dye += .34*max(0.,cos(15*tau*u+18*t))**4
+        i = m.point(j,at(t,u),colour(tint)*max(.31,dye),CLOTH)
+        vertices[row,col] = i
+        return i
+    for row in range(1,81):
+        for col in range(1,n+1):
+            # Only emit knots used by the faces around each opening.
+            a = (col+4*((row//8)%2))%8
+            b = row%8
+            if 3<col<n-3 and 9<row<77 and abs(a-4)+abs(b-4)<2:
+                continue
+            i,h,k,l = knot(row-1,col-1),knot(row-1,col),knot(row,col),knot(row,col-1)
+            faces = [(i,h,k),(i,k,l)]
+            m.tris.extend([face[::-1] for face in faces] if s>0 else faces)
+    for u in (.045,.955):
+        cord(m,j,'e0d1bf',[at(t,u+.019*cos(53*t))+.002*s*Z
+                           for t in np.linspace(.035,.98,73)],.0016,CLOTH,6,1)
+    cord(m,j,'e3d8d2',[at(1,u) for u in np.linspace(0,1,n+1)],.0021,CLOTH,6,1)
+
+
 def setting(m,j,q,edge,stone,radius,pear=False):
     """Oval cabochon and embossed scalloped surround."""
     stretch = 1.26 if pear else 1
@@ -174,7 +221,7 @@ def bodice(m,j,p,k,design,skin):
         cross = 24*height-5.8*abs(a)+1.4*cos(4*a+height*4)
         tuck = exp(-((height-.39+.086*sin(3*a+.37))/.17)**2)
         bias = 27*height+6.7*a+sin(4.5*a-3*height)
-        return (tension*(sin(fan)+.32*sin(2*fan+.78))
+        return (.73 if cut=='priest' else 1.)*(tension*(sin(fan)+.32*sin(2*fan+.78))
                 +armhole*(sin(cross)+.31*cos(2*cross))
                 +.61*tuck*(sin(bias)-.31*cos(2*bias)))
     def at(a,h,lift=0):
@@ -211,9 +258,9 @@ def bodice(m,j,p,k,design,skin):
         for i in range(n):
             a = tau*(.5-i/n)
             h = -.046+t*((neck(a) if facing else .346)+.046)
-            shade = .89+.208*crease(a,h)+.045*cos(24*a+37*h)+.032*sin(15*a-18*h)
+            shade = .94+.161*crease(a,h)+.035*cos(24*a+37*h)+.025*sin(15*a-18*h)
             if cut not in ('djinn','warlock'):
-                shade *= 1-.36*exp(-((h-.309+.05*abs(a))/.032)**2)
+                shade *= 1-.22*exp(-((h-.309+.05*abs(a))/.032)**2)
             if cut in ('royal','spirit','warlock','veil','frost'):
                 lines = max(abs(cos(12*a+87*h)),abs(cos(12*a-87*h)))
                 shade += .16*lines**24
@@ -247,6 +294,18 @@ def bodice(m,j,p,k,design,skin):
                 stitch([(s*a,h) for h in np.linspace(.102,.304,13)],col,r)
             for h in np.linspace(.13,.272,7):
                 stitch([(s*.48,h-.007),(s*.39,h),(s*.48,h+.007)],trim,.0012)
+        elif cut=='djinn':
+            # Paired crescent-shaped gold reliefs curl around the breast.
+            for layer in range(3):
+                path = []
+                for t in np.linspace(0,1,25):
+                    a = .053+1.07*t-.13*sin(6*t)+.105*layer*sin(t*3.14)
+                    h = .231-.042*sin(t*3.16)+.037*t+.009*layer*sin(t*3.14)
+                    path.append(at(s*a,h,.006))
+                embroidery(m,j,trim,path,[.001+.005*sin(t*pi)**.7 for t in np.linspace(0,1,25)])
+            for i in range(3):
+                stitch([(s*(.13+.311*i+.21*sin(4*t)),.116+(.067+.013*i)*t)
+                        for t in np.linspace(0,1,14)],r=.002)
         elif cut=='spirit':
             for offset,r in ((-.26,.0014),(-.052,.0026),(.009,.0013)):
                 stitch([(s*(.025+2.85*(h-.135)+offset),h)
@@ -339,7 +398,7 @@ def bodice(m,j,p,k,design,skin):
         gem = 'dca636' if cut=='druid' else 'a14bc8'
         setting(m,j,at(0,.225,.008),trim,gem,.014,True)
     elif cut=='djinn':
-        compass(m,j,at(0,.228,.003),X,.042)
+        setting(m,j,at(0,.221,.008),trim,'578fe0',.016,True)
 
 
 def sash(m,j,p,k,cut,trim):

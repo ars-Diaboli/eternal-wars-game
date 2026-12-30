@@ -26,7 +26,7 @@
 | [710](#adr-710-war-machines-above-miscellaneous-artifacts-2026-12-20) | War machines above miscellaneous artifacts (2026-12-20) | implemented |
 | [712](#adr-712-shared-equipment-column-2026-12-20) | Shared equipment column (2026-12-20) | implemented |
 | [714](#adr-714-equipment-actions-beside-the-boots-2026-12-20) | Equipment actions beside the boots (2026-12-20) | implemented |
-| [845](#adr-845-mounted-hero-concepts-and-models-2026-12-30) | Mounted hero concepts and models (2026-12-30) | implemented |
+| [845](#adr-845-mounted-hero-concepts-and-models-2026-12-30) | Mounted hero concepts and models (2026-12-30) | implemented, superseded in part by ADR-852 |
 
 ### ADR-433: Heroes shown by their portraits: a table of the town's heroes on the new-game screen, the army rows' frames, the town bar two rows tall (owner, ADR-225, ADR-294, ADR-407, 2026-11-29)
 **Status**: implemented (2026-11-29). View only: no rule, save, map format or LAN change.
@@ -301,7 +301,7 @@ interrupt that decision. See the [equipment actions](../../docs/design/presentat
 
 ### ADR-845: Mounted hero concepts and models (2026-12-30)
 
-**Status**: implemented
+**Status**: implemented, superseded in part by ADR-852 (use in play).
 
 Use one mounted figure for each faction, class and gender combination in the
 [painted sheets](../../docs/content/art/mounted-heroes/README.md). Conflux uses Magic and

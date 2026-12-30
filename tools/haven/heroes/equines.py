@@ -313,19 +313,12 @@ def _bridle(m, head, nose, bit, ear, metal=GOLD):
 def _courser(town, role):
     sylvan_mount = town == 'sylvan'
     deer = sylvan_mount and role == 'magic'
-    if sylvan_mount:
-        m = model('sylvan', 'moon-doe' if deer else 'unicorn', True)
+    if deer:
+        m = model('sylvan', 'moon-doe', True)
     else:
         m = sylvan.courser('horse', True)
         m.round_lofts()
     head = _joint(m, 'Rein')
-    if deer:
-        # A compact crescent below the swallowtail of the standard.
-        p = np.asarray(m.xyz)
-        high = (np.asarray(m.bones)[:, 0] == head) & (p[:, 1] > 1.048)
-        p[high, 1] -= .37*(p[high, 1]-1.048)
-        p[high,2] *= .66
-        m.xyz = list(p)
     if not sylvan_mount:
         spirit = town == 'conflux'
         dye = np.asarray(m.colours)
@@ -343,39 +336,83 @@ def _courser(town, role):
             dye[coat] *= dapple[coat, None]*[.96, 1., 1.1]
             dye[hair] *= [.19, .19, .21]
         m.colours = list(dye)
-        if spirit:
-            _moonlight(m, head)
     _seat_clearance(m,.123)
     kind = ('doe' if deer else 'unicorn') if sylvan_mount else ('dapple' if town=='haven' else 'spirit')
     living(m,kind,_retain)
+    if kind == 'unicorn':
+        _ivory_horn(m,head)
+    if kind in ('spirit','doe'):
+        _moonlight(m,head,deer)
     if sylvan_mount:
         saddle_cloth(m,deer)
-    _reins(m,kind)
+    if kind not in ('spirit','unicorn'):
+        _reins(m,kind)
     _breast_collar(m,kind)
     return m, v(-.102, .766), .112 if deer else .151
 
 
-def _moonlight(m, head):
-    # The crescent follows the slope of the forehead. Stars settle at actual
-    # hair-surface vertices so they follow the horse as it flexes its neck.
-    q = v(.533, 1.012)
-    path = [q+.046*(Z*sin(a)+unit(X-Y)*cos(a)) for a in np.linspace(-2., 2., 19)]
-    curve(m, head, path, [2+11*sin(tau*i/36) for i in range(19)],
-          'fffaff', LIGHT, n=11, smooth=2)
+def _ivory_horn(m,head):
+    """A single continuous tooth, spiral growth visible in the dentine."""
+    root = v(.622,1.065)
+    axis = unit(v(.94,1))
+    for j in range(125):
+        t = j/124
+        start = len(m.xyz)
+        for i in range(28):
+            angle = tau*i/28
+            ridge = (.5+.5*cos(angle-tau*(4.1*t+.77*t*t)))**4
+            pigment = colour('ffefc9')*(1-ridge)+colour('c79242')*ridge
+            radial = cos(angle)*Z+sin(angle)*np.cross(axis,Z)
+            r = (.024*(1-t)**.89+.00046)*(1+.039*ridge)
+            m.point(head,root+.375*axis*t+r*radial,pigment,7)
+        if j:
+            m.join(start-28,28)
+    for j in range(1,27):
+        m.tris.append((start,start+j,start+j+1))
+
+
+def _moonlight(m, head, deer):
+    # Place the light on the final anatomy, after replacing legs and neck.
+    # Cover the upper forehead and curve back around the sides of the brow.
+    if not deer:
+        line = [v(.68+.011*cos(a)-.016*sin(a)**2,1.05-.026*cos(a),.038*sin(a))
+                for a in np.linspace(-2.41,2.41,31)]
+        curve(m, head, line, [1+7*sin(tau*i/60) for i in range(31)],
+              'edfbff', LIGHT, n=11, smooth=2)
+        for s in SIDES:
+            ball(m, head, v(.611,1.052,.084*s), (.014,.007,.006), '3aacc4', LIGHT)
     xyz = np.asarray(m.xyz)
     owners = np.asarray(m.bones)[:, 0]
+    coat = np.array([f[0]==FUR for f in m.finish])
+    # Project each spark onto the outermost skin in a small neighbourhood.
+    # Do not place stars on strands, where they would move with the mane.
+    coat[list(getattr(m,'hair_uv',{}))] = False
+    pigments = np.asarray(m.colours)
+    if not deer:
+        x,y,z = xyz.T
+        shade = np.clip((.65-y)*1.3,0,.62)+.19*np.sin(10*x-7*y)**2
+        blue = coat & ((owners!=head)|(pigments.max(axis=1)>.067))
+        pigments[blue] = .51*pigments[blue]+.49*colour('becfff')-shade[blue,None]*[.15,.11,0]
+        pigments[coat] = pigments[coat].clip(0,1)
+        m.colours = list(pigments)
     for s in SIDES:
-        ball(m, head, v(.478, 1.06, .092*s), (.018, .01, .01), CYAN, LIGHT)
-        for bone, center, halfspan in ((0, v(-.327, .587), .089),
-                                       (_joint(m, 'Ram'), v(.264, .902), .086)):
-            pts = xyz[owners == bone]
-            for i in range(19):
-                target = center+halfspan*(.57*X*cos(i*2.39)+Y*sin(i*1.52))
-                local = pts[((pts[:, :2]-target[:2])**2).sum(1) < .00087]
+        for name,center,extent in [('Ram_C',v(.375,.85),v(.08,.14)),
+                                  ('Hoof_'+('R' if s>0 else 'L'),v(.224,.509),v(.064,.094)),
+                                  ('Hock_'+('R' if s>0 else 'L'),v(-.32,.522),v(.076,.109))]:
+            bone = next(i for i,joint in enumerate(m.joints) if joint[0]==name)
+            pts = xyz[coat & (owners==bone)]
+            for i in range(23):
+                target = center+extent*v(cos(i*2.39),sin(i*1.52))
+                local = pts[((pts[:, :2]-target[:2])**2).sum(1) < .00039]
                 if len(local):
-                    star = local[np.argmax(local[:, 2]*s)]+.002*Z*s
-                    r = .009 if i%4 == 0 else .004
-                    ball(m, bone, star, (r, 1.2*r, .005), 'c2faff', LIGHT, 9, 5)
+                    star = local[np.argmax(local[:, 2]*s)]+.001*Z*s
+                    r = .006 if i%5==0 else .003
+                    hue = 'fff4cb' if deer else 'dcfcff'
+                    ball(m,bone,star,(r,1.1*r,r),hue,LIGHT,8,5)
+                    if i%5==0:
+                        for ray in (Y,.8*X):
+                            curve(m,bone,[star-.018*ray,star,star+.018*ray],
+                                  (.3,3,.3),hue,LIGHT,n=6,smooth=2)
 
 
 def build(town, role, sex):
@@ -384,8 +421,7 @@ def build(town, role, sex):
     if town == 'necropolis':
         if role == 'magic':
             from equine_spectral import spectral
-            m, seat, width = spectral()
-            return _seat_clearance(m, .124), seat, width
+            return spectral()
         return _warhorse(town, 'dark-knight' if sex == 'male' else 'death-knight')
     if town == 'inferno':
         if sex == 'male':

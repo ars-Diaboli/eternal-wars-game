@@ -65,7 +65,11 @@ def _cloth(m,s):
         p = _skirt(.062+j/32,.071,s)+.006*s*Z
         ball(m,0,p,(.003,.005,.002),EDGE,METAL,7,4)
     # Turned solar badge centred on the hanging panel.
+    first = len(m.xyz)
     sunburst(m,0,v(-.305,.494,.258*s),s*Z,.135)
+    # Compress the relief into a shallow embroidered motif on the cloth.
+    for p in m.xyz[first:]:
+        p[2] = s*(.25+.35*(s*p[2]-.258))
 
 
 def _crupper(m,s):
@@ -123,8 +127,8 @@ def caparison():
 def crinet(m,neck):
     """A fluted peytral, four articulated throat bands and a raised crest."""
     profile = np.array([
-        (.476,.337,.457,.087),(.55,.262,.487,.164),(.627,.143,.473,.213),
-        (.704,.122,.454,.199),(.78,.165,.428,.156),(.85,.2,.419,.126),
+        (.476,.278,.417,.108),(.55,.185,.446,.173),(.627,.125,.451,.201),
+        (.704,.122,.443,.191),(.78,.165,.428,.168),(.85,.2,.419,.142),
         (.922,.23,.433,.11),(.992,.272,.469,.102),(1.05,.34,.503,.085),
         (1.114,.383,.506,.063),(1.146,.453,.501,.04)])
     def skin(y,a,r=0.):
@@ -134,7 +138,7 @@ def crinet(m,neck):
         f = np.clip((.735-y)*7,0,1)
         z = (width+r+.009*sin(a)**2)*sin(a)
         y += (.116-.07*f)*(.47-h)+.018*sin(a)**2
-        y += f*(.065*sin(a)**2-.026*h**5)
+        y += f*(.033*sin(a)**2-.018*h**5)
         return v(x,y,z)
     # The narrow interleaved margins catch light on all four bands. A dark
     # underlayer shows in the gap instead of polished metal to the sternum.
@@ -145,8 +149,8 @@ def crinet(m,neck):
             m.point(neck,skin(y,-tau*i/n,-.002),LINE,METAL)
         if j:
             m.join(start-n,n)
-    for layer,(base,top) in enumerate(zip((.479,.688,.788,.891,.991),
-                                         (.718,.822,.925,1.028,1.142))):
+    for layer,(base,top) in enumerate(zip((.479,.604,.688,.788,.891,.991),
+                                         (.641,.727,.822,.925,1.028,1.142))):
         for j in range(19):
             t = j/18
             start = len(m.xyz)
@@ -171,15 +175,6 @@ def crinet(m,neck):
         rim = [skin(.488+.049*sin(a)**4+.032*abs(sin(3*a))**.81,s*a,.02)
                for a in np.linspace(0,2.38,51)]
         _roll(m,neck,rim)
-        p = skin(.626,.59*s,.02)
-        axis = unit(X+.65*s*Z)
-        collar(m,neck,p,axis,.037,.021,GOLD,METAL,EDGE,28)
-        ball(m,neck,p+.014*axis,(.019,.025,.022),GOLD,METAL,22,12)
-        for i in range(12):
-            a=tau*i/12
-            ray=Y*cos(a)+unit(.65*X-s*Z)*sin(a)
-            curve(m,neck,[p+.019*axis+.018*ray,p+.017*axis+.033*ray,
-                          p+.009*axis+.048*ray],(4,3,.6),GOLD,METAL,n=7,smooth=3)
         # Broader staggered nape plates descend over the sides. Their outer
         # edges form a second, steeper rhythm against the horizontal bands.
         for j in range(5):
@@ -201,3 +196,12 @@ def crinet(m,neck):
             _roll(m,neck,line,.003)
             for u in (.37,.82):
                 ball(m,neck,surface(u,.26),(.005,.005,.005),LIP,METAL)
+    # One central sun brooch holds the meeting edges of the breastplate.
+    p = skin(.591,0,.022)
+    collar(m,neck,p,X,.037,.021,GOLD,METAL,EDGE,28)
+    ball(m,neck,p+.011*X,(.012,.025,.025),GOLD,METAL,22,12)
+    for i in range(12):
+        a = tau*i/12
+        ray = Y*cos(a)+Z*sin(a)
+        curve(m,neck,[p+.017*X+.018*ray,p+.014*X+.033*ray,
+                       p-.004*X+.047*ray],(4,3,.6),GOLD,METAL,n=7,smooth=3)

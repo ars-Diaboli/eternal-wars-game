@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-852**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-853**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -28,7 +28,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 94 |
 | [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 74 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 29 |
-| [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 84 |
+| [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 85 |
 
 ## All decisions
 
@@ -875,13 +875,14 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [839](presentation-rendering.md#adr-839-outline-preserving-dead-tree-levels-2026-12-30) | presentation-rendering | Outline-preserving dead tree levels (2026-12-30) | implemented. Extends ADR-720 and ADR-836. |
 | [840](presentation-rendering.md#adr-840-screened-triangle-budgets-for-adventure-scenery-2026-12-30) | presentation-rendering | Screened triangle budgets for adventure scenery (2026-12-30) | implemented. Extends ADR-836 and ADR-839. |
 | [841](presentation-rendering.md#adr-841-reviewed-reductions-for-adventure-map-interactables-2026-12-30) | presentation-rendering | Reviewed reductions for adventure map interactables (2026-12-30) | implemented. Extends ADR-836 and ADR-840. |
-| [842](presentation-rendering.md#adr-842-adventure-map-detail-bands-for-mounted-heroes-and-skinned-guards-2026-12-30) | presentation-rendering | Adventure map detail bands for mounted heroes and skinned guards (2026-12-30) | implemented. Extends ADR-658 and ADR-836. |
+| [842](presentation-rendering.md#adr-842-adventure-map-detail-bands-for-mounted-heroes-and-skinned-guards-2026-12-30) | presentation-rendering | Adventure map detail bands for mounted heroes and skinned guards (2026-12-30) | implemented, superseded in part by ADR-852 |
 | [843](presentation-rendering.md#adr-843-cull-the-adventure-map-perimeter-in-independent-cliff-sections-2026-12-30) | presentation-rendering | Cull the adventure map perimeter in independent cliff sections (2026-12-30) | implemented |
 | [844](presentation-towns.md#adr-844-town-ownership-banners-on-the-fort-2026-12-30) | presentation-towns | Town ownership banners on the fort (2026-12-30) | implemented |
-| [845](presentation-heroes.md#adr-845-mounted-hero-concepts-and-models-2026-12-30) | presentation-heroes | Mounted hero concepts and models (2026-12-30) | implemented |
+| [845](presentation-heroes.md#adr-845-mounted-hero-concepts-and-models-2026-12-30) | presentation-heroes | Mounted hero concepts and models (2026-12-30) | implemented, superseded in part by ADR-852 |
 | [846](presentation-rendering.md#adr-846-batch-four-wetland-obstacles-in-smaller-regions-2026-12-30) | presentation-rendering | Batch four wetland obstacles in smaller regions (2026-12-30) | implemented |
 | [847](presentation-rendering.md#adr-847-lower-the-visible-rise-of-impassable-rock-2026-12-30) | presentation-rendering | Lower the visible rise of impassable rock (2026-12-30) | implemented |
 | [848](presentation-rendering.md#adr-848-use-smaller-living-tree-regions-only-at-close-zoom-2026-12-30) | presentation-rendering | Use smaller living tree regions only at close zoom (2026-12-30) | implemented |
 | [849](presentation-rendering.md#adr-849-simplify-gentle-adventure-terrain-without-moving-its-edges-2026-12-30) | presentation-rendering | Simplify gentle adventure terrain without moving its edges (2026-12-30) | implemented |
 | [850](presentation-rendering.md#adr-850-batch-adventure-ruins-and-craters-in-eight-tile-regions-2026-12-30) | presentation-rendering | Batch adventure ruins and craters in eight-tile regions (2026-12-30) | implemented |
 | [851](presentation-rendering.md#adr-851-batch-resource-piles-and-treasure-chests-in-eight-tile-regions-2026-12-30) | presentation-rendering | Batch resource piles and treasure chests in eight-tile regions (2026-12-30) | implemented |
+| [852](presentation-world.md#adr-852-mounted-faction-heroes-on-the-map-and-in-battle-2026-12-30) | presentation-world | Mounted faction heroes on the map and in battle (2026-12-30) | implemented |

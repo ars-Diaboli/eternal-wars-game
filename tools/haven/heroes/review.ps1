@@ -12,7 +12,9 @@ $studio = (New-Item -ItemType Directory -Force -Path "$PSScriptRoot/../../../.sh
 Invoke-ProjectPython "$PSScriptRoot/check.py" --root $root
 foreach ($tier in 'combat','lod0','portraits') {
     $folder = switch ($tier) { 'combat' {'previews'} 'lod0' {'travel'} 'portraits' {'portraits'} }
-    $source = if ($tier -eq 'portraits') { 'combat' } else { $tier }
+    $source = if ($tier -eq 'portraits') { 'combat' }
+              elseif ($tier -eq 'lod0' -and (Test-Path "$root/map")) { 'map' }
+              else { $tier }
     $arguments = @('--path', "`"$studio`"", '--audio-driver', 'Dummy', '--rendering-method', 'forward_plus',
                    '--resolution', '48x48', '--position', '-3000,-3000', '--disable-vsync',
                    '--script', "`"$PSScriptRoot/preview.gd`"", '--', "`"$root/$source`"", "`"$root/$folder`"")

@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Events;
+using EternalWars.Godot.Shared.Art;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Map;
 using Godot;
@@ -91,6 +92,7 @@ public sealed class BattleStage(
         foreach (var side in new[] { BattleSide.Attacker, BattleSide.Defender })
         {
             _spacing[side] = BattleMotion.Spacing(battle, side);
+            PlaceCommander(battle, side);
         }
 
         foreach (var info in e.Units)
@@ -113,6 +115,22 @@ public sealed class BattleStage(
             foreach (var unit in _units.Values.Where(u => u.Machine is null))
                 GD.Print($"Battle actor: {unit.Creature.Id.Value} {unit.ModelKind}");
         }
+    }
+
+    // The flat apron outside each army has room between the far forecourt and the keep.
+    // Keep commanders separate from units so they never enter picking, deployment or the turn queue.
+    private void PlaceCommander(BattleState battle, BattleSide side)
+    {
+        var game = state();
+        if (battle.Participant(side).Hero is not { } id || game.FindHero(id) is not { } hero ||
+            MountedHero.Create(game, hero, SideColor(side), combat: true) is not { } rider) return;
+
+        var left = side == BattleSide.Attacker;
+        const float setback = 2.55f; // clear the outermost stack's health bar
+        rider.Name = $"{side}Commander";
+        rider.Position = BattleSpace.ToWorld(left ? -setback : battle.Width + setback, 6.8f);
+        rider.RotationDegrees = new Vector3(0, left ? -9f : -171f, 0);
+        field.AddChild(rider);
     }
 
     internal void SetAtmosphere(global::Godot.Environment environment, bool atmosphere, GraphicsLevel graphics)

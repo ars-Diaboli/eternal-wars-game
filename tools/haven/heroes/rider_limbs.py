@@ -514,8 +514,9 @@ def sleeve(m,upper,j,start,a,b,z,k,paint,edge,cut,open_arm):
     lower_axis = unit(b-a)
     # Let the hem hang vertically on a raised arm and trail past the elbow on the near one.
     long = cut in ('warlock','priest','royal','steel','druid','spirit','veil')
-    depth = .165 if cut=='warlock' else .133 if long else .027
-    trailing = .067 if z[2]>0 else .022
+    depth = {'warlock':.182,'priest':.162,'druid':.172,'veil':.207,
+             'spirit':.173,'royal':.149,'steel':.129}.get(cut,.027)
+    trailing = .086 if z[2]>0 else .034
     count = 64
     if open_arm:
         paint,edge='612e63','bd955d'
@@ -554,9 +555,14 @@ def sleeve(m,upper,j,start,a,b,z,k,paint,edge,cut,open_arm):
             wave = 27*t+1.55*sin(angle*2+2*t)+3.6*cos(angle)
             fold = sin(wave)*.63+.41*cos(wave*1.52)
             wrinkle = .108*fold*np.exp(-((t-.18)/.57)**2)
-            drop = down*drape*(1+.12*sin(5*angle+.9*t))
-            p = c+r*k*normal*(1+wrinkle+.038*sin(6*angle-3*t))
+            drop = down*drape*(1+.076*sin(5*angle+.9*t)+.06*cos(3*angle-2*t))
+            # Ease in a bell below the elbow and carry its underside over
+            # the lap. The near cuff must fall outside the draped skirt.
+            flare = drape*(.019+.019*down) if long else .005*drape
+            p = c+(r*k+flare)*normal*(1+wrinkle+.044*sin(6*angle-3*t))
             p += drop*(-depth*Y-trailing*X)+drape*.009*front*sin(5*angle+2*t)
+            if long and z[2]>0:
+                p += drop*.054*z
             p += .01*drape*cos(3*angle+1.3)*lower_axis
             shade = colour(pigment)*(.8+.14*fold+.086*cos(5*angle) if not inside else .44)
             m.point(joint,p,shade,CLOTH)
@@ -703,7 +709,7 @@ def sculpt_arm(m,upper,lower,start,elbow,wrist,paint,finish,k,cut,robed,armoured
     angle = atan2(np.linalg.norm(np.cross(u,w)),np.dot(u,w))
     inward = np.cross(hinge,u)
     skin = finish==SKIN
-    braced = cut in ('tusk','leaf','raider','shaman','wing','shell')
+    braced = cut in ('tusk','leaf','raider','shaman','wing','shell','gog')
     strength = 1. if cut in ('raider','tusk','titan','gog') else .61
     base = colour(paint)
     # Negative stations run from the shoulder to the elbow, positive ones
@@ -760,6 +766,13 @@ def sculpt_arm(m,upper,lower,start,elbow,wrist,paint,finish,k,cut,robed,armoured
             if skin:
                 # A warmer half-tone over the elbow, plus the paired wrist tendons.
                 tint=base*tone*(1.+v(.04,-.075,-.087)*exp(-((t+.03)/.145)**2))
+                if cut in ('shell','gog') and -.99<t<-.06:
+                    # Interleave the scutes directly in the arm surface
+                    # so their seams follow the biceps into the elbow.
+                    row_phase = (row+1)//2
+                    lip = (row%2==0 and (i+row_phase)%2==0)
+                    tint *= (.62 if lip else 1.16)+.086*cos(2.4*i+row_phase)
+                    p += offset*(-.032 if lip else .014)
             else:
                 tint=base*tone
             m.point(joint,p,tint,finish)
@@ -768,6 +781,22 @@ def sculpt_arm(m,upper,lower,start,elbow,wrist,paint,finish,k,cut,robed,armoured
     last=len(m.xyz)-n
     for i in range(1,n-1):
         m.tris.extend([(first,first+i+1,first+i),(last,last+i,last+i+1)])
+
+
+def _resting_palm(m,seat,rest,k,robed):
+    """Seat the hand on the outer slope of this rider's dressed thigh."""
+    thigh = next(i for i,b in enumerate(m.joints) if b[0]=='Thigh_R_hero')
+    # Boots and stirrups have their own joints. The thigh is generated
+    # immediately before the near arm, with all earlier bones below it.
+    first = next(i for i in range(len(m.bones)-1,-1,-1) if m.bones[i][0]<thigh)
+    points = np.asarray([p for p,b in zip(m.xyz[first+1:],m.bones[first+1:])
+                         if b[0]==thigh])-seat
+    outward = unit(.64*Y+Z) if robed else unit(.42*Y+Z)
+    slope = unit(np.cross(X,outward))
+    d = points-rest
+    # Tangential distance penalises a tall pleat beside the knuckles.
+    support = np.max(d@outward-16*(d@slope)**2-14*d[:,0]**2)
+    return rest+outward*np.clip(support+.012*k,-.045,.055)
 
 
 def arms(m,root,seat,width,s,grip,design,skin,female,armoured,robed,shoulder,hands):
@@ -781,19 +810,32 @@ def arms(m,root,seat,width,s,grip,design,skin,female,armoured,robed,shoulder,han
                   v(-.019 if robed else -.026,.142 if robed else .125,width+.028))
     # Lay the palm over the outside seam, below the top of the thigh.
     # The upper arm clears the belt before the forearm turns towards the knee.
-    rest = v(.128,.012,width+.108) if robed else v(.119,-.029,width+.064)
+    rest = v(.126,.015,width+.092) if robed else v(.119,-.029,width+.064)
+    if cut in ('priest','royal','spirit','frost','veil','druid','djinn','ivory','steel'):
+        rest += v(.009,.015,-.017)
+    elif cut in ('wyrm','warlock','reed','witch','shaman'):
+        rest += v(-.014,.004,.001)
+    if cut=='wing' and not held:
+        elbow = seat+v(-.03,.145,.174)
+        rest = v(.173,.061,width*.82)
     if not robed and (ranger or stocky):
         rest[0] -= .009
         rest[2] += .006 if stocky else -.005
-    palm_c = grip if held else seat+rest
     k = (.86 if female else 1.)*(.86 if ranger else 1.08 if stocky else 1.)
+    if not held and cut not in ('wing','lich'):
+        rest = _resting_palm(m,seat,rest,k,robed)
+        if cut in ('warlock','steel'):
+            # The narrow raised placket crosses the finger pads further
+            # forward than the palm. Ease the hand over its piped edge.
+            rest += v(-.018,.006,.008)
+    palm_c = grip if held else seat+rest
     hand_scale = k*(.982 if stocky else 1.046 if ranger else 1.016)
     wrist = palm_c+hand_scale*(GRIP if held else -.041*FREE)
     if not held and cut!='lich':
         # Aim the forearm at the thigh, then turn the palm into the fabric.
         # A small bend here moves the fingertips substantially in the side view.
         reach = unit(palm_c-elbow)
-        aim = unit(.35*reach+.65*FREE-.115*Z+(.35*X if robed else -.134*X))
+        aim = unit(.34*reach+.53*FREE+(.64*X+.32*Z if robed else .13*X+.18*Z))
         wrist = palm_c-hand_scale*.041*aim
     j = m.bone('UpperArm',root,start,s,'hero')
     fore = m.bone('Forearm',j,elbow,s,'hero')
@@ -818,8 +860,27 @@ def arms(m,root,seat,width,s,grip,design,skin,female,armoured,robed,shoulder,han
         return hand
     tint = skin if bare else (DARK if armoured else cloth)
     finish = SKIN if bare else MAIL if armoured else CLOTH
+    if cut=='titan':
+        tint,finish = 'aaa69e',METAL
     under_bracer = cut in ('tusk','raider','leaf','shaman')
+    arm_start = len(m.xyz)
     sculpt_arm(m,j,fore,start,elbow,wrist,tint,finish,k,cut,robed,armoured)
+    if cut=='wing':
+        # Follow the upper arm from the pauldron to the elbow, using the
+        # sculpt's own cross sections to keep the inlay flush against skin.
+        rings = np.asarray(m.xyz[arm_start:]).reshape(-1,28,3)[4:13]
+        for d in (-1,1):
+            path = []
+            for f in np.linspace(0,1,39):
+                row = f*(len(rings)-1)
+                a = min(int(row),len(rings)-2)
+                ring = rings[a]+(row-a)*(rings[a+1]-rings[a])
+                middle = ring.mean(axis=0)
+                angle = np.argmax(ring@z)+d*2.7*sin(2.5*pi*f)
+                b = int(angle%28)
+                point = ring[b]+(angle%1)*(ring[(b+1)%28]-ring[b])
+                path.append(middle+1.026*(point-middle))
+            cord(m,j,'efd2ac',path,[.0007,.0024,.0016,.0023,.0004],SKIN,7,1)
     if not open_arm:
         shoulder(m,j,start,s,plate,cloth,trim,cut)
     if armoured or cut=='shell':
@@ -942,7 +1003,7 @@ def arms(m,root,seat,width,s,grip,design,skin,female,armoured,robed,shoulder,han
         sleeve(m,j,fore,start,elbow,wrist,z,k,cloth,trim,cut,open_arm)
     glove = armoured and cut not in ('titan','gog','shell','leaf')
     begin = len(m.xyz)
-    hands(m,hand,palm_c,held,plate if glove else skin,METAL if glove or cut=='steel' else SKIN,trim)
+    hands(m,hand,palm_c,held,plate if glove else skin,METAL if glove or cut in ('steel','titan') else SKIN,trim)
     p = (np.asarray(m.xyz[begin:])-palm_c)*hand_scale
     if held:
         # Pin the finger arc to the pole diameter regardless of glove size.
@@ -958,9 +1019,11 @@ def arms(m,root,seat,width,s,grip,design,skin,female,armoured,robed,shoulder,han
             p -= curl[:,None]**2*(.022*FREE+.014*BACK)
         side=unit(np.cross(Z,aim))
         normal=np.cross(aim,side)
-        roll=.31 if robed else -.067
+        roll=.62 if robed else .24 if ranger else .11
         thumb=side*cos(roll)-normal*sin(roll)
         local = p@np.stack((FREE,ACROSS,BACK)).T
         p = local@np.stack((aim,thumb,np.cross(aim,thumb))) - .041*hand_scale*aim
+        if cut in ('warlock','steel'):
+            p += np.clip((local[:,0]-.043)/.035,0,1)[:,None]*v(0,.004,.008)
     m.xyz[begin:] = list(palm_c+p)
     return hand

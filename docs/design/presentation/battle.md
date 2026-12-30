@@ -7,6 +7,9 @@
 ADR-314, in the adventure HUD's look and frames (ADR-309, ADR-310, ADR-311); the report of its making:
 [battle-hud-plan.md](../../papers/battle-hud-plan.md). The field is the 3D [battlefield](../combat.md#battlefield); the HUD stands over it, the status bar along the bottom as on the map. Each side's portrait rim, timeline rims, stack bases and stack panel
 rim take its player's colour, neutrals bone grey. No mirror: the attacker stays on the left. A siege adds nothing to the HUD.
+- **Commanders** (ADR-852). Each participating [mounted hero](art-direction.md#mounted-heroes)
+  faces into the field from just outside their army's edge. Commanders occupy no squares and
+  cannot be deployed or targeted. An army without a hero leaves that space empty.
 - **Field framing** (ADR-736). At normal zoom the field fits between the upper plates or timeline
   and the lower controls with room for the collapsed log. Expanding the log leaves the camera still.
   The outer edge remains visible with cell lines off. Reach covers every square of every legal landing

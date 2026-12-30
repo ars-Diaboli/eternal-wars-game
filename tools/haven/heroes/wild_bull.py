@@ -12,8 +12,8 @@ COAT, LIGHT, DARK = '716b6b', '928c89', '454141'
 
 def _leg(m, s, front):
     root = v(.253 if front else -.35, .513, .138*s)
-    knee = root+v((.05+.048*s) if front else -.092-.036*s, -.226, .016*s)
-    step = (.161 if front else -.129)*s
+    knee = root+v((.05+.098*s) if front else -.092-.036*s, -.226, .016*s)
+    step = (.137 if front else -.129)*s
     ankle = knee+v(step, -.202)
     leg = m.bone('Foreleg' if front else 'Haunch', 0, root, s)
     shin = m.bone('Hock', leg, knee, s, 'fore' if front else 'rear')
@@ -55,15 +55,15 @@ def _head(m):
             (v(.579,.722),.158,.156,LIGHT), (v(.651,.666),.123,.133),
             (v(.727,.588),.084,.109), (v(.767,.545),.063,.089)],
             48, FUR, X-.65*Y, Z, smooth=5)
-    m.loft(head, '4c403b', [(v(.687,.558),.076,.05),(v(.735,.55),.102,.067),
-            (v(.784,.549),.108,.066,'69605f'),(v(.818,.551),.084,.049),
-            (v(.831,.549),.053,.038,'433533')], 40, CLOTH, X, Z, smooth=5)
+    m.loft(head, '594943', [(v(.687,.558),.076,.05),(v(.735,.55),.109,.071),
+            (v(.784,.549),.115,.072,'7c706d'),(v(.818,.551),.094,.056),
+            (v(.839,.549),.068,.043,'473e40')], 40, CLOTH, X, Z, smooth=5)
     m.loft(jaw, DARK, [(v(.505,.616),.078,.041),(v(.614,.55),.096,.076),
             (v(.709,.495),.101,.043),(v(.794,.485),.074,.023)],
             32, FUR, X-.2*Y, Z, smooth=5)
     for s in SIDES:
         z = s*Z
-        eye(m, head, v(.627,.734)+.136*z, unit(.55*X+z), .012, '66402a', False, DARK)
+        eye(m, head, v(.627,.734)+.14*z, unit(.55*X+z), .018, '915d32', False, DARK)
         spline(m, head, COAT, [(v(.548,.728)+.125*z,.011),
                (v(.593,.776)+.124*z,.032,LIGHT),
                (v(.642,.758)+.121*z,.019,COAT),
@@ -71,7 +71,10 @@ def _head(m):
         spline(m, head, DARK, [(v(.591,.722)+.137*z,.009),
                (v(.626,.715)+.136*z,.008,COAT),
                (v(.683,.665)+.121*z,.005,LIGHT)],FUR,14,6)
-        nostril(m, head, v(.812,.565)+.068*z, X+.5*z, Y, .026, '372927', '8c7670')
+        nostril(m, head, v(.825,.559)+.063*z, X+.48*z, Y-.32*z, .023, '524340', '80695e')
+        spline(m,head,'2c2121',[(v(.686,.509)+.093*z,.002),
+               (v(.745,.494)+.078*z,.006),(v(.803,.496)+.048*z,.005),
+               (v(.815,.494),.003)],CLOTH,12,4)
         origin = v(.488,.779)+.124*z
         ear = origin-.083*X+.144*z-.064*Y
         spline(m, head, DARK, [(origin,.041), (origin-.057*X+.087*z-.051*Y,.063,COAT),
@@ -80,11 +83,11 @@ def _head(m):
         spline(m, head, '644944', [(origin+.081*z-.042*Y,.012),
                (ear+.016*X+.018*z,.034), (ear-.023*X+.046*z-.031*Y,.002)],
                FUR, 16, 5, X-.65*Y, .42)
-        spline(m, head, 'ab8b6d', [(origin+.034*Y,.071),
-               (origin+.036*Y+.122*z,.057,'ddc398'),
-               (origin+.043*Y+.227*z,.044,'e2c99e'),
-               (origin+.091*Y+.292*z+.048*X,.031,'f1dfc1'),
-               (origin+.216*Y+.25*z+.157*X,.002,'fff7db')], CLOTH, 32, 12, Y, ridges=5)
+        spline(m, head, 'a18064', [(origin+.034*Y,.059),
+               (origin+.025*Y+.108*z,.052,'cfb492'),
+               (origin+.033*Y+.211*z,.042,'e5ccac'),
+               (origin+.086*Y+.273*z+.04*X,.029,'f2e1cd'),
+               (origin+.215*Y+.241*z+.144*X,.002,'fff7db')], CLOTH, 32, 12, Y)
         # Leather noseband and an angled cheek strap below the eye.
         path = [v(.606,.645)+.133*z, v(.658,.609)+.128*z,
                 v(.704,.604)+.104*z, v(.749,.674)+.074*z, v(.773,.711)]
@@ -130,8 +133,9 @@ def _cloth(m,s):
     z = s*Z
     # Individually draped pleats with gold braid and a raised star.
     def at(t,u):
-        return v(-.496+.497*u-.052*t, .77-.368*t-.077*(u-.57)**2,
-                 s*(.106+.178*sin(min(1,t*1.65)*pi*.49)+.006*cos(6*pi*u)
+        fold=cos(6*pi*u+.61*t+.39*sin(11*u))
+        return v(-.49+.483*u-.03*t-.012*t*fold, .77-.386*t+.019*t*fold+.16*t*(u-.54)**2,
+                 s*(.106+.178*sin(min(1,t*1.65)*pi*.49)+(.006+.009*t)*fold
                     -.061*(u-.6)**2-.032*max(0,t-.65)))
     count = 49
     for i in range(24):
@@ -156,7 +160,7 @@ def _cloth(m,s):
         m.sun(0,at(t,u)+.006*z,z,.017)
     for i in range(36):
         q=at(1,(i+.5)/36)
-        m.tube(0,GOLD,q,q-.032*Y,.004,.002,10,METAL)
+        m.tube(0,GOLD,q,q-(.028+.006*sin(3*i))*Y,.004,.002,10,METAL)
     m.sun(0, at(.615,.362)+.01*z,z,.079)
 
 
@@ -167,7 +171,7 @@ def _carriage(m):
     joint = np.r_[np.array(m.bones)[:,0],np.arange(len(m.joints))]
     head = np.array([name.startswith(('Skull','Jaw')) for name,_,_ in m.joints])[joint]
     xx,zz = x[head]-.477,z[head]
-    x[head] = .483+.856*xx-.324*zz
+    x[head] = .483+.965*xx-.324*zz
     z[head] = .296*xx+.922*zz
     y[head] = .755+.89*(y[head]-.763)
     m.xyz = list(p[:len(m.xyz)])
@@ -190,12 +194,12 @@ def bull():
         _cloth(m,s)
     _head(m)
     tail = m.bone('Tail',0,v(-.475,.636))
-    spline(m,tail,COAT,[(v(-.461,.636),.036),(v(-.598,.589),.028),
-                        (v(-.676,.47),.019),(v(-.719,.269),.014)],FUR,18,8)
+    spline(m,tail,COAT,[(v(-.461,.636),.04),(v(-.598,.589),.031),
+                        (v(-.668,.47),.024),(v(-.691,.269),.021)],FUR,18,8)
     for i in range(28):
         a=i*pi/14
         d=cos(a)*X+sin(a)*Z
-        lock(m,tail,v(-.715,.283)+.011*d,v(-.052,-.155+.026*cos(i),.01)+.02*d,
-             d,.021,DARK,'261e1b')
+        lock(m,tail,v(-.689,.283)+.017*d,v(-.043,-.169+.036*cos(i),.01)+.026*d,
+             d,.023,DARK,'261e1b')
     _carriage(m)
     return m, v(-.105,.785), .201

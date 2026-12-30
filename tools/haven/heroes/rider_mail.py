@@ -30,13 +30,13 @@ def tile(m,j,surface,x,y,rise,step,metal,lip,cut,seed):
         for i,u in enumerate((-1.,-.91,-.6,-.19,0.,.19,.6,.91,1.)):
             border = abs(u)
             arc = (.67*border**2+.33*border) if faceted else border**1.25
-            tip = .36 if cut=='leaf' else .28 if cut=='ivory' else .34
+            tip = .27 if cut=='leaf' else .28 if cut=='ivory' else .34
             a = x+step*((.508+.10*sin(t*3.14))*u+slope*(1-t))
             h = y+rise*(t+tip*arc*(1-t))
             keel = .001*(1-border)**5*(1-t)
             depth = lift+keel+.0008*(1-u*u)-.0007*border**8
             if cut=='leaf':
-                depth += .0032*(1-border)**1.5*(1-t)
+                depth += .0017*(1-border)**1.5*(1-t)
             point = surface(a,h,depth)
             if row in (2,3,4) and i in (0,8):
                 c = dark
@@ -190,12 +190,12 @@ def body(m,j,p,k,plate,trim,cut):
     def surface(a,y,d):
         x,r,w = [np.interp(y,layers[:,0],col) for col in layers.T[1:]]
         return p+v(x+(r*k+.003+d)*cos(a),y,-(w*k+.003+d)*sin(a))
-    if cut in ('raider','ivory') or cut=='leaf' and k<.95:
+    if cut in ('raider','ivory'):
         fitted_doublet(m,j,surface,plate,trim,cut)
         return
     metal,lip = colour(plate),colour(trim)
-    step = {'leaf':.324,'shell':.186,'wyrm':.211}.get(cut,.217)
-    separation = {'leaf':.031,'shell':.016,'wyrm':.018}.get(cut,.019)
+    step = {'leaf':.181,'shell':.186,'wyrm':.211}.get(cut,.217)
+    separation = {'leaf':.018,'shell':.016,'wyrm':.018}.get(cut,.019)
     count = int(1.67/step)
     for row in range(int(.175/separation)+1):
         for i in range(-count,count+1-(row%2)):
@@ -203,11 +203,17 @@ def body(m,j,p,k,plate,trim,cut):
             h = .11+row*separation+.02*abs(sin(a))
             if h>.295:
                 continue
-            tile(m,j,surface,a,h,.053 if cut=='leaf' else .031,step,
+            tile(m,j,surface,a,h,.032 if cut=='leaf' else .031,step,
                  metal,lip,cut,row*18+i)
     # The upper row is held by a shaped collar and edge binding.
     def collar(a,t):
         y = .275+.027*abs(sin(a))+.053*t
+        if cut=='shell':
+            # Turn the upper rim inward around the scaled throat.
+            close = t**3
+            q = surface(a,y,.007+.012*(1-t)**2)
+            neck = p+v(.029+.054*cos(a),.347-.006*cos(a),-.051*sin(a))
+            return q+close*(neck-q)
         return surface(a,y,.007+.012*(1-t)**2)
     width = 64
     for i,(t,tint) in enumerate(((0,metal*.17),(.045,lip),(.105,metal),
@@ -224,6 +230,21 @@ def body(m,j,p,k,plate,trim,cut):
             a = .105+i*.188
             point = collar(s*a,.44)
             m.oval(j,trim,point,(.0031,.0031,.0031),10,METAL)
+    if cut=='wyrm':
+        # A high split collar stands behind the beard and folds back at
+        # each clavicle. The setting hides the ends of the two facings.
+        n = 64
+        for i,(t,tint) in enumerate(((0,metal*.34),(.18,metal),(.53,metal*.84),
+                                    (.81,metal),(.88,lip),(.97,metal),(1.,lip))):
+            start = len(m.xyz)
+            for a in np.linspace(.18,tau-.18,n):
+                flare = (1.-max(0.,cos(a))**3)
+                q = p+v(.016+(.089+.038*t)*cos(a),.307+.112*flare,
+                        -(.11+.032*t)*sin(a))
+                m.point(j,collar(a,.18)*(1-t)+q*t,tint,METAL)
+            if i:
+                m.join(start-n,n)
+                del m.tris[-2:]
 
 
 def shoulder(m,j,p,s,plate,trim,cut,axis):
@@ -241,7 +262,7 @@ def shoulder(m,j,p,s,plate,trim,cut,axis):
         rim = -.009*cos(a)**2+.008*(-s*sin(a))**4
         return p+axis*(h+rim)+front*(1.025*r*cos(a))+side*(r*sin(a))
     metal,lip = colour(plate),colour(trim)
-    step = .36 if cut=='leaf' else .4 if cut=='ivory' else .34
+    step = .29 if cut=='leaf' else .4 if cut=='ivory' else .34
     for row in range(4):
         for i in range(-5,6-(row%2)):
             a = centre+(i+.5*(row%2))*step

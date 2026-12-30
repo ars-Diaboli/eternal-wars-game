@@ -6,15 +6,15 @@
 
 - [Pile and chest groups](../docs/technical/geometry.md#spatial-groups) (ADR-851). Check pickup visibility, collection and wide-view shadow cost after changing interactive batches.
 - [Ruins and craters](../docs/technical/geometry.md#spatial-groups) (ADR-850). Check dense ruin fields and the cost of wide views when changing scenery batches.
+- [Mounted heroes](../docs/technical/geometry.md#mounted-heroes) (ADR-852). Check the flag cut and owner colour at both map zooms and [in battle](../docs/design/presentation/battle.md#battle-screen). Compare new poses against the [painted sheets](../docs/content/art/mounted-heroes/README.md) and check ground contact during turns.
 - [Gentle ground](../docs/technical/geometry.md#ground-terrain) (ADR-849). Check shared edges and path contact after painting and undoing edits on flat terrain.
 - [Close tree regions](../docs/technical/geometry.md#spatial-groups) (ADR-848). Check both zoom directions and off-screen casters on High and Low after changing tree submission.
 - [Wetland groups](../docs/technical/geometry.md#spatial-groups) and [rock relief](../docs/design/presentation/art-direction.md) (ADR-846, ADR-847). Recheck dense swamp draws, one-tile ridges, shoreline contact and picking after terrain edits.
-- [Mounted hero studies](../docs/content/art/mounted-heroes/README.md) (ADR-845). Review all 36 poses with their painted sheets. Keep these dense workshop meshes separate from the travel actors in ADR-842.
 
 - [Town banners](../docs/design/presentation/towns.md#town-screen) (ADR-844). Check both flags at each fort level and after capture. Verify the town emblem stays legible at the opening camera and the streets stay clear when a hero joins the garrison.
 - [Outer cliffs](../docs/technical/geometry.md#outer-cliffs) (ADR-843). Check corner seams, the ornamental frame switch and camera submission counts after perimeter changes.
 
-- [Map heroes and guards](../docs/technical/geometry.md#map-pilot-levels) (ADR-842). Check both zoom directions and mounted movement after changing a rig or figure. Recheck the actor indices against the travel meshes.
+- [Guards and fallback riders](../docs/technical/geometry.md#map-pilot-levels) (ADR-842). Check both zoom directions after changing a rig or figure. Recheck the actor indices against the travel meshes.
 - [Adventure object LODs](../docs/technical/geometry.md#regenerate-the-catalog-buffers) (ADR-837, ADR-838, ADR-839, ADR-840, ADR-841). Recheck both switches after changing a source mesh. Inspect exposed branches, shorelines, ground cover, gate emblems and inscriptions at travel zoom.
 
 - [School shrines and warcry sites](../docs/design/adventure-map.md#magic) (ADR-825). After footprint edits, check the 24 models at both zooms. Verify random school selection in the editor and the resolved emblem in play.

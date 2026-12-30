@@ -80,8 +80,10 @@ def gorget(m,j,pos,cut,female):
     for index in range(3):
         def line(a):
             slope = (-1)**index
-            return .312+.016*index-.039*max(0.,cos(a))**2+.009*sin(2*a+.41)*slope
-        band(m,j,pos,line,.017,.014+.002*index,base,rim,CLOTH,span=2.65)
+            drop = .039*max(0.,cos(a))**2
+            tension = sin(a+.19*index)*(.027 if female and cut=='shaman' else .016)
+            return .312+.015*index-drop+slope*(tension+.005*sin(4*a+.41))
+        band(m,j,pos,line,(.021,.014,.017)[index],.014+.003*index,base,rim,CLOTH,span=2.65)
 
 
 def jerkin(m,j,pos,cut,female):

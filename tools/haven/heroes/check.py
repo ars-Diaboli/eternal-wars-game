@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from assemble import ROOT, roster
-from hero_export import CAPS, STRANDS, surface
+from hero_export import CAPS, STRANDS, surface, relief
 from skin import FUR
 
 
@@ -47,6 +47,10 @@ def verify(path, limit):
     require(0<len(ids)<=limit and ids.max()<len(xyz),'invalid count or index')
     require(all(len(a)==len(xyz) for a in attrs.values()),'attribute count')
     require(np.allclose(np.linalg.norm(attrs['NORMAL'],axis=1),1,atol=.0002),'normals')
+    tangents = attrs['TANGENT']
+    require(np.allclose(np.linalg.norm(tangents[:,:3],axis=1),1,atol=.0002)
+            and np.all(np.abs(tangents[:,3])==1)
+            and np.allclose((attrs['NORMAL']*tangents[:,:3]).sum(1),0,atol=.0002),'tangent frame')
     p,q,r = xyz[ids].transpose(1,0,2)
     require(np.all(np.linalg.norm(np.cross(q-p,r-p),axis=1)>0),'collapsed triangle')
     require(abs(xyz[:,1].min())<1.e-5 and abs(xyz[:,1].max()-1.86)<1.e-5,'fit')
@@ -68,6 +72,15 @@ def verify(path, limit):
     import zlib
     decoded = np.frombuffer(zlib.decompress(packed),dtype='u1').reshape(512,8193)
     require(not decoded[:,0].any() and np.array_equal(decoded[:,1:],surface()),'grain atlas content')
+    normal = scene['materials'][face['material']]['normalTexture']
+    image = scene['images'][scene['textures'][normal['index']]['source']]
+    start = scene['bufferViews'][image['bufferView']]['byteOffset']
+    require(normal['texCoord']==1 and struct.unpack_from('>IIBB',binary,start+16)==(8192,512,8,2),
+            'normal map layout')
+    packed = binary[start+41:start+41+struct.unpack_from('>I',binary,start+33)[0]]
+    decoded = np.frombuffer(zlib.decompress(packed),dtype='u1').reshape(512,8192*3+1)
+    require(not decoded[:,0].any() and np.array_equal(decoded[:,1:].reshape(512,8192,3),relief()),
+            'normal map content')
     require(pbr['baseColorTexture']['texCoord']==1 and pbr['metallicRoughnessTexture']['texCoord']==1,
             'surface texture coordinates')
     require(np.min(attrs['COLOR_0'])>=0 and np.max(attrs['COLOR_0'])<=1,'colour range')
@@ -135,7 +148,8 @@ def main():
                        for r in csv.DictReader(fp)}
         if set(reduced)!={(name,tier) for name in names for tier in CAPS}:
             raise ValueError('Incomplete optimisation report')
-    for tier in CAPS:
+    has_map = (root/'map').is_dir()
+    for tier in [*CAPS, *(['map'] if has_map else [])]:
         if names!={p.stem for p in (root/tier).glob('*.glb')}:
             raise ValueError(f'Unexpected roster in {tier}')
     rows = []
@@ -148,10 +162,13 @@ def main():
                     raise ValueError(f'{name} {tier}: incorrect reduction or stale report')
         if base[1]!=lod[1] or base[0]<=lod[0]:
             raise ValueError(f'{name}: mismatched hierarchy or clip, or no reduction')
-        rows.append((name,base[0],lod[0],len(base[1][0])-1,*travel(*lod[2:])))
+        view = verify(root/'map'/(name+'.glb'),10_000) if has_map else lod
+        if has_map and (view[1]!=base[1] or view[0]>=lod[0]):
+            raise ValueError(f'{name}: travel mesh cannot share the LOD0 skeleton')
+        rows.append((name,base[0],lod[0],len(base[1][0])-1,view[0],*travel(*view[2:])))
     with (root/'measurements.csv').open('w',newline='',encoding='utf-8') as fp:
-        csv.writer(fp).writerows([('hero','combat','lod0','joints','travel_width_px',
-                                    'travel_height_px','lod0_under_2px2_percent'),*rows])
+        csv.writer(fp).writerows([('hero','combat','lod0','joints','review_triangles',
+                                  'travel_width_px','travel_height_px','under_2px2_percent'),*rows])
     print(f'{len(rows)} pairs verified')
     for label, column in zip(CAPS, list(zip(*rows))[1:3]):
         print(f'{label}: {min(column):,} to {max(column):,} triangles')

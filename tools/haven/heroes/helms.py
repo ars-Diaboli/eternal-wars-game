@@ -107,19 +107,25 @@ def winged(m, h):
 
 
 def _crest(m, h):
-    hub = v(-.062,.076)
-    m.tube(h, GOLD, hub-.01*Z, hub+.01*Z, .062,.062, 40, METAL)
+    hub = v(-.063,.068)
+    # A shallow repoussé sun rises from the helmet. Its radiating flutes
+    # catch light between the rays rather than presenting a flat gold coin.
+    m.tube(h, GOLD, hub-.006*Z, hub+.006*Z, .052,.052, 40, METAL)
     for s in SIDES:
-        p = hub+.011*s*Z
-        band(m, h, EDGE, p, Z, .059,.0028, count=40)
-        band(m, h, 'ae5b18', p, Z, .053,.002, count=40)
-        lens(m, h, 'd5891d', p, s*Z, .052,.052,.009, METAL)
+        p = hub+.007*s*Z
+        band(m, h, EDGE, p, Z, .05,.0028, count=40)
+        lens(m, h, 'cf852a', p, s*Z, .046,.046,.023, METAL)
+        for i in range(12):
+            a = -.65+3.36*i/11
+            d = Y*sin(a)-X*cos(a)
+            path = [p+r*d+z*s*Z for r,z in ((.015,.022),(.031,.017),(.049,0))]
+            cord(m,h,GOLD,path,[.001,.0035,.004],METAL,7,3,EDGE)
     for i in range(12):
         a = -.65+3.36*i/11
         d = Y*sin(a)-X*cos(a)
         w = Y*cos(a)+X*sin(a)
         _blade(m, h, hub, d, w, [
-            (54,0,6,5),(67,0,9,6),(78,4,10,6),(86,6,10,5),(94,4,9,5),
+            (46,0,6,5),(62,0,9,6),(78,4,10,6),(86,6,10,5),(94,4,9,5),
             (103,-2,8,4),(109,-4,7,4),(116,-4,5,3),(123,-1,3,2),(131,6,.6,.7)],
             'd48a24', EDGE)
 
@@ -468,32 +474,39 @@ def shaman(m,h,woman):
     ivory, leather = 'd5b68f','5f3827'
     m.loft(h,leather,[(.001*v(-9,y),.001*rx,.001*rz,c) for y,rx,rz,c in (
         (16,83,70,'392621'),(21,88,75,leather),(29,87,75,'a37350'),
-        (36,86,74,leather),(59,76,66,'855336'),(80,60,55,leather),
-        (93,36,33,'714936'),(97,10,9,leather))],36,7,smooth=3)
+        (36,86,74,leather),(59,73,65,'855336'),(79,57,51,leather),
+        (89,32,28,'714936'),(94,10,9,leather))],36,7,smooth=3)
     shell=len(m.xyz)
     m.loft(h,ivory,[(.001*v(x,y),.001*rx,.001*rz,c) for x,y,rx,rz,c in (
         (72,9,9,7,'97714e'),(70,20,16,19,ivory),(56,36,28,44,ivory),
         (31,56,48,62,'bc9570'),(12,76,52,61,ivory),
-        (2,93,42,38,'deb98b'),(-5,102,17,14,ivory))],56,14,smooth=6)
+        (2,89,44,43,'deb98b'),(-5,101,17,14,ivory))],56,14,smooth=6)
     for i in range(shell,len(m.xyz)):
         x,y,z=m.xyz[i]
         line=abs(z)-.021-.012*sin(y*60+.36*sin(190*x))
         trench=np.exp(-(line/.0036)**2)
         ridge=np.exp(-((line+.007)/.006)**2)
         mottling=.075*sin(827*x+152*y)*cos(396*z+28*x)+.07*sin(217*x+106*z)
-        relief=.003*ridge-.002*trench+.007*mottling
+        channel=np.exp(-((z+.001*sin(x*210))/.003)**2)
+        relief=.004*ridge-.003*trench+.007*mottling-.0017*channel
         m.xyz[i]+=relief*v(.7,.74,12*z)
-        m.colours[i]*=.94-.57*trench+.21*ridge+mottling
+        m.colours[i]*=.88-.51*trench+.21*ridge+mottling-.29*channel
     for s in SIDES:
         line = [v(.079,.018),v(.067,.029,.031*s),v(.038,.029,.061*s),
                 v(.005,.017,.076*s),v(-.049,.016,.067*s)]
         cord(m,h,'be9669',line,[.005,.009,.012,.014,.006],14,14,5,'f4d8b1')
+        cord(m,h,leather,[p-.008*Y for p in line],[.002,.005,.006,.007,.003],7,10,5)
+        # Set the ochre chevrons directly into the sculpted brow rings.
+        for j in range(3):
+            path=[m.xyz[shell+56*(11+5*j+k//2)+(-s*k)%56]+.0007*(X+Y)
+                  for k in range(7)]
+            cord(m,h,'874632',path,[.0015,.002,.0026,.0023,.0018,.0012,.0004],14,8,2)
         if woman:
             _ram(m,h,s)
             d = unit(.44*X+s*Z)
             point = v(.039,.057,.061*s)
-            lens(m,h,'432a1f',point,d,.018,.012,.007,14)
-            band(m,h,ivory,point+.004*d,d,.014,.004,14,32,.021)
+            lens(m,h,'563524',point,d,.015,.009,.006,14)
+            band(m,h,ivory,point+.004*d,d,.011,.003,14,32,.017)
             cord(m,h,ivory,[point-.016*Y,v(.015,.02,.08*s),v(-.015,.014,.081*s),
                  v(-.052,-.015,.065*s)],[.006,.009,.008,.001],14,12,4)
         else:
@@ -504,10 +517,6 @@ def shaman(m,h,woman):
             for i in range(5):
                 band(m,h,leather if i%2 else '9b7050',horn[0]+(.014+.005*i)*s*Z,
                      s*Z,.023,.0036,7,28)
-        for i in range(3):
-            p = v(.062-.023*i,.049+.017*i,(.039-.005*i)*s)
-            cord(m,h,'8f694c',[p,p+v(.004,.006,.002*s),p+v(-.004,.012,.003*s)],
-                 [.0004,.0018,.0006],14,7,2)
     if woman:
         # Close-wrapped diagonal folds taper beneath the chin.
         n = 76
@@ -516,12 +525,12 @@ def shaman(m,h,woman):
             start = len(m.xyz)
             for i in range(n):
                 a = tau*i/n
-                fold = 3.42*t+.43*sin(a+4*t)+.145*cos(3*a+5*t)+.41*t*t
-                wave = cos(tau*fold)-.33*cos(2*tau*fold+.56)
-                r = .066+.0054*wave+.035*(1-t)**2+.013*t**4
+                fold = 1.65*t+.63*sin(a-1.6*t)+.11*cos(3*a+3*t)+.63*t*t
+                wave = cos(tau*fold)-.42*cos(2*tau*fold+.69)
+                r = .066+.0036*wave+.032*(1-t)**2+.008*t**4
                 r += .002*sin(6*a+11*t)+.009*max(0,cos(a))**4
                 tint=colour('843e2d')*(.85+.29*wave+.066*sin(32*a+45*t))
-                y = -.138+.099*t+(.018*cos(a)+.005*sin(2*a))*t-.014*cos(a)*(1-t)
+                y = -.138+.099*t+(.018*cos(a)+.01*sin(2*a))*t-.014*cos(a)*(1-t)
                 m.point(h,v(.003+r*cos(a),y,-.877*r*sin(a)),tint,CLOTH)
             if j:
                 m.join(start-n,n)

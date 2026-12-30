@@ -1,12 +1,12 @@
 """Seated, fitted hero costumes. World axes follow the combat workshop."""
-from math import cos, exp, sin, tau
+from math import cos, exp, pi, sin, tau
 
 import numpy as np
 
 from menagerie import boss
 import rider_armour
 import rider_robes
-from roster.workshop import compass
+import succubus
 from skin import (BELT, BOOT, CLOTH, DARK, FUR, GOLD, IVORY, LIGHT, MAIL, METAL,
                   SIDES, X, Y, Z, colour, unit, v)
 
@@ -116,9 +116,11 @@ def mantle(m,parent,seat,cut,cloth,trim,skirt_width=None):
         fall = sin(t*1.57)
         # Pinned at both shoulders, slack at the centre back. The two
         # cascades open out across the saddle as the cloth loses tension.
-        a = 47*u+1.79*sin(11*u+2*t)+2.8*t*z+.68*sin(7*t+8*u)
-        pleat = sin(a)+.28*cos(2*a+.29)+.32*cos(72*u-4*t)
-        pleat += .36*sin(32*t+14*z*z)*exp(-((t-.35)/.24)**2)
+        # Bias the cloth into two different breaks where the arms pull on
+        # the mantle. Broad folds at the cantle close into narrow valleys.
+        a = 39*u+1.56*sin(11*u+2*t)+2.8*t*z+.77*sin(7*t+8*u)
+        pleat = (.76+.23*sin(21*u-3*t))*sin(a)+.24*cos(2*a+.29)
+        pleat += .18*cos(62*u-4*t)+.34*sin(29*t+13*z*z)*exp(-((t-.47)/.21)**2)
         # Cling at the spine and break over the cantle before falling in folds.
         # A heavy cloak bends down past the cantle instead of flaring horizontally.
         x = -.068-length*(.69*t+.172*t*t)+edge*(.104+.011*t)
@@ -138,8 +140,9 @@ def mantle(m,parent,seat,cut,cloth,trim,skirt_width=None):
         if cut in ('steel','druid','warlock'):
             y -= .072*t*t*(1.-edge)
         if rough:
-            y -= (.075+.046*sin(u*133)+.02*sin(215*u))*edge*t**5
-            x += .04*sin(u*87)*t**5
+            tears = 104*u+2.6*sin(13*u)+.62*cos(49*u)
+            y -= (.055+.03*sin(tears)+.024*cos(31*u)+.011*sin(213*u))*edge*t**5
+            x += (.016*sin(tears)+.008*sin(43*u))*t**5
         elif cut not in ('sun','ebony'):
             y -= .076*edge*t*t
         width_at = .122+width*fall+.01*sin(t*7)+.027*t*edge
@@ -147,11 +150,14 @@ def mantle(m,parent,seat,cut,cloth,trim,skirt_width=None):
             width_at -= .079*fall
         if cut=='queen':
             width_at += .098*fall**2
-        if cut in ('frost','royal','priest','djinn','veil','spirit'):
+        if cut in ('frost','royal','priest','djinn','spirit'):
             # Keep the train behind the side panels of the gown.
             width_at -= .067*fall*fall
             x -= .074*edge*fall
             y += .094*edge*fall*t
+        if cut=='veil':
+            x += .061*edge*fall
+            y += .046*edge*t
         if skirt_width is not None:
             # Carry the train over the back of the gown. Ease the corner
             # down, so the open edge falls alongside the thigh.
@@ -198,9 +204,9 @@ def mantle(m,parent,seat,cut,cloth,trim,skirt_width=None):
 def skirt(m,j,seat,width,s,cut,cloth,trim):
     """Gather the pleats at the waist, then spread them over the near and far knees."""
     from roster.sylvan_detail import cord
-    length = {'djinn':.493,'priest':.569,'veil':.533,'frost':.514,'spirit':.491,
-              'druid':.505,'steel':.441,'witch':.448,'reed':.423,'ivory':.456,
-              'royal':.465,'lich':.487,'warlock':.459,'wyrm':.43}.get(cut,.421)
+    length = {'djinn':.493,'priest':.615,'veil':.552,'frost':.571,'spirit':.529,
+              'druid':.551,'steel':.441,'witch':.448,'reed':.423,'ivory':.473,
+              'royal':.495,'lich':.441,'warlock':.469,'wyrm':.43,'wing':.387}.get(cut,.421)
     loose = .141 if cut in ('djinn','royal','priest') else .199
     edge = {'priest':'457ca2','spirit':'795a8b','royal':'161f49','frost':'254589',
             'ivory':'bc915c','druid':'44716c'}.get(cut,cloth)
@@ -211,12 +217,16 @@ def skirt(m,j,seat,width,s,cut,cloth,trim):
         # broader panels between the narrow, deeply shaded fold returns.
         draw = exp(-((u-.49)/.26)**2)
         warp = u+(.154 if train else .094)*draw*t*t+.06*t
-        a = 43*warp+1.17*sin(10*warp+2*t)+.47*cos(21*warp-3*t)+.23*s
-        roll = sin(a)+.31*cos(2*a-.52)
+        a = 36*warp+1.34*sin(10*warp+2*t)+.42*cos(21*warp-3*t)+.23*s
+        roll = sin(a)+.33*cos(2*a-.52)
         flute = sin(73*warp-4*t+.97*sin(8*warp))
         tension = exp(-((t-.29)/.19)**2-((u-.55)/.27)**2)
-        return (roll*(.91+.29*sin(19*warp+t))+.31*flute+
-                .46*tension*sin(37*t+18*u+1.2*sin(12*u)))
+        # Compression at the top of the thigh gives way to a diagonal
+        # pull towards the stirrup, then to longer folds below the knee.
+        pull = exp(-((u-.62)/.192)**2-((t-.57)/.25)**2)
+        return (roll*(.72+.23*sin(19*warp+t))+.19*flute+
+                .52*tension*sin(34*t+18*u+1.2*sin(12*u))+
+                .45*pull*cos(18*t-36*u+3.1*sin(6*t)))
     def pos(t,u):
         side = max(0.,sin(tau*u*.5))**.61
         wave = folds(t,u)
@@ -231,11 +241,16 @@ def skirt(m,j,seat,width,s,cut,cloth,trim):
         # The back hem lifts over the rump, the front hangs by the stirrup.
         y += .068*t*t*exp(-((u-.281)/.164)**2)*side
         y -= .031*t**3*exp(-((u-.629)/.14)**2)*side
+        if cut=='wing':
+            # The split overskirt rides up behind the knee and fans over the rump.
+            y += .098*t**2*exp(-((u-.38)/.217)**2)
+            y -= .042*t**2*exp(-((u-.749)/.099)**2)
+            x -= .061*spread*exp(-((u-.307)/.175)**2)
         x += (.042*knee*spread-.038*t*t)*side
         if cut in ('druid','ivory','warlock','steel','wyrm'):
             y += .055*t*t*max(0.,1-abs(u-.79)*5)
         if tattered:
-            y -= t**5*(.031*sin(71*u)+.011*cos(113*u))*side
+            y -= t**5*(.024*sin(61*u+2.9*sin(11*u))+.016*cos(27*u)+.009*cos(107*u))*side
         radius = .091+(width-.012)*spread+.023*t+.039*knee*spread
         z = radius*side
         # Hold a continuous drape over the shin, then break at the instep.
@@ -246,7 +261,9 @@ def skirt(m,j,seat,width,s,cut,cloth,trim):
         # Roll the cloth from horizontal across the lap to nearly vertical
         # down the shin. The bell opens at the bottom of each long fold.
         depth = (.004+.014*spread+.014*t**3)*wave*side
-        z += depth*(.45+.55*spread)+.017*t**6*side
+        z += depth*(.45+.55*spread)+(.004 if cut=='wing' else .017)*t**6*side
+        if cut=='wing':
+            z -= .034*t*t*side
         y += depth*(1-spread+.18*t**4)+.011*t**5*side*sin(52*u+3*t)
         return seat+v(x+.37*depth*(2*u-1),y,s*z)
     def shade(t,u):
@@ -267,12 +284,16 @@ def skirt(m,j,seat,width,s,cut,cloth,trim):
                 pigment = dye[1] if cos(77*u-t*3)>.32 else dye[0]
         if cut=='spirit' and .24<u<.57:
             pigment = '705083'
+        if cut=='wing':
+            pigment = 'bc3e27' if u>.71 else '861d18'
         if not tattered and t>.91:
             pigment = edge
-        shade = .86+.217*folds(t,u)+.044*cos(27*t+10*u)
-        shade *= .81+.19*sin(2.4*t)+.075*cos(11*u+4*t)
+        shade = .93+.148*folds(t,u)+.031*cos(27*t+10*u)
+        shade *= .86+.14*sin(2.4*t)+.061*cos(11*u+4*t)
         return colour(pigment)*max(.31,shade)
     panel(m,j,61,153,pos,shade,reverse=s==1)
+    if cut=='veil':
+        rider_robes.lace(m,j,pos,s)
     if cut=='lich':
         # Hang three swags from the belt, following the spread of the robe.
         for u0,span,dip in ((.33,.36,.19),(.51,.42,.24),(.64,.32,.13)):
@@ -320,8 +341,13 @@ def skirt(m,j,seat,width,s,cut,cloth,trim):
             # The lined stole bridges the hollows of the thinner fabric.
             # Its pointed end hangs slightly forward of the pleated hem.
             across = 2*u-1
-            drop = t*(.843-.073*abs(across)*t)
+            drop = t*((.925 if cut in ('priest','royal') else .843)-.073*abs(across)*t)
             a = .615+.065*sin(2.42*t)+(.044+.021*t)*across
+            if cut in ('priest','royal'):
+                a += .034+.019*across
+            if cut=='wing':
+                a -= .028
+                drop = t*(1.0-.062*abs(across)*t)
             p = pos(drop,a)
             lift = .005+.024*(1-(1-t)**4)
             return p+v(.009*t,.006*sin(t*3.14),s*(lift+.003*cos(5*u)))
@@ -332,6 +358,11 @@ def skirt(m,j,seat,width,s,cut,cloth,trim):
         for u in (0,.091,.909,1):
             stitch([flap(i/48,u) for i in range(49)],.0022)
         stitch([flap(1,i/20) for i in range(21)])
+        if cut=='wing':
+            for d in (-1,1):
+                stitch([flap(.11+.83*t,.5+d*(.086+.265*sin(14*t)**2))
+                        for t in np.linspace(0,1,71)],.0024)
+            return
         if cut=='priest':
             for u in np.linspace(.035,.965,17):
                 p = flap(1,u)
@@ -396,9 +427,15 @@ def bone_pauldron(m,j,p,s):
              root+.013*out-.86*length*Y,root+.003*out-length*Y+.008*X],
              [.003,.017,.02,.014,.009,.005,.0005],
              'ac754f',8,15,'ffebc1',steps=5)
-        for t in (0.,.006):
-            cord(m,j,[root+(.003+t)*Y-.02*X,root+.021*out+(.002+t)*Y,
-                      root+(.003+t)*Y+.02*X],[.002,.0028,.002],'64432b',LEATHER,8)
+        # The tusk grows out of a wide socket. Keep the centre uninterrupted
+        # and pick out the rounded rim at either side of the enamel.
+        tangent = cos(a)*X-sin(a)*z
+        for side in SIDES:
+            edge = side*tangent
+            cord(m,j,[root-.014*out+.023*Y+.012*edge,
+                      root+.006*out+.009*Y+.019*edge,
+                      root+.011*out-.006*Y+.017*edge],
+                 [.002,.0034,.001],'d6af7f',8,8,'f7e6bd')
         # A raised ridge continues from the socket towards the spine.
         cord(m,j,[p+.064*Y-.017*z,root-.043*out+.042*Y,root-.011*out+.021*Y],
              [.002,.005,.002],'f3d9ac',CLOTH,9,'b78762')
@@ -413,9 +450,13 @@ def trophy(m,j,p,forward,r):
         m.oval(j,'c6a579',r*v(.058,-.03,.057*sign),v(.028,.016,.024)*r,10)
         m.oval(j,'b69874',r*v(.079,-.067,.032*sign),v(.018,.021,.014)*r,10)
         m.oval(j,BONE,r*v(.078,.013,.044*sign),v(.021,.012,.03)*r,10)
+        # Keep the zygoma bright and recess the nasal opening below it.
+        m.oval(j,'32231c',r*v(.105,-.054,.009*sign),v(.007,.018,.009)*r,10,CLOTH)
+    m.oval(j,'79543e',r*v(.086,-.089),v(.016,.01,.042)*r,12,CLOTH)
     for i in range(-3,4):
-        a = v(.101-.002*i*i,-.079,.0115*i)*r
-        m.tube(j,IVORY,a,a-.024*r*Y,.0054*r,.004*r,n=7,finish=CLOTH)
+        a = v(.101-.0015*i*i,-.078,.0118*i)*r
+        tooth = .016-.003*abs(i)+.004*(abs(i)==2)
+        m.oval(j,IVORY,a-tooth*.44*r*Y,v(.0065,.76*tooth,.0054)*r,9,CLOTH)
     out = unit(forward)
     axes = np.array([out,Y,np.cross(out,Y)])
     for i in range(index,len(m.xyz)):
@@ -430,7 +471,7 @@ def stole(m,j,p,s,plate,cloth,trim,cut):
     z = s*Z
     if cut=='raider':
         rider_armour.lames(m,j,p,s,plate,trim,cut)
-        p = p+.028*Y-.029*z
+        p = p+.009*Y-.014*z
     red = cut=='shaman' and plate=='955437'
     # Underwool, tips and guard hairs. The denser collar of the wolf rider
     # stops short of the rolled edge of his leather shoulder plates.
@@ -444,7 +485,7 @@ def stole(m,j,p,s,plate,cloth,trim,cut):
     dark,mid,tip = map(colour,palette[cut])
     straw = cut=='reed'
     lengths = {'raider':.87,'royal':.69,'wraith':1.04,
-               'reed':1.31,'shaman':.92,'witch':1.09}
+               'reed':1.11,'shaman':.92,'witch':1.09}
     length = lengths[cut]
     def sweep(a,t):
         back = .5-.5*cos(a)
@@ -458,10 +499,14 @@ def stole(m,j,p,s,plate,cloth,trim,cut):
             y += .035*(1-t*t)-.038*t*t+.008*sin(3*a+9*t)
             w -= .031*(1-t)
             x += .015*cos(a)*fan
+        if cut=='royal':
+            # A rounded roll of pale underfur supports the shorter guard hairs.
+            y += .022*sin(2.9*t)-.018*t*t
+            w -= .013*t
         if cut=='raider':
             # Thicker underwool rolls up alongside the beard at the neckline.
-            y += .035*(1-t*t)+.012*cos(4*a+5*t)*t
-            w -= .031*(1-t)
+            y += .019*(1-t*t)+.012*cos(4*a+5*t)*t
+            w -= .019*(1-t)
             x += .017*cos(a)*fan
         if cut in ('witch','reed','wraith','shaman'):
             x -= .059*back**2*t*t
@@ -473,7 +518,8 @@ def stole(m,j,p,s,plate,cloth,trim,cut):
           finish=FUR,reverse=s<0)
     # Flatten the locks across their growth direction. Dark roots are
     # visible between successive layers, with a bright rim over the crest.
-    for layer,count in enumerate((42,39,33,78)):
+    wool = cut in ('royal','shaman','raider')
+    for layer,count in enumerate((61,67,58,132) if wool else (42,39,33,78)):
         fine = layer==3
         for i in range(count):
             phase = i*6.497+layer*3.41+s*1.72
@@ -487,9 +533,12 @@ def stole(m,j,p,s,plate,cloth,trim,cut):
                 end += .204*sin(phase*1.2)
             if straw:
                 end += .19*sin(phase*6)
-            width = (.013,.013,.012,.0042)[layer]*(.87+.22*sin(phase*12))
+            width = (.012,.011,.009,.0029)[layer]*(.87+.22*sin(phase*12))
             if straw:
                 width *= .53
+            elif wool:
+                width *= .68
+                end -= .09+.098*sin(7*phase)
             crest = (.008,.02,.025,.026)[layer]+.005*sin(phase*9)
             tints = (mid,tip,mid,tip) if red else (mid,mid,tip,tip)
             tint = tints[layer]
@@ -502,20 +551,24 @@ def stole(m,j,p,s,plate,cloth,trim,cut):
                 travel = base+(end-base)*t
                 lift = crest*sin(t*2.52)-.008*(1-t)**3
                 n = (1-.81*travel)*Y+travel*d
-                angle = a+.056*sin(phase+4*t)
+                angle = a+.072*sin(phase+4*t)
                 if not straw:
                     angle += .34*t*cos(a*.72)
                 q = sweep(angle,travel)+lift*n
+                if wool:
+                    q += .007*sin(phase+9*t)*across+.004*cos(phase*3+12*t)*Y
                 q += twist*across*sin(t*5)+.003*cos(phase+4*t)*Y
                 if straw:
                     q -= .052*t*t*(1-cos(a))*X
                 else:
-                    q -= .028*t**2*X
-                    q += .012*t**3*Y
-                paint = dark*(1-t)**3+dye*(.24+.77*sin(t*2.8))
+                    q -= (.027+.012*sin(phase))*t**2*X
+                    q += (.009+.014*sin(phase*4.8))*t**3*Y
+                    q += .004*sin(8*t+phase)*n
+                paint = dark*(1-t)**3+dye*(.34+.67*sin(t*2.56))
                 if cut in ('royal','shaman') and not red:
                     # Pale tufts show above and below the recessed dark band.
-                    paint *= .8+.39*sin(16*travel+.8*cos(a*7))
+                    paint *= .89+.29*sin(16*travel+.8*cos(a*7))
+                    paint += .18*tip*t*t
                 rings.append((q,r*width,r*width*.44,paint))
             m.loft(j,palette[cut][0],rings,5 if fine else 7,FUR,rings[-1][0]-rings[0][0],across)
     if cut=='wraith':
@@ -547,6 +600,9 @@ def stole(m,j,p,s,plate,cloth,trim,cut):
 
 def shoulder(m,j,p,s,plate,cloth,trim,cut):
     z = s*Z
+    if cut=='wing':
+        succubus.pauldron(m,j,p,s)
+        return
     if cut=='tusk':
         bone_pauldron(m,j,p,s)
         return
@@ -560,13 +616,24 @@ def shoulder(m,j,p,s,plate,cloth,trim,cut):
     shell = BONE if bone else plate
     rider_armour.lames(m,j,p,s,shell,trim,cut)
     if cut=='lich':
-        for i in range(3):
-            q = p+v(.066-.056*i,.014,s*.078)
-            height = .083+.019*i
-            m.loft(j,shell,[(q,.027,.028),(q+v(-.016,.03,.021*s),.023,.026,'a98d65'),
-                   (q+v(-.041,height*.65,.04*s),.015,.014),
-                   (q+v(-.043,height*.82,.05*s),.008,.009),
-                   (q+v(-.033,height,.055*s),.001,.001)],14,FLESH,smooth=4)
+        # Sweep each spur from inside the shoulder dome. Their shared
+        # root follows the curved lip of the cap over the deltoid.
+        from roster.sylvan_detail import cord
+        roots = []
+        for i in range(4):
+            a = .71+i*.568
+            d = cos(a)*X+sin(a)*z
+            q = p+.044*d+.012*Y
+            roots.append(q+.021*Y+.016*d)
+            height = (.071,.096,.115,.101)[i]
+            m.loft(j,shell,[(q,.014,.013,'92704a'),
+                   (q+.013*Y+.009*d,.022,.021,'bc9e73'),
+                   (q+.024*Y+.019*d,.019,.018,'ecd1a3'),
+                   (q+.039*Y+.028*d-.006*X,.014,.014,'ad8458'),
+                   (q+height*.68*Y+.042*d-.014*X,.010,.009,'d6b588'),
+                   (q+height*.85*Y+.046*d-.018*X,.005,.006,'f5ddaf'),
+                   (q+height*Y+.044*d-.012*X,.0005,.0005,IVORY)],14,8,smooth=3)
+        cord(m,j,'c3a071',roots,.009,8,10,5,'ecd3ae')
 
 
 def hands(m,j,q,held,skin,finish,trim):
@@ -583,43 +650,29 @@ def cuirass(m,j,seat,s,k):
     """Embossed black iron with a low scallop above the copper waist stays."""
     def surface(t,u):
         a = u*1.67
-        h = .115+t*(.183+.022*sin(2*a)-.016*cos(4*a))
+        h = .099+.082*sin(a)**2+t*(.148+.034*sin(2*a)-.066*sin(a)**2)
         fullness = exp(-((h-.245)/.052)**2)
         flute = .005*cos(18*a+5*t)*max(0,1-t*1.42)
-        x = .012+.01*t+(.098+.018*t+flute)*k*cos(a)
-        x += .034*fullness*exp(-((a-.49)/.49)**2)
-        return seat+v(x,h,s*(.122+.036*t+flute)*k*sin(a))
-    panel(m,j,36,45,surface,lambda t,u:'393338' if t>.5 else '291d1f',METAL,s>0)
-    for i in range(5):
-        path=[surface(t,.23*i+.105*sin(4*t)*(1-i*.2)) for t in np.linspace(0,.52,16)]
-        line(m,j,path,'925338',.0021)
+        x = .009+.011*t+(.088+.021*t+flute)*k*cos(a)
+        x += .041*fullness*exp(-((a-.56)/.46)**2)
+        return seat+v(x,h,s*(.119+.028*t+flute)*k*sin(a))
+    panel(m,j,36,45,surface,lambda t,u:'59434a' if t>.5 else '35212a',METAL,s>0)
+    for i in range(2):
+        path=[surface(t,.075*i+.064*sin(4*t)) for t in np.linspace(0,.48,16)]
+        line(m,j,path,'ad6845',.0021)
+    line(m,j,[surface(0,u) for u in np.linspace(0,1,29)],'b88054',.003)
     for h in (1.,.959):
         line(m,j,[surface(h,u) for u in np.linspace(0,1,29)],'b88054',.003 if h==1 else .0012)
     for i in range(3):
-        line(m,j,[surface(.42+.072*i+.33*u**.7,u) for u in np.linspace(0,.85,19)],
+        line(m,j,[surface(.12+.133*i+.31*u**.7,u) for u in np.linspace(0,.95,23)],
              'ba7950' if i==0 else '766063',.0033)
+    for i in range(2):
+        line(m,j,[surface(.826-.251*sin(pi*u)+.059*i,.89*u) for u in np.linspace(0,1,25)],
+             'be895f' if i==0 else '765047',.002)
     if s==1:
         p=surface(.54,0)
         m.oval(j,'b0744e',p,(.009,.022,.012),16,METAL)
         m.oval(j,'df3d14',p+.007*X,(.006,.014,.006),16,LIGHT)
-
-
-def wings(m,j,seat,s):
-    base = seat+v(-.059,.257,.081*s)
-    b = m.bone('Wing',j,base,s,'hero')
-    high = base+v(-.249,.243,.184*s)
-    line(m,b,[base,base+v(-.158,.032,.08*s),high],'50231e',.021,LEATHER)
-    m.spike(b,BONE,high,high+v(.046,.026),.019,n=12)
-    for i in range(5):
-        def wing(t,u):
-            a = (i+u)*.31
-            edge = base+v(-.462*cos(a)-.044,-.03-.367*sin(a),s*(.211+.141*cos(a)))
-            return (1-t)*high+t*edge+v(-.069*sin(t*3.14),.046*t*t*sin(3.14*u),
-                                        .02*s*sin(u*3.14)*t)
-        panel(m,b,19,14,lambda t,u:wing(.015+.985*t,u),
-              lambda t,u:colour('842b21')*(.5+.43*sin(u*3.14)),reverse=s==-1)
-        for u in (0,1) if i==4 else (0,):
-            line(m,b,[wing(t/16,u) for t in range(17)],'4c1916',.007,LEATHER)
 
 
 def add(m,town,role,sex,bone,seat,width,grip):
@@ -638,7 +691,7 @@ def add(m,town,role,sex,bone,seat,width,grip):
            (.012,.285,.069,.07),(.018,.314,.065,.067),(.025,.338,.05,.049),
            (.024,.358,.046,.042),(.024,.378,.043,.039),(.022,.401,.047,.042),
            (.025,.427,.044,.036),(.033,.449,.024,.021)]],
-           52,METAL if cut=='steel' else FLESH,smooth=4)
+           52,METAL if cut in ('steel','titan') else FLESH,smooth=4)
     if cut not in ('steel','shell','lich','wraith','gog'):
         # Two shallow muscle bands run from behind the ears to the clavicles.
         # Blend their shadow into the recess beneath the jaw.
@@ -657,6 +710,12 @@ def add(m,town,role,sex,bone,seat,width,grip):
     fitted = cut in rider_robes.GOWNS
     if fitted:
         rider_robes.bodice(m,bone,seat,k,design,skin)
+    elif cut=='wing':
+        m.loft(bone,skin,[(seat+v(x,y),r,w) for x,y,r,w in [
+               (0,-.045,.076,.087),(0,.064,.082,.103),(.004,.127,.063,.078),
+               (.012,.185,.07,.092),(.019,.226,.083,.101),(.021,.263,.083,.109),
+               (.014,.289,.076,.121),(.015,.31,.06,.098),(.019,.329,.046,.048)]],
+               48,FLESH,smooth=4)
     else:
         fit = k*(.86 if armoured else 1.)
         m.loft(bone,plate,[(seat+v(x,y),r*fit,w*fit) for x,y,r,w in [
@@ -686,7 +745,7 @@ def add(m,town,role,sex,bone,seat,width,grip):
         boss(m,bone,seat+v(.114*k,.094),X,.023,trim)
     hide = cut in ('tusk','witch','reed','shaman')
     if cut not in ('djinn','wing','gog'):
-        if not armoured and not fitted and not hide and cut not in ('leaf','raider','ivory'):
+        if not armoured and not fitted and not hide and cut not in ('leaf','raider','ivory','shell','wyrm'):
             binding(m,bone,seat+v(.017,.298),seat+v(.024,.347),.093*k,cloak,trim,CLOTH)
         if cut in ('leaf','priest','druid','warlock','steel','frost','spirit','veil'):
             rider_robes.cowl(m,bone,seat,k,cloak,trim,cut)
@@ -703,23 +762,28 @@ def add(m,town,role,sex,bone,seat,width,grip):
                12,FLESH,smooth=3)
     for s in SIDES:
         if cut=='wing':
-            wings(m,bone,seat,s)
+            succubus.wing(m,bone,seat,s)
             cuirass(m,bone,seat,s,k)
         elif cut in ('ebony','gog','queen','blade','wraith'):
             rider_armour.breast_ribs(m,bone,seat,k,plate,trim,cut,s)
         elif cut=='lich':
-            for i in range(8):
-                y = .164+.016*i
-                x = .146-.029*((i-5)/5)**2
-                w = .115+.031*sin(.371*i)
+            for i,(y,x,w,thickness) in enumerate((
+                    (.154,.117,.114,.73),(.171,.125,.129,.88),
+                    (.194,.137,.139,.98),(.213,.142,.144,1.08),
+                    (.232,.145,.145,1.15),(.253,.146,.137,1.21),
+                    (.274,.142,.129,1.14),(.291,.134,.112,.94))):
                 sections=[]
                 # The last ribs taper away from the sternum, curving down
                 # below the costal arch before turning back to the spine.
-                for a in np.linspace(max(0,2-i)*.208,1.93,15):
-                    h = y+.036*(1-cos(a))-.035*exp(-i*.5)*sin(2*a)
+                for a in np.linspace(max(0,2-i)*.226,1.93,19):
+                    h = y+(.036-.002*i)*(1-cos(a))-(.014+.025*exp(-i*.5))*sin(2*a)
+                    h += .002*sin(a*3+i*1.6+s)
                     p = seat+v(.013+(x-.013)*cos(a),h,s*w*sin(a))
-                    scale = .69+.36*sin(1.7*a)+.11*cos(5*a+i)
-                    sections.append((p,.0047*scale,.004*scale,'bcab88' if a<1 else '92795a'))
+                    scale = thickness*(.79+.31*sin(1.7*a)+.12*cos(5*a+i))
+                    if i<2:
+                        scale *= min(1.,.31+4*(a-(2-i)*.226))
+                    tint = 'd8c49b' if a<.29 else 'bca584' if a<1.24 else '866e51'
+                    sections.append((p,.0062*scale,.00365*scale,tint))
                 m.loft(bone,BONE,sections,12,FLESH,sections[-1][0]-sections[0][0],Y,smooth=2)
             for row in range(2):
                 for link,a in enumerate(np.linspace(0,1.85,24)):
@@ -737,7 +801,7 @@ def add(m,town,role,sex,bone,seat,width,grip):
             panel(m,bone,8,9,lambda t,u: (1-t)*(seat+v(.011+.107*cos(u*2.448),
                   .292,s*.123*sin(u*2.448)))+t*rim[round(u*8)],lambda t,u: cloak,reverse=s<0)
             line(m,bone,rim,trim,.004)
-        elif not fitted and not hide and cut not in ('sun','leaf','raider','ivory'):
+        elif not fitted and not hide and cut not in ('sun','leaf','raider','ivory','titan','wyrm'):
             line(m,bone,[seat+v(.028,.325,.104*k*s),seat+v(.109*k,.283,.064*k*s),
                          seat+v(.02+.109*k,.244)],trim,.005)
         thighs(m,bone,seat,width,s,plate,cloth,trim,cut,skin,armoured,robed)
@@ -751,11 +815,14 @@ def add(m,town,role,sex,bone,seat,width,grip):
     brooch = seat+v(.021+(.122 if armoured else .109)*k+relief,.24)
     if cut=='sun':
         rider_armour.sun_badge(m,bone,seat,k)
-    elif cut=='titan':
-        compass(m,bone,brooch,X,.062)
-    elif cut not in ('leaf','ebony','raider','ivory','blade','queen','wraith','wing','lich'):
+    elif cut in ('wyrm','gog'):
+        # A faceted stone set between the two edges of the collar.
+        center = seat+v(.149,.278) if cut=='wyrm' else brooch
+        m.loft(bone,trim,[(center+d*X,r,r*.68,tint) for d,r,tint in (
+               (-.031,.016,'593424'),(-.006,.032,trim),(0,.032,'facd7a'),
+               (.004,.025,'63371c'),(.005,.022,'ad4212'),(.011,.013,'ff9620'),
+               (.012,.003,'ffe797'))],8,METAL,X,Y)
+        m.oval(bone,'ffb630',center+.011*X,(.003,.009,.006),10,LIGHT)
+    elif cut not in ('leaf','ebony','raider','ivory','blade','queen','wraith','wing','lich','titan'):
         boss(m,bone,brooch,X,.023,trim)
-        gem = {'gog':'ff751a'}.get(cut)
-        if gem:
-            m.oval(bone,gem,brooch+.01*X,(.012,.023,.014),16,LIGHT)
     return socket

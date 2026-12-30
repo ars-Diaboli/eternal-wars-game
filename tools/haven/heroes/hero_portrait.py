@@ -125,7 +125,7 @@ def _lips(x,y,z,front,pigment,profile,mouth,woman,spirit,age):
     roundness=np.maximum(.025,1-t*t)
     pit=-39.6-.61*profile.bridge_length
     seam=pit+.55*np.exp(-((at-.25)/.17)**2)
-    seam+=(profile.smile*.91-.39*age)*np.minimum(t*t,1)+.51*t
+    seam+=(profile.smile*1.24-.4*age)*np.minimum(t*t,1)+(.31+.33*profile.smile)*t
     seam-=.49*np.exp(-((at-.73)/.21)**2)
     offset=y-seam
     bow=(4.34+1.39*np.exp(-((at-.238)/.168)**2))*(1-.42*at)
@@ -144,7 +144,7 @@ def _lips(x,y,z,front,pigment,profile,mouth,woman,spirit,age):
     vermilion=lobe(.91,.18)
     corner=np.exp(-((at-.97)/.094)**2-(offset/1.26)**2)*front
     flesh=(1-.17*age)*profile.lip_depth**.6*width
-    x+=flesh*(3.01*upper+2.89*lower-1.08*closed+.32*vermilion)
+    x+=flesh*(3.15*upper+3.09*lower-1.31*closed+.39*vermilion)
     x-=corner*.54
     # Incised radial furrows break up the reflection on the lower pad.
     furrows=np.sin(3.2*z+.93*np.sin(z+.3*y)+.24*t*offset)
@@ -154,7 +154,7 @@ def _lips(x,y,z,front,pigment,profile,mouth,woman,spirit,age):
     coverage=np.clip(1.12*lobe(0,1.04),0,1)*(.72 if woman else .43)*(1-.37*age)
     tone=stain*(.81+.054*furrows+.42*lower-.26*upper)[:,:,None]
     pigment[:]=pigment*(1-coverage[:,:,None])+tone*coverage[:,:,None]
-    shadow=np.clip(.49*closed+.45*groove+.45*corner,0,1)[:,:,None]
+    shadow=np.clip(.61*closed+.39*groove+.52*corner,0,1)[:,:,None]
     pigment[:]=pigment*(1-shadow)+wet*.58*shadow
     glint=lobe(-.46,.19)*width*(.029+.053*np.cos(z*2.7+.2*y)**4)
     pigment+=glint[:,:,None]*np.array([1,.77,.71])
@@ -202,7 +202,7 @@ def _brow_shape(t,s,profile,woman,age):
     """The brow bone carries the full arc. Break symmetry at the outer third."""
     arc=profile.brow_arc*(.58+.14*woman)
     level=8.24+arc*np.sin(t*4.32-1.08)+1.19*t-1.69*t*t
-    level+=s*(.19+.78*t)-.56*age+.22*profile.smile
+    level+=s*(.19+.81*t+.35*profile.smile)-.56*age+.25*profile.smile
     level+=min(0.,profile.smile)*(1.23-1.72*t)
     width=(1.68 if woman else 2.31)*(.1+.9*(1-t**2.16))*np.minimum(1,.19+6*t)
     return level,width
@@ -254,7 +254,7 @@ def _orbit(m,h,surface,s,profile,base,hair,woman,spirit,age):
         t=j/28-1
         lateral=s*(mid+half*t)
         tilt=profile.tilt*t+.11*s-.37-.47*age
-        aperture=(.787+.082*woman-age*.064)*(.938+.053*profile.smile+.029*s)
+        aperture=(.835+.085*woman-age*.069)*(.953+.046*profile.smile+.025*s)
         medial=exp(-((t+.81)/.155)**2)
         sweep=(1-.992*t*t)**.68
         top=tilt+2.94*aperture*sweep*(1-.26*t)-.56*medial
@@ -273,7 +273,7 @@ def _orbit(m,h,surface,s,profile,base,hair,woman,spirit,age):
             dome=x0+sphere-(12.95**2-half**2)**.5-1.32*sweep
             p[0]=max(p[0]+.00034,.001*(.22+dome))
             p[0]+=.00077*exp(-(r/3.69)**2)
-            sheen=exp(-((dx+1.18*s)**2+(dy-.83)**2)/.46)
+            sheen=exp(-((dx+1.18*s)**2+(dy-.68)**2)/.69)
             if spirit:
                 c=colour(spirit)*(.079+.84*exp(-(r/3.89)**2))+.43*exp(-(r/1.17)**2)
             else:
@@ -290,7 +290,7 @@ def _orbit(m,h,surface,s,profile,base,hair,woman,spirit,age):
                 c*=.93+.045*cos(3.2*r+theta)
                 c+=.043*exp(-((dy+.77)/.22)**2-((r-3.1)/.92)**2)
             grid.append(p)
-            dyes.append(np.clip(c*(1-.87*u**2)+.46*sheen,0,1))
+            dyes.append(np.clip(c*(1-.83*u**2)+.69*sheen,0,1))
         eye.append(grid)
         paint.append(dyes)
         # Each station gives its distance from the edge, depth fraction and
@@ -300,7 +300,7 @@ def _orbit(m,h,surface,s,profile,base,hair,woman,spirit,age):
             (-.13,.97,edge*.37),(.16,1.04,edge*.11),
             (.57,1.12,edge*.19),(.94,1.08,lining*.82),
             (1.45,1.02,skin*.74),(2.07,.94,skin*.92),(2.66,.71,skin*.66),
-            (3.15,.47,skin*.49),(3.54,.34,skin*.26),(3.88,.33,skin*.49),
+            (3.15,.47,skin*.52),(3.54,.29,skin*.22),(3.88,.35,skin*.52),
             (4.4,.27,skin*.57),(5.5,.15,skin*.78),(6.1,-.12,base*.85)]
         lower_rows=[
             (-.06,.96,cold*.52),(.18,1.02,lining*.82),
@@ -400,7 +400,7 @@ def face(m,h,town,mage,skin,hair,woman,elf,spirit):
     a-=.54*np.sin(a)+.045*np.sin(2*a)
     front=np.maximum(0,np.cos(a))
     width,browline,nape=[_interpolate(y,stations[:,0],p) for p in stations.T[1:]]
-    width+=(1.38*jaw-4.48*woman)*np.exp(-((y+45)/21)**2)
+    width+=(1.46*jaw-4.93*woman)*np.exp(-((y+45)/21)**2)
     width-=(5.8 if woman else 1.6)*np.exp(-((y+57)/12.6)**2)
     width+=(profile.cheek*.75+(.24 if woman else 2.1))*np.exp(-((y+9)/22)**2)
     width-=1.74*np.exp(-((y-10)/10)**2)
@@ -435,6 +435,11 @@ def face(m,h,town,mage,skin,hair,woman,elf,spirit):
     trough=relief(-9+.016*(side-24)**2,2.4,19,12)
     lower_lid=relief(-5.6+.012*(side-22)**2,2.2,22,11)
     x+=(brow*.79+.54)*ridge-5.77*socket+(2.84+.81*profile.cheek)*malar
+    # Carry the expression into the cheek and lower eyelid. Keep the
+    # compression on the same side as the raised corner of the mouth.
+    lift=profile.smile*(.73+.24*np.sign(z))
+    x+=lift*(.94*relief(-25+.26*side,9,24,12)+.43*lower_lid)
+    x+=.74*profile.cheek*relief(-17+cheek+.37*(side-29),8,34,11)
     # Brow compression and two oblique folds at the root of the nose.
     tension=max(0.,-profile.smile)*.42
     knit=relief(9,8,4.7+.31*(y-8),1.72)
@@ -477,7 +482,7 @@ def face(m,h,town,mage,skin,hair,woman,elf,spirit):
     x-=lines*.7*age**1.5
     x+=ridge*np.sign(z)*.31
     # Glaze cool occlusion in the orbit, warm the cheek, deepen the lip seam.
-    value=1-.73*socket+.11*ridge+.14*malar-.24*hollow-(.024+.29*age)*fold
+    value=1-.66*socket+.125*ridge+.18*malar-.255*hollow-(.024+.29*age)*fold
     value-=tension*(.21*knit+.22*relief(1,5,12,7))
     value-=.17*fossa+(.12+.26*age)*trough+.23*crease
     value+=.13*lower_lid+.106*ala+.06*rim

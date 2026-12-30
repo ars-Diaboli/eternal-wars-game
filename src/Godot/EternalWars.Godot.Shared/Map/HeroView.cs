@@ -15,8 +15,8 @@ using Godot;
 namespace EternalWars.Godot.Shared.Map;
 
 /// <summary>
-/// Placeholder hero: a rider in its owner's colour (<see cref="PlaceholderFigure.Hero"/>: a warrior's helmet, lance and shield or a mage's hat
-/// and staff, and a banner). Each <see cref="HeroMoved"/> appends one step to a queue played on the context's clock, so a move plays step by
+/// Mounted hero with its faction's standard in the owner's colour.
+/// Each <see cref="HeroMoved"/> appends one step to a queue played on the context's clock, so a move plays step by
 /// step, whether the rules made it at once or a step at a time (ADR-761), the rider turning smoothly towards each step and bobbing as it walks;
 /// the walk speeds up over its first step and slows down over its last (<see cref="StepEasing"/>, ADR-485), with terrain reactions for witnessed
 /// steps (ADR-645). <see cref="HeroTeleported"/> jumps once the queue reaches it. Hidden on other levels and, through the context, when the viewer cannot see the hero.
@@ -32,9 +32,6 @@ public partial class HeroView : Node3D
     private const float BodyHeight = 0f;
     private const float HopHeight = 0.08f;
 
-    /// <summary>The rider's size on a tile: its banner a little taller than a tile is wide.</summary>
-    private const float FigureScale = 1.2f;
-
     /// <summary>Where a hero looks before it walks: towards the viewer, a little to the right (the figures face +X; −90° is south).</summary>
     private const float RestingTurn = -50f;
 
@@ -45,7 +42,7 @@ public partial class HeroView : Node3D
     private const float LeanDegrees = 6f;
 
     private readonly Node3D _selection = new() { Visible = false };
-    private MeshInstance3D _body = null!;
+    private RiderFigure _body = null!;
     private Hero _hero = null!;
     private MapViewContext? _context;
 
@@ -97,7 +94,7 @@ public partial class HeroView : Node3D
         {
             _selection.Visible = value;
             UpdateSight();
-            _body?.SetInstanceShaderParameter("selected", value);
+            _body?.SetSelected(value);
         }
     }
 
@@ -112,9 +109,8 @@ public partial class HeroView : Node3D
         SetProcess(false);
         Place(OnGround(hero.Position), hero.Position.Level);
         var color = Palette.ForPlayer(context.State, hero.Owner);
-        var rider = new RiderFigure { Name = "Figure", Scale = Vector3.One * FigureScale };
-        rider.Bind(hero.Class, color);
-        _body = rider;
+        _body = new RiderFigure { Name = "Figure" };
+        _body.Bind(context.State, hero, color);
         _body.Position = new Vector3(0, BodyHeight, 0);
         _body.RotationDegrees = new Vector3(0, RestingTurn, 0);
         AddChild(_body);

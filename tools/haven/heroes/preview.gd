@@ -67,6 +67,7 @@ render_mode cull_disabled;
 varying vec3 local;
 uniform bool detail_in_uv;
 uniform sampler2D finish_map : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D relief_map : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 float hash(vec3 p) {
     p = fract(p*.1031);
     p += dot(p,p.yzx+33.33);
@@ -110,14 +111,10 @@ void fragment() {
     if (!badge && !skin && !lock) {
         paint = mix(paint,vec3(dot(paint,vec3(.25,.65,.1))),.08);
     }
-    // Surface-gradient bump from the filtered albedo, registered in bind space.
-    // The projected derivatives roll off naturally into the travel mip levels.
+    // Keep fine relief on the same UV set as the projected grain and locks.
     vec3 dp = dFdx(VERTEX), dq = dFdy(VERTEX);
-    vec3 b = cross(dq,NORMAL), c = cross(NORMAL,dp);
-    float det = dot(dp,b);
-    vec3 slope = (dFdx(grain_map)*b + dFdy(grain_map)*c)*sign(det)/max(1.e-10,abs(det));
-    float amplitude = skin ? .00019 : metal ? .00035 : lock ? .00012 : .00083;
-    NORMAL = normalize(NORMAL-clamp(amplitude*slope,vec3(-.25),vec3(.25)));
+    vec2 bump = texture(relief_map,detail).rg*2.-1.;
+    NORMAL = normalize(NORMAL + bump.x*TANGENT - bump.y*BINORMAL);
     ALBEDO = paint;
     METALLIC = metal ? .71 : 0.0;
     ROUGHNESS = metal ? clamp(.44+.11*grain+.07*clouds+.055*brush+.19*(.77-grain_map),.33,.62) : skin ? .56 : fur ? .62 : kind==7. ? .58 : .87;
@@ -243,6 +240,7 @@ func shoot(source: String, target: String) -> bool:
         var first_uv: PackedVector2Array = part.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
         enamel.set_shader_parameter("detail_in_uv", first_uv[0].x != roundf(first_uv[0].x))
         enamel.set_shader_parameter("finish_map",original.albedo_texture)
+        enamel.set_shader_parameter("relief_map",original.normal_texture)
         part.material_override = enamel
         for i in part.mesh.get_surface_count():
             var vertices: PackedVector3Array = part.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]

@@ -72,7 +72,7 @@
 | [839](#adr-839-outline-preserving-dead-tree-levels-2026-12-30) | Outline-preserving dead tree levels (2026-12-30) | implemented. Extends ADR-720 and ADR-836. |
 | [840](#adr-840-screened-triangle-budgets-for-adventure-scenery-2026-12-30) | Screened triangle budgets for adventure scenery (2026-12-30) | implemented. Extends ADR-836 and ADR-839. |
 | [841](#adr-841-reviewed-reductions-for-adventure-map-interactables-2026-12-30) | Reviewed reductions for adventure map interactables (2026-12-30) | implemented. Extends ADR-836 and ADR-840. |
-| [842](#adr-842-adventure-map-detail-bands-for-mounted-heroes-and-skinned-guards-2026-12-30) | Adventure map detail bands for mounted heroes and skinned guards (2026-12-30) | implemented. Extends ADR-658 and ADR-836. |
+| [842](#adr-842-adventure-map-detail-bands-for-mounted-heroes-and-skinned-guards-2026-12-30) | Adventure map detail bands for mounted heroes and skinned guards (2026-12-30) | implemented, superseded in part by ADR-852 |
 | [843](#adr-843-cull-the-adventure-map-perimeter-in-independent-cliff-sections-2026-12-30) | Cull the adventure map perimeter in independent cliff sections (2026-12-30) | implemented |
 | [846](#adr-846-batch-four-wetland-obstacles-in-smaller-regions-2026-12-30) | Batch four wetland obstacles in smaller regions (2026-12-30) | implemented |
 | [847](#adr-847-lower-the-visible-rise-of-impassable-rock-2026-12-30) | Lower the visible rise of impassable rock (2026-12-30) | implemented |
@@ -952,7 +952,7 @@ hero previews are outside this decision.
 
 ### ADR-842: Adventure map detail bands for mounted heroes and skinned guards (2026-12-30)
 
-**Status**: implemented. Extends ADR-658 and ADR-836.
+**Status**: implemented, superseded in part by ADR-852 (hero meshes). Extends ADR-658 and ADR-836.
 
 Use the [map detail selector](../../docs/technical/geometry.md#map-pilot-levels) and reviewed
 triangle lists for both mounted hero shapes and every skinned adventure guard. Imported

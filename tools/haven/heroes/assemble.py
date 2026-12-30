@@ -17,14 +17,12 @@ from hero_export import write_pair
 
 
 def roster():
-    # Key the art to the agreed sheets even when reviewing a checkout with the
-    # older two-class campaign roster. Every design must still have a rider.
+    # Both campaign classes in these factions share one mounted costume.
+    single = {'conflux':'magic', 'dragon-utopia':'might'}
+    roles = {'Warrior':'might', 'Mage':'magic'}
     with (ROOT / 'src/Core/data/heroes.csv').open(encoding='utf-8-sig', newline='') as fp:
-        rows = {(r['town'], {'Warrior':'might', 'Mage':'magic'}[r['class']], r['figure'].lower())
+        rows = {(r['town'], single.get(r['town'], roles[r['class']]), r['figure'].lower())
                 for r in csv.DictReader(fp)}
-    for town, role in [('conflux', 'might'), ('dragon-utopia', 'magic')]:
-        for sex in ['male', 'female']:
-            rows.discard((town, role, sex))
     if len(rows) != 36:
         raise ValueError(f'Expected the 36 reference designs, found {len(rows)}')
     return sorted(rows)
@@ -112,16 +110,29 @@ def posture(points,seat,town,role,sex):
     z *= 1.+.41*trunk+spread*(rise-head)-(.097 if female else .052)*rise+.035*head
     # Bring the far shoulder around with the reaching arm. Taper the twist to
     # zero at the head so the gaze stays along the mount's direction of travel.
-    yaw = (.214 if mounted_guard else .186)*rise*(1-head)
+    # Lift the spear shoulder and let the free side settle over the saddle.
+    # Adjust the hand socket and all pivots through this same transform.
+    turn = .265 if ranger else .239 if mounted_guard else .147 if stocky else .193
+    yaw = turn*rise*(1-head)
+    y -= (.077 if stocky else .056)*z*rise*(1-head)
     a = x*np.cos(yaw)-z*np.sin(yaw)
     z[:] = x*np.sin(yaw)+z*np.cos(yaw)
     x[:] = a
-    lean = -.006 if stocky else -.014 if ranger else -.024 if mounted_guard else -.034
+    # Scouts balance forward into the stride, court mages sit farther back.
+    lean = {
+        'stronghold':.028 if role=='might' else .004,
+        'swamp-bestiary':.011 if role=='might' else -.016,
+        'dungeon':.014 if role=='might' else -.028,
+        'inferno':-.009 if mounted_guard else -.016,
+        'dragon-utopia':-.026 if female else -.012,
+        'academy':-.043 if female else -.021,
+        'sylvan':.023 if ranger else -.019,
+    }.get(town,-.024 if mounted_guard else -.034)
     # The lumbar curve passes behind the weight of the rib cage. The upper
     # spine then comes forward to carry the head, especially on the scouts.
     x += lean*rise-.022*core*waist+.035*ankle+(.021 if ranger else .013)*head
     # Greater separation of waist and shoulders for the slender robed riders.
-    y += (.068 if stocky else .078 if role=='magic' else .071)*rise-.011*head
+    y += (.062 if stocky else .068 if role=='magic' else .061)*rise-.016*head
     y -= (.003 if mounted_guard else .006)*ankle
     y *= 1.034+.029*rise
     return (seat+local).reshape(np.shape(points))

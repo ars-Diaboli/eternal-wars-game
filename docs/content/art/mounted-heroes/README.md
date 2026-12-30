@@ -10,13 +10,22 @@ mounts, the male rider uses the first and the female rider uses the second.
 Each rider carries one spear or staff. The pennant below its tip shows the faction emblem on cloth in the player’s
 colour, shown here in blue. Keep the free hand empty and the pennant clear of the rider’s face.
 
-The [combat models](models/combat/) and [close-view LOD0 models](models/lod0/) pair each rider
-with its mount in a single animated GLB. The taller standards in 3D let the pennants fly back
-over the riders. See the [model brief and gallery instructions](../../../../tools/haven/heroes/README.md)
-to compare the poses with the sheets. These studies have a four-second idle loop.
-The [adventure map](../../../technical/geometry.md#map-pilot-levels) uses its own travel meshes.
+## Mounted models
+
+Each [game model](../../../../src/Godot/EternalWars.Godot.Assets/scenes/mounted-heroes/)
+pairs the rider with a mount on one skeleton. The taller standards let pennants fly back
+over the riders. The eight town factions match the outlines of the castle banners.
+Conflux has twin crystal points and Dragon Utopia has a swept wing.
+
+The [three levels of detail](../../../technical/geometry.md#mounted-heroes) share the same
+four-second idle loop. The triangle limits are 250,000 in combat, 100,000 for close map
+views and 10,000 during normal travel. They include the mount, tack, clothing and standard.
+Use the [gallery instructions](../../../../tools/haven/heroes/README.md) to generate standalone
+GLBs with embedded textures and compare each pose with its painting.
 
 ![All 36 mounted figures rendered from the combat models](models/overview.png)
+
+## Factions
 
 | Faction | Might mounts | Magic mounts |
 |---|---|---|

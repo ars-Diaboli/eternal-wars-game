@@ -23,7 +23,7 @@ creatures and buildings, heraldic player colours, iconic map objects).
   grid (a single tile of another terrain is a patch with rounded, wandering edges); a texture repeats every 8 tiles (ADR-415), its repeat hidden
   by cells that each shift it and blend into each other the same way; steep ground (past about 40°) takes the cliff picture from the sides
   (rock's picture until the cliff's own comes, ADR-478). Visual height must not contradict core tile data (cliffs = rock tiles).
-- **Units**. Mounted heroes carry a tilted banner in their owner's colour and face the direction of travel.
+- **Units**. [Mounted heroes](#mounted-heroes) face the direction of travel.
   Town names sit above the gatehouse, clear of the rider. The 189 [creature guards](adventure-map.md#creature-guards)
   have skinned travel models that share rigs and motion with dedicated battle meshes (ADR-819, ADR-824).
   Keep small figures legible with a size boost, a soft shadow at their feet and their caption below.
@@ -344,6 +344,25 @@ creatures and buildings, heraldic player colours, iconic map objects).
   On parchment the rock fades into ink. Both edge styles fade under unexplored fog.
   Where nothing is drawn, only the fog shows. Without a viewer (the map editor, the replay's whole-map view) the whole map is clear, with the chosen backdrop around it.
   Rendering only: the rules keep cell-by-cell visibility.
+
+### Mounted heroes
+
+Use the [same rider and mount](../../content/art/mounted-heroes/README.md) for a hero on the
+adventure map and [in battle](battle.md#battle-screen) (ADR-852). The figure reflects the hero's
+faction, class and gender. Conflux fields Magic riders and Dragon Utopia fields Might riders.
+Keep the spear or staff upright and the pennant flying back above the rider's head.
+
+The cloth takes the player's colour. The emblem and the shape of the free edge identify
+the hero's faction, even in a mixed army. Match the [town banners](towns.md#town-screen)
+where the faction has a fort.
+
+| Faction | Pennant | Faction | Pennant |
+|---|---|---|---|
+| Haven | Swallowtail | Dungeon | Hooked fork |
+| Sylvan | Leaf | Stronghold | Axe blade |
+| Academy | Stepped edge | Swamp Bestiary | Twin lobes |
+| Necropolis | Torn edge | Conflux | Crystal points |
+| Inferno | Trident | Dragon Utopia | Swept wing |
 
 ### Regional landscapes
 

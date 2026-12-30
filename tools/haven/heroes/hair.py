@@ -1,5 +1,5 @@
 """Combed hair surfaces. U follows the width of a tress, V runs root to tip."""
-from math import cos, sin, tau
+from math import cos, pi, sin, tau
 
 import numpy as np
 
@@ -138,8 +138,8 @@ def scalp(m,h,tone,angle,x,y,z,pigment):
     points=(points+offset[...,None]*normal)*.001
     base=colour(tone)
     density=(.83+.195*grain+.109*np.cos(37*theta-3*t))[...,None]
-    blend=np.clip((t-.044)*3.54+.039*grain,0,1)[...,None]
-    tint=skin*(.92-.26*blend)*(1.-blend)**2+base*density*blend
+    blend=np.clip((t-.065)*2.76+.074*grain,0,1)[...,None]
+    tint=skin*(.93-.29*blend)*(1.-blend)+base*density*blend
     _grid(m,h,points[:,::-1],tint[:,::-1].clip(0,1),False)
     for j in range(3,len(theta)-3,2):
         k=j+int(np.sign(theta[j]))*3
@@ -318,7 +318,17 @@ def locks(m,h,tone,glint,length,wind,town,mage,woman):
         return
     for s in SIDES:
         _part(m,h,tone,glint,s,town in ('conflux','inferno','dragon-utopia'),salt)
-        if not ((town=='sylvan' and not mage) or (town=='haven' and mage)):
+        if (town=='sylvan' and not mage) or (town=='haven' and mage):
+            # A few short wisps in the shadow of the hood break the straight
+            # line where the combed-back parting meets the forehead.
+            for j in range(5):
+                w=.0016*j
+                path=[v(.045,.044,.022*s),v(.047,.036+w,.029*s),
+                      v(.034,.031-w,.041*s),v(.026-w,.015,.05*s),
+                      v(.021-w,-.005-w,.053*s),v(.011,-.02-2*w,.052*s)]
+                lock(m,h,tone,glint,path,[.001,.002,.003,.002,.001,.0004],
+                     j,4,across=Y,flat=.54,loose=1)
+        else:
             _wisps(m,h,tone,glint,s,salt,woman)
             if topknot or town not in ('stronghold','swamp-bestiary'):
                 _fringe(m,h,tone,glint,s,salt,woman)
@@ -360,26 +370,37 @@ def _waves(m,h,tone,glint,town,woman,length,wind):
     # A cascade for the snow maiden, billowing ringlets for the djinn,
     # and a lower, denser silhouette for the battlemage.
     tight=town in ('inferno','dragon-utopia') or town=='academy' and glint!='ffffff'
+    djinn=town=='academy' and woman and glint!='ffffff'
+    if town=='dungeon' and not woman:
+        length,wind=.259,.91
+    elf=town=='sylvan' and woman
+    if elf:
+        length,wind=.318,.76
     if town=='academy' and woman and glint=='ffffff':
         length,wind=.366,.56
     if tight and woman:
         length=.296
+    if djinn:
+        length,wind=.302,.79
+    flame = town=='inferno' and woman
+    if flame:
+        length,wind=.346,.62
     # Curl in a plane perpendicular to the fall of the hair. The original
     # curves doubled back on their own length, especially on shorter styles.
-    for i in range(36):
+    for i in range(48 if flame or djinn else 36):
         layer=i//12
         q=(i%12-5.5)/5.5+.036*sin(2.4*i)
         wave=2.3*q+1.19*layer+.39*sin(2.4*i)
-        size=1-.12*q*q+.086*cos(3*i)
+        size=1-.12*q*q+.104*cos(3*i)-.035*layer
         path=[v(-.024,.047,.036*q),v(-.048,.043,.049*q),
               v(-.058-.011*layer,.026,.057*q)]
         widths=[.003,.009,.012]
-        for a in np.linspace(0,1,21):
+        for a in np.linspace(0,1,24):
             # Bound the tangent change relative to the fall of the lock.
             # A large sinusoid along the axis can fold the tip back on itself.
-            rate=(11.6 if tight else 9.7)+.63*cos(i*.79)
+            rate=(14.5 if tight else 11.6)+.82*cos(i*.79)
             turn=rate*a+wave
-            curl=min(.027,.74*length/rate)*(.16+.84*sin(1.71*a))
+            curl=min(.034,1.22*length/rate)*(.16+.84*sin(1.95*a))
             flight=wind*(.54+.19*layer+.09*cos(3.57*i))
             twist=curl*sin(turn)
             # Start the outer layer well clear of the collar. Keep waves
@@ -388,9 +409,33 @@ def _waves(m,h,tone,glint,town,woman,length,wind):
             x=-.067-.014*layer-a*length*flight*(.66+.34*a)-billow+twist
             drop=.002-a*length*size-flight*.47*twist
             z=q*(.061+.042*a)+curl*cos(turn)*1.31+.006*sin(12*a+i)
+            if djinn or elf:
+                # Keep the layers overlapped in profile by sweeping their
+                # roots and ends in a shared arc. Wave the outside locks
+                # more than the centre to retain a dark, continuous core.
+                swell=sin(1.57*a)
+                swing=.023*sin(13*a+1.6*q+.67*layer)*swell
+                x=-.067-.009*layer-a*length*wind*(.74+.11*layer)+swing
+                x-=.028*layer*sin(pi*a)
+                drop=.002-a*length*size-.45*swing
+                drop+=(.014 if djinn else .005)*layer*swell
+                z=q*(.061+.055*a)+.019*cos(turn)*swell
+            if flame:
+                # The outer curls cascade down the front edge of the folded wing.
+                # Underneath, the centre locks fall between the two shoulder blades.
+                fan=sin(min(1.,a*1.52)*1.57)
+                x=-.067-.01*layer-.112*fan+.026*sin(13*a+wave)*fan
+                x+=.055*a*a
+                z=q*(.06+.151*fan)+curl*cos(turn)*1.31
+                # Lift the outer tier in a crest below the horn roots.
+                swell=sin(pi*a)**2*(.55+.45*cos(wave))
+                x-=.027*swell
+                drop+=.007*sin(13*a+wave)*fan+.028*sin(1.7*pi*a)*(1-a)
             path.append(v(x,drop,z))
-            widths.append(.014*(1-.964*a**2.5)*(.98+.25*cos(i)))
-        lock(m,h,tone,glint,path,widths,i,2,across=Z,flat=.85,loose=2)
+            widths.append((.016 if flame else .021 if djinn or elf else .0155)*
+                          (1-.969*a**(3.2 if djinn or elf else 2.2))*(.98+.21*cos(i)))
+        # Round the bunch at the crown but flatten and stagger the tips.
+        lock(m,h,tone,glint,path,widths,i,2,across=Z,flat=.73,loose=2)
 
 
 def braid(m,h,tone,glint,base,end,r,front=False,mantle=False):
@@ -440,17 +485,21 @@ def braid(m,h,tone,glint,base,end,r,front=False,mantle=False):
     a,b=_frame(centre,unit(np.cross(centre[1]-centre[0],Z)))
     angle=.48*np.sin(5.1*phase+seed)+.75*phase
     a,b=a*np.cos(angle)+b*np.sin(angle),b*np.cos(angle)-a*np.sin(angle)
-    taper=r*(.95-.33*phase-.14*phase**8)*(.99+.04*np.sin(phase*9+seed))
+    taper=r*(.94-.29*phase-.11*phase**8)*(.99+.06*np.sin(phase*9+seed))
+    if front and r<.016:
+        taper*=1+.28*phase
+    if mantle:
+        taper*=.84+.18*np.sin(phase*3.14)
     if gathered:
         taper*=1-.59*np.exp(-(phase/.105)**2)
     # The fibres slide past one another in a common cross-section. Keeping
     # that plane steady prevents the bends from swelling into separate beads.
     theta=tau*np.arange(20)/20
     body,light=colour(tone),colour(glint)
-    cycles=np.clip(arc[-1]/(r*6.2),1.35,4.2)
+    cycles=np.clip(arc[-1]/(r*(7.5 if gathered else 6.9)),1.35,3.8)
     for i in range(3):
         turn=phase*tau*cycles*(.87+.13*phase)+tau*i/3+.21*sin(seed)
-        path=centre+taper*(a*np.sin(turn)*.575+b*np.sin(turn*2)*.27)
+        path=centre+taper*(a*np.sin(turn)*.488+b*np.sin(turn*2)*.25)
         ring=theta+.63*np.sin(turn)+i
         ridge=.025*np.cos(7*theta+.2*turn+i)
         u=taper*(.7+ridge)*np.cos(ring)
@@ -470,10 +519,12 @@ def braid(m,h,tone,glint,base,end,r,front=False,mantle=False):
            (-.004,.92,GOLD),(.001,1,EDGE),(.003,.97,GOLD))],14,METAL,d,a[-1])
     for j in range(-4,5):
         wind=.012*sin(seed+.43*j)
+        if front:
+            wind*=.56
         lock(m,h,tone,glint,[end,end+.013*d+r*.132*a[-1]*j,
-             end+.026*d-.003*Y+r*.167*a[-1]*j+.52*wind*b[-1],
-             end+(.033+.011*cos(2.4*j))*d-.014*Y+r*.19*a[-1]*j+wind*b[-1]],
-             [r*.33,r*.29,r*.17,.00048],j,4,loose=1)
+             end+.019*d-.003*Y+r*.167*a[-1]*j+.52*wind*b[-1],
+             end+(.022+.008*cos(2.4*j))*d-.009*Y+r*.19*a[-1]*j+wind*b[-1]],
+             [r*.34,r*.31,r*.21,.00048],j,4,loose=1)
 
 
 def beard(m,h,tone,glint,length,town):
@@ -482,6 +533,10 @@ def beard(m,h,tone,glint,length,town):
     orc=town=='stronghold'
     if orc:
         length=.101 if length>.1 else .068
+    elif town=='dragon-utopia':
+        length=.036
+    elif town=='sylvan':
+        length=.118
     # Round out the hair under the jaw. The outer tresses take up the sides
     # of this volume and leave uneven tapered ends below it.
     theta=tau*np.arange(36)/36
@@ -501,7 +556,7 @@ def beard(m,h,tone,glint,length,town):
     spread=np.linspace(-1,1,n)
     side=spread**2
     cheek=np.abs(spread)**5
-    reach=length*(1-.47*side-.19*cheek+.048*np.cos(18*spread))
+    reach=length*(1-.34*side-.16*cheek+.076*np.cos(16*spread)+.062*np.sin(23*spread))
     forward=.017 if length>.1 else .006
     xx=np.array([.046-.037*side,.058-.043*side,.066-.044*side,
                  .073-.033*side+forward*.39,.072-.025*side+forward*.78,
@@ -516,8 +571,9 @@ def beard(m,h,tone,glint,length,town):
     phase=spread*56+1.9*np.sin(t*7+spread*4)+.47*np.sin(17*spread)
     relief=.0012*np.sin(phase)+.0006*np.sin(phase*1.93)+.00045*np.cos(phase*2.7)
     sheet[:,:,0]+=relief+.0021*np.sin(8*t+spread*5)
-    sheet[:,:,2]+=.008*np.sin(t*8+4*spread)*t
-    sheet[:,:,0]+=.006*np.cos(9*t+5*spread)*t
+    sheet[:,:,2]+=.006*np.sin(t*8+4*spread)*t
+    sheet[:,:,0]+=.004*np.cos(9*t+5*spread)*t
+    sheet[:,:,0]+=.0042*np.sin(t*13+spread*14)*np.sin(pi*t)
     sheet[:,:,1]+=t**5*(.003*np.cos(phase)+.002*np.sin(2.6*phase))
     tint=.59+.13*np.sin(phase)+.087*np.cos(phase*1.93)-.18*np.exp(-6*t)
     shine=.11+.069*np.sin(1.48*phase)+.04*np.sin(6*t+spread)
@@ -526,13 +582,13 @@ def beard(m,h,tone,glint,length,town):
     for i in range(1,n-1):
         guide=sheet[:,i].copy()
         normal=unit(X+1.7*spread[i]**3*Z)
-        sweep=.0015+.0024*np.sin(t*9+i)+.0058*np.cos(3*i)*t
+        sweep=.0028+.0031*np.sin(t*9+.34*i)+.0074*np.cos(3*i)*t
         guide+=normal*sweep
-        guide[:,1]-=t[:,0]**3*(.006+.006*cos(i*1.3))
+        guide[:,1]-=t[:,0]**3*(.008+.01*cos(i*1.3))
         guide[:,2]+=t[:,0]**2*(.011*np.sin(9*t[:,0]+.68*i))
-        if i%4==0:
+        if i%3==0:
             lock(m,h,tone,glint,guide[::6].tolist()+[guide[-1]],
-                 [.001,.0035,.0044,.0048,.004,.003,.001,.00055],
+                 [.001,.0035,.0043,.0045,.0044,.0039,.002,.00055],
                  i,4,across=Z,flat=.78,loose=1)
         else:
             _filament(m,h,guide[::2],.00054,body,light,i)
@@ -563,9 +619,9 @@ def beard(m,h,tone,glint,length,town):
             q=j/11
             path=[v(.054,-.028-.004*q,.0004*s),v(.061,-.031-.005*q,.004*s),
                   v(.063+.002*q,-.033-.005*q,.012*s),
-                  v(.061+.002*q,-.038-.005*q,.02*s),
-                  v(.058+.002*q,-.045,.025*s),v(.06,-.054,(.027+.004*q)*s),
-                  v(.066+.004*sin(j),-.072-.021*q,(.03+.009*q)*s)]
+                  v(.061+.002*q,-.037-.004*q,.02*s),
+                  v(.058+.002*q,-.042-.005*q,.027*s),v(.06,-.052,(.031+.004*q)*s),
+                  v(.067+.003*sin(j),-.062-.017*q+.004*cos(j),(.036+.008*q)*s)]
             if orc:
                 path=[p+.001*X-.001*Y for p in path]
             lock(m,h,tone,glint,path,[.0007,.0025,.0031,.0039,.004,.002,.0005],
@@ -595,15 +651,15 @@ def plume(m,h,hair,glint,high):
         top=v(.033-.106*k,.078+.008*fan-.032*k*k,.013*z)
         drift=.012*cos(j*2.9)
         if high:
-            a=(.314+.328*k)*tau
+            a=(.302+.344*k)*tau+.032*sin(1.7*j)
             foot=v(-.016,.053)
             def radial(angle,r,spread):
                 return foot+v(cos(angle)*r*1.14,sin(angle)*r,.023*z*spread)
             line=[top,top+v(.015-.043*k,.02-.008*k,.003*z),
                   radial(a-.66,.089,.7),radial(a-.44,.111,.98),
-                  radial(a-.28,.128,1.08),radial(a-.17,.139,1.12),
-                  radial(a-.047,.145+drift*.4,1.19),
-                  radial(a+.081+.033*sin(j),.143+drift*.68,1.24)]
+                  radial(a-.28,.128,1.08),radial(a-.17,.139+drift*.32,1.12),
+                  radial(a-.047,.149+drift*.68,1.19),
+                  radial(a+.081+.033*sin(j),.151+drift,1.24)]
             # Keep the inner fan above the collar.
             for q,p in enumerate(line):
                 p[1]+=.024*k*k*min(1,q*.33)
@@ -622,9 +678,9 @@ def plume(m,h,hair,glint,high):
                 line=[v(-.026+(p[0]+.026)*.76,p[1]*.88,p[2]*.74) for p in line]
         for q,p in enumerate(line):
             p+=v(.004*sin(j+q),.005*cos(j+q),.004*sin(j-q))*q/8
-        widths=np.array([.007,.009,.009,.008,.007,.005,.002,.0005] if high else
+        widths=np.array([.007,.008,.007,.006,.005,.0035,.0017,.00045] if high else
                         [.008,.011,.012,.013,.012,.009,.0055,.003,.0005])
-        lock(m,h,hair,glint,line,widths*(.94+.19*cos(j)),j,4,across=Z,flat=.8,loose=1)
+        lock(m,h,hair,glint,line,widths*(.94+.19*cos(j)),j,4,across=Z,flat=.66,loose=1)
         if j%2==0:
             plume=_curve(line,29)
             t=np.linspace(0,1,len(plume))
@@ -641,10 +697,10 @@ def mane(m,h,tone,glint):
         line=[v(-.037,.041,.046*t),v(-.065,.033,.052*t)]
         widths=[.004,.012]
         for u in np.linspace(0,1,13):
-            wave=12*u+2.7*t+.9*layer
-            lift=.012*sin(wave)*(.44+.56*u)
+            wave=13*u+2.7*t+1.6*layer
+            lift=.023*sin(wave)*(.36+.64*u)
             line.append(v(-.073-.157*u-.017*layer+lift,
                           .01-(.226+.031*cos(j)-.034*layer)*u-.66*lift,
-                          (.055+.05*u)*t+.012*cos(wave)))
-            widths.append(.014*(1-.96*u**3))
+                          (.055+.05*u)*t+.019*cos(wave)))
+            widths.append(.015*(1-.96*u**2.5))
         lock(m,h,tone,glint,line,widths,j,3,across=Z,flat=.82)

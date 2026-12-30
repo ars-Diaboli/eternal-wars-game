@@ -35,10 +35,22 @@ def toes(m, joint, p, paint, boar, hell, rock):
                      tip+v(.01,.048,.036*s),tip+v(.033,.023,.04*s)],
                      [.001,.0035,.004,.003,.001],'ed6c20',LIGHT)
         return
-    for i in ((-1, 1) if boar else (-1, 0, 1)):
-        base = p+v(.042-.016*abs(i), -.098, i*(.032 if boar else .063))
-        hue = '473527' if boar else 'aa9169' if rock else '79614f'
-        wide = .031 if boar else .043
+    if boar:
+        # Two separate splayed toes growing from a shared pastern.
+        for s in SIDES:
+            m.loft(joint,'514035',[(p+v(.041,-.098,.041*s),.067,.029,'241d19'),
+                   (p+v(.043,-.092,.039*s),.072,.031),
+                   (p+v(.033,-.074,.036*s),.069,.033,'665041'),
+                   (p+v(.013,-.043,.03*s),.06,.029,'423127'),
+                   (p+v(-.003,-.024,.023*s),.048,.025),
+                   (p+v(-.019,.008,.015*s),.031,.02,paint)],22,SKIN,smooth=4)
+            cord(m,joint,[p+v(-.036,.016,.026*s),p+v(-.049,-.003,.034*s),
+                 p+v(-.056,-.035,.037*s)],[.01,.016,.003],'5e4d43',SKIN,10,'30231c')
+        return
+    for i in (-1, 0, 1):
+        base = p+v(.042-.016*abs(i), -.098, i*.063)
+        hue = 'aa9169' if rock else '79614f'
+        wide = .043
         m.loft(joint, hue, [(base, .078, wide, '6c5947' if rock else '261c18'),
                (base+.013*Y, .08, wide), (base+v(-.009,.047), .069, wide),
                (base+v(-.023,.073), .048, wide*.88, paint),
@@ -57,10 +69,12 @@ def limbs(m, paint, pale, cat=False, boar=False, hell=False):
             if cat or hell or rock:
                 # The near and far front paws must clear each other from the
                 # default three-quarter view as well as a direct side view.
-                stride = .081 if cat else .117 if hell else .087
+                # The studio projection subtracts 0.6 z from x. Account for
+                # that foreshortening in the near paw's forward reach.
+                stride = .141 if cat else .168 if hell else .108
                 step = (stride if front else -.075)*s
                 if front:
-                    knee += .092*s*X
+                    knee += (.107 if cat or hell else .092)*s*X
                     step -= .044
             elif front:
                 knee += .079*s*X
@@ -72,7 +86,7 @@ def limbs(m, paint, pale, cat=False, boar=False, hell=False):
             foot = m.bone('Toe',lower,ankle,s,'front' if front else 'rear')
             # The round shoulder and tucked stifle share the same slant at the ankle.
             width = (.91 if cat else .91 if boar else 1.18 if hell and front else 1.08) * (1 if front else 1.16)
-            bend = -.047 if front else .093
+            bend = (-.026 if cat and s>0 else -.047) if front else .093
             rings = []
             for t,rx,rz in [(-.39,.039,.037),(-.28,.116,.084),(-.1,.139,.105),
                             (.14,.124,.103),(.47,.099,.085),(.72,.076,.061),
@@ -101,13 +115,6 @@ def limbs(m, paint, pale, cat=False, boar=False, hell=False):
                     muscle(m,foot,toe-.055*X,toe+.036*X,.022,.034,pale,FUR,n=20)
             else:
                 toes(m,foot,ankle,paint,boar,hell and front,rock)
-            if hell and front:
-                for j in range(2):
-                    a = knee+v(.071*(j-.5),.05,.108*s)
-                    cord(m,lower,[a,knee+v(.025,.02,.119*s),
-                         .64*knee+.36*ankle+s*.109*Z-.023*X,
-                         ankle+v(-.072,.047,.124*s)],
-                         [.001,.006,.004,.002],'ff7e18',LIGHT,9)
 
 
 def coat_pattern(m, snow):
@@ -129,16 +136,22 @@ def coat_pattern(m, snow):
         ink = np.clip((.164+.045*arc-np.abs(r-centre))*15,0,1)
         ink = np.maximum(ink,.3*(r<centre))
         ink *= np.clip((y-.06)*22,.11,1)
-        base *= 1-.977*ink[:,None]
+        # Clear the orbit and the pale muzzle. The fine forehead dots below
+        # replace the body rosettes instead of multiplying two sets together.
+        mask=np.clip((x-.394)*11,0,1)*np.clip((y-.53)*14,0,1)
+        base *= 1-.952*(ink*(1-mask))[:,None]
         # A snow leopard's forehead has tightly spaced, small solid dots,
         # diminishing at the bare bridge of the nose.
         face = (x>.396)&(y>.59)
         dx = (x+.8*y+.7*np.abs(z)+.005*np.sin(92*y))/.043
         dy = (y-.75*x+.006*np.sin(67*x))/.034
         dots = np.hypot(dx-np.round(dx),dy-np.round(dy))
-        base[face] *= (1-.97*np.clip((.387-dots[face])*8,0,1))[:,None]
+        density = np.clip((.643-x)*15,0,1)*np.clip((y-.616)*8,0,1)
+        base[face] *= (1-.89*density[face]*np.clip((.327-dots[face])*8,0,1))[:,None]
     else:
         light = .85+.14*np.cos(phase)-.34*np.exp(-((r-.264)/.081)**2)
+        # Cool reflected light across the shoulder, cheek and lower legs.
+        light += .36*np.clip((np.abs(z)-.08)*11,0,1)+.14*np.cos(17*y+8*x)
         base *= light[:,None]
     guard = np.sin(176*y+53*x+2.7*np.sin(39*z)+1.4*np.sin(38*x))
     inner = np.clip((.17-np.abs(z))*4,0,.49)*np.clip((.53-y)*6,0,1)
@@ -170,7 +183,7 @@ def pelt(m,boar,snow):
         axis+=rng.normal(0,.162,3)
         along=unit(axis-n*np.dot(axis,n))
         across=np.cross(n,along)
-        length=(.045 if boar else .025 if snow else .014)*(.66+.78*rng.random())
+        length=(.034 if boar else .025 if snow else .014)*(.66+.78*rng.random())
         if cheek[i]:
             length*=1.28 if boar else .89
         shade=m.colours[i]*(.74+.59*rng.random())
@@ -189,22 +202,22 @@ def pelt(m,boar,snow):
 
 def cat(m,snow):
     fur, mane, bib = (('e2d5bf','443837','fffbec') if snow else
-                      ('292839','13131c','373443'))
+                      ('363445','16151e','484858'))
     barrel(m,0,fur,[(-.493,.49,.032,.049),(-.438,.493,.128,.123),
            (-.317,.517,.204,.172),(-.183,.544,.173,.153),
            (-.073,.535,.186,.166),(.102,.53,.215,.198),
            (.251,.53,.234,.19),(.376,.534,.162,.137),(.427,.556,.07,.061)])
     limbs(m,fur,bib,cat=True)
     tail = m.bone('Tail',0,v(-.404,.553))
-    tail_path = [v(-.368,.566),v(-.481,.519),v(-.551,.407),v(-.625,.241),
-         v(-.697,.147),v(-.777,.124),v(-.831,.155),v(-.837,.214),v(-.813,.255),
-         v(-.796,.259)]
+    tail_path = [v(-.368,.566),v(-.481,.538),v(-.576,.462),v(-.621,.351,.023),
+         v(-.657,.23,.069),v(-.732,.143,.092),v(-.834,.139,.046),v(-.891,.203,-.02),
+         v(-.88,.275,-.073),v(-.853,.302,-.087)]
     if snow:
-        tail_path[3:]=[v(-.619,.25),v(-.667,.161),v(-.671,.112),v(-.642,.089),
-                      v(-.585,.089),v(-.544,.104),v(-.52,.118)]
+        tail_path[3:]=[v(-.644,.36,.044),v(-.718,.27,.078),v(-.796,.24,.086),
+                      v(-.862,.261,.064),v(-.891,.308,.027),v(-.889,.342),v(-.877,.357)]
     tail_start=len(m.xyz)
     cord(m,tail,tail_path,
-         np.array([.059,.061,.061,.064,.066,.066,.063,.056,.046,.008])*(1 if snow else .43),
+         np.array([.054,.058,.06,.062,.063,.062,.058,.05,.033,.008])*(1 if snow else .43),
          fur,FUR,36,fur,steps=11)
     tail_stop=len(m.xyz)
     neck = m.bone('Bite',0,v(.217,.57))
@@ -249,8 +262,8 @@ def cat(m,snow):
             cord(m,head,[d,d+v(.013,.018,-.003*s),d+v(.007,.031+.013*sin(i),-.012*s)],
                  [.0024,.0028,.0002],fur,FUR,5,mane)
         cord(m,head,arch,[.012,.011,.009,.012,.017],fur,FUR,14,mane)
-        eye = p+v(.106,.022,.107*s)
-        animal_eye(m,head,eye+.003*out,out,'ffd044',.023,mane,FUR,False,True)
+        eye = p+v(.106,.022,.109*s)
+        animal_eye(m,head,eye+.006*out,out,'ffc544',.025,mane,FUR,False,True)
         cord(m,head,[eye+v(-.058,.026,.032*s),eye+v(-.011,.023,.018*s),
              eye+v(.015,.018,-.003*s),eye+v(.032,.009,-.038*s)],
              [.002,.008,.006,.001],fur,FUR,14,mane)
@@ -259,8 +272,8 @@ def cat(m,snow):
         a = p+v(.102,-.043,.061*s)
         muscle(m,head,a,a+v(.113,-.028,-.033*s),.046,.043,bib,FUR,n=26)
         cord(m,head,[a+v(-.024,-.032,.041*s),a+v(.042,-.051,.029*s),
-             a+v(.088,-.056,-.005*s),a+v(.113,-.036,-.061*s)],
-             [.002,.006,.006,.003],INK,SKIN,14)
+             a+v(.088,-.056,-.005*s),a+v(.106,-.041,-.061*s)],
+             [.002,.004,.004,.002],INK,SKIN,14)
         for i in range(12):
             root = a+v(.079-.013*(i%4),-.021+.01*(i//4),.02*s)
             m.oval(head,mane,root,(.004,.003,.004),6,FUR)
@@ -279,6 +292,21 @@ def cat(m,snow):
     m.loft(head,'22181d',[(p+v(.209,-.066),.006,.006),
            (p+v(.209,-.046),.014,.028),(p+v(.204,-.032),.015,.043,'543036' if snow else '251825'),
            (p+v(.196,-.026),.008,.029)],24,SKIN,smooth=4)
+    # Carry the skull slightly ahead of the neck with the bridge sloping
+    # towards the ground. Apply the same adjustment to the jaw and pivots.
+    def carriage(points):
+        x,y,z = points.T
+        forward = np.clip((x-.353)/.23,0,1)
+        x += .061*forward
+        y -= .054*forward
+        z *= 1-.066*forward
+        return points
+    ids=np.flatnonzero(np.isin(np.asarray(m.bones)[:,0],[head,jaw]))
+    for i,pt in zip(ids,carriage(np.asarray(m.xyz)[ids])):
+        m.xyz[i]=pt
+    for i in [head,jaw]:
+        name,parent,point=m.joints[i]
+        m.joints[i]=name,parent,carriage(point[None,:].copy())[0]
     trim,strap,stone = (GOLD,'293e95','fbdc6b') if snow else ('b8a48b','292131','992ac5')
     for s in SIDES:
         from wings import sample
@@ -356,10 +384,10 @@ def bristles(m,fur,pale):
         a = xyz[i]-.004*normal
         direction = v(-.36-rng.random()*.41, -.68-rng.random())
         axis = unit(direction-normal*np.dot(normal,direction))
-        end = a+(.044+.044*rng.random())*axis+.006*normal
+        end = a+(.034+.038*rng.random())*axis+.006*normal
         mid = a+.42*(end-a)+.005*normal
         hue = pale if i%7==0 else fur
-        cord(m,joint,[a,mid,end],[(.004,.009),(.003,.007),(.0006,.001)],
+        cord(m,joint,[a,mid,end],[(.003,.005),(.002,.0035),(.0004,.0006)],
              fur,FUR,5,hue,guide=normal,steps=2)
 
 
@@ -422,9 +450,9 @@ def boar_mount(m,male):
         cord(m,head,[p+v(-.095,.051,.003*s),p+v(-.026,.036,.012*s),
              p+v(.061,.01,-.018*s)],[.008,.014,.006],under,FUR,14,fur)
         # Upturned ivory tusks sweep clear of the muzzle.
-        cord(m,jaw,[v(.609,.396,.092*s),v(.674,.424,.147*s),v(.723,.474,.187*s),
-             v(.727,.541,.205*s),v(.702,.623,.212*s)],
-             [.038,.034,.028,.017,.001],'94643a',POLISH,23,'fff0c8',steps=6)
+        cord(m,jaw,[v(.609,.396,.092*s),v(.684,.417,.168*s),v(.734,.464,.207*s),
+             v(.748,.546,.218*s),v(.712,.636,.223*s)],
+             [.047,.043,.033,.02,.001],'ad7c4c',POLISH,23,'fff0c8',steps=6)
         cord(m,head,[v(.432,.439,.163*s),v(.55,.426,.15*s),v(.71,.432,.095*s)],
              [.017,.011,.002],'35241e',SKIN)
         for j in range(29):
@@ -452,13 +480,13 @@ def boar_mount(m,male):
         t = i/60
         z = .15*sin(i*2.3999)
         p = v(.086+.311*t,.736+.059*sin(t*3)-z*z*2,z)
-        q = p+v(-.156+.031*cos(i),.091+.039*sin(i*1.88),z*.39)
+        q = p+v(-.129+.031*cos(i),.066+.034*sin(i*1.88),z*.29)
         tress(m,neck,[p,.64*p+.36*q+.022*Y,.29*p+.71*q+.013*Y,q],
-              [.014,.016,.008,.0008],fur,under if i%5 else pale,i)
+              [.009,.011,.005,.0005],fur,under if i%5 else pale,i)
     for i in range(45):
         a = v(-.19+.45*i/45,.348,.144*sin(i*2.4))
-        tress(m,0,[a,a+v(-.021,-.04),a+v(-.04,-.09),a+v(-.062,-.134+.027*cos(i))],
-              [.016,.032,.016,.001],fur,under,i)
+        tress(m,0,[a,a+v(-.021,-.04),a+v(-.04,-.084),a+v(-.062,-.113+.033*cos(i))],
+              [.012,.017,.008,.0006],fur,under,i)
     return v(-.087,.761),.202
 
 
@@ -478,11 +506,12 @@ def stone(m,joint,p,size,seed):
         phase = tau*(j%n)/n+seed*3.86+.15*(j//n)
         q=(m.xyz[i]-p)/size
         # Worn planes on projecting scutes with deep seams below them.
-        chip=.046*sin(5*phase)+.031*cos(7*phase)
+        chip=.014*sin(5*phase)+.009*cos(7*phase)
         extent=max(abs(q[0]),abs(q[1]),abs(q[2]))
-        q*=1+.63*(.93/max(.66,extent)-1)+chip
+        q*=1+.29*(.93/max(.66,extent)-1)+chip
+        q[1]+=.14*q[0]*sin(seed*4.178)+.09*q[2]*cos(seed*2.39)
         m.xyz[i]=p+q*size
-        m.colours[i]*=.96+.14*cos(3*phase)+.22*q[1]
+        m.colours[i]*=.92+.05*cos(3*phase)+.14*q[1]
 
 
 def mineral_cells(points):
@@ -511,24 +540,37 @@ def carapace(m,hell,horn_start,horn_stop):
     dye = np.array(m.colours)[ids]
     q = p.copy()
     q[:,0] += .35*p[:,1]
-    gap, tint = mineral_cells(q/[.042,.033,.036] if hell else q/.051)
+    gap, tint = mineral_cells(q/[.042,.033,.036] if hell else q/.092)
     edge = np.exp(-11*gap)
-    rise = (.0038 if hell else .0046)*(.66-edge+.17*tint)
+    rise = (.0026 if hell else .002)*(.66-edge+.17*tint)
     warm = (.86+.18*tint-.51*edge+.19*np.minimum(gap*4,1))
     if not hell:
         # Pale veins and cool shadow in the strata of the limestone.
-        warm += .12*np.exp(-30*gap)
-        dye *= [1.25,1.39,1.62]
+        warm = .32+.65*warm+.08*np.exp(-30*gap)
+        dye *= [1.09,1.16,1.22]
     else:
         dye *= [1.28,1.37,1.49]
     dye *= warm[:,None]
     if hell:
         on_horn = (ids>=horn_start)&(ids<horn_stop)
-        crack, hue = mineral_cells(p[on_horn]/.064)
-        cracks = np.exp(-24*crack)
-        dye[on_horn] = (colour('762d16')*(.62+.31*hue[:,None])
-                         +cracks[:,None]*colour('ff9d21')*1.6)
+        # A hotter core along the organic faults, fading into the horn tip.
+        h=p[on_horn].copy()
+        h[:,0] += .017*np.sin(45*h[:,1]+8*h[:,2])
+        h[:,1] += .009*np.sin(63*h[:,2]+19*h[:,0])
+        crack, hue = mineral_cells(h/[.048,.078,.054])
+        cracks = np.exp(-17*crack)
+        heat = np.clip((.894-h[:,1])*3.6,.18,1)
+        dye[on_horn] = (colour('852909')*(.75+.32*hue[:,None])
+                         +colour('f84107')*(heat*np.exp(-4*crack))[:,None]
+                         +colour('ff8818')*(heat*cracks*1.9)[:,None])
         rise[on_horn] = .002*(.45-cracks)
+        # Follow the skin itself down to the claw roots. This keeps the
+        # fissures continuous around each wrist during the idle motion.
+        fore = (p[:,1]<.308)&(p[:,0]>.004)
+        wrist = q[fore]
+        crack,_ = mineral_cells(wrist/[.089,.144,.082])
+        heat=np.clip((.308-wrist[:,1])*5,0,1)*np.clip(wrist[:,1]*19,0,1)
+        dye[fore]+=colour('ff690b')*(heat*np.exp(-18*crack)*1.46)[:,None]
     rise *= np.clip(p[:,1]*25,0,1)
     for i,pt,col in zip(ids,p+rise[:,None]*n,dye):
         m.xyz[i] = pt
@@ -577,8 +619,8 @@ def shoulder(m,s,hell):
              v(.446,.412,.23*s),v(.44,.338,.142*s),v(.405,.307)]
     if not hell:
         strap = [p+v(.008,y,z*s) for p,(y,z) in zip(strap,[
-                 (.057,.011),(.047,.031),(.027,.039),(.015,.021),
-                 (.01,.014),(.006,.015),(.005,0)])]
+                 (.029,.011),(.036,.031),(.027,.039),(.015,.021),
+                 (.01,.028),(-.009,.026),(-.019,0)])]
     cord(m,0,strap,[(.025,.014)]*7,'684731',LEATHER,21,'342220',guide=X)
     for k in SIDES:
         cord(m,0,[a+.022*k*X+.006*side for a in strap],[.004]*7,'9d6741',LEATHER)
@@ -605,8 +647,8 @@ def rhino_mount(m,hell):
                 v(-.614,.21),v(-.593,.151),v(-.648,.098)]
         cord(m,tail,path,[.05,.042,.032,.025,.023,.036,.001],paint,SCALES,23,INK,steps=6)
         for s in SIDES:
-            line = [a+s*r*Z for a,r in zip(path,[.047,.042,.032,.025,.023,.036,.002])]
-            cord(m,tail,line,[.002,.003,.004,.004,.006,.007,.001],'f55411',LIGHT,8)
+            line = [a+s*r*Z for a,r in zip(path,[.036,.031,.023,.024,.022,.035,.002])]
+            cord(m,tail,line,[.001,.001,.002,.003,.005,.006,.001],'8e2410',LIGHT,8,'ff740d')
             leaf(m,tail,path[-3]+v(.038,.041),path[-1],.041,Z*s,INK,'993413',METAL)
     else:
         cord(m,tail,[v(-.427,.571),v(-.535,.453),v(-.558,.317),v(-.55,.29)],
@@ -620,9 +662,12 @@ def rhino_mount(m,hell):
             for i, (name, _, root) in enumerate(m.joints):
                 if name.startswith(('Haunch','Foreleg','Hoof','Hock')) and s*root[2]>0:
                     big = root[1]>.3
-                    stone(m,i,root+s*.053*Z,(.133,.135,.087) if big else (.076,.081,.052),i)
+                    stone(m,i,root+s*.053*Z,(.133,.135,.087) if big else (.089,.092,.058),i)
                     if big:
                         stone(m,i,root+s*.054*Z-.166*Y,(.109,.115,.076),i+2)
+                    else:
+                        foot=next(pt for name,parent,pt in m.joints if parent==i)
+                        stone(m,i,.58*foot+.42*root+s*.037*Z,(.093,.079,.062),i+7)
     neck = m.bone('Bite',0,v(.246,.533))
     head = m.bone('Skull',neck,v(.348,.525))
     jaw = m.bone('Jaw',head,v(.476,.421))
@@ -667,7 +712,7 @@ def rhino_mount(m,hell):
              n+v(.024,.024,-.009*s),n+v(.026,-.008,-.009*s),
              n+v(-.004,-.027,.001*s)],[.002,.013,.011,.007,.001],
              pale,SCALES,15,paint)
-        for i in range(4):
+        for i in range(4 if hell else 0):
             a = v(.594+.024*i,.53+.01*i,(.141-.012*i)*s)
             cord(m,head,[a,a+v(.012,-.048,.006*s),a+v(.046,-.093,-.012*s)],
                  [.002,.009,.001],paint,SCALES,10,pale)
@@ -675,12 +720,11 @@ def rhino_mount(m,hell):
             for i in range(3):
                 stone(m,head,v(.385+.04*i,.567-.083*i,.153*s),(.102,.088,.054),i)
             stone(m,head,v(.523,.579,.112*s),(.107,.064,.071),2)
-            stone(m,head,v(.616,.453,.121*s),(.081,.048,.041),4)
-            stone(m,head,v(.685,.401,.099*s),(.056,.044,.041),1)
-            stone(m,head,v(.732,.385,.079*s),(.059,.036,.038),4)
-            stone(m,jaw,v(.701,.344,.046*s),(.063,.036,.046),5)
-            stone(m,head,v(.73,.463,.067*s),(.067,.029,.045),6)
-            stone(m,head,v(.784,.411,.036*s),(.04,.053,.041),7)
+            # One sloping cheek plane, leaving space for the mouth and nostril.
+            cord(m,head,[v(.492,.466,.145*s),v(.572,.45,.138*s),
+                 v(.647,.43,.127*s),v(.709,.407,.092*s)],
+                 [(.047,.031),(.043,.027),(.035,.019),(.017,.01)],
+                 'b69b76',SCALES,18,'d9c29f',guide=Y,steps=6)
             leaf(m,head,eye+v(-.102,.088,.007*s),eye+v(.072,-.004,-.012*s),
                  .04,side,'d8bb91','a57e54',SCALES,.3)
         else:
@@ -708,8 +752,13 @@ def rhino_mount(m,hell):
         cord(m,head,[v(.568,.582),v(.586,.638),v(.588,.715)],
              [.053,.042,.001],paint,SCALES,15)
     else:
-        stone(m,head,v(.468,.645),(.134,.084,.144),3)
-        stone(m,head,v(.566,.608),(.116,.065,.096),1)
+        # A sloping brow continues into the horn root without a staircase
+        # of horizontal blocks across the skull.
+        m.loft(head,'d3bda1',[(v(x,y),h,w) for x,y,h,w in (
+               (.34,.591,.039,.096),(.396,.614,.083,.162),
+               (.468,.608,.096,.159),(.538,.583,.081,.132),
+               (.613,.549,.063,.109),(.675,.51,.041,.087))],
+               14,SCALES,X,Y,smooth=3)
         for s in SIDES:
             path = [v(-.06,.727,.127*s),v(.033,.647,.246*s),
                     v(.064,.576,.263*s),v(.067,.431,.239*s),v(.018,.304,.16*s),
@@ -720,7 +769,7 @@ def rhino_mount(m,hell):
                 for t in (.2,.51,.82):
                     cabochon(m,0,a+t*(b-a)+.018*s*Z,s*Z,.007,'c28951')
         for i in range(4):
-            stone(m,neck,v(.182+.061*i,.729),(.094,.094,.133),i)
+            stone(m,neck,v(.146+.064*i,.725-.014*i),(.085,.084,.144),i)
     carapace(m,hell,start,stop)
     return v(-.079,.768),.218
 

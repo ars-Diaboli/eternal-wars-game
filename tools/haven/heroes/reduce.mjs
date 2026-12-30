@@ -1,5 +1,5 @@
 // One reduction for a whole mounted hero. Preserve bind-space joints, colour,
-// normals and the forked standard by selecting original vertices at both tiers.
+// normals and the faction standard by selecting original vertices at both tiers.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { MeshoptSimplifier as simplify } from 'meshoptimizer/simplifier';
 

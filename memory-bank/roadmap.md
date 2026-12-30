@@ -97,6 +97,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 ### Heroes and skills
 
 - [x] [Mounted hero studies](../docs/content/art/mounted-heroes/README.md) for all ten factions, with paired combat and LOD0 models (ADR-845).
+- [x] Show the [mounted heroes](../docs/technical/geometry.md#mounted-heroes) with faction pennants on the map and beside their armies [in battle](../docs/design/presentation/battle.md#battle-screen) (ADR-852).
 
 [Delivery history](completed/towns-and-progression.md)
 
@@ -194,7 +195,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Apply [reviewed branch reductions](../docs/technical/geometry.md#regenerate-the-catalog-buffers) to all 17 dead trees (ADR-839).
 - [x] Screen the remaining [non-interactive adventure scenery](../docs/technical/geometry.md#regenerate-the-catalog-buffers), including shared rocks, obstacles and walkable cover, against both triangle targets (ADR-840).
 - [x] Apply [reviewed interactable reductions](../docs/technical/geometry.md#regenerate-the-catalog-buffers) to town exteriors, mines, sites, pickups and artifacts (ADR-841).
-- [x] Use [adventure map detail bands](../docs/technical/geometry.md#map-pilot-levels) for both mounted hero shapes and the 189 skinned guards (ADR-842).
+- [x] Use [adventure map detail bands](../docs/technical/geometry.md#map-pilot-levels) for the fallback riders and the 189 skinned guards (ADR-842, ADR-852).
 - [x] Fit [walkable ground cover](../docs/papers/ground-cover-geometry/README.md) to its projected size. Clear both the historical intake and small-triangle findings and verify all 190 meshes at both switches (ADR-790).
 - [x] Rework [76 volcanic, underground, winter, wetland and woodland models plus 16 faction workshops and villages](../docs/papers/landscape-workshops/README.md). Preserve atlas regions at both distance switches and compare seven sites in play (ADR-791).
 - [x] Review and place [all 54 dryland, cursed and northern scenery models](../docs/papers/frontier-landscapes/README.md) on The Red Canyons, Barrowlands and The Singing Stones. Keep routes and starting conditions intact (ADR-792).

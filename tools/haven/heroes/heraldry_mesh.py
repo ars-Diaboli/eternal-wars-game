@@ -1,4 +1,4 @@
-"""Fit the project's unshielded charges to the skin of a forked pennant."""
+"""Fit the project's unshielded charges to faction-cut standards."""
 from functools import cache
 from math import cos, sin, tau
 from pathlib import Path
@@ -12,6 +12,21 @@ from skin import CLOTH, TEAM, colour, v
 
 ICONS = (Path(__file__).resolve().parents[3] /
          'src/Godot/EternalWars.Godot.Assets/textures/ui/icons/game/both/colour/charges')
+
+# Hoist-to-fly lengths at eighths down the cloth, matching TownFlags.Cut.
+# The two factions without fort sockets use a pair of crystals and a dragon wing.
+FLY = {
+    'haven':          (1, .92, .84, .76, .68, .76, .84, .92, 1),
+    'sylvan':         (.59, .71, .82, .93, 1.12, .97, .83, .66, .51),
+    'academy':        (.72, .72, .96, .96, 1.08, .96, .96, .72, .72),
+    'necropolis':     (1.12, .72, .89, .66, 1, .71, .81, .65, .93),
+    'inferno':        (1, .86, .66, .88, 1.15, .88, .66, .86, 1),
+    'dungeon':        (1.29, .92, .73, .66, .65, .66, .71, .78, .89),
+    'stronghold':     (1.06, 1, .94, .88, .82, .76, .7, .64, .58),
+    'swamp-bestiary': (.64, .86, .96, 1, .8, 1, .96, .86, .64),
+    'conflux':        (.62, .81, 1, .76, .52, .76, 1, .81, .62),
+    'dragon-utopia':  (.76, .65, .64, .87, .73, .71, .77, .87, 1.12),
+}
 
 
 @cache
@@ -48,6 +63,11 @@ def pennant(m, bone, center, town):
     # holds the original alpha silhouette. Outside it only the drape needs samples.
     xs = np.r_[.011, .026, np.linspace(.044,.17,64), np.linspace(.186,.375,19)]
     ys = np.r_[.0, .005, np.linspace(.0145,.1405,64), .150, .155]
+    # Snap the corners to mesh rows so a point or notch survives simplification.
+    # Keep the overall reach fixed across factions and the emblem square intact.
+    lengths = FLY[town]
+    rows = [np.argmin(abs(ys-h)) for h in np.linspace(0, .155, len(lengths))]
+    ends = .011 + .364*np.interp(ys, ys[rows], lengths)/max(lengths)
     ink = np.zeros((len(ys), len(xs)))
     # Fly towards -X, but keep the viewer-facing charge right-reading.
     ink[2:-2,2:66] = charge(town)[:,::-1]
@@ -60,8 +80,9 @@ def pennant(m, bone, center, town):
             return points[key]
         u = xs[int(x)] + (x-int(x))*(xs[min(int(x)+1, len(xs)-1)]-xs[int(x)])
         t = ys[int(y)] + (y-int(y))*(ys[min(int(y)+1, len(ys)-1)]-ys[int(y)])
-        # A V-cut fly and a gentle forward tilt keep the charge visible from above.
-        u -= max(0., u-.196)*.56*(1-abs(t-.0775)/.0775)
+        # Fractional vertices belong to the charge, before the free end begins.
+        if u > .17:
+            u = .17 + (u-.17)*(ends[int(y)]-.17)/(.375-.17)
         f = (u-.011) / .364
         # A long swell down the pennant and finer folds pulled from the two
         # attachment points. Bias the light so creases remain visible on the map.

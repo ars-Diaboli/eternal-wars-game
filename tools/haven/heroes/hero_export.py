@@ -12,7 +12,7 @@ import numpy as np
 from glb import export
 from skin import FUR, LIGHT, TEAM, X, Y, Z, v
 
-CAPS = {'combat': 300_000, 'lod0': 120_000}
+CAPS = {'combat': 250_000, 'lod0': 100_000}
 STRANDS = 26
 
 
@@ -85,19 +85,71 @@ def surface():
     return sheet.reshape(sheet.shape[0],-1)
 
 
-def palette(data):
+@lru_cache(maxsize=1)
+def relief():
+    """Tangent-space relief in the same UV tiles as the colour grain."""
+    heights = surface().reshape(512,32,256)
+    atlas = np.full((512,32,256,3),[128,128,255],dtype='u1')
+    # Pores are shallow, woven threads and hide creases rise considerably
+    # farther. Differentiate inside each tile so metal cannot bleed into cloth.
+    for k,strength in {0:.98,1:.43,4:.82,5:1.,6:.73,7:1.04,8:.63,10:.36,
+                       13:.42,16:.93,17:.54,STRANDS:.78}.items():
+        h = heights[:,k].astype('f4')*(strength/255.)
+        dx = np.roll(h,1,1)-np.roll(h,-1,1)
+        dy = np.roll(h,1,0)-np.roll(h,-1,0)
+        dx[:,[0,-1]] = 0
+        if k==STRANDS:
+            dy *= .33
+        n = np.stack((dx,dy,np.ones_like(h)),axis=2)
+        atlas[:,k] = np.rint(127.5+127.5*n/np.linalg.norm(n,axis=2,keepdims=True))
+    return atlas.reshape(512,-1,3)
+
+
+def tangent_frame(m):
+    """Follow UV1 on the reduced triangles, including individually mapped locks."""
+    n = m.normals()
+    a,b,c = m.tris.T
+    e,f = m.xyz[b]-m.xyz[a],m.xyz[c]-m.xyz[a]
+    u,v = m.uv[b]-m.uv[a],m.uv[c]-m.uv[a]
+    orient = np.sign(u[:,0]*v[:,1]-u[:,1]*v[:,0])[:,None]
+
+    def gather(d):
+        # Weight by surface area, not inverse UV area at a grazing angle.
+        area = np.linalg.norm(np.cross(e,f),axis=1,keepdims=True)
+        d = d*orient*area/np.maximum(np.linalg.norm(d,axis=1,keepdims=True),1.e-16)
+        return np.stack([np.bincount(m.tris.ravel(),np.repeat(axis,3),minlength=len(n))
+                         for axis in d.T],axis=1)
+
+    t = gather(e*v[:,1:]-f*u[:,1:])
+    bitangent = gather(f*u[:,:1]-e*v[:,:1])
+    t -= n*np.sum(n*t,axis=1,keepdims=True)
+    fallback = np.linalg.norm(t,axis=1)<1.e-12
+    if fallback.any():
+        axis = np.eye(3)[np.argmin(np.abs(n[fallback]),axis=1)]
+        t[fallback] = np.cross(n[fallback],axis)
+    t /= np.linalg.norm(t,axis=1,keepdims=True)
+    sign = np.where(np.sum(np.cross(n,t)*bitangent,axis=1)<0,-1.,1.)
+    return np.column_stack((t,sign)).astype('<f4')
+
+
+def palette(data, tangents):
     """Keep the PBR strips discrete and filter the matching albedo grain."""
     end = 20 + unpack_from('<I',data,12)[0]
     scene = json.loads(data[20:end])
     binary = bytearray(data[end+8:])
     scene['images'], scene['textures'] = [], []
     scene['samplers'] = [dict(magFilter=9728,minFilter=9728),dict(magFilter=9729,minFilter=9987)]
+    scene['meshes'][0]['primitives'][0]['attributes']['TANGENT'] = len(scene['accessors'])
+    scene['accessors'].append(dict(bufferView=len(scene['bufferViews']),componentType=5126,
+                                   count=len(tangents),type='VEC4'))
+    scene['bufferViews'].append(dict(buffer=0,byteOffset=len(binary),byteLength=tangents.nbytes,target=34962))
+    binary.extend(tangents.tobytes())
 
     def chunk(key,b):
         return pack('>I',len(b))+key+b+pack('>I',zlib.crc32(key+b))
 
     def texture(name, pixels, grey=False):
-        h,w = pixels.shape if grey else (1,32)
+        h,w = pixels.shape[:2] if grey or pixels.ndim==3 else (1,32)
         scan = b''.join(b'\0'+bytes(row) for row in pixels.reshape(h,-1))
         png = (b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',pack('>IIBBBBB',w,h,8,0 if grey else 2,0,0,0))
                +chunk(b'IDAT',zlib.compress(scan,3))+chunk(b'IEND',b''))
@@ -105,7 +157,7 @@ def palette(data):
         scene['bufferViews'].append(dict(buffer=0,byteOffset=len(binary),byteLength=len(png)))
         binary.extend(png)
         binary.extend(bytes(-len(binary)%4))
-        scene['textures'].append(dict(sampler=int(grey),source=len(scene['images'])-1))
+        scene['textures'].append(dict(sampler=int(h>1),source=len(scene['images'])-1))
         return dict(index=len(scene['textures'])-1,texCoord=1)
 
     mr = np.tile(np.array([255,202,0],dtype=np.uint8),(32,1))
@@ -120,6 +172,7 @@ def palette(data):
     mat['pbrMetallicRoughness'] = dict(metallicRoughnessTexture=texture('Finishes',mr),
                                        baseColorTexture=texture('Grain',surface(),True))
     mat['emissiveTexture'] = texture('Fire and crystals',glow)
+    mat['normalTexture'] = texture('Material relief',relief())
     mat['emissiveFactor'] = [.53,.53,.53]
     scene['buffers'][0]['byteLength'] = len(binary)
     head = json.dumps(scene,separators=(',',':'),allow_nan=False).encode()
@@ -128,7 +181,7 @@ def palette(data):
             + head + pack('<I4s',len(binary),b'BIN\0') + binary)
 
 
-def reduce(m, normals):
+def reduce(m, normals, exposure):
     # A continuous signature for the two influences penalizes cross-joint collapses.
     t = np.arange(len(m.joints))
     axes = np.stack((np.sin(2.4*t),np.cos(2.4*t),np.sin(4.44*t)),axis=1)
@@ -137,6 +190,9 @@ def reduce(m, normals):
     strands = (np.floor(m.uv[:,0]*32)==STRANDS)
     flow = np.where(strands[:,None],m.uv*[32.,1.]-[STRANDS+.5,.5],0.)
     factors = np.column_stack((normals,m.colours,bind,flow))
+    # Reduce error costs deep inside layered cloth and barding, but retain
+    # the original weighting at exposed edges and all joint transitions.
+    factors[:,:6] *= np.interp(exposure, [.11,.55,.88], [.24,.93,1.])[...,None]
     factors[strands,:6] *= 1.85
     pins = np.zeros(len(m.xyz),dtype='u1')
     pins[m.xyz.argmin(axis=0)] = pins[m.xyz.argmax(axis=0)] = 1
@@ -309,8 +365,8 @@ def write_pair(m, root):
     weather(m,styles,normals,exposure)
     actor = dict(size='Large',clips=clips(m))
     counts = {'source':len(m.tris)}
-    for tier, asset in reduce(m,normals):
+    for tier, asset in reduce(m,normals,exposure):
         path = root/tier/(m.name+'.glb')
-        path.write_bytes(palette(export(asset,actor)))
+        path.write_bytes(palette(export(asset,actor),tangent_frame(asset)))
         counts[tier] = len(asset.tris)
     return counts

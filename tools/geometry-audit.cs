@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using EternalWars.Core.Domain.Creatures;
+using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Towns;
@@ -91,6 +92,28 @@ foreach (var creature in CreatureCatalog.Default.All)
     combatChecked++;
 }
 Console.WriteLine($"Checked {guardsChecked} skinned guards and {combatChecked} dedicated combat meshes.");
+
+// ADR-852. Check the installed scenes by roster slot, including faction variants
+// that share a single class. A missing file must not silently fall back in play.
+var riders = HeroCatalog.Default.All.Select(hero =>
+{
+    var role = hero.Town.Value switch
+    {
+        TownIds.Conflux => "magic",
+        TownIds.DragonUtopia => "might",
+        _ => hero.Class == HeroClass.Mage ? "magic" : "might",
+    };
+    var figure = hero.Figure == HeroFigure.Female ? "female" : "male";
+    return $"{hero.Town.Value}-{role}-{figure}.glb";
+}).ToHashSet(StringComparer.Ordinal);
+foreach (var (tier, cap) in new[] { ("travel", 10_000), ("lod0", 100_000), ("combat", 250_000) })
+{
+    var folder = Path.Combine(root, "../scenes/mounted-heroes", tier);
+    if (!riders.SetEquals(Directory.EnumerateFiles(folder, "*.glb").Select(f => Path.GetFileName(f))))
+        throw new InvalidDataException($"Mounted hero roster mismatch in {folder}");
+    foreach (var file in riders) CheckSkin(Path.Combine(folder, file), cap);
+}
+Console.WriteLine($"Checked {riders.Count} mounted heroes at travel, close and combat detail.");
 
 void CheckSkin(string path, int cap)
 {

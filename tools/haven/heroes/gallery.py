@@ -129,6 +129,7 @@ PAGE = """<!doctype html>
 </head>
 <body>
 <img id="grain" hidden alt="" src="data:image/png;base64,@GRAIN@">
+<img id="relief" hidden alt="" src="data:image/png;base64,@RELIEF@">
 <header>
   <small>Eternal Wars &nbsp; / &nbsp; Model collection</small>
   <h1>Mounted heroes</h1>
@@ -192,14 +193,16 @@ def main():
     with (args.root/'combat'/(heroes[0]['slug']+'.glb')).open('rb') as source:
         size = struct.unpack('<4sIII4s',source.read(20))[3]
         doc = json.loads(source.read(size))
-        paint = doc['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']
-        img = doc['images'][doc['textures'][paint]['source']]
-        view = doc['bufferViews'][img['bufferView']]
-        source.seek(28+size+view.get('byteOffset',0))
-        html = html.replace('@GRAIN@',base64.b64encode(source.read(view['byteLength'])).decode('ascii'))
+        material = doc['materials'][0]
+        for token,texture in [('@GRAIN@',material['pbrMetallicRoughness']['baseColorTexture']),
+                              ('@RELIEF@',material['normalTexture'])]:
+            img = doc['images'][doc['textures'][texture['index']]['source']]
+            view = doc['bufferViews'][img['bufferView']]
+            source.seek(28+size+view.get('byteOffset',0))
+            html = html.replace(token,base64.b64encode(source.read(view['byteLength'])).decode('ascii'))
     optimised = (args.root/'savings.csv').is_file()
-    html = html.replace('@COMBAT@', '210,000' if optimised else '300,000')
-    html = html.replace('@LOD0@', '84,000' if optimised else '120,000')
+    html = html.replace('@COMBAT@', '175,000' if optimised else '250,000')
+    html = html.replace('@LOD0@', '70,000' if optimised else '100,000')
     html = html.replace('@OFFLINE@', json.dumps(args.offline))
     for part, extension in [('STYLES', 'css'), ('SCRIPT', 'js')]:
         html = html.replace(f'@{part}@', Path(__file__).with_name(f'hero_viewer.{extension}').read_text('utf-8'))

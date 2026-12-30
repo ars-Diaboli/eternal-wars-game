@@ -8,6 +8,8 @@ to prioritize nature obstacles and scenery.
 ## Authoring limits
 
 Every adventure creature has a **10,000 triangle** ceiling across all sizes and presets.
+For [mounted heroes](#mounted-heroes) the travel mesh has the same ceiling. The close map
+and battle meshes each have a separate budget.
 The retained portrait relief library is separate from the live map roster and follows
 the static intake checks. For dedicated battle meshes use the
 [combat caps by size](../../tools/haven/roster/README.md#fitted-size-and-limits).
@@ -333,6 +335,29 @@ Rebuild the sections when the apron changes. The ornamental frame hides the whol
 rim together. Check the corners and the transitions in `game-map-cliffs`, `game-map-edge`
 and `game-map-frame`. Compare dense interior views separately from the visible edge.
 
+## Mounted heroes
+
+The [36 mounted figures](../design/presentation/art-direction.md#mounted-heroes) share a
+[model brief](../../tools/haven/heroes/README.md) (ADR-852). Count the rider, mount, tack
+and standard together. Fit each figure to one map cell, 1.86 m high to the finial.
+
+| View | Mesh | Maximum triangles |
+|---|---|---:|
+| Normal and distant map | Travel | 10,000 |
+| Close map | LOD0 | 100,000 |
+| 3D battle | Combat | 250,000 |
+
+The [map rider](../../src/Godot/EternalWars.Godot.Shared/Map/RiderFigure.cs) uses a 1.5 m
+body span so a tall staff cannot trigger a close mesh. Use the [full-detail band](#lod-targets-for-future-models)
+to load LOD0 on demand. The other two bands share the travel mesh. Keep the rig and idle
+running when switching surfaces. A missing close mesh leaves the travel mesh in place.
+A missing travel mesh uses the generic warrior or mage with its [own levels](#map-pilot-levels).
+
+The [shared loader](../../src/Godot/EternalWars.Godot.Shared/Art/MountedHero.cs) uses the hero's
+progression town, then the portrait's town, the owner's starting town and finally Haven.
+Use the roster figure, defaulting to male when unspecified. All riders share grain and normal
+maps. Keep the flag cloth separate from the emblem so each instance can show its owner's colour.
+
 ## Map pilot levels
 
 The [obstacle and scenery catalog](../papers/geometry-catalog-2026-12-20.md) includes the
@@ -345,8 +370,8 @@ Keep these binary Godot resources in Git LFS. They carry up to two reduced trian
 surface and the corresponding shadow indices. Both reuse the imported vertex streams. A changed
 vertex or index fingerprint triggers a warning and leaves that import on its original levels.
 
-The 189 [skinned adventure guards](asset-pipeline.md#skinned-adventure-guards) and two mounted hero
-shapes use [actor index buffers](../../src/Godot/EternalWars.Godot.Assets/models/actor_lods) on both
+The 189 [skinned adventure guards](asset-pipeline.md#skinned-adventure-guards) and two fallback
+riders use [actor index buffers](../../src/Godot/EternalWars.Godot.Assets/models/actor_lods) on both
 presets (ADR-842). They follow the [same bands and overlap rules](#lod-targets-for-future-models)
 as scenery. Guards share a fitted region including the idle motion envelope. Each rider updates
 its own selection when it moves or turns, using the last camera sample. The renderer applies

@@ -414,8 +414,6 @@ def chest(m,j,p,k,plate,trim,cut):
         crest = np.exp(-((h-.249)/.05)**2)
         hollow = np.exp(-((h-.199)/.023)**2)
         bust = (.018 if k<.95 else .011)*crest-.004*hollow
-        if cut=='titan':
-            bust = .019*crest-.01*hollow
         scallop = front*max(0.,(sin(angle*22+.6)+.25))**2
         flute = .0015*scallop*max(0,1-abs(height-.39)*1.74)*min(1,abs(t)*5)
         keel = centre*(.015-.007*crest)
@@ -426,6 +424,19 @@ def chest(m,j,p,k,plate,trim,cut):
             dip *= .24
             flute = 0.
         x = r*c+keel+flute+bust*front*(1-.66*centre)
+        light = .99+.041*cos(a*8)+.029*scallop
+        if cut=='titan':
+            # Hammer paired pectorals and abdominal bosses into one sheet.
+            # Carry the centre groove and costal arch through to the waist.
+            side = abs(t)
+            pec = np.exp(-((h-.259+.018*side)/.033)**4-((side-.44)/.399)**4)
+            groove = np.exp(-(side/.079)**2)
+            under = np.exp(-((h-.222+.017*side)/.008)**2)
+            belly = sum(np.exp(-((h-h0+.009*side)/.014)**2-((side-.251)/.225)**4)
+                        for h0 in (.161,.188,.214))
+            oblique = np.exp(-((side-.69+1.6*(h-.2))/.14)**2-((h-.194)/.057)**2)
+            x = r*c+front*(.021*pec+.017*belly+.009*oblique-.003*groove-.004*under)
+            light = 1.+front*(.095*pec+.14*belly-.31*under-.2*groove)
         if cut=='sun':
             # Pull the top of the breast inside the turned lip of the
             # gorget, without flattening the lower half or the badge.
@@ -433,7 +444,7 @@ def chest(m,j,p,k,plate,trim,cut):
             x = (r+.011*(1-crest)-inset)*c+keel+bust*front
         z = w*t+.009*t*c*c-.008*t**5*crest
         taper = .923+.037*crest
-        return p+v(.012+k*x,h-dip*front**2,k*z*taper),.99+.041*cos(a*8)+.029*scallop
+        return p+v(.012+k*x,h-dip*front**2,k*z*taper),light
     profile = [(.157,.081,.099,.026,dark),(.163,.088,.109,.025,trim),
                (.165,.091,.111,.025,plate),(.168,.092,.111,.026,plate),
                (.18,.094,.113,.025,plate),(.193,.099,.116,.021,plate),
@@ -451,7 +462,10 @@ def chest(m,j,p,k,plate,trim,cut):
         a,b = interval
         dense.append(a)
         if i>=3:
-            dense.append((*((np.asarray(a[:4])+np.asarray(b[:4]))*.5),plate))
+            steps = 4 if cut=='titan' else 2
+            for step in range(1,steps):
+                offset = (np.asarray(b[:4])-np.asarray(a[:4]))*(step/steps)
+                dense.append((*(np.asarray(a[:4])+offset),plate))
     rings(m,j,dense+[profile[-1]],pos,n=112)
     fauld(m,j,p,k,plate,trim,cut)
     # Gorget flares over the shoulder and dips below the throat.
@@ -460,6 +474,15 @@ def chest(m,j,p,k,plate,trim,cut):
         lift = 0.
         if cut=='sun':
             r += .009*front*max(0.,min(1.,(.341-h)/.011))
+            # Let the visor pivot above a low front rim. The open helmet
+            # needs a closer standing collar at the sides and nape.
+            lip = np.clip((h-.326)/.037,0.,1.)
+            if k<.95:
+                lift = lip*(.022-.016*front**2)
+                w -= .013*lip
+                r -= .01*lip
+            else:
+                lift = -.01*lip*front**2
         if cut in ('queen','gog','wraith'):
             fan = max(0,1-front**.5)
             t = max(0,(h-.33)/.033)
@@ -504,7 +527,7 @@ def chest(m,j,p,k,plate,trim,cut):
                         for t,(h,r,w,d,_) in zip(np.linspace(0,1,10),profile[3:13])]
                 cord(m,j,trim,path,.00155,METAL,7,3)
         if cut=='titan':
-            for a in (.61,.72):
+            for a in (.85,.94):
                 path = [pos(s*(a+t),h,r,w,dip)[0]+.0015*X for t,h,r,w,dip in [
                         (-.18,.169,.092,.112,.026),(-.11,.193,.099,.116,.021),
                         (0,.215,.108,.122,.017),(.11,.234,.114,.129,.011),

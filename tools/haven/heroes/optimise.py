@@ -77,7 +77,7 @@ def simplify(arrays, faces, names, pivot, target, combat, owl):
     return keep, remap.astype(faces.dtype)
 
 
-def reduce_file(source, dest, tier):
+def reduce_file(source, dest, tier, reducer=None):
     data = source.read_bytes()
     end = 20+unpack_from('<I',data,12)[0]
     doc = json.loads(data[20:end])
@@ -98,10 +98,13 @@ def reduce_file(source, dest, tier):
     faces = array(primitive['indices']).reshape(-1,3)
     skin, = doc['skins']
     names = [doc['nodes'][i]['name'] for i in skin['joints']]
-    pivot = -array(skin['inverseBindMatrices'])[names.index('Skull_C_hero'),12:15]
-    target = min(len(faces),CAPS[tier])*7//10
-    owl = tier=='lod0' and source.stem.startswith('swamp-bestiary-magic-')
-    keep, remap = simplify(arrays,faces,names,pivot,target,tier=='combat',owl)
+    if reducer is None:
+        pivot = -array(skin['inverseBindMatrices'])[names.index('Skull_C_hero'),12:15]
+        target = min(len(faces),CAPS[tier])*7//10
+        owl = tier=='lod0' and source.stem.startswith('swamp-bestiary-magic-')
+        keep, remap = simplify(arrays,faces,names,pivot,target,tier=='combat',owl)
+    else:
+        keep, remap = reducer(arrays,faces,names)
     # Copy the surviving vertex records verbatim. Keep every non-geometry
     # buffer (including the inverse binds, animation and images) byte-identical.
     def replace(i, values):

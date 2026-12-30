@@ -19,7 +19,7 @@ def complexion(town, role, sex):
         'sylvan': ('ba906e', 'ebcdb3', 'b28b70', 'e4bea2'),
         'academy': ('b3a896', '4256c4', 'b68c70', 'cdd8f6'),
         'necropolis': ('d5c6a9', 'ead9d7', 'd4c199', 'e3d3cc'),
-        'inferno': ('652b23', 'bc815f', 'ac4f2c', 'd39072'),
+        'inferno': ('652b23', 'bc815f', 'ac4f2c', 'df9b79'),
         'dungeon': ('827b91', 'b0a1bc', '958ba7', 'b7a4be'),
         'stronghold': ('907655', 'ba8968', '9c855c', 'a29560'),
         'swamp-bestiary': ('847539', '428578', '726343', 'b58963'),
@@ -46,7 +46,7 @@ def coronet(m,h,tone,r=.071,y=.046,kind='spires'):
         return
     base = -.008*X + y*Y
     m.tube(h,tone,base-.009*Y,base+.008*Y,r,r*.984,32,METAL)
-    trim = GOLD if kind in ('gold','fang') else 'd7edff' if kind=='ice' else SILVER
+    trim = GOLD if kind in ('gold','fang') else '70c6ff' if kind=='ice' else SILVER
     band(m,h,trim,base-.008*Y,Y,r,.0023,count=32)
     count=20 if kind=='gold' else 14 if kind=='fang' else 10
     for i in range(count):
@@ -55,7 +55,7 @@ def coronet(m,h,tone,r=.071,y=.046,kind='spires'):
         p=base+d*r
         size=.087 if i==0 else .058 if i%2==0 else .037
         if kind=='ice':
-            size*=.65
+            size*=.86
         if kind=='gold':
             lens(m,h,trim,p,d,.007,.006,.004,METAL)
         elif kind=='fang':
@@ -63,7 +63,7 @@ def coronet(m,h,tone,r=.071,y=.046,kind='spires'):
             m.loft(h,GOLD,[(p+Y*elev,w,w*.9,c) for elev,w,c in [
                 (-.006,.011,BRONZE),(.005,.012,GOLD),(.008,.010,BRONZE),
                 (.011,.011,EDGE),(.012,.009,GOLD)]],16,METAL)
-            size=.052 if i==0 else .04 if i%2==0 else .029
+            size=.061 if i==0 else .047 if i%2==0 else .034
             strand(m,h,'dabb8e',IVORY,[p+.007*Y,p+.33*size*Y+.002*d,
                                      p+.71*size*Y+.004*d-.002*X,
                                      p+Y*size-.009*X],[.009,.0088,.005,.00055],CLOTH)
@@ -88,32 +88,42 @@ def daedric(m,h,woman):
 def shell_helm(m,h):
     # Form the crown from the shell itself. The central cap stays below its rim.
     start = len(m.xyz)
-    m.loft(h,'79787b',[(v(.064,-.096),.018,.008),(v(.02,-.067),.068,.053),
-                       (ZERO,.093,.076),(v(-.005,.046),.096,.082),
-                       (v(-.008,.08),.09,.081),(v(-.008,.09),.09,.082),
-                       (v(-.008,.09),.08,.072),(v(-.008,.081),.07,.062)],
+    m.loft(h,'6f727b',[(v(.064,-.096),.018,.008),(v(.02,-.067),.065,.047),
+                       (ZERO,.091,.076),(v(-.005,.031),.096,.084),
+                       (v(-.008,.067),.087,.078),(v(-.008,.084),.077,.07),
+                       (v(-.008,.084),.073,.065),(v(-.008,.08),.067,.056)],
            80,METAL,smooth=3)
     for i in range(start,len(m.xyz)):
         p = m.xyz[i]
-        if p[1] > .081:
+        if p[1] > .067:
             crest = (.5+.5*cos(tau*(i-start)/10))**2
-            m.xyz[i] = p+Y*(p[1]-.081)*crest*3.1
-    # A recessed black pointed arch with crossed gold ribs.
-    rings=[(-.093,.082,.003),(-.035,.095,.037),(.012,.098,.056),
-           (.043,.092,.044),(.082,.081,.002)]
-    m.loft(h,'100d10',[(v(x,y),.006,r) for y,x,r in rings],20,CLOTH,smooth=3)
+            m.xyz[i] = p+Y*(p[1]-.067)*crest*1.14
+    # Both lattice and inset follow one convex surface. The two outer arches
+    # spring from the chin, cross the centreline and join the opposite rim.
+    from wings import sample
+    outline=np.array([(-96,85,1),(-67,94,22),(-35,100,42),(-4,103,56),
+                      (22,101,58),(51,93,42),(79,76,1)])*.001
+    def arch(t,u,lift=0):
+        y,x,r=sample(outline,t)
+        return v(x-.31*r*u*u+lift,y,r*u)
+    for j,t in enumerate(np.linspace(0,1,55)):
+        for i,u in enumerate(np.linspace(1,-1,35)):
+            k=m.point(h,arch(t,u),'0d0b11',CLOTH)
+            if j and i:
+                m.tris.extend([(k-36,k-35,k),(k-36,k,k-1)])
     for s in SIDES:
-        strand(m,h,'b58748',EDGE,[v(x+.006,y,r*s) for y,x,r in rings],.0035,METAL)
-        for t in (1,-1):
-            line=[v(.085,-.092),v(.102,-.017,.016*s),
-                  v(.105,.026,.014*s*t),v(.086,.069,-.018*s*t)]
-            strand(m,h,'a97133',EDGE,line,.00245,METAL)
+        cord(m,h,'cb9246',[arch(t,s,.0009) for t in np.linspace(0,1,55)],
+             .0037,METAL,12,1,EDGE)
+        for radial,top in (([.13,.19,.29,.48,.73,1],.57),
+                           ([.77,.68,.59,.42,.18,-.21,-1],.87)):
+            line=[arch(t*top,s*sample(radial,t),.0025) for t in np.linspace(0,1,45)]
+            cord(m,h,'e6ae5d',line,.00235,METAL,10,1,EDGE)
 
 
 def _heron_plume(m,h,b,s,white,i,t,layer):
     """Swept primaries with asymmetric vanes, parted barbs and a pale rachis."""
     length = (1 if not layer else .68)*(.94+.068*sin(i*8+s))
-    tip = b+length*v(-.124-.091*sin(2.46*t),.084-.221*t**1.53,
+    tip = b+length*v(-.137-.108*sin(2.46*t),.107-.271*t**1.53,
                      s*(.023+.042*t+.022*layer))
     control = b+length*v(-.078-.151*t,.169-.188*t,s*(.064+.026*layer))
     pigment = colour(('fff4dd' if i%2 else 'eee0c7') if white else
@@ -128,7 +138,7 @@ def _heron_plume(m,h,b,s,white,i,t,layer):
         out=unit(s*Z+.38*X+.18*sin(5*f+i)*Y)
         across=unit(np.cross(out,axis))
         out=np.cross(axis,across)
-        radius=(.014 if not layer else .012)*(.018+.98*sin(f*3.14159)**1.13)
+        radius=(.019 if not layer else .016)*(.12+.88*sin(f*3.14159)**.87)*(1-.99*f**14)
         ink=min(1.,max(0.,(f-.62)*3.2)) if (not white or i%3!=1) else .08
         hue=pigment*(1-ink)+end*ink
         for col,w in enumerate((-1,-.92,-.65,-.34,-.063,0,.063,.34,.65,.92,1)):
@@ -176,12 +186,12 @@ def _shell_mask(m,h):
                  [.0009+.0027*sin(t*3.14) for t in np.linspace(0,1,13)],14,7,1)
         scroll=[]
         for a in np.linspace(0,7.8,29):
-            scroll.append(point(.708-.168*cos(a)*(1-a/8.5),
-                                s*(.536+.349*sin(a)*(1-a/8.5)),.002))
-        cord(m,h,'edc7a6',scroll,np.linspace(.004,.00085,29),14,7,1)
-        for i in range(5):
-            p=point(.44-i*.06,.51*s,.002)
-            m.oval(h,IVORY,p,(.002,.004,.002),7,14)
+            scroll.append(point(.304+.123*cos(a)*(1-a/8.5),
+                                s*(.564+.352*sin(a)*(1-a/8.5)),.006))
+        cord(m,h,'f6dcc0',scroll,np.linspace(.0031,.0013,29),14,10,1)
+        for i in range(3):
+            p=point(.19-i*.043,.51*s,.004)
+            m.oval(h,IVORY,p,(.003,.003,.002),8,14)
         for i in range(5):
             u=i*.221*s+.09*s
             p=point(.932-.023*i,u,.004)
@@ -203,8 +213,17 @@ def fan(m,h,white):
             (.081,.068,.071),(.103,.045,.052),(.111,.008,.013))],38,7,smooth=3)
     for s in SIDES:
         def arch(t):
-            return v(.078-.179*t,.057+.078*sin(t*2.93)-.063*t,
+            return v(.078-.179*t,.057+.066*sin(t*2.93)-.063*t,
                      s*(.012+.084*sin(t*2.29)))
+        # A continuous woven cap fills the gaps between the quill bindings.
+        for j,t in enumerate(np.linspace(0,1,39)):
+            foot=v(.049-.123*t,.026-.032*t,s*(.066+.018*sin(t*3)))
+            for i,f in enumerate(np.linspace(0,1,11)):
+                p=foot*(1-f)+f*arch(t)+Z*s*(.011*sin(3.14*f)-.003)
+                k=m.point(h,p,colour(leather)*(.84+.19*sin(61*t+27*f)),7)
+                if i and j:
+                    for tri in ((k-12,k-11,k),(k-12,k,k-1)):
+                        m.tris.append(tri if s<0 else tri[::-1])
         for layer in (0,1):
             count=9 if not layer else 7
             for i in range(count):
@@ -221,7 +240,7 @@ def fan(m,h,white):
             braidline=[arch(t)+.005*v(0,cos(38*t),s*sin(38*t))*direction+s*.016*Z
                        for t in np.linspace(0,1,86)]
             cord(m,h,'c7904b' if direction>0 else '8f5d33',braidline,.0045,METAL,7,1,EDGE)
-        brow=[v(.084,.032),v(.064,.029,s*.058),v(.015,.021,.084*s),
+        brow=[v(.084,.039),v(.064,.039,s*.058),v(.015,.021,.084*s),
               v(-.018,.004,.083*s),v(-.091,-.019,.067*s)]
         cord(m,h,BRONZE,brow,.006,METAL,10,5,GOLD)
         if white:
@@ -290,7 +309,9 @@ def portrait(m,h,town,mage,woman,skin):
             horns(m,h,'e8d2a4',True)
         return
     if town=='swamp-bestiary' and not woman:
+        start=len(m.xyz)
         fan(m,h,False)
+        beast_portrait.turn(m,start,.25,.06)
         return
     if town=='inferno' and mage and not woman:
         beast_portrait.beast(m,h,skin,True)
@@ -299,13 +320,6 @@ def portrait(m,h,town,mage,woman,skin):
             for j in range(8):
                 p=v(.057-.017*j,.054,.03*s)
                 m.vane(h,p,p+v(-.091,.029-.007*j,.029*s),.019,s*Z,'672e1e','d6854c',FLESH,.75)
-        for i in range(-10,11):
-            t=i/10
-            lock(m,h,'baafa7','fff5e8',
-                   [v(-.042,.051,.056*t),v(-.101,.039,.081*t),
-                    v(-.148,-.033,.104*t),v(-.215,-.088+.021*cos(i),.119*t),
-                    v(-.252,-.161,.136*t),v(-.316+.013*sin(i),-.216+.054*cos(i),.15*t)],
-                   [.015,.022,.021,.017,.012,.0006],i)
         return
     human(m,h,town,mage,woman,skin)
 
@@ -326,11 +340,13 @@ def priest_hood(m,h,forest=False):
             u=cos(a)
             fold=(4*cos(8*a+.41*k)+3*sin(5*a+.67*k))*(1-.8*max(0,u))
             sweep=min(1,max(0,(k-2)/4))
-            peak=(max(0,u)**2*43 + 10*u + 32*max(0,-u)**2)*sweep
+            peak=(max(0,u)**2.6*45 + 10*u + 32*max(0,-u)**2)*sweep
             ridge=4*cos(2*a+.4*k)+1.4*cos(15*a-.5*k)
             turn=max(0,1-abs(k-10)/5)
             pleat=(1-turn*.58)*fold+ridge*.6
-            p=.001*v(x+peak+pleat,y+(r+pleat)*u,(w+pleat)*sin(a))
+            crown=10*turn*max(0,u)**5
+            tuck=8*turn*(1-max(0,u))**.5*max(0,-u)
+            p=.001*v(x+peak+pleat+3*turn,y+(r+pleat)*u+crown,(w+pleat-tuck)*sin(a))
             pigment=colour(paint)*(.85+.022*pleat+.065*cos(a*3+k*.8))
             m.point(h,p,pigment.clip(0,1),CLOTH)
         if k:
@@ -364,12 +380,12 @@ def human(m,h,town,mage,woman,skin):
     tone,glint={
         'academy': ('e7ecfa','ffffff') if woman and mage else ('63616a','aba392') if mage else (BLACK,'443747'),
         'dungeon': (BLACK,'624853') if mage and woman else ('d4cad4','fffef3'),
-        'haven': ('ac5427','dd8c41'),
+        'haven': ('57392a','865837') if mage else ('ac5427','dd8c41'),
         'sylvan': (('a45128','e19e54') if mage else ('ddd2a3','ffe5a7')) if woman else (
                   ('d4cbb9','f0ede7') if mage else ('392a20','775137')),
         'dragon-utopia': ('302323','65442e'),
         'swamp-bestiary': ('999184','d7c8b7'),
-        'inferno': ('ad311d','eb6e2d') if mage else (BLACK,'553437'),
+        'inferno': ('c83a1e','ff7630') if mage else (BLACK,'553437'),
         'necropolis': (BLACK,'564246') if mage else ('e0d9d4','fffdfa'),
         'stronghold': ('c8bda2','ede2cb') if mage and not woman else ('29201f','695247'),
         'conflux': ('201e30','756f89')
@@ -378,7 +394,7 @@ def human(m,h,town,mage,woman,skin):
     whiskers = not woman and (town in ('stronghold','dragon-utopia') or
                               (town in ('academy','sylvan') and mage))
     elf = town in ('dungeon','conflux') or (town=='sylvan' and mage) or (town=='stronghold' and not woman) or spirit
-    face(m,h,town,mage,skin,tone,woman,elf,spirit)
+    face(m,h,town,mage,skin,tone,woman,elf or (town=='inferno' and mage),spirit)
     long = (town in ('dragon-utopia','swamp-bestiary') or
               (mage and town in ('sylvan','inferno','academy','dungeon')) or
             (town=='academy' and woman))
@@ -404,18 +420,18 @@ def human(m,h,town,mage,woman,skin):
         else:
             from helms import winged
             winged(m,h)
-            braid(m,h,tone,glint,v(-.061,.012),v(-.197,-.239),.023)
+            braid(m,h,tone,glint,v(-.061,.012),v(-.248,-.283,.044),.022)
     elif town=='inferno':
         if mage:
-            horns(m,h,'734631')
-            mane(m,h,tone,glint)
+            from succubus import horns as swept_horns
+            swept_horns(m,h)
         else:
             daedric(m,h,True)
-            braid(m,h,tone,glint,v(-.062,.019),v(-.197,-.229),.022)
+            braid(m,h,tone,glint,v(-.062,.019),v(-.256,-.242,.039),.022)
     elif town=='conflux':
         braid(m,h,tone,glint,v(-.044,.004,.041),v(.092,-.234,.075),.019,True,True)
     elif town=='dragon-utopia' and woman:
-        coronet(m,h,'a87a31',kind='fang')
+        coronet(m,h,'a87a31',.077,.055,'fang')
     elif town=='swamp-bestiary':
         fan(m,h,True)
     elif town=='necropolis':
@@ -426,10 +442,12 @@ def human(m,h,town,mage,woman,skin):
         coronet(m,h,'6e6564',.074 if mage else .08,kind='diadem' if mage else 'spires')
     elif town=='academy':
         if woman or mage:
-            coronet(m,h,'9edcff' if woman and mage else GOLD,kind='ice' if mage and woman else 'gold')
+            coronet(m,h,'64b2ef' if woman and mage else GOLD,kind='ice' if mage and woman else 'gold')
             if woman and not mage:
-                for i,r in enumerate((.143,.103,.044)):
-                    band(m,h,GOLD,(.067+.052*i)*Y,unit(Y+.18*(-1)**i*Z),r,.0038,count=42)
+                # Leave room for the lifted chin. All three hoops show a
+                # continuous inner opening from the portrait and saddle views.
+                for y,r,tilt in ((.098,.133,.123),(.148,.102,.093),(.181,.042,.163)):
+                    band(m,h,GOLD,y*Y,unit(Y-tilt*Z),r,.0039,count=56)
                 mane(m,h,tone,glint)
         else:
             cap(m,h,STEEL,GOLD)
@@ -442,18 +460,31 @@ def human(m,h,town,mage,woman,skin):
             if woman:
                 braid(m,h,tone,glint,v(-.032,-.011,.062),v(.071,-.214,.082),.016,True)
         elif woman:
+            p=v(-.05,.029,.065)
+            jewel(m,h,p,Z,.016,GOLD,'8f479e')
             for i in range(5):
-                p=v(-.041,.023,.039)
-                q=p+v(-.134,.022*i-.006,.019)
-                m.tube(h,GOLD,p,q,.002,.0017,8,METAL)
-                m.oval(h,GOLD,q,(.005,.006,.005),9,METAL)
-                if i<3:
-                    m.tube(h,GOLD,q,q-.057*Y,.0009,.0007,6,METAL)
-                    m.oval(h,GOLD,q-.058*Y,(.003,.006,.003),9,METAL)
+                q=p+v(-.098-.016*sin(i*.88),.023*i-.018,.019)
+                strand(m,h,GOLD,EDGE,[p,(p+q)*.5+.009*Y,q],[.004,.0024,.0015],METAL)
+                lens(m,h,'b264b5',q,Z,.004,.006,.003,METAL)
+                band(m,h,GOLD,q,Z,.0057,.0016,count=14)
         else:
-            m.loft(h,SILVER,[(v(-.002,y),r,r*.843,paint) for y,r,paint in
-                   [(-.016,.071,PALE),(-.012,.075,SILVER),(.004,.071,PALE),
-                    (.009,.073,SILVER),(.019,.069,PALE)]],32,METAL)
+            # Wrap the blindfold over the nasal bridge with a soft bias fold.
+            n=66
+            first=len(m.xyz)
+            for j in range(15):
+                t=j/14
+                start=len(m.xyz)
+                for i in range(n):
+                    a=tau*i/n
+                    fold=.0017*cos(12*t+sin(2*a))+.0015*sin(7*t+2*a)
+                    nose=max(0,cos(a))**22
+                    y=.033*t-.017+.004*sin(a+t)+.008*nose*(1-t)
+                    p=v(-.005+(.072+fold+.006*nose)*cos(a),y,-(.062+fold)*sin(a))
+                    m.point(h,p,colour('dedce1')*(.85+55*fold),CLOTH)
+                if j:
+                    m.join(start-n,n)
+            for idx in (first,first+14*n):
+                cord(m,h,SILVER,m.xyz[idx:idx+n]+[m.xyz[idx]],.0012,METAL,6,1)
     elif town=='sylvan':
         if not mage:
             priest_hood(m,h,True)
@@ -479,8 +510,12 @@ def human(m,h,town,mage,woman,skin):
                 strand(m,h,'986442','e3c18f',line,[.012,.013,.01,.006,.0007])
                 for i in range(3):
                     p=line[i+1]
-                    strand(m,h,'b5875d','efd6ae',[p,p+v(.029,.033,-.006*s),
-                           p+v(.036,.073-.008*i,-.028*s)],[.008,.005,.0005])
+                    bud=p+v(.031-.003*i,.034,-.006*s)
+                    tip=p+v(.042-.016*i,.076-.009*i,-.027*s)
+                    strand(m,h,'b5875d','efd6ae',[p,bud,tip],[.008,.005,.0005])
+                    if i==1:
+                        strand(m,h,'b5875d','efd6ae',[bud,bud+v(.018,.011,.002*s),
+                            bud+v(.024,.033,.007*s)],[.004,.003,.0004])
     elif town=='stronghold':
         if mage:
             from helms import shaman
@@ -514,7 +549,7 @@ def add(m,town,role,sex,bone,center):
         x, y, z = points.T.copy()
         turn = .43 if town=='conflux' and actual else {
             'conflux':.041, 'dungeon':.065, 'haven':.018, 'swamp-bestiary':.099,
-            'stronghold':.13, 'inferno':.12 if role=='magic' else .215 if actual else .017,
+            'stronghold':.13, 'inferno':.039 if role=='magic' else .215 if actual else .017,
             'sylvan':.058 if role=='magic' else .102, 'necropolis':.025,
         }.get(town,.068)
         # Braids resting on the collar should follow the sternum at their ends.
@@ -528,7 +563,7 @@ def add(m,town,role,sex,bone,center):
                 'stronghold':.194 if sex=='male' else .137,
                 'academy':.205 if role=='might' else .167,
                 'dragon-utopia':.243 if sex=='female' else .148,
-                'necropolis':.223, 'haven':.153, 'inferno':.205,
+                'necropolis':.223, 'haven':.153, 'inferno':.303 if role=='magic' else .205,
             }.get(town,.173 if sex=='female' else .121)
             # Let long locks fall naturally behind the shoulders. Blend the
             # pitch smoothly from the back of the head into the free lengths.

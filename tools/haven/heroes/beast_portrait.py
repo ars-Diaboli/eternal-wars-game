@@ -4,6 +4,7 @@ from math import cos, sin, tau
 import numpy as np
 
 from skin import CLOTH, FUR, GOLD, IVORY, LIGHT, METAL, SIDES, X, Y, Z, colour, unit, v
+from hair import lock
 import revenant
 from roster.sylvan_detail import band, cord, lens
 
@@ -118,13 +119,16 @@ def _jaw(m,h,s,demon,base,edge):
         if not demon or j<2 or j==14:
             continue
         for sign,gum in ((1,r),(-1,q)):
-            canine=j in ((6,11) if sign>0 else (4,9))
-            root=gum+p(-1+1.5*sign,1.3*sign,(-1-sign)*s)
-            reach=sign*width*(14-2*sign+3*sin(j*4+sign)+(8 if canine else 0))
-            size=(4.85 if canine else 3.4+.67*sin(j*2.7+sign))
-            ridge(m,h,'926132','e0d4ae',[root-p(0,2*sign),root,
-                  root+p(.7,.36*reach,.7*s),root+p(-.6,.72*reach,.5*s),
-                  root+p(-3.2,reach,-1*s)],
+            # Stagger the two rows around the forward-facing tusks. Smaller
+            # teeth at the back sit mostly beneath the overhang of the lip.
+            canine=j in ((7,11) if sign>0 else (5,9))
+            root=gum+p(-1+1.6*sign,.6*sign,(-1-sign)*s)
+            reach=sign*width*((18.5 if canine else 10.1)-1.4*sign+2.7*sin(j*4+sign))
+            size=4.4 if canine else 2.85+.61*sin(j*2.7+sign)
+            hook=3.9 if canine else 2.3
+            ridge(m,h,'995933','edce94',[root-p(0,2*sign),root,
+                  root+p(.6,.36*reach,.7*s),root+p(-.8,.72*reach,.5*s),
+                  root+p(-hook,reach,-1.2*s)],
                   [.9*size,size,.78*size,.44*size,.23],CLOTH,12)
     for line,paint in ((path,base),(mandible,edge)):
         ridge(m,h,base,paint,line,[(4.4 if demon else 2.45)+.68*sin(j*1.1) for j in range(len(arch))])
@@ -156,6 +160,24 @@ def _gog(m,h,s,base,edge):
               [6,8,.4])
     ridge(m,h,'602313',base,[p(106,-62,s*13),p(109,-70,s*9),
           p(107,-79,s*6),p(97,-87,0)],[5,7,5,.4])
+
+
+def _gog_mane(m,h):
+    """Combed back between the horns, then breaking into a silver cascade."""
+    for i in range(32):
+        spread=(i%16-7.5)/7.5
+        layer=i//16
+        phase=spread*2.1+layer*1.1+.44*cos(3*i)
+        path=[]
+        widths=[]
+        for u in np.linspace(0,1,18):
+            wave=sin(14*u+phase)
+            drift=sin(13*u+phase+1.8)
+            path.append(p(-39-(213+31*layer+19*sin(i))*u+u*19*wave,
+                          44-(252+25*cos(i)-48*layer)*u**1.25+15*wave*u+27*layer*sin(3.14*u),
+                          spread*(51+68*u)+u*13*drift))
+            widths.append(.016*(1+.18*sin(i))*(1-.966*u**2.25))
+        lock(m,h,'beb1a0','fff4e9',path,widths,i,2,across=Z,flat=.78,loose=1)
 
 
 def beast(m,h,tone,demon):
@@ -224,6 +246,8 @@ def beast(m,h,tone,demon):
     paint[skin]+=throat[skin,None]*colour(light)
     m.colours[first:]=list(paint.clip(0,1))
     turn(m,first,.27 if demon else .218,-.044 if demon else .079)
+    if demon:
+        _gog_mane(m,h)
 
 
 def coral_crest(m,h):
@@ -231,8 +255,11 @@ def coral_crest(m,h):
     first=len(m.xyz)
     def at(t,u):
         a = -.19+u*.44+.26*t
-        r = 43+t*(106+49*sin(u*.4)-21*abs(sin(u*tau*.5)))
-        return p(-13-r*sin(a),7+r*cos(a)*.863,8*sin(u*.8)*t)
+        r = 43+t*(123+52*sin(u*.4)-27*abs(sin(u*tau*.5)))
+        # Fluted membrane between the embedded spines. Give the fan a
+        # compound curve so it also has volume when viewed head on.
+        fold=(4.6*sin(tau*u)+6.2*sin(2.4*u))*sin(t*2.7)
+        return p(-13-r*sin(a),7+r*cos(a)*.863,16*sin(u*.8)*t+fold)
     for i in range(23):
         t=i/22
         for j in range(97):
@@ -246,7 +273,7 @@ def coral_crest(m,h):
                 m.tris.extend(((n-98,n-97,n),(n-98,n,n-1)))
     for i in range(7):
         ridge(m,h,'86492c','f2c689',[at(t,i) for t in (0,.23,.55,.88,1.055)],
-              [6,5,4,2,.4],CLOTH,12)
+              [10,8,4,2,.4],CLOTH,12)
         for j in range(1,6):
             if i<6:
                 ridge(m,h,'c5683c','f1a86c',[at(.08,i),at(.36,i+j/10),

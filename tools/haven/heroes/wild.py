@@ -3,7 +3,8 @@ import numpy as np
 
 from generate import model
 from skin import BELT, BRONZE, CLOTH, FUR, GOLD, IVORY, LIGHT, METAL, SIDES, TEAM, X, Y, Z, colour, v
-from roster.drake import spline
+from roster.drake import scute, spline
+from mount_scales import refit_dragonyte
 from roster.swamp_hide import lock
 from wild_bull import bull
 
@@ -20,7 +21,10 @@ def _unseat(m):
     names = np.array([n.split('_')[0] for n,_,_ in m.joints])[np.asarray(m.bones)[:,0]]
     # The painted mounts are two-legged, with the girth visible below the ribs.
     horse &= names != 'Arm'
+    # Replace the stock neck straps rather than leaving them buried beneath
+    # the new gorget at rest and poking out as the neck turns.
     finish = np.array([f[0] for f in m.finish])
+    horse &= ~((names=='Neck') & (finish==7))
     x,y,z = np.asarray(m.xyz).T
     # Discard the raider's second stirrup and the disconnected forehead
     # plates. The hero carries a custom articulated brow over the same skull.
@@ -40,6 +44,22 @@ def _unseat(m):
     horse &= ~((names=='Skull') & ((finish==13)|(finish==TEAM)) & (y>.9))
     _retain(m,horse)
     m.joints = m.joints[:split]
+    # Strip the arched brow cords after discarding all the old raider's
+    # cross-linked tack. Each cord now has its own connected index range.
+    triangles = np.asarray(m.tris)
+    span = np.bincount(triangles.min(1),minlength=len(m.xyz))
+    span -= np.bincount(triangles.max(1),minlength=len(m.xyz))
+    keep = np.ones(len(m.xyz),dtype=bool)
+    begin = 0
+    for stop in np.flatnonzero(np.cumsum(span)==0)+1:
+        x,y,z = m.xyz[begin]
+        if (m.joints[m.bones[begin][0]][0]=='Skull_C' and m.finish[begin][0]==8
+                and x>.45 and y>.97 and abs(z)<.025):
+            part = slice(begin,stop)
+            if np.ptp(np.asarray(m.xyz[part])[:,0])>.09:
+                keep[part] = False
+        begin = stop
+    _retain(m,keep)
 
 
 def _retain(m,horse):
@@ -58,22 +78,33 @@ def _raptor(m,elite):
     head = next(i for i,(name,_,_) in enumerate(m.joints) if name=='Skull_C')
     # Full throat with a pale granular belly and jagged dorsal scutes.
     coat = '46394b' if elite else '675663'
-    m.loft(neck,coat,[(v(.218,.568),.14,.129),(v(.307,.649),.171,.149),
+    m.loft(neck,coat,[(v(.147,.399),.075,.092),(v(.187,.445),.143,.136),
+           (v(.249,.512),.168,.166),(v(.283,.576),.168,.163),(v(.307,.649),.171,.149),
            (v(.333,.741),.161,.136),(v(.369,.844),.147,.126),
            (v(.445,.891),.112,.106)],36,8,Y,X,smooth=5)
     for j in range(8):
-        y=.577+.029*j
-        x=.39+.014*j
-        spline(m,neck,'776463',[(v(x-.048,y+.039,-.085),.017),
-               (v(x,y,-.041),.021),(v(x+.009,y-.003),.021,'ab9687'),
-               (v(x,y,.041),.021),(v(x-.048,y+.039,.085),.017)],8,12,4)
+        y=.572+.03*j
+        x=np.interp(y,[.576,.649,.741,.844],[.451,.478,.494,.516])
+        spline(m,neck,'776463',[(v(x-.048,y+.039,-.091),.017),
+               (v(x-.003,y,-.041),.021),(v(x+.006,y-.003),.021,'ab9687'),
+               (v(x-.003,y,.041),.021),(v(x-.048,y+.039,.091),.017)],8,12,4)
     for s in SIDES:
         for i in range(9):
             p = v(.218+.028*i,.687+.034*i,.093*s)
             spline(m,neck,coat,[(p,.026),(p+v(-.057,.04,.021*s),.029),
                    (p+v(-.114,.062,.025*s),.002,'93848b')],8,12,4,Z,.52)
-    _collar(m, [(.014,.708,.128),(.104,.656,.207),(.188,.579,.213),
-                (.287,.517,.181),(.372,.482,.13),(.419,.466,0)],
+        # Wrap small alternating scales around the cheek side of the throat.
+        for i in range(10):
+            y=.496+i*.04
+            x=np.interp(y,[.496,.576,.649,.741,.844],[.239,.283,.307,.333,.369])
+            for j in range(5):
+                a=.35*j+.16*(i%2)
+                out=np.cos(a)*Z*s+np.sin(a)*X
+                p=v(x,y)+out*(.167-.004*i+.016*np.sin(a))
+                scute(m,neck,p+.018*Y,p-.044*Y-.01*X+.006*out,out,
+                      .028,coat,'967e75' if j>=2 else '72617c',8)
+    _collar(m, [(.014,.708,.128),(.096,.644,.178),(.183,.586,.181),
+                (.292,.554,.189),(.393,.541,.145),(.442,.536,.072),(.454,.532,0)],
             'b4a191', '903288' if elite else '55424d')
     if not elite:
         return
@@ -192,6 +223,7 @@ def _mantle(m,s,owl):
 
 def _dragon(female):
     m = model('dragon-utopia', 'dragonyte', True)
+    refit_dragonyte(m, female, _retain)
     # Keep the entire skull rigid while straightening the neck. Shorten the
     # backswept horns from the root to clear the rider's staff.
     skull = next(i for i, (name, _, _) in enumerate(m.joints) if name.startswith('Skull'))
@@ -199,16 +231,11 @@ def _dragon(female):
     names = np.array([n.split('_')[0] for n,_,_ in m.joints])
     joints = names[np.r_[np.asarray(m.bones)[:,0], np.arange(len(m.joints))]]
     def stance(x, y, z):
-        # Fold the lower jaw toward the palate and lift the coiled tail clear
-        # of the floor. The hook rises behind the rider's trailing cloak.
+        # Fold the lower jaw toward the palate.
         jaw = joints == 'Jaw'
         hinge = m.joints[skull][2][0]+.04
         y[jaw] += .405*np.maximum(0,x[jaw]-hinge)
         tail = np.isin(joints,('Tail','Train'))
-        curl = np.clip((z[tail]-.22)/.36,0,1)
-        y[tail] += .28*np.clip((.55*z[tail]-x[tail]-.32)/.72,0,1)**2
-        y[tail] += curl*(.43+.32*np.clip((x[tail]+.73)/.4,0,1))
-        x[tail] -= .48*np.maximum(x[tail]+.8,0)*curl
         x[face] += .48*np.maximum(.416-x[face], 0)
         reach = np.clip((y-.61)*2.65, 0, 1)*np.clip((x+.05)*4, 0, 1)
         reach[face] = 1
@@ -261,6 +288,7 @@ def _wolf(male):
             lock(m,limb,p,.006*d+.015*X-(.064+.01*np.sin(i))*Y,d,.01,base,tip)
     bone = np.r_[np.asarray(m.bones)[:,0], np.arange(len(m.joints))]
     joints = np.array([n.split('_')[0] for n,_,_ in m.joints])[bone]
+    enamel = np.r_[np.asarray(m.finish)[:,0]==7,np.zeros(len(m.joints),bool)]
     def stance(x,y,z):
         tail = joints=='Tail'
         x[tail] = -.39+.72*(x[tail]+.39)
@@ -274,16 +302,31 @@ def _wolf(male):
         neck = joints=='Bite'
         y[neck] -= .126*np.maximum(y[neck]-.69,0)/.29
         muzzle = np.isin(joints,('Skull','Jaw'))
+        # Retract the long combat fangs up to the lip of the resting wolf.
+        upper = enamel & (joints=='Skull') & (x>.514)
+        lip = (.684 if male else .603)-.34*(x[upper]-.481)
+        y[upper] += .32*np.maximum(lip-y[upper],0)
         y[muzzle] += .031+.21*np.maximum(y[muzzle]-.755,0)
         x[muzzle] -= .04+.075*np.maximum(x[muzzle]-.54,0)
         y[muzzle] += .17*np.maximum(x[muzzle]-.49,0)
         fore = np.isin(joints,('Foreleg','Hoof'))
-        x[fore] -= .18*np.sign(z[fore])*np.clip((.48-y[fore])/.4,0,1)
-        y[joints=='Jaw'] += .035
+        # Keep each pad flat, flex the wrist and move the elbow back.
+        x[fore] -= .116*np.sign(z[fore])*np.clip((.48-y[fore])/.367,0,1)
+        x[fore] -= .047*np.exp(-((y[fore]-.295)/.079)**2)
+        paw = np.isin(joints,('Hoof','Hock'))
+        mass = .29*np.clip((.224-y[paw])/.129,0,1)
+        z[paw] += mass*(z[paw]-.192*np.sign(z[paw]))
+        y[paw] *= 1+.8*mass
+        y[joints=='Jaw'] += .048
         # Rearward pull across the cheek gives the head a stronger taper.
         z[muzzle] *= 1+.17*np.clip((.545-x[muzzle])/.11,0,1)
         x[muzzle] += .017
     _fit(m, (1.025, 1.01, .94), stance)
+    mouth = np.isin(joints[:len(m.xyz)],('Jaw','Skull')) & (np.array(m.finish)[:,0]==10)
+    pigment = np.asarray(m.colours)
+    gum = mouth & (pigment[:,0] > pigment[:,1]*2.2)
+    pigment[gum] *= [.34,.68,.77]
+    m.colours = list(pigment)
     if male:
         pigment = np.asarray(m.colours)
         fur = np.array([s[0] == FUR for s in m.finish])
@@ -308,6 +351,7 @@ def _wolf(male):
 
 
 def _swamp(male, magic):
+    from swamp_mounts import bear_stride, gorgon_hide, saddle_throw
     if magic:
         m = model('swamp-bestiary', 'elder-owlbear' if male else 'owlbear', True)
         # Feather brows and ear tufts continue outside the eye disk, while
@@ -328,45 +372,51 @@ def _swamp(male, magic):
                 p = v(.54-.148*t*t,.764-.017*np.cos(i*1.6),.204*t*s)
                 d = v(.022-.064*t,-.154+.058*t+.028*np.cos(i*3),.028*s)
                 lock(m,neck,p,d,X,.023,'7c563d','dec19d' if male else 'b48b69')
-        # Turn the owl's facial disk out from the feather mantle. Lift the
-        # flanks and move the hind paws back for a long, planted stride.
+        # The combat bear strikes with an outstretched paw. Replace the
+        # attacking limbs with a load-bearing stride on the same joints.
+        axes = np.array([n.split('_')[0] for n,_,_ in m.joints])
+        _retain(m, ~np.isin(axes[np.asarray(m.bones)[:,0]], ('Hock','Haunch','Foreleg')))
         joint = np.r_[np.asarray(m.bones)[:,0], np.arange(len(m.joints))]
-        bone = np.array([n.split('_')[0] for n,_,_ in m.joints])[joint]
+        bone = axes[joint]
         def stance(x,y,z):
             head = np.isin(bone,('Skull','Jaw'))
-            disk = head & (x>.55)
-            dy, dz = y[disk]-.868,np.abs(z[disk])-.091
-            contract = .34*np.exp(-((dy*dy+dz*dz)/.006)**2)
-            y[disk] -= contract*dy
-            z[disk] -= contract*dz*np.sign(z[disk])
+            # The stock eye surround is exaggerated for the combat unit.
+            # Bring the lids and iris in together around each socket.
+            face = head & (x>.55)
+            dy, dz = y[face]-.972,np.abs(z[face])-.082
+            contract = .31*np.exp(-((dy*dy+dz*dz)/.008)**2)
+            y[face] -= contract*dy
+            z[face] -= contract*dz*np.sign(z[face])
             xx,zz = x[head]-.364,z[head]
-            x[head] = .458+.824*xx-.32*zz
-            z[head] = .038+.41*xx+1.046*zz
-            y[head] = .984+1.04*(y[head]-.938)
+            x[head] = .458+.922*xx-.636*zz
+            z[head] = .017+.587*xx+1.18*zz
+            y[head] = .947+1.21*(y[head]-.938)
             flank = np.isin(bone,('Body','Haunch','Foreleg','Bite'))
             y[flank] += .09*np.clip((.908-y[flank])/.456,0,1)
-            paws = bone=='Hock'
-            y[paws] *= 1.19
-            back = (bone=='Haunch') | np.array([n.endswith('_rear') for n,_,_ in m.joints])[joint]
-            x[back] -= .186*np.clip((.765-y[back])/.622,0,1)
-            reach = paws & ~back
-            x[reach] += .104*np.clip((.595-y[reach])/.427,0,1)
-            striking = reach & (z>0)
-            y[striking] -= .103*np.clip((x[striking]-.434)/.386,0,1)
-            # Compress the long feather tips under each planted pad.
-            y[paws] += .93*np.maximum(.064-y[paws],0)
-        _fit(m, (1.024, .734, .749),stance)
+            z[flank] *= 1.09
+        bear_stride(m, male, stance)
         for s in SIDES:
             _mantle(m,s,True)
         return m, v(-.174, .805), .219
     m = model('swamp-bestiary', 'gorgon' if male else 'mighty-gorgon', True)
+    gorgon_hide(m, male)
     joint = np.r_[np.asarray(m.bones)[:,0], np.arange(len(m.joints))]
     bone = np.array([n.split('_')[0] for n,_,_ in m.joints])[joint]
     def posture(x, y, z):
         # Stagger the legs into opposite pairs in a full walking stride.
         legs = np.isin(bone,('Hock','Haunch','Foreleg'))
         x[legs] += .134*np.sign(x[legs]*z[legs])*np.clip((.67-y[legs])/.524,0,1)
+        # A hoof's sole sits broad on the ground, with the two toes
+        # spreading towards the front under the weight of the animal.
+        foot = (bone=='Hock') & (y<.149)
+        spread = np.maximum(0, 1-y[foot]/.149)
+        z[foot] += .46*spread*(z[foot]-.191*np.sign(z[foot]))
+        y[legs] -= .03*np.clip(y[legs]/.149,0,1)*np.clip((.48-y[legs])/.331,0,1)
         face = np.isin(bone,('Skull','Jaw'))
+        dy,dz = y[face]-1.142,np.abs(z[face])-.178
+        contract = .29*np.exp(-((dy*dy+dz*dz)/.004)**2)
+        y[face] -= contract*dy
+        z[face] -= contract*dz*np.sign(z[face])
         xx,zz=x[face]-.475,z[face]
         # Angle the head down into the stride, bringing both horn tips into view.
         x[face] = .505+.833*xx-.312*zz
@@ -377,7 +427,9 @@ def _swamp(male, magic):
     _collar(m, [(-.047,.782,.088), (.06,.706,.28), (.19,.641,.309),
                 (.317,.535,.336), (.403,.466,.287), (.497,.406,0)], BRONZE, IVORY)
     for s in SIDES:
+        start = len(m.xyz)
         _mantle(m,s,False)
+        saddle_throw(m, start)
     return m, v(-.119, .813 if male else .84), .213
 
 
