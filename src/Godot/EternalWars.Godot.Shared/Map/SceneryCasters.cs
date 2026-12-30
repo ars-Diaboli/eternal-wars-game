@@ -260,7 +260,16 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
         multi.VisibleInstanceCount = count;
     }
 
-    // A detail change in either partition keeps the existing transform buffer.
+    // Changing the mesh on a populated MultiMesh can stall the renderer. The
+    // current slots are already available to refill it during this submission.
+    private static bool SwitchMesh(MultiMesh multi, ArrayMesh mesh)
+    {
+        if (multi.Mesh == mesh) return false;
+        multi.InstanceCount = 0;
+        multi.Mesh = mesh;
+        return true;
+    }
+
     private bool SelectShadow(ArrayMesh? mesh, ArrayMesh? distant)
     {
         if (_nearMesh == mesh && _farMesh == distant) return false;
@@ -275,8 +284,8 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
 
         var refill = _shadow is null || !_shadow.Visible;
         if (_shadow is null) _shadow = AddDraw(mesh, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
-        else _shadow.Multimesh.Mesh = mesh;
-        if (_farShadow is not null && distant is not null) _farShadow.Multimesh.Mesh = distant;
+        else refill |= SwitchMesh(_shadow.Multimesh, mesh);
+        if (_farShadow is not null && distant is not null) refill |= SwitchMesh(_farShadow.Multimesh, distant);
         _shadow.Visible = true;
         owner.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         return refill;

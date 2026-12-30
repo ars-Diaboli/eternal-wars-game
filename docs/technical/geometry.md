@@ -626,8 +626,10 @@ with their final materials as well.
 During play, two-surface nature trees can use a separate mesh for the sun (ADR-706, ADR-711).
 The shadow pass shares the source vertex streams, wind and leaf alpha texture.
 The visible mesh keeps its usual detail and seasonal finish.
-Each retained tree casts once per applicable cascade. Each level shares the generated meshes across regions
-and reuses the shadow instance buffer when only the detail changes.
+Each retained tree casts once per applicable cascade. Each level shares the generated meshes across regions.
+When a near or far draw switches shadow meshes, clear its instance count before the switch
+and refill from the current caster slots in the same update. Preserve the fitted bounds,
+wind slots and shadow ordering independently of the visible camera list.
 
 Zooming out selects the first imported wood reduction at 13 m and the second at 24 m.
 Zooming back in selects the first below 23 m and restores ordinary casting below 12 m.
