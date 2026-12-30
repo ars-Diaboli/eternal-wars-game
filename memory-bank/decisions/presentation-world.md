@@ -90,7 +90,8 @@
 | [800](#adr-800-gothic-ironwork-for-removable-guards-and-prisons-2026-12-27) | Gothic ironwork for removable guards and prisons (2026-12-27) | implemented; guard silhouettes superseded by ADR-823 |
 | [819](#adr-819-skinned-adventure-guards-with-shared-idle-motion-2026-12-28) | Skinned adventure guards with shared idle motion (2026-12-28) | implemented, shared battle and travel mesh superseded by ADR-824 |
 | [823](#adr-823-one-cell-towers-for-removable-guards-2026-12-28) | One-cell towers for removable guards (2026-12-28) | implemented |
-| [852](#adr-852-mounted-faction-heroes-on-the-map-and-in-battle-2026-12-30) | Mounted faction heroes on the map and in battle (2026-12-30) | implemented |
+| [852](#adr-852-mounted-faction-heroes-on-the-map-and-in-battle-2026-12-30) | Mounted faction heroes on the map and in battle (2026-12-30) | implemented, superseded in part by ADR-855 |
+| [855](#adr-855-animate-mounted-heroes-and-add-intermediate-map-detail-2026-12-30) | Animate mounted heroes and add intermediate map detail (2026-12-30) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -1221,7 +1222,7 @@ prison art, shared materials, interaction cells and removal rules unchanged.
 
 ### ADR-852: Mounted faction heroes on the map and in battle (2026-12-30)
 
-**Status**: implemented. Supersedes part of ADR-842 and ADR-845.
+**Status**: implemented, superseded in part by ADR-855 (map detail). Supersedes part of ADR-842 and ADR-845.
 
 Use the [mounted figures](../../docs/content/art/mounted-heroes/README.md) for adventure heroes
 and [battle commanders](../../docs/design/presentation/battle.md#battle-screen). The two generic
@@ -1233,3 +1234,18 @@ The same hero needs a readable standard at travel distance and convincing armour
 detail in battle. Supply [three meshes](../../docs/technical/geometry.md#mounted-heroes) on the same
 rig. Use the existing camera thresholds to keep the detailed cuts out of ordinary travel views.
 Keep the guard levels intact and the commanders outside the playable squares.
+
+### ADR-855: Animate mounted heroes and add intermediate map detail (2026-12-30)
+
+**Status**: implemented. Supersedes the map detail bands for mounted heroes in ADR-852.
+
+Give all [mounted figures](../../docs/content/art/mounted-heroes/README.md) a gait and a
+spell gesture on their existing skeleton. Sampling the gait by distance keeps the feet
+in step through turns and changes in [travel speed](../../docs/design/presentation/controls-and-navigation.md#speed-settings).
+Use the [battle clock](../../docs/design/presentation/battle.md#battle-screen) for the gesture
+and release so that fast playback and skipping preserve the order of effects. Both animations
+are presentational. They introduce no additional commands, decisions or changes to combat rules.
+
+The jump from travel to close detail was tenfold. Insert an [intermediate mesh](../../docs/technical/geometry.md#mounted-heroes)
+between those two views. Preserve the active skeleton and stride during a zoom and keep
+the normal travel budget intact. Other map actors retain their existing thresholds.

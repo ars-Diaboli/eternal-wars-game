@@ -53,6 +53,13 @@ dialog .group button{padding-inline:clamp(5px,1.5vw,10px)}
 dialog .group [aria-pressed=true],dialog .group [aria-pressed=true]:hover{background:#693727;color:white}
 dialog p,#reset{margin-top:8px;font-size:13px;line-height:1.35}
 #reset{color:#913729}
+#motion{margin-top:8px;gap:12px}
+#play{font:16px/1 "Segoe UI Symbol",sans-serif;width:22px;color:#693727}
+#time{flex:1;min-width:72px;margin:0;accent-color:#693727}
+dialog:has(#motion:not([hidden])){width:min(820px,96vw,calc(97dvh - 248px))}
+dialog .group{flex-wrap:wrap}
+article .downloads{display:grid;grid-template-columns:repeat(2,max-content);gap:3px 14px}
+@media(max-width:600px){article .downloads{display:flex}}
 @media(max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){
   nav{font-size:13px;gap:8px 12px}

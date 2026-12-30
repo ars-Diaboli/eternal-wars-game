@@ -209,7 +209,7 @@ internal static class BattleEffects
         return ember;
     }
 
-    public static void Meteors(Tween tween, Node3D effects, Vector3 at)
+    public static void Meteors(Tween tween, Node3D effects, Vector3 at, float duration)
     {
         var stones = new MultiMeshInstance3D[3];
         tween.TweenCallback(Callable.From(() =>
@@ -226,7 +226,7 @@ internal static class BattleEffects
                 Multimesh = _ember ??= Ember(), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             };
             effects.AddChild(stone);
-            tween.Parallel().TweenProperty(stone, TweenPaths.Position, end, 0.25f).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+            tween.Parallel().TweenProperty(stone, TweenPaths.Position, end, duration).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
         }
 
         tween.TweenCallback(Callable.From(() =>

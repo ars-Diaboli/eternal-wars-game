@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-855**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-856**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -28,7 +28,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 94 |
 | [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 76 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 29 |
-| [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 85 |
+| [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 86 |
 
 ## All decisions
 
@@ -885,6 +885,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [849](presentation-rendering.md#adr-849-simplify-gentle-adventure-terrain-without-moving-its-edges-2026-12-30) | presentation-rendering | Simplify gentle adventure terrain without moving its edges (2026-12-30) | implemented |
 | [850](presentation-rendering.md#adr-850-batch-adventure-ruins-and-craters-in-eight-tile-regions-2026-12-30) | presentation-rendering | Batch adventure ruins and craters in eight-tile regions (2026-12-30) | implemented |
 | [851](presentation-rendering.md#adr-851-batch-resource-piles-and-treasure-chests-in-eight-tile-regions-2026-12-30) | presentation-rendering | Batch resource piles and treasure chests in eight-tile regions (2026-12-30) | implemented |
-| [852](presentation-world.md#adr-852-mounted-faction-heroes-on-the-map-and-in-battle-2026-12-30) | presentation-world | Mounted faction heroes on the map and in battle (2026-12-30) | implemented |
+| [852](presentation-world.md#adr-852-mounted-faction-heroes-on-the-map-and-in-battle-2026-12-30) | presentation-world | Mounted faction heroes on the map and in battle (2026-12-30) | implemented, superseded in part by ADR-855 |
 | [853](presentation-rendering.md#adr-853-split-ground-cover-into-smaller-groups-only-at-close-zoom-2026-12-30) | presentation-rendering | Split ground cover into smaller groups only at close zoom (2026-12-30) | implemented |
 | [854](presentation-rendering.md#adr-854-draw-roads-and-rivers-in-sixteen-tile-sections-2026-12-30) | presentation-rendering | Draw roads and rivers in sixteen-tile sections (2026-12-30) | implemented |
+| [855](presentation-world.md#adr-855-animate-mounted-heroes-and-add-intermediate-map-detail-2026-12-30) | presentation-world | Animate mounted heroes and add intermediate map detail (2026-12-30) | implemented |

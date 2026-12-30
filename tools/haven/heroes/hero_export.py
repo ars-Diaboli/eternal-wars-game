@@ -11,13 +11,15 @@ import numpy as np
 
 from glb import export
 from skin import FUR, LIGHT, TEAM, X, Y, Z, v
+from casting import cast
+from gait import move
 
 CAPS = {'combat': 250_000, 'lod0': 100_000}
 STRANDS = 26
 
 
 def clips(m):
-    """Keep legs planted in the rest loop. Only the rider and loose fittings sway."""
+    """Sample the combat rig once. All four meshes share the same poses."""
     t = np.linspace(0, 2*np.pi, 33)
     rotations = {}
     for name, _, _ in m.joints:
@@ -35,7 +37,24 @@ def clips(m):
         else:
             continue
         rotations[name] = np.column_stack((np.sin(angle/2)[:,None]*axis, np.cos(angle/2)))
-    return [dict(name='Idle',times=t*(2/np.pi),rotations=rotations,body=[],pull=[])]
+    joints = {name:(m.joints[parent][0] if parent is not None else None, pivot*m.metres)
+              for name,parent,pivot in m.joints}
+    feet = {name:m.xyz[m.bones[:,0]==i]*m.metres
+            for i,(name,_,_) in enumerate(m.joints) if not name.endswith('_hero')}
+    phase = t/(2*np.pi)
+    idle = {(name,'rotation'):values for name,values in rotations.items()}
+    actions = {'Idle':idle, 'Move':move(m.name,joints,phase,feet), 'Cast':cast(m.name,joints,phase)}
+    # Key the rest transforms too. Switching from an interrupted stride to
+    # Idle must not leave the legs bent or the saddle below its rest height.
+    targets = {joint for action in actions.values() for joint,path in action if path=='rotation'}
+    neutral = np.tile([0.,0.,0.,1.], (len(t),1))
+    result = []
+    for name, tracks in actions.items():
+        turns = {j:tracks.get((j,'rotation'),neutral) for j in targets}
+        body = tracks.get(('Body_C','translation'),np.zeros((len(t),3)))
+        result.append(dict(name=name,times=phase*(4 if name=='Idle' else 1),
+                           rotations=turns,body=body/m.metres,keep_body=True,pull=[]))
+    return result
 
 
 @lru_cache(maxsize=1)
@@ -363,9 +382,11 @@ def write_pair(m, root):
     exposure = shade(m.xyz,normals,m.tris)
     exposure[light | (styles==TEAM)] = 1
     weather(m,styles,normals,exposure)
-    actor = dict(size='Large',clips=clips(m))
+    actor = None
     counts = {'source':len(m.tris)}
     for tier, asset in reduce(m,normals,exposure):
+        if actor is None:
+            actor = dict(size='Large',clips=clips(asset))
         path = root/tier/(m.name+'.glb')
         path.write_bytes(palette(export(asset,actor),tangent_frame(asset)))
         counts[tier] = len(asset.tris)

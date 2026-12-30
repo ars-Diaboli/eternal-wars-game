@@ -13,7 +13,11 @@ internal partial class RiderFigure : Node3D
     private const float BodySpan = 1.5f;
     private MeshInstance3D _surface = null!;
     private Mesh _travel = null!;
+    private Lazy<Mesh?>? _middle;
     private Lazy<Mesh?>? _close;
+    private AnimationPlayer? _player;
+    private bool _moving;
+    private float _phase;
     private Aabb _bounds;
     private float _bias;
     private SceneryDetail? _detail;
@@ -24,10 +28,10 @@ internal partial class RiderFigure : Node3D
         {
             AddChild(actor);
             _surface = MountedHero.MeshOf(actor);
-            // Both cuts share skin, materials and animation. Only load the close mesh
-            // when the rider first fills the full-detail band in a visible view.
+            _player = MountedHero.PlayerOf(actor);
+            // Only load the denser surfaces on reaching their visible detail bands.
+            _middle = new Lazy<Mesh?>(() => MountedHero.CloseMesh(state, hero, middle: true));
             _close = new Lazy<Mesh?>(() => MountedHero.CloseMesh(state, hero));
-            _bias = BodySpan / 150f;
         }
         else
         {
@@ -39,7 +43,32 @@ internal partial class RiderFigure : Node3D
 
         _travel = _surface.Mesh;
         _bounds = _travel.GetAabb();
-        SetNotifyTransform(_bias > 0);
+        SetNotifyTransform(TracksDetail);
+    }
+
+    private bool TracksDetail => _player is not null || _bias > 0;
+    internal bool Skinned => _player is not null;
+
+    // Sample one cycle per two metres. The walk clock already accounts for speed,
+    // easing and pauses. Freeze the clip's own clock so it cannot drift between steps.
+    internal void Walk(float metres)
+    {
+        if (_player is null) return;
+        if (!_moving)
+        {
+            _player.Play("Move", customBlend: .06, customSpeed: 0);
+            _moving = true;
+        }
+
+        _phase = (_phase + metres * .5f) % 1f;
+        _player.Seek(_phase);
+    }
+
+    internal void Rest()
+    {
+        if (!_moving) return;
+        _player!.Play("Idle", customBlend: .1);
+        _moving = false;
     }
 
     internal void SetSelected(bool value) => _surface.SetInstanceShaderParameter("selected", value);
@@ -59,18 +88,18 @@ internal partial class RiderFigure : Node3D
 
     public override void _EnterTree()
     {
-        if (_bias > 0) SceneryBatch.Track(this);
+        if (TracksDetail) SceneryBatch.Track(this);
     }
 
     public override void _ExitTree()
     {
-        if (_bias > 0) SceneryBatch.Untrack(this);
+        if (TracksDetail) SceneryBatch.Untrack(this);
         _detail = null;
     }
 
     public override void _Notification(int what)
     {
-        if (_bias == 0 || (what != NotificationVisibilityChanged && what != NotificationTransformChanged)) return;
+        if (!TracksDetail || (what != NotificationVisibilityChanged && what != NotificationTransformChanged)) return;
         if (what == NotificationVisibilityChanged) _detail = null;
         if (IsInsideTree()) SceneryBatch.Refresh(this);
     }
@@ -79,15 +108,24 @@ internal partial class RiderFigure : Node3D
     {
         if (!IsVisibleInTree()) return;
         var pose = GlobalTransform;
-        var bias = camera.Select(pose * _bounds, _bias, pose.Basis.X.Length(), ref _detail);
-        if (_close is not null)
+        var bounds = pose * _bounds;
+        var scale = pose.Basis.X.Length();
+        if (_close is null || _middle is null)
         {
-            var mesh = _detail == SceneryDetail.Full ? _close.Value ?? _travel : _travel;
-            if (_surface.Mesh != mesh) _surface.Mesh = mesh;
+            var bias = camera.Select(bounds, _bias, scale, ref _detail);
+            if (_surface.LodBias != bias) _surface.LodBias = bias;
+            return;
         }
-        else if (_surface.LodBias != bias)
+
+        // Keep the travel mesh at normal zoom even on High.
+        var pixels = camera.ProjectedPixels(bounds, BodySpan * scale) * Mathf.Min(1f, camera.DistanceScale);
+        _detail = camera.Outside(bounds) ? null : SceneryDetailBands.SelectRider(pixels, _detail);
+        var mesh = _detail switch
         {
-            _surface.LodBias = bias;
-        }
+            SceneryDetail.Full => _close.Value ?? _middle.Value ?? _travel,
+            SceneryDetail.Medium => _middle.Value ?? _travel,
+            _ => _travel,
+        };
+        if (_surface.Mesh != mesh) _surface.Mesh = mesh;
     }
 }

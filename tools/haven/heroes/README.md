@@ -3,8 +3,9 @@
 Build all 36 [mounted hero references](../../../docs/content/art/mounted-heroes/README.md)
 as separate skinned GLBs. Each complete model includes mount, rider, harness, staff or spear
 and a player-coloured pennant. The combat master has a ceiling of **250,000 triangles**.
-The matching close-view LOD0 has a ceiling of **100,000 triangles**. Each budget
-applies to the entire visible actor.
+The matching close-view LOD0 has a ceiling of **100,000 triangles**. Use **35,000**
+for LOD1 between close and normal zoom and **10,000** for travel (LOD2). Each
+budget applies to the entire visible actor on the same rig.
 
 Fit the standing figure including standard to 1.86 map units high on one cell, centred at
 ground level, +X forward, +Y up, +Z near camera. At 2560 × 1440, 15 m, 75° vertical FOV,
@@ -32,15 +33,20 @@ console executable or pass its path to `review.ps1 -Godot`.
 ```powershell
 . ./tools/project-python.ps1
 Invoke-ProjectPython tools/haven/heroes/assemble.py --jobs 4
+Invoke-ProjectPython tools/haven/heroes/travel.py --source artifacts/mounted-heroes/lod0 --tier lod1 --out artifacts/mounted-heroes/lod1 --jobs 4
 Invoke-ProjectPython tools/haven/heroes/travel.py --source artifacts/mounted-heroes/lod0 --out artifacts/mounted-heroes/map --jobs 4
 ./tools/haven/heroes/review.ps1
 Invoke-ProjectPython tools/haven/heroes/install.py
 ```
 
+After importing the scenes, run `& $env:GODOT --headless --audio-driver Dummy --path src/Apps/EternalWars.Game --script "$PWD/tools/haven/heroes/check_motion.gd"`.
+This compares the imported skeletons and skin bindings and checks that every
+actor can move, cast and return to idle.
+
 The default output is `artifacts/mounted-heroes`. To regenerate one pair, append
 `--only inferno-might-male` to the assembly command. The review requires the full set.
 It checks the GLBs, writes `measurements.csv`, renders the combat poses, a portrait
-from each combat mesh and three travel angles per map mesh (LOD0 when no map
+and a motion sheet from each combat mesh and three travel angles per map mesh (LOD0 when no map
 folder is supplied), and builds an offline
 `index.html`. Switch the gallery between **Mounted** and **Portraits** to review
 the whole roster. Choose **Portrait** on a model to inspect facial features and shoulder armour.
@@ -73,7 +79,7 @@ Use the two direct exports for the hero gallery. For a separate lightweight copy
 keep the same 1.86-unit fit. The optional pass retains at most 70% of each input's
 triangles, capped at **175,000 for combat** and **70,000 for LOD0**. The travel
 review uses the same camera and 2 px² threshold.
-Reuse the finished vertices, texture strips, joints and idle clips of each tier.
+Reuse the finished vertices, texture strips, joints and animation clips of each tier.
 
 ```powershell
 Invoke-ProjectPython tools/haven/heroes/optimise.py --source artifacts/mounted-heroes --out artifacts/mounted-heroes-light --jobs 4
@@ -98,13 +104,16 @@ if both sets have full-size studio renders of their LOD0 meshes.
 ## Materials and animation
 
 Each GLB stores one skinned mesh with linear vertex colours, embedded material maps
-and a four-second idle loop. The player pennant uses finish 3 in `TEXCOORD_0.x`.
+and three clips. `Idle` loops over four seconds. The one-second `Move` cycle
+represents two metres of travel. `Cast` releases the spell at 45% of the gesture
+and settles back into the riding pose. Keep neutral keys during import so a
+change of clip resets every animated joint. The player pennant uses finish 3 in `TEXCOORD_0.x`.
 The second UV channel samples the finish, grain, normal and emission maps. Hair
 uses tile 26. U folds around each lock to keep adjacent strands together at the
-seam, and V runs from root to tip. Both detail levels preserve this mapping.
-The orbit viewer uses the bind pose with compacted positions, normals and
-colours. It stores the two surface coordinates as 16 bits each per vertex.
-Use the standalone gallery GLBs to inspect the animation and full-precision mesh.
+seam, and V runs from root to tip. All four tiers preserve this mapping.
+In the orbit viewer, switch tiers and play, pause or scrub the three animations.
+The motion sheets in `motion/` show four samples each of travel and casting.
+Use the standalone gallery GLBs to inspect the full-precision mesh.
 The installer shares the two detail atlases across the roster and leaves the
 skinned geometry, UV sets, bind poses and animations in each runtime GLB.
 Run the Godot import for each app after installation. Keep mipmaps on both

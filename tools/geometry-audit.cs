@@ -106,14 +106,14 @@ var riders = HeroCatalog.Default.All.Select(hero =>
     var figure = hero.Figure == HeroFigure.Female ? "female" : "male";
     return $"{hero.Town.Value}-{role}-{figure}.glb";
 }).ToHashSet(StringComparer.Ordinal);
-foreach (var (tier, cap) in new[] { ("travel", 10_000), ("lod0", 100_000), ("combat", 250_000) })
+foreach (var (tier, cap) in new[] { ("travel", 10_000), ("lod1", 35_000), ("lod0", 100_000), ("combat", 250_000) })
 {
     var folder = Path.Combine(root, "../scenes/mounted-heroes", tier);
     if (!riders.SetEquals(Directory.EnumerateFiles(folder, "*.glb").Select(f => Path.GetFileName(f))))
         throw new InvalidDataException($"Mounted hero roster mismatch in {folder}");
     foreach (var file in riders) CheckSkin(Path.Combine(folder, file), cap);
 }
-Console.WriteLine($"Checked {riders.Count} mounted heroes at travel, close and combat detail.");
+Console.WriteLine($"Checked {riders.Count} mounted heroes at travel, intermediate, close and combat detail.");
 
 void CheckSkin(string path, int cap)
 {

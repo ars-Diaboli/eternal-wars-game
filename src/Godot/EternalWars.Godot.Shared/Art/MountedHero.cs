@@ -22,8 +22,9 @@ internal static class MountedHero
         mesh.MaterialOverride = _paint ??= Paint();
         FigureMesh.Side(mesh, colour);
 
-        var player = (AnimationPlayer)actor.FindChildren("*", nameof(AnimationPlayer), owned: false).Single();
+        var player = PlayerOf(actor);
         player.GetAnimation("Idle").LoopMode = Animation.LoopModeEnum.Linear;
+        player.GetAnimation("Move").LoopMode = Animation.LoopModeEnum.Linear;
         player.Autoplay = "Idle";
         player.SpeedScale = .9f + .02f * (hero.Id.Value % 11);
         actor.VisibilityChanged += () => player.Active = actor.IsVisibleInTree();
@@ -33,10 +34,13 @@ internal static class MountedHero
     internal static MeshInstance3D MeshOf(Node3D actor) =>
         (MeshInstance3D)actor.FindChildren("*", nameof(MeshInstance3D), owned: false).Single();
 
-    /// <summary>Travel and LOD0 share bind poses and bone indices. Swap the surface without restarting the idle.</summary>
-    internal static Mesh? CloseMesh(GameState state, Hero hero)
+    internal static AnimationPlayer PlayerOf(Node3D actor) =>
+        (AnimationPlayer)actor.FindChildren("*", nameof(AnimationPlayer), owned: false).Single();
+
+    /// <summary>All map tiers share bind poses and bone indices. Keep the active animation during a zoom.</summary>
+    internal static Mesh? CloseMesh(GameState state, Hero hero, bool middle = false)
     {
-        var actor = Scene(state, hero, "lod0")?.Instantiate<Node3D>();
+        var actor = Scene(state, hero, middle ? "lod1" : "lod0")?.Instantiate<Node3D>();
         if (actor is null) return null;
         try
         {

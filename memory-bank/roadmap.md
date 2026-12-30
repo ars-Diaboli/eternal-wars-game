@@ -98,6 +98,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 
 - [x] [Mounted hero studies](../docs/content/art/mounted-heroes/README.md) for all ten factions, with paired combat and LOD0 models (ADR-845).
 - [x] Show the [mounted heroes](../docs/technical/geometry.md#mounted-heroes) with faction pennants on the map and beside their armies [in battle](../docs/design/presentation/battle.md#battle-screen) (ADR-852).
+- [x] Animate [mount movement](../docs/design/presentation/controls-and-navigation.md#speed-settings) and [commander spells](../docs/design/presentation/battle.md#battle-screen) and add [intermediate map detail](../docs/technical/geometry.md#mounted-heroes) (ADR-855).
 
 [Delivery history](completed/towns-and-progression.md)
 

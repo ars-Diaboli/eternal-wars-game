@@ -8,8 +8,8 @@ to prioritize nature obstacles and scenery.
 ## Authoring limits
 
 Every adventure creature has a **10,000 triangle** ceiling across all sizes and presets.
-For [mounted heroes](#mounted-heroes) the travel mesh has the same ceiling. The close map
-and battle meshes each have a separate budget.
+For [mounted heroes](#mounted-heroes) the travel mesh has the same ceiling. Intermediate,
+close and battle meshes each have a separate budget.
 The retained portrait relief library is separate from the live map roster and follows
 the static intake checks. For dedicated battle meshes use the
 [combat caps by size](../../tools/haven/roster/README.md#fitted-size-and-limits).
@@ -338,19 +338,31 @@ and `game-map-frame`. Compare dense interior views separately from the visible e
 ## Mounted heroes
 
 The [36 mounted figures](../design/presentation/art-direction.md#mounted-heroes) share a
-[model brief](../../tools/haven/heroes/README.md) (ADR-852). Count the rider, mount, tack
+[model brief](../../tools/haven/heroes/README.md) (ADR-852, ADR-855). Count the rider, mount, tack
 and standard together. Fit each figure to one map cell, 1.86 m high to the finial.
 
 | View | Mesh | Maximum triangles |
 |---|---|---:|
-| Normal and distant map | Travel | 10,000 |
+| Normal and distant map | LOD2 (travel) | 10,000 |
+| Intermediate map | LOD1 | 35,000 |
 | Close map | LOD0 | 100,000 |
 | 3D battle | Combat | 250,000 |
 
 The [map rider](../../src/Godot/EternalWars.Godot.Shared/Map/RiderFigure.cs) uses a 1.5 m
-body span so a tall staff cannot trigger a close mesh. Use the [full-detail band](#lod-targets-for-future-models)
-to load LOD0 on demand. The other two bands share the travel mesh. Keep the rig and idle
-running when switching surfaces. A missing close mesh leaves the travel mesh in place.
+body span so a tall staff cannot trigger a close mesh. Measure projected size at the nearest
+point of the bounds. Scale it by 0.75 on Low and 1 on Medium and High to keep the 15 m
+travel view at 1440p on LOD2.
+
+| Previous mesh | Choose LOD2 | Choose LOD0 |
+|---|---:|---:|
+| Initial view | Below 110 px | Above 150 px |
+| LOD2 | Below 115 px | Above 160 px |
+| LOD1 | Below 110 px | Above 160 px |
+| LOD0 | Below 110 px | Above 150 px |
+
+Use LOD1 between those thresholds. Load the two closer meshes on demand and fall back
+to the next coarser mesh if one is missing. Switch surfaces on the active skeleton so the
+[stride](../design/presentation/controls-and-navigation.md#speed-settings) continues across both boundaries.
 A missing travel mesh uses the generic warrior or mage with its [own levels](#map-pilot-levels).
 
 The [shared loader](../../src/Godot/EternalWars.Godot.Shared/Art/MountedHero.cs) uses the hero's

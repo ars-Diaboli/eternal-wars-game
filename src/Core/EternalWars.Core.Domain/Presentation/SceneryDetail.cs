@@ -33,6 +33,11 @@ public static class SceneryDetailBands
         _ => SceneryDetail.Medium,
     };
 
+    /// <summary>The mounted travel mesh remains in use at normal zoom (ADR-855).
+    /// The intermediate mesh shares the scenery threshold for close detail.</summary>
+    public static SceneryDetail SelectRider(float pixels, SceneryDetail? previous) =>
+        pixels < (previous == SceneryDetail.Low ? 115f : 110f) ? SceneryDetail.Low : Select(pixels, previous);
+
     /// <summary>Apply the scenery distance preference before choosing geometry.</summary>
     public static SceneryDetail Select(float pixels, SceneryDetail? previous, SceneryLodQuality quality) =>
         Select(ScalePixels(pixels, quality), previous);

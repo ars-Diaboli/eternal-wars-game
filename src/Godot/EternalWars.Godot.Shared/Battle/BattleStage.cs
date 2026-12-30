@@ -26,6 +26,7 @@ public sealed class BattleStage(
     Action<string> narrate)
 {
     private readonly Dictionary<int, BattleUnitView> _units = [];
+    private readonly Dictionary<BattleSide, AnimationPlayer> _commanders = [];
 
     /// <summary>A siege's structures by id (ADR-106).</summary>
     private readonly Dictionary<int, (CellRect Rect, BattleFortification Node)> _structures = [];
@@ -131,6 +132,7 @@ public sealed class BattleStage(
         rider.Position = BattleSpace.ToWorld(left ? -setback : battle.Width + setback, 6.8f);
         rider.RotationDegrees = new Vector3(0, left ? -9f : -171f, 0);
         field.AddChild(rider);
+        _commanders[side] = MountedHero.PlayerOf(rider);
     }
 
     internal void SetAtmosphere(global::Godot.Environment environment, bool atmosphere, GraphicsLevel graphics)
@@ -169,6 +171,7 @@ public sealed class BattleStage(
         _builder.End();
 
         _units.Clear();
+        _commanders.Clear();
         _structures.Clear();
         _planned.Clear();
         _zones.Clear();
@@ -491,13 +494,34 @@ public sealed class BattleStage(
             });
     }
 
-    public void OnSpellCast(BattleSpellCast e)
+    public void OnSpellCast(BattleSpellCast e, Action release)
     {
-        // The fall belongs to the battle clock. Damage and rubble follow the landing, even at Fast speed.
-        Action<Tween>? flight = e is { Spell.Value: "chaos.meteor-shower", Cell: { } cell }
-            ? t => BattleEffects.Meteors(t, _builder.Effects!, BattleSpace.ToWorld(cell))
-            : null;
-        Step(flight, Then(e, () => { }));
+        // Sample the clip on the battle clock, including changes of speed during the gesture.
+        // Only a hero's cast raises this event. Creature abilities never move the commander.
+        const float releaseTime = .45f;
+        var caster = _commanders.GetValueOrDefault(e.Side);
+        Step(t =>
+        {
+            if (caster is not null)
+            {
+                t.TweenCallback(Callable.From(() => caster.Play("Cast", customSpeed: 0f)));
+                t.TweenMethod(Callable.From<float>(u => caster.Seek(u, update: true)), 0f, releaseTime, releaseTime);
+            }
+            t.TweenCallback(Callable.From(release));
+            if (caster is not null)
+                t.TweenMethod(Callable.From<float>(u => caster.Seek(u, update: true)), releaseTime, 1f, 1f - releaseTime);
+
+            // Land at the end of recovery so damage and rubble still follow the impact.
+            if (e is { Spell.Value: "chaos.meteor-shower", Cell: { } cell })
+                BattleEffects.Meteors(caster is null ? t : t.Parallel(), _builder.Effects!, BattleSpace.ToWorld(cell),
+                    caster is null ? .25f : 1f - releaseTime);
+        }, Then(e, () =>
+        {
+            // A flush can end the gesture early. Settle the arms before resuming idle.
+            if (caster?.AssignedAnimation != "Cast") return;
+            caster.Seek(1, update: true);
+            caster.Play("Idle");
+        }));
     }
 
     /// <summary>A spell's damage to a stack (ADR-110): the stack flashes and shows its losses.</summary>

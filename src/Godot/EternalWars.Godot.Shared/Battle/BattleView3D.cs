@@ -339,7 +339,11 @@ public partial class BattleView3D : Node3D
         Tell<BattleUnitStunned>(events);
         Tell<BattleCreatureCast>(events);
         On<BattleUnitLeftKeep>(events, _stage.OnLeftKeep);
-        On<BattleSpellCast>(events, _stage.OnSpellCast);
+        On<BattleSpellCast>(events, e =>
+        {
+            _current = null; // Play the spell's sound and effect at release, after the wind-up.
+            _stage.OnSpellCast(e, () => Play(e));
+        });
         On<BattleUnitSpellDamaged>(events, _stage.OnSpellDamaged);
         On<BattleZoneCreated>(events, _stage.OnZoneCreated);
         On<BattleZoneExpired>(events, _stage.OnZoneExpired);

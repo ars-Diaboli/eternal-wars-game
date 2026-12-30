@@ -1,9 +1,10 @@
 """Fit LOD0 riders to a 1.86-unit figure on one cell, ~100 × 95 px at 1440p.
 
-The complete map actor has a hard ceiling of 10,000 triangles, pennant included.
+The map uses 10,000 triangles at travel zoom and 35,000 at intermediate zoom.
 Keep the original paint, rig, UVs and authored shading on surviving vertices.
 """
 import argparse
+from functools import partial
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from struct import pack
@@ -16,10 +17,10 @@ from check import travel, verify
 from optimise import reduce_file
 
 
-CAP = 10_000
+LIMITS = {'travel': 10_000, 'lod1': 35_000}
 
 
-def simplify(arrays, faces, names):
+def simplify(arrays, faces, names, cap):
     p = arrays['POSITION']
     joint = arrays['JOINTS_0'][:,0]
     cloth = joint == names.index('Pennon_C_hero')
@@ -49,21 +50,22 @@ def simplify(arrays, faces, names):
     attrs = np.column_stack((arrays['NORMAL'],arrays['COLOR_0']))
     attrs *= np.asarray([4 if n.startswith(('Skull_','Wrist_')) else 1.6
                          if n.endswith('_hero') else 1 for n in names])[joint,None]
-    packet = (pack('<5I',len(p),indices.size,int(flag.sum())*3,CAP,int(hero.sum())*3)
+    packet = (pack('<5I',len(p),indices.size,int(flag.sum())*3,cap,int(hero.sum())*3)
               +p.tobytes()+attrs.astype('<f4').tobytes()+indices.tobytes()+locks.tobytes())
     raw = subprocess.check_output(['node',HERE/'travel.mjs'],input=packet)
     triangles = np.frombuffer(raw,'<u4').reshape(-1,3)
     a,b,c = p[triangles].transpose(1,0,2)
     triangles = triangles[np.linalg.norm(np.cross(b-a,c-a),axis=1)>0]
     keep, remap = np.unique(triangles.ravel(),return_inverse=True)
-    if not 0<len(triangles)<=CAP or not np.isin(np.flatnonzero(locks),keep).all():
+    if not 0<len(triangles)<=cap or not np.isin(np.flatnonzero(locks),keep).all():
         raise ValueError(f'Travel mesh has {len(triangles)} triangles or lost an extremum')
     return keep, remap.astype(faces.dtype).ravel()
 
 
-def build(source, dest):
-    reduce_file(source,dest,'travel',simplify)
-    count, _, xyz, ids = verify(dest,CAP)
+def build(source, dest, tier):
+    cap = LIMITS[tier]
+    reduce_file(source,dest,tier,partial(simplify,cap=cap))
+    count, _, xyz, ids = verify(dest,cap)
     width,height,tiny = travel(xyz,ids)
     return f'{source.stem} {count} triangles, {width} × {height} px, {tiny}% below 2 px²'
 
@@ -72,6 +74,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source',required=True,type=Path,help='LOD0 GLB directory')
     parser.add_argument('--out',required=True,type=Path,help='Map GLB directory')
+    parser.add_argument('--tier', choices=LIMITS, default='travel')
     parser.add_argument('--only',nargs='+',choices=['-'.join(k) for k in roster()])
     parser.add_argument('--jobs',type=int,default=4)
     args = parser.parse_args()
@@ -80,7 +83,7 @@ def main():
     args.out.mkdir(parents=True,exist_ok=True)
     names = args.only or ['-'.join(k) for k in roster()]
     with ProcessPoolExecutor(args.jobs) as pool:
-        jobs = [pool.submit(build,args.source/(n+'.glb'),args.out/(n+'.glb')) for n in names]
+        jobs = [pool.submit(build,args.source/(n+'.glb'),args.out/(n+'.glb'),args.tier) for n in names]
         for job in jobs:
             print(job.result(),flush=True)
 

@@ -17,9 +17,11 @@ pairs the rider with a mount on one skeleton. The taller standards let pennants 
 over the riders. The eight town factions match the outlines of the castle banners.
 Conflux has twin crystal points and Dragon Utopia has a swept wing.
 
-The [three levels of detail](../../../technical/geometry.md#mounted-heroes) share the same
-four-second idle loop. The triangle limits are 250,000 in combat, 100,000 for close map
-views and 10,000 during normal travel. They include the mount, tack, clothing and standard.
+The [three map meshes and the combat mesh](../../../technical/geometry.md#mounted-heroes)
+share the same skeleton and animation clips. Review the four-second `Idle` loop, the
+[ground stride](../../../design/presentation/controls-and-navigation.md#speed-settings) in
+`Move` and the [spell gesture](../../../design/presentation/battle.md#battle-screen) in `Cast`.
+Check that the rider keeps a grip on the standard and that the pennant clears the headgear.
 Use the [gallery instructions](../../../../tools/haven/heroes/README.md) to generate standalone
 GLBs with embedded textures and compare each pose with its painting.
 

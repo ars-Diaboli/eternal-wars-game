@@ -10,7 +10,7 @@
 - [Close ground cover](../docs/technical/geometry.md#spatial-groups) (ADR-853). Check both directions across 12 m and compare visible patch counts after exploration and edits.
 - [Pile and chest groups](../docs/technical/geometry.md#spatial-groups) (ADR-851). Check pickup visibility, collection and wide-view shadow cost after changing interactive batches.
 - [Ruins and craters](../docs/technical/geometry.md#spatial-groups) (ADR-850). Check dense ruin fields and the cost of wide views when changing scenery batches.
-- [Mounted heroes](../docs/technical/geometry.md#mounted-heroes) (ADR-852). Check the flag cut and owner colour at both map zooms and [in battle](../docs/design/presentation/battle.md#battle-screen). Compare new poses against the [painted sheets](../docs/content/art/mounted-heroes/README.md) and check ground contact during turns.
+- [Mounted heroes](../docs/technical/geometry.md#mounted-heroes) (ADR-852, ADR-855). Check foot contact, stride and flag colour through turns and both zoom transitions. Check [spell release](../docs/design/presentation/battle.md#battle-screen) on each side and return to idle after skipping.
 - [Gentle ground](../docs/technical/geometry.md#ground-terrain) (ADR-849). Check shared edges and path contact after painting and undoing edits on flat terrain.
 - [Close tree regions](../docs/technical/geometry.md#spatial-groups) (ADR-848). Check both zoom directions and off-screen casters on High and Low after changing tree submission.
 - [Wetland groups](../docs/technical/geometry.md#spatial-groups) and [rock relief](../docs/design/presentation/art-direction.md) (ADR-846, ADR-847). Recheck dense swamp draws, one-tile ridges, shoreline contact and picking after terrain edits.

@@ -10,6 +10,11 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
 - **Commanders** (ADR-852). Each participating [mounted hero](art-direction.md#mounted-heroes)
   faces into the field from just outside their army's edge. Commanders occupy no squares and
   cannot be deployed or targeted. An army without a hero leaves that space empty.
+- **Hero spells** (ADR-855). The casting side's commander gestures for one second at normal
+  speed. Start the effect and its sound 45% of the way through the gesture. The rider can
+  recover while a projectile is in flight. The gesture follows battle speed. Instant and
+  quick combat omit it, and skipping mid-cast returns the commander to idle. Creature
+  abilities leave the commander at rest.
 - **Field framing** (ADR-736). At normal zoom the field fits between the upper plates or timeline
   and the lower controls with room for the collapsed log. Expanding the log leaves the camera still.
   The outer edge remains visible with cell lines off. Reach covers every square of every legal landing

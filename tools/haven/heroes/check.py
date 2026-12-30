@@ -107,15 +107,44 @@ def verify(path, limit):
     require(flag[:,1].min()>head[:,1].max()+.02,'pennant clearance')
     grip = pivots[parent[skin['joints'][cloth]]]
     require(pole[1]>grip[1]+.42,'standard height')
-    animation, = scene['animations']
+    animations = scene['animations']
+    require([a['name'] for a in animations]==['Idle','Move','Cast'],'expected idle, movement and cast')
     samples = []
-    for sampler in animation['samplers']:
-        times,values = read(sampler['input']), read(sampler['output'])
-        require(len(times)==len(values) and (np.diff(times.ravel())>0).all(),'clip times')
-        require(np.allclose(np.linalg.norm(values,axis=1),1) and np.allclose(values[0],values[-1]),
-                'idle rotation loop')
-        samples.append((times.tobytes(),values.tobytes()))
-    return len(ids), (nodes,bind.tobytes(),animation,samples), xyz, ids
+    keyed = None
+    for animation in animations:
+        clip = animation['name']
+        tracks, moving = set(), set()
+        for channel in animation['channels']:
+            sampler = animation['samplers'][channel['sampler']]
+            times,values = read(sampler['input']).ravel(), read(sampler['output'])
+            require(len(times)==len(values) and (np.diff(times)>0).all()
+                    and times[0]==0 and times[-1]==(4 if clip=='Idle' else 1),'clip timing')
+            target = channel['target']
+            node, kind = nodes[target['node']], target['path']
+            bone = node['name']
+            require(bone in names and (bone,kind) not in tracks,'duplicated or unknown target')
+            tracks.add((bone,kind))
+            if kind=='rotation':
+                require(np.allclose(np.linalg.norm(values,axis=1),1,atol=1.e-5),'rotation length')
+                rest = [0,0,0,1]
+            else:
+                require(kind=='translation' and bone=='Body_C','unexpected root motion')
+                rest = node['translation']
+            require(np.allclose(values[0],values[-1],atol=1.e-5),f'{clip} discontinuity')
+            if clip=='Cast':
+                require(np.allclose(values[0],rest,atol=1.e-5),'cast must return to rest')
+            if np.ptp(values,axis=0).max()>.001:
+                moving.add(bone)
+            samples.append((times.tobytes(),values.tobytes()))
+        require(keyed is None or keyed==tracks,'incomplete pose reset between clips')
+        keyed = tracks
+        if clip=='Move':
+            legs = {n for n in names if n.startswith(('Thigh_', 'Haunch_', 'Foreleg_'))
+                    and not n.endswith('_hero')}
+            require(len(legs)>=2 and legs|{'Body_C','Rider_C_hero'}<=moving,'stationary gait')
+        if clip=='Cast':
+            require({'Rider_C_hero','UpperArm_L_hero','UpperArm_R_hero'}<=moving,'stationary cast')
+    return len(ids), (nodes,bind.tobytes(),animations,samples), xyz, ids
 
 
 def travel(xyz, ids):
@@ -149,7 +178,7 @@ def main():
         if set(reduced)!={(name,tier) for name in names for tier in CAPS}:
             raise ValueError('Incomplete optimisation report')
     has_map = (root/'map').is_dir()
-    for tier in [*CAPS, *(['map'] if has_map else [])]:
+    for tier in [*CAPS, *(['lod1','map'] if has_map else [])]:
         if names!={p.stem for p in (root/tier).glob('*.glb')}:
             raise ValueError(f'Unexpected roster in {tier}')
     rows = []
@@ -162,16 +191,21 @@ def main():
                     raise ValueError(f'{name} {tier}: incorrect reduction or stale report')
         if base[1]!=lod[1] or base[0]<=lod[0]:
             raise ValueError(f'{name}: mismatched hierarchy or clip, or no reduction')
+        middle = verify(root/'lod1'/(name+'.glb'),35_000) if has_map else None
         view = verify(root/'map'/(name+'.glb'),10_000) if has_map else lod
-        if has_map and (view[1]!=base[1] or view[0]>=lod[0]):
-            raise ValueError(f'{name}: travel mesh cannot share the LOD0 skeleton')
-        rows.append((name,base[0],lod[0],len(base[1][0])-1,view[0],*travel(*view[2:])))
+        if middle and (view[1]!=base[1] or middle[1]!=base[1] or not view[0]<middle[0]<lod[0]):
+            raise ValueError(f'{name}: incompatible map levels')
+        rows.append((name,base[0],lod[0],middle[0] if middle else '',len(base[1][0])-1,view[0],*travel(*view[2:])))
     with (root/'measurements.csv').open('w',newline='',encoding='utf-8') as fp:
-        csv.writer(fp).writerows([('hero','combat','lod0','joints','review_triangles',
+        csv.writer(fp).writerows([('hero','combat','lod0','lod1','joints','review_triangles',
                                   'travel_width_px','travel_height_px','under_2px2_percent'),*rows])
-    print(f'{len(rows)} pairs verified')
-    for label, column in zip(CAPS, list(zip(*rows))[1:3]):
-        print(f'{label}: {min(column):,} to {max(column):,} triangles')
+    print(f'{len(rows)} mounted heroes verified')
+    tiers = {'combat': 1, 'lod0': 2}
+    if has_map:
+        tiers.update(lod1=3, lod2=5)
+    for label, index in tiers.items():
+        counts = [row[index] for row in rows]
+        print(f'{label}: {min(counts):,} to {max(counts):,} triangles')
 
 
 if __name__ == '__main__':

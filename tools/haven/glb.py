@@ -244,7 +244,7 @@ def animation(buf, m, nodes, clip):
             if not np.allclose(np.linalg.norm(rotation, axis=1), 1):
                 raise ValueError(f"{node['name']} has a non-unit rotation")
             channel(index, 'rotation', rotation)
-        if kind == 'Body' and np.any(clip['body']):
+        if kind == 'Body' and (clip.get('keep_body') or np.any(clip['body'])):
             channel(index, 'translation', node['translation'] + m.metres * np.array(clip['body']))
         if kind == 'Nock' and np.any(clip['pull']):
             axis = np.array([np.cos(.48), -np.sin(.48), 0])

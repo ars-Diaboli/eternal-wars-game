@@ -17,7 +17,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// <summary>
 /// Mounted hero with its faction's standard in the owner's colour.
 /// Each <see cref="HeroMoved"/> appends one step to a queue played on the context's clock, so a move plays step by
-/// step, whether the rules made it at once or a step at a time (ADR-761), the rider turning smoothly towards each step and bobbing as it walks;
+/// step, whether the rules made it at once or a step at a time (ADR-761), the rider turning towards each step as the mount strides;
 /// the walk speeds up over its first step and slows down over its last (<see cref="StepEasing"/>, ADR-485), with terrain reactions for witnessed
 /// steps (ADR-645). <see cref="HeroTeleported"/> jumps once the queue reaches it. Hidden on other levels and, through the context, when the viewer cannot see the hero.
 /// </summary>
@@ -233,6 +233,7 @@ public partial class HeroView : Node3D
     // the landing and continues from this fraction of the route (ADR-770).
     public void BeginFlightPreview(MapPosition[] route, Action approach)
     {
+        _body.Rest();
         var from = _queuedPosition;
         var through = route[..^1];
         var step = MapSpace.ToWorld(route[0]) - MapSpace.ToWorld(from);
@@ -284,6 +285,9 @@ public partial class HeroView : Node3D
             _strides.Dequeue();
         }
 
+        // A continuous route can finish one step and start the next in this frame.
+        // Settle only when standing still, including time booked for another hero.
+        if (!_strides.TryPeek(out var current) || !current.Begun) _body.Rest();
         SetProcess(_strides.Count > 0);
     }
 
@@ -319,6 +323,7 @@ public partial class HeroView : Node3D
         }
         else
         {
+            _body.Rest();
             Place(OnGround(stride.To), stride.To.Level);
         }
 
@@ -347,13 +352,14 @@ public partial class HeroView : Node3D
 
     /// <summary>
     /// The rider a share <paramref name="t"/> into the step: along the ground, so the hero walks over a slope rather than through it; eased at the
-    /// walk's ends, turning towards the step over its start, bobbing once a step and leaning into a change of pace.
+    /// walk's ends, turning towards the step over its start. The gait follows the eased distance along the ground.
     /// </summary>
     private void Pose(Stride stride, float t)
     {
         var turning = Math.Min(TurnSeconds, stride.Seconds / 2) / stride.Seconds;
         if (stride.Flight is { } flight)
         {
+            _body.Rest();
             var tiles = flight.Count + 1;
             var progress = Mathf.Lerp(stride.Flown, tiles, StepEasing.Smooth(t));
             var lift = StepEasing.Smooth(Mathf.Min(1f, Mathf.Min(progress, tiles - progress)));
@@ -363,10 +369,23 @@ public partial class HeroView : Node3D
             return;
         }
 
-        Place(Between(stride.From, stride.To, StepEasing.Along(t, stride.First, stride.Last)), stride.To.Level);
-        var lean = stride.First && !stride.Last ? 1f - t : !stride.First && stride.Last ? -t : 0f;
-        _body.Position = new Vector3(0, BodyHeight + (HopHeight * StepEasing.Bob(t)), 0);
-        _body.RotationDegrees = new Vector3(0, StepEasing.Turn(stride.TurnFrom, stride.TurnTo, StepEasing.Smooth(t / turning)), lean * -LeanDegrees);
+        var at = Between(stride.From, stride.To, StepEasing.Along(t, stride.First, stride.Last));
+        var turn = StepEasing.Turn(stride.TurnFrom, stride.TurnTo, StepEasing.Smooth(t / turning));
+        if (_body.Skinned)
+        {
+            var delta = at - Position;
+            _body.Walk(new Vector2(delta.X, delta.Z).Length());
+            _body.RotationDegrees = new Vector3(0, turn, 0);
+        }
+        else
+        {
+            // The fallback sketch has no leg or body joints.
+            var lean = stride.First && !stride.Last ? 1f - t : !stride.First && stride.Last ? -t : 0f;
+            _body.Position = new Vector3(0, BodyHeight + (HopHeight * StepEasing.Bob(t)), 0);
+            _body.RotationDegrees = new Vector3(0, turn, lean * -LeanDegrees);
+        }
+
+        Place(at, stride.To.Level);
     }
 
     private void UpdateVisibility() =>

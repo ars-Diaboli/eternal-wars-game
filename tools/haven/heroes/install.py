@@ -47,7 +47,7 @@ def main():
     parser.add_argument('--assets', type=Path, default=ROOT/'src/Godot/EternalWars.Godot.Assets')
     args = parser.parse_args()
     textures = {}
-    for tier, limit in {**CAPS, 'travel': 10_000}.items():
+    for tier, limit in {**CAPS, 'lod1': 35_000, 'travel': 10_000}.items():
         target = args.assets/'scenes/mounted-heroes'/tier
         target.mkdir(parents=True, exist_ok=True)
         for key in roster():
@@ -56,9 +56,14 @@ def main():
             dest = target/name
             dest.write_bytes(runtime_model(source, textures, limit))
             sidecar = dest.with_suffix('.glb.import')
-            if not sidecar.exists():
+            if sidecar.exists():
+                settings = sidecar.read_text().replace('animation/remove_immutable_tracks=true',
+                                                       'animation/remove_immutable_tracks=false')
+                sidecar.write_text(settings)
+            else:
                 # Godot fills out the remap, UID and remaining defaults on first import.
                 sidecar.write_text('[remap]\nimporter="scene"\n\n[params]\n'
+                                   'animation/remove_immutable_tracks=false\n'
                                    'meshes/generate_lods=false\nmeshes/create_shadow_meshes=false\n'
                                    'gltf/embedded_image_handling=0\ngltf/texture_map_mode=0\n')
         print(f'{tier} installed in {target}')

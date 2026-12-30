@@ -71,5 +71,10 @@ ADR-088, ADR-090, ADR-095. Player settings (`settings.json` in the user data fol
 heroes (every human player's) and computer heroes (with "don't show") under F10 → Settings, and battle animations under F10 → Battle
 and in the battlefield's combat settings window (ADR-684). Speeds are slow (half), normal, fast
 (double), instant. Heroes walk eased (ADR-485): they set off and slow to a stop at the route's ends, step on without a pause between
-  tiles, bob a little, lean into the walk and turn smoothly towards each next tile. A computer turn plays back hero by hero where the player can see, the camera following;
-the next turn waits for it.
+tiles, lean into the walk and turn smoothly towards each next tile. A computer turn plays back hero by hero where the player can see, the camera following.
+The next turn waits for it.
+
+The [mount](art-direction.md#mounted-heroes) completes a stride every two metres of horizontal
+ground travel (ADR-855). Sample the distance the hero has covered after easing, including diagonal
+steps. Carry the stride through turns and [zoom changes](../../technical/geometry.md#mounted-heroes).
+Rest the mount when stopped, in flight or teleporting.

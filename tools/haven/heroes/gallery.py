@@ -45,13 +45,13 @@ def triangle_count(path, packet):
 
 
 def pack_orbit(doc, face, data, target):
-    """Keep the original triangles. Strip animation and quantize only the browser copy."""
+    """Keep the original triangles and clips. Quantize only the browser copy."""
     import numpy as np
 
     def array(i, width):
         accessor = doc['accessors'][i]
         view = doc['bufferViews'][accessor['bufferView']]
-        dtype = {5123:'<u2', 5125:'<u4', 5126:'<f4'}[accessor['componentType']]
+        dtype = {5121:'u1', 5123:'<u2', 5125:'<u4', 5126:'<f4'}[accessor['componentType']]
         offset = view.get('byteOffset', 0) + accessor.get('byteOffset', 0)
         if 'byteStride' in view:
             raise ValueError('Expected tightly packed attributes')
@@ -78,8 +78,32 @@ def pack_orbit(doc, face, data, target):
     # Separate streams for better compression. Index deltas wrap at the original width.
     raw = b''.join([q.tobytes(), n.tobytes(), rgb.tobytes(), flow.tobytes(),style.tobytes(),
                     np.diff(indices, prepend=indices[:1]*0).tobytes()])
-    packet = dict(vertices=len(xyz), min=low.tolist(), max=high.tolist(), width=indices.itemsize,
-                  mesh=base64.b64encode(zlib.compress(raw, 3)).decode('ascii'))
+    packet = dict(vertices=len(xyz), min=low.tolist(), max=high.tolist(), width=indices.itemsize)
+    if doc.get('animations') and 'JOINTS_0' in attr:
+        # The workshop limits every vertex to two joints. Keep the actual local
+        # keyframes in the packet so the offline and GLB viewers sample one way.
+        joints = array(attr['JOINTS_0'],4)
+        weight = array(attr['WEIGHTS_0'],4)
+        if weight[:,2:].any() or joints.max()>255:
+            raise ValueError('Expected two workshop influences with byte joint indices')
+        influences = np.column_stack((joints[:,:2],np.rint(weight[:,1]*255))).astype('u1')
+        raw += influences.tobytes()
+        skin = doc['skins'][0]
+        streams = {skin['inverseBindMatrices']}
+        for clip in doc['animations']:
+            for sampler in clip['samplers']:
+                streams.update((sampler['input'],sampler['output']))
+        offsets = {}
+        blocks = bytearray()
+        for index in sorted(streams):
+            view = doc['bufferViews'][doc['accessors'][index]['bufferView']]
+            pos = view['byteOffset']
+            offsets[index] = (len(blocks),view['byteLength']//4)
+            blocks.extend(data[pos:pos+view['byteLength']])
+        packet['rig'] = dict(nodes=doc['nodes'],skins=[skin],animations=doc['animations'],
+                             offsets=offsets,size=len(blocks))
+        raw += blocks
+    packet['mesh'] = base64.b64encode(zlib.compress(raw, 3)).decode('ascii')
     target.write_text('document.currentScript.packet='+json.dumps(packet)+';', encoding='ascii')
 
 
@@ -109,7 +133,7 @@ def collect(root, offline=False):
                 raise FileNotFoundError(preview)
             counts = {tier: triangle_count(root / tier / f'{slug}.glb',
                                            root / 'orbit' / f'{slug}-{tier}.js' if offline else None)
-                      for tier in ('combat', 'lod0')}
+                      for tier in ('combat', 'lod0','lod1','map') if (root/tier/f'{slug}.glb').exists()}
             yield dict(slug=slug, faction=faction.replace('-', ' ').title(), reference=reference,
                        portrait=(root / 'portraits' / f'{slug}.png').is_file(),
                        travel=(root / 'travel' / f'{slug}.png').is_file(),
@@ -133,8 +157,8 @@ PAGE = """<!doctype html>
 <header>
   <small>Eternal Wars &nbsp; / &nbsp; Model collection</small>
   <h1>Mounted heroes</h1>
-  <p>Choose a rider to compare with the concept art or rotate the model.
-  Triangle limits are @COMBAT@ for combat and @LOD0@ for LOD0.</p>
+  <p>Choose a rider to compare with the concept art. Select a 3D tier to rotate the model,
+  watch the mount move or inspect a spellcast.</p>
 </header>
 <div class="bar"><nav aria-label="Filter riders">
   <select id="where" aria-label="Faction"><option value="">All factions</option></select>
@@ -163,8 +187,15 @@ PAGE = """<!doctype html>
   </div>
   <div class="line"><h2 id="name"></h2>
     <div class="group" role="group" aria-label="Preview mode">
-      <button data-view="studio">Studio</button><button data-view="portrait">Portrait</button><button data-view="compare">Compare</button><button data-view="combat">Combat</button><button data-view="lod0">LOD0</button>
+      <button data-view="studio">Studio</button><button data-view="portrait">Portrait</button><button data-view="compare">Compare</button><button data-view="combat">Combat</button><button data-view="lod0">LOD0</button><button data-view="lod1">LOD1</button><button data-view="map">LOD2</button>
     </div>
+  </div>
+  <div id="motion" class="line" hidden>
+    <div class="group" role="group" aria-label="Animation">
+      <button data-clip="Idle">Idle</button><button data-clip="Move">Move</button><button data-clip="Cast">Cast</button>
+    </div>
+    <button id="play" aria-label="Play animation">▶</button>
+    <input id="time" type="range" min="0" max="1" step=".001" value="0" aria-label="Animation position">
   </div>
   <div class="line"><p id="status" role="status"></p><button id="reset" hidden>Reset</button></div>
   <input id="upload" type="file" accept=".glb" hidden>
@@ -200,9 +231,6 @@ def main():
             view = doc['bufferViews'][img['bufferView']]
             source.seek(28+size+view.get('byteOffset',0))
             html = html.replace(token,base64.b64encode(source.read(view['byteLength'])).decode('ascii'))
-    optimised = (args.root/'savings.csv').is_file()
-    html = html.replace('@COMBAT@', '175,000' if optimised else '250,000')
-    html = html.replace('@LOD0@', '70,000' if optimised else '100,000')
     html = html.replace('@OFFLINE@', json.dumps(args.offline))
     for part, extension in [('STYLES', 'css'), ('SCRIPT', 'js')]:
         html = html.replace(f'@{part}@', Path(__file__).with_name(f'hero_viewer.{extension}').read_text('utf-8'))

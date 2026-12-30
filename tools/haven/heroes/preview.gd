@@ -13,6 +13,7 @@ var enamel := ShaderMaterial.new()
 var stage := ShaderMaterial.new()
 var travel := false
 var portrait := false
+var motion := false
 
 func _initialize() -> void:
     GLTFDocument.register_gltf_document_extension(GLTFDocumentExtensionConvertImporterMesh.new())
@@ -38,6 +39,8 @@ func light_at(aim: Vector3, tint: String, power: float, key := false) -> void:
 
 func studio() -> void:
     view.size = Vector2i.ONE * (TRAVEL if travel else (768 if portrait else STUDIO)) * 2
+    if motion:
+        view.size = Vector2i.ONE * 768
     view.own_world_3d = true
     view.msaa_3d = Viewport.MSAA_DISABLED if travel else Viewport.MSAA_4X
     view.mesh_lod_threshold = 0.
@@ -218,6 +221,30 @@ func frame_vertices(source: String) -> PackedVector3Array:
     actor.free()
     return points
 
+func contact_sheet(actor: Node3D, points: PackedVector3Array, target: String) -> bool:
+    var player := actor.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+    var sheet := Image.create_empty(view.size.x * 4, view.size.y * 2, false, Image.FORMAT_RGB8)
+    fit(points, 0)
+    camera.size *= 1.16
+    # Hold the framing fixed across opposite contacts, wind-up, release and recovery.
+    for row in 2:
+        var clip := "Move" if row == 0 else "Cast"
+        var samples := [0., .25, .5, .75] if row == 0 else [0., .265, .45, .70]
+        if not player.has_animation(clip):
+            printerr("Missing ", clip, " in ", target)
+            return false
+        player.play(clip, 0., 0.)
+        for i in 4:
+            player.seek(samples[i], true)
+            await process_frame
+            view.render_target_update_mode = SubViewport.UPDATE_ONCE
+            await RenderingServer.frame_post_draw
+            var image := view.get_texture().get_image()
+            image.convert(Image.FORMAT_RGB8)
+            sheet.blit_rect(image, Rect2i(Vector2i.ZERO, view.size), view.size * Vector2i(i, row))
+    sheet.resize(sheet.get_width()/2, sheet.get_height()/2, Image.INTERPOLATE_LANCZOS)
+    return sheet.save_png(target) == OK
+
 func shoot(source: String, target: String) -> bool:
     var document := GLTFDocument.new()
     var state := GLTFState.new()
@@ -225,7 +252,9 @@ func shoot(source: String, target: String) -> bool:
     if status != OK:
         printerr("GLTFDocument: ", error_string(status))
         return false
-    var actor := document.generate_scene(state) as Node3D
+    # Match the game's import settings. Cast needs the neutral leg tracks
+    # to plant the feet after the last stride on the motion sheet.
+    var actor := document.generate_scene(state, 30, false, false) as Node3D
     if not actor:
         printerr("No model root in ", source)
         return false
@@ -262,6 +291,10 @@ func shoot(source: String, target: String) -> bool:
     var correction := Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*factor), Vector3.DOWN*low*factor)
     actor.transform = correction * actor.transform
     points = correction * points
+    if motion:
+        var ok := await contact_sheet(actor, points, target)
+        actor.free()
+        return ok
     var angles := [-45, 0, 45] if travel else [0]
     var result := Image.create_empty(view.size.x * angles.size(), view.size.y, false, Image.FORMAT_RGB8)
     for i in angles.size():
@@ -290,6 +323,7 @@ func run() -> void:
     var args := OS.get_cmdline_user_args()
     travel = args.has("--travel")
     portrait = args.has("--portrait")
+    motion = args.has("--motion")
     if args.size() < 2 or not DirAccess.dir_exists_absolute(args[0]) or DirAccess.make_dir_recursive_absolute(args[1]) != OK:
         printerr("Expected input and output directories followed by optional --travel")
         quit(1)

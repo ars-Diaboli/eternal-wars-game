@@ -6,6 +6,22 @@ namespace EternalWars.Core.Tests.Domain;
 public class SceneryDetailTests
 {
     [Theory]
+    [InlineData(105f, null, SceneryDetail.Low)]
+    [InlineData(110f, null, SceneryDetail.Medium)]
+    [InlineData(109.99f, SceneryDetail.Medium, SceneryDetail.Low)]
+    [InlineData(110f, SceneryDetail.Medium, SceneryDetail.Medium)]
+    [InlineData(114.99f, SceneryDetail.Low, SceneryDetail.Low)]
+    [InlineData(115f, SceneryDetail.Low, SceneryDetail.Medium)]
+    [InlineData(150f, SceneryDetail.Full, SceneryDetail.Medium)]
+    [InlineData(150.01f, SceneryDetail.Full, SceneryDetail.Full)]
+    [InlineData(160f, SceneryDetail.Medium, SceneryDetail.Medium)]
+    [InlineData(160.01f, SceneryDetail.Medium, SceneryDetail.Full)]
+    [InlineData(200f, SceneryDetail.Low, SceneryDetail.Full)]
+    [InlineData(40f, SceneryDetail.Full, SceneryDetail.Low)]
+    public void RiderZoomTransitions(float pixels, SceneryDetail? previous, SceneryDetail expected) =>
+        Assert.Equal(expected, SceneryDetailBands.SelectRider(pixels, previous));
+
+    [Theory]
     [InlineData(0f, SceneryDetail.Low)]
     [InlineData(44.99f, SceneryDetail.Low)]
     [InlineData(45f, SceneryDetail.Medium)]
