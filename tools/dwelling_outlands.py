@@ -290,19 +290,155 @@ def haspid():
                         [(0, .028), (.54, .173), (1, .191)], 7, aspect=.34)
 
 
+def _drake_ramp():
+    """A sloping shelf, flaked away at the lip and burnished where the tail drags."""
+    def surface(x, z, offset=0):
+        return x, .326-.315*z+offset, z
+
+    edge = [(-.934, .023), (-.894, .377), (-.69, .752), (-.482, .816), (-.139, .874),
+            (.183, .858), (.342, .802), (.547, .829), (.638, .689), (.581, .233), (.613, .048)]
+    core = surface(-.069, .425)
+    for (x, z), (u, v) in zip(edge, edge[1:]+edge[:1]):
+        p, q = surface(x, z), surface(u, v)
+        m.face([core, p, q], "857f76", m.rand(.84, 1.03))
+        m.face([p, (x, 0, z), (u, 0, v), q], "574e47")
+    # The cast shadow follows the tilted break in the overhang.
+    for i, tint in enumerate(("0c0b10", "0e0e14", "111116", "17161c", "211f25", "2e2c31", "413e40", "56514d")):
+        def ledge(j, k):
+            x = -.944+.198*j
+            z = -.451+.073*k+.037*sin(j*1.52)+.034*cos(j*2.35+k*.6)
+            return x, .331-.315*max(z, 0), z
+        for j in range(8):
+            m.face([ledge(j, i), ledge(j, i+1), ledge(j+1, i+1), ledge(j+1, i)], tint)
+
+    def score(path, width):
+        prev = None
+        for x, z, scale in path:
+            row = [surface(x+width*scale*f, z, h*scale+.003)
+                   for f, h in ((-.741, -.005), (-.474, .011), (.479, .001), (.616, .008), (.775, -.005))]
+            if prev:
+                for j, tint in enumerate(("aa9e89", "403d3a", "61584d", "918574")):
+                    m.face([prev[j], row[j], row[j+1], prev[j+1]], tint)
+            prev = row
+
+    score([(-.19+.062*sin(i*.55)+.016*i, .065+.068*i, .71+.26*sin(i)) for i in range(12)], .049)
+    # Outer toes spread under load. Unequal stride leaves a space between the prints.
+    for x, z, s, stride in ((-.562, .105, -1, .77), (.117, .162, 1, 1.16),
+                            (-.39, .419, -1, 1.43), (.364, .586, 1, .64)):
+        for j in (-1, 0, 1):
+            u, v = x+.06*j, z+.026*abs(j)
+            length = stride*(1-.16*abs(j)-.08*j*s)
+            score([(u, v, .12), (u+.014*s, v+.034, .9),
+                   (u+.039*s+.018*j, v+.119*length, .77),
+                   (u+.052*s+.034*j, v+.202*length, .054)], .034*length)
+    for u, v, s in ((-.793, .382, 1), (.564, .471, -1), (-.51, .731, 1), (.146, .769, -1)):
+        score([(u, v, .93), (u+.089*s, v+.039, .58), (u+.104*s, v+.029, .46),
+               (u+.193*s, v+.084, .062)], .017)
+
+
+def _drake_cleft(stone):
+    """A tilted fracture. The cave roof recedes enough to expose the throat from above."""
+    lip = [(-1.001, .114, .383), (-.972, .512, .267), (-.788, .849, .038),
+           (-.479, .987, -.072), (-.281, .938, -.058), (.268, 1.056, -.101),
+           (.526, .87, .016), (.689, .628, .125), (.635, .149, .312)]
+    crest = [(-1.297, .073, .326), (-1.229, .854, .229), (-1.11, 1.137, -.036),
+             (-.667, 1.405, -.21), (-.415, 1.361, -.179), (.198, 1.49, -.253),
+             (.731, 1.208, -.17), (1.021, .938, .061), (1.159, .029, .205)]
+    throat = [(x*.821, .103+.852*y, -.422) for x, y, z in lip]
+    back = [(x*.86, y*.86, -.801) for x, y, z in crest]
+    for i, (p, q) in enumerate(zip(lip, lip[1:])):
+        a, b = crest[i:i+2]
+        u, v = throat[i:i+2]
+        m.face([p, u, v, q], "2c2a31", m.rand(.44, .901))
+        m.face([(-.146, .206, -.422), v, u], "100e15")
+        m.face([p, q, b, a], m.pick(stone))
+        m.face([a, b, back[i+1], back[i]], m.pick(stone))
+        m.face([(0, .351, -.801), back[i], back[i+1]], stone[1])
+        m.strip(p, q, m.pick(stone), [(0, .079), (.29, .115), (.78, .097), (1, .063)], 5, .234, .164)
+    # Split, overlapping plates rake in one direction like the creature's dorsal scales.
+    for i, (x, y, h, sweep) in enumerate(((-1.058, .773, .611, .117), (-.861, .997, .748, .26),
+                                          (-.612, 1.131, 1.079, .421), (-.293, 1.145, .864, .426),
+                                          (.041, 1.091, .764, .395), (.424, .924, .712, .332),
+                                          (.713, .616, .707, .257), (.958, .351, .639, .141))):
+        z = -.489+.091*sin(i*1.68)
+        m.strip((x, y, z), (x+sweep, y+h, z-.173), m.pick(stone),
+                [(0, .291), (.43, .23), (.772, .121), (1, .016)], 5, .178, .093, .903)
+        # Lighter edge where weather has chipped the leading side of each blade.
+        taper((x+.41*sweep-.168, y+.408*h, z+.047), (x+sweep, y+h-.012, z-.176),
+              .079, .012, "a79a7f", 5)
+        m.strip((x, y-.126, z+.086), (x+.207, y+h*.651, z+.038), m.pick(stone),
+                [(0, .231), (.68, .156), (1, .02)], 5, .271, .094)
+
+
+def _drake_keeper():
+    """Small shelter bedded against the right buttress. Verdigris on the roof repairs."""
+    for i in range(8):
+        m.box(.696+.078*i, 0, .493, .073, .14, .49, m.pick((m.timber, m.wood)))
+    for x in (.732, 1.211):
+        m.box(x, .108, .656, .049, .394, .057, m.post)
+        m.beam((x, .388, .651), (x, .609, .417), .041, m.timber)
+        m.beam((x, .69, .164), (x, .496, .694), .053, m.bark)
+        with finish("Alloy"):
+            m.box(x, .141, .656, .069, .081, .067, jade)
+            m.box(x, .426, .656, .064, .028, .065, brass)
+    m.box(.971, .478, .656, .594, .051, .067, m.wood)
+    m.box(.971, .111, .239, .527, .602, .112, m.bark)
+    m.roof(.971, .441, .659, .609, .481, .247, ("536962", "465e55", "5a6966", "726a55"), lean=True)
+    m.barrel(1.071, .486, .082, .141)
+    m.table(.849, .396, .292, .139, .323)
+    m.box(.978, 0, .791, .443, .084, .141, "756955", .062)
+    for x in (.752, 1.046):
+        with finish("Alloy"):
+            m.beam((x, .747, .164), (x, .498, .762), .029, jade)
+            for z in (.237, .522, .708):
+                drum(x, z, .802-.417*z, .036, .021, brass, 6)
+    # A tether, bedded into the opposite rock and polished on its inner rim.
+    with finish("Alloy"):
+        m.rod((-1.056, .565, .387), (-1.056, .565, .604), .053, jade)
+        def eye(j):
+            a = tau*j/12
+            return -1.056+.132*cos(a), .488+.104*sin(a), .644-.037*sin(a)
+        for i in range(12):
+            m.rod(eye(i), eye(i+1), .025, brass if i > 5 else jade, 6)
+
+        def link(i, t):
+            x, y = -1.056+.036*i, .327-.091*i
+            u, v = .047*cos(t), .072*sin(t)
+            return x-.396*v+(u if i%2 else 0), y+v, .68-.289*v+.028*i+(0 if i%2 else u)
+
+        for i in range(3):
+            for j in range(8):
+                m.rod(link(i, j*tau/8), link(i, (j+1)*tau/8), .016, "826745", 5)
+
+
 def dragonyte():
-    """Warden's lodge overlooking a double pen. Heavy rails keep the drakes apart."""
-    cliff((1.342, 1.547, 1.179, .933, .812), flank=3)
-    for s in (-1, 1):
-        cavern(s*.477, .062, .226, .342)
-        for i in range(4):
-            x = s*(.527+.177*i)
-            drum(x, .575, 0, .704-.051*i, .073, m.bark, 7)
-            drum(x, .575, .623-.051*i, .052, .081, m.iron, 7)
-        for h in (.216, .445):
-            m.beam((s*.482, h, .569), (s*1.132, h, .569), .079, m.post)
-    turret(utopia, -.673, -.293, .354, 1.472, .529)
-    m.roof(.437, -.169, 1.276, .89, 1.081, .397, ("4a5353", "656963", "4b5a58"))
+    """Wingless drake den. A continuous ramp reaches the middle front cell of BBB/BAB."""
+    stone = ("666873", "42454b", "535866", "777675", "50535e", "67645c")
+    _drake_cleft(stone)
+    _drake_ramp()
+    for x, z, r, h in ((-1.026, -.479, .308, 1.308), (-1.082, -.102, .245, 1.174),
+                       (-1.128, .267, .21, .849), (-1.047, .452, .191, .651),
+                       (.762, -.536, .293, 1.215), (1.045, -.379, .238, 1.048),
+                       (1.137, -.034, .163, .848), (.913, .039, .168, .911)):
+        spur(x, z, r, h, stone)
+    for i in range(16):
+        u, z = -1.141+.061*(i%3)+.024*i, .381+.026*i
+        m.stone(u, 0, z, m.rand(.08, .177), m.rand(.327, .539)-.013*i, m.pick(stone), n=6)
+    for i in range(21):
+        x, z = m.rand(-1.251, -.733), m.rand(.644, .84)
+        m.rubble(x, .002, z, .078, m.rand(.069, .189), m.pick(stone))
+    for i in range(11):
+        x, y, z = (-1.112, .858, .285) if i < 6 else (.968, .995, -.159)
+        m.rubble(x+m.rand(-.084, .097), y+m.rand(-.093, .022), z+m.rand(-.082, .113),
+                 .081, .067, m.pick(("a78647", "97773a", "776939")))
+    _drake_keeper()
+    # The centre stays polished. Fractured talus collects at the ramp edges.
+    for x, z, radius in ((-.662, .574, .102), (-.758, .313, .13), (.504, .227, .101),
+                         (.528, .477, .062), (-.482, .743, .045), (.207, .789, .038)):
+        for i in range(5):
+            r = radius*(1-.17*i)
+            u, v = x+m.rand(-.074, .063), z+m.rand(-.051, .041)
+            m.rubble(u, .326-.315*v-.38*r, v, r, r*1.12, m.pick(stone), .69)
 
 
 def faerie():

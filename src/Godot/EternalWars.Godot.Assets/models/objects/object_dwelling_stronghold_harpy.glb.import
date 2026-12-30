@@ -42,11 +42,6 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"Alloy": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://shared/models/objects/finishes/site_alloy.tres",
-"use_external/path": "res://shared/models/objects/finishes/site_alloy.tres"
-},
 "Timber": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://shared/models/objects/finishes/site_timber.tres",

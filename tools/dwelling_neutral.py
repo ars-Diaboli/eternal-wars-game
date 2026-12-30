@@ -441,36 +441,243 @@ def efreet():
     gem(0, 1.117, .533, .087, ice)
 
 
-def golden_golem():
-    """A brass casting house. Fluted pistons flank the gate below a giant riveted mask."""
-    terrace(chalk, True)
-    town.hall_shell(town.academy, 0, -.326, 2.317, .993, 1.071)
-    town.hip_roof(town.academy, 0, -.326, 2.317, .889, 1.073, .339)
-    portal(chalk, .371, .572, .273, ironwork=True)
-    for s in (-1, 1):
-        x = .901*s
-        pier(x, .373, 1.042, flint, .224)
-        drum(x, .374, .943, .638, .155, m.brass, 10)
-        for y in (1.139, 1.39, 1.562):
-            drum(x, .374, y, .093, .25, m.iron)
-            drum(x, .374, y+.073, .061, .27, m.brass)
-        m.wheel(x, .663, .683, .313, n=12, spokes=8)
-        m.rod((x, .664, .614), (x, .664, .857), .108, m.brass, 10)
-        village.flue(x, -.464, 1.87, m.iron)
-        for i in range(3):
-            m.box(s*(.19+i*.299), .083, .731, .234, .096, .13, m.brass)
+# At 9° the casting house fits 2.54 × 1.63 m, 2.12 m high (~170 × 165 px).
+# Target 5,000–6,400 travel triangles at 2 px². Keep the 12k site limit.
+def _golem_cradle(x):
+    """The heavier plated side hangs lower. Only the bare frame has been fitted on the left."""
+    from site_ironwork import panel, stud
+    from town_dawn_detail import chain
+
+    # Roll the casting and its yoke as one piece about the hoist. The falls hang plumb.
+    incline = panel(0, 0, .092, .73)
+    lean = .238
+
+    def at(u, v, d):
+        _, h, z = incline(u, v, d)
+        return x+u*cos(lean)+h*sin(lean), 1.005+h*cos(lean)-u*sin(lean), z
+
+    gold, lip, aged, core = "c08330", "eab357", "855023", "352c2c"
+
+    def shell(bottom, top, profile, tint, u=0, d=0, depth=.8, n=10):
+        m.strip(at(u, bottom, d), at(u, top, d), tint, profile, n, aspect=depth)
+
+    def casting(centre, edge, colour, thickness):
+        # The mould leaves an uneven seam of untrimmed metal around each casting.
+        u, v, d = centre
+        inside = at(u, v, d-thickness)
+        for i, point in enumerate(edge):
+            a, b = edge[i-1], point
+            back = [at(u, v, d-thickness) for u, v, d in (a, b)]
+            m.face([at(*centre), at(*a), at(*b)], colour, rand(.77, 1.14))
+            m.face([*back, at(*b), at(*a)], pick((aged, core, aged)))
+            m.face([inside, back[1], back[0]], core)
+
     with finish("Alloy"):
-        step(0, -.057, 1.216, 1.243, .846, .31, "a86c30")
-        step(0, -.067, 1.452, .871, .641, .642, "d19743")
-        step(0, -.057, 2.026, .968, .772, .164, "ecbb67")
-        m.box(0, 1.539, .327, .122, .391, .131, "f3c374")
         for s in (-1, 1):
-            m.box(s*.241, 1.756, .267, .272, .116, .067, shadow)
-            m.beam((s*.062, 1.869, .297), (s*.42, 1.989, .297), .101, "f1b85a")
-            with finish("Glow"):
-                m.box(s*.222, 1.782, .311, .186, .056, .036, ice)
-            for j in range(4):
-                m.rod((s*.394, 1.542+j*.145, .188), (s*.394, 1.542+j*.145, .297), .038, m.brass, 6)
+            u = s*.423
+            m.beam(at(.49*s, -.254, -.17), at(.49*s, .224, -.17), .081, m.iron)
+            m.beam(at(.49*s, .171, -.17), at(.254*s, .385, -.17), .078, m.iron)
+            m.beam(at(.25*s, -.484, -.181), at(.25*s, .411, -.181), .087, "363138")
+            # The shackle passes through the exposed ends of the yoke.
+            chain(x+u, 1.928, -.181, .963+s*.106, 5)
+            m.rod(at(u, .196, -.238), at(u, .196, .059), .087, m.iron)
+        for v in (-.356, .162):
+            m.beam(at(-.517, v, -.181), at(.517, v, -.181), .098, m.iron)
+
+        # The sternum and the three ribs on the left are still bare wrought iron.
+        shell(-.454, .29, [(0, .106), (.55, .141), (.841, .319), (1, .185)], core, d=-.042)
+        shell(-.466, -.352, [(0, .194), (.75, .229), (1, .203)], "645347")
+        for i in range(3):
+            y, w = -.283+i*.132, .221+i*.049
+            m.beam(at(-w, y+.108, -.054), at(-w, y+.059, .132), .058, aged)
+            m.beam(at(-w, y+.059, .132), at(-.034, y, .207), .061, "887468")
+            m.beam(at(.091, y, .143), at(.208, y+.043, -.029), .046, m.iron)
+        m.beam(at(-.022, -.375, .146), at(-.022, .194, .273), .074, "5b4b42")
+        # A scalloped tear in the plate leaves the lower ribs and clamps showing.
+        casting((.117, .057, .294), [
+            (.052, -.303, .174), (.102, -.234, .167), (.119, -.261, .162),
+            (.189, -.203, .141), (.196, -.225, .128), (.279, -.123, .071),
+            (.377, .143, .075), (.273, .246, .119), (.048, .284, .166),
+            (-.106, .206, .251), (-.087, .108, .274), (-.101, .081, .274),
+            (.016, -.058, .244), (.002, -.107, .24)], gold, .061)
+        casting((-.175, .155, .239), [
+            (-.337, .059, .114), (-.23, .046, .211), (-.203, .089, .225),
+            (-.182, .065, .237), (-.105, .13, .256), (-.071, .251, .195),
+            (-.263, .224, .137), (-.354, .18, .066)], aged, .059)
+        for s in (-1, 1):
+            m.beam(at(.271*s, -.368, -.194), at(.223*s, -.348, .124), .087, m.iron)
+            m.beam(at(.223*s, -.348, .124), at(.127*s, -.334, .179), .082, "736660")
+            stud(at, .162*s, -.342, .19, .035, core)
+            shell(-.122, .202, [(0, .071), (.73, .132), (1, .088)], core, .434*s)
+
+        # An unfinished shoulder socket with a transverse pin. The opposite arm
+        # has one cast sleeve and a ragged sprue where the hand will be keyed in.
+        m.rod(at(-.443, .061, -.161), at(-.443, .061, .138), .147, "645550", 9)
+        m.rod(at(-.443, .061, .127), at(-.443, .061, .153), .109, core)
+        stud(at, -.443, .061, .143, .067, aged)
+        for u in (-.488, -.398):
+            m.beam(at(u, .025, -.011), at(u-.027, -.203, .045), .058, m.iron)
+        m.rod(at(-.471, -.194, -.043), at(-.471, -.194, .114), .071, "99795f")
+        shell(-.017, .281, [(0, .167), (.6, .184), (.84, .135), (1, .071)], gold, .432)
+        shell(-.046, .023, [(0, .177), (.47, .195), (1, .168)], aged, .432)
+        for i in range(3):
+            stud(at, .432+.078*(i-1), .066, .137-.015*abs(i-1), .026, aged)
+        m.strip(at(.49, -.41, .147), at(.436, -.09, -.004), "ab6a2a",
+                [(0, .105), (.72, .154), (.918, .147), (1, .089)], 8, rough=.096)
+        for i in range(3):
+            u = .484+.054*(i-1)
+            m.beam(at(u, -.37, .121), at(u+.015, -.465-.049*(i%2), .171), .052, "6d4830")
+
+        # A small royal-blue enamel star set into the raised breastplate.
+        m.rod(at(.039, .1, .211), at(.039, .1, .293), .094, lip, 8)
+        for i in range(8):
+            a = tau*i/8
+            r = .085 if i%2 == 0 else .058
+            taper(at(.039, .1, .301), at(.039+r*cos(a), .1+r*sin(a), .301), .031, .004, "17396d", 4)
+
+        # Two heavy pieces of beaten gold close over the iron core. Their deep
+        # bevels frame a single thin vein of blue under the brow.
+        shell(.218, .29, [(0, .208), (.68, .253), (1, .196)], "6e4625")
+        shell(.237, .715, [(0, .118), (.49, .186), (.894, .169), (1, .111)], "241e1d", d=.104, depth=1)
+        casting((0, .381, .339), [
+            (-.093, .262, .246), (.085, .258, .253), (.168, .328, .206),
+            (.199, .473, .203), (.105, .46, .299), (0, .456, .337),
+            (-.105, .46, .299), (-.196, .475, .199), (-.168, .314, .209)], gold, .082)
+        casting((-.026, .586, .33), [
+            (-.206, .492, .194), (-.131, .515, .299), (0, .521, .349),
+            (.125, .515, .297), (.207, .493, .202), (.174, .655, .164),
+            (.074, .716, .209), (-.087, .705, .224), (-.17, .649, .167)], "b6772d", .101)
+        for s in (-1, 1):
+            m.beam(at(.196*s, .359, .161), at(.18*s, .625, .128), .063, "70432a")
+            stud(at, .13*s, .375, .235, .029, aged)
+            stud(at, .128*s, .61, .24, .026, aged)
+            stud(at, .061*s, .657, .25, .02, lip)
+
+        def slit(i, v):
+            angle = (i-4.5)*.167
+            return at(.194*sin(angle), v, .104+.194*cos(angle))
+
+        with finish("Glow"):
+            for j in range(9):
+                m.face([slit(j, .479), slit(j+1, .479), slit(j+1, .496), slit(j, .496)], "52b7dc")
+
+
+def _casting_gantry(x, granite):
+    """Stone abutment and a single piston lift a braced oak headstock."""
+    # The heavy post leans on a deep plinth. The rolling beam sits behind the mask.
+    for s in (-1, 1):
+        u = x+.714*s
+        for j in range(4 if s < 0 else 2):
+            step(u, -.338, j*.217, .377-.025*j, .938-.066*j, .215, pick(granite))
+        if s < 0:
+            for z in (-.526, -.118):
+                m.box(u, .849, z, .149, 1.203, .163, m.bark)
+                m.beam((u, .918, z), (u, 1.73, -.644-z), .09, m.timber)
+                for y in (.895, 1.716):
+                    m.box(u, y, z, .177, .088, .201, m.iron)
+        else:
+            with finish("Alloy"):
+                m.strip((u, .421, -.313), (u, 1.41, -.313), "405c62",
+                        [(0, .189), (.14, .171), (.87, .147), (1, .163)], 10)
+                for y in (.472, .848, 1.278):
+                    drum(u, -.313, y, .087, .186, "473f3c")
+                drum(u, -.313, 1.343, .531, .103, steel)
+                drum(u, -.313, 1.721, .147, .174, "624b3e")
+        m.beam((u, 1.536, -.322), (u-s*.377, 1.944, -.322), .133, m.post)
+        m.box(u, 1.836, -.323, .195, .137, .711, m.post)
+    for z in (-.439, -.178):
+        m.box(x, 1.921, z, 1.764, .161, .141, m.bark)
+        m.box(x, 2.075, z, 1.792, .039, .179, "578881")
+    for s in (-1, 1):
+        u = x+s*.423
+        m.box(u, 1.883, -.302, .13, .251, .461, m.iron)
+        m.rod((u, 1.994, -.578), (u, 1.994, -.011), .061, "735444", 8)
+        m.rod((u, 1.994, -.077), (u, 1.994, .025), .111, "948274", 10)
+        m.rod((u, 1.994, .023), (u, 1.994, .054), .054, steel, 6)
+
+
+def _casting_furnace(x, granite):
+    """A soot-streaked flue and black crucible on trunnions. Cool slag breaks up the metal."""
+    z = -.436
+    for j in range(5):
+        step(x, z, .19*j, .721-.034*j, .694-.022*j, .19, pick(granite))
+    m.strip((x, .906, z), (x, 1.846, z), "485564",
+            [(0, .337), (.31, .224), (.834, .172), (1, .217)], 8, tau/16)
+    with finish("Alloy"):
+        for y, r in ((.886, .38), (1.147, .269), (1.652, .211), (1.794, .238)):
+            drum(x, z, y, .078, r, "497970" if y < 1.5 else "393338", 8)
+        drum(x, z, 1.862, .014, .174, "17171b", 8)
+        for j in range(7):
+            a = tau*j/7
+            taper((x+.132*cos(a), .95, z+.132*sin(a)), (x+.336*cos(a), .943, z+.336*sin(a)),
+                  .141, .047, "457472", 5)
+    # The lower arch carries a band of clinker that darkens up the flue.
+    for j in range(4):
+        m.box(x, .12+j*.146, .203, .689, .148, .761, "4c4a4b", .021)
+    m.box(x, 0, .598, .369, .404, .087, shadow)
+    m.arch(x, .271, .592, .219, 9, basalt, .121)
+    with finish("Glow"):
+        for i in range(-2, 3):
+            m.box(x+i*.059, .099, .641, .027, .208-.039*abs(i), .014, "b64f1c")
+    for i in range(9):
+        m.rubble(x+rand(-.139, .139), .045, .667, rand(.044, .079), rand(.073, .16), "313039")
+    for s in (-1, 1):
+        m.box(x+s*.36, .053, .268, .127, .821, .304, pick(granite), .024)
+        m.box(x+s*.36, .799, .268, .146, .124, .333, m.iron)
+    with finish("Alloy"):
+        m.rod((x-.458, .866, .263), (x+.458, .866, .263), .073, m.iron, 8)
+        m.strip((x, .581, .263), (x, 1.081, .263), "2c272b",
+                [(0, .196), (.47, .302), (.884, .336), (.91, .363), (1, .364),
+                 (1, .304), (.81, .276)], 12)
+        with finish("Glow"):
+            drum(x, .263, .987, .017, .274, "c35315", 12)
+        # Raking has broken the crust into rafts, leaving a channel of hot metal.
+        for u, v, r in ((-.166, -.111, .126), (-.047, -.169, .129), (-.142, .016, .118),
+                        (-.187, .154, .083), (.021, -.034, .084), (.182, -.088, .106),
+                        (.162, .064, .116), (.066, .165, .123), (-.063, .183, .062),
+                        (-.022, .079, .044), (.115, -.219, .048)):
+            m.rubble(x+u, .988, .263+v, r, rand(.044, .093),
+                     pick(("372729", "63342b", "8f3919", "502421")), 1.07)
+
+
+def golden_golem():
+    """Open casting house. The shell hangs to the west of the tilting crucible."""
+    from town_academy import granite
+    from site_ironwork import panel, plate
+
+    # Recessed casting floor. Rutted treads widen towards the map's interaction cell.
+    m.box(0, 0, -.177, 2.41, .128, 1.207, "3c414a")
+    for i in range(4):
+        z, h = .217+.159*i, .224-.051*i
+        w = .331+.031*i
+        for s in (-1, 1):
+            m.box(s*w/2, 0, z, w-.006, h, .159, pick(granite), .019)
+            m.box(s*(w+.063), 0, z, .121, h+.099, .17, "58626a", .024)
+            m.box(s*.229, h-.003, z, .046, .016, .158, m.iron)
+    for i in range(6):
+        m.box(-.471, .113, -.672+.137*i, 1.33, .061, .128, pick((m.bark, m.post)))
+    for i in range(12):
+        m.rubble(rand(.48, 1.177), 0, rand(.631, .766), rand(.051, .098), rand(.066, .144), pick(basalt))
+    _casting_gantry(-.349, granite)
+    _golem_cradle(-.349)
+    _casting_furnace(.844, granite)
+
+    # Hinged mould opened towards the camera. The matching empty wrist impression
+    # sits beside the dulling sprue of the newly poured gauntlet.
+    for i in range(2):
+        x = -.996+i*.309
+        m.box(x, 0, .496, .294, .263, .619, "514741", .047)
+        at = panel(x, .279, .503, 1.431)
+        plate(at, [(-.146, -.323), (.146, -.323), (.146, .323), (-.146, .323)], -.084, .023, "807066", .93)
+        pattern = [(-.082, -.211), (.082, -.211), (.119, .151), (.091, .218), (-.091, .218), (-.119, .151)]
+        plate(at, pattern, .024, .053, shadow)
+        if i:
+            with finish("Alloy"):
+                plate(at, pattern, .053, .099, "c88031", .78)
+                for v in (-.181, .127):
+                    m.beam(at(-.099, v, .113), at(.099, v, .113), .042, "dda458")
+    for z in (.229, .739):
+        m.rod((-.842, .296, z-.073), (-.842, .296, z+.073), .034, m.iron, 6)
 
 
 MODELS = {"dwelling.neutral."+build.__name__.replace("_", "-"): build for build in (
