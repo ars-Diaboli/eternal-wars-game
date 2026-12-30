@@ -141,9 +141,11 @@ creatures and buildings, heraldic player colours, iconic map objects).
   [map editor](../tools.md#map-editor) reshapes it within the same limits. Heights by terrain *(placeholders)*: swamp and ice 0–0.25; beach
   0.5; sand 0.75; grass, dirt and cursed lands 1; forest floor and subterranean 1.25; wasteland 1.5; snow 2; rough 2.5; highlands 3; lava
   3.25; rocky ground 3.5; shallow water's bed −0.25 (flat); deep water's bed sinks 0.5 a corner from the shore, down to −1.5.
-  **Cliffs**: impassable rock rises from the walkable ground at its foot, 2.5 cell widths at its edge and 0.75 more each corner further
-  in, broken by crags; the 3D view lifts rock up to 1.5 more by how much rock surrounds a point, so a rock wall one tile wide stands up
-  and its corners are rounded. **Water** lies at height 0 over deep and shallow water. Temperate and tropical water show the bed near
+  **Cliffs**: draw impassable rock at 75% of its stored rise above the local foot (ADR-847).
+  Keep the shared edge with land or water fixed. The surface adds a rounded ridge according to
+  the surrounding rock cover, with a nominal lift of 1.125 cell widths and 35% variation either way.
+  Even a one-tile wall keeps a distinct crest. Only steep faces receive additional ledges.
+  **Water** lies at height 0 over deep and shallow water. Temperate and tropical water show the bed near
   shore, turn opaque with depth and have travelling crests and broken foam. The ground changes to the bed at the waterline.
   The view evens out the eighths' small terraces
   on walkable ground (a corner with walkable ground round it is drawn as a mean of its near neighbours within 2 eighths of it, and of the

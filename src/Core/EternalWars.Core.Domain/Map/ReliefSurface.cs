@@ -4,7 +4,7 @@ namespace EternalWars.Core.Domain.Map;
 
 /// <summary>
 /// The ground as the 3D view shows it (ADR-209, ADR-478): a smooth surface through the shown corner heights (<see cref="ShownRelief"/>: the
-/// stored ones with the rounding steps of gentle ground evened out), so hills read rounded instead of faceted; and over rock tiles a cliff that
+/// gentle ground evened out and rock reduced above its foot), so hills read rounded instead of faceted; and over rock tiles a cliff that
 /// rises from the edge it shares with walkable ground or water (<see cref="RockLift"/>), so even a rock wall one tile wide stands up as rock.
 /// Round a cliff coast's lips (<see cref="ShownRelief.Coast"/>, ADR-483) the surface is the ground above the cliff down to the bed below it,
 /// the face where the share of water round the point crosses a half (<see cref="CliffFace"/>), so the cliff runs along the coast's line.
@@ -18,8 +18,8 @@ namespace EternalWars.Core.Domain.Map;
 /// </remarks>
 public static class ReliefSurface
 {
-    /// <summary>How high rock stands above the surface through its corners, at most, in cells: a cliff's lip and a thin wall's ridge (ADR-478).</summary>
-    public const float RockLift = 1.5f;
+    /// <summary>Nominal height in cells added at a cliff's lip and a thin wall's ridge before variation (ADR-478).</summary>
+    public const float RockLift = 1.5f * ShownRelief.RockScale;
 
     /// <summary>
     /// How much of the tile-wide square round a point must be rock for the rock to stand at its full lift: from a half (the edge it shares with

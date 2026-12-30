@@ -107,7 +107,7 @@ public static class MapSpace
     public static Basis OnSlope(AdventureMap map, MapPosition position) => new(new Quaternion(Vector3.Up, GroundNormal(map, position)));
 
     /// <summary>
-    /// The highest and lowest ground of a level, in world height (the shown surface never leaves its corners' range), read from the map now;
+    /// The highest and lowest ground of a level, in world height (including the shown rock profile), read from the map now;
     /// what <see cref="PickTile"/> keeps is brought up to date with it.
     /// </summary>
     public static (float Low, float High) GroundRange(AdventureMap map, int level)
@@ -121,7 +121,7 @@ public static class MapSpace
 
         // Things stand no lower than the water's surface, and rock rises up to its lift above its corners (ADR-478).
         var floor = -level * LevelSpacing;
-        var range = (floor + (Math.Max((low / (float)ReliefLimits.StepsPerCell) - LandscapeSurface.Amplitude, StandHeight) * TileSize),
+        var range = (floor + (Math.Max((ShownRelief.MinimumWithRock(low) / ReliefLimits.StepsPerCell) - LandscapeSurface.Amplitude, StandHeight) * TileSize),
             floor + (((high / (float)ReliefLimits.StepsPerCell) + ReliefSurface.MostLift + LandscapeSurface.Amplitude) * TileSize));
         KeptRanges.GetOrCreateValue(map).Levels[level] = (map.Width, map.Height, range);
         return range;

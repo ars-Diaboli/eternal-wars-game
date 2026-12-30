@@ -76,7 +76,7 @@ public sealed class ShadowReceivers(AdventureMap map, float tileSize, float leve
 
         // Allow the full landscape roll, the deeper of the road and river cuts (0.15)
         // and another 5 cm for rounding. Everything above the ground can still receive.
-        var minimum = ((float)lowest / ReliefLimits.StepsPerCell) - LandscapeSurface.Amplitude - 0.2f;
+        var minimum = (ShownRelief.MinimumWithRock(lowest) / ReliefLimits.StepsPerCell) - LandscapeSurface.Amplitude - 0.2f;
         return first.Y + halfSize.Y < (minimum * tileSize) - (level * levelSpacing);
     }
 }

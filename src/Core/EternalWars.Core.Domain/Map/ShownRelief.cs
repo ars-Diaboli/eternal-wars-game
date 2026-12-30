@@ -20,8 +20,9 @@ namespace EternalWars.Core.Domain.Map;
 /// beach's shore corner there, so the bank down to the water is one even slope along a diagonal coast.</item>
 /// <item>Each corner with only water round it takes a weighted mean of the water and beach shore corners within <see cref="Radius"/>, so the
 /// bed's slope is even too, and stays under the surface.</item>
+/// <item>Rock-only corners show three quarters of their rise over the nearby cliff foot. Shared corners stay in place.</item>
 /// </list>
-/// Rock keeps its stored heights. Rendering only: no rule reads it.
+/// Rendering only: no rule reads it.
 /// </summary>
 /// <remarks>
 /// Worked out for a whole level when first asked, and kept with the map. Asked after the map changed (<see cref="AdventureMap.Revision"/>), it
@@ -32,8 +33,23 @@ namespace EternalWars.Core.Domain.Map;
 /// </remarks>
 public static class ShownRelief
 {
-    /// <summary>How far, in corners, a dry or water corner reads its neighbours.</summary>
+    /// <summary>How far, in corners, a dry, water or rock corner reads its neighbours.</summary>
     public const int Radius = 2;
+
+    /// <summary>Proportion of both the stored rise over the foot and the extra lift shown on impassable rock (ADR-847).</summary>
+    internal const float RockScale = 0.75f;
+
+    private static readonly int DeepFoot = ReliefTable.Of(TerrainType.Grass).Base;
+
+    /// <summary>
+    /// Conservative lower bound in eighths for a dry region including the smoothing radius. The foot at the edge comes
+    /// from that region, but deep inside rock the fallback foot can be lower than every stored corner.
+    /// </summary>
+    public static float MinimumWithRock(int lowest)
+    {
+        var rock = Math.Max(lowest, ReliefLimits.WalkableMax + 1);
+        return Math.Min(lowest, float.Lerp(DeepFoot, rock, RockScale));
+    }
 
     /// <summary>The largest difference, in eighths, between two dry corners still taken for a rounding step rather than a slope of its own.</summary>
     public const int Threshold = 2;
@@ -105,7 +121,8 @@ public static class ShownRelief
 
     private enum Kind : byte
     {
-        Other,
+        Foot,
+        Rock,
         Dry,
         Beach,
         Cliff,
@@ -122,7 +139,7 @@ public static class ShownRelief
         var corners = new float[stored.Length];
         var all = CornerArea.Whole(map);
         Classify(map, level, stored, kinds, first, all);
-        Even(map, stored, kinds, first, corners, all);
+        Even(map, level, stored, kinds, first, corners, all);
         var cliffs = Count(map, kinds, all, Kind.Cliff);
         var (coast, lips) = cliffs > 0 ? CoastOf(map, level, kinds, corners) : (null, null);
         return new Level(revision, map.Width, map.Height, map.Terrains(level).ToArray(), stored, kinds, first, corners, cliffs, coast, lips);
@@ -155,7 +172,7 @@ public static class ShownRelief
         var cliffs = before.Cliffs - Count(map, kinds, classified, Kind.Cliff);
         Classify(map, level, storedNow, kinds, first, classified);
         cliffs += Count(map, kinds, classified, Kind.Cliff);
-        Even(map, storedNow, kinds, first, corners, evened);
+        Even(map, level, storedNow, kinds, first, corners, evened);
 
         var (coast, lips) = (default(CliffCoast), default(bool[]));
         if (cliffs > 0 && before is { Coast: { } was, Lips: { } wasLips })
@@ -249,10 +266,11 @@ public static class ShownRelief
                 kinds[i] = around switch
                 {
                     { IsDry: true } => Kind.Dry,
+                    { IsRock: true } => Kind.Rock,
                     { IsWater: true } => Kind.Water,
                     { HasWater: true } when stored[i] == ReliefLimits.SeaLevel => Kind.Beach,
                     { HasWater: true } => Kind.Cliff,
-                    _ => Kind.Other,
+                    _ => Kind.Foot,
                 };
                 first[i] = kinds[i] switch
                 {
@@ -265,9 +283,9 @@ public static class ShownRelief
 
     /// <summary>
     /// Each corner's shown height in <paramref name="area"/>: a dry or water corner the weighted mean of its neighbours' heights before the
-    /// evening (<paramref name="first"/>), the others those heights.
+    /// evening (<paramref name="first"/>), rock scaled from the local foot, the others those heights.
     /// </summary>
-    private static void Even(AdventureMap map, sbyte[] stored, Kind[] kinds, float[] first, float[] shown, CornerArea area)
+    private static void Even(AdventureMap map, int level, sbyte[] stored, Kind[] kinds, float[] first, float[] shown, CornerArea area)
     {
         var (stride, rows) = (map.Width + 1, map.Height + 1);
         for (var cy = area.Top; cy <= area.Bottom; cy++)
@@ -275,7 +293,8 @@ public static class ShownRelief
             for (var cx = area.Left; cx <= area.Right; cx++)
             {
                 var i = (cy * stride) + cx;
-                if (kinds[i] is not (Kind.Dry or Kind.Water))
+                var rock = kinds[i] == Kind.Rock && stored[i] > ReliefLimits.WalkableMax;
+                if (!rock && kinds[i] is not (Kind.Dry or Kind.Water))
                 {
                     shown[i] = first[i];
                     continue;
@@ -302,18 +321,30 @@ public static class ShownRelief
 
                         var counts = kinds[n] switch
                         {
+                            Kind.Foot => rock,
+                            Kind.Beach or Kind.Cliff when rock => GroundKinds.Around(map, level, x, y).HasRock,
                             Kind.Beach => true,
-                            Kind.Dry or Kind.Cliff => !water && Math.Abs(stored[n] - own) <= Threshold,
+                            Kind.Dry or Kind.Cliff => kinds[i] == Kind.Dry && Math.Abs(stored[n] - own) <= Threshold,
                             Kind.Water => water,
                             _ => false,
                         };
                         if (counts)
                         {
                             var weight = Weights[dx + Radius] * Weights[dy + Radius];
-                            sum += weight * first[n];
+                            sum += weight * (rock ? stored[n] : first[n]);
                             total += weight;
                         }
                     }
+                }
+
+                if (rock)
+                {
+                    // Use the shared edge, including the waterline. Farther in, keep the shaper's grass fallback
+                    // unless the full climb still leaves a higher plateau underneath the ridge.
+                    const int climb = ReliefShaper.CliffRise + ((ReliefShaper.DepthReach - 1) * ReliefShaper.RockClimb);
+                    var foot = total > 0 ? sum / total : Math.Max(DeepFoot, own - climb);
+                    shown[i] = float.Lerp(foot, own, RockScale);
+                    continue;
                 }
 
                 // Dry ground stays out of the water, at least where it was; water's bed stays under the surface.

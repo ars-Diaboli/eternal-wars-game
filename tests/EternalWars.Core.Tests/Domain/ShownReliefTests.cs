@@ -52,7 +52,7 @@ public class ShownReliefTests
     }
 
     [Fact]
-    public void Rock_KeepsItsStoredHeights_AndTheBedStaysUnderTheSurface()
+    public void Rock_ScalesOnlyItsShownRise_AndTheBedStaysUnderTheSurface()
     {
         var map = new AdventureMap(9, 3);
         for (var y = 0; y < 3; y++)
@@ -66,15 +66,77 @@ public class ShownReliefTests
 
         ReliefShaper.FromTerrain(map);
 
-        foreach (var cx in new[] { 7, 8, 9 })
+        var stored = map.Corners(0).ToArray();
+        var foot = map.GetCorner(0, 6, 1);
+        Assert.Equal(foot, ShownRelief.At(map, 0, 6, 1));
+        foreach (var cx in new[] { 7, 8 })
         {
-            Assert.Equal(map.GetCorner(0, cx, 1), ShownRelief.At(map, 0, cx, 1));
+            Assert.Equal(foot + (0.75f * (map.GetCorner(0, cx, 1) - foot)), ShownRelief.At(map, 0, cx, 1));
         }
+        Assert.Equal(stored, map.Corners(0).ToArray());
 
         foreach (var cx in new[] { 0, 1, 2 })
         {
             Assert.True(ShownRelief.At(map, 0, cx, 1) < ReliefLimits.SeaLevel);
         }
+    }
+
+    [Fact]
+    public void ThinWall_ReducesItsLiftOnBothTheMeshAndThePickingSurface()
+    {
+        var map = new AdventureMap(7, 5);
+        for (var y = 0; y < map.Height; y++)
+        {
+            map.SetTerrain(new MapPosition(3, y), TerrainType.Rock);
+        }
+
+        ReliefShaper.FromTerrain(map);
+        Assert.Equal(1.125f, ReliefSurface.RockLift);
+        var lift = ReliefSurface.Lift(map, 0, 3f, 2f);
+        Assert.InRange(lift, 1.125f * 0.65f, 1.125f * 1.35f);
+        var wall = ReliefSurface.Grid(map, 0, 2.5f, 2f, 0.5f, 3, 1);
+        Assert.Equal(1f, wall[0, 0]);
+        Assert.Equal(1f + lift, wall[1, 0]);
+        Assert.Equal(1f, wall[2, 0]);
+        Assert.Equal(wall[1, 0], ReliefSurface.HeightAt(map, 0, 3f, 2f));
+    }
+
+    [Fact]
+    public void RaisingTheFoot_MovesTheShownRock_WithoutReshapingTheRidge()
+    {
+        var map = new AdventureMap(24, 18);
+        for (var y = 0; y < map.Height; y++)
+        {
+            for (var x = 10; x < map.Width; x++)
+            {
+                map.SetTerrain(new MapPosition(x, y), TerrainType.Rock);
+            }
+        }
+
+        ReliefShaper.FromTerrain(map);
+        map.SetCorner(0, 12, 9, 48);
+        Assert.Equal(38f, ShownRelief.At(map, 0, 12, 9)); // 8 + 0.75 × (48 − 8)
+        for (var y = 7; y <= 11; y++)
+        {
+            map.SetCorner(0, 10, y, 24);
+        }
+
+        Assert.Equal(24f, ShownRelief.At(map, 0, 10, 9));
+        Assert.Equal(42f, ShownRelief.At(map, 0, 12, 9)); // 24 + 0.75 × (48 − 24)
+        Assert.Equal(48, map.GetCorner(0, 12, 9));
+        AssertSameAsWhole(map, 0);
+    }
+
+    [Fact]
+    public void DeepRock_UsesTheShapersFallbackAndStaysInsideThePickingBounds()
+    {
+        var map = new AdventureMap(9, 9, fill: TerrainType.Rock);
+        ReliefShaper.FromTerrain(map);
+        var peak = map.GetCorner(0, 4, 4);
+        var shown = ShownRelief.At(map, 0, 4, 4);
+        Assert.Equal(8f + (0.75f * (peak - 8f)), shown);
+        Assert.InRange(shown, ShownRelief.MinimumWithRock(peak), peak);
+        Assert.Equal(8f, ShownRelief.MinimumWithRock(8));
     }
 
     [Theory]

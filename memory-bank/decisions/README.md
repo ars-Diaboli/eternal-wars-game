@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-846**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-848**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -26,7 +26,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 21 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 94 |
-| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 68 |
+| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 70 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 29 |
 | [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 84 |
 
@@ -511,7 +511,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [475](ai.md#adr-475-balancing-the-adventure-ai-over-several-maps-dear-wins-over-enemy-heroes-sorties-a-guard-at-home-hiring-when-beaten-adr-059-adr-184-adr-189-adr-232-2026-12-04) | ai | Balancing the adventure AI over several maps: dear wins over enemy heroes, sorties, a guard at home, hiring when beaten (ADR-059, ADR-184, ADR-189, ADR-232, 2026-12-04) | implemented |
 | [476](heroes.md#adr-476-swamp-bestiary-heroes-nine-male-lizardfolk-a-minotaur-an-elf-ranger-and-nine-humans-dragon-utopias-dragons-all-male-owner-adr-410-2026-12-04) | heroes | Swamp Bestiary heroes: nine male lizardfolk, a minotaur, an elf ranger and nine humans; Dragon Utopia's dragons all male (owner, ADR-410, 2026-12-04) | accepted |
 | [477](heroes.md#adr-477-hero-portraits-carry-no-spell-effects-no-fireballs-sparks-motes-smoke-or-floating-things-belzra-redrafted-ishara-without-horns-owner-2026-12-04) | heroes | Hero portraits carry no spell effects: no fireballs, sparks, motes, smoke or floating things; Belzra redrafted, Ishara without horns (owner, 2026-12-04) | accepted |
-| [478](random-maps-and-editor.md#adr-478-water-and-cliffs-a-water-surface-over-shallow-and-deep-beds-cliffs-rising-from-the-walkable-ground-lakes-as-water-walkable-ground-shown-smooth-owner-adr-182-adr-209-2026-12-04) | random-maps-and-editor | Water and cliffs: a water surface over shallow and deep beds, cliffs rising from the walkable ground, lakes as water, walkable ground shown smooth (owner, ADR-182, ADR-209, 2026-12-04) | implemented |
+| [478](random-maps-and-editor.md#adr-478-water-and-cliffs-a-water-surface-over-shallow-and-deep-beds-cliffs-rising-from-the-walkable-ground-lakes-as-water-walkable-ground-shown-smooth-owner-adr-182-adr-209-2026-12-04) | random-maps-and-editor | Water and cliffs: a water surface over shallow and deep beds, cliffs rising from the walkable ground, lakes as water, walkable ground shown smooth (owner, ADR-182, ADR-209, 2026-12-04) | implemented, superseded in part by ADR-847 |
 | [479](presentation-portraits.md#adr-479-creature-portraits-on-one-scale-by-size-class-long-weapons-tails-and-wings-may-be-cut-26-sheets-to-regenerate-owner-2026-12-04) | presentation-portraits | Creature portraits on one scale by size class; long weapons, tails and wings may be cut; 26 sheets to regenerate (owner, 2026-12-04) | accepted |
 | [480](presentation-portraits.md#adr-480-the-pegasus-is-ridden-an-elf-rider-with-a-long-hafted-sabre-glaive-owner-adr-360-adr-479-2026-12-04) | presentation-portraits | The Pegasus is ridden: an elf rider with a long-hafted sabre glaive (owner, ADR-360, ADR-479, 2026-12-04) | implemented |
 | [481](presentation-towns.md#adr-481-the-taverns-portraits-and-the-picked-heros-sheet-the-hero-screens-formation-as-radio-buttons-owner-adr-296-adr-407-2026-12-05) | presentation-towns | The tavern's portraits and the picked hero's sheet; the hero screen's formation as radio buttons (owner, ADR-296, ADR-407, 2026-12-05) | partly superseded by ADR-692 and ADR-784 |
@@ -689,7 +689,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [653](presentation-interface.md#adr-653-square-army-slots-on-the-adventure-map-2026-12-19) | presentation-interface | Square army slots on the adventure map (2026-12-19) | implemented |
 | [654](presentation-rendering.md#adr-654-adventure-camera-and-capture-2026-12-19) | presentation-rendering | Adventure camera and capture (2026-12-19) | implemented |
 | [655](architecture.md#adr-655-bounded-searches-and-frame-work-2026-12-19) | architecture | Bounded searches and frame work (2026-12-19) | implemented |
-| [656](presentation-rendering.md#adr-656-scenery-region-sizes-and-live-instances-2026-12-19) | presentation-rendering | Scenery region sizes and live instances (2026-12-19) | implemented |
+| [656](presentation-rendering.md#adr-656-scenery-region-sizes-and-live-instances-2026-12-19) | presentation-rendering | Scenery region sizes and live instances (2026-12-19) | implemented, superseded in part by ADR-846 |
 | [657](presentation-battle.md#adr-657-square-battle-timeline-slots-2026-12-19) | presentation-battle | Square battle timeline slots (2026-12-19) | implemented |
 | [658](presentation-rendering.md#adr-658-hysteresis-for-scenery-batches-2026-12-19) | presentation-rendering | Hysteresis for scenery batches (2026-12-19) | implemented |
 | [659](presentation-world.md#adr-659-local-weather-and-water-reflections-2026-12-19) | presentation-world | Local weather and water reflections (2026-12-19) | implemented |
@@ -879,3 +879,5 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [843](presentation-rendering.md#adr-843-cull-the-adventure-map-perimeter-in-independent-cliff-sections-2026-12-30) | presentation-rendering | Cull the adventure map perimeter in independent cliff sections (2026-12-30) | implemented |
 | [844](presentation-towns.md#adr-844-town-ownership-banners-on-the-fort-2026-12-30) | presentation-towns | Town ownership banners on the fort (2026-12-30) | implemented |
 | [845](presentation-heroes.md#adr-845-mounted-hero-concepts-and-models-2026-12-30) | presentation-heroes | Mounted hero concepts and models (2026-12-30) | implemented |
+| [846](presentation-rendering.md#adr-846-batch-four-wetland-obstacles-in-smaller-regions-2026-12-30) | presentation-rendering | Batch four wetland obstacles in smaller regions (2026-12-30) | implemented |
+| [847](presentation-rendering.md#adr-847-lower-the-visible-rise-of-impassable-rock-2026-12-30) | presentation-rendering | Lower the visible rise of impassable rock (2026-12-30) | implemented |

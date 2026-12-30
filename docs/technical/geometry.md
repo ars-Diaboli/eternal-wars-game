@@ -297,6 +297,14 @@ all family-specific checks and the original size-band calculation.
    duplicate entry or absent model fails intake. Remove the entry when the model fits the
    ordinary cap. Reassess a replacement before updating its entry.
 
+## Impassable rock
+
+The [terrain surface](../design/presentation/art-direction.md) supplies the heights for both
+the renderer and picking. On steep impassable rock, build each projecting ledge with five
+radial segments, each with a cap triangle and two pairs of side triangles (ADR-847).
+Other ledges and offshore stacks retain six segments. The terrain and its steep shadow
+caster share the generated profile.
+
 ## Outer cliffs
 
 [MapCliffs](../../src/Godot/EternalWars.Godot.Shared/Map/MapCliffs.cs) builds a continuous
@@ -393,8 +401,10 @@ The graphics preset determines which model textures load with the next game.
 
 ### Spatial groups
 
-The [spatial pilot](../papers/geometry-regions-2026-12-19.md) keeps 32 × 32 tiles per map object
-region. Each fitted mesh and material uses its own batch. Bounds include wind sway and ignore removed
+Map objects normally use the [spatial pilot's](../papers/geometry-regions-2026-12-19.md) 32 × 32 tile
+regions. Curtain willow, bald cypress, willow stool and red mangrove use 8 × 8 tile regions in
+the game and editor (ADR-846). This limits how many distant plants share the nearest plant's
+detail level in dense wetland stands. Each fitted mesh and material uses its own batch. Bounds include wind sway and ignore removed
 copies. A dirty batch with holes uploads a packed prefix of live transforms and colours. The logical
 slots stay stable for undo and later changes. Empty batches remain available for reuse with rendering
 disabled. Ground cover continues to use its own 16 × 16 chunks.
@@ -421,8 +431,8 @@ The full group still sets the mesh detail. The camera, screen positions and
 picking remain unchanged. Atmosphere previews and whole-map picture exports disable both
 optimizations (ADR-682, ADR-693).
 
-The [comparison runner](geometry-plan.md#step-3--spatial-instancing--critical) selects smaller scenery regions
-only for the listed meshes in a debug build. It checks editor paint, undo, redo, erase, layer visibility
+The [comparison runner](geometry-plan.md#step-3--spatial-instancing--critical) overrides the default region
+size only for the listed meshes in a debug build. It checks editor paint, undo, redo, erase, layer visibility
 and mirrored orientation as well as a walk through fog. The fixed camera uses the baseline height even
 when terrain clearance lifts the normal game camera. Compare captures at the same camera pose.
 

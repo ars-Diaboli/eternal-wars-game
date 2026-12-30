@@ -64,7 +64,7 @@
 | [425](#adr-425-the-dense-maps-view-scenery-culled-by-square-ground-clutter-with-its-setting-the-editors-timing-on-a-dense-192-map-rmg-20-adr-417-2026-11-29) | The dense map's view: scenery culled by square, ground clutter with its setting, the editor's timing on a dense 192 map (RMG-20, ADR-417, 2026-11-29) | implemented |
 | [427](#adr-427-mirrored-zones-keep-their-landmarks-the-step-8-reviews-fixes-adr-425-2026-11-29) | Mirrored zones keep their landmarks; the step 8 review's fixes (ADR-425, 2026-11-29) | implemented; stand-in partly superseded by ADR-560 |
 | [434](#adr-434-ground-clutter-at-40--of-its-first-density-owner-adr-425-2026-11-29) | Ground clutter at 40 % of its first density (owner, ADR-425, 2026-11-29) | implemented |
-| [478](#adr-478-water-and-cliffs-a-water-surface-over-shallow-and-deep-beds-cliffs-rising-from-the-walkable-ground-lakes-as-water-walkable-ground-shown-smooth-owner-adr-182-adr-209-2026-12-04) | Water and cliffs: a water surface over shallow and deep beds, cliffs rising from the walkable ground, lakes as water, walkable ground shown smooth (owner, ADR-182, ADR-209, 2026-12-04) | implemented |
+| [478](#adr-478-water-and-cliffs-a-water-surface-over-shallow-and-deep-beds-cliffs-rising-from-the-walkable-ground-lakes-as-water-walkable-ground-shown-smooth-owner-adr-182-adr-209-2026-12-04) | Water and cliffs: a water surface over shallow and deep beds, cliffs rising from the walkable ground, lakes as water, walkable ground shown smooth (owner, ADR-182, ADR-209, 2026-12-04) | implemented, superseded in part by ADR-847 |
 | [483](#adr-483-smooth-diagonal-shores-and-banks-cliff-coasts-the-shoreline-above-the-water-as-a-cliffs-lip-the-generator-rings-some-lakes-with-cliffs-owner-adr-478-2026-12-05) | Smooth diagonal shores and banks; cliff coasts: the shoreline above the water as a cliff's lip; the generator rings some lakes with cliffs (owner, ADR-478, 2026-12-05) | implemented |
 | [527](#adr-527-a-templates-counts-and-values-have-ceilings-and-a-zone-stops-at-its-first-mine-without-room-adr-023-adr-269-2026-12-12) | A template's counts and values have ceilings, and a zone stops at its first mine without room (ADR-023, ADR-269, 2026-12-12) | implemented |
 | [533](#adr-533-the-editors-stroke-costs-what-it-touches-and-the-editor-opens-the-shown-level-first-adr-478-adr-483-adr-521-2026-12-12) | The editor's stroke costs what it touches, and the editor opens the shown level first (ADR-478, ADR-483, ADR-521, 2026-12-12) | superseded by ADR-670 |
@@ -1566,7 +1566,7 @@ version **21**.
 ### ADR-478: Water and cliffs: a water surface over shallow and deep beds, cliffs rising from the walkable ground, lakes as water, walkable ground shown smooth (owner, ADR-182, ADR-209, 2026-12-04)
 **Status**: implemented (2026-12-04); supersedes ADR-182 b, c and h for water and rock (the cliff's foot, shallow water's height, the
 limits round water and rock) and ADR-182 e's noise rule. Map format v48 (an upgrade step), generator version 23; no rule, AI, save or
-LAN change: the relief stays looks only.
+LAN change: the relief stays looks only. Visible rock relief superseded by ADR-847.
 
 - **Owner**: proper bodies of water, and cliffs where the height changes and on the edge of impassable rock, looking realistic; prompts for
   any assets needed; the walkable ground of generated maps smoother (many small bumps on some terrains).

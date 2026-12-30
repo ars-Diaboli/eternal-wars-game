@@ -8,7 +8,9 @@ public partial class AdventureMapView
 {
     // One candidate per ground square, always owned by that square's chunk (ADR-622).
     // Only the steep face gets extra geometry. The top stays below the playable lip.
-    private readonly record struct Ledge(Vector3 Point, Vector3 Outward, float Top, float Foot, uint Seed, float Scale = 1f);
+    private const int LedgeSides = 6;
+    private readonly record struct Ledge(Vector3 Point, Vector3 Outward, float Top, float Foot, uint Seed,
+        float Scale = 1f, int Sides = LedgeSides);
 
     private GroundSurface CliffLedges(GroundSurface ground, float sea)
     {
@@ -68,7 +70,10 @@ public partial class AdventureMapView
                 }
 
                 var crown = float.Lerp(Math.Max(low, sea), high, 0.17f + (0.72f * ((seed >> 8) & 255) / 255f));
-                ledges.Add(new(point, outward, crown, low - 0.14f, seed));
+                // Shorter rock faces keep their rim and shoulder with one fewer radial segment (ADR-847).
+                var tileAtFace = MapSpace.ToMap(point, _level);
+                var rock = _map!.Contains(tileAtFace) && _map.GetTerrain(tileAtFace) == TerrainType.Rock;
+                ledges.Add(new(point, outward, crown, low - 0.14f, seed, Sides: rock ? 5 : LedgeSides));
             }
         }
 
@@ -91,9 +96,10 @@ public partial class AdventureMapView
 
     private static GroundSurface WithLedges(GroundSurface ground, List<Ledge> ledges, float sea)
     {
-        const int sides = 6;
-        var count = ground.VertexCount + (ledges.Count * ((3 * sides) + 1));
-        var indexCount = ground.IndexCount + (ledges.Count * sides * 15);
+        var sidesTotal = 0;
+        foreach (var ledge in ledges) sidesTotal += ledge.Sides;
+        var count = ground.VertexCount + ledges.Count + (3 * sidesTotal);
+        var indexCount = ground.IndexCount + (sidesTotal * 15);
         var vertices = ArrayPool<Vector3>.Shared.Rent(count);
         var normals = ArrayPool<Vector3>.Shared.Rent(count);
         var profile = ArrayPool<Vector2>.Shared.Rent(count);
@@ -115,7 +121,7 @@ public partial class AdventureMapView
         Return(ground);
         foreach (var ledge in ledges)
         {
-            // Same six-sided mesh for broken shelves, flat capstones and tapered stacks.
+            var sides = ledge.Sides;
             // Keep each foot rooted in its parent cliff or below the waterline.
             var outward = ledge.Outward;
             var across = new Vector3(outward.Z, 0f, -outward.X);

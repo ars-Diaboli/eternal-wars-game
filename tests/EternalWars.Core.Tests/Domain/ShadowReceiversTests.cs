@@ -1,5 +1,6 @@
 using System.Numerics;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Presentation;
 
 namespace EternalWars.Core.Tests.Domain;
@@ -60,6 +61,24 @@ public class ShadowReceiversTests
         Assert.True(View(receivers, distance: float.PositiveInfinity).CanReach(Tree, Vector3.Zero));
         Assert.True(View(receivers, eye: new(-1, 15, 8)).CanReach(Tree, Vector3.Zero));
         Assert.True(View(receivers, eye: new(8, 5, 8)).CanReach(Tree, Vector3.Zero));
+    }
+
+    [Fact]
+    public void DeepRock_ShadowCutUsesTheLowerShownGround()
+    {
+        var world = World();
+        var map = world.Map;
+        for (var y = 0; y < map.Height; y++)
+        for (var x = 0; x < map.Width; x++)
+            map.SetTerrain(new(x, y), TerrainType.Rock);
+        ReliefShaper.FromTerrain(map);
+        world.Fog.RevealAll(TestWorld.Blue);
+        var receivers = new ShadowReceivers(map, 1, 20);
+        receivers.SetViewer(world.Fog, TestWorld.Blue);
+        var floor = (ShownRelief.At(map, 0, 8, 8) / ReliefLimits.StepsPerCell) - LandscapeSurface.Amplitude;
+        var point = new Vector3(8, floor, 8);
+        Assert.False(receivers.BelowGround(0, point, point, Vector3.Zero));
+        Assert.True(receivers.BelowGround(0, point - Vector3.UnitY, point - Vector3.UnitY, Vector3.Zero));
     }
 
     [Fact]

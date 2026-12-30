@@ -13,12 +13,12 @@ internal static class SceneryLod
     // Rider colours depend on the owner. The geometry and index order identify the two shapes.
     private static readonly string[] RiderStreams = ["vertex_data", "index_data"];
 
-    // Resolve once per cached model, before mirroring. Only the explicit experiment uses smaller groups.
+    // Resolve once per cached model, before mirroring. Debug comparisons can override the default.
     public static int RegionTiles(Mesh source)
     {
+        var name = source.ResourceName;
         if (LaunchArguments.GeometryTiles is { } tiles)
         {
-            var name = source.ResourceName;
             foreach (var mesh in LaunchArguments.GeometryMeshes)
             {
                 if (name.StartsWith(mesh, StringComparison.Ordinal) && (name.Length == mesh.Length || name[mesh.Length] == '_'))
@@ -28,7 +28,13 @@ internal static class SceneryLod
             }
         }
 
-        return MapObjectsView.RegionTiles;
+        // Large wetland stands otherwise keep distant copies in the nearest plant's LOD (ADR-846).
+        return name switch
+        {
+            "obstacle_curtain_willow_mesh" or "obstacle_bald_cypress_mesh" or
+            "obstacle_willow_stool_mesh" or "obstacle_red_mangrove_mesh" => 8,
+            _ => MapObjectsView.RegionTiles,
+        };
     }
 
     // Effective model-space side at travel, corrected for Godot measuring to the closest
