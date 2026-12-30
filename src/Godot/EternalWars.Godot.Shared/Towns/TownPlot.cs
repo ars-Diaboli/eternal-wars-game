@@ -121,7 +121,8 @@ internal sealed class TownPlot
         Aabb bounds;
         if (LoadModel(townType, info) is { } model)
         {
-            foreach (var mesh in Meshes(model).OfType<MeshInstance3D>())
+            var meshes = Meshes(model).OfType<MeshInstance3D>().ToArray();
+            foreach (var mesh in meshes)
             {
                 // Let the imported LODs simplify subpixel trim on the rear terraces.
                 // Keep the full mesh available when the camera moves in.
@@ -155,6 +156,7 @@ internal sealed class TownPlot
             _look = model;
             Marker.AddChild(model);
             bounds = BoundsOf(model);
+            foreach (var mesh in meshes) dressing.Shadows.Attach(mesh);
         }
         else if (_model is not null)
         {
@@ -363,7 +365,7 @@ internal sealed class TownPlot
         look.FindChildren("*", nameof(GeometryInstance3D), recursive: true, owned: false)
             .Prepend(look)
             .OfType<GeometryInstance3D>()
-            .Where(g => g is MeshInstance3D or CsgShape3D);
+            .Where(g => (g is MeshInstance3D or CsgShape3D) && g.CastShadow != GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
 
     private void Clear()
     {
@@ -430,7 +432,7 @@ internal sealed class TownPlot
         Aabb? bounds = null;
         foreach (var visual in look.FindChildren("*", nameof(VisualInstance3D), recursive: true, owned: false).OfType<VisualInstance3D>().Prepend(look as VisualInstance3D).OfType<VisualInstance3D>())
         {
-            if (visual is Light3D)
+            if (visual is Light3D or GeometryInstance3D { CastShadow: GeometryInstance3D.ShadowCastingSetting.ShadowsOnly })
             {
                 continue;
             }

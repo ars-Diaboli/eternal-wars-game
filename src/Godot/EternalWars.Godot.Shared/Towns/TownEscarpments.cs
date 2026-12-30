@@ -10,7 +10,6 @@ namespace EternalWars.Godot.Shared.Towns;
 /// </summary>
 internal sealed class TownEscarpments(string town, TownLanes lanes)
 {
-    private const int Sides = 8;
     private readonly List<Vector3> _points = new(160000);
     private readonly List<Color> _colours = new(160000);
     private readonly List<int> _indices = new(840000);
@@ -138,10 +137,15 @@ internal sealed class TownEscarpments(string town, TownLanes lanes)
         float exposure = Mathf.Lerp(.64f, 1, distance);
         ReadOnlySpan<float> levels = [0, .17f, seam - .04f, seam, seam + .04f, .8f, .91f, 1];
         ReadOnlySpan<float> profile = [1.32f, 1.05f, 1, .84f, .98f, .89f, 1.02f, .81f];
+        // Keep all eight rings and the cap. A few pixels of talus need fewer
+        // facets around each ring than the large pillars. Fix the profile at
+        // the 1440p hero shot so the columns never pop during a turn or zoom.
+        float pixels = radius * 2687 / (171 - centre.Z);
+        int sides = pixels switch { < 4 => 4, < 9 => 5, < 14 => 6, _ => 8 };
         int start = _points.Count;
-        for (int i = 0; i < Sides; i++)
+        for (int i = 0; i < sides; i++)
         {
-            float angle = turn + i * Mathf.Tau / Sides;
+            float angle = turn + i * Mathf.Tau / sides;
             float dx = Mathf.Cos(angle), dz = Mathf.Sin(angle);
             var ray = new Vector3(dx, 0, dz * _stone.Aspect).Rotated(Vector3.Up, dip);
             float joint = .74f + Sample(seed, i + 37) * .36f;
@@ -163,13 +167,13 @@ internal sealed class TownEscarpments(string town, TownLanes lanes)
             }
 
             // The ring winds clockwise in the XZ plane.
-            int next = start + (i + 1) % Sides * levels.Length;
+            int next = start + (i + 1) % sides * levels.Length;
             for (int j = 0; j < levels.Length - 1; j++)
             {
                 Face(first + j, next + j, first + j + 1);
                 Face(first + j + 1, next + j, next + j + 1);
             }
-            Face(first + levels.Length - 1, next + levels.Length - 1, start + levels.Length * Sides);
+            Face(first + levels.Length - 1, next + levels.Length - 1, start + levels.Length * sides);
         }
 
         _points.Add(centre + lean + Vector3.Up * height * (quartz ? 1.09f : 1.015f));

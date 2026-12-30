@@ -6,7 +6,7 @@ namespace EternalWars.Godot.Shared.Towns;
 /// <summary>
 /// Four mountain ranges around the town's orbit pivot, covering both returns at +/-25 degrees.
 /// At 1440p allow 245k triangles total for the 2560 x ~500 px backdrop. Forests trade
-/// six rows per slope for up to 10,200 distant crowns. One opaque surface without shadows.
+/// six rows per slope for up to 10,200 distant crowns. Opaque, unshadowed patches share one material.
 /// </summary>
 internal static class TownRidges
 {
@@ -47,6 +47,7 @@ internal static class TownRidges
         var vertices = new List<Vector3>(terrain + crowns * 8);
         var uvs = new List<Vector2>(vertices.Capacity);
         var indices = new List<int>(6 * Layers * Columns * rows + crowns * 18);
+        var reduced = new List<int>(indices.Capacity * 2 / 3);
         for (int layer = 0; layer < Layers; layer++)
         {
             int start = vertices.Count;
@@ -88,20 +89,16 @@ internal static class TownRidges
                 }
             }
 
+            int canopyStart = indices.Count;
+            var keep = new bool[(Columns + 1) * (rows + 1)];
             if (range.Trees > 0 && layer < Layers - 1)
             {
-                Canopy(range, town == TownIds.Haven, layer, rows, start, vertices, uvs, indices);
+                Canopy(range, town == TownIds.Haven, layer, rows, start, vertices, uvs, indices, keep);
             }
+            ReduceSlopes(vertices, start, rows, keep, reduced);
+            for (int i = canopyStart; i < indices.Count; i++) reduced.Add(indices[i]);
         }
 
-        using var mesh = new ArrayMesh();
-        using var arrays = new global::Godot.Collections.Array();
-        arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex] = vertices.ToArray();
-        arrays[(int)Mesh.ArrayType.Normal] = Normals(vertices, indices);
-        arrays[(int)Mesh.ArrayType.TexUV] = uvs.ToArray();
-        arrays[(int)Mesh.ArrayType.Index] = indices.ToArray();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         using var mat = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/town_ridge.gdshader") };
         mat.SetShaderParameter("stone", new Color(range.Stone));
         mat.SetShaderParameter("cover", new Color(range.Cover));
@@ -118,11 +115,147 @@ internal static class TownRidges
         mat.SetShaderParameter("terracing", range.Terraces);
         mat.SetShaderParameter("snowline", town == TownIds.Haven ? 114f : town == TownIds.Academy ? 44f : 400f);
         mat.SetShaderParameter("cliff", GD.Load<Texture2D>("res://shared/textures/terrain/cliff.png"));
-        layout.AddChild(new MeshInstance3D
+        // Retained vertices still receive light from the full-resolution slopes.
+        Patches(layout, mat, vertices, Normals(vertices, indices), uvs, reduced);
+    }
+
+    // Thin only the radial samples. Keep every angular sample, the foot, the
+    // last four summit bands, and any earlier high points or sharp folds.
+    private static void ReduceSlopes(List<Vector3> vertices, int start, int rows, bool[] keep, List<int> reduced)
+    {
+        int stride = rows + 1;
+        for (int i = 0; i <= Columns; i++)
         {
-            Name = "DistantRidges", Mesh = mesh, MaterialOverride = mat,
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
-        });
+            int column = i * stride;
+            int first = start + column;
+            float crest = vertices[first + rows].Y;
+            for (int j = 1; j <= rows; j++)
+            {
+                if (j == 1 || j >= rows - 4 || vertices[first + j].Y >= crest - 4)
+                    keep[column + j] = true;
+            }
+
+            // Tighten the sampling on the upper shoulder. Test the full 3D
+            // chord so that a lateral fold in a snowfield also forces a split.
+            for (int j = 1; j < rows - 4;)
+            {
+                bool lower = j < rows * .6f;
+                float tolerance = lower ? 1.5f : .85f;
+                int next = j + (lower ? 4 : 2);
+                for (int k = j + 1; k < next; k++)
+                    if (keep[column + k]) next = k;
+                while (!FitsSlope(vertices, first + j, first + next, tolerance)) next--;
+                keep[column + next] = true;
+                j = next;
+            }
+        }
+
+        // Both neighbouring strips use the same samples on a shared edge.
+        // Advancing the nearer interval midpoint keeps tree-root edges intact
+        // and recovers the original diagonal wherever the two steps match.
+        for (int i = 0; i < Columns; i++)
+        {
+            int left = i * stride, right = left + stride;
+            int a = 0, b = 0;
+            while (a < rows || b < rows)
+            {
+                int na = a + 1, nb = b + 1;
+                while (na < rows && !keep[left + na]) na++;
+                while (nb < rows && !keep[right + nb]) nb++;
+                if (b + nb <= a + na)
+                {
+                    Triangle(reduced, start + left + a, start + right + nb, start + right + b);
+                    b = nb;
+                }
+                else
+                {
+                    Triangle(reduced, start + left + a, start + left + na, start + right + b);
+                    a = na;
+                }
+            }
+        }
+    }
+
+    private static bool FitsSlope(List<Vector3> vertices, int start, int end, float tolerance)
+    {
+        for (int i = start + 1; i < end; i++)
+        {
+            var chord = vertices[start].Lerp(vertices[end], (i - start) / (float)(end - start));
+            if (chord.DistanceSquaredTo(vertices[i]) > tolerance * tolerance) return false;
+        }
+        return true;
+    }
+
+    // The full semicircle's bounds always intersect the frustum. Split it into 100 m depth bands,
+    // with side patches starting just outside the default 16:9 view (roughly .48 m
+    // of half-width per metre from the camera at Z=171). The inner cuts also help
+    // when turning or zooming. These are batch boundaries only; the engine culls
+    // the real bounds of every patch for the current camera and aspect ratio.
+    private static void Patches(Node3D layout, Material material, List<Vector3> vertices,
+        Vector3[] normals, List<Vector2> uvs, List<int> indices)
+    {
+        var patches = new Dictionary<(int Band, int Column), List<int>>();
+        for (int i = 0; i < indices.Count; i += 3)
+        {
+            int a = indices[i], b = indices[i + 1], c = indices[i + 2];
+            var p = vertices[a];
+            var q = vertices[b];
+            var r = vertices[c];
+            int band = (int)(-Mathf.Min(p.Z, Mathf.Min(q.Z, r.Z)) / 100);
+            float edge = 88 + 48 * (band + 1);
+            float left = Mathf.Min(p.X, Mathf.Min(q.X, r.X)) - 3;
+            float right = Mathf.Max(p.X, Mathf.Max(q.X, r.X)) - 3;
+            int column = left > edge ? 2 : right < -edge ? -2
+                : left > edge * .5f ? 1 : right < -edge * .5f ? -1 : 0;
+            if (!patches.TryGetValue((band, column), out var patch))
+            {
+                patches[(band, column)] = patch = [];
+            }
+            Triangle(patch, a, b, c);
+        }
+
+        // Remap each patch to local indices. A shared vertex gets its exact original
+        // position and normal on both sides, including contributions across the cut.
+        var root = new Node3D { Name = "DistantRidges" };
+        layout.AddChild(root);
+        var local = new int[vertices.Count];
+        var positions = new List<Vector3>();
+        var directions = new List<Vector3>();
+        var coords = new List<Vector2>();
+        foreach (var patch in patches.Values)
+        {
+            positions.Clear();
+            directions.Clear();
+            coords.Clear();
+            var elements = new int[patch.Count];
+            for (int i = 0; i < patch.Count; i++)
+            {
+                int v = patch[i];
+                if (local[v] == 0)
+                {
+                    positions.Add(vertices[v]);
+                    directions.Add(normals[v]);
+                    coords.Add(uvs[v]);
+                    local[v] = positions.Count;
+                }
+                elements[i] = local[v] - 1;
+            }
+            foreach (int v in patch) local[v] = 0;
+
+            using var mesh = new ArrayMesh();
+            using var arrays = new global::Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex] = positions.ToArray();
+            arrays[(int)Mesh.ArrayType.Normal] = directions.ToArray();
+            arrays[(int)Mesh.ArrayType.TexUV] = coords.ToArray();
+            arrays[(int)Mesh.ArrayType.Index] = elements;
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            root.AddChild(new MeshInstance3D
+            {
+                Mesh = mesh, MaterialOverride = material,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+            });
+        }
     }
 
     // The asymmetric passes and headlands are composed from the hero view. Smaller
@@ -197,7 +330,7 @@ internal static class TownRidges
     }
 
     private static void Canopy(Range range, bool spruce, int layer, int rows, int start,
-        List<Vector3> vertices, List<Vector2> uvs, List<int> indices)
+        List<Vector3> vertices, List<Vector2> uvs, List<int> indices, bool[] keep)
     {
         for (int i = 0; i < Columns; i++)
         {
@@ -211,6 +344,7 @@ internal static class TownRidges
                 float n = Hash(i + k, layer + 23);
                 var root = vertices[p].Lerp(vertices[p + rows + 1], n * .82f);
                 if (root.Y < 1f || spruce && root.Y > 92f) continue;
+                keep[p - start] = keep[p - start + rows + 1] = true;
                 float h = (5 + 6 * n + 2 * stand) * (1f - .19f * layer);
                 float w = h * (spruce ? .23f : .45f);
                 int a = vertices.Count;

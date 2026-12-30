@@ -151,14 +151,35 @@ For the full-size upgraded views, set `Resolution = '2560x1440'` on the
 The frame probe counts the whole scene including the ground, houses, trees, outcrops,
 depth and shadow passes. It has a separate limit of 4 million submitted triangles.
 
-On the 150 m frontage with atmosphere and all upgrades, both 1440p runs passed
-the count and memory checks on a Radeon RX 7900 XT at High with Direct3D 12.
-Across 56 town samples including transitions, separate peaks were 3,915,970
-submitted triangles, 722 draws and 2,752 MB. GPU time reached 6.7 ms.
-CPU time exceeded 16.7 ms in 37 samples. Measure frame pacing outside movie
+The ground is divided into bands with independent flanks. Flat cells use fewer
+triangles, retaining the survey for placement and shared edges for lighting.
+Mountain batches preserve the ridgeline and tree anchors. The smallest rock
+columns use fewer sides. Buildings keep their imported display meshes and zoom
+levels. A separate caster uses the fixed sun direction to omit back faces and
+fully hidden triangles. Buildings in reach of local shadow lights keep their
+original casters.
+
+Both 1440p budget runs passed the count and memory checks on a Radeon RX 7900 XT
+at High with Direct3D 12, 150 m frontage, atmosphere and all upgrades. The table
+gives the largest sampled frame per town in `game-town-budget` (**Keep less**).
+
+| Town | Submitted triangles |
+| --- | ---: |
+| Haven | 2,483,497 |
+| Sylvan | 2,354,402 |
+| Academy | 2,459,284 |
+| Necropolis | 2,417,791 |
+| Inferno | 2,727,631 |
+| Dungeon | 2,595,044 |
+| Stronghold | 2,260,393 |
+| Bestiary | 2,187,547 |
+
+Across 56 town samples including transitions, separate peaks were 2,727,631
+submitted triangles, 651 draws and 2,865 MB. GPU time reached 6.6 ms.
+CPU time exceeded 16.7 ms in 53 samples. Measure frame pacing outside movie
 capture before drawing conclusions about 60 fps.
 
-With **Keep less**, the slowest switch took 1.59 s and exceeded the one-second target.
-The second circuit took 663.7–848.9 ms per town.
-With **Auto**, the slowest switch took 0.75 s within the one-second target.
-The second circuit took 1.5–5.5 ms per town.
+Both modes exceeded the one-second opening target during capture.
+With **Keep less**, the slowest switch took 2.66 s and the second circuit
+took 1.70–1.93 s per town. With **Auto**, the slowest switch took 1.68 s
+and the second circuit took 4.6–9.6 ms per town.

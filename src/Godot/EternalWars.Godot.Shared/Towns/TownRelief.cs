@@ -11,10 +11,10 @@ namespace EternalWars.Godot.Shared.Towns;
 internal sealed class TownRelief
 {
     private const int Columns = 450, Rows = 413, Stride = Columns + 1;
-    private const float Step = 1.6f, Left = -357, Back = -560;
+    private const float Step = 1.6f, Left = -357, Back = -560, HeroZ = 171;
     private readonly float[] _heights = new float[Stride * (Rows + 1)];
 
-    // Match the diagonal used by the index buffer so even small tufts touch the slope.
+    // Keep the full survey for placement, even where flat ground needs fewer triangles.
     internal float Height(float x, float z)
     {
         float a = (x - Left) / Step, b = (z - Back) / Step;
@@ -209,16 +209,38 @@ internal sealed class TownRelief
 
     private void Attach(Node3D layout, Material material)
     {
-        var points = new Vector3[_heights.Length];
+        // Fit one central strip to the widest part of each band in the 16:9
+        // hero shot. The half-width grows by tan(15°) * 16/9 * cos(6°) per
+        // metre, plus just over 2 m for camera height. Keep both flanks as
+        // independent meshes for turns and wider displays. Never clip terrain.
+        const int band = 18;
+        var floor = new Node3D { Name = "ValleyFloor" };
+        layout.AddChild(floor);
+        for (int j = 0; j < Rows; j += band)
+        {
+            int depth = Math.Min(band, Rows - j);
+            float halfWidth = .475f * (HeroZ - (Back + j * Step)) + 3;
+            int flank = Math.Max(0, (int)(Columns / 2 - halfWidth / Step)) & ~1;
+            Tile(floor, material, flank, j, Columns - 2 * flank, depth);
+            if (flank == 0) continue;
+            Tile(floor, material, 0, j, flank, depth);
+            Tile(floor, material, Columns - flank, j, flank, depth);
+        }
+    }
+
+    private void Tile(Node3D floor, Material material, int left, int back, int width, int depth)
+    {
+        int stride = width + 1;
+        var points = new Vector3[stride * (depth + 1)];
         var normals = new Vector3[points.Length];
         var shade = new Color[points.Length];
-        var indices = new int[Columns * Rows * 6];
-        int offset = 0;
-        for (int j = 0; j <= Rows; j++)
-        for (int i = 0; i <= Columns; i++)
+        int vertex = 0;
+        for (int j = back; j <= back + depth; j++)
+        for (int i = left; i <= left + width; i++)
         {
+            // Sample across tile boundaries so shared vertices have identical lighting.
             int k = j * Stride + i;
-            points[k] = new Vector3(Left + i * Step, _heights[k], Back + j * Step);
+            points[vertex] = new Vector3(Left + i * Step, _heights[k], Back + j * Step);
             float occlusion = 0;
             if (i >= 12 && i <= Columns - 12 && j >= 12 && j <= Rows - 12)
             {
@@ -227,17 +249,10 @@ internal sealed class TownRelief
                 float basin = .86f * Enclosure(k, 2) + Enclosure(k, 5) + .82f * Enclosure(k, 12);
                 occlusion = Mathf.Min(.41f, .14f * basin);
             }
-            shade[k] = new Color(1 - occlusion, 1 - .86f * occlusion, 1 - .7f * occlusion);
+            shade[vertex] = new Color(1 - occlusion, 1 - .86f * occlusion, 1 - .7f * occlusion);
             var dx = _heights[i == 0 ? k : k - 1] - _heights[i == Columns ? k : k + 1];
             var dz = _heights[j == 0 ? k : k - Stride] - _heights[j == Rows ? k : k + Stride];
-            normals[k] = new Vector3(dx, 2 * Step, dz).Normalized();
-            if (i == Columns || j == Rows) continue;
-            indices[offset++] = k;
-            indices[offset++] = k + 1;
-            indices[offset++] = k + Stride + 1;
-            indices[offset++] = k;
-            indices[offset++] = k + Stride + 1;
-            indices[offset++] = k + Stride;
+            normals[vertex++] = new Vector3(dx, 2 * Step, dz).Normalized();
         }
         using var mesh = new ArrayMesh();
         using var arrays = new global::Godot.Collections.Array();
@@ -245,13 +260,90 @@ internal sealed class TownRelief
         arrays[(int)Mesh.ArrayType.Vertex] = points;
         arrays[(int)Mesh.ArrayType.Normal] = normals;
         arrays[(int)Mesh.ArrayType.Color] = shade;
-        arrays[(int)Mesh.ArrayType.Index] = indices;
+        arrays[(int)Mesh.ArrayType.Index] = Triangulate(width, depth, points, normals, shade);
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-        layout.AddChild(new MeshInstance3D
+        floor.AddChild(new MeshInstance3D
         {
-            Name = "ValleyFloor", Mesh = mesh, MaterialOverride = material,
+            Mesh = mesh, MaterialOverride = material,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         });
+    }
+
+    // Test a 2 x 2 block against the two triangles on its original diagonal.
+    // Test the four edge midpoints and centre against tighter tolerances near
+    // the street. The height tolerance is about 0.8 pixels at 1440p
+    // in the hero view. The mesh stays fixed as the camera moves.
+    private static int[] Triangulate(int width, int depth, Vector3[] points, Vector3[] normals, Color[] shade)
+    {
+        int stride = width + 1;
+        var coarse = new bool[points.Length];
+        for (int j = 0; j + 2 <= depth; j += 2)
+        {
+            float z = points[j * stride].Z;
+            float rear = Mathf.Clamp(-z / 480f, 0, 1);
+            float heightError = .00029f * Mathf.Min(660, HeroZ - z);
+            float shadeError = .014f * (1 + rear);
+            float normalError = .03f * (1 + rear);
+            bool Flat(int k, int d) =>
+                Mathf.Abs(points[k].Y - .5f * (points[k - d].Y + points[k + d].Y)) <= heightError
+                && Mathf.Abs(shade[k].R - .5f * (shade[k - d].R + shade[k + d].R)) <= shadeError
+                && (normals[k] - .5f * (normals[k - d] + normals[k + d])).LengthSquared() <= normalError * normalError;
+
+            for (int i = 0; i + 2 <= width; i += 2)
+            {
+                int k = j * stride + i;
+                coarse[k] = Flat(k + stride + 1, stride + 1)
+                    && Flat(k + 1, 1) && Flat(k + 2 * stride + 1, 1)
+                    && Flat(k + stride, stride) && Flat(k + stride + 2, stride);
+            }
+        }
+
+        var indices = new int[width * depth * 6];
+        int count = 0;
+        for (int j = 0; j < depth; j++)
+        for (int i = 0; i < width; i++)
+        {
+            int k = j * stride + i;
+            if (!coarse[(j & ~1) * stride + (i & ~1)])
+            {
+                Face(k, k + 1, k + stride + 1);
+                Face(k, k + stride + 1, k + stride);
+            }
+            else if (coarse[k])
+            {
+                // Retain every boundary sample against a fine block or another
+                // tile. The same edge therefore has identical vertices on both sides.
+                int far = k + 2 * stride + 2;
+                Half(k, k + 2, far, j == 0 || !coarse[k - 2 * stride], !coarse[k + 2]);
+                Half(far, k + 2 * stride, k, !coarse[k + 2 * stride], i == 0 || !coarse[k - 2]);
+            }
+        }
+        Array.Resize(ref indices, count);
+        return indices;
+
+        void Face(int a, int b, int c)
+        {
+            indices[count++] = a;
+            indices[count++] = b;
+            indices[count++] = c;
+        }
+
+        void Half(int a, int b, int c, bool splitFirst, bool splitSecond)
+        {
+            if (splitFirst)
+            {
+                int mid = (a + b) / 2;
+                Face(a, mid, c);
+                a = mid;
+            }
+            if (splitSecond)
+            {
+                int mid = (b + c) / 2;
+                Face(a, b, mid);
+                b = mid;
+            }
+            Face(a, b, c);
+        }
     }
 
     // Cancel a constant incline in each opposing pair, keeping the shelter of

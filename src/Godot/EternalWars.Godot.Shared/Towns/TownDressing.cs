@@ -35,6 +35,7 @@ internal sealed class TownDressing
     {
         _townType = townType;
         Finishes = new TownFinishes(layout, townType);
+        Shadows = new TownShadows(layout);
         _look = SiegeLook.Of(townType);
         TownWoodland.Dress(layout, townType, _houses);
         TownApproach.Dress(layout, townType);
@@ -57,6 +58,7 @@ internal sealed class TownDressing
     }
 
     public TownFinishes Finishes { get; }
+    public TownShadows Shadows { get; }
 
     // Keep a layout's own horizon and ground when the town sky is unavailable.
     public void Landscape(Node3D layout)
