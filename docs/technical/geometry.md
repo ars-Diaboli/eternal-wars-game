@@ -645,6 +645,12 @@ output resolution, perspective, nearest wind-expanded depth, model scale and sun
 on level ground. Select a shared reduction below 0.45 px and restore finer detail at
 0.5 px. Close and cinematic views use the ordinary tree mesh throughout.
 
+Measure card errors from the leaf vertices already read for the first wind fit.
+Keep one source surface snapshot per fitted model on that map level. Build shadow
+variants on demand from private copies so changing one index buffer or wood LOD
+cannot affect later variants. Release the snapshot and card data with the level.
+The wide-bounds comparison skips fitting and measures leaves on first use.
+
 Use `--geometry-full-leaf-shadows` to [compare leaf detail](../papers/geometry-shadow-culling-2026-12-20.md#screen-space-leaf-shadows)
 with the same wood and batches. For ordinary tree casting use `--geometry-full-tree-shadows`
 with the same map, camera and sun. This keeps per-copy culling and the close tree groups active.

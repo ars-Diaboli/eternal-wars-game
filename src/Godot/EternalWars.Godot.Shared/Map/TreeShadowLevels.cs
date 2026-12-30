@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Presentation;
 using Godot;
+using SurfaceArray = Godot.Collections.Array;
 
 namespace EternalWars.Godot.Shared.Map;
 
@@ -7,6 +8,7 @@ namespace EternalWars.Godot.Shared.Map;
 internal sealed class TreeShadowLevels(ArrayMesh source)
 {
     private readonly Dictionary<(int Wood, int Leaves), (ArrayMesh Mesh, int Triangles)> _levels = [];
+    private SurfaceArray? _surfaces;
     private LeafShadowLod? _cards;
     private TreeWindBounds? _bounds;
     private ShaderMaterial? _woodDepth;
@@ -19,6 +21,7 @@ internal sealed class TreeShadowLevels(ArrayMesh source)
     {
         level = Math.Min(level, _available);
         if (level == 0) return default;
+        // The wide-bounds comparison skips the wind fit.
         if (!_measured && budget > 0)
         {
             _measured = true;
@@ -27,8 +30,8 @@ internal sealed class TreeShadowLevels(ArrayMesh source)
         leafLevel = _cards?.Select(budget, leafLevel) ?? 0;
         if (_levels.TryGetValue((level, leafLevel), out var cached)) return cached;
 
-        // Keep all vertex streams and change only the private shadow mesh.
-        using var surfaces = source.Get("_surfaces").AsGodotArray();
+        // Each variant edits nested dictionaries and wood LODs. Never edit the shared snapshot.
+        using var surfaces = _surfaces?.Duplicate(deep: true) ?? source.Get("_surfaces").AsGodotArray();
         using var wood = surfaces[0].AsGodotDictionary();
         if (source.HasMeta(SceneryLod.ShadowWood))
         {
@@ -133,6 +136,8 @@ internal sealed class TreeShadowLevels(ArrayMesh source)
         {
             _fitted = true;
             _bounds = MeasureWind();
+            // Read back the source once during fitting, before a pan requests a new variant.
+            if (!LaunchArguments.FullLeafShadows) _surfaces = source.Get("_surfaces").AsGodotArray();
         }
 
         if (_bounds is null) return box;
@@ -162,6 +167,11 @@ internal sealed class TreeShadowLevels(ArrayMesh source)
             var height = material.GetShaderParameter("sway_height").AsSingle();
             var sway = material.GetShaderParameter("sway").AsSingle();
             foreach (var vertex in positions) bounds.Include(Point(vertex), baseY, height, sway);
+            if (i == 1 && !_measured && !LaunchArguments.FullLeafShadows)
+            {
+                _measured = true;
+                _cards = MeasureCards(arrays, positions, material, baseY, height);
+            }
         }
 
         return bounds;
@@ -169,26 +179,32 @@ internal sealed class TreeShadowLevels(ArrayMesh source)
 
     private LeafShadowLod? MeasureCards()
     {
-        if (source.SurfaceGetPrimitiveType(1) != Mesh.PrimitiveType.Triangles || source.SurfaceGetArrayIndexLen(1) <= 0) return null;
         using var arrays = source.SurfaceGetArrays(1);
-        if (arrays[(int)Mesh.ArrayType.TexUV].VariantType != Variant.Type.PackedVector2Array) return null;
         var material = (ShaderMaterial)source.SurfaceGetMaterial(1);
+        return MeasureCards(arrays, arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array(), material,
+            material.GetShaderParameter("sway_base").AsSingle(), material.GetShaderParameter("sway_height").AsSingle());
+    }
+
+    private LeafShadowLod? MeasureCards(SurfaceArray arrays, Vector3[] positions, ShaderMaterial material, float baseY, float height)
+    {
+        if (source.SurfaceGetPrimitiveType(1) != Mesh.PrimitiveType.Triangles || source.SurfaceGetArrayIndexLen(1) <= 0) return null;
+        if (arrays[(int)Mesh.ArrayType.TexUV].VariantType != Variant.Type.PackedVector2Array) return null;
         if (material.GetShaderParameter("use_vertex_colour").AsBool() &&
             arrays[(int)Mesh.ArrayType.Color].VariantType == Variant.Type.PackedColorArray &&
             arrays[(int)Mesh.ArrayType.Color].AsColorArray().Any(colour => colour.A != 1f)) return null;
-        var positions = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
         var uv = arrays[(int)Mesh.ArrayType.TexUV].AsVector2Array();
         var indices = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
         return new LeafShadowLod(
             Array.ConvertAll(positions, static p => new System.Numerics.Vector3(p.X, p.Y, p.Z)),
             Array.ConvertAll(uv, static p => new System.Numerics.Vector2(p.X, p.Y)), indices,
-            material.GetShaderParameter("sway_base").AsSingle(), material.GetShaderParameter("sway_height").AsSingle(),
-            Foliage.WindReach(source, null, out _));
+            baseY, height, Foliage.WindReach(source, null, out _));
     }
 
     public void Release()
     {
         foreach (var level in _levels.Values) level.Mesh.Dispose();
+        _surfaces?.Dispose();
+        _cards = null;
         _leafDepth?.Dispose();
         _woodDepth?.Dispose();
     }
