@@ -253,9 +253,42 @@ def relief(xyz, normals, faces, finish, color):
     color *= (1.-.91*strength*np.minimum(shade,.79))[:,None]
 
 
-def sculpt(data):
+def portrait_details(m):
+    """Refine the silhouette and paint after fitting, on either skin density."""
+    import art_depths
+    import art_flux
+    import art_forest
+    import art_marsh
+    import art_tower
+    import art_wild
+
+    for group in (art_forest, art_tower, art_depths, art_marsh, art_flux, art_wild):
+        if m.name in group.NAMES:
+            start = m.xyz.copy()
+            group.fit(m)
+            np.clip(m.color, 0., 1., out=m.color)
+            if not np.array_equal(start, m.xyz):
+                # Fused feet use the bottom 13 mm in rig units for motion
+                # sampling. Fade ankle changes out above each resting sole.
+                free = np.ones(len(start))
+                if m.name in ('shadow-horror', 'orc', 'ice-elemental', 'earth-elemental',
+                              'void-elemental', 'energy-elemental'):
+                    owner = m.joints[np.arange(len(start)), m.weights.argmax(axis=1)]
+                    for side in ('Shin_L', 'Shin_R'):
+                        leg = owner == list(m.bones).index(side)
+                        y = start[leg, 1]
+                        free[leg] = ramp(y-y.min(), .016, .092)
+                        m.xyz[leg] = start[leg]+(m.xyz[leg]-start[leg])*free[leg, None]
+                preserve_winding(start, m.xyz, m.faces, free)
+                m.points[:] = m.xyz * m.scale
+                rotate_normals(start, m.points.astype(float) / m.scale, m.normal, m.faces)
+            return
+
+
+def sculpt(data, *, guard=False):
     """Finish each reduced mesh once. Keep the rig and motion tracks intact."""
     import json
+    from types import SimpleNamespace
     from struct import unpack_from
     from glb import Buffer
     import clearance
@@ -323,6 +356,10 @@ def sculpt(data):
         points[:] = xyz*scale
         rotate_normals(start, points.astype(float)/scale, normal, faces)
     np.clip(color,0.,1.,out=color)
+    portrait_details(SimpleNamespace(
+        name=name, guard=guard, bones=bones, points=points, scale=scale,
+        xyz=points.astype(float)/scale, normal=normal, color=color, uv=uv,
+        joints=joints, weights=weights, faces=faces))
     if not all(np.isfinite(s).all() for s in (points,normal,color)):
         raise ValueError(f'{name} has non-finite sculpt data')
     buf.accessors[attrs['POSITION']].update(min=points.min(0).tolist(),max=points.max(0).tolist())

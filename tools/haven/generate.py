@@ -71,7 +71,7 @@ def build(job):
     detailed = scratch / f'{key}.detail.glb'
     detailed.write_bytes(fit_skeleton(export(close, dict(size=size, clips=[]))))
     data, triangles = guard(detailed)
-    (scratch / f'{key}.glb').write_bytes(sculpt(data))
+    (scratch / f'{key}.glb').write_bytes(sculpt(data, guard=True))
     combat, count = reduce_skin(detailed, 'combat')
     detailed.write_bytes(sculpt(combat))
     return triangles, count, len(m.joints), max(p[1] for p in close.xyz) * close.metres

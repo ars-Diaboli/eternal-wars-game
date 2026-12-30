@@ -13,6 +13,20 @@ from test_human_rig import header
 
 
 class PortraitTests(unittest.TestCase):
+    def test_portrait_detail_groups_have_distinct_catalogue_entries(self):
+        import art_depths
+        import art_flux
+        import art_forest
+        import art_marsh
+        import art_tower
+        import art_wild
+        known = set(BUILDS) | set(FRAMES)
+        seen = set()
+        for group in (art_forest, art_tower, art_depths, art_marsh, art_flux, art_wild):
+            self.assertFalse(group.NAMES - known)
+            self.assertFalse(group.NAMES & seen)
+            seen.update(group.NAMES)
+
     def test_heads_have_one_builder(self):
         self.assertFalse(HUMAN & KINDRED)
         self.assertEqual(HUMAN | KINDRED, set(BUILDS))

@@ -266,6 +266,13 @@ void portrait_finish(float id, int field, vec3 p, vec3 paint, float rim, vec3 ra
         }
         float sheen = pow(max(0.,1.-abs(ray.y-.36+.5*relief)),6.);
         reflected = sqrt(base)*(.115*rim+.051*sheen);
+        // Keep grazing highlights from tracing a hard white line along
+        // the manticores' manes, Mammoth coat and Jungle Terror spine.
+        if (hair && (id == 100. || id == 101. || id == 202. || id == 206.)) {
+            rough = .86+.36*wear;
+            spec = .09;
+            reflected *= .62;
+        }
         if (plume && (id == 72. || id == 73.)) {
             float ember = smoothstep(.3,1.,p.y+.86*grain);
             base *= vec3(.96,.69,.65);
@@ -369,6 +376,8 @@ void portrait_finish(float id, int field, vec3 p, vec3 paint, float rim, vec3 ra
         if (id == 29. && field == 2) base = mix(vec3(1.,.072,.004),vec3(1.,.65,.13),core);
         if (id == 74. || id == 75.) {
             base = mix(vec3(.72,.36,.076),vec3(1.,.87,.67),.4+.55*core+.75*detail.r);
+            // Preserve the Wisp's darker pearl shell beneath the gold orbits.
+            if (id == 74.) base *= clamp(.18 + 2.45 * paint.r, .22, 1.);
         }
         reflected = base*(.48+.85*rim+.9*core+1.17*grain)*glow;
         if (id == 74. || id == 75.) reflected *= .65+.32*core;

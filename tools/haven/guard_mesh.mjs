@@ -41,10 +41,10 @@ function attachmentScale(name, kind, paint, span) {
         case 'efreet': case 'gnoll':
             if (kind === 'Censer') return 3.5;
             break;
-        case 'naga-queen':
+        case 'naga': case 'naga-queen':
             if (kind === 'Sword') return 2;
             break;
-        case 'bone-dragon': case 'lich-dragon':
+        case 'bone-dragon': case 'lich-dragon': case 'ghost-dragon':
             if (kind === 'Primary' && paint === 8 && span > .55) return 2.45;
             if (kind === 'Hoof' || kind === 'Toe') return 2;
             break;
@@ -52,8 +52,28 @@ function attachmentScale(name, kind, paint, span) {
             if (kind === 'Tail') return 3;
             break;
         case 'medusa': case 'putrid-medusa':
+        case 'hunter': case 'arcane-archer':
             if (kind === 'Body' && paint === 6) return 4;
             if (kind === 'Nock') return 1.8;
+            break;
+        case 'manticore': case 'scorpicore':
+            if (kind === 'Tail' || kind === 'Sting') return 3;
+            if (kind === 'Fan' && paint === 9) return 1.35;
+            break;
+        case 'haspid': case 'royal-haspid':
+            if (kind === 'Pennon') return 6; // forked tongue
+            if (kind === 'Neck' || kind === 'Spine') return paint === 16 ? 1.65 : 1.25;
+            break;
+        case 'fury':
+            if (kind === 'Primary' || kind === 'Fan') return span > .24 ? 1.7 : 1.1;
+            break;
+        case 'mammoth':
+            if (paint === 0) return 4;
+            if (kind === 'Body' && paint === 4 && span > .35) return 1.4;
+            break;
+        case 'jungle-terror':
+            if (kind === 'Tail') return 2.4;
+            if (kind === 'Body' && span > .28) return 1.25;
             break;
         case 'dark-raider': case 'grim-raider':
             if (kind === 'Lance') return 2.4;
@@ -119,7 +139,7 @@ function metricPositions(lock) {
     }
     // Keep an actual end ring where each thin finger meets its separate
     // claw. Weight alone can leave a short gap on the far side of the wing.
-    if (tier === 'map' && ['bone-dragon', 'lich-dragon'].includes(scene.meshes[0].name)) {
+    if (tier === 'map' && ['bone-dragon', 'lich-dragon', 'ghost-dragon'].includes(scene.meshes[0].name)) {
         const distal = new Float32Array(count).fill(Infinity);
         for (let i = 0; i < count; ++i) {
             const j = root(i);
@@ -214,7 +234,7 @@ function reduce() {
     if (tier === 'combat') protectContacts(lock);
     const goal = tier === 'draft' ? Math.min(9950, faces.length / 3) : Math.floor(faces.length * 7 / 30);
     const metric = metricPositions(lock);
-    if (tier !== 'combat' && ['medusa', 'putrid-medusa'].includes(scene.meshes[0].name)) {
+    if (tier !== 'combat' && ['medusa', 'putrid-medusa', 'hunter', 'arcane-archer'].includes(scene.meshes[0].name)) {
         const string = scene.skins[0].joints.map(j => /^(Nock|Bow)_/.test(scene.nodes[j].name));
         for (let i = 0; i < count; ++i)
             if (string[joint[4*i]] && style(i) === 0) lock[i] = 1;

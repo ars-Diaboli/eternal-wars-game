@@ -69,6 +69,13 @@ collar, and blends the Footman, Marksman and Priest hems toward each
 advancing thigh. Preserve index order, UVs, bind transforms and animation
 tracks. Check both stride extremes from the front and side.
 
+Run the portrait detail pass on both reduced skins after fitting the clothing.
+The [forest](art_forest.py), [tower](art_tower.py), [depths](art_depths.py),
+[marsh](art_marsh.py), [elemental](art_flux.py) and [wild](art_wild.py)
+studies share the same rig coordinates. Use the guard flag for features that
+need extra width after reduction. Check the original portrait, a front and
+profile view, and the animated silhouette before refreshing the guard packs.
+
 Use the full generator when editing anatomy. The `--guards-only` command
 derives its mesh directly from the finished combat skin. Neither that
 command nor `--motion-only` should repeat the finishing pass.
