@@ -282,7 +282,15 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
         return refill;
     }
 
-    private MultiMeshInstance3D AddDraw(Mesh mesh, GeometryInstance3D.ShadowCastingSetting casting)
+    // Each close region has its own camera and caster history. It reads the same logical
+    // slots and wind atlas as the wide drawing, whose visibility switches independently.
+    public SceneryCasters CreateGrove(out MultiMeshInstance3D node)
+    {
+        node = AddDraw(owner.Multimesh.Mesh, GeometryInstance3D.ShadowCastingSetting.On, sibling: true);
+        return new SceneryCasters(node, view, winter, tree, wind);
+    }
+
+    private MultiMeshInstance3D AddDraw(Mesh mesh, GeometryInstance3D.ShadowCastingSetting casting, bool sibling = false)
     {
         MultiMeshInstance3D draw = owner is SceneryBatch && casting != GeometryInstance3D.ShadowCastingSetting.ShadowsOnly
             ? new SceneryBatch() : new MultiMeshInstance3D();
@@ -301,7 +309,13 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
         }
         if (winter && (casting != GeometryInstance3D.ShadowCastingSetting.ShadowsOnly || LaunchArguments.FullShadowMaterials))
             draw.SetInstanceShaderParameter("winter_batch", true);
-        owner.AddChild(draw);
+        if (sibling)
+        {
+            draw.Name = $"CloseTrees{draw.GetInstanceId()}";
+            draw.Visible = false;
+            owner.GetParent().AddChild(draw);
+        }
+        else owner.AddChild(draw);
         return draw;
     }
 
@@ -314,7 +328,7 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
         for (var i = 1; i < _draws.Count; i++) ReleaseDraw(_draws[i]);
     }
 
-    private static void ReleaseDraw(MultiMeshInstance3D draw)
+    internal static void ReleaseDraw(MultiMeshInstance3D draw)
     {
         var multi = draw.Multimesh;
         draw.Multimesh = null;

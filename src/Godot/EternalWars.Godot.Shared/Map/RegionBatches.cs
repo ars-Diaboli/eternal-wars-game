@@ -124,6 +124,11 @@ internal sealed class RegionBatches
             var tree = shadows is not null && finish is null && overlay is null ? TreeLevels(model) : null;
             var rise = key.Ground == Contact.Field ? 0.65f * MapSpace.TileSize : 0f;
             batch = new CellBatch(model, fitTiles.HasValue ? null : bounds, Changed, finish, guard, shadows, winter, tree, _wind, rise, site);
+            if (shadows is not null && fitTiles == MapObjectsView.RegionTiles &&
+                model.ResourceName.StartsWith("tree_", StringComparison.Ordinal))
+            {
+                batch.EnableCloseTrees();
+            }
             if (contact is Contact.Scenery or Contact.Field && fitTiles.HasValue && _camera is not null)
             {
                 _scenery.Add(batch);

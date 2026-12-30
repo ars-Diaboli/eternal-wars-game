@@ -24,7 +24,8 @@ public sealed class ShadowFrustum
     {
         _ready = planes.Length == _sides.Length && light.Y < -0.001f;
         // The four-cascade sun reaches its 24 m minimum range at 12 m from the focus.
-        Close = _ready && fourCascades && distance < 12f;
+        CloseTrees = _ready && distance < 12f;
+        Close = CloseTrees && fourCascades;
         TreeLod = _ready ? SelectTreeLod(distance) : 0;
         // Keep the close four-cascade partition. At travel and overview its
         // independent shadow draw can retain casters outside the colour pass.
@@ -52,6 +53,9 @@ public sealed class ShadowFrustum
     }
 
     internal bool Close { get; private set; }
+
+    /// <summary>Use small tree regions at close travel distances, including on the two-cascade preset.</summary>
+    public bool CloseTrees { get; private set; }
 
     /// <summary>A nonzero forward axis requests a separate front-to-back camera list for cutout trees (ADR-729).</summary>
     public Vector3 TreeForward { get; private set; }

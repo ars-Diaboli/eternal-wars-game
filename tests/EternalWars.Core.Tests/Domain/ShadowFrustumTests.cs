@@ -14,6 +14,48 @@ public class ShadowFrustumTests
     ];
 
     [Fact]
+    public void CloseTreeRegionsFollowTileBoundariesAndReusedSlots()
+    {
+        var trees = new TreeRegions();
+        trees.Add(0, 31.5f, 64f);
+        trees.Add(1, 39.49f, 71.49f);
+        Assert.False(trees.Split);
+        Assert.Equal((0, 2), trees.At(1));
+        trees.Add(2, 39.5f, 64f);
+        trees.Add(3, 32f, 71.5f);
+        Assert.True(trees.Split);
+        Assert.Equal((1, 1), trees.At(2));
+        Assert.Equal((4, 1), trees.At(3));
+        trees.Remove(2);
+        trees.Remove(3);
+        Assert.False(trees.Split);
+        trees.Add(2, 32f, 64f);
+        Assert.Equal((0, 3), trees.At(0));
+        Assert.False(trees.Split);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void CloseTreeRegionsFollowDistanceOnBothShadowPresets(bool fourCascades)
+    {
+        var view = new ShadowFrustum();
+        foreach (var distance in new[] { 15f, 12f, 11.99f, 7f, 12f, 15f, 7f, 28f, float.PositiveInfinity })
+        {
+            view.Set(View, -Vector3.UnitY, 0, distance, fourCascades, treeForward: -Vector3.UnitY);
+            Assert.Equal(distance < 12f, view.CloseTrees);
+            if (view.CloseTrees)
+            {
+                Assert.Equal(0, view.TreeLod);
+                Assert.Equal(fourCascades ? Vector3.Zero : -Vector3.UnitY, view.TreeForward);
+            }
+        }
+
+        view.Set([], default, 0, 7f, fourCascades);
+        Assert.False(view.CloseTrees);
+    }
+
+    [Fact]
     public void TreeShadowDetailTracksZoomAndKeepsAMetreOfHysteresis()
     {
         var view = new ShadowFrustum();

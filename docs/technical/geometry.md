@@ -415,10 +415,15 @@ edges and off-screen casters. Skip the test for unbounded motion. Refresh on cam
 level, light or membership changes. Use only the viewer's known copies and keep their logical
 slots. The authored LOD pilot retains its full fitted bounds.
 
-Below 12 m on High and Medium, a tree batch with at least six retained copies can draw up to four groups
+Below 12 m in play, group living trees by the 8 × 8 tile square containing the original placement
+of each tree (ADR-848). Use a separate fitted box and LOD bias for each occupied square. A group
+entirely in one square keeps its existing draw. At 12 m and above, return to the 32 × 32 regions.
+Both sizes share logical slots and wind roots. The editor keeps its original groups.
+
+On High and Medium, a close group with at least six retained trees can draw up to four groups
 around their midpoint. Each has its own bounds so a nearby tree need not carry the rest
-through every shadow cascade. Reuse those draws and merge the visible trees at wider zooms. The shadow maps,
-mesh assets and sun settings stay the same (ADR-703). For a matched debug control use
+through every shadow cascade. The shadow maps, mesh assets and sun settings stay the same
+(ADR-703). For a matched debug control use
 `--geometry-full-batches` to submit the unsplit groups without camera filtering.
 
 The editor sees through fog. It groups guards, static sites and pickups separately in

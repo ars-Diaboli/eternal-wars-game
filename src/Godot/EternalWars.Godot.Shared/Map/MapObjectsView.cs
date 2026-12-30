@@ -29,7 +29,7 @@ public partial class MapObjectsView : Node3D
     public const float CaptionRange = 20f;
 
     /// <summary>The side of the square of tiles whose pieces of one shape share a <see cref="MultiMesh"/>.</summary>
-    public const int RegionTiles = 32;
+    public const int RegionTiles = TreeRegions.RegionTiles;
 
     private const string GlowShaderPath = "res://shared/shaders/pickup_glow.gdshader";
 
@@ -493,7 +493,7 @@ public partial class MapObjectsView : Node3D
                     ? MapSpace.TileSize : 0.25f * MapSpace.TileSize;
             }
             // Mine shaders share instance alpha as their operating switch. Opaque stone and timber stay put.
-            cells.Add(batch.Add(transform, idle ? new Color(1, 1, 1, 0) : sculpted ? light : Colors.White));
+            cells.Add(batch.Add(transform, idle ? new Color(1, 1, 1, 0) : sculpted ? light : Colors.White, place.Origin));
         }
 
         if (tier.HasValue)
@@ -648,7 +648,7 @@ public partial class MapObjectsView : Node3D
             var mesh = _scenery.ForInstance(source, transform);
             var look = RegionBatches.MeshLook(mesh, art.Material, art);
             cells.Add(_regions.Batch(look, () => mesh, place.Origin, finish: art.Material, fitTiles: art.RegionTiles,
-                winter: art.WinterBatch, contact: field ? RegionBatches.Contact.Field : RegionBatches.Contact.Scenery).Add(transform, tint));
+                winter: art.WinterBatch, contact: field ? RegionBatches.Contact.Field : RegionBatches.Contact.Scenery).Add(transform, tint, place.Origin));
         }
     }
 

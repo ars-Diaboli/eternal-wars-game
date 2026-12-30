@@ -34,6 +34,10 @@ internal sealed class CellBatch
     private readonly bool _winter;
     private SceneryCasters? _casters;
     private readonly TreeWindBatch? _windBatch;
+    private TreeRegions? _trees;
+    private CloseTreeBatches? _close;
+
+    public void EnableCloseTrees() => _trees = new TreeRegions();
 
     /// <param name="changed">Told when the instances first change after an upload.</param>
     public CellBatch(Mesh mesh, Aabb? bounds, Action<CellBatch> changed, Material? finish, bool guard, ShadowFrustum? shadows, bool winter,
@@ -87,7 +91,7 @@ internal sealed class CellBatch
     {
         if (!_dirty && _free.Count != _count)
         {
-            if (_casters is not null) _casters.Submit(_bounds, _buffer);
+            if (_casters is not null) SubmitCasters();
             else if (_shadows is not null) ShowSingle(_shadows, false);
         }
     }
@@ -125,6 +129,7 @@ internal sealed class CellBatch
     // Only the MultiMesh belongs to this batch. The model mesh and materials may still be shared.
     public void Release()
     {
+        _close?.Release();
         _casters?.Release();
         Node.Multimesh = null;
         Node.MaterialOverride = null;
@@ -132,7 +137,7 @@ internal sealed class CellBatch
         _multi.Dispose();
     }
 
-    public (CellBatch Batch, int Slot) Add(Transform3D place, Color color)
+    public (CellBatch Batch, int Slot) Add(Transform3D place, Color color, Vector3? anchor = null)
     {
         if (!_free.TryPop(out var slot))
         {
@@ -141,6 +146,12 @@ internal sealed class CellBatch
             {
                 Array.Resize(ref _buffer, _buffer.Length * 2);
             }
+        }
+
+        if (_trees is not null)
+        {
+            var root = anchor ?? place.Origin;
+            _trees.Add(slot, root.X / MapSpace.TileSize, root.Z / MapSpace.TileSize);
         }
 
         var at = _buffer.AsSpan(slot * Stride, Stride);
@@ -163,6 +174,7 @@ internal sealed class CellBatch
     /// <summary>The instance is hidden: all zeros, a transform that scales to nothing.</summary>
     public void Remove(int slot)
     {
+        _trees?.Remove(slot);
         _buffer.AsSpan(slot * Stride, Stride).Clear();
         _free.Push(slot);
         Change();
@@ -192,6 +204,7 @@ internal sealed class CellBatch
     // Keep logical slot handles stable for removal and undo. Only the submitted prefix must be dense.
     private void UploadFitted(Aabb part, bool refit = true)
     {
+        _close?.Hide();
         if (_free.Count == _count)
         {
             _casters?.ClearStaticShadow();
@@ -205,7 +218,7 @@ internal sealed class CellBatch
             _casters ??= new SceneryCasters(Node, _shadows, _winter);
             _casters.Reset(_buffer.Length / Stride);
             Pack(part, null, refit: true);
-            _casters.Submit(_bounds, _buffer);
+            SubmitCasters();
             return;
         }
 
@@ -243,8 +256,40 @@ internal sealed class CellBatch
         }
     }
 
-    // Fit only on a dirty upload. A hidden slot at (0,0,0) must never extend the whole batch to the map origin.
-    private int Pack(Aabb part, float[]? packed, bool refit)
+    private void SubmitCasters()
+    {
+        if (_trees is { Split: true } && _shadows!.CloseTrees)
+        {
+            if (_close is not { Active: true })
+            {
+                var centre = _bounds.GetCenter();
+                var half = _bounds.Size * 0.5f;
+                if (!_shadows.CanReach(new(centre.X, centre.Y, centre.Z), new(half.X, half.Y, half.Z)))
+                {
+                    _casters!.Submit(_bounds, _buffer);
+                    return;
+                }
+                Node.Visible = false;
+                _close ??= new CloseTreeBatches(_casters!);
+                Pack(_part!.Value, null, refit: false, _close);
+            }
+
+            _close.Submit(_buffer, _lodBias);
+            return;
+        }
+
+        if (_close is { Active: true })
+        {
+            // Refit the wide draw even when exactly the same slots are still visible.
+            _close.Hide();
+            _casters!.Reset(_buffer.Length / Stride);
+            Pack(_part!.Value, null, refit: true);
+        }
+        _casters!.Submit(_bounds, _buffer);
+    }
+
+    // Fit only on a dirty upload or the first close submission for a grove.
+    private int Pack(Aabb part, float[]? packed, bool refit, CloseTreeBatches? close = null)
     {
         Aabb? bounds = null;
         var scaleSquared = 0f;
@@ -277,7 +322,15 @@ internal sealed class CellBatch
 
             // Fit and select native LOD on the original group before filtering either view.
             if (refit) bounds = bounds?.Merge(box) ?? box;
-            _casters?.Add(slot, box, place);
+            if (close is not null)
+            {
+                var (cell, size) = _trees!.At(slot);
+                close.Add(cell, slot, box, place, size);
+            }
+            else
+            {
+                _casters?.Add(slot, box, place);
+            }
             if (_occlusion?.Hidden(box) == true) continue;
             if (packed is not null)
             {

@@ -4,6 +4,7 @@
 
 ## Current work
 
+- [Close tree regions](../docs/technical/geometry.md#spatial-groups) (ADR-848). Check both zoom directions and off-screen casters on High and Low after changing tree submission.
 - [Wetland groups](../docs/technical/geometry.md#spatial-groups) and [rock relief](../docs/design/presentation/art-direction.md) (ADR-846, ADR-847). Recheck dense swamp draws, one-tile ridges, shoreline contact and picking after terrain edits.
 - [Mounted hero studies](../docs/content/art/mounted-heroes/README.md) (ADR-845). Review all 36 poses with their painted sheets. Keep these dense workshop meshes separate from the travel actors in ADR-842.
 
