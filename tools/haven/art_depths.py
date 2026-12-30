@@ -7,7 +7,8 @@ NAMES = set("""
 familiar horned-demon horned-overseer hell-hound tormentor lacerator succubus-mistress
 pit-fiend pit-lord juggernaut ravager troglodyte scout minotaur minotaur-guard
 shadow-mistress shadow-matriarch manticore scorpicore spectator beholder
-shadow-horror shadow-reaper
+shadow-horror shadow-reaper imp succubus hell-charger nightmare arch-devil
+deep-troglodyte stalker
 """.split())
 
 
@@ -193,13 +194,117 @@ def apparition(m, part, finish):
         m.color[blades & (finish == 13), :3] *= 1.55
 
 
+def imp_wings(m, part, finish):
+    # Turn the lower web back under the free digits. Move both sides of
+    # each seam together so the folded edge follows the fan in flight.
+    wing = part('Wing', 'Forewing')
+    x, y, z = m.xyz[wing].T
+    edge = ramp(y, .98, .36)
+    span = ramp(abs(z), .14, .61)
+    scallop = np.exp(-((x+.38)/.136)**2)
+    x += .098*edge*span
+    y += .119*edge*scallop-.038*ramp(y, 1.18, 1.61)
+    z *= 1.-.142*ramp(abs(z), .11, .38)-.22*edge*span
+    m.xyz[wing] = np.column_stack((x, y, z))
+    m.color[wing & (finish == 9)] *= (.8, .72, .64)
+
+
+def succubus(m, part, finish):
+    face = part('Skull') & (finish == 10)
+    x, y, z = m.xyz[face].T
+    side = abs(z)
+    front = ramp(x, .049, .075)
+    # The upper lid slopes up to the temple. Offset the lip corners
+    # slightly on one side, with a shallower crease beneath the cheek.
+    lid = np.exp(-((side-.017)/.012)**2-((y-1.153-.16*(side-.017))/.0036)**2)
+    cheek = np.exp(-((side-.028)/.015)**2-((y-1.132)/.012)**2)
+    hollow = np.exp(-((side-.032)/.012)**2-((y-1.113)/.012)**2)
+    corner = np.exp(-((side-.015)/.009)**2-((y-1.105)/.012)**2)
+    x += front*(.003*cheek-.0015*hollow+.0018*lid-.0015*corner)
+    y += front*(.0028+.0016*np.tanh(90*z))*corner
+    m.xyz[face] = np.column_stack((x, y, z))
+    m.color[face] *= (1.+front*(.19*cheek-.25*hollow-.39*lid))[:, None]
+    m.color[part('Skull') & (finish == 2)] *= (1.85, 1.44, 1.24)
+
+
+def steed(m, part, finish):
+    if m.name == 'hell-charger':
+        # Draw the existing two heraldic tabs tight around the barrel.
+        strap = finish == 3
+        x, y, z = m.xyz[strap].T
+        axis = .13+.14*(y-.66)
+        x = axis+.42*(x-axis)-.022+.16*(y-.66)
+        # Seat both ends under the hair and keep the ridge just proud
+        # of the curved ribcage in the middle two cross sections.
+        inset = np.interp(y, [.527, .616, .749, .838], [.092, .046, .014, .02])
+        z -= np.sign(z)*(inset+(.003 if m.guard else 0.))
+        m.xyz[strap] = np.column_stack((x, y, z))
+        m.color[strap] *= .55
+    else:
+        skull = part('Skull')
+        horn = skull & (finish == 7) & (m.xyz[:, 1] > 1.14)
+        edge = ramp(m.normal[horn, 1], .26, .91)
+        m.color[horn] += edge[:, None]*(.145, .068, .025)
+        mane = part('Neck') & (finish == 4)
+        strand = ramp(m.xyz[mane, 1], 1.045, 1.26)*ramp(m.normal[mane, 1], .55, .97)
+        m.color[mane] += strand[:, None]*(.106, .022, .004)
+        m.color[skull & (finish == 2)] *= 1.63
+
+
+def reaper(m, part):
+    # Cant the scythe forward about the right hand, rotating the fingers
+    # with it and blending the turn through the gauntlet.
+    pivot = m.bones['Pike_C']
+    arm = part('Pike', 'Elbow_R')
+    x, y, z = (m.xyz[arm]-pivot).T
+    angle = .297*np.where(part('Pike')[arm], 1., ramp(x, -.21, -.012))
+    c, s = np.cos(angle), np.sin(angle)
+    m.xyz[arm] = pivot + np.column_stack((x*c+y*s, y*c-x*s, z))
+
+
+def quills(m, part, finish):
+    x, y, z = m.xyz.T
+    # Tall dorsal spines over the neck, falling away to a finer fringe
+    # above the tail. Keep the muzzle and spear at their original reach.
+    crest = part('Spine', 'Neck', 'Skull') & (finish == 8)
+    fan = crest*ramp(x, .293, .066)*ramp(y, .914, 1.168)
+    x -= .143*fan
+    y += .136*fan
+    z *= 1.+.23*fan
+    m.color += fan[:, None]*(.092, .042, .023)
+
+
+def crossbow(m, part, finish):
+    # Shorten the butt behind the sling pivot. The front track and the
+    # bolt exit must stay in register with the release pose.
+    stock = part('Stock')
+    pivot = m.bones['Stock_C']
+    x, y, z = (m.xyz[stock]-pivot).T
+    trim = .49*ramp(x, .014, -.085)
+    m.xyz[stock] = pivot + np.column_stack((x*(1.-trim), y*(1.-trim), z))
+    m.color[stock & (finish == 7)] *= (.29, .41, .61)
+    m.color[stock & (finish != 7)] *= .52
+
+
 def fit(m):
     def part(*prefix):
         return np.array([b.startswith(prefix) for b in m.bones])[m.joints[:, 0]]
 
     finish = np.abs(m.uv[:, 0]) % 32
     x, y, z = m.xyz.T
-    if m.name == 'familiar':
+    if m.name == 'imp':
+        imp_wings(m, part, finish)
+    elif m.name == 'succubus':
+        succubus(m, part, finish)
+    elif m.name in ('hell-charger', 'nightmare'):
+        steed(m, part, finish)
+    elif m.name == 'arch-devil':
+        reaper(m, part)
+    elif m.name == 'deep-troglodyte':
+        quills(m, part, finish)
+    elif m.name == 'stalker':
+        crossbow(m, part, finish)
+    elif m.name == 'familiar':
         polearm(m, part, 'Pike_C', -.32)
     elif m.name in ('horned-demon', 'horned-overseer', 'juggernaut', 'ravager'):
         brute(m, part, finish)

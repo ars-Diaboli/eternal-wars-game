@@ -6,6 +6,7 @@ NAMES = set("""
 crusader pikeman zealot inquisitor archer griffin lancer champion paladin
 radiant-spirit seraph pixie sprite satyr blade-dancer war-dancer hunter
 arcane-archer druid druid-elder moon-doe treant ancient-treant fire-bird phoenix
+guardian monk royal-griffin sacred-warrior satyr-warrior unicorn
 """.split())
 
 
@@ -30,13 +31,16 @@ def arms(m, on):
         m.xyz[g, 0] = gx+c*(x[g]-gx)+s*(z[g]-gz)
         m.xyz[g, 2] = gz-s*(x[g]-gx)+c*(z[g]-gz)-.082
         m.xyz[:, 2] -= .082*on('Forearm_L')*ramp(x, .054, .208)
-    elif name in ('pikeman', 'inquisitor'):
+    elif name in ('pikeman', 'guardian', 'inquisitor'):
         # The lower hand and the foot of the pike stay close to centre.
         # The hammer head needs a steeper cant to clear the temple.
-        pike = name == 'pikeman'
+        pike = name != 'inquisitor'
         shaft = on('Pike_C', 'Pennon_C') if pike else on('Polearm_C')
         offset = .038+.165*(y-.715) if pike else .018+.334*(y-.592)
-        if pike:
+        if name == 'guardian':
+            # Keep the ferrule planted while the socket clears the visor.
+            offset = (.025+.191*(y-.65))*ramp(y, .14, .57)
+        elif pike:
             offset *= ramp(y, .18, .66)
         m.xyz[:, 2] -= offset*shaft
         for side in ('L', 'R'):
@@ -83,6 +87,31 @@ def haven(m, on):
         crease = soft(height-.015-.006*np.cos(61*z), .0023)*ramp(x, .12, .16)
         m.color *= (1.+scalp*(.19*mottling-.32*crease-.135)-.18*brow)[:, None]
         m.color += (scalp*(.018+.01*mottling))[:, None]*np.array([.5, .82, 1.])
+    elif m.name == 'monk':
+        # A soft rolled lining. Let the light die out well before the
+        # closed back of the cowl, leaving the face entirely in shadow.
+        skull = on('Skull_C')
+        dark = (abs(m.uv[:, 0]) % 32 == 0) & (m.color[:, 0] < .012)
+        radius = np.hypot((y-1.034)/.11, z/.069)
+        depth = x-.47*(y-1.034)
+        inner = dark*skull*ramp(depth, .037, .087)*ramp(radius, .53, .88)
+        gather = np.cos(8*np.arctan2(z, y-1.034)+83*depth)
+        roll = skull*ramp(depth, .037, .087)*soft(radius-.87, .165)
+        m.xyz[:, 0] -= roll*(.009+.001*gather)
+        m.xyz[:, 2] -= .068*z*roll
+        m.color += (inner*(.85+.29*gather))[:, None]*np.array([.037, .013, .006])
+    elif m.name == 'sacred-warrior':
+        # Lift the leading arc. Fan the trailing locks in slightly
+        # different directions without widening the brass mounting.
+        plume = on('Plume_C') & (abs(m.uv[:, 0]) % 32 == 4)
+        sweep = plume*ramp(-x, .055, .269)
+        tips = sweep*ramp(y, 1.15, .836)
+        wave = np.sin(61*z+9*y+4*x)
+        crest = plume*ramp(-x, .058, .196)*ramp(y, 1.034, 1.16)
+        m.xyz[:, 1] += .069*sweep+.028*tips*wave-.2*(y-1.159)*crest
+        m.xyz[:, 0] -= .075*tips+.018*wave*sweep+.046*crest
+        m.xyz[:, 2] += z*(.48*tips-.12*sweep)+.009*tips*wave
+        m.color *= (1.+sweep*(.28*wave+.085))[:, None]
     elif m.name == 'archer':
         skull = on('Skull_C')
         height = y-1.047-.23*(x-.038)
@@ -121,6 +150,16 @@ def woodland(m, on):
         m.xyz[:, 2] += arm*(.35*z-.048*np.sign(z))
         if name == 'sprite':
             m.xyz[:, 1] -= .088*(x-.024)*ramp(y, .928, .994)*neck
+    elif name == 'satyr-warrior':
+        # Expose the neck inside the mantle, gather the lower borders
+        # over the deltoid and keep the leather straps underneath.
+        cloth = on('Spine_C', 'Mantle_C') & (abs(m.uv[:, 0]) % 32 == 0)
+        wrap = cloth*ramp(y, .64, .88)
+        centre = ramp(side, .199, .087)
+        m.xyz[:, 1] -= .05*wrap*centre
+        m.xyz[:, 1] += .046*cloth*(1.-centre)*soft(y-.789, .088)
+        m.xyz[:, 0] -= .093*x*wrap
+        m.xyz[:, 2] -= .083*z*wrap
     elif name == 'satyr':
         # Radial profile along the slant of the humerus.
         limb = on('UpperArm_', 'Elbow_')
@@ -210,6 +249,32 @@ def fauna(m, on):
         m.xyz[:, 1] += .074*mane*ramp(y, 1.22, .813)
         m.xyz[:, 1] += .148*tail*ramp(y, .75, .21)
         m.xyz[:, 0] -= .08*tail*ramp(y, .68, .18)
+    elif m.name == 'royal-griffin':
+        # Carry the last row of feather coverts towards the haunches.
+        # A tawny undercoat blends into the pale gold outer feathers.
+        finish = abs(m.uv[:, 0]) % 32
+        back = ramp(-x, .01, .401)
+        coverts = on('Body_C')*(finish == 11)*back
+        m.xyz[:, 0] -= .167*coverts
+        m.xyz[:, 1] -= .072*coverts
+        m.xyz[:, 2] -= .415*coverts*z
+        rump = on('Body_C', 'Haunch_')*(finish == 4)*back*ramp(y, .297, .546)
+        ripple = np.sin(95*z+37*x+3*np.cos(41*y))
+        m.color *= 1.+rump[:, None]*(np.array([-.44, -.31, .06])+.16*ripple[:, None])
+        m.color *= (1.+.39*coverts)[:, None]
+    elif m.name == 'unicorn':
+        # Preserve the helical ridges as the radius tapers about the
+        # horn's sloping centre line. Keep gold at the base only.
+        horn = on('Rein_C') & (abs(m.uv[:, 0]) % 32 == 1)
+        axis = np.array([.226, .25, 0.])
+        off = m.xyz[horn] - [.535, 1.197, 0.]
+        t = off @ axis / (axis @ axis)
+        taper = ramp(t, .01, .39)
+        m.xyz[horn] -= (.34*taper)[:, None]*(off-t[:, None]*axis)
+        ivory = .54+.41*ramp(t, -.05, .39)
+        tone = .64+.79*m.color[horn, 0]
+        pearl = tone[:, None]*np.array([.94, .876, .754])
+        m.color[horn] += ivory[:, None]*(pearl-m.color[horn])
     elif m.name == 'griffin':
         wing = on('Unfurl_', 'Forewing_', 'Fan_', 'Primary_')
         tail = on('Tail_C')*ramp(-x, .451, .765)
@@ -240,9 +305,10 @@ def fit(m):
     def on(*prefixes):
         return np.array([b.startswith(prefixes) for b in m.bones])[m.joints[:, 0]]
 
-    if m.name in ('moon-doe', 'griffin', 'fire-bird', 'phoenix', 'treant', 'ancient-treant'):
+    if m.name in ('moon-doe', 'unicorn', 'griffin', 'royal-griffin', 'fire-bird',
+                  'phoenix', 'treant', 'ancient-treant'):
         fauna(m, on)
-    elif m.name in ('pixie', 'sprite', 'satyr', 'blade-dancer', 'war-dancer',
+    elif m.name in ('pixie', 'sprite', 'satyr', 'satyr-warrior', 'blade-dancer', 'war-dancer',
                     'druid', 'druid-elder', 'hunter', 'arcane-archer'):
         woodland(m, on)
     elif m.name in NAMES:

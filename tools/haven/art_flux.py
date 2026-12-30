@@ -4,7 +4,7 @@ import numpy as np
 from physique import bell, ramp
 
 
-NAMES = set("""wisp air-spirit storm-elemental water-spirit ice-elemental
+NAMES = set("""wisp worldwatcher psychic-elemental air-spirit storm-elemental water-spirit ice-elemental
     earth-spirit earth-elemental fire-spirit fire-elemental magic-elemental
     void-elemental energy-elemental""".split())
 
@@ -44,6 +44,36 @@ def _wisp(m, finish):
     shade = .086+.15*tide**2+.65*spark
     m.color[shell] *= shade[shell,None]*[1., .91, 1.12]
     m.color[(finish == 2) & ~shell] *= [.79, .64, .48]
+
+
+def _worldwatcher(m, finish):
+    # Turn the white orbital trails above and below the eye. Both beads
+    # follow their own arcs, preserving the radius around the rotating core.
+    for bone, angle in (('Train_C', .49), ('Neck_C', -.36)):
+        ring = m.joints[:,0] == list(m.bones).index(bone)
+        trail = ring & (finish == 2)
+        pivot = m.bones[bone]
+        x, y, z = (m.xyz[trail]-pivot).T
+        c, s = np.cos(angle), np.sin(angle)
+        m.xyz[trail] = pivot+np.column_stack((x*c-y*s, y*c+x*s, z))
+        # Leave clearance below the lower eyelid for the broad gold band.
+        if bone == 'Train_C':
+            m.xyz[ring,1] += .23*(m.xyz[ring,1]-pivot[1])
+
+
+def _psychic(m, finish, trunk):
+    clasp = trunk & (finish != 0)
+    centre = np.array([.146, .829, 0.])
+    m.xyz[clasp] = centre + (m.xyz[clasp]-centre)*[.73, .59, .64]
+    m.color[clasp & (finish == 2)] *= .6
+    # Draw in the hooded mantle, including the gold piping on its hem.
+    mantle = m.joints[:,0] == list(m.bones).index('Mantle_C')
+    x, y, z = m.xyz[mantle].T
+    fall = ramp(y, .98, .60)
+    m.xyz[mantle,2] = z*(.87-.18*fall)
+    m.xyz[mantle,1] = y+.055*fall
+    m.xyz[mantle,0] = x*(1-.073*fall)
+    m.color[mantle] *= [.76, .86, .88]
 
 
 def _wind(m, upper, forearm, trunk, skull):
@@ -226,6 +256,10 @@ def fit(m):
     finish = np.abs(m.uv[:,0]) % 32
     if m.name == 'wisp':
         _wisp(m, finish)
+    elif m.name == 'worldwatcher':
+        _worldwatcher(m, finish)
+    elif m.name == 'psychic-elemental':
+        _psychic(m, finish, trunk)
     elif m.name in ('air-spirit', 'storm-elemental'):
         _wind(m, upper, forearm, trunk, skull)
     elif m.name == 'water-spirit':

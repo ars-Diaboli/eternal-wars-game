@@ -9,6 +9,8 @@ from fauna_rig import ramp
 from skin import CLOTH, FUR, METAL, TEAM
 
 NAMES = {
+    'red-dragon', 'dragonyte', 'green-dragon', 'azure-dragon',
+    'thane', 'thunder-thane', 'golden-golem',
     'haspid', 'royal-haspid', 'faerie-dragon', 'gold-dragon', 'black-dragon',
     'wolf', 'bandit', 'troll', 'specter', 'banshee', 'mummy', 'mammoth',
     'gog', 'magog', 'jungle-terror', 'peasant', 'halfling', 'breeder', 'fel-breeder',
@@ -50,7 +52,45 @@ def _haspid(m, on, field):
 
 def _dragons(m, on, field):
     x, y, z = m.xyz.copy().T
-    if m.name == 'faerie-dragon':
+    if m.name == 'red-dragon':
+        # Draw the loop behind the heels. Lift and taper the returning
+        # section, carrying the separate ivory barb with the last scute.
+        tail = on('Tail', 'Train')
+        bend = ramp(x, -.315, -.906)
+        curl = ramp(z, .124, .407)
+        m.xyz[:, 0] -= (.143*bend+.353*curl)*tail
+        m.xyz[:, 1] += tail*(.011*bend-.064*curl-.12*curl*(y-.256))
+        m.xyz[:, 2] -= .062*curl*tail
+    elif m.name == 'dragonyte':
+        # Keep the centre ridge high. Recess the spurs on the flanks to
+        # separate the shoulder and haunch from the spine.
+        stone = on('Body') & (field == 8)
+        side = ramp(abs(z), .021, .187)
+        wave = .5+.5*np.cos(34*x+4*z)
+        relief = stone*ramp(y, .64, 1.12)
+        m.xyz[:, 1] -= relief*(.046+.079*wave+.112*side)
+        m.xyz[:, 2] *= 1-.22*relief
+        m.color[stone] *= [.55, .63, .71]
+        scales = on('Toe', 'Hock')*ramp(y, .33, .71)
+        m.xyz[:, 2] *= 1-.044*scales
+    elif m.name in ('green-dragon', 'azure-dragon'):
+        # Sweep the whole fan together so the fingers stay in the membrane.
+        wing = on('Shoulder', 'Wrist', 'Fan', 'Primary')
+        membrane = wing & (field == 9)
+        spread = wing*ramp(x, .033, -.927)
+        if m.name == 'green-dragon':
+            m.xyz[:, 1] += .131*spread
+            m.xyz[:, 2] *= 1+.115*spread
+            m.color[membrane] *= [.62, .60, .46]
+            m.color[wing & ~membrane] *= [1.32, 1.41, 1.19]
+        else:
+            arc = np.exp(-((x+.52)/.492)**2)
+            tips = ramp(y, 1.034, .451)
+            leading = wing*ramp(y, .94, 1.62)
+            m.xyz[:, 1] += spread*(.099+.123*arc+.14*tips)+.27*leading
+            m.xyz[:, 0] -= spread*(.161-.132*tips)
+            m.color[membrane] *= [1.41, 1.63, 1.7]
+    elif m.name == 'faerie-dragon':
         # Open each membrane around its own root. Lift the rear lobe less
         # than the front one to keep a gap between the two scalloped tips.
         for key, pivot in m.bones.items():
@@ -215,14 +255,48 @@ def _pelts(m, on, field):
         m.color *= (1-.596*ridge)[:, None]
 
 
+def _thane(m, on, field):
+    x, y, z = m.xyz.copy().T
+    braid = on('Plume')
+    root = braid*ramp(y, .981, 1.086)
+    m.color *= (1-.76*root)[:, None]
+    m.xyz[:, 0] += .005*root
+    # Keep both braids in front of the fur, with the blue plate rim visible.
+    fur = on('Spine') & (field == FUR)
+    edge = fur*ramp(x, -.065, .153)
+    fall = fur*ramp(y, 1.054, .776)
+    m.xyz[:, 0] -= .051*edge
+    m.xyz[:, 1] += .105*fall-.028*edge
+    m.xyz[:, 2] *= 1-.082*fall
+    m.color[fur] *= [.56, .61, .65]
+    if m.name == 'thunder-thane':
+        m.xyz[:, 2] += braid*.018*np.sign(z)*ramp(y, 1.065, .891)
+        m.color[on('Support', 'Spine') & (field == 13)] *= [1.06, 1.27, 1.57]
+
+
+def _golem(m, on, field):
+    # Dark bronze recesses under the raised plates. Let outward facing
+    # bevels retain their light gold edges across the moving joints.
+    metal = (field == 13) | (field == METAL)
+    recess = ramp(m.normal[:, 1], .05, -.68)
+    y = m.xyz[:, 1]
+    groove = np.exp(-((y-.647)/.042)**2)*on('Spine', 'Body')
+    shade = .91-.46*recess-.26*groove
+    m.color[metal] *= shade[metal,None]*[.91, .95, 1.19]
+
+
 def fit(m):
     def on(*prefixes):
         return np.array([b.startswith(prefixes) for b in m.bones])[m.joints[:, 0]]
 
     field = abs(m.uv[:, 0]) % 32
-    if m.name.endswith('haspid'):
+    if m.name in ('thane', 'thunder-thane'):
+        _thane(m, on, field)
+    elif m.name == 'golden-golem':
+        _golem(m, on, field)
+    elif m.name.endswith('haspid'):
         _haspid(m, on, field)
-    elif m.name.endswith('-dragon'):
+    elif m.name.endswith('-dragon') or m.name == 'dragonyte':
         _dragons(m, on, field)
     elif m.name in ('wolf', 'mammoth', 'jungle-terror'):
         _pelts(m, on, field)

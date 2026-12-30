@@ -2,7 +2,12 @@
 import numpy as np
 
 
-NAMES = frozenset("""
+_WORKSHOP = frozenset("""
+gremlin dwarf dwarf-defender obsidian-gargoyle iron-golem animated-armor snow-maiden
+""".split())
+
+NAMES = _WORKSHOP | frozenset("""
+skeleton skeleton-warrior fate-weaver
 gremlin-master gargoyle enchantress sorcerer mage djinn djinn-sultan naga
 colossus titan zombie flesh-golem ghoul alghoul death-weaver vampire
 vampire-lord wight wraith dark-knight death-knight lich arch-lich ghost-dragon
@@ -16,6 +21,118 @@ def _ramp(x, a, b):
 
 def _bell(x, w):
     return np.exp(-np.square(x/w))
+
+
+def _mantle(m, owner, paint):
+    # Keep the player's dye on the same surface. Carry folds and coarse nap
+    # across its edge, including the backing where the cloth is double-sided.
+    x, y, z = m.xyz.copy().T
+    dyed = paint == 3
+    if m.name == 'gremlin':
+        back = owner('Body_C') & np.isin(paint, [0, 3])
+        strip = back*_bell(z, .083)*_ramp(x, -.01, -.065)
+        edge = _ramp(y, .713, .59)*strip
+        ripple = np.sin(132*z+8*y)+.55*np.cos(258*z-6*y)
+        m.xyz[:, 0] += .0025*ripple*strip
+        m.xyz[:, 1] += .012*ripple*edge
+        m.xyz[:, 2] += strip*(.003*ripple-.115*z)
+        m.color[dyed] *= (.48+.2*ripple[dyed, None])*(1.14, 1., .78)
+    else:
+        cape = owner('Mantle_C')
+        seam = _bell(z, .142)*cape
+        wave = np.sin(102*z-12*y)+.48*np.cos(83*z+13*y)
+        m.xyz[:, 0] += .008*wave*seam
+        m.xyz[dyed, 0] -= .004
+        m.xyz[:, 1] += _ramp(y, .39, .16)*seam*(.052+.02*wave)
+        m.xyz[:, 2] -= .26*z*seam
+        m.color[dyed] *= (.59+.21*wave[dyed, None])*(1.16, 1., .81)
+
+
+def _workshop(m, owner, paint):
+    x, y, z = m.xyz.copy().T
+    if m.name in ('gremlin', 'dwarf'):
+        _mantle(m, owner, paint)
+    elif m.name == 'dwarf-defender':
+        # Open the elbows and rotate the axe up about the grip. The fingers
+        # travel with the haft and the forearm blends back into the elbow.
+        for hand, arm, side in [('Grip_L', 'Forearm_L', -1), ('Sword_R', 'Elbow_R', 1)]:
+            p = m.bones[hand]
+            t = owner(hand)+owner(arm)*_ramp(x, -.026, .126)
+            m.xyz[:, 2] += side*.070*t
+            if side > 0:
+                dx, dy = x-p[0], y-p[1]
+                c, s = np.cos(.39), np.sin(.39)
+                m.xyz[:, 0] += t*((c-1.)*dx-s*dy)
+                m.xyz[:, 1] += t*((c-1.)*dy+s*dx)
+        m.color[owner('Spine_C') & (paint == 0)] *= (1.36, 1.65, 2.26)
+    elif m.name == 'obsidian-gargoyle':
+        wing = owner('Wing_L', 'Wing_R', 'Forewing_L', 'Forewing_R')
+        vein = wing & (paint == 2)
+        # Edge glints on raised folds. Seat the fine channels just above
+        # the wing skin where the reducer can flatten their shallow relief.
+        edge = np.abs(m.normal[:, 1])**2*wing
+        m.xyz[vein, 0] += .006
+        m.color += edge[:, None]*(.013, .034, .072)
+        m.color[vein] *= (1.52, 2.35, 2.81)
+    elif m.name == 'iron-golem':
+        # Blue steel on the face plate, retaining oxidation by the neck rim.
+        face = owner('Skull_C')*_ramp(y, .993, 1.065)
+        silver = m.color.mean(axis=1, keepdims=True)*(.85, .96, 1.04)
+        m.color += face[:, None]*(silver-m.color)
+        opening = face*_ramp(x, .016, .06)*_bell(y-1.082, .026)
+        m.xyz[:, 1] += .32*opening*(y-1.082)
+        m.xyz[:, 0] -= .006*opening*_bell(y-1.082, .01)
+    elif m.name == 'animated-armor':
+        # Set the enamel into the brass backplate. Follow the taper at
+        # both ends of the lozenge to keep it seated on the spine.
+        back = owner('Spine_C')*_ramp(-x, .05, .155)
+        width = np.interp(y, [.688, .746, .861, .951], [0., .039, .063, 0.])
+        reach = _ramp(y, .674, .723)*_ramp(y, .956, .908)*back
+        frame = reach*_bell(abs(z)-width-.008, .015)*(paint == 13)
+        m.xyz[:, 0] += reach*.009*_bell(z, .047)-.014*frame
+        m.color *= 1.+frame[:, None]*(1.44, .99, .32)
+        m.color[paint == 3] *= .64
+    elif m.name == 'snow-maiden':
+        collar = (paint == 15) & owner('Spine_C', 'Throw_L', 'Relic_R')
+        shoulder = collar*_ramp(y, .852, .976)
+        m.xyz[:, 1] -= .024*shoulder
+        m.xyz[:, 2] += .018*np.tanh(21*z)*shoulder
+        m.xyz[:, 0] += .004*shoulder
+        m.color *= 1.+shoulder[:, None]*(-.24, -.09, .12)
+
+
+def _bonework(m, owner, paint):
+    x, y, z = m.xyz.copy().T
+    if m.name == 'skeleton':
+        # The hand is skinned to the forearm. Shorten the haft about the
+        # hand socket and let the cutting edge drop below the shaft.
+        axe = owner('Sword_R')
+        dx, dy = x-m.bones['Sword_R'][0], y-m.bones['Sword_R'][1]
+        blade = axe*_ramp(dx, .246, .4)
+        m.xyz[:, 0] -= .249*dx*axe+.047*blade
+        m.xyz[:, 1] -= .249*dy*axe+.037*blade
+        m.xyz[:, 2] += .016*blade
+        m.color[axe & (paint == 1)] *= (.8, .91, 1.16)
+    elif m.name == 'skeleton-warrior':
+        shoulder = owner('Shield_L', 'UpperArm_R')*(paint == 1)*_ramp(y, .773, .938)
+        m.xyz[:, 1] -= .024*shoulder
+        m.xyz[:, 2] += .008*shoulder*np.sign(z)
+        iris = owner('Skull_C') & (paint == 2)
+        m.xyz[iris, 0] += .005
+        m.xyz[iris, 1] += .62*(y[iris]-1.0565)
+        m.color[iris] *= (1., 3., 3.8)
+        socket = owner('Skull_C')*_bell(y-1.056, .013)*_bell(abs(z)-.024, .012)
+        m.color += (socket*_ramp(x, .113, .145))[:, None]*(.016, .085, .092)
+    elif m.name == 'fate-weaver':
+        # Each pennant has a different torn hem. Keep the high root fixed
+        # where it loops around the leg armour.
+        silk = (paint == 0)*_ramp(y, .801, .338)
+        curl = np.sin(16*x+24*z)+.46*np.cos(42*x-9*y)
+        tear = np.sin(49*x-16*z)+.37*np.sin(92*x+11*z)
+        m.xyz[:, 0] += .03*silk*curl
+        m.xyz[:, 1] += silk*(.031+.052*tear)
+        m.xyz[:, 2] += silk*(.029*curl+.019*np.sin(17*y+8*x))
+        m.color *= 1.+silk[:, None]*(.17+.28*tear[:, None])
 
 
 def _vortex(p):
@@ -242,7 +359,11 @@ def fit(m):
     def owner(*keys):
         return np.isin(m.joints[:, 0], [names.index(k) for k in keys])
 
-    if m.name in ('gremlin-master', 'gargoyle', 'enchantress', 'sorcerer', 'mage',
+    if m.name in _WORKSHOP:
+        _workshop(m, owner, paint)
+    elif m.name in ('skeleton', 'skeleton-warrior', 'fate-weaver'):
+        _bonework(m, owner, paint)
+    elif m.name in ('gremlin-master', 'gargoyle', 'enchantress', 'sorcerer', 'mage',
                   'djinn', 'djinn-sultan', 'naga', 'colossus', 'titan'):
         _academy(m, owner, paint)
     else:

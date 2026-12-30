@@ -34,10 +34,12 @@ void portrait_finish(float id, int field, vec3 p, vec3 paint, float rim, vec3 ra
     bool shirt = haven && field == 17;
     bool shield = haven && (field == 8 || field == 9);
     bool flesh = face || field == 10;
-    bool hair = field == 4;
+    // Team dye follows the underlying pelt or leather in the back panels.
+    bool hair = field == 4 || (id == 20. && field == 3);
     bool plume = field == 11;
     bool timber = field == 6 && !tree;
-    bool hide = field == 7 || (haven && field == 14);
+    bool hide = field == 7 || (haven && field == 14)
+                || ((id == 18. || id == 130.) && field == 3);
     bool iron = field == 1 || field == 13;
     bool gold = iron && paint.r > 1.42*paint.b;
     bool mail = field == 5;
@@ -178,6 +180,7 @@ void portrait_finish(float id, int field, vec3 p, vec3 paint, float rim, vec3 ra
         bool worn = id == 0. || id == 2. || id == 6. || id == 24. || undead || (id >= 156. && id < 174.);
         rough = mail ? .49 : (gold ? .31 : (worn ? .445 : .355));
         rough = clamp(rough+1.38*wear-.74*relief, .22, .76);
+        if (id == 213.) rough = .46 + .43*rough;
         metallic = mail ? .68 : (gold ? .84 : .78);
         float patina = mail || worn ? 1. : (gold || id == 17. ? .62 : .78);
         float horizon = ray.y + patina*(.95*relief + .39*brush.a);
@@ -193,18 +196,33 @@ void portrait_finish(float id, int field, vec3 p, vec3 paint, float rim, vec3 ra
         if (id == 24.) base *= vec3(1.06,.92,.82);
         if (wild && id < 70.) base *= gold ? vec3(1.08,1.04,.94) : vec3(.96,1.06,1.12);
         if (id == 213.) {
-            base *= vec3(1.05,1.29,1.58);
-            tint = vec3(1.,.86,.57);
-            patina = .94;
+            // Brushed pale gold. Keep the recessed mechanical parts dark.
+            base *= vec3(.96,1.17,1.62);
+            tint = vec3(.83,.71,.52);
+            patina = .73;
+            polish *= .62;
         }
         if (infernal) base *= vec3(1.09,.84,.77);
         if (mail) base *= vec3(1.24,1.18,1.13);
         float rust = smoothstep(.055,.24,wear-.28*grain);
+        if (id == 24.) {
+            float visor = smoothstep(1.035,1.076,p.y)*(1.-smoothstep(.049,.084,abs(p.z)));
+            rust *= 1.-.94*visor;
+            patina *= 1.-.49*visor;
+        }
         base *= mix(vec3(1.), vec3(1.08,.72,.56), rust*(worn ? .84 : .32));
         if (undead) base *= mix(vec3(1.),vec3(.46,.93,.87),rust*.79);
         reflected = sqrt(base)*tint*(.085*sky + polish*(.52*band+.25*rim))*(mail ? .44 : 1.);
         height = patina*((mail ? .92 : 1.21)*relief + .36*brush.a);
         dye = patina*(1.18*brush.rgb + vec3((mail ? 3.4 : 2.05)*grain));
+        if (id == 69. && field == 1) {
+            // The ivory above the Unicorn's horn ferrule is satin, not metal.
+            float ivory = smoothstep(1.09,1.15,p.y);
+            metallic *= 1.-ivory;
+            rough = mix(rough,.61,ivory);
+            reflected *= 1.-.81*ivory;
+            dye *= 1.-.65*ivory;
+        }
     } else if (flesh) {
         // Colour in the shallow layers is much broader than pore relief.
         // Preserve the painted lip, lid, knuckle and under-eye shadows.
@@ -417,7 +435,21 @@ void portrait_finish(float id, int field, vec3 p, vec3 paint, float rim, vec3 ra
             float dust = 1.-smoothstep(.06,.34,p.y+.13*grain+.022*sin(26.*plane.x));
             base *= mix(vec3(1.),vec3(.86,.76,.62),dust);
         }
-        if (field == 3) dye *= .4;
+        if (field == 3) {
+            dye *= .4;
+            if (id == 25.) {
+                // Follow the three straight bevels of the back inlay in
+                // rest space so its brass frame moves with the cuirass.
+                float half_width = min(.77*(.979-p.y), min(.61*(p.y-.674), .044+.194*(p.y-.746)));
+                float inset = half_width-abs(p.z);
+                float brass = 1.-smoothstep(.005,.010,inset);
+                base *= .58+.42*smoothstep(.011,.018,inset);
+                base = mix(base,vec3(.39,.20,.067),brass);
+                metallic = brass*.78;
+                rough = mix(.62,.38,brass);
+                height += brass*.24;
+            }
+        }
     }
     if (ghost && !iron && !aura && field != 3) {
         vec3 moonlight = id == 155. || id == 196. ? vec3(.28,.62,.67) : vec3(.44,.49,.59);

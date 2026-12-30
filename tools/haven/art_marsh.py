@@ -9,6 +9,9 @@ NAMES = {
     'cyclops-king', 'behemoth', 'ancient-behemoth', 'lizardman', 'kappa',
     'kappa-shaman', 'basilisk', 'greater-basilisk', 'owlbear', 'gorgon',
     'mighty-gorgon', 'hydra', 'chaos-hydra',
+    'goblin', 'wolf-raider', 'ogre', 'centaur', 'roc', 'thunderbird',
+    'lizard-warrior', 'mantis', 'serpent-fly', 'elder-owlbear',
+    'wyvern', 'wyvern-monarch',
 }
 
 
@@ -72,6 +75,140 @@ def _many_heads(m):
     p[:, 1] -= collar * (.104 + .076*np.cos(z*16 + .6))
     p[:, 0] -= .035*collar
     m.xyz[:] = p
+
+
+def _raiders(m, on, mat):
+    x, y, z = m.xyz.T
+    if m.name == 'goblin':
+        # Raise only the ridge over the eye slit. Keep the nose and the
+        # small highlights in the eye in place as the brow recedes.
+        skull = on('Skull')
+        skin = skull & (mat == 10)
+        brow = skin*ramp(x, .123, .171)*ramp(abs(z), .011, .031)
+        brow *= ramp(y, 1.020, 1.035)*ramp(y, 1.101, 1.051)
+        y += .014*brow
+        x -= .017*brow
+        ear = skin*ramp(abs(z), .069, .179)
+        y += .027*ear
+        z *= 1+.17*ear
+        m.color[skull & (mat == 0) & (y > 1.002)] *= (2.1, 1.67, 1.35)
+        y += .009*on('Jaw')*ramp(abs(z), .012, .044)
+    elif m.name == 'wolf-raider':
+        # Set the brow plate above the eye. Pale fur between the cool
+        # cheek guard and the chest gives a break in the bronze barding.
+        helm = on('Bite') & (mat == 1)
+        y += .035*helm*ramp(x, .402, .589)
+        x -= .037*helm*ramp(x, .41, .631)
+        m.color[helm] *= (.94, 1.36, 1.59)
+        fur = on('Bite', 'Neck', 'Jaw_C_canine') & (mat == 4)
+        m.color[fur] = m.color[fur]*(1.41, 1.56, 1.63)+(.055, .052, .044)
+        m.color[on('Rider') & (mat == 7)] *= (.68, .64, .62)
+        m.color[on('Rider') & (mat == 1)] *= (1.21, 1.35, 1.51)
+    elif m.name == 'ogre':
+        # Pitch the shaft around the closed fist. The cut end points
+        # down and out, and the wrapped hand follows the wood.
+        club = on('Sword_L', 'Grip_L')
+        pivot = m.bones['Sword_L']
+        u, v, _ = (m.xyz[club]-pivot).T
+        c, s = np.cos(.305), np.sin(.305)
+        x[club] = pivot[0]+c*u+s*v
+        y[club] = pivot[1]-s*u+c*v
+        z[club] -= .072+.225*u
+        z -= .072*on('Elbow_L')*ramp(y, .762, .933)
+    elif m.name == 'centaur':
+        # Cant around the grip, carrying the nock and the drawing hand
+        # through the same arc. Fade the offset towards each elbow.
+        bow = (on('Bow') & (mat != 10)) | on('Nock', 'Grip')
+        forearm = on('DrawArm', 'Forearm', 'Bow') & ~bow
+        reach = bow + forearm*ramp(x, .266, .45)
+        angle = .335*reach
+        c, s = np.cos(angle), np.sin(angle)
+        height = y-.723
+        y[:] = .723+c*height+s*z
+        z[:] = c*z-s*height-.061*reach
+
+
+def _raptor(m, on, mat):
+    x, y, z = m.xyz.T
+    outer = on('Primary', 'Fan', 'Forewing', 'Wing')
+    span = outer*ramp(abs(z), .479, 1.55)
+    # Open a continuous fan from the tucked lower coverts to the long
+    # outer quills. The two birds have different crown and tip patterns.
+    high = ramp(y, 1.36, 2.18)
+    if m.name == 'roc':
+        # Rake the aft quills down from the leading edge and turn the
+        # upper bank inwards, breaking the three stacked blocks of tips.
+        aft = ramp(x, .12, -.71)
+        z *= 1+span*(.085-.207*high)
+        y += span*(.306*high-.245*aft)
+        x -= .128*span*(1.-high)
+        m.color *= (1-.54*span[:, None])
+    else:
+        z *= 1+span*(.124-.255*high)
+        y += span*(.341*high+.031)
+        frost = on('Skull')*(mat == 11)*ramp(y, 1.147, 1.328)
+        x -= .156*frost
+        y += .112*frost
+        z *= 1+.31*frost
+        m.color *= 1+frost[:, None]*[.28, .36, .44]
+        m.color *= 1-span[:, None]*[.76, .64, .46]
+
+
+def _swamp(m, on, mat):
+    x, y, z = m.xyz.T
+    if m.name == 'lizard-warrior':
+        # Lower the round buckler, retaining its embossed spiral.
+        shield = on('Shield') & ((mat == 0) | (mat == 4))
+        y[shield] = .686+.78*(y[shield]-.742)
+        x[shield] = .198+.78*(x[shield]-.235)
+        z[shield] = .377+.78*(z[shield]-.363)
+        collar = (on('Spine') & (mat == 16))*ramp(y, .666, .953)
+        y -= .072*collar
+        z *= 1-.22*collar
+        spear = on('Throw')*ramp(x, .043, .193)
+        x += .071*spear
+        m.color[on('Throw')] *= (1.44, 1.46, 1.39)
+    elif m.name in ('mantis', 'serpent-fly'):
+        # Open the sickle beyond the line of the long planted limbs.
+        # Keep the narrow outer elbow attached.
+        end = on('Sword')*ramp(y, 1.185, .563)
+        z *= 1+(.767 if m.name == 'mantis' else -.484)*end
+        x += .086*end
+        if m.name == 'serpent-fly':
+            high = on('Wing_L_0', 'Wing_R_0')*ramp(abs(z), .081, .746)
+            low = on('Wing_L_1', 'Wing_R_1')*ramp(-x, .145, .896)
+            y += .19*high-.153*low
+            x -= .141*high
+            y -= .118*on('Sword', 'UpperArm')*ramp(x, .159, .415)
+            m.color[on('Skull')] *= (1.46, 1.47, 1.29)
+    elif m.name == 'elder-owlbear':
+        # Expose dark talons below the snow-white cuffs. Both forepaws
+        # have contact samples even though the right one is held up.
+        feathers = mat == 11
+        right = (on('Hock_R_fore') & feathers)*ramp(x, .417, .797)*ramp(y, .15, .235)
+        left = (on('Hock_L_fore') & feathers)*ramp(y, .039, .135)
+        x -= .132*right+.066*left
+        y += .089*right*ramp(y, .676, .266)+.081*left*ramp(y, .56, .17)
+        talon = on('Hock_R_fore', 'Hock_L_fore') & (mat == 1)
+        m.color[talon] *= (1.38, 1.44, 1.61)
+    elif m.name in ('wyvern', 'wyvern-monarch'):
+        # A slight differential sweep lets the player see both membranes
+        # from the front. Keep the grounded wing wrists entirely still.
+        rise = on('Wrist')*ramp(y, .255, 1.66)
+        side = np.sign(z)
+        if m.name == 'wyvern':
+            z += rise*(.253*side+.104)
+            y += .087*side*rise
+            m.color[on('Neck') & (mat == 17)] *= (1.5, 1.48, 1.38)
+        else:
+            z += rise*(.405*side-.091)
+            y += .19*rise
+            x -= .152*rise
+            crown = on('Skull')*ramp(y, 1.134, 1.354)
+            y += .13*crown
+            x -= .118*crown
+            z *= 1+.41*crown
+            m.color *= 1+crown[:, None]*[.29, .5, .61]
 
 
 def fit(m):
@@ -238,3 +375,9 @@ def fit(m):
 
     elif name in ('hydra', 'chaos-hydra'):
         _many_heads(m)
+    elif name in ('goblin', 'wolf-raider', 'ogre', 'centaur'):
+        _raiders(m, on, mat)
+    elif name in ('roc', 'thunderbird'):
+        _raptor(m, on, mat)
+    elif name in NAMES:
+        _swamp(m, on, mat)
