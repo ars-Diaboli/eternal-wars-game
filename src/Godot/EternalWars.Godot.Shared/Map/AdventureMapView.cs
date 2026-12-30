@@ -37,7 +37,7 @@ public partial class AdventureMapView : Node3D
     /// strips, all before the overlays and fog.
     /// </summary>
     private const int RiverPriority = -2;
-    private const int RoadPriority = -4;
+    internal const int RoadPriority = -4;
     private const string TextureFolder = "res://shared/textures/terrain/";
 
     /// <summary>How many tiles one texture repeat covers, whatever the mesh's squares (the shader reads world space; it hides the repeat, ADR-212, ADR-415).</summary>

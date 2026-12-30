@@ -4,6 +4,7 @@ render_mode cull_disabled, depth_draw_never;
 #include "map_grading.gdshaderinc"
 
 uniform bool joint;
+uniform bool town_link = false;
 uniform int kind;
 uniform sampler2D yard_tracks : filter_linear, repeat_disable;
 uniform bool has_tracks = false;
@@ -54,6 +55,7 @@ vec2 stones(vec2 p, out vec2 axis, out float seed) {
 
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+	if (town_link) UV = VERTEX.xz;
 }
 
 // The link mask uses clockwise eighth-turns starting at north. Fade each track
@@ -100,6 +102,10 @@ void fragment() {
 	float fine = grain(p * 18.0);
 	float grit = grain(p * 46.0);
 	float r = joint ? length(UV - 0.5) : abs(UV.x - 0.5);
+	if (town_link) {
+		float flare = 1.0 - smoothstep(.16, .86, UV.y);
+		r = abs(UV.x) / (.65 + .73 * flare);
+	}
 	float rim = r + dot(vec4(broad, mid, fine, grit) - 0.5, vec4(0.11, 0.10, 0.085, 0.10));
 	// Broaden the shoulder at busy entrances without moving the wheel lines or cutting the ground twice.
 	if (has_tracks) {
@@ -112,6 +118,7 @@ void fragment() {
 	float offset = (mid - 0.5) * 0.022;
 	float track = joint ? crossing((UV - 0.5) * (fork ? 1.014 : 0.65), mask, offset, fork)
 		: wheel_pair((UV.x - 0.5) * 0.65, offset);
+	if (town_link) track = wheel_pair(UV.x, offset);
 	float churn = fork ? (1.0 - smoothstep(0.19, 0.435, rim)) : 0.0;
 	// UV2.y combines local hollows with damp ground above the riverbank.
 	float damp = smoothstep(0.055, 0.65, UV2.y) * smoothstep(0.07, 0.68, mid * 0.75 + fine * 0.25);
@@ -184,6 +191,23 @@ void fragment() {
 	colour *= 1.0 - 0.31 * COLOR.g * shoulder;
 	ALBEDO = mix(colour, vec3(0.33, 0.295, 0.22), pebble);
 	ALPHA = clamp((opacity + pebble * 0.76) * (1.0 - smoothstep(0.421, 0.499, r)), 0.0, 1.0);
+	if (town_link) {
+		// Irregular tongues of road dust reach farther between the paving
+		// stones along the wheel lines. Fade into the existing map strip.
+		float breakup = .19 * (mid - .5) + .12 * (fine - .5) + .09 * (grit - .5);
+		float worn = smoothstep(.09, .59, UV.y + breakup + .12 * track - .15 * r);
+		float merge = 1.0 - smoothstep(.82, 1.0, UV.y + .22 * breakup);
+		if (kind == DIRT) {
+			// A rounded road cap has no incoming ruts. Carry the grooves
+			// across it before handing off to the outgoing wheel lines.
+			merge = mix(merge, 1.0 - smoothstep(.92, 1.0, UV.y), track);
+			ALBEDO *= 1.0 - .29 * track * (.45 + .55 * COLOR.a);
+		}
+		// A strip normally lets grass show between the ruts. Across a town
+		// threshold that would expose a second, rounded road end underneath.
+		float bed = 1.0 - smoothstep(.16, .33, rim);
+		ALPHA = max(ALPHA, .91 * bed) * worn * merge;
+	}
 	ROUGHNESS = 0.94 - 0.17 * track - 0.52 * mud;
     EMISSION = vec3(0.0);
     grade_surface(ALBEDO, EMISSION, VERTEX, INV_VIEW_MATRIX);

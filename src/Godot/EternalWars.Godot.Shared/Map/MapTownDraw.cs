@@ -12,7 +12,7 @@ internal sealed class MapTownDraw(SceneryModels scenery)
 {
     private readonly MapTownModels _models = new(scenery);
     private readonly ArrayMesh _court = Court();
-    private ArrayMesh? _track;
+    private readonly Dictionary<RoadType, ArrayMesh> _tracks = [];
 
     public static bool Supports(KnownObject known) =>
         known.Definition.Town is { } faction && !known.Look.IsRandom &&
@@ -108,7 +108,7 @@ internal sealed class MapTownDraw(SceneryModels scenery)
         float Drop(float height) => (place.Origin.Y - height) / depth;
     }
 
-    // Keep all 288 looks in one instance channel on both pieces.
+    // Keep all 288 courtyard finishes in one instance channel.
     private static float Finish(KnownObject known, RegionalFinish region)
     {
         var faction = known.Definition.Town?.Value switch
@@ -131,40 +131,57 @@ internal sealed class MapTownDraw(SceneryModels scenery)
         var visit = known.VisitPosition;
         var next = visit.Offset((int)forward.X, (int)forward.Z);
         if (!map.Contains(next) || !context.IsExplored(next) || tiles.At(next) is not null ||
-            map.GetRoad(visit) != RoadType.None || map.GetRoad(next) == RoadType.None ||
+            map.GetRoad(next) == RoadType.None || map.GetRiver(visit) != RiverType.None ||
             map.GetRiver(next) != RiverType.None || !context.State.Terrains.IsPassable(map.GetTerrain(next)) ||
             known.Definition.Town is not { } town || _models.Find(town.Value, known.Look.FortLevel) is null)
             return;
 
-        // Start just beneath the broken sill. The narrow end follows the road's
-        // lateral bend and stops at the shoulder before the wheel tracks.
-        var start = gate.Origin + forward * .24f;
-        var bent = RoadBed.Bend(new Vector2(next.X, next.Y));
-        var end = new Vector3(bent.X, 0, bent.Y) - forward * .11f;
-        var lip = gate.Origin + forward * .49f;
-        start.Y = Mathf.Lerp(gate.Origin.Y, MapSpace.GroundY(map, visit.Level, lip.X, lip.Z), .24f / .49f) + .005f;
-        end.Y = MapSpace.GroundY(map, visit.Level, end.X, end.Z) + .004f;
+        // Generated roads can reach the visit tile itself. Blend into that
+        // first half-strip before a change of paving on the next tile.
+        var kind = map.GetRoad(visit);
+        var connected = kind != RoadType.None;
+        if (!connected) kind = map.GetRoad(next);
+        var start = gate.Origin - forward * (connected ? .52f : .36f);
+        var target = gate.Origin + forward * (connected ? .54f : 1f);
+        var bent = RoadBed.Bend(new Vector2(target.X, target.Z));
+        var end = new Vector3(bent.X, 0, bent.Y);
+        if (connected)
+        {
+            var entrance = RoadBed.Bend(new Vector2(visit.X, visit.Y));
+            start += (new Vector3(entrance.X, gate.Origin.Y, entrance.Y) - gate.Origin) * .68f;
+        }
+        else end += forward * .14f;
+        start.Y = MapSpace.GroundY(map, visit.Level, start.X, start.Z) + .042f;
+        end.Y = MapSpace.GroundY(map, visit.Level, end.X, end.Z) + .027f;
         var transform = new Transform3D(new Basis(Vector3.Up.Cross(forward), Vector3.Up, end - start), start);
-        var region = SnowCover.Finish(map, known.Definition, known.Position, known.Footprint);
-        var paint = new Color(0, 0, (int)map.GetRoad(next) / 3f, Finish(known, region));
-        _track ??= Track();
-        pieces.Add(regions.Batch(_track, null, start).Add(transform, paint));
+        if (!_tracks.TryGetValue(kind, out var track))
+            _tracks[kind] = track = Track(kind);
+        // Sample at the known tile centre so unseen neighbours cannot tint the strip.
+        var road = connected ? visit : next;
+        var (cover, _) = RoadBed.Region(map, visit.Level, new Vector2(road.X, road.Y), rivers: false);
+        pieces.Add(regions.Batch(track, null, start).Add(transform, cover));
     }
 
-    private static ArrayMesh Track()
+    private static ArrayMesh Track(RoadType kind)
     {
         using var tool = new SurfaceTool();
         tool.Begin(Mesh.PrimitiveType.Triangles);
         tool.SetNormal(Vector3.Up);
-        tool.AddVertex(new(-.48f, 0, 0));
-        tool.AddVertex(new(.48f, 0, 0));
-        tool.AddVertex(new(.23f, 0, 1));
-        tool.AddVertex(new(-.48f, 0, 0));
-        tool.AddVertex(new(.23f, 0, 1));
-        tool.AddVertex(new(-.23f, 0, 1));
-        var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/map_town_ground.gdshader") };
-        TerrainSplat.BindCourt(material);
-        material.SetShaderParameter("track_link", true);
+        // Lateral metres and longitudinal fraction are interpolated separately
+        // so the shader can taper the verge without bending the wheel tracks.
+        tool.AddVertex(new(-.62f, 0, 0));
+        tool.AddVertex(new(.62f, 0, 0));
+        tool.AddVertex(new(.62f, 0, 1));
+        tool.AddVertex(new(-.62f, 0, 0));
+        tool.AddVertex(new(.62f, 0, 1));
+        tool.AddVertex(new(-.62f, 0, 1));
+        var material = new ShaderMaterial
+        {
+            Shader = GD.Load<Shader>("res://shared/shaders/road.gdshader"),
+            RenderPriority = AdventureMapView.RoadPriority + 2,
+        };
+        material.SetShaderParameter("kind", (int)kind);
+        material.SetShaderParameter("town_link", true);
         tool.SetMaterial(material);
         return tool.Commit();
     }

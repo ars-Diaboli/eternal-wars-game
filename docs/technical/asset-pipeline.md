@@ -46,11 +46,12 @@ Append `-- --check` to the Godot command to verify the saved meshes and placemen
 The bake writes 32 wall meshes with cloth and placements under `models/map-towns/`.
 `homes.gd` builds three house variants per faction directly into each settlement.
 Keep the six plots fixed through upgrades. Fit the main staff against the solid hall roof
-and check its full length against horns, flames and neighbouring towers. The approach
-follows the visit tile to its outer edge. A short taper connects to an explored, open
-road straight ahead. Check the transition on snow and lava as well as grass.
+and check its full length against horns, flames and neighbouring towers. The paving
+narrows across the visit tile. On a clear, explored exit the road shader carries
+the wheel tracks and local road surface over the last courses. Check both roads
+that reach the visit tile and roads that start one tile ahead on grass, snow and lava.
 
-Its `detail/` folder holds shared reduced props with the original vertex attributes and
+The `map-towns/detail/` folder holds shared reduced props with the original vertex attributes and
 remaining distance levels. The game binds their materials from the source art. Review
 the [assembly counts](geometry.md#adventure-town-assemblies) and check the four stages
 in play at 2560 × 1440. Compare with the same view using the original props, especially

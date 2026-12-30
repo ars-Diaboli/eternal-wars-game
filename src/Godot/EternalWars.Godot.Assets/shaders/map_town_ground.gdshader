@@ -5,7 +5,6 @@ uniform sampler2DArray albedo_layers : source_color, filter_linear_mipmap_anisot
 uniform sampler2DArray detail_layers : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform ivec2 stone;
 uniform ivec2 earth;
-uniform bool track_link = false;
 varying vec2 plane;
 varying vec2 approach;
 varying float floor_face;
@@ -32,10 +31,6 @@ void vertex() {
     BINORMAL = floor_face > .5 ? vec3(0., 0., -1.) : up;
     float height = VERTEX.y * length(MODEL_MATRIX[1].xyz);
     plane = floor_face > .5 ? VERTEX.xz : vec2(dot(VERTEX, TANGENT), -height);
-    if (track_link) {
-        approach.y = 3.24 + .66 * VERTEX.z;
-        plane = approach;
-    }
 }
 
 void fragment() {
@@ -60,7 +55,7 @@ void fragment() {
     float road = 1. - smoothstep(.31, .56, across + .19 * grit);
     float lane = 1. - smoothstep(.09, .32, min(abs(p.y - 1.45), abs(p.y + .08)) + .21 * grit);
     float path = max(road, .81 * lane) * floor_face;
-    float wear = smoothstep(3.09, 3.49, approach.y + .21 * grit + .34 * across * across);
+    float wear = smoothstep(2.74, 3.48, approach.y + .27 * grit + .52 * across * across);
     float setts = mix(1., (.10 + .86 * grade) * path * (1. - .68 * wear), floor_face);
 
     // Local building stone, with soil and vegetation surviving at the verges.
@@ -127,17 +122,17 @@ void fragment() {
     vec4 detail = mix(soil, rock, mix(.22, .88, setts));
     vec2 bevel = sign(edge) * lip * (1. - lip) * vec2(1., -1.);
     vec2 relief = (detail.rg - .5) * .74 + bevel * .68 * resolved * setts;
-    // On a connected road the separate trampled apron sits just below that
-    // chipped edge. Its outer end takes on the dirt, gravel or cobble colour.
-    if (track_link) {
-        float travel = smoothstep(3.30, 3.90, approach.y);
-        float width = mix(.48, .23, (approach.y - 3.24) / .66);
-        if (across > width - .023 + .09 * grit || approach.y > 3.88 + .10 * grit) discard;
-        vec3 track = mix(dust.rgb * 1.55, chips.rgb * .84, COLOR.b * COLOR.b);
-        yard = mix(yard, track, .91 * travel);
-        yard *= 1. - .24 * smoothstep(.62, 1., across / width);
-    } else if (approach.y > 3. && approach.y > 3.43 - .32 * approach.x * approach.x + .14 * grit - .045 * joint * resolved) {
-        discard;
+    // Broken courses turn inwards at the shoulders. Keep the centre under
+    // the cart tracks and expose the surrounding terrain between edge stones.
+    // The foundation wings extend past the sill too. Keep their skirts intact on slopes.
+    if (approach.y > 2.45 && abs(approach.x) <= .68) {
+        float run = smoothstep(2.48, 3.52, approach.y);
+        float width = .61 - .35 * run + .12 * (variation - .5) + .15 * grit;
+        float rim = across - width + .035 * joint * resolved;
+        if (rim > 0. || approach.y > 3.43 + .19 * grit - .08 * joint * resolved) discard;
+        float rut = 1. - smoothstep(.012, .062, abs(across - .105 + .025 * grit));
+        yard *= 1. - .26 * smoothstep(-.11, 0., rim) - .18 * rut * apron;
+        relief.x += .07 * rut * apron * sign(approach.x) * sign(across - .105);
     }
     ALBEDO = yard;
     NORMAL_MAP = vec3(clamp(.5 + relief, vec2(.04), vec2(.96)), 1.);
