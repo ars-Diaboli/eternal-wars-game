@@ -44,6 +44,16 @@ def object_levels(path, data, simplify, catalog):
     def assemble(i, recipe, previous):
         if not isinstance(recipe, dict):
             return source(i, recipe)
+        if "parts" in recipe:
+            # Keep identifying details in source order. The gold pile uses
+            # these faces as the starting mesh for its edge collapses.
+            previous = []
+            for base, mask in recipe["parts"]:
+                triangles = np.asarray(source(i, base)).reshape(-1, 3)
+                keep = decode_locks(mask, len(triangles)).astype(bool)
+                previous.extend(triangles[keep].ravel().tolist())
+            if "collapses" not in recipe:
+                return previous
         if "collapses" in recipe:
             # A far cut can retain the original collapse sequence even if the
             # middle cut failed its visual check and was restored independently.
@@ -57,23 +67,33 @@ def object_levels(path, data, simplify, catalog):
             if not 0 < faces.size < len(previous):
                 raise ValueError(f"{path.stem}: invalid object collapse")
             return faces.ravel().tolist()
-        # A silhouette pass can still lose the key on a gate or the inscription on
-        # the sphinx. Keep selected faces of those components in their source order.
-        result = []
-        for base, mask in recipe["parts"]:
-            triangles = np.asarray(source(i, base)).reshape(-1, 3)
-            keep = decode_locks(mask, len(triangles)).astype(bool)
-            result.extend(triangles[keep].ravel().tolist())
-        return result
+        raise ValueError(f"{path.stem}: unknown object cut")
 
     cuts = []
     totals = [0, 0, 0]
-    for i, (surface, recipes) in enumerate(zip(surfaces, profile["surfaces"], strict=True)):
+    visible = profile.get("visible", [None] * len(surfaces))
+    for i, (surface, recipes, masks) in enumerate(zip(surfaces, profile["surfaces"], visible, strict=True)):
         if len(recipes) > 2:
             raise ValueError(f"{path.stem}: too many object levels")
         levels = []
         for recipe in recipes:
             levels.append(assemble(i, recipe, levels[-1] if levels else surface["indices"]))
+        # Replay both bands before omitting hidden faces. Far collapses address
+        # corners in the untrimmed middle mesh. A single mask serves both bands.
+        if masks is not None:
+            if len(masks) not in (1, 2):
+                raise ValueError(f"{path.stem}: invalid visibility masks")
+            source_bands = levels or [surface["indices"]]
+            levels = []
+            for j, mask in enumerate(masks):
+                indices = source_bands[min(j, len(source_bands) - 1)]
+                if mask is not None:
+                    triangles = np.asarray(indices).reshape(-1, 3)
+                    keep = decode_locks(mask, len(triangles)).astype(bool)
+                    indices = triangles[keep].ravel().tolist()
+                if not indices or levels and len(indices) >= len(levels[0]):
+                    raise ValueError(f"{path.stem}: invalid visible face count")
+                levels.append(indices)
         cuts.append(levels)
         bands = [surface["indices"], *levels]
         for j in range(3):

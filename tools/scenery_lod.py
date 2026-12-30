@@ -111,7 +111,7 @@ def obstacle_cut(surface, simplify, recipe, levels):
 
 
 def refine_bands(surfaces, cuts, targets, simplify):
-    """Reduce selected bands independently, using the full mesh for outline locks."""
+    """Reduce selected bands independently with explicit locks or the full mesh outline."""
     result = []
     totals = [0, 0, 0]
     for surface, levels, pair in zip(surfaces, cuts, targets, strict=True):
@@ -120,7 +120,9 @@ def refine_bands(surfaces, cuts, targets, simplify):
         bands = [source]
         for band, (target, error) in enumerate(zip(pair, (.012, .022), strict=True)):
             indices = levels[min(band, len(levels) - 1)] if levels else source
-            if target:
+            if isinstance(target, dict):
+                indices = reduce_surface(dict(surface, indices=indices), simplify, target)
+            elif target:
                 if not 0 < target < len(indices) // 3:
                     raise ValueError("Invalid scenery refinement target")
                 if pins is None:

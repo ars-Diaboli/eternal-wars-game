@@ -835,8 +835,10 @@ damage the silhouette, texture boundaries, water line or ground contact.
   `"fine"` for the tighter geometric error limit. These cuts start from LOD0.
     Use [encode_locks](../../tools/scenery_lod.py) on one flag per imported vertex.
     An optional `refine` pair per surface reduces each retained band independently.
-    A zero keeps that band. Other values set triangle targets with outline locks
-    computed from the full surface at 384 pixels across eight headings and overhead.
+    A zero keeps that band. A positive integer sets a triangle target with outline
+    locks computed from the full surface at 384 pixels across eight headings and
+    overhead. A named recipe supplies its own locks, attribute weights and error
+    limit for that band.
   Review changed indices even if the counts match. Recheck the affected surfaces and
   update the digest with `index_digest` only after screening.
 - For obstacles with foliage, a named recipe can vary the normal and UV weights and
@@ -871,11 +873,19 @@ triangles from several cuts. Each entry pairs a cut with a mask in that cut's tr
 order. Use [encode_locks](../../tools/scenery_lod.py) for either type of mask. Review
 parts and regenerate masks if the source order changes.
 
+The optional `visible` list supplies one entry per surface. A null entry keeps
+the surface's cuts. Otherwise supply one or two masks in the triangle order of
+the corresponding reduced bands. A null mask keeps that band. A single mask
+serves both bands. Replay both reductions before removing hidden faces so
+corner offsets stay valid. Check the silhouette from oblique views and the
+map's five sun directions, including low dawn and dusk light.
+
 For a `collapses` recipe, `from_full` starts the sequence at the original surface
 when the reviewed far level is independent of the middle cut.
 
 The gold pile uses `parts` masks on `full` to retain the stamped faces and visible
-edges of the stacks in source order. Check the sides from several map headings.
+edges of the stacks in source order. Apply its edge collapses to the assembled
+faces. Check the sides from several map headings.
 The chest uses `collapses` in the signed corner format described below for dead trees.
 Its far cut continues from the surviving middle triangles. At a shared position, choose
 the destination vertex with the smallest sum of Manhattan UV distance and three times
@@ -907,7 +917,10 @@ Scots pine, betel nut palm and Chinese fan palm use the same branch and leaf car
 controls as shrubs. In [tree-lod.json](../../tools/tree-lod.json), the optional
 `restore` lists identify whole wood and leaf components to keep from the preceding
 level. The optional `order` lists move restored components to the end of the
-draw order. A `collapse` pair maps a stem vertex to its surviving vertex after
+draw order. Use `"source"` to group triangles in the original component order.
+The optional `branch` recipe rebuilds one exposed wood component with its own
+vertex pins, triangle target and error limit before restoring other components.
+A `collapse` pair maps a stem vertex to its surviving vertex after
 the branch reduction. Check exposed stems and the outer bends of fronds at both switches.
 
 For shrubs, [shrub-lod.json](../../tools/shrub-lod.json) specifies two independent cuts

@@ -40,6 +40,18 @@ class SceneryLevelTests(unittest.TestCase):
         self.assertEqual(locks.call_args.args[1], self.source)
         self.assertEqual(self.reduce.call_args.args[0]["indices"], self.source[:9])
 
+    def test_refine_far_with_explicit_locks_uses_the_previous_far_mesh(self):
+        self.catalog.return_value = [[self.source[:9], self.middle]]
+        recipe = dict(target=1, locks=self.mask, normal=.0014, uv=.0012, error=.001)
+        cuts = [[self.source[:9], self.far]]
+        self.profile.update(surfaces=[["catalog", "catalog"]], refine=[[0, recipe]],
+                            counts=[4, 3, 1], digest=index_digest(cuts))
+        self.reduce.return_value = [self.far]
+        self.assertEqual(self.replay(), (cuts, [4, 3, 1]))
+        self.assertEqual(self.reduce.call_args.args[0]["indices"], self.middle)
+        self.assertEqual(self.reduce.call_args.args[2].error1, .001)
+        np.testing.assert_array_equal(self.reduce.call_args.kwargs["pinned"], self.pins)
+
     def test_equal_size_refinements_share_the_middle_band(self):
         self.profile.update(surfaces=[["catalog", "catalog"]], refine=[[1, 0]],
                             counts=[4, 1, 1], digest=index_digest([[self.source[-3:]]]))

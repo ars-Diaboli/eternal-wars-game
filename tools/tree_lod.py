@@ -169,11 +169,29 @@ def ordered_parts(source, indices, tail):
     labels[faces.ravel()] = np.repeat(groups, 3)
     triangles = np.asarray(indices).reshape(-1, 3)
     ids = labels[triangles[:, 0]]
+    if tail == "source":
+        return triangles[np.argsort(ids, kind="stable")].ravel().tolist()
     rank = {key: i + 1 for i, key in enumerate(tail)}
     if len(rank) != len(tail) or rank.keys() - set(ids):
         raise ValueError("Invalid tree component order")
     order = np.argsort([rank.get(key, 0) for key in ids], kind="stable")
     return triangles[order].ravel().tolist()
+
+
+def refine_branch(wood, reduced, simplify, recipe):
+    """Rebuild one exposed stem independently, leaving the rest of the wood unchanged."""
+    faces = np.asarray(wood["indices"]).reshape(-1, 3)
+    pins = np.zeros(len(wood["positions"]) // 3, dtype=np.uint8)
+    parts, _ = card_groups(faces, len(pins))
+    part = recipe["part"]
+    if not 0 <= part < len(parts):
+        raise ValueError("Invalid branch component")
+    stem = faces[parts[part]].ravel().tolist()
+    if set(recipe["pins"]) - set(stem):
+        raise ValueError("Branch pin outside the selected component")
+    pins[recipe["pins"]] = 1
+    replacement = branch_level(dict(wood, indices=stem), simplify, pins, recipe["target"], recipe["error"])
+    return restore_parts(wood, reduced, replacement, [part])
 
 
 def collapse_stems(indices, pairs):
@@ -200,6 +218,8 @@ def card_levels(data, profile, simplify, extra=None):
         if extra is not None:
             pins |= extra[0]
         branches = branch_level(wood, simplify, pins, recipe["target"], recipe["error"])
+        if "branch" in recipe:
+            branches = refine_branch(wood, branches, simplify, recipe["branch"])
         foliage = shrub_cards(leaves, recipe, extra[1] if extra is not None else None, flatten_card=palm_corners)
         for i, (surface, indices) in enumerate(zip(cuts, (branches, foliage))):
             if "restore" in recipe:

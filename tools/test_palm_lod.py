@@ -6,7 +6,7 @@ from unittest.mock import patch
 import numpy as np
 
 from tree_lod import (PROFILES, collapse_stems, ordered_parts, palm_corners, palm_stem,
-                      restore_parts, strip_corners, tree_levels)
+                      refine_branch, restore_parts, strip_corners, tree_levels)
 
 
 class PalmLodTests(unittest.TestCase):
@@ -26,6 +26,21 @@ class PalmLodTests(unittest.TestCase):
             ordered_parts(source, result, [0, 0])
         with self.assertRaisesRegex(ValueError, "order"):
             ordered_parts(source, result, [3])
+
+    def test_branch_refinement_keeps_other_components_and_stable_face_order(self):
+        source = {"positions": [0] * 24, "indices": [0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]}
+        reduced = [0, 1, 3, 4, 5, 7]
+        recipe = dict(part=0, pins=[2, 3], target=2, error=.01)
+        with patch("tree_lod.branch_level", return_value=[0, 2, 3, 0, 1, 2]) as simplify:
+            result = refine_branch(source, reduced, None, recipe)
+        stem, _, pins, target, error = simplify.call_args.args
+        self.assertEqual(stem["indices"], [0, 1, 2, 0, 2, 3])
+        self.assertEqual((np.flatnonzero(pins).tolist(), target, error), ([2, 3], 2, .01))
+        self.assertEqual(ordered_parts(source, result, "source"), [0, 2, 3, 0, 1, 2, 4, 5, 7])
+        with self.assertRaisesRegex(ValueError, "component"):
+            refine_branch(source, reduced, None, dict(recipe, part=-1))
+        with self.assertRaisesRegex(ValueError, "pin outside"):
+            refine_branch(source, reduced, None, dict(recipe, pins=[5]))
 
     def test_stem_collapses_remove_degenerate_faces_and_reject_chains(self):
         indices = [0, 1, 2, 0, 2, 3, 1, 4, 2]

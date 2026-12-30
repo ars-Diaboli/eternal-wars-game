@@ -73,6 +73,33 @@ class ObjectLodTests(unittest.TestCase):
         self.profile.update(surfaces=[["catalog1", far]], counts=[4, 3, 2], digest=index_digest(cuts))
         self.assertEqual(self.rebuild(), (cuts, [4, 3, 2]))
 
+    def test_selected_parts_supply_the_first_collapse_input(self):
+        self.surface.update(positions=[x for i in range(6) for x in (i, i*i, 0)],
+                            normals=[0, 0, 1] * 6, uv=[0, 0] * 6)
+        middle = {"parts": [["full", encode_locks([0, 1, 1, 1])]], "collapses": [[2]]}
+        cuts = [[[0, 3, 4, 0, 4, 5], [0, 4, 5]]]
+        self.profile.update(surfaces=[[middle, {"collapses": [[2]]}]],
+                            counts=[4, 2, 1], digest=index_digest(cuts))
+        self.assertEqual(self.rebuild(), (cuts, [4, 2, 1]))
+
+    def test_far_corners_precede_visibility_masks(self):
+        self.surface.update(positions=[x for i in range(6) for x in (i, i*i, 0)],
+                            normals=[0, 0, 1] * 6, uv=[0, 0] * 6)
+        cuts = [[[0, 1, 2, 0, 2, 3], [0, 1, 2]]]
+        self.profile.update(surfaces=[["catalog1", {"collapses": [[8]]}]],
+                            visible=[[encode_locks([1, 1, 0]), encode_locks([1, 0])]],
+                            counts=[4, 2, 1], digest=index_digest(cuts))
+        self.assertEqual(self.rebuild(), (cuts, [4, 2, 1]))
+
+    def test_single_source_can_have_two_visibility_masks(self):
+        cuts = [[self.full[:9], self.full[:6]]]
+        self.profile.update(surfaces=[[]], visible=[[encode_locks([1, 1, 1, 0]), encode_locks([1, 1, 0, 0])]],
+                            counts=[4, 3, 2], digest=index_digest(cuts))
+        self.assertEqual(self.rebuild(), (cuts, [4, 3, 2]))
+        self.profile["visible"][0][1] = encode_locks([0, 0, 0, 0])
+        with self.assertRaisesRegex(ValueError, "visible face count"):
+            self.rebuild()
+
     def test_profiles_only_apply_to_objects_and_retain_useful_steps(self):
         for key, profile in PROFILES.items():
             with self.subTest(model=key):
