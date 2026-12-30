@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-849**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-850**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -26,7 +26,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 21 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 94 |
-| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 71 |
+| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 72 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 29 |
 | [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 84 |
 
@@ -463,7 +463,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [427](random-maps-and-editor.md#adr-427-mirrored-zones-keep-their-landmarks-the-step-8-reviews-fixes-adr-425-2026-11-29) | random-maps-and-editor | Mirrored zones keep their landmarks; the step 8 review's fixes (ADR-425, 2026-11-29) | implemented; stand-in partly superseded by ADR-560 |
 | [428](presentation-world.md#adr-428-roads-and-rivers-as-textured-strips-along-their-links-with-an-optional-round-joint-over-bends-forks-and-ends-owner-adr-245-adr-426-2026-11-29) | presentation-world | Roads and rivers as textured strips along their links, with an optional round joint over bends, forks and ends (owner, ADR-245, ADR-426, 2026-11-29) | implemented |
 | [429](presentation-assets.md#adr-429-scenery-drawn-as-its-models-one-per-row-and-ground-family-the-nearest-family-standing-in-owner-adr-416-adr-425-adr-426-2026-11-29) | presentation-assets | Scenery drawn as its models, one per row and ground family, the nearest family standing in (owner, ADR-416, ADR-425, ADR-426, 2026-11-29) | implemented; trees superseded by ADR-554 |
-| [430](presentation-world.md#adr-430-each-ground-tile-is-drawn-as-3--3-squares-owner-adr-209-2026-11-29) | presentation-world | Each ground tile is drawn as 3 × 3 squares (owner, ADR-209, 2026-11-29) | implemented |
+| [430](presentation-world.md#adr-430-each-ground-tile-is-drawn-as-3--3-squares-owner-adr-209-2026-11-29) | presentation-world | Each ground tile is drawn as 3 × 3 squares (owner, ADR-209, 2026-11-29) | implemented, superseded in part by ADR-849 |
 | [431](architecture.md#adr-431-code-health-a-defeated-players-garrison-heroes-leave-undoing-a-hero-type-keeps-its-spells-the-ais-return-blow-estimate-is-the-engines-user-files-are-written-whole-adr-226-2026-11-29) | architecture | Code health: a defeated player's garrison heroes leave, undoing a hero type keeps its spells, the AI's return-blow estimate is the engine's, user files are written whole (ADR-226, 2026-11-29) | implemented |
 | [432](architecture.md#adr-432-code-health-the-lan-host-checks-what-a-client-sends-the-reviews-reported-faults-confirmed-and-fixed-work-counters-for-the-baseline-adr-226-adr-431-2026-11-29) | architecture | Code health: the LAN host checks what a client sends, the review's reported faults confirmed and fixed, work counters for the baseline (ADR-226, ADR-431, 2026-11-29) | implemented; partly superseded by ADR-446 |
 | [433](presentation-heroes.md#adr-433-heroes-shown-by-their-portraits-a-table-of-the-towns-heroes-on-the-new-game-screen-the-army-rows-frames-the-town-bar-two-rows-tall-owner-adr-225-adr-294-adr-407-2026-11-29) | presentation-heroes | Heroes shown by their portraits: a table of the town's heroes on the new-game screen, the army rows' frames, the town bar two rows tall (owner, ADR-225, ADR-294, ADR-407, 2026-11-29) | implemented |
@@ -882,3 +882,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [846](presentation-rendering.md#adr-846-batch-four-wetland-obstacles-in-smaller-regions-2026-12-30) | presentation-rendering | Batch four wetland obstacles in smaller regions (2026-12-30) | implemented |
 | [847](presentation-rendering.md#adr-847-lower-the-visible-rise-of-impassable-rock-2026-12-30) | presentation-rendering | Lower the visible rise of impassable rock (2026-12-30) | implemented |
 | [848](presentation-rendering.md#adr-848-use-smaller-living-tree-regions-only-at-close-zoom-2026-12-30) | presentation-rendering | Use smaller living tree regions only at close zoom (2026-12-30) | implemented |
+| [849](presentation-rendering.md#adr-849-simplify-gentle-adventure-terrain-without-moving-its-edges-2026-12-30) | presentation-rendering | Simplify gentle adventure terrain without moving its edges (2026-12-30) | implemented |

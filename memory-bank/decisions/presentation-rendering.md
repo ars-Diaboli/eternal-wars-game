@@ -77,6 +77,7 @@
 | [846](#adr-846-batch-four-wetland-obstacles-in-smaller-regions-2026-12-30) | Batch four wetland obstacles in smaller regions (2026-12-30) | implemented |
 | [847](#adr-847-lower-the-visible-rise-of-impassable-rock-2026-12-30) | Lower the visible rise of impassable rock (2026-12-30) | implemented |
 | [848](#adr-848-use-smaller-living-tree-regions-only-at-close-zoom-2026-12-30) | Use smaller living tree regions only at close zoom (2026-12-30) | implemented |
+| [849](#adr-849-simplify-gentle-adventure-terrain-without-moving-its-edges-2026-12-30) | Simplify gentle adventure terrain without moving its edges (2026-12-30) | implemented |
 
 ### ADR-453: Code health Phase 4: the question card by one builder per decision with Core's words; the object panel's refusals and texts from Core (ADR-170, ADR-438, 2026-11-30)
 **Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S7, part). Two buttons follow their command's refusal
@@ -1002,3 +1003,13 @@ geometry at modest draw cost. At travel and overview distances, additional draws
 than the savings justify. Switch at the existing close distance on all presets. Reuse the
 same placement, wind and fog membership for both sizes. Keep the shadow-only copies needed
 by Low and leave wetland obstacles and editor grouping independent.
+
+### ADR-849: Simplify gentle adventure terrain without moving its edges (2026-12-30)
+
+**Status**: implemented
+
+Keep the 3 × 3 grid of ADR-430 and simplify the [visible ground](../../docs/technical/geometry.md#ground-terrain)
+inside individual squares. In dense views the 10 mm limit saved about one in five ground
+triangles without changing draw counts. A shared edge never moves, so adjacent chunks
+can rebuild independently. Keep the original samples for placement, picking, ledges
+and steep casters. Preserve full detail along paths, water and rock.

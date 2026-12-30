@@ -297,6 +297,21 @@ all family-specific checks and the original size-band calculation.
    duplicate entry or absent model fails intake. Remove the entry when the model fits the
    ordinary cap. Reassess a replacement before updating its entry.
 
+## Ground terrain
+
+Each tile has 3 × 3 squares. Start each square with four triangles meeting at its
+centre. On gentle dry ground the visible mesh can use two triangles instead (ADR-849).
+Keep all boundary vertices. Prefer the diagonal with the smaller worst fraction of
+the two error limits at the centre, 10 mm of height and 0.075 in normal vector
+distance. Both limits must hold. All five vertex normals and the old and new face
+normals must have an upward component of at least 0.955.
+
+Keep the fan on roads, rivers, rock, water and shallow water, or where any sample
+has a coastal profile or lies within 0.125 m of the water surface or below it.
+Build cliff ledges and steep shadow casters from the original mesh. The apron, height
+samples, picking and placement stay on the original surface. Recheck tile eligibility
+on paint and undo even if heights are unchanged.
+
 ## Impassable rock
 
 The [terrain surface](../design/presentation/art-direction.md) supplies the heights for both

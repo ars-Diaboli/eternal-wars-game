@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Presentation;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
@@ -21,6 +22,7 @@ public partial class AdventureMapView
         var (firstX, firstZ) = (((x0 - 0.5f) * MapSpace.TileSize) - step, ((y0 - 0.5f) * MapSpace.TileSize) - step);
         var (kept, hadCoast) = _heights[cx, cy];
         var coast = TouchesCliff(map, x0, y0);
+        var topologyChanged = _triangulation!.Refresh(x0, y0, _chunkTiles);
         if (kept is null || moved is not { } tiles)
         {
             kept = new float[columns * rows];
@@ -41,7 +43,7 @@ public partial class AdventureMapView
         _heights[cx, cy] = (kept, coast);
         // Normals and ledges depend on these samples. A cliff also reads its own shore
         // profile, which can change (or disappear) even at identical world heights.
-        return changed || coast || hadCoast ? kept : null;
+        return changed || coast || hadCoast || topologyChanged ? kept : null;
     }
 
     // Include the boundary vertices shared with the next chunk (ReliefSurface.CoastProfile).
@@ -86,6 +88,56 @@ public partial class AdventureMapView
         }
 
         return changed;
+    }
+
+    // Rewrite only the live index range. The apron never comes through this path.
+    private GroundSurface SimplifyGround(GroundSurface ground, int fanEnd, float water)
+    {
+        var indices = ground.Indices;
+        var write = 0;
+        for (var t = 0; t < fanEnd; t += 12)
+        {
+            var centre = indices[t + 2];
+            var tile = MapSpace.ToMap(ground.Vertices[centre], _level);
+            if (_triangulation!.IsPlain(tile.X, tile.Y))
+            {
+                var (a, b, d, c) = (indices[t], indices[t + 3], indices[t + 6], indices[t + 9]);
+                switch (GroundTriangulation.Choose(Sample(a), Sample(b), Sample(c), Sample(d), Sample(centre), water))
+                {
+                    case GroundTriangulation.Split.TopLeftToBottomRight:
+                        Triangle(a, b, d);
+                        Triangle(a, d, c);
+                        continue;
+                    case GroundTriangulation.Split.TopRightToBottomLeft:
+                        Triangle(a, b, c);
+                        Triangle(b, d, c);
+                        continue;
+                }
+            }
+
+            if (write != t) Array.Copy(indices, t, indices, write, 12);
+            write += 12;
+        }
+
+        if (write == fanEnd) return ground;
+        // CliffLedges appends its own triangles after the regular squares.
+        var tail = ground.IndexCount - fanEnd;
+        Array.Copy(indices, fanEnd, indices, write, tail);
+        return ground with { IndexCount = write + tail };
+
+        GroundTriangulation.Sample Sample(int i)
+        {
+            var p = ground.Vertices[i];
+            var n = ground.Normals[i];
+            return new(new(p.X, p.Y, p.Z), new(n.X, n.Y, n.Z), ground.Profile is { } profile && profile[i] != Vector2.Zero);
+        }
+
+        void Triangle(int i, int j, int k)
+        {
+            indices[write++] = i;
+            indices[write++] = j;
+            indices[write++] = k;
+        }
     }
 
     /// <summary>How many tiles past those whose shown ground moved a chunk's heights are worked out again.</summary>

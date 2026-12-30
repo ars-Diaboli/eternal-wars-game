@@ -14,8 +14,8 @@ namespace EternalWars.Godot.Shared.Map;
 /// <summary>
 /// Renders one level of an <see cref="AdventureMap"/>: the ground as square meshes of <see cref="MapViewContext.GroundChunkTiles"/> tiles a side (a
 /// change of heights rebuilds only the chunks it reaches; the camera skips those out of view), shaped by the map's relief (ADR-182) as the rolling <see cref="LandscapeSurface"/> shows it (ADR-209): every tile is
-/// <see cref="Subdivisions"/> × <see cref="Subdivisions"/> squares of four triangles each, on the surface where <see cref="MapSpace.ToGround"/>
-/// puts things, so neighbouring tiles always meet. The mesh is splat-shaded (ADR-183,
+/// <see cref="Subdivisions"/> × <see cref="Subdivisions"/> squares of two or four triangles each. Gentle squares can omit their
+/// centre while keeping every shared edge on the original surface (ADR-849). The mesh is splat-shaded (ADR-183,
 /// <see cref="TerrainSplat"/>): the terrains' textures from <c>res://shared/textures/terrain/</c> run into each other where biomes meet;
 /// terrains without a texture use their flat <see cref="Palette"/> colour. Painting changes only the painted tiles' texels of the terrain map. The tile grid is an overlay of the same shader, shown when
 /// <see cref="MapViewContext.ShowGrid"/> is on. Roads and rivers are textured strips along their tiles (<see cref="PathStrips"/>, ADR-428). While there is fog (a viewer),
@@ -91,6 +91,7 @@ public partial class AdventureMapView : Node3D
 
     /// <summary>Each chunk's surface heights as last worked out (<see cref="Heights"/>).</summary>
     private (float[]? Samples, bool Coast)[,] _heights = new (float[]?, bool)[0, 0];
+    private GroundTriangulation? _triangulation;
     private AdventureMap? _map;
 
     /// <summary>Whether the ground builds its shadow casters: the scene's sun casts shadows (<see cref="MapViewContext.CastsShadows"/>).</summary>
@@ -145,6 +146,7 @@ public partial class AdventureMapView : Node3D
         AddChild(air);
         _chunks = new MeshInstance3D[(map.Width + _chunkTiles - 1) / _chunkTiles, (map.Height + _chunkTiles - 1) / _chunkTiles];
         _heights = new (float[]?, bool)[_chunks.GetLength(0), _chunks.GetLength(1)];
+        _triangulation = new GroundTriangulation(map, level);
         var all = new List<(int X, int Y)>();
         for (var cy = 0; cy < _chunks.GetLength(1); cy++)
         {
@@ -517,8 +519,12 @@ public partial class AdventureMapView : Node3D
             if (Heights(chunks[i].X, chunks[i].Y, moved) is not { } heights) return;
             var (x0, y0) = (chunks[i].X * _chunkTiles, chunks[i].Y * _chunkTiles);
             (int, int, int, int)[] rectangle = [(x0, y0, Math.Min(_chunkTiles, map.Width - x0), Math.Min(_chunkTiles, map.Height - y0))];
-            var shown = CliffLedges(Surface(rectangle, heights), MapSpace.WaterY(_level));
-            surfaces[i] = (shown, _casts ? Steep(shown) : null);
+            var surface = Surface(rectangle, heights);
+            var water = MapSpace.WaterY(_level);
+            var shown = CliffLedges(surface, water);
+            // Both ledges and shadow casters need the original four-triangle fans.
+            var caster = _casts ? Steep(shown) : null;
+            surfaces[i] = (SimplifyGround(shown, surface.IndexCount, water), caster);
         });
         for (var i = 0; i < chunks.Count; i++)
         {
