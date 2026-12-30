@@ -18,15 +18,19 @@ public readonly record struct BattleStrike(float Draw, float Reach, float Lift, 
         var drive = Math.Clamp((progress - Windup) / (1 - Windup), 0, 1);
         var weight = Ease(drive);
         var back = Ease(pull) * (1 - weight);
-        return new StrikePose((Reach * weight) - (Draw * back), Lift * BattleMotion.Arc(progress),
+        var rise = BattleMotion.Arc(progress);
+        return new StrikePose((Reach * weight) - (Draw * back), Lift * rise * rise,
             Turn * (weight - (0.65f * back)), Stroke * (back - weight), weight - back,
             Ease(Math.Clamp(progress * 2, 0, 1)));
     }
 
     public StrikePose Recover(float progress)
     {
-        var remaining = (1 - progress) * (1 - progress);
-        return new StrikePose(Reach * remaining, 0, Turn * remaining, -Stroke * remaining, remaining, Ease(1 - progress));
+        // Hold the bearing while the blow carries through. Unwind the hips before stepping back.
+        var remaining = 1 - Ease(progress);
+        var unwind = remaining * (1 - .5f * progress * progress);
+        var aim = 1 - Ease(Math.Clamp((progress - .18f) / .82f, 0, 1));
+        return new StrikePose(Reach * remaining, 0, Turn * unwind, -Stroke * remaining, remaining, aim);
     }
 
     private static float Ease(float t) => t * t * (3 - (2 * t));
@@ -74,18 +78,21 @@ public static class BattleMotion
     public static BattleStrike Strike(CreatureDefinition creature)
     {
         ArgumentNullException.ThrowIfNull(creature);
+        var action = AttackProfile.For(creature.Id.Value);
+        var windup = action.Windup;
+        var load = .65f + action.Carry;
         // The large winged bodies sweep down. A flying mount also uses this path.
-        if (creature.HasTag(CreatureTags.Dragon)) return new(0.14f, 0.53f, 0.18f, 0.34f, 0.68f, 0.42f);
-        if (creature.IsFlying) return new(0.08f, 0.40f, 0.24f, 0.29f, 0.88f, 0.28f);
-        if (creature.HasTag(CreatureTags.Mounted)) return new(0.10f, 0.49f, 0.07f, 0.18f, 0, 0.23f);
+        if (creature.HasTag(CreatureTags.Dragon)) return new(.14f * load, .53f, .16f + .27f * action.Rise, .34f, .68f, windup);
+        if (creature.IsFlying) return new(.08f * load, .40f, .17f + .31f * action.Rise, .29f, .88f, windup);
+        if (creature.HasTag(CreatureTags.Mounted)) return new(.10f * load, .49f, .06f, .18f, 0, windup);
         // Bare fists have a shorter reach than the animated armour's blade.
         if (creature.Id.Value is "academy.iron-golem" or "neutral.golden-golem")
-            return new(0.15f, 0.53f, 0.025f, 0.43f, 0, 0.52f);
+            return new(.15f * load, .53f, -.024f, .43f, 0, windup);
         if (creature.HasTag(CreatureTags.Giant) || creature.HasTag(CreatureTags.Construct))
-            return new(0.15f, 0.30f, 0.025f, 0.43f, 0, 0.52f);
+            return new(.15f * load, .30f, -.018f, .43f, 0, windup);
         if (creature.HasTag(CreatureTags.Beast) || creature.HasTag(CreatureTags.Reptile))
-            return new(0.10f, 0.40f, 0.13f, 0.24f, 0, 0.33f);
-        return new(0.09f, 0.32f, 0.045f, 0.48f, 0, 0.36f);
+            return new(.10f * load, .40f, .055f + .32f * action.Rise, .24f, 0, windup);
+        return new(.09f * load, .32f, -.014f, .48f, 0, windup);
     }
 
     /// <summary>Cells beside a packed stack that its count would cover in melee.</summary>

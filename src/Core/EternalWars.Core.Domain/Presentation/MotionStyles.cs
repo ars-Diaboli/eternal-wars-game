@@ -220,7 +220,13 @@ public static class MotionStyles
         ["neutral.golden-golem"] = new(Gait.Lumber, Gesture.Brace, AttackForm.Crush, 8.76f, 0.67f, 1.00f, 0.75f, Habit: Habit.Sentry),
     };
 
-    public static MotionStyle For(string id) =>
-        Styles.TryGetValue(id, out var style) ? style with { Feet = FootLandmarks.For(id), Travel = TravelProfile.For(id) } :
-            new MotionStyle(Gait.Walk, Gesture.Watch, AttackForm.Slash, 6.4f, 1f, 0.5f, 0.5f);
+    public static MotionStyle For(string id)
+    {
+        if (!Styles.TryGetValue(id, out var style))
+            style = new MotionStyle(Gait.Walk, Gesture.Watch, AttackForm.Slash, 6.4f, 1f, 0.5f, 0.5f);
+        return style with
+        {
+            Feet = FootLandmarks.For(id), Travel = TravelProfile.For(id), Action = AttackProfile.For(id),
+        };
+    }
 }

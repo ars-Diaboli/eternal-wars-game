@@ -1,12 +1,11 @@
 namespace EternalWars.Core.Domain.Presentation;
 
 /// <summary>Progress runs from zero to one on each side of the impact or release cue.
-/// The queue controls reach and facing. Joint timing stays local to the creature.</summary>
-public readonly record struct CreatureAttack(MotionStyle Style, StrikePose Strike, float Progress,
+/// The queue controls contact time. The same sampler drives the live rig and the GLB clips.</summary>
+public readonly partial record struct CreatureAttack(MotionStyle Style, StrikePose Strike, float Progress,
     bool Recovery, bool Ranged) : ICreatureMovement
 {
-    // Let the string leave the fingers and return to rest while the bow is still level.
-    public float Pull => !Ranged ? 0 : Recovery ? 1 - Ease(Math.Min(1, 4 * Progress)) : Ease(Progress);
+    private AttackProfile Action => Style.Action;
 
     public JointAngles Rotation(CreatureJoint joint, float side, float offset = 0)
     {
@@ -16,224 +15,167 @@ public readonly record struct CreatureAttack(MotionStyle Style, StrikePose Strik
 
     private JointAngles Swing(CreatureJoint joint, float side, float offset)
     {
-        // Lead from the hips. The weighted end of a chain trails on the way out and
-        // carries on after impact. Preserve the keyed angles at full wind-up and contact.
-        var arc = BattleMotion.Arc(Progress);
-        // The chest starts the acceleration. At the tip, peak speed comes later.
-        // Multiplying by the arc preserves both keyed boundaries.
-        var moment = Momentum(joint, side, offset);
-        arc *= 1 + moment * (2 * Progress - 1);
-        var transfer = arc * (Recovery ? 1 - Progress : -Progress);
-        var inertia = 0.65f + 0.6f * Style.Weight;
-        var lag = Lag(joint, side, offset) * inertia * transfer;
-        var drive = Strike.Drive + lag * (Recovery ? 1 : 1 - Strike.Drive * Strike.Drive);
-        var pose = new CreaturePose(Turn: Strike.Turn, Beat: Strike.Stroke, Strike: drive);
-        var rotation = pose.Rotation(joint, side);
-        // A low guard needs a rising cut. Carry part of it in the forearm to
-        // keep the wrist relaxed. The upper and lower Naga blades converge.
-        if (joint is CreatureJoint.Elbow or CreatureJoint.Sword)
-        {
-            var lift = Style.BladeLift;
-            var forearm = .36f * lift;
-            var pitch = joint == CreatureJoint.Elbow ? forearm : lift - forearm + (offset == -1 ? 2.12f : 0);
-            // Start lifting a long blade during the wind-up. Waiting until the
-            // drive crosses zero forces a heavy club through its arc in three frames.
-            var align = Recovery ? Math.Max(0, drive) : Ease(Math.Clamp((Progress - .46f) / .54f, 0, 1));
-            rotation = rotation with { Pitch = rotation.Pitch + pitch * align };
-        }
+        // Blend the wound and extended shapes directly. Passing through the standing
+        // pose between them straightens the elbow and drops low blades mid-swing.
+        var lag = Delay(joint, side, offset);
+        var peak = Math.Clamp(Action.Windup + lag, .14f, .60f);
+        var hold = Math.Clamp(Action.Carry * .48f + lag, 0, .35f);
+        var hit = Recovery ? 1 - Ramp(Progress, hold, 1) : Ramp(Progress, peak, 1);
+        var load = Recovery ? 0 : Ramp(Progress, 0, peak) * (1 - hit);
+        var wound = new CreaturePose(Strike: -1).Rotation(joint, side);
+        var target = new CreaturePose(Turn: Strike.Turn, Beat: Strike.Stroke, Strike: hit).Rotation(joint, side);
+        var angles = Add(target, Scale(wound, load * Chamber(joint)));
+        angles = AlignBlade(joint, offset, hit, angles);
 
-        // The weapon crosses the centre line as the weight transfers. Heavy blows
-        // carry farther into recovery. Trailing cloth reverses after the torso.
-        var load = Style.Energy * arc * (Recovery ? -1.65f * inertia * (1 - Progress) : 1);
-        JointAngles accent = joint switch
-        {
-            CreatureJoint.Mantle or CreatureJoint.Pennon or CreatureJoint.Plume =>
-                new JointAngles(Roll: 0.09f * transfer, Yaw: -0.15f * load, Pitch: 0.18f * load),
-            CreatureJoint.Tail or CreatureJoint.Train => new JointAngles(Yaw: 0.24f * load, Pitch: 0.11f * transfer),
-            CreatureJoint.Shield => new JointAngles(Roll: side * 0.19f * load, Yaw: -0.14f * load),
-            CreatureJoint.Fan or CreatureJoint.Primary or CreatureJoint.Forewing =>
-                new JointAngles(Roll: side * 0.21f * lag, Pitch: -0.17f * load),
-            _ => Accent(joint, side, offset, load),
-        };
-        return Add(Add(rotation, accent), Brace(joint, side, load));
+        // A cutting edge continues through the plane of contact. The torso brakes
+        // first, then the hands, finally the weapon and trailing cloth.
+        var carry = Math.Clamp(Action.Carry + lag, .12f, .58f);
+        var path = Recovery ? -Pulse(Progress, carry) * (.28f + Action.Carry) :
+            Pulse(Progress, peak + .13f);
+        var effort = path * (.70f + .30f * Style.Energy);
+        var sweep = Action.Sweep * effort;
+        var rise = Action.Rise * effort;
+        var line = Body(joint, side, effort, sweep, rise);
+        var arc = Limb(joint, side, offset, sweep, rise, effort);
+        return Add(angles, Add(line, arc));
     }
 
-    private float Momentum(CreatureJoint joint, float side, float offset)
+    // Lift a low guard early while the elbow folds. The Naga's two blade rows
+    // converge from opposite angles. Keep the keyed pitch split at contact.
+    private JointAngles AlignBlade(CreatureJoint joint, float offset, float hit, JointAngles angles)
     {
-        var lead = Style.Lead < .5f ? -1 : 1;
-        var lag = joint switch
-        {
-            CreatureJoint.Body or CreatureJoint.Spine or CreatureJoint.Rider => -.33f,
-            CreatureJoint.Skull or CreatureJoint.Jaw or CreatureJoint.Neck => -.12f + .23f * offset,
-            CreatureJoint.Mantle or CreatureJoint.Plume or CreatureJoint.Pennon or CreatureJoint.Tail => .52f,
-            CreatureJoint.Sword or CreatureJoint.Cleaver or CreatureJoint.Barb => .39f,
-            _ => .12f + .15f * side * lead,
-        };
-        return lag * (.56f + .52f * Style.Weight);
+        if (joint is not (CreatureJoint.Elbow or CreatureJoint.Sword)) return angles;
+        var lift = Style.BladeLift;
+        var forearm = .36f * lift;
+        var pitch = joint == CreatureJoint.Elbow ? forearm : lift - forearm + (offset == -1 ? 2.12f : 0);
+        var align = Recovery ? hit : Ramp(Progress, .12f + Action.Windup * .3f, 1);
+        return angles with { Pitch = angles.Pitch + pitch * align };
     }
 
-    private JointAngles Brace(CreatureJoint joint, float side, float load)
+    private float Chamber(CreatureJoint joint) => joint switch
     {
-        var rig = Style.Rig;
-        var lead = Style.Lead < .5f ? -1 : 1;
-        var force = load * (Ranged ? .42f : 1) * (.66f + Style.Weight * .42f);
-        var brace = force * (.076f + .039f * side * lead) / (rig?.Reach ?? 1);
+        CreatureJoint.Thigh => Style.Rig is { HasFeet: true } ? .36f : .76f,
+        CreatureJoint.Shield => Style.Attack == AttackForm.Bash ? .78f : .44f,
+        CreatureJoint.Elbow => .58f + .39f * Action.Rise,
+        CreatureJoint.Sword => .52f + .58f * Action.Rise,
+        CreatureJoint.Pike or CreatureJoint.Joust or CreatureJoint.Couch => .24f,
+        CreatureJoint.Fist or CreatureJoint.UpperArm => .68f + .30f * Action.Carry,
+        CreatureJoint.Greatsword or CreatureJoint.Polearm => .72f,
+        _ => .87f,
+    };
+
+    // An offset is the rank along a fan of heads, row of limbs or set of blades.
+    private float Delay(CreatureJoint joint, float side, float offset)
+    {
+        var row = .058f * (offset + side * Action.Sweep);
         return joint switch
         {
-            CreatureJoint.Body => new(.024f * lead * force, -.051f * lead * force, .027f * force),
-            CreatureJoint.Thigh when rig is { HasFeet: true } => new(Pitch: brace),
-            CreatureJoint.Shin when rig is { HasFeet: true } => new(Pitch: -2 * brace),
-            CreatureJoint.Hoof when rig is { HasFeet: true } => new(Pitch: brace),
-            CreatureJoint.Haunch => new(Pitch: -.12f * force),
-            CreatureJoint.Hock => new(Pitch: .18f * force),
-            CreatureJoint.Neck or CreatureJoint.Bite => new(Pitch: -.068f * force * (rig?.HeadTravel ?? 1)),
-            CreatureJoint.Rider => new(-.07f * lead * force, Pitch: -.085f * force),
-            CreatureJoint.UpperArm or CreatureJoint.Fist =>
-                new(Pitch: .081f * force * (rig?.ArmTravel ?? 1) * side),
+            CreatureJoint.Body or CreatureJoint.Spine or CreatureJoint.Haunch => -.081f,
+            CreatureJoint.Rider or CreatureJoint.Shoulder or CreatureJoint.Rein => -.045f,
+            CreatureJoint.Thigh or CreatureJoint.Hock => -.061f,
+            CreatureJoint.UpperArm or CreatureJoint.Fist or CreatureJoint.Talon => row - .036f,
+            CreatureJoint.Elbow or CreatureJoint.Foreleg or CreatureJoint.Cast => row + .023f,
+            CreatureJoint.Sword or CreatureJoint.Cleaver => row + .066f,
+            CreatureJoint.Greatsword or CreatureJoint.Polearm => .052f,
+            CreatureJoint.Pike or CreatureJoint.Joust or CreatureJoint.Lance => -.026f,
+            CreatureJoint.Neck or CreatureJoint.Bite => .064f * Math.Abs(side) + row - .035f,
+            CreatureJoint.Jaw or CreatureJoint.Skull => row + .054f,
+            CreatureJoint.Barb or CreatureJoint.TrunkTip => .108f,
+            CreatureJoint.Wrist or CreatureJoint.Forewing => .049f,
+            CreatureJoint.Primary or CreatureJoint.Fan => .083f + .035f * offset,
+            CreatureJoint.Tail or CreatureJoint.Train or CreatureJoint.Mantle or
+                CreatureJoint.Plume or CreatureJoint.Pennon or CreatureJoint.Censer => .117f,
+            _ => 0,
+        };
+    }
+
+    private JointAngles Body(CreatureJoint joint, float side, float effort, float sweep, float rise)
+    {
+        var mass = .61f + .52f * Style.Weight;
+        var brace = (.105f * Math.Abs(effort) + .09f * side * sweep) * mass / (Style.Rig?.Reach ?? 1);
+        var coil = Style.Gait == Gait.Slither;
+        return joint switch
+        {
+            CreatureJoint.Body => new(.112f * sweep, -.24f * sweep, .23f * rise),
+            CreatureJoint.Spine => new(.19f * sweep, -.63f * sweep, .56f * rise),
+            CreatureJoint.Rider => new(-.24f * sweep, -.52f * sweep, .64f * rise),
+            CreatureJoint.Skull => new(-.16f * sweep, .54f * sweep, -.45f * rise),
+            CreatureJoint.Thigh when Style.Rig is { HasFeet: true } => new(Pitch: brace),
+            CreatureJoint.Shin when Style.Rig is { HasFeet: true } => new(Pitch: -2 * brace),
+            CreatureJoint.Hoof when Style.Rig is { HasFeet: true } => new(Pitch: brace),
+            CreatureJoint.Haunch => new(Pitch: -.13f * effort),
+            CreatureJoint.Hock => new(Pitch: .18f * effort),
+            CreatureJoint.Mantle or CreatureJoint.Plume or CreatureJoint.Pennon =>
+                new(.18f * sweep, .56f * sweep, -.14f * effort - .34f * rise),
+            CreatureJoint.Train or CreatureJoint.Tail =>
+                new(Yaw: (coil ? 1.14f : .78f) * sweep, Pitch: coil ? 0 : -.14f * effort),
             _ => default,
         };
     }
 
-    // Hands that share a shaft stay fixed relative to it. An offset distinguishes
-    // successive pairs of limbs or the outer and inner heads of a neck fan.
-    private static float Lag(CreatureJoint joint, float side, float offset) => joint switch
+    private JointAngles Limb(CreatureJoint joint, float side, float offset, float sweep, float rise, float effort)
     {
-        CreatureJoint.Body or CreatureJoint.Spine or CreatureJoint.Rider => -0.15f,
-        CreatureJoint.Neck or CreatureJoint.Bite => 0.10f + 0.14f * Math.Abs(side) + 0.11f * offset,
-        CreatureJoint.Skull or CreatureJoint.Jaw => 0.26f + 0.12f * offset,
-        CreatureJoint.UpperArm or CreatureJoint.Fist or CreatureJoint.Talon => 0.12f + 0.11f * offset,
-        CreatureJoint.Elbow or CreatureJoint.Sting or CreatureJoint.Trunk => 0.28f + 0.12f * offset,
-        CreatureJoint.Sword or CreatureJoint.Cleaver or CreatureJoint.Barb or CreatureJoint.TrunkTip => 0.51f,
-        CreatureJoint.Fan or CreatureJoint.Primary or CreatureJoint.Forewing => 0.36f,
-        CreatureJoint.Greatsword or CreatureJoint.Pike or CreatureJoint.Polearm => 0.29f,
-        _ => 0,
-    };
-
-    private JointAngles Accent(CreatureJoint joint, float side, float offset, float load) => Style.Attack switch
-    {
-        AttackForm.Slash or AttackForm.Sweep or AttackForm.Claw or AttackForm.Lash =>
-            Cut(joint, side, offset, load),
-        AttackForm.Ram or AttackForm.Pounce or AttackForm.Dive or AttackForm.Sting
-            or AttackForm.Bite or AttackForm.Breath => Beast(joint, side, offset, load),
-        _ => Blow(joint, side, load),
-    };
-
-    private JointAngles Cut(CreatureJoint joint, float side, float offset, float load)
-    {
-        var arc = Style.Attack switch
-        {
-            AttackForm.Sweep => 0.51f,
-            AttackForm.Lash => 0.39f,
-            AttackForm.Claw => 0.21f,
-            _ => 0.32f,
-        };
-        var sweep = load * arc;
-        var spread = side * load * (0.25f + 0.10f * offset);
+        var spread = side * (.14f + .07f * offset) * effort;
+        var arm = Style.Rig?.ArmTravel ?? 1;
+        var hook = Style.Attack is AttackForm.Sweep or AttackForm.Claw or AttackForm.Lash;
         return joint switch
         {
-            CreatureJoint.Spine => new(Roll: 0.09f * load, Yaw: -0.63f * sweep),
-            CreatureJoint.Skull => new(Yaw: 0.35f * sweep),
-            CreatureJoint.UpperArm or CreatureJoint.Fist => new(-spread, -sweep, -0.10f * side * load),
-            CreatureJoint.Elbow => new(Yaw: 0.15f * side * load, Pitch: 0.13f * load),
-            CreatureJoint.Sword or CreatureJoint.Cleaver => new(Roll: -spread, Yaw: 0.72f * sweep),
-            CreatureJoint.Greatsword or CreatureJoint.Polearm => new(Roll: 0.28f * load, Yaw: -sweep),
-            CreatureJoint.Bite or CreatureJoint.Neck => new(Yaw: (side + 0.4f) * sweep),
-            CreatureJoint.Jaw => new(Pitch: -0.16f * Math.Abs(load)),
-            _ => default,
+            CreatureJoint.UpperArm or CreatureJoint.Fist => new(-spread * (hook ? 1.72f : 1),
+                arm * (-.55f * sweep - spread), arm * (.74f * rise - .55f * spread)),
+            CreatureJoint.Elbow => new(.27f * sweep, .68f * spread, .51f * rise + .055f * effort),
+            CreatureJoint.Sword or CreatureJoint.Cleaver => new(-spread, .91f * sweep, .69f * rise),
+            CreatureJoint.Shield => new(.78f * spread, -.39f * sweep, -.23f * rise),
+            CreatureJoint.Greatsword or CreatureJoint.Polearm => new(.76f * sweep, -.89f * sweep, .85f * rise),
+            CreatureJoint.Pike or CreatureJoint.Lance or CreatureJoint.Joust or CreatureJoint.Couch =>
+                new(.32f * sweep, -.68f * sweep, .54f * rise - .13f * effort),
+            CreatureJoint.Arm => new(-spread, -.47f * sweep, .61f * rise),
+            CreatureJoint.Bow or CreatureJoint.Stock => new(.91f * sweep, -.82f * sweep, .46f * rise),
+            CreatureJoint.DrawArm => new(-spread, -.58f * sweep, .7f * rise),
+            CreatureJoint.Cast or CreatureJoint.Prayer or CreatureJoint.Throw =>
+                new(-1.38f * spread, -.88f * sweep, .83f * rise),
+            CreatureJoint.Relic or CreatureJoint.Censer => new(.63f * sweep, .56f * sweep, -.93f * rise),
+            CreatureJoint.Gaze or CreatureJoint.Pulse => new(-spread, -.73f * sweep, .95f * rise),
+            _ => Beast(joint, side, offset, sweep, rise, effort),
         };
     }
 
-    private JointAngles Beast(CreatureJoint joint, float side, float offset, float load)
+    private JointAngles Beast(CreatureJoint joint, float side, float offset, float sweep, float rise, float effort)
     {
-        var rise = Style.Attack switch
-        {
-            AttackForm.Ram => -0.16f,
-            AttackForm.Dive => 0.24f,
-            AttackForm.Pounce => 0.15f,
-            AttackForm.Sting => -0.09f,
-            _ => 0.08f,
-        };
-        var lift = load * rise;
+        var head = Style.Rig?.HeadTravel ?? 1;
+        var fan = side * .19f + offset * .11f;
+        var flap = side * (Style.Rig?.WingRate ?? 1) * effort;
         return joint switch
         {
-            CreatureJoint.Spine or CreatureJoint.Rider => new(Pitch: 0.45f * lift),
             CreatureJoint.Neck or CreatureJoint.Bite or CreatureJoint.Ram =>
-                new(Yaw: -0.12f * load * (side + offset), Pitch: lift),
-            CreatureJoint.Skull => new(Pitch: -0.36f * lift),
-            CreatureJoint.Jaw => new(Pitch: -Math.Abs(load) * (Style.Attack == AttackForm.Breath ? 0.25f : 0.13f)),
-            CreatureJoint.Foreleg or CreatureJoint.Talon => new(Roll: -side * 0.12f * load, Pitch: -lift),
-            CreatureJoint.Wing or CreatureJoint.Shoulder => new(Roll: side * lift),
-            CreatureJoint.Sting => new(Yaw: -0.24f * load, Pitch: 0.27f * load),
-            CreatureJoint.Barb => new(Yaw: 0.18f * load, Pitch: -0.32f * load),
-            CreatureJoint.TrunkTip => new(Yaw: -0.29f * load, Pitch: 0.21f * load),
+                new(.22f * sweep, head * (fan * effort - .79f * sweep), head * (rise + fan * sweep)),
+            CreatureJoint.Jaw => new(Pitch: -(Style.Attack == AttackForm.Breath ? .30f : .11f) * Math.Abs(effort)),
+            CreatureJoint.Foreleg or CreatureJoint.Talon => new(-.17f * flap, -.36f * sweep, -rise - .42f * side * sweep),
+            CreatureJoint.Toe => new(Pitch: .14f * effort),
+            CreatureJoint.Wing or CreatureJoint.Shoulder or CreatureJoint.HaloWing =>
+                new(.17f * flap, -.16f * flap, side * sweep * .36f),
+            CreatureJoint.Wrist or CreatureJoint.Forewing or CreatureJoint.Fan =>
+                new(-.21f * flap, .13f * flap, -.62f * rise),
+            CreatureJoint.Primary => new(Pitch: -.16f * flap),
+            CreatureJoint.Sting => new(Yaw: -sweep, Pitch: .31f * effort),
+            CreatureJoint.Barb => new(Yaw: .69f * sweep, Pitch: -.41f * effort),
+            CreatureJoint.Trunk => new(Yaw: -.81f * sweep, Pitch: .63f * rise),
+            CreatureJoint.TrunkTip => new(Yaw: -1.25f * sweep, Pitch: -.84f * rise),
+            CreatureJoint.Tusk => new(Pitch: -.52f * rise),
             _ => default,
         };
     }
 
-    private JointAngles Blow(CreatureJoint joint, float side, float load)
+    private static float Ramp(float t, float start, float end)
     {
-        var overhead = Style.Attack is AttackForm.Crush or AttackForm.Chop;
-        var torque = Style.Attack switch
-        {
-            AttackForm.Thrust => 0.08f,
-            AttackForm.Punch => 0.29f,
-            AttackForm.Bash => 0.23f,
-            AttackForm.Crush => 0.11f,
-            _ => 0.17f,
-        };
-        return joint switch
-        {
-            CreatureJoint.Spine => new(Yaw: -torque * load, Pitch: (overhead ? 0.15f : -0.05f) * load),
-            CreatureJoint.Skull => new(Yaw: torque * load, Pitch: overhead ? -0.11f * load : 0),
-            CreatureJoint.UpperArm or CreatureJoint.Fist => new(Roll: -0.13f * side * load,
-                Pitch: (overhead ? 0.18f : -0.17f * side) * load),
-            CreatureJoint.Sword or CreatureJoint.Polearm or CreatureJoint.Greatsword =>
-                new(Yaw: -0.13f * load, Pitch: (overhead ? 0.28f : 0.09f) * load),
-            CreatureJoint.Pike or CreatureJoint.Lance => new(Yaw: 0.08f * load, Pitch: -0.15f * load),
-            CreatureJoint.Rider => new(Yaw: -0.12f * load, Pitch: 0.13f * load),
-            CreatureJoint.Cast or CreatureJoint.Prayer or CreatureJoint.Throw => new(Roll: -side * 0.26f * load),
-            CreatureJoint.Gaze or CreatureJoint.Pulse => new(Yaw: 0.23f * side * load),
-            _ => default,
-        };
+        var u = Math.Clamp((t - start) / (end - start), 0, 1);
+        return u * u * (3 - 2 * u);
     }
 
-    private JointAngles Shoot(CreatureJoint joint, float side, float offset)
-    {
-        var aim = Recovery ? 1 - Ease(Progress) : Ease(Progress);
-        var pose = new CreaturePose(Draw: aim, Pull: Pull);
-        // Every accent vanishes at release. The cached full-draw socket must coincide
-        // with the animated muzzle even on a shooter with a long chain of ancestors.
-        var breath = BattleMotion.Arc(Progress) * Style.Energy * (1 + Momentum(joint, side, offset) * (2 * Progress - 1));
-        var recoil = Recovery ? breath * 1.68f * (1 - Progress) : 0;
-        var load = Recovery ? -recoil : breath;
-        var lean = Style.Attack switch
-        {
-            AttackForm.Hurl => 0.23f,
-            AttackForm.Gaze => 0.04f,
-            AttackForm.Cast => 0.12f,
-            AttackForm.Breath => 0.18f,
-            _ => 0.08f,
-        };
-        JointAngles accent = joint switch
-        {
-            CreatureJoint.Spine or CreatureJoint.Rider => new(Yaw: -lean * load, Pitch: 0.53f * lean * load),
-            CreatureJoint.Skull => new(Yaw: lean * load, Pitch: -0.45f * lean * load),
-            CreatureJoint.Stock => new(Pitch: 0.13f * recoil),
-            CreatureJoint.Bow => new(Pitch: 0.055f * recoil),
-            CreatureJoint.DrawArm => new(Roll: -side * 0.15f * recoil),
-            CreatureJoint.Throw => new(Roll: -side * 0.29f * load, Pitch: 0.32f * load),
-            CreatureJoint.Prayer or CreatureJoint.Cast => new(Roll: -side * 0.18f * load, Pitch: 0.14f * recoil),
-            CreatureJoint.Censer => new(Pitch: -0.14f * recoil),
-            CreatureJoint.Gaze or CreatureJoint.Pulse => new(Yaw: -0.27f * (side + offset) * load, Pitch: 0.10f * load),
-            CreatureJoint.Jaw => new(Pitch: -0.23f * breath),
-            CreatureJoint.Neck or CreatureJoint.Bite => new(Pitch: lean * load),
-            CreatureJoint.Mantle or CreatureJoint.Pennon => new(Yaw: -0.09f * load, Pitch: 0.15f * recoil),
-            _ => default,
-        };
-        return Add(Add(pose.Rotation(joint, side), accent), Brace(joint, side, load));
-    }
+    private static float Pulse(float t, float peak) =>
+        t < peak ? Ramp(t, 0, peak) : 1 - Ramp(t, peak, 1);
 
-    private static float Ease(float t) => t * t * (3 - 2 * t);
+    private static JointAngles Scale(JointAngles a, float amount) =>
+        new(a.Roll * amount, a.Yaw * amount, a.Pitch * amount);
 
     private static JointAngles Add(JointAngles a, JointAngles b) =>
         new(a.Roll + b.Roll, a.Yaw + b.Yaw, a.Pitch + b.Pitch);

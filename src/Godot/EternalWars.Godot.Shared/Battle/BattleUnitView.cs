@@ -269,9 +269,9 @@ public partial class BattleUnitView : Node3D
     {
         if (_rig is not null)
         {
-            FaceTravel(direction, draw);
-            Body.Position = _rest + direction * (0.055f * brace);
             var shot = new CreatureAttack(_rig.Style, default, releasing ? 1 - draw : draw, releasing, true);
+            FaceTravel(direction, shot.Aim);
+            Body.Position = _rest + direction * shot.Reach;
             _rig.Play(shot, draw * 3, shot.Pull);
         }
         else

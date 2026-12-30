@@ -44,9 +44,8 @@ static IEnumerable<object> Clips(CreatureDefinition actor, Dictionary<string, fl
         {
             var release = u > 1f / 3;
             var t = release ? (u * 3 - 1) / 2 : u * 3;
-            var brace = release ? BattleMotion.Arc(t) * .6f - (1 - t) : -t;
             var shot = new CreatureAttack(style, default, t, release, true);
-            return new(shot, .055f * brace, Pull: shot.Pull);
+            return new(shot, shot.Reach, Pull: shot.Pull);
         });
 
     Frame Reaction(float u, bool fatal)

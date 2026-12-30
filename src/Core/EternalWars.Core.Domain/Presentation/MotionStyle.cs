@@ -24,6 +24,7 @@ public readonly record struct MotionStyle(Gait Gait, Gesture Gesture, AttackForm
 {
     internal MotionRig? Rig { get; private init; }
     internal TravelProfile? Travel { get; init; }
+    internal AttackProfile Action { get; init; }
     internal FootLandmark[]? Feet { get; init; }
     public bool PlantsFeet => Rig?.Ground != null;
 

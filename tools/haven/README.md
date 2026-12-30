@@ -209,6 +209,14 @@ flight, especially when the tip curves back towards the chest. Wingless creature
 lead with the torso and trail cloth, rings, feet or tendrils. For serpents, measure
 the wave along the path and rotate the grounded coils only around the vertical axis.
 
+Use the [attack profiles](../../src/Core/EternalWars.Core.Domain/Presentation/AttackProfile.cs)
+to set the wind-up, signed sweep and rise of each blow and the length of its follow-through.
+Compare a melee attack from the front and side. The torso leads the weapon, and the limb
+rows, necks and trailing parts recover in sequence. Check both attacks for each of the
+43 shooters. The bow arm should stay up as the string returns, the crossbow should kick
+back and a heavy throw should carry the torso forward. Keep both sides of the contact
+and release cues identical, including the full-draw socket and body offset.
+
 Biped ankles come directly from the fitted rest pose. For other legs, preserve parent
 links and numeric suffixes, including reversed gait labels. After changing one of these
 meshes or rigs, run `python tools/haven/foot_contacts.py` on the fitted combat models.
