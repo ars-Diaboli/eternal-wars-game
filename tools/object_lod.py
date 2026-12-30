@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
+from deadtree_lod import collapse, vertex_copies
 from geometry_levels import select_cuts
 from scenery_lod import builder, decode_locks, index_digest
 
@@ -40,9 +41,19 @@ def object_levels(path, data, simplify, catalog):
             return original[i][0 if recipe == "catalog1" else 1]
         return reduce_surface(surfaces[i], simplify, recipe)
 
-    def assemble(i, recipe):
+    def assemble(i, recipe, previous):
         if not isinstance(recipe, dict):
             return source(i, recipe)
+        if "collapses" in recipe:
+            # Corner offsets for the far band refer to the surviving middle faces.
+            groups, copies, uv = vertex_copies(surfaces[i])
+            normals = np.asarray(surfaces[i]["normals"], dtype=np.float32).reshape(len(groups), 3)
+            faces = np.asarray(previous).reshape(-1, 3)
+            for batch in recipe["collapses"]:
+                faces = collapse(faces, batch, groups, copies, uv, normals=normals)
+            if not 0 < faces.size < len(previous):
+                raise ValueError(f"{path.stem}: invalid object collapse")
+            return faces.ravel().tolist()
         # A silhouette pass can still lose the key on a gate or the inscription on
         # the sphinx. Keep selected faces of those components in their source order.
         result = []
@@ -57,7 +68,9 @@ def object_levels(path, data, simplify, catalog):
     for i, (surface, recipes) in enumerate(zip(surfaces, profile["surfaces"], strict=True)):
         if len(recipes) > 2:
             raise ValueError(f"{path.stem}: too many object levels")
-        levels = [assemble(i, recipe) for recipe in recipes]
+        levels = []
+        for recipe in recipes:
+            levels.append(assemble(i, recipe, levels[-1] if levels else surface["indices"]))
         cuts.append(levels)
         bands = [surface["indices"], *levels]
         for j in range(3):

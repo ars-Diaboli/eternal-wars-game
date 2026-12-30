@@ -7,7 +7,19 @@ import numpy as np
 PROFILES = json.loads(Path(__file__).with_name("deadtree-lod.json").read_text(encoding="utf-8"))
 
 
-def collapse(faces, batch, groups, copies, uv):
+def vertex_copies(surface):
+    """Group imported seam vertices by exact position, retaining import order."""
+    points = np.asarray(surface["positions"]).reshape(-1, 3)
+    uv = np.asarray(surface["uv"], dtype=np.float32).reshape(len(points), 2)
+    unique, groups = np.unique(points, axis=0, return_inverse=True)
+    groups = groups.ravel()
+    copies = [[] for _ in unique]
+    for i, group in enumerate(groups):
+        copies[group].append(i)
+    return groups, copies, uv
+
+
+def collapse(faces, batch, groups, copies, uv, *, normals=None):
     """Offsets are one-based in the flat index list at the start of this pass.
 
     Positive collapses to the next corner of that triangle, negative to the previous.
@@ -25,10 +37,13 @@ def collapse(faces, batch, groups, copies, uv):
         raise ValueError("Conflicting dead tree collapses")
     remap = np.arange(len(groups))
     for a, b in zip(source, target):
-        # Move the whole position across a texture seam, choosing the closest
-        # UV for each copy. Break ties in the original import order.
+        # Move every copy across the seam. Break ties in import order.
         for i in copies[a]:
             distance = np.abs(uv[copies[b]] - uv[i]).sum(axis=1)
+            if normals is not None:
+                # Hard edges on polished pickups can share UVs. Match the
+                # reviewed weighting so a side face keeps its own highlights.
+                distance += 3 * (1 - (normals[copies[b]] * normals[i]).sum(axis=1))
             remap[i] = copies[b][distance.argmin()]
     moved = remap[faces]
     a, b, c = groups[moved].T
@@ -42,13 +57,7 @@ def deadtree_levels(path, data):
     if len(profile["levels"]) != 2 or not all(profile["levels"]):
         raise ValueError(f"{path.stem}: expected two dead tree cuts")
     (surface,) = data["surfaces"]
-    points = np.asarray(surface["positions"]).reshape(-1, 3)
-    uv = np.asarray(surface["uv"], dtype=np.float32).reshape(len(points), 2)
-    _, groups = np.unique(points, axis=0, return_inverse=True)
-    groups = groups.ravel()
-    copies = [[] for _ in range(groups.max() + 1)]
-    for i, group in enumerate(groups):
-        copies[group].append(i)
+    groups, copies, uv = vertex_copies(surface)
     faces = np.asarray(surface["indices"]).reshape(-1, 3)
     levels, totals = [], [len(faces)]
     # LOD2 continues from LOD1, in surviving triangle order.

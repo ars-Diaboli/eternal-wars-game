@@ -8,6 +8,8 @@ from types import SimpleNamespace
 import numpy as np
 from PIL import Image
 
+from scenery_lod import index_digest
+
 builder = importlib.import_module("geometry-simplify")
 PROFILES = json.loads(Path(__file__).with_name("tree-lod.json").read_text(encoding="utf-8"))
 SHRUB_PROFILES = json.loads(Path(__file__).with_name("shrub-lod.json").read_text(encoding="utf-8"))
@@ -108,7 +110,7 @@ def branch_level(wood, simplify, pins, target, error):
     return levels[0] if levels else wood["indices"]
 
 
-def shrub_cards(leaves, recipe, pinned=None):
+def shrub_cards(leaves, recipe, pinned=None, flatten_card=strip_corners):
     """Replay the approved card edits. Each key identifies the first triangle of a connected card."""
     if "drop" not in recipe and "flatten" not in recipe:
         return leaves["indices"]
@@ -124,9 +126,9 @@ def shrub_cards(leaves, recipe, pinned=None):
             if part[0] in drop:
                 continue
             if part[0] in flatten:
-                card = strip_corners(card)
+                card = flatten_card(card)
                 if card is None:
-                    raise ValueError("Expected a two-strip shrub card")
+                    raise ValueError("Expected a two-strip leaf card")
         remaining.extend(card.tolist())
     if not remaining:
         raise ValueError("A shrub cut must keep some foliage")
@@ -158,11 +160,75 @@ def shrub_levels(path, data, simplify, extra=None):
     return cuts, totals
 
 
+def palm_corners(card):
+    """The oil palm also has strips with the opposite diagonal in the lower half."""
+    if len(card) == 12:
+        right, a, left, b, d, c = card[[0, 1, 2, 3, 8, 11]]
+        if np.array_equal(card, [right, a, left, b, a, right, right, left, d, d, left, c]):
+            return card[[3, 1, 11, 3, 11, 8]]
+    return strip_corners(card)
+
+
+def palm_stem(faces, uv, count):
+    """Retain the UV seam while tapering three-sided rings along a frond to its tip."""
+    ids = np.unique(faces)
+    rows = []
+    for height in np.unique(uv[ids, 1]):
+        ring = ids[uv[ids, 1] == height]
+        # Complete cross sections have four sides and a repeated seam vertex.
+        if len(ring) == 5:
+            rows.append(ring[np.argsort(uv[ring, 0])][[0, 1, 3, 4]])
+    if not 2 <= count <= len(rows):
+        raise ValueError("Not enough complete palm stem rings")
+    rings = [rows[i] for i in np.rint(np.linspace(0, len(rows) - 1, count)).astype(int)]
+    result = []
+    for lower, upper in zip(rings, rings[1:]):
+        for a, b, c, d in zip(lower, lower[1:], upper, upper[1:]):
+            result.extend([a, d, b, a, c, d])
+    tip = ids[np.argmax(uv[ids, 1])]
+    if tip in rings[-1]:
+        raise ValueError("Expected a tapered palm stem tip")
+    for a, b in zip(rings[-1], rings[-1][1:]):
+        result.extend([a, tip, b])
+    return np.asarray(result).tolist()
+
+
+def palm_levels(wood, leaves, profile, simplify):
+    # Reducing all wood together can remove entire frond supports inside the crown.
+    # Component zero is the trunk. The stems follow it in the signed import.
+    uv = np.asarray(wood["uv"]).reshape(-1, 2)
+    faces = np.asarray(wood["indices"]).reshape(-1, 3)
+    parts, _ = card_groups(faces, len(uv))
+    trunk = dict(wood, indices=faces[parts[0]].ravel().tolist())
+    cuts = [[], []]
+    totals = [len(faces) + len(leaves["indices"]) // 3]
+    for recipe in profile["levels"]:
+        pins = np.zeros(len(uv), dtype=np.uint8)
+        pins[recipe["wood"]] = 1
+        branches = branch_level(trunk, simplify, pins, recipe["target"], recipe["error"]).copy()
+        for i in range(1, profile["stems"] + 1):
+            stem = faces[parts[i]]
+            branches.extend(stem.ravel().tolist() if i in recipe["keep"] else palm_stem(stem, uv, recipe["rings"]))
+        for i in profile["details"]:
+            branches.extend(faces[parts[i]].ravel().tolist())
+        foliage = shrub_cards(leaves, recipe, flatten_card=palm_corners)
+        cuts[0].append(branches)
+        cuts[1].append(foliage)
+        totals.append((len(branches) + len(foliage)) // 3)
+    if totals != profile["counts"] or index_digest(cuts) != profile["digest"]:
+        raise ValueError("Regenerated palm differs from the reviewed cuts")
+    return cuts, totals
+
+
 def tree_levels(path, data, side, simplify, extra=None):
     profile = PROFILES[path.stem]
     if data["signature"] != profile["signature"]:
         raise ValueError(f"{path.stem}: review tree-lod.json pins against the changed import")
     wood, leaves = data["surfaces"]
+    if "stems" in profile:
+        if extra is not None:
+            raise ValueError(f"{path.stem}: review tree-lod.json before applying new silhouette constraints")
+        return palm_levels(wood, leaves, profile, simplify)
     trunk, crown = (np.asarray(s["positions"], dtype=float).reshape(-1, 3) for s in (wood, leaves))
     points = np.vstack([trunk, crown])
     crown -= (points.min(axis=0) + points.max(axis=0))/2

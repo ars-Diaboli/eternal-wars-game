@@ -866,6 +866,13 @@ triangles from several cuts. Each entry pairs a cut with a mask in that cut's tr
 order. Use [encode_locks](../../tools/scenery_lod.py) for either type of mask. Review
 parts and regenerate masks if the source order changes.
 
+The gold pile uses `parts` masks on `full` to retain the stamped faces and visible
+edges of the stacks in source order. Check the sides from several map headings.
+The chest uses `collapses` in the signed corner format described below for dead trees.
+Its far cut continues from the surviving middle triangles. At a shared position, choose
+the destination vertex with the smallest sum of Manhattan UV distance and three times
+one minus the normal dot product. Break ties in import order to preserve hard highlights.
+
 Run [geometry-pairs.gd](../../tools/geometry-pairs.gd) on the packed results. At
 160 px allow two pixels of silhouette movement and at 50 px allow one. Use the
 three rendered views alongside the nine offline projections. After a source shape
@@ -880,6 +887,13 @@ two-strip card to its outer corners or drop a lightly exposed card as a unit. St
 36% of the full model or when the remaining cuts would remove protected detail. Keep LOD0,
 cutout materials and the original cards for the independent
 [shadow calculation](../../src/Core/EternalWars.Core.Domain/Presentation/LeafShadowLod.cs).
+
+The African oil palm reduces the trunk separately to keep the 23 stems that support
+the fronds. The first wood component is the trunk. Number the stems from one in
+component order, retain the listed stems and details, and taper the remaining stems
+through four rings at LOD1 and three at LOD2. Keep the UV seam and original tip.
+Its two foliage cuts use the shrub card lists below, including strips with the
+opposite diagonal. Review stem continuity under the crown as well as the outline.
 
 For shrubs, [shrub-lod.json](../../tools/shrub-lod.json) specifies two independent cuts
 from LOD0 (ADR-838). Each level sets a wood triangle target, simplification error limit

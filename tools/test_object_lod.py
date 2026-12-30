@@ -42,6 +42,17 @@ class ObjectLodTests(unittest.TestCase):
         self.assertEqual(self.rebuild(), (cuts, [12, 11, 9]))
         self.catalog.assert_called_once_with()
 
+    def test_collapses_follow_surviving_faces_and_match_hard_edge_normals(self):
+        # Vertices 1 and 6 share a position. Only 6 matches the normal of 2.
+        self.surface.update(positions=[x for i in (0, 1, 2, 3, 4, 5, 1) for x in (i, i*i, 0)],
+                            normals=[0, 0, 1, 0, 1, 0] + [0, 0, 1] * 5,
+                            uv=[0, 0] * 6 + [.5, 0])
+        cuts = [[[0, 6, 3, 0, 3, 4, 0, 4, 5], [0, 6, 3, 0, 3, 5]]]
+        self.profile.update(surfaces=[[{"collapses": [[-3]]}, {"collapses": [[-6]]}]],
+                            counts=[4, 3, 2], digest=index_digest(cuts))
+        self.assertEqual(self.rebuild(), (cuts, [4, 3, 2]))
+        self.catalog.assert_not_called()
+
     def test_changed_import_or_reordered_faces_need_review(self):
         self.data["signature"] = "changed"
         with self.assertRaisesRegex(ValueError, "changed import"):
