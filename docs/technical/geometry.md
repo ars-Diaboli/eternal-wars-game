@@ -491,9 +491,11 @@ through every shadow cascade. The shadow maps, mesh assets and sun settings stay
 (ADR-703). For a matched debug control use
 `--geometry-full-batches` to submit the unsplit groups without camera filtering.
 
-In play, group fitted resource piles and treasure chests in 8 × 8 tile regions at every
-zoom (ADR-851). Retain the live bounds, pickup motion margin and projected-size thresholds
-of ADR-720. Detached effects keep their own bounds.
+In play, group fitted sites and artifacts in 16 × 16 tile regions at every zoom
+(ADR-856). Deposits and town gates are sites. Mines and town exteriors keep 32 × 32
+regions. Resource piles and treasure chests use 8 × 8 regions (ADR-851). Retain the
+live bounds, motion margins and projected-size thresholds of ADR-720. Detached effects
+keep their own bounds.
 
 The editor sees through fog. It groups guards, static sites and pickups separately in
 8 × 8 tile regions with conservative motion bounds. Machinery, flames and flags keep

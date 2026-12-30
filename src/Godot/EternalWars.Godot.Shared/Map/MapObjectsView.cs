@@ -508,16 +508,9 @@ public partial class MapObjectsView : Node3D
         }
     }
 
-    // Scattered pickups otherwise share detail with distant copies across a whole region (ADR-851).
-    private static readonly Dictionary<MapObjectKind, int> InteractiveRegions = new()
-    {
-        [MapObjectKind.ResourcePile] = 8,
-        [MapObjectKind.TreasureChest] = 8,
-    };
-
     private int? AdaptiveRegion(Mesh mesh, MapObjectKind? kind = null)
     {
-        var tiles = kind is { } key ? InteractiveRegions.GetValueOrDefault(key, RegionTiles) : RegionTiles;
+        var tiles = kind is { } key ? FittedObjectRegions.Tiles(key) : RegionTiles;
         return SceneryLod.BiasOf(mesh) > 0 ? _context.InteractiveRegionTiles ?? tiles : null;
     }
 

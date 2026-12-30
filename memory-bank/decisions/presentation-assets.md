@@ -13,7 +13,7 @@
 | [249](#adr-249-prompts-ready-to-paste-one-block-a-sheet-at-most-a-lead-and-an-item-elsewhere-negatives-joined-in-advance-owner-adr-245-adr-248-2026-11-20) | Prompts ready to paste: one block a sheet, at most a lead and an item elsewhere, negatives joined in advance (owner, ADR-245, ADR-248, 2026-11-20) | accepted |
 | [284](#adr-284-faction-key-paintings-set-each-towns-look-owner-adr-008-adr-246-adr-248-2026-11-22) | Faction key paintings set each town's look (owner, ADR-008, ADR-246, ADR-248, 2026-11-22) | accepted |
 | [429](#adr-429-scenery-drawn-as-its-models-one-per-row-and-ground-family-the-nearest-family-standing-in-owner-adr-416-adr-425-adr-426-2026-11-29) | Scenery drawn as its models, one per row and ground family, the nearest family standing in (owner, ADR-416, ADR-425, ADR-426, 2026-11-29) | implemented; trees superseded by ADR-554 |
-| [437](#adr-437-map-objects-drawn-as-their-own-models-objectidglb-one-for-every-ground-the-owners-16-pickups-in-owner-adr-429-2026-11-30) | Map objects drawn as their own models, object_<id>.glb, one for every ground; the owner's 16 pickups in (owner, ADR-429, 2026-11-30) | implemented |
+| [437](#adr-437-map-objects-drawn-as-their-own-models-objectidglb-one-for-every-ground-the-owners-16-pickups-in-owner-adr-429-2026-11-30) | Map objects drawn as their own models, object_<id>.glb, one for every ground; the owner's 16 pickups in (owner, ADR-429, 2026-11-30) | implemented, superseded in part by ADR-851 and ADR-856 |
 | [441](#adr-441-environment-prompts-one-file-a-category-walkable-ground-clutter-prompts-per-terrain-owner-adr-425-adr-426-2026-11-30) | Environment prompts one file a category; walkable ground clutter prompts per terrain (owner, ADR-425, ADR-426, 2026-11-30) | accepted |
 | [484](#adr-484-resource-piles-turned-3045-off-the-grid-pickups-glow-a-little-a-warm-rim-and-a-round-light-under-them-owner-adr-437-2026-12-05) | Resource piles turned 30–45° off the grid; pickups glow a little: a warm rim and a round light under them (owner, ADR-437, 2026-12-05) | implemented |
 | [492](#adr-492-placeholder-looks-for-the-map-objects-without-art-walled-towns-by-faction-mines-buildings-and-scenery-of-simple-shapes-owner-adr-254-2026-12-05) | Placeholder looks for the map objects without art: walled towns by faction, mines, buildings and scenery of simple shapes (owner, ADR-254, 2026-12-05) | implemented |
@@ -196,7 +196,7 @@ other rows keep their boxes. With the dead trees (4,500–19,000 triangles a pie
 
 <a id="adr-437-map-objects-drawn-as-their-own-models-objectidglb-one-for-every-ground-the-owners-16-pickups-in-owner-adr-429-2026-11-30"></a>
 ### ADR-437: Map objects drawn as their own models, object_<id>.glb, one for every ground; the owner's 16 pickups in (owner, ADR-429, 2026-11-30)
-**Status**: implemented (2026-11-30). View only: no rule, save, map format or LAN change.
+**Status**: implemented (2026-11-30), superseded in part by ADR-851 and ADR-856 (fitted object group sizes).
 
 - **Owner**: the 16 pickup models from [map-object-prompts.md](../../docs/content/prompts/map-object-prompts.md) used on the map: the six
   resource piles, the treasure chest, the Mage's chest, Pandora's box, the three artifact tiers, the campfire, the supply crates, the

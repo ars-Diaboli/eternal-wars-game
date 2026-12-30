@@ -24,7 +24,7 @@
 | [650](#adr-650-geometry-comparison-set-2026-12-19) | Geometry comparison set (2026-12-19) | accepted |
 | [651](#adr-651-adaptive-scenery-pilot-2026-12-19) | Adaptive scenery pilot (2026-12-19) | accepted |
 | [654](#adr-654-adventure-camera-and-capture-2026-12-19) | Adventure camera and capture (2026-12-19) | implemented |
-| [656](#adr-656-scenery-region-sizes-and-live-instances-2026-12-19) | Scenery region sizes and live instances (2026-12-19) | implemented, superseded in part by ADR-846, ADR-848, ADR-850 and ADR-851 |
+| [656](#adr-656-scenery-region-sizes-and-live-instances-2026-12-19) | Scenery region sizes and live instances (2026-12-19) | implemented, superseded in part by ADR-846, ADR-848, ADR-850, ADR-851 and ADR-856 |
 | [658](#adr-658-hysteresis-for-scenery-batches-2026-12-19) | Hysteresis for scenery batches (2026-12-19) | implemented |
 | [663](#adr-663-map-rendering-and-editor-refresh-costs-2026-12-19) | Map rendering and editor refresh costs (2026-12-19) | implemented |
 | [665](#adr-665-ground-cover-density-and-canopy-overdraw-2026-12-19) | Ground cover density and canopy overdraw (2026-12-19) | implemented |
@@ -82,6 +82,7 @@
 | [851](#adr-851-batch-resource-piles-and-treasure-chests-in-eight-tile-regions-2026-12-30) | Batch resource piles and treasure chests in eight-tile regions (2026-12-30) | implemented |
 | [853](#adr-853-split-ground-cover-into-smaller-groups-only-at-close-zoom-2026-12-30) | Split ground cover into smaller groups only at close zoom (2026-12-30) | implemented |
 | [854](#adr-854-draw-roads-and-rivers-in-sixteen-tile-sections-2026-12-30) | Draw roads and rivers in sixteen-tile sections (2026-12-30) | implemented |
+| [856](#adr-856-group-sites-and-artifacts-in-sixteen-tile-regions-2026-12-30) | Group sites and artifacts in sixteen-tile regions (2026-12-30) | implemented |
 
 ### ADR-453: Code health Phase 4: the question card by one builder per decision with Core's words; the object panel's refusals and texts from Core (ADR-170, ADR-438, 2026-11-30)
 **Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S7, part). Two buttons follow their command's refusal
@@ -429,7 +430,7 @@ viewer, map level and open session. Only the optional cinematic lens uses depth 
 strength, half the reviewed example. The Graphics preference lives in local interface settings.
 
 ### ADR-656: Scenery region sizes and live instances (2026-12-19)
-**Status**: implemented for the spatial pilot under ADR-649. Superseded in part by ADR-846 for four wetland obstacles, ADR-848 for close living trees, ADR-850 for scenery ruins and craters and ADR-851 for resource piles and chests.
+**Status**: implemented for the spatial pilot under ADR-649. Superseded in part by ADR-846 for four wetland obstacles, ADR-848 for close living trees, ADR-850 for scenery ruins and craters, ADR-851 for resource piles and chests and ADR-856 for sites and artifacts.
 
 Keep 32 × 32 tile groups for fitted map meshes. In the [four-way comparison](../../docs/papers/geometry-regions-2026-12-19.md),
 smaller groups increased draw counts for little GPU benefit. Even a targeted split lost frame time in
@@ -1061,3 +1062,14 @@ In 16 travel views on Eight Kingdoms the trial saved about 30,600 triangles for
 draws, rising to 30.9 more draws at wide zoom. Keep the terrain grid and expand
 its deferred builds and edit notifications to the corresponding strip sections.
 Direct path edits already use strip coordinates.
+
+### ADR-856: Group sites and artifacts in sixteen-tile regions (2026-12-30)
+
+**Status**: implemented
+
+Supersede the group sizes of ADR-437 and ADR-656 for fitted [sites and artifacts](../../docs/technical/geometry.md#spatial-groups)
+in play. Smaller groups limit how often a nearby copy keeps distant copies at high detail.
+At travel zoom on Eight Kingdoms the sixteen-tile trial saved about 2,380 visible
+triangles per view with little change in draws. Eight-tile groups saved about 350 more.
+Mines and towns showed no triangle reduction. Retain the editor override and the
+existing treatment of moving effects. Check frame time separately.

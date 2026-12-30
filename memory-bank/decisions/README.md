@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-856**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-857**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -26,7 +26,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 21 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 94 |
-| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 76 |
+| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 77 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 29 |
 | [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 86 |
 
@@ -470,7 +470,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [434](random-maps-and-editor.md#adr-434-ground-clutter-at-40--of-its-first-density-owner-adr-425-2026-11-29) | random-maps-and-editor | Ground clutter at 40 % of its first density (owner, ADR-425, 2026-11-29) | implemented |
 | [435](presentation-heroes.md#adr-435-stats-shown-as-their-icons-the-towns-quick-buttons-greyed-until-their-building-stands-owner-adr-154-adr-294-adr-314-2026-11-29) | presentation-heroes | Stats shown as their icons; the town's quick buttons greyed until their building stands (owner, ADR-154, ADR-294, ADR-314, 2026-11-29) | implemented |
 | [436](architecture.md#adr-436-code-health-phase-1-cheap-wins-that-change-no-result-adr-226-adr-431-2026-11-30) | architecture | Code health Phase 1: cheap wins that change no result (ADR-226, ADR-431, 2026-11-30) | implemented |
-| [437](presentation-assets.md#adr-437-map-objects-drawn-as-their-own-models-objectidglb-one-for-every-ground-the-owners-16-pickups-in-owner-adr-429-2026-11-30) | presentation-assets | Map objects drawn as their own models, object_<id>.glb, one for every ground; the owner's 16 pickups in (owner, ADR-429, 2026-11-30) | implemented |
+| [437](presentation-assets.md#adr-437-map-objects-drawn-as-their-own-models-objectidglb-one-for-every-ground-the-owners-16-pickups-in-owner-adr-429-2026-11-30) | presentation-assets | Map objects drawn as their own models, object_<id>.glb, one for every ground; the owner's 16 pickups in (owner, ADR-429, 2026-11-30) | implemented, superseded in part by ADR-851 and ADR-856 |
 | [438](architecture.md#adr-438-code-health-phase-1-ui-and-editor-views-refresh-once-a-frame-and-not-while-hidden-the-editors-selection-by-id-adr-223-adr-436-2026-11-30) | architecture | Code health Phase 1, UI and editor: views refresh once a frame and not while hidden, the editor's selection by id (ADR-223, ADR-436, 2026-11-30) | implemented |
 | [439](architecture.md#adr-439-code-health-phase-1-godot-overlays-on-kept-multimeshes-replaced-meshes-freed-the-pick-range-kept-hidden-levels-wait-map-view-events-while-in-the-tree-adr-308-adr-438-2026-11-30) | architecture | Code health Phase 1, Godot: overlays on kept MultiMeshes, replaced meshes freed, the pick range kept, hidden levels wait, map view events while in the tree (ADR-308, ADR-438, 2026-11-30) | implemented |
 | [440](architecture.md#adr-440-code-health-phase-2-algorithms-memory-by-object-searches-kept-by-what-they-read-the-generators-flags-grid-the-lan-feed-by-dirty-pieces-views-by-parts-nothing-blocking-the-frame-adr-031-adr-223-adr-436-2026-11-30) | architecture | Code health Phase 2, algorithms: memory by object, searches kept by what they read, the generator's flags grid, the LAN feed by dirty pieces, views by parts, nothing blocking the frame (ADR-031, ADR-223, ADR-436, 2026-11-30) | implemented |
@@ -689,7 +689,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [653](presentation-interface.md#adr-653-square-army-slots-on-the-adventure-map-2026-12-19) | presentation-interface | Square army slots on the adventure map (2026-12-19) | implemented |
 | [654](presentation-rendering.md#adr-654-adventure-camera-and-capture-2026-12-19) | presentation-rendering | Adventure camera and capture (2026-12-19) | implemented |
 | [655](architecture.md#adr-655-bounded-searches-and-frame-work-2026-12-19) | architecture | Bounded searches and frame work (2026-12-19) | implemented |
-| [656](presentation-rendering.md#adr-656-scenery-region-sizes-and-live-instances-2026-12-19) | presentation-rendering | Scenery region sizes and live instances (2026-12-19) | implemented, superseded in part by ADR-846, ADR-848, ADR-850 and ADR-851 |
+| [656](presentation-rendering.md#adr-656-scenery-region-sizes-and-live-instances-2026-12-19) | presentation-rendering | Scenery region sizes and live instances (2026-12-19) | implemented, superseded in part by ADR-846, ADR-848, ADR-850, ADR-851 and ADR-856 |
 | [657](presentation-battle.md#adr-657-square-battle-timeline-slots-2026-12-19) | presentation-battle | Square battle timeline slots (2026-12-19) | implemented |
 | [658](presentation-rendering.md#adr-658-hysteresis-for-scenery-batches-2026-12-19) | presentation-rendering | Hysteresis for scenery batches (2026-12-19) | implemented |
 | [659](presentation-world.md#adr-659-local-weather-and-water-reflections-2026-12-19) | presentation-world | Local weather and water reflections (2026-12-19) | implemented |
@@ -889,3 +889,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [853](presentation-rendering.md#adr-853-split-ground-cover-into-smaller-groups-only-at-close-zoom-2026-12-30) | presentation-rendering | Split ground cover into smaller groups only at close zoom (2026-12-30) | implemented |
 | [854](presentation-rendering.md#adr-854-draw-roads-and-rivers-in-sixteen-tile-sections-2026-12-30) | presentation-rendering | Draw roads and rivers in sixteen-tile sections (2026-12-30) | implemented |
 | [855](presentation-world.md#adr-855-animate-mounted-heroes-and-add-intermediate-map-detail-2026-12-30) | presentation-world | Animate mounted heroes and add intermediate map detail (2026-12-30) | implemented |
+| [856](presentation-rendering.md#adr-856-group-sites-and-artifacts-in-sixteen-tile-regions-2026-12-30) | presentation-rendering | Group sites and artifacts in sixteen-tile regions (2026-12-30) | implemented |
