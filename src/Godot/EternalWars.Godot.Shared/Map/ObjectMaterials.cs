@@ -107,7 +107,7 @@ internal static class ObjectMaterials
         }
     }
 
-    // Matches object_accent in scenery_detail.gdshader. Several other objects use the same atlas slots.
+    // Matches object_accent in scenery_detail.gdshaderinc. Several other objects use the same atlas slots.
     private enum Accent { None, BlackEye, BlueEye, GreenEye, RedEye, Leaves, Stone, Cloth, Armour }
 
     private static Accent AccentFor(string file, string slot) => (file, slot) switch

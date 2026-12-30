@@ -76,9 +76,17 @@ vec3 fit_furrow(vec3 vertex, mat4 model) {
 }
 
 void fragment() {
+#ifdef SCENERY_BACKFACE_TEST
+	// Native back-face culling changes open silhouettes in the sun's depth pass.
+	if (!FRONT_FACING) {
+		discard;
+	}
+#endif
+#ifndef OPAQUE_SCENERY
 	if ((cull_backfaces && !FRONT_FACING) || (cull_frontfaces && FRONT_FACING)) {
 		discard;
 	}
+#endif
 #ifdef TREE_SIGHT
 	// Project only foreground fragments back to the rider's depth. Feather the
 	// opening in world units so it shrinks with the hero at overview zoom.
@@ -98,9 +106,11 @@ void fragment() {
 	if (use_vertex_colour) {
 		colour *= COLOR;
 	}
+#ifndef OPAQUE_SCENERY
 	if (alpha_scissor > 0.0 && colour.a < alpha_scissor) {
 		discard;
 	}
+#endif
 	ROUGHNESS = use_roughness_texture ? roughness * dot(texture(roughness_texture, UV), roughness_channel) : roughness;
 #ifdef OBJECT_ACCENTS
 	vec3 accent_light = vec3(0.0);

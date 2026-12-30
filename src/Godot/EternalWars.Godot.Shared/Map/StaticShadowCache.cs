@@ -38,7 +38,7 @@ internal sealed class StaticShadowCache
             Grow: false } && mesh.ShadowMesh is ArrayMesh depth)
             return new(owner, depth);
 
-        if (material is ShaderMaterial { Shader.ResourcePath: "res://shared/shaders/scenery_detail.gdshader" } detail
+        if (material is ShaderMaterial { Shader.ResourcePath: Foliage.SceneryShaderPath or Foliage.OpaqueShaderPath } detail
             && detail.GetShaderParameter("alpha_scissor").AsSingle() == 0
             && !detail.GetShaderParameter("cull_backfaces").AsBool() && !detail.GetShaderParameter("cull_frontfaces").AsBool())
             return new(owner, mesh);

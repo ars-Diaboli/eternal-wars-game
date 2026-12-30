@@ -190,6 +190,7 @@ $inputs = foreach ($row in $source) {
 }
 $inputs += $grove, "$smoke/nature.ewmap.json", "$smoke/shores.ewmap.json", "$smoke/scenery-models.ewmap.json",
     "$game/project.godot", "$editor/project.godot", "$game/shared/shaders/foliage.gdshader", "$game/shared/shaders/scenery_detail.gdshader",
+    "$game/shared/shaders/scenery_detail.gdshaderinc", "$game/shared/shaders/scenery_opaque.gdshader", "$game/shared/shaders/scenery_opaque_back.gdshader",
     "$game/shared/shaders/guard_idle.gdshader", "$game/shared/shaders/artifact.gdshader", "$game/shared/shaders/coin_gold.gdshader", "$game/shared/shaders/chest_jewels.gdshader",
     "$game/shared/shaders/meadow_wind.gdshaderinc", "$game/shared/shaders/regional_finish.gdshaderinc"
 foreach ($tierPath in '','256/') {

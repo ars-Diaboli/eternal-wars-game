@@ -4,6 +4,8 @@
 
 ## Current work
 
+- [Opaque scenery surfaces](../docs/technical/geometry.md#opaque-scenery-surfaces) (ADR-861). Check low-sun shadows on mirrored branches when changing face tests.
+
 - [Adventure shadow coverage](../docs/technical/geometry.md#adventure-shadow-coverage) (ADR-860). Recheck the far edge at low sun if terrain depth, camera lift, tilt or field of view changes.
 
 - [Object shadow detail](../docs/technical/geometry.md#object-shadow-detail) (ADR-859). Recheck both bands at five sun angles after mesh edits. Compare the dense route on lower-end hardware.

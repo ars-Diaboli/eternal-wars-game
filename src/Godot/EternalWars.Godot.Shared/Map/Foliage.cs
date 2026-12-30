@@ -12,7 +12,9 @@ namespace EternalWars.Godot.Shared.Map;
 internal static class Foliage
 {
     private const string ShaderPath = "res://shared/shaders/foliage.gdshader";
-    private const string SceneryShaderPath = "res://shared/shaders/scenery_detail.gdshader";
+    internal const string SceneryShaderPath = "res://shared/shaders/scenery_detail.gdshader";
+    internal const string OpaqueShaderPath = "res://shared/shaders/scenery_opaque.gdshader";
+    private const string OpaqueBackShaderPath = "res://shared/shaders/scenery_opaque_back.gdshader";
 
     /// <summary>The global the foliage shader reads for the wind's strength (0: still).</summary>
     public static readonly StringName Wind = "wind_strength";
@@ -22,6 +24,8 @@ internal static class Foliage
     private static Shader? _shader;
     private static Shader? _millShader;
     private static Shader? _sceneryShader;
+    private static Shader? _opaqueShader;
+    private static Shader? _opaqueBackShader;
     private static readonly ConditionalWeakTable<Mesh, Mesh> TextureMeshes = new();
     private static readonly ConditionalWeakTable<Mesh, Mesh> SiteMeshes = new();
     private static readonly ConditionalWeakTable<Material, Dictionary<(float BaseY, float Height), Material>> TextureMaterials = new();
@@ -144,7 +148,7 @@ internal static class Foliage
                 reach = Math.Max(reach, material.GetShaderParameter("sway_height").AsSingle()
                     * Math.Abs(material.GetShaderParameter("sway").AsSingle()) * peak);
             }
-            else if (shader != _sceneryShader)
+            else if (!IsSceneryShader(shader))
             {
                 // A mill's moving blades and unfamiliar vertex shaders can leave the rest box.
                 bounded = false;
@@ -184,7 +188,7 @@ internal static class Foliage
             return original;
         }
 
-        var sceneryShader = staticScenery ? (_sceneryShader ??= GD.Load<Shader>(SceneryShaderPath)) : null;
+        var sceneryShader = staticScenery ? SceneryShader(original) : null;
         var surfaceShader = mill != 0 ? (_millShader ??= GD.Load<Shader>("res://shared/shaders/mill.gdshader")) : sceneryShader ?? shader;
         if (surfaceShader is null)
         {
@@ -300,11 +304,25 @@ internal static class Foliage
         material.SetShaderParameter("multiply_emission", plain.EmissionOperator == BaseMaterial3D.EmissionOperatorEnum.Multiply);
     }
 
+    // Opaque surfaces skip alpha testing. Keep the one-sided face test in
+    // the fragment shader for matching sun coverage (ADR-594, ADR-861).
+    private static Shader? SceneryShader(Material source) => source switch
+    {
+        BaseMaterial3D { Transparency: BaseMaterial3D.TransparencyEnum.Disabled, CullMode: BaseMaterial3D.CullModeEnum.Disabled }
+            => _opaqueShader ??= GD.Load<Shader>(OpaqueShaderPath),
+        BaseMaterial3D { Transparency: BaseMaterial3D.TransparencyEnum.Disabled, CullMode: BaseMaterial3D.CullModeEnum.Back }
+            => _opaqueBackShader ??= GD.Load<Shader>(OpaqueBackShaderPath),
+        _ => _sceneryShader ??= GD.Load<Shader>(SceneryShaderPath),
+    };
+
+    private static bool IsSceneryShader(Shader? shader) =>
+        shader?.ResourcePath is SceneryShaderPath or OpaqueShaderPath or OpaqueBackShaderPath;
+
     private static bool SupportsSurfaceParameters(ShaderMaterial material)
     {
         var foliage = _shader ??= GD.Load<Shader>(ShaderPath);
-        var scenery = _sceneryShader ??= GD.Load<Shader>(SceneryShaderPath);
         var mill = _millShader ??= GD.Load<Shader>("res://shared/shaders/mill.gdshader");
-        return material.Shader == foliage || material.Shader == scenery || material.Shader == mill;
+        var shader = material.Shader;
+        return shader == foliage || shader == mill || IsSceneryShader(shader);
     }
 }

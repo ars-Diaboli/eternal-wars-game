@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-861**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-862**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -26,7 +26,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 21 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 94 |
-| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 81 |
+| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 82 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 29 |
 | [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 86 |
 
@@ -894,3 +894,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [858](presentation-rendering.md#adr-858-show-remembered-fortifications-on-playable-adventure-towns-2026-12-30) | presentation-rendering | Show remembered fortifications on playable adventure towns (2026-12-30) | implemented |
 | [859](presentation-rendering.md#adr-859-use-earlier-shadow-cuts-on-screened-adventure-map-objects-2026-12-30) | presentation-rendering | Use earlier shadow cuts on screened adventure map objects (2026-12-30) | implemented |
 | [860](presentation-rendering.md#adr-860-fit-wide-adventure-shadows-to-the-strategy-camera-2026-12-30) | presentation-rendering | Fit wide adventure shadows to the strategy camera (2026-12-30) | implemented |
+| [861](presentation-rendering.md#adr-861-specialise-opaque-adventure-scenery-shaders-2026-12-30) | presentation-rendering | Specialise opaque adventure scenery shaders (2026-12-30) | implemented |

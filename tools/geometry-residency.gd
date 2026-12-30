@@ -143,7 +143,8 @@ func add_row(mesh: ArrayMesh, row: int):
     var camera := trial.get_camera_3d()
     for i in mesh.get_surface_count():
         var mat := mesh.surface_get_material(i) as ShaderMaterial
-        if not mat or mat.shader.resource_path.get_file() != "scenery_detail.gdshader":
+        if not mat or mat.shader.resource_path.get_file() not in [
+                "scenery_detail.gdshader", "scenery_opaque.gdshader", "scenery_opaque_back.gdshader"]:
             failed = true
             return
         if mat in materials:

@@ -87,6 +87,7 @@
 | [858](#adr-858-show-remembered-fortifications-on-playable-adventure-towns-2026-12-30) | Show remembered fortifications on playable adventure towns (2026-12-30) | implemented |
 | [859](#adr-859-use-earlier-shadow-cuts-on-screened-adventure-map-objects-2026-12-30) | Use earlier shadow cuts on screened adventure map objects (2026-12-30) | implemented |
 | [860](#adr-860-fit-wide-adventure-shadows-to-the-strategy-camera-2026-12-30) | Fit wide adventure shadows to the strategy camera (2026-12-30) | implemented |
+| [861](#adr-861-specialise-opaque-adventure-scenery-shaders-2026-12-30) | Specialise opaque adventure scenery shaders (2026-12-30) | implemented |
 
 ### ADR-453: Code health Phase 4: the question card by one builder per decision with Core's words; the object panel's refusals and texts from Core (ADR-170, ADR-438, 2026-11-30)
 **Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S7, part). Two buttons follow their command's refusal
@@ -1133,3 +1134,17 @@ Warmed viewport GPU time on an RX 7900 XT fell from 8.45 to 7.86 ms across
 three positions. A single map was slower than four fitted cascades. Rejecting
 more distant casters saved only another 0.02 ms before the CPU cost of tracking
 them during movement, so retain the existing visibility rules.
+
+### ADR-861: Specialise opaque adventure scenery shaders (2026-12-30)
+
+**Status**: implemented
+
+Specialise static scenery at material creation so known opaque surfaces
+can omit the texture alpha test. Share the surface code with the general
+shader to keep seasonal and regional finishes consistent.
+
+Native back-face culling filled gaps in low-sun branch shadows even when
+primitive counts matched. Keep the fragment face test on one-sided surfaces.
+At 24°, 32° and 55° the corrected variants preserved the reference shadow
+masks on ordinary and mirrored pairs with and without snow. See
+[opaque scenery surfaces](../../docs/technical/geometry.md#opaque-scenery-surfaces).

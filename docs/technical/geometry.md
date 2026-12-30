@@ -564,6 +564,17 @@ The editor, other presets and cinematic views keep their ordinary paths.
 Use `--legacy-tree-submission`, `--legacy-tree-wind` and `--legacy-edge-fog`
 in debug builds for [matched forest checks](../papers/low-forest-2026-12-20.md).
 
+### Opaque scenery surfaces
+
+Static scenery with transparency disabled skips the alpha discard (ADR-861).
+Two-sided surfaces also skip the face test. For one-sided surfaces keep the
+fragment test against `FRONT_FACING` in both the camera and sun passes, including
+mirrored batches. Compare the gaps between branches at low sun when changing it.
+
+Cutouts and front-culled surfaces keep the general scenery shader. All three
+variants share the same texture, regional finish, object accent and snow code.
+Keep moving foliage, rider openings and mill blades on their own paths.
+
 ### Adventure shadow coverage
 
 High and Medium use four blended sun cascades in play (ADR-860). Set their
