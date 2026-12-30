@@ -21,6 +21,17 @@ class ObjectLodTests(unittest.TestCase):
         with patch.dict(PROFILES, {self.path.stem: self.profile}):
             return object_levels(self.path, self.data, None, self.catalog)
 
+    def test_repair_corners_after_assembling_parts(self):
+        middle = {"parts": [["full", encode_locks([0, 1, 0, 1])]], "corners": [[4, 3]]}
+        cuts = [[[0, 2, 3, 0, 3, 5]]]
+        self.profile.update(surfaces=[[middle]], counts=[4, 2, 2], digest=index_digest(cuts))
+        self.assertEqual(self.rebuild(), (cuts, [4, 2, 2]))
+        self.assertEqual(self.full[-3:], [0, 4, 5])
+        for edit in ([-1, 3], [6, 3], [4, -1], [4, 6], [4, 5]):
+            middle["corners"] = [edit]
+            with self.subTest(edit=edit), self.assertRaisesRegex(ValueError, "corner|collapsed"):
+                self.rebuild()
+
     def test_keep_selected_faces_from_distinct_sources_in_order(self):
         mid = [0, 1, 3, 0, 3, 5]
         recipe = [2, encode_locks([0, 0, 1, 1, 0, 0]), .004, .007, .015]

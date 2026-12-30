@@ -52,6 +52,15 @@ def object_levels(path, data, simplify, catalog):
                 triangles = np.asarray(source(i, base)).reshape(-1, 3)
                 keep = decode_locks(mask, len(triangles)).astype(bool)
                 previous.extend(triangles[keep].ravel().tolist())
+            # Repair individual outline corners in the assembled index buffer.
+            # Keep the original material, UVs and vertex attributes.
+            for offset, vertex in recipe.get("corners", []):
+                if not 0 <= offset < len(previous) or not 0 <= vertex < len(surfaces[i]["positions"]) // 3:
+                    raise ValueError(f"{path.stem}: invalid object corner")
+                previous[offset] = vertex
+                start = offset - offset % 3
+                if len(set(previous[start:start + 3])) != 3:
+                    raise ValueError(f"{path.stem}: collapsed object triangle")
             if "collapses" not in recipe:
                 return previous
         if "collapses" in recipe:

@@ -889,6 +889,11 @@ triangles from several cuts. Each entry pairs a cut with a mask in that cut's tr
 order. Use [encode_locks](../../tools/scenery_lod.py) for either type of mask. Review
 parts and regenerate masks if the source order changes.
 
+For a small outline repair, a `parts` recipe can include `corners`. Each pair gives
+a zero-based offset into the assembled index buffer and a replacement vertex index
+on the same surface. Apply these edits before collapses or visibility masks.
+Check the winding, texture seams and silhouette of the repaired triangles.
+
 The optional `visible` list supplies one entry per surface. A null entry keeps
 the surface's cuts. Otherwise supply one or two masks in the triangle order of
 the corresponding reduced bands. A null mask keeps that band. A single mask
