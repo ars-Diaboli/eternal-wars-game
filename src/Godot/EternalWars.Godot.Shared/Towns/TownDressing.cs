@@ -16,20 +16,20 @@ internal sealed class TownDressing
     private readonly SiegeLook _look;
     // House markers occupy a few metres each. Share the smaller exterior textures across the street.
     private readonly SceneryModels _houses;
+    private readonly Dictionary<Mesh, Material> _housePaint = [];
     private readonly Dictionary<Settlement, Node3D> _streets = [];
     private ShaderMaterial? _cloth;
 
-    private static (string, string) Houses(string town) => town switch
+    private static string[] Houses(string town) => town switch
     {
-        TownIds.Haven => ("hearth-cottage", "weaver-house"),
-        TownIds.Sylvan => ("woodcutter-lodge", "dyer-cottage"),
-        TownIds.Academy => ("alpine-home", "weaver-house"),
-        TownIds.Necropolis => ("ivy-shell", "derelict-croft"),
-        TownIds.Inferno => ("fire-damaged-inn", "charcoal-hut"),
-        TownIds.Dungeon => ("corbel-huts", "charcoal-hut"),
-        TownIds.Stronghold => ("clay-house", "turf-longhouse"),
-        TownIds.SwampBestiary => ("reed-farmstead", "fisher-stilts"),
-        _ => ("hearth-cottage", "weaver-house"),
+        TownIds.Sylvan => ["woodcutter-lodge", "dyer-cottage", "raised-granary"],
+        TownIds.Academy => ["alpine-home", "bell-chapel", "hearth-cottage"],
+        TownIds.Necropolis => ["ivy-shell", "derelict-croft", "ruined-dovecote"],
+        TownIds.Inferno => ["fire-damaged-inn", "charcoal-hut", "burned-byre"],
+        TownIds.Dungeon => ["corbel-huts", "charcoal-hut", "ruined-dovecote"],
+        TownIds.Stronghold => ["clay-house", "turf-longhouse", "village-oven"],
+        TownIds.SwampBestiary => ["reed-farmstead", "fisher-stilts", "raised-granary"],
+        _ => ["hearth-cottage", "weaver-house", "raised-granary"],
     };
 
     // Hints only. Missing hints (including new scenery) still load normally.
@@ -41,7 +41,7 @@ internal sealed class TownDressing
                 "obstacle_leaning_graves", "obstacle_riven_tomb", "wild_curse_root"],
             TownIds.Sylvan => ["tree_eastern_hemlock", "tree_rowan", "tree_pedunculate_oak", "obstacle_old_root",
                 "obstacle_moss_twins", "obstacle_fern_ledge", "wild_under_bracken", "wild_under_fern"],
-            TownIds.SwampBestiary => ["tree_subalpine_fir", "tree_bald_cypress", "obstacle_weeping_willow",
+            TownIds.SwampBestiary => ["tree_bald_cypress", "obstacle_weeping_willow",
                 "obstacle_flooded_arch", "obstacle_cypress_knees", "obstacle_lily_shoal", "obstacle_swamp_arum", "tidal_arrowhead"],
             TownIds.Inferno => ["obstacle_basalt_fangs", "obstacle_basalt_pipes", "tor_caldera", "obstacle_volcanic_teeth",
                 "regional_lava_flow", "obstacle_obsidian_scree", "cinder_vent", "wild_lava_skylight"],
@@ -52,8 +52,7 @@ internal sealed class TownDressing
             _ => [],
         };
         var houses = new SceneryModels(ModelTextureSets.Light);
-        var (first, second) = Houses(type);
-        houses.RequestTown(props.Concat(new[] { first, second, "faction-" + type }
+        houses.RequestTown(props.Concat(Houses(type).Append("authored-workshop-" + type).Append("faction-" + type)
             .Select(id => SceneryArt.Default.OfRow("scenery.hamlet." + id)?.Model).OfType<string>()));
         return houses;
     }
@@ -76,12 +75,14 @@ internal sealed class TownDressing
         TownBadlands.Dress(layout, townType, _houses);
         if (layout.FindChild("Streets", recursive: true, owned: false) is Node3D streets)
         {
+            string[] rows = [.. Houses(townType), "authored-workshop-" + townType];
+            var placed = new List<(Vector3 At, string Row)>();
             foreach (var step in new[] { Settlement.Village, Settlement.Town, Settlement.City })
             {
                 if (streets.GetNodeOrNull<Node3D>(step.ToString()) is { } group)
                 {
                     _streets[step] = group;
-                    Dress(group);
+                    Dress(group, rows, placed);
                 }
             }
         }
@@ -89,7 +90,6 @@ internal sealed class TownDressing
         if (ridges is not null)
         {
             ridges.GetAwaiter().GetResult()(layout);
-            TownCascades.Dress(layout, townType);
             ground?.Invoke(_houses);
         }
     }
@@ -112,26 +112,99 @@ internal sealed class TownDressing
         }
     }
 
-    private void Dress(Node3D group)
+    private void Dress(Node3D group, string[] rows, List<(Vector3 At, string Row)> placed)
     {
         foreach (var marker in group.FindChildren("House*", nameof(Marker3D), recursive: true, owned: false).OfType<Marker3D>())
         {
-            var name = marker.Name.ToString();
             if (marker.GetChildCount() > 0)
             {
                 continue; // built already, or the layout's own art
             }
 
             var size = (Vector3)marker.GetMeta("size", new Vector3(4, 3, 4));
-            var (first, second) = Houses(_townType);
-            var house = (name[^1] & 1) == 0 ? first : second;
+            // Repeated marker numbers in different settlement stages can be neighbours.
+            // Prefer a silhouette that has not already been used on this stretch of street.
+            int start = placed.Count % rows.Length;
+            string house = rows[start];
+            float best = -1;
+            for (int i = 0; i < rows.Length; i++)
+            {
+                string candidate = rows[(start + i) % rows.Length];
+                float clearance = 20 * 20;
+                foreach (var other in placed)
+                    if (other.Row == candidate)
+                        clearance = Mathf.Min(clearance, marker.Position.DistanceSquaredTo(other.At));
+                if (clearance <= best) continue;
+                best = clearance;
+                house = candidate;
+            }
+            placed.Add((marker.Position, house));
             marker.AddChild(Residence(house, size) ?? SceneryKit.House(_look, Vector3.Zero, size));
         }
     }
 
     /// <summary>A closed line at Capitol level becomes a cluster of the faction's homes.</summary>
-    public Node3D Homes(Vector2 footprint) =>
-        Residence("faction-" + _townType, new Vector3(footprint.X, 4.5f, footprint.Y)) ?? SceneryKit.Homes(_look, footprint);
+    public Node3D Homes(Vector2 footprint, int? tier)
+    {
+        var lot = new Vector3(footprint.X, 4.5f, footprint.Y);
+        // The lower enclosure has a working yard facing the street, leaving the upper
+        // village a single tall silhouette. Both belong to the same unpickable plot.
+        if (tier == 2 && footprint.Y >= 3 &&
+            Residence("authored-workshop-" + _townType, lot * new Vector3(.37f, 1, .7f)) is { } yard)
+        {
+            var homes = Residence("faction-" + _townType, lot * new Vector3(.61f, 1, .88f));
+            if (homes is not null)
+            {
+                var block = new Node3D { Name = "Homes" };
+                homes.Position = new Vector3(-lot.X * .195f, 0, -lot.Z * .06f);
+                yard.Position = new Vector3(lot.X * .315f, 0, lot.Z * .15f);
+                yard.Name = "Workshop";
+                block.AddChild(homes);
+                block.AddChild(yard);
+                return block;
+            }
+            yard.Free();
+        }
+        return Residence("faction-" + _townType, lot) ?? SceneryKit.Homes(_look, footprint);
+    }
+
+    // Adapt each hamlet atlas once per layout. Leave the adventure map's materials intact.
+    private Material? HousePaint(Mesh mesh, Material? original)
+    {
+        if (_housePaint.TryGetValue(mesh, out var cached)) return cached;
+        if (mesh.GetSurfaceCount() != 1 || (original ?? mesh.SurfaceGetMaterial(0)) is not BaseMaterial3D source)
+            return original;
+        var region = _townType switch
+        {
+            TownIds.Sylvan => RegionalFinish.Woodland,
+            TownIds.Academy => RegionalFinish.Snow,
+            TownIds.Necropolis => RegionalFinish.Cursed,
+            TownIds.Inferno => RegionalFinish.Ash,
+            TownIds.Dungeon => RegionalFinish.Mineral,
+            TownIds.Stronghold => RegionalFinish.Sand,
+            TownIds.SwampBestiary => RegionalFinish.Marsh,
+            _ => RegionalFinish.Highland,
+        };
+        var bounds = mesh.GetAabb();
+        bool snow = region == RegionalFinish.Snow;
+        var paint = Foliage.Surface(source, bounds.Position.Y, bounds.Size.Y, 0, snow,
+            region: snow ? RegionalFinish.Plain : region, staticScenery: true);
+        if (paint is ShaderMaterial finish)
+        {
+            // Baked porch occlusion on the small villages needs a little reflected skylight.
+            float gain = source.ResourceName == "Fieldwork" ? 1.36f : 1.08f;
+            var albedo = source.AlbedoColor;
+            finish.SetShaderParameter("albedo", new Color(albedo.R * gain, albedo.G * gain, albedo.B * gain, albedo.A));
+            if (!source.EmissionEnabled)
+                finish.SetShaderParameter("detail_emission", _townType switch
+                {
+                    TownIds.Inferno => new Vector3(.021f, .006f, .003f),
+                    TownIds.Dungeon or TownIds.Necropolis => new Vector3(.008f, .007f, .014f),
+                    _ => new Vector3(.014f, .014f, .013f),
+                });
+        }
+        return _housePaint[mesh] = paint;
+    }
 
     private Node3D? Residence(string row, Vector3 size)
     {
@@ -153,7 +226,7 @@ internal sealed class TownDressing
             // shadow volume so fine roof trim doesn't get redrawn into every sun cascade.
             homes.AddChild(new MeshInstance3D
             {
-                Mesh = mesh, MaterialOverride = model.Material, Transform = place * transform,
+                Mesh = mesh, MaterialOverride = HousePaint(mesh, model.Material), Transform = place * transform,
                 LodBias = Mathf.Max(.001f, SceneryLod.BiasOf(mesh) * .35f),
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             });

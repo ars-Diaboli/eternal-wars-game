@@ -56,8 +56,24 @@ internal static class TownWilds
         ]);
     }
 
+    // Signed metres to the flooded shelf. Dry ground rises between backwaters
+    // and the outer channels. The ground material reads the resulting elevation.
+    internal static float Floodplain(float x, float z)
+    {
+        if (z < -162 || z > 75 || Mathf.Abs(x) > 160) return 40;
+        var bend = Mathf.Sin(.077f * x);
+        float lagoon = Mathf.Abs(z - 21 - 3 * bend) - 21;
+        float cut = Mathf.Abs(z + 42 + 8 * bend) - 9;
+        float reach = Mathf.Abs(z + 88 - 17 * Mathf.Sin(.048f * x)) - 14 - 5 * bend;
+        float mouth = Mathf.Abs(x - 34 + 9 * Mathf.Sin(.11f * z)) - 9;
+        float basin = Mathf.Min(Mathf.Min(lagoon, cut), Mathf.Min(reach, mouth));
+        return Mathf.Max(basin, Mathf.Max(-133 - z, Mathf.Abs(x) - 90 + .42f * z));
+    }
+
     private static void Marsh(Node3D land, SceneryModels models)
     {
+        if (land.GetNodeOrNull<MeshInstance3D>("Ground") is not null)
+            Boardwalks(land);
         Bends(land, "Channel0",
         [
             new(-70, 6, 24, 14, -.8f), new(-115, -95, 40, 26, .5f), new(-157, -183, 33, 23, -.8f),
@@ -70,7 +86,7 @@ internal static class TownWilds
         ]);
         Cluster(land, models, "obstacle_weeping_willow",
         [
-            new(-101, -78, 14, 16, 1), new(-157, -218, 31, 34, .2f), new(-12, -393, 38, 41, -.8f),
+            new(-106, -96, 12, 14, 1), new(-164, -236, 22, 24, .2f), new(-12, -393, 32, 35, -.8f),
         ]);
         Cluster(land, models, "obstacle_flooded_arch",
         [
@@ -87,15 +103,84 @@ internal static class TownWilds
             new(66, 9, 12, 2, .3f, .03f), new(31, 40, 13, 2, -.4f, .03f), new(-62, 3, 12, 2, .8f, .03f),
             new(-100, -92, 18, 4, -1, .03f), new(-149, -198, 18, 3, .4f, .03f),
             new(-70, -387, 24, 4, .85f, .03f), new(-54, 30, 14, 3, .36f, .03f), new(54, 37, 8, 2, .9f, .03f),
-            new(12, 40, 10, 1.5f, .4f, .03f), new(22, 44, 7, 1.2f, 1.6f, .03f),
+            new(-6, 23, 8, .97f, .4f, .03f), new(21, 17, 7, 1.2f, 1.6f, .03f),
         ]);
         Cluster(land, models, "obstacle_swamp_arum",
         [
             new(-64, 7, 10, 6, .7f), new(-96, -67, 8, 4, -1.5f), new(-119, -130, 8, 5, 1.1f),
             new(-126, -321, 18, 6, 2.8f), new(68, 16, 8, 4, 2), new(-59, 14, 7, 3, -.8f),
             new(60, 26, 8, 4, 1.3f), new(-44, 43, 6, 2, .1f), new(32, 44, 6, 2, .84f), new(47, 41, 5, 2, .36f),
-            new(-22, 39, 5, 1.6f, .2f),
+            new(-9, 36, 5, 1.6f, .2f),
         ]);
+    }
+
+    // One timber batch for the 3 m wide landing and its plank walks. Keep
+    // below 9k triangles, including the paired pilings and sagging hand ropes.
+    private static void Boardwalks(Node3D land)
+    {
+        var wood = new RelicMesh();
+        Walk(new(-35, 44), new(-19, 6), 2.8f, 3.5f);
+        Walk(new(-19, 6), new(-46, -5), 2.4f, 1.65f);
+        Walk(new(-19, 6), new(17, 8), 2.6f, 2.2f);
+        Walk(new(17, 8), new(48, -4), 2.4f, -5f);
+        Walk(new(-19, 6), new(-21, -6), 2.8f, 0);
+        land.AddChild(new MeshInstance3D { Name = "FerryWalk", Mesh = wood.Finish() });
+
+        void Walk(Vector2 from, Vector2 to, float width, float bow)
+        {
+            var delta = to - from;
+            var cross = delta.Orthogonal().Normalized();
+            int spans = Mathf.CeilToInt(delta.Length() / 3.9f);
+            Vector3 Point(float t, float side)
+            {
+                var p = from + t * delta + cross * (bow * Mathf.Sin(t * Mathf.Pi) + side);
+                var landfall = Mathf.SmoothStep(0, 4, -p.Y);
+                return new(p.X, .53f + .29f * Mathf.Sin(t * Mathf.Pi) - .42f * landfall, p.Y);
+            }
+
+            var oak = new Color("ad8052");
+            var post = new Color("50351f");
+            var rope = new Color("b89567");
+            for (int i = 0; i < spans; i++)
+            {
+                float a = (float)i / spans, b = (float)(i + 1) / spans;
+                var run = Point(b, 0) - Point(a, 0);
+                var yaw = Mathf.Atan2(run.X, run.Z);
+                const int boards = 8;
+                for (int j = 0; j < boards; j++)
+                {
+                    float t = Mathf.Lerp(a, b, (j + .5f) / boards);
+                    var shade = Mathf.Sin(137 * t + from.X);
+                    var tangent = delta + cross * (bow * Mathf.Pi * Mathf.Cos(t * Mathf.Pi));
+                    var pitch = tangent.Length() / (boards * spans);
+                    wood.Block(Point(t, 0), new(width + .095f * shade, .17f, pitch - .013f),
+                        oak.Darkened(.16f + .16f * shade), Mathf.Atan2(tangent.X, tangent.Y), taper: 1);
+                }
+
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float edge = (.5f * width - .17f) * side;
+                    var start = Point(a, edge);
+                    var end = Point(b, edge);
+                    Beam(start - Vector3.Up * .22f, end - Vector3.Up * .22f, .28f, post);
+                    if (i == 0) continue; // Leave each junction open.
+                    wood.Block(start - Vector3.Up * .12f, new(.24f, 2.56f, .24f), post, yaw);
+                    wood.Block(start + Vector3.Up * .87f, new(.27f, .13f, .27f), rope, yaw);
+                    if (i == spans - 1) continue;
+                    var middle = (start + end) * .5f + Vector3.Up * .58f;
+                    Beam(start + Vector3.Up * .87f, middle, .072f, rope);
+                    Beam(middle, end + Vector3.Up * .87f, .072f, rope);
+                }
+            }
+        }
+
+        void Beam(Vector3 a, Vector3 b, float thickness, Color tint)
+        {
+            var line = b - a;
+            var yaw = Mathf.Atan2(-line.Z, line.X);
+            wood.Block((a + b) * .5f, new(line.Length(), thickness, thickness), tint, yaw,
+                Mathf.Asin(line.Y / line.Length()), taper: 1);
+        }
     }
 
     private static void Cluster(Node3D land, SceneryModels models, string id, ReadOnlySpan<Stand> plants)

@@ -138,8 +138,8 @@ internal sealed class TownRelief
         {
             var rear = -489.37f + .0008f * (x - 3) * (x - 3);
             distance = Mathf.Min(distance, Mathf.Abs(z - rear - 4 * Mathf.Sin(.085f * x)) - 7);
-            if (town == TownIds.SwampBestiary && x > -3)
-                distance = Mathf.Min(distance, Mathf.Abs(z - 43 + 4.2f * Mathf.Sin(.125f * x)) - 7);
+            if (town == TownIds.SwampBestiary)
+                distance = Mathf.Min(distance, TownWilds.Floodplain(x, z));
         }
         return Mathf.SmoothStep(1, 17, distance);
     }
@@ -187,6 +187,31 @@ internal sealed class TownRelief
 
         if (access is { } path)
             Approach(path.Top, path.Foot, path.Width, p.Y, limit);
+        else if (!tall)
+            ClearSightline(p, half, limit);
+    }
+
+    // Keep the near crest below the view to the sill. Ease out across the sides
+    // of the street so this does not carve a straight trench through the hills.
+    private static void ClearSightline(Vector3 p, Vector2 half, float[] limit)
+    {
+        float distance = HeroZ - p.Z;
+        float reach = Mathf.Min(92, distance * .31f);
+        float grade = (45 - p.Y) / distance;
+        float width = Mathf.Max(half.X, half.Y);
+        for (int j = Start(p.Z, Back); j <= End(p.Z + reach, Back, Rows); j++)
+        {
+            float run = Back + Step * j - p.Z;
+            float centre = Mathf.Lerp(p.X, 3, run / distance);
+            float spread = width + .16f * run;
+            float ceiling = p.Y + run * grade * .85f + 14 * Mathf.SmoothStep(.71f * reach, reach, run);
+            for (int i = Start(centre - spread - 18, Left); i <= End(centre + spread + 18, Left, Columns); i++)
+            {
+                float across = Mathf.Max(0, Mathf.Abs(Left + Step * i - centre) - spread);
+                int k = j * Stride + i;
+                limit[k] = Mathf.Min(limit[k], ceiling + .052f * across * across);
+            }
+        }
     }
 
     private static void Approach(Vector2 top, Vector2 foot, float width, float height, float[] limit)

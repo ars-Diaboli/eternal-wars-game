@@ -40,19 +40,23 @@ void fragment() {
         // A second, much larger exposure breaks the repeat across neighbouring cliff faces.
         // Stretch the volcanic grain vertically along the cooling joints of the columns.
         vec3 q = world / vec3(24.6, -mix(31.0, 12.0, bedding), 24.6);
+        // Carry dipping beds over separate pieces at the same elevation.
+        // Vary the dip over several metres to interrupt straight texture runs.
+        float dip = dot(world.xz, vec2(.15, -.09)) + sin(dot(world.xz, vec2(.12, .051))) * 1.9;
+        q.y += bedding * (dip * .061 + (detail - .21) * .31);
         float erosion = dot(weights, vec3(texture(cliff, q.zy).g, texture(cliff, q.xz).g, texture(cliff, q.xy).g));
         float fracture = clamp((erosion - .17) * 4.0, -.62, .76);
         // Beds outcrop on steep faces and break up at eroded edges. Keep them
         // off the grassy caps and avoid ruling a line through every neighbouring crag.
         float exposure = texture(cliff, (world.xz + world.y * vec2(.31, .75)) * .017).r;
-        float layer = (world.y + 1.4 * fracture + 3.2 * exposure) * .32;
+        float layer = (world.y - dip + .82 * fracture + 2.4 * exposure) * .24;
         float seam = abs(fract(layer) - .5);
         float resolved = (1.0 - smoothstep(.10, .45, fwidth(layer))) * (1.0 - smoothstep(.3, .8, upward));
         float ledge = resolved * bedding * smoothstep(.09, .24, exposure) * (smoothstep(.0, .14, seam) - .86);
-        float deposit = cover * smoothstep(.35, .91, upward + .45 * fracture + .34 * (.18 - grain)
+        float deposit = cover * smoothstep(.19, .89, upward + .6 * fracture + .47 * (.18 - grain)
             + clamp(.37 - 2.4 * exposure, -.42, .25));
         stone = mix(stone, shelf.rgb, deposit);
-        face = clamp(.68 * face + .32 + .59 * fracture + .54 * ledge, .25, 1.75);
+        face = clamp(.69 * face + .31 + .76 * fracture + .65 * ledge, .24, 1.8);
         relief += (.055 * fracture + .028 * ledge) * (1.0 - .78 * deposit);
         wet = (1.0 - smoothstep(.0, 2.8, world.y + fracture - 1.6 * cavity)) * (1.0 - deposit);
         stone *= 1.0 - .23 * wet;

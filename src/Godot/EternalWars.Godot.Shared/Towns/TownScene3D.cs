@@ -359,7 +359,7 @@ public partial class TownScene3D : Node3D
     /// <summary>The graphics level on the shown layout's environment (as authored where the level draws it).</summary>
     private void ApplyGraphics()
     {
-        TownAir.Apply(_layout!.Root, _graphics, _atmosphere);
+        TownAir.Apply(_layout!, _graphics, _atmosphere);
         foreach (var node in _layout!.Root.FindChildren("*", nameof(WorldEnvironment), recursive: false, owned: false))
         {
             if (node is WorldEnvironment world)
@@ -722,6 +722,7 @@ public partial class TownScene3D : Node3D
         var scenery = TownScenery.Of(town);
         var colour = scenery.Owner is { } owner ? Palette.ForPlayer(_session.State, owner) : Palette.Neutral;
         layout.Dressing.Show(scenery.Settlement, colour);
+        TownAir.ApplyBuildingAir(layout, _graphics, _atmosphere);
     }
 
     /// <summary>The built layout of <paramref name="townType"/> (the one used last or one kept), if any.</summary>
@@ -769,13 +770,17 @@ public partial class TownScene3D : Node3D
     private TownLayout Build(string townType)
     {
         _loads.Take(townType);
+        // Finish the scenery requests before instantiating the layout. The
+        // resource workers and scene construction both bind render materials.
+        var scenery = _loads.TakeScenery(townType);
+        scenery.CollectBatch();
         Node3D root;
         using (var packed = TownLayoutLoader.Fetch<PackedScene>(LayoutPath(townType)))
         {
             root = packed.Instantiate<Node3D>(); // the packed scene's wrapper goes now: a layout let go takes its resources with it (ADR-308)
         }
 
-        var layout = new TownLayout(townType, root, _loads.TakeScenery(townType));
+        var layout = new TownLayout(townType, root, scenery);
         TownLayoutLoader.Drop(SkyPath(townType)); // a cloud texture loaded for a layout without a sky: the loader lets it go
         return layout;
     }

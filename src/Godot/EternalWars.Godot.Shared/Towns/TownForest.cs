@@ -5,7 +5,7 @@ namespace EternalWars.Godot.Shared.Towns;
 
 /// <summary>
 /// Broken stands along the outer spurs. At 1440p a 14–36 m crown spans roughly 55–180 px.
-/// Up to 540 trees with tapered trunks and 52–80 branch fans, under 266k triangles combined.
+/// Up to 540 trees with tapered trunks and 44–80 branch fans, under 266k triangles combined.
 /// The smaller grove trees among the plots use the same height and shading as the other cover.
 /// </summary>
 internal sealed class TownForest
@@ -30,8 +30,8 @@ internal sealed class TownForest
         _broad = town is TownIds.Sylvan or TownIds.SwampBestiary;
         (_seed, _dark, _light) = town switch
         {
-            TownIds.Sylvan => (859u, new Color("162e2c"), new Color("81904d")),
-            TownIds.SwampBestiary => (603u, new Color("162d25"), new Color("828945")),
+            TownIds.Sylvan => (859u, new Color("132f2a"), new Color("839e50")),
+            TownIds.SwampBestiary => (603u, new Color("0d302c"), new Color("779c5c")),
             TownIds.Academy => (541u, new Color("263844"), new Color("bed0d9")),
             _ => (341u, new Color("14292a"), new Color("718747")),
         };
@@ -120,9 +120,10 @@ internal sealed class TownForest
         _trees++;
         var root = new Vector3(p.X, _lanes.Height(p.X, p.Y) - .55f, p.Y);
         var up = new Vector3(.084f * (Next() - .5f), 1, .084f * (Next() - .5f));
-        var tint = _dark.Lerp(_light, .12f + Next() * .38f);
+        float exposure = Next();
+        var tint = _dark.Lerp(_light, .12f + exposure * .38f);
         var bark = new Color("49382c");
-        float width = (_broad ? .24f : .155f) * (.8f + Next() * .45f);
+        float width = (_broad ? .26f : .155f) * (.8f + Next() * .45f);
         _shadows.Crown(root, root + up * h, width * h, _broad);
         _lanes.Shade(p, h * width * 2.3f);
         int start = _points.Count;
@@ -136,25 +137,35 @@ internal sealed class TownForest
             Quad(b, c, c + 1, b + 1);
         }
 
-        int fans = h < 17 ? 52 : 80;
+        // A broad crown fills out with fewer, wider fans. Spend the difference on
+        // the shoreline willows and old oaks at the edges of the opening view.
+        int fans = _broad ? (h < 17 ? 44 : 68) : (h < 17 ? 52 : 80);
         float phase = Next() * Mathf.Tau;
-        float skirt = .1f + .15f * Next();
+        float skirt = _broad ? .34f + .2f * Next() : .1f + .15f * Next();
+        var sunlit = _broad ? _light.Lerp(tint, .36f * (1 - exposure)) : _light;
         for (int j = 0; j < fans; j++)
         {
             float t = (j + .45f * Next()) / fans;
             float angle = phase + 2.4f * j + .33f * Next();
-            float taper = _broad ? Mathf.Pow(1 - t, .45f) * (.55f + .54f * Mathf.Sin(t * Mathf.Pi)) : 1 - .93f * t;
+            // Rounded, offset groups of limbs on the valley trees. Conifers still
+            // narrow to a single leader and carry their boughs down to the ground.
+            float taper = _broad
+                ? Mathf.Sqrt(1 - t * t) * (.72f + .38f * Mathf.Sin(t * Mathf.Pi) + .13f * Mathf.Cos(3 * angle + phase))
+                : 1 - .93f * t;
             float reach = h * width * taper * (.7f + .58f * Next());
             var axis = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
-            var right = axis.Cross(Vector3.Up);
+            // Front faces must wind clockwise from above. Two-sided lighting
+            // reverses the normal on the reverse face of every branch.
+            var right = Vector3.Up.Cross(axis);
             var stem = root + up * h * (skirt + (1 - skirt) * t);
-            var end = stem + reach * (axis - Vector3.Up * (.2f + .38f * Next()));
+            float drop = _broad ? .37f * Next() - .22f * t : .2f + .38f * Next();
+            var end = stem + reach * (axis - Vector3.Up * drop);
             // Lower whorls sit under their neighbours. Lift the ridge of each
             // branch towards the sky and turn the two drooping edges apart.
             var normal = (Vector3.Up * (.59f + .58f * t) + axis).Normalized();
             var ridge = (normal + .65f * Vector3.Up).Normalized();
             var shade = _dark.Lerp(tint, .36f + .64f * t);
-            var light = tint.Lerp(_light, .14f + .72f * t);
+            var light = tint.Lerp(sunlit, .14f + .72f * t);
             if (_snow) light = light.Lerp(new Color("e4edf4"), .22f + Next() * .56f);
             int k = _points.Count;
             Point(stem, normal, shade.Darkened(.31f));
@@ -164,8 +175,9 @@ internal sealed class TownForest
             {
                 var spread = right * (sign * reach);
                 var edge = (normal + right * (.84f * sign)).Normalized();
-                Point(stem.Lerp(end, .47f) + spread * .39f - Vector3.Up * (.13f * reach), edge, shade);
-                Point(stem.Lerp(end, .89f) + spread * .24f - Vector3.Up * (.18f * reach), edge, light.Lerp(shade, .36f));
+                Point(stem.Lerp(end, .47f) + spread * (_broad ? .5f : .39f) - Vector3.Up * (.13f * reach), edge, shade);
+                float fringe = _broad ? .26f + sign * .1f * Mathf.Sin(angle) : .18f;
+                Point(stem.Lerp(end, .89f) + spread * (_broad ? .32f : .24f) - Vector3.Up * (fringe * reach), edge, light.Lerp(shade, .36f));
             }
             Triangle(k, k + 1, k + 3);
             Triangle(k, k + 5, k + 1);

@@ -1708,7 +1708,7 @@ shape = SubResource("hover_observatory_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.4975, 0)
 
 [node name="plot_mage-guild" type="Marker3D" parent="Town"]
-transform = Transform3D(3.07388089, 0, 1.05842207, 0, 3.251, 0, -1.05842207, 0, 3.07388089, 6, 10, -268)
+transform = Transform3D(3.07388089, 0, 1.05842207, 0, 3.251, 0, -1.05842207, 0, 3.07388089, -1, 10, -296)
 metadata/size = Vector3(5.5, 24.6, 5.4)
 
 [node name="Model" type="Node3D" parent="Town/plot_mage-guild"]
@@ -1826,7 +1826,7 @@ metadata/size = Vector3(5.2, 7.8, 5.2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-academy_sorcerer" type="Marker3D" parent="Town"]
-transform = Transform3D(2.756863, 0, 1.05826056, 0, 2.953, 0, -1.05826056, 0, 2.756863, -39, 4, -172)
+transform = Transform3D(2.756863, 0, 1.05826056, 0, 2.953, 0, -1.05826056, 0, 2.756863, -37, 4, -154)
 metadata/size = Vector3(5.4, 9, 5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-academy_sorcerer"]
@@ -1888,7 +1888,7 @@ metadata/size = Vector3(6.1, 6.5, 5.3)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_grail" type="Marker3D" parent="Town"]
-transform = Transform3D(3.10752382, 0, 1.72252858, 0, 3.553, 0, -1.72252858, 0, 3.10752382, 33, 9, -256)
+transform = Transform3D(3.10752382, 0, 1.72252858, 0, 3.553, 0, -1.72252858, 0, 3.10752382, -72, 9, -255)
 metadata/size = Vector3(5.4, 9.9, 5.2)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_grail"]
@@ -1902,7 +1902,7 @@ metadata/size = Vector3(4.7, 8.4, 4.2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_school-dungeon" type="Marker3D" parent="Town"]
-transform = Transform3D(2.36473132, 0, 1.20489079, 0, 2.654, 0, -1.20489079, 0, 2.36473132, 34, 4, -180)
+transform = Transform3D(2.36473132, 0, 1.20489079, 0, 2.654, 0, -1.20489079, 0, 2.36473132, 22, 4, -176)
 metadata/size = Vector3(4.9, 6.4, 4.6)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_school-dungeon"]

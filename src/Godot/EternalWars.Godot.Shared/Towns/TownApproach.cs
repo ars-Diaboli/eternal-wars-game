@@ -151,15 +151,19 @@ internal static partial class TownApproach
     {
         const float Front = 10.33f;
         var span = (right - left) / count;
-        var spring = height - 2.69f;
+        // The fort's horizontal scale is several times the vertical scale.
+        // Raise the arch to match its projected span in the town's metre grid.
+        var rise = height * .32f;
+        var spring = height - rise - 1.15f;
         var pitch = spring / 8;
         for (var i = 0; i <= count; i++)
         {
             var x = left + span * i;
             for (var j = 0; j < 8; j++)
             {
-                var tint = ground.Road.Darkened(.13f + .27f * Variation(x + j));
-                m.Block(new(x, (.5f + j) * pitch, Front), new(.72f, pitch, 1.65f), tint, taper: .97f);
+                var tint = ground.Road.Lerp(ground.Shelf, .56f - j * .057f).Darkened(.23f * Variation(x + j));
+                var width = .63f + .46f * Mathf.Pow(1 - j / 8f, 3);
+                m.Block(new(x, (.5f + j) * pitch, Front), new(width, pitch, 1.65f), tint, taper: .94f);
             }
 
             foreach (var y in new[] { .27f, spring * .28f, spring - .07f })
@@ -172,17 +176,20 @@ internal static partial class TownApproach
                 break;
             }
 
-            var radius = span * .5f;
-            for (var j = 0; j < 11; j++)
+            // Corbelled courses rise inwards from either pier. Their outer
+            // ends stay keyed into the spandrel behind the mossy coping.
+            for (var j = 0; j < 5; j++)
             {
-                var angle = (j + .5f) * Mathf.Pi / 11;
-                var centre = new Vector3(x + radius * (1 + Mathf.Cos(angle)), spring + radius * Mathf.Sin(angle), Front);
-                m.Block(centre, new(span * .124f, .58f, 1.84f), ground.Road.Darkened(.21f * Variation(x + j)),
-                    roll: angle - Mathf.Pi / 2, taper: 1.33f);
+                var inset = .31f + (span * .5f - .31f) * (1 - Mathf.Sqrt(1 - Mathf.Pow((j + .95f) / 5, 2)));
+                var y = spring + rise * (j + .5f) / 5;
+                var stone = ground.Road.Darkened(.24f * Variation(x + j));
+                m.Block(new(x + inset * .5f, y, Front), new(inset, rise / 5, 1.85f), stone, taper: 1);
+                m.Block(new(x + span - inset * .5f, y, Front), new(inset, rise / 5, 1.85f), stone, taper: 1);
             }
+            m.Block(new(x + span * .5f, height - 1.85f, Front), new(.61f, 2.45f, 2.08f), ground.Road, taper: 1.36f);
 
             // Cantilevered slab behind the parapet. Each arch bears a continuous load.
-            m.Block(new(x + radius, height - .65f, Front - .79f), new(span + .01f, 1.27f, 3.27f), ground.Crag, taper: 1);
+            m.Block(new(x + span * .5f, height - .65f, Front - .79f), new(span + .01f, 1.27f, 3.27f), ground.Crag, taper: 1);
             for (var j = 0; j < 6; j++)
             {
                 var u = x + span * (j + .5f) / 6;
@@ -191,7 +198,7 @@ internal static partial class TownApproach
                 m.Block(new(u, height - .09f, Front + 1.08f), new(.55f, .18f, .47f), ground.Shelf, roll: seed * .3f);
                 if (seed > .36f)
                 {
-                    var length = 2.19f * seed;
+                    var length = 7.6f * seed;
                     m.Block(new(u, height - .08f - length * .5f, Front + 1.21f), new(.09f, length, .157f),
                         ground.Shelf.Lightened((1 - seed) * .17f), roll: .056f, taper: 3.3f);
                 }
@@ -561,8 +568,7 @@ internal static partial class TownApproach
                     {
                         var steep = Mathf.Clamp(Mathf.Abs(point.Y - upperLeft.Y) / 1.6f, 0, 1);
                         var colour = ground.Shelf.Lerp(ground.Crag, steep).Darkened(.15f * Variation(seed + .27f));
-                        _stone.Triangle(upperLeft, upper, point, colour);
-                        _stone.Triangle(upperLeft, point, left, colour.Darkened(.04f));
+                        _stone.Bank(upperLeft, upper, point, left, colour);
                     }
 
                     previous[i] = point;
@@ -624,22 +630,40 @@ internal static partial class TownApproach
             }
         }
 
+        // Ease the seam inside a fractured face without rounding the exposed
+        // edges between separate faces. Keep folded or opposite normals sharp.
+        public void Bank(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color tint)
+        {
+            Triangle(a, b, c, tint);
+            Triangle(a, c, d, tint);
+            var left = _normals[^6];
+            var right = _normals[^3];
+            if (left.Dot(right) < .24f) return;
+            var seam = (left + right).Normalized();
+            _normals[^6] = _normals[^4] = _normals[^3] = _normals[^2] = seam;
+        }
+
         public void Crag(Vector2 centre, float radius, float floor, float top, Color tint, int seed, Vector2 slope)
         {
             const int Sides = 6;
             // Fractured benches with a broad foot, a recessed joint and a broken cap.
             // Columnar basalt has less lateral drift and retains its hexagonal crown.
             var basalt = ground.Bedding == 0;
-            var offset = Vector2.FromAngle(seed) * (basalt ? .05f : .23f) * radius;
+            var offset = Vector2.FromAngle(seed) * (basalt ? .05f : .19f) * radius;
             var high = At(centre + offset, top);
             var joint = .24f + .47f * Variation(seed + .39f);
-            var cap = tint.Lerp(ground.Shelf, .29f + .68f * Variation(seed));
+            var cap = tint.Lerp(ground.Shelf, .15f + .43f * Variation(seed));
+            var dip = basalt ? 0 : .25f + .57f * Variation(seed + .58f);
             Span<Vector3> corners = stackalloc Vector3[4 * Sides];
             for (var i = 0; i < Sides; i++)
             {
                 var facet = Variation(seed + .41f * i);
                 var ray = Vector2.FromAngle(i * Mathf.Tau / Sides + seed) * radius;
                 ray *= basalt ? .78f + .11f * facet : .71f + .43f * facet;
+                // Shear the exposed nose downhill and compress it across the
+                // bed, producing broken wedges rather than a row of pillars.
+                var fall = ray.Dot(slope) / radius;
+                ray -= slope * (fall / radius * dip * .7f);
                 var split = floor + (top - floor) * (joint + (basalt ? .08f : .16f) * (facet - .5f));
                 var shoulder = centre + offset + slope * (.63f * (1 - joint));
                 corners[i] = At(centre + ray * 1.21f + slope, floor);
@@ -647,13 +671,14 @@ internal static partial class TownApproach
                 corners[i + 2 * Sides] = At(shoulder + ray * (basalt ? .93f : .58f + .39f * facet),
                     split + (top - floor) * (.04f + .09f * Variation(seed + i)));
                 corners[i + 3 * Sides] = At(centre + offset + ray * (basalt ? .94f : .51f + .33f * facet),
-                    top - Mathf.Min((top - floor) * (basalt ? .065f : .135f), radius * (.08f + .57f * Variation(seed - i))));
+                    top - Mathf.Min((top - floor) * (basalt ? .065f : .26f),
+                        radius * (.08f + .43f * Variation(seed - i)) + dip * Mathf.Max(0, fall)));
             }
 
             for (var i = 0; i < Sides; i++)
             {
                 var next = (i + 1) % Sides;
-                var face = tint.Darkened(.17f * Variation(seed + i));
+                var face = tint.Darkened(.1f * Variation(seed + i));
                 for (var ring = 0; ring < 3; ring++)
                 {
                     var shade = ring switch { 0 => face.Darkened(.13f), 1 => face.Lerp(cap, .45f), _ => face };
@@ -661,8 +686,7 @@ internal static partial class TownApproach
                     var b = corners[next + ring * Sides];
                     var c = corners[next + (ring + 1) * Sides];
                     var d = corners[i + (ring + 1) * Sides];
-                    Triangle(a, b, c, shade);
-                    Triangle(a, c, d, shade.Lightened(.027f));
+                    Bank(a, b, c, d, shade);
                 }
 
                 Triangle(high, corners[i + 3 * Sides], corners[next + 3 * Sides], cap);

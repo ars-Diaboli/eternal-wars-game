@@ -280,6 +280,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Give each town its own street plan, camera and terrain, with different silhouettes for equivalent buildings (ADR-817).
 - [x] Recompose all eight [town layouts](../docs/technical/content-authoring.md#town-layouts) around a shared camera, rear castles and tier-five dwellings, and separate town hall terraces (ADR-826).
 - [x] Layer the [town landscapes](../docs/papers/town-models/README.md) with ridges, weathered terraces, ground cover, water and lava (ADR-827).
+- [x] Grade [town sightlines and streets](../docs/technical/content-authoring.md#town-layouts) and fit the cavern, marsh walks, yards and local smoke to the faction landscapes (ADR-828, ADR-830, ADR-832).
 - [x] Grade the [town terrain](../docs/technical/content-authoring.md#town-layouts) through the streets and terraces (ADR-828).
 - [x] Detail each town building and upgrade, finish the hall and castle approaches and check [building caps and the four million triangle frame limit](../docs/technical/geometry.md#town-screen-models) in play (ADR-829).
 - [x] Tie mist, shafts of light and local wisps to the [town landscape](../docs/technical/content-authoring.md#town-layouts) under the Atmosphere setting (ADR-832).

@@ -212,6 +212,13 @@ internal sealed class TownLanes
         if (town is TownIds.SwampBestiary or TownIds.Inferno)
         {
             var spread = Mathf.Clamp((36 - z) * SideSlope, 0, 175);
+            if (town == TownIds.Inferno)
+            {
+                // Follow the winding channels in town_ground and leave a dry shoulder.
+                var west = 5.2f * Mathf.Sin(.056f * z + 1.4f * Mathf.Sin(.019f * z)) + 1.7f * Mathf.Sin(.133f * z);
+                var east = 6.1f * Mathf.Sin(.043f * z + 1.8f * Mathf.Sin(.027f * z)) + 2.3f * Mathf.Sin(.117f * z + .8f);
+                return (-68 - spread - west, 80 + spread - east);
+            }
             return (-70 - spread - 4.5f * Mathf.Sin(.11f * z), 82 + spread - 5 * Mathf.Sin(.08f * z));
         }
         return (-Width, Width);

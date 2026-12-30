@@ -987,7 +987,7 @@ shape = SubResource("hover_fort_11")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 0)
 
 [node name="plot_proving-ring" type="Marker3D" parent="Town"]
-transform = Transform3D(2.96705173, 0, -1.51178836, 0, 3.33, 0, 1.51178836, 0, 2.96705173, 36, 3, -186)
+transform = Transform3D(2.96705173, 0, -1.51178836, 0, 3.33, 0, 1.51178836, 0, 2.96705173, 42, 3, -164)
 metadata/size = Vector3(12.3, 3.6, 11.9)
 
 [node name="Model" type="Node3D" parent="Town/plot_proving-ring"]
@@ -1005,7 +1005,7 @@ shape = SubResource("hover_proving_ring_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.87, -0.25)
 
 [node name="plot_war-lodge" type="Marker3D" parent="Town"]
-transform = Transform3D(2.60244604, 0, 1.82225234, 0, 3.177, 0, -1.82225234, 0, 2.60244604, -131, 6, -192)
+transform = Transform3D(2.60244604, 0, 1.82225234, 0, 3.177, 0, -1.82225234, 0, 2.60244604, -85, 6, -203)
 metadata/size = Vector3(5.9, 8.3, 4.9)
 
 [node name="Model" type="Node3D" parent="Town/plot_war-lodge"]
@@ -1127,7 +1127,7 @@ metadata/size = Vector3(5.7, 5.9, 5.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-stronghold_centaur" type="Marker3D" parent="Town"]
-transform = Transform3D(3.38940874, 0, 0.97189732, 0, 3.526, 0, -0.97189732, 0, 3.38940874, 4, 9, -265)
+transform = Transform3D(3.38940874, 0, 0.97189732, 0, 3.526, 0, -0.97189732, 0, 3.38940874, 14, 9, -278)
 metadata/size = Vector3(5.7, 5.8, 5.5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_dwelling-stronghold_centaur"]
@@ -1179,7 +1179,7 @@ metadata/size = Vector3(6.2, 5.7, 5.3)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_grail" type="Marker3D" parent="Town"]
-transform = Transform3D(3.78078159, 0, -2.01027723, 0, 4.282, 0, 2.01027723, 0, 3.78078159, -11, 5, -240)
+transform = Transform3D(3.78078159, 0, -2.01027723, 0, 4.282, 0, 2.01027723, 0, 3.78078159, -20, 5, -229)
 metadata/size = Vector3(5.3, 10.2, 4.9)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_grail"]

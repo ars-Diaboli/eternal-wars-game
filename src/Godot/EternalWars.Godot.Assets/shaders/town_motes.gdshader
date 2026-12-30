@@ -4,6 +4,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_dis
 
 uniform vec3 tint : source_color;
 uniform bool firefly;
+uniform bool grove;
 varying flat float phase;
 varying flat float opacity;
 
@@ -18,7 +19,9 @@ void vertex() {
     VERTEX.xy += vec2(UV.x - .5, .5 - UV.y) * size;
     float pulse = .5 + .5 * sin(phase * 2.7 + 4. * sin(phase * .42));
     opacity = INSTANCE_CUSTOM.z * (firefly ? .12 + .88 * pulse * pulse : .53 + .47 * pulse);
-    opacity *= smoothstep(25., 70., -VERTEX.z) * (1. - smoothstep(290., 490., -VERTEX.z));
+    // The Elder Grove stands on the far terrace, beyond the lowland falloff.
+    float fade = grove ? smoothstep(500., 645., -VERTEX.z) : smoothstep(290., 490., -VERTEX.z);
+    opacity *= smoothstep(25., 70., -VERTEX.z) * (1. - fade);
 }
 
 void fragment() {

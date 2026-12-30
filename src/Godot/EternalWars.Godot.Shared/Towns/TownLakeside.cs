@@ -19,7 +19,6 @@ internal static class TownLakeside
         Skyline(stone, winter);
         Shore(stone, winter);
         if (winter) Icefall(stone);
-        else Landing(layout);
         using var finish = TownGround.Rock();
         finish.SetShaderParameter("shelf", new Color(winter ? "c4d2e0" : "798645"));
         finish.SetShaderParameter("cover", winter ? .53f : .38f);
@@ -234,40 +233,6 @@ internal static class TownLakeside
                 Crag(surface, p, 2 + 1.2f * Noise(seed), high / (1 + j * j), ice, crust, seed);
             }
         }
-    }
-
-    private static void Landing(Node3D layout)
-    {
-        var pier = new RelicMesh();
-        var wood = new Color("9b7550");
-        var post = new Color("55412e");
-        for (var i = 0; i < 27; i++)
-        {
-            var x = -.29f * i;
-            var width = i < 20 ? 1.78f : 4.23f;
-            pier.Block(new(x, .31f, 0), new(.273f, .14f, width), wood.Darkened(.23f * Noise(i)), taper: 1);
-            if (i % 5 != 0) continue;
-            for (var side = -1; side <= 1; side += 2)
-            {
-                var z = side * width * .5f;
-                var h = .95f + .34f * Noise(x + side);
-                pier.Block(new(x, h * .5f - .1f, z), new(.21f, h, .21f), post, x);
-                pier.Block(new(x, h - .24f, z), new(.255f, .12f, .255f), wood, x);
-            }
-        }
-
-        for (var side = -1; side <= 1; side += 2)
-        {
-            pier.Block(new(-3.8f, .18f, side * .7f), new(7.84f, .19f, .16f), post, taper: 1);
-        }
-
-        const float PierZ = -3.4f;
-        // The pier begins two metres inland. Keep its planks level across the curving bank.
-        layout.AddChild(new MeshInstance3D
-        {
-            Name = "FishingPier", Mesh = pier.Finish(), Scale = new Vector3(1.9f, 1.55f, 1.72f),
-            Position = new Vector3(Bank(PierZ, false) + 2, 0, PierZ),
-        });
     }
 
     private static float Noise(float seed) => Mathf.PosMod(Mathf.Sin(seed * 32.43f + 1.4f) * 1417, 1f);

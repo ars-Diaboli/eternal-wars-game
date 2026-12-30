@@ -230,7 +230,12 @@ the editor landscape gives way to the finished scene in play.
 Place banks of mist in `TownAir` (ADR-832) using the same terrain heights as the
 paths and buildings. Align shafts with the cloud break and rising spray with
 the falls. Attach wisps to the planted scenery after it settles on the terrain.
-Keep both batches out of shadows and picking.
+Keep both batches out of shadows and picking. In Sylvan, attach blossoms and
+wisps to the live Elder Grove and Heartwood models so they follow construction.
+Keep the western branches of the Elder Grove bare. Place the falls either side
+of the fort stair and sample the ground height where the spray meets the slope.
+The smithy owns the smoke from its flues. Check the stack positions on the built
+model before moving a chimney. Keep volcanic plumes local to the vents.
 Check for hard edges where the mist crosses a roof or touches the ground,
 including at both camera limits. Compare with Atmosphere off in F10.
 
@@ -271,6 +276,17 @@ waterfall and Inferno lava spill on the left bank. When changing a bank, match
 the channel in `town_ground.gdshader` and the dry interval in `TownLanes.BanksAt`.
 Check the outlets from both turn limits. `TownUnderstory` scatters low cover and
 stone using the road and plot masks. Keep tall scenery outside door and roof sightlines.
+Check the ground between each entrance and the camera as well as the plot itself.
+Grade the near crest below the sill and blend it back into the hillside at either
+side. Check the two alternate dwelling lines against the same terrain.
+
+In Dungeon the vault and stalactites belong to the outer terrain. Keep a gap
+above the mana spring and check that the crystal clears the hall entrance on
+the left turn and the castle gate on the right. In Swamp Bestiary, match the
+floodplain in `TownRelief` to the ground shader. Seat the timber walks above
+the water and keep the reflections broken around pilings and islands.
+Use short runs of railings around Necropolis graves and Stronghold yards.
+Leave the main routes and the open perimeter clear.
 
 Inferno shares the adventure map's lava textures. Sample the crust and its glowing
 fissures at the same coordinates. Fade the glow around foundations and along the

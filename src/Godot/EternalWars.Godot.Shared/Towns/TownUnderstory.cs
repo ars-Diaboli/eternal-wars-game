@@ -24,7 +24,7 @@ internal static class TownUnderstory
             TownIds.Necropolis => new Habitat("696469", "463f3e", "968677", "b3bec3", 51, 79_000),
             TownIds.Dungeon => new Habitat("534866", "39304a", "955cbd", "e2a6ff", 65, 123_000),
             TownIds.Inferno => new Habitat("392b31", "221921", "8c3027", "fc3918", 89, 154_000),
-            _ => new Habitat("716a53", "3b5731", "afb855", "dabd82", 35, 29_000),
+            _ => new Habitat("6c7061", "245543", "9ebd61", "e7cf91", 35, 29_000),
         };
         return new Cover(town, habitat, lanes).Scatter();
     }
@@ -100,7 +100,11 @@ internal static class TownUnderstory
             float length = scale * (5 + 13 * Next());
             float width = .17f + .38f * Next();
             bool scree = _rocks.Room >= 15 && (_leaves.Room < 40 || Next() < _scree);
-            bool reeds = town == TownIds.SwampBestiary || (bank && town is TownIds.Haven or TownIds.Sylvan);
+            // Reed beds mark the channels. On higher ground leave gaps between
+            // them for lower fans of broad leaves along the paths.
+            bool reeds = town == TownIds.SwampBestiary
+                ? bank || axis.X > .35f
+                : bank && town is TownIds.Haven or TownIds.Sylvan;
             bool flowering = !Dry && !Mineral && (reeds || Next() < .48f);
             var tint = _stem.Lerp(_tip, .36f * Next());
             var tips = tint.Lerp(_tip, .4f + .6f * Next());
@@ -136,7 +140,8 @@ internal static class TownUnderstory
             var dark = tint.Darkened(.45f);
             float angle = Next() * Mathf.Tau;
             float height = size * (reeds ? 1.44f : Dry ? .58f : Mineral ? .68f : 1f);
-            float width = town == TownIds.Sylvan ? .16f : Dry || reeds ? .072f : .105f;
+            float width = town == TownIds.Sylvan || (town == TownIds.SwampBestiary && !reeds)
+                ? .16f : Dry || reeds ? .072f : .105f;
             float spread = reeds ? .45f : .85f;
             int count = 7 + (int)(Next() * 5);
             for (int k = 0; k < count; k++)

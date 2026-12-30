@@ -42,6 +42,7 @@ internal sealed class TownFinishes(Node3D layout, string townType)
         glass.SetShaderParameter("diamond_lead", town is TownIds.Haven or TownIds.Academy or TownIds.Necropolis or TownIds.Sylvan);
         glass.SetShaderParameter("gain", town switch
         {
+            TownIds.Sylvan => 1.64f,
             TownIds.Dungeon or TownIds.Necropolis => 1.05f,
             TownIds.Inferno or TownIds.Stronghold => 1.2f,
             _ => 1.36f,

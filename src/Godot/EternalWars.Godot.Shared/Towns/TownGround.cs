@@ -21,12 +21,12 @@ internal static class TownGround
     private static (string Soil, string Track, string Terrain) Palette(string town) => town switch
         {
             TownIds.Haven => ("829344", "c0a57b", "highlands"),
-            TownIds.Sylvan => ("4d663c", "a48965", "forest_floor"),
-            TownIds.Academy => ("cedce8", "939399", "snow"),
-            TownIds.Necropolis => ("514f4b", "857970", "cursed_lands"),
+            TownIds.Sylvan => ("378458", "ae946e", "forest_floor"),
+            TownIds.Academy => ("cedce8", "90a3b6", "snow"),
+            TownIds.Necropolis => ("474849", "777675", "cursed_lands"),
             TownIds.Dungeon => ("494451", "867d95", "subterranean"),
             TownIds.Inferno => ("462329", "666065", "lava"),
-            TownIds.Stronghold => ("ad6d43", "d9a770", "wasteland"),
+            TownIds.Stronghold => ("8f6446", "d6aa78", "wasteland"),
             _ => ("485934", "927d56", "swamp"),
         };
 
@@ -68,6 +68,7 @@ internal static class TownGround
             mat.SetShaderParameter("lava_light", TownLayoutLoader.Fetch<Texture2D>(LavaGlow));
         }
         mat.SetShaderParameter("cavern", town == TownIds.Dungeon);
+        mat.SetShaderParameter("badlands", town == TownIds.Stronghold);
         if (town is TownIds.Academy or TownIds.Necropolis or TownIds.Dungeon or TownIds.Inferno &&
             root.GetNodeOrNull<Marker3D>("Town/plot_fort") is { } fort)
         {
@@ -83,7 +84,9 @@ internal static class TownGround
         mat.SetShaderParameter("relief", GD.Load<Texture2D>("res://shared/textures/terrain/rocky_ground_normal.png"));
         mat.SetShaderParameter("cliff", GD.Load<Texture2D>("res://shared/textures/terrain/cliff.png"));
         paint.GetAwaiter().GetResult()(root, mat, models);
+        TownYards.Dress(root, town, lanes);
         TownLakeside.Dress(root, town, models, lanes);
+        TownCascades.Dress(root, town, lanes);
         TownAir.Dress(root, town, lanes);
         floor.Visible = false;
 

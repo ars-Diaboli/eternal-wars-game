@@ -111,8 +111,15 @@ internal sealed class TownEscarpments(string town, TownLanes lanes)
             float radius = spread * (.048f + .29f * (1 - d)) * (.65f + .68f * Sample(seed, i));
             float level = mesa ? 1 - Mathf.SmoothStep(.38f, 1, d) : 1 - d;
             float scale = (.13f + .87f * level) * (.5f + .54f * Sample(seed + 11, i));
-            if (mesa) scale = Mathf.Round(level * 4) * .21f + .08f + .09f * Sample(seed, i);
-            float top = height * (i == 0 ? 1 : scale);
+            if (mesa)
+            {
+                // Wind cuts a saddle into each mesa. Alternate broad benches
+                // and short eroded teeth along the prevailing joint direction.
+                float shelf = (px - x + tilt * (pz - z)) / spread;
+                float notch = Mathf.SmoothStep(.06f, .43f, Mathf.Abs(shelf - tilt * .83f));
+                scale = .07f + Mathf.Round(level * (2.9f + 2.1f * notch)) * .156f + .13f * Sample(seed, i);
+            }
+            float top = height * (i == 0 && !mesa ? 1 : scale);
             if (small)
             {
                 var point = new Vector2(px, pz);
@@ -136,6 +143,7 @@ internal sealed class TownEscarpments(string town, TownLanes lanes)
         var lean = new Vector3(slant, 0, dip * .23f) * radius;
         var hue = quartz ? new Color("9678b2") : _stone.Base.Lerp(_stone.Cap, Sample(seed, 45) * .47f);
         float seam = .32f + Sample(seed, 7) * .28f;
+        float wear = Sample(seed, 58);
         float taper = quartz ? .96f : _stone.Taper;
         // The large inner stacks cast the group's silhouette. The broken skirt
         // under them keeps short-range shading even with sun shadows disabled.
@@ -143,7 +151,7 @@ internal sealed class TownEscarpments(string town, TownLanes lanes)
             _shadows.Rock(centre, centre + lean + Vector3.Up * height, radius, _stone.Aspect, .85f * taper);
         float exposure = Mathf.Lerp(.64f, 1, distance);
         ReadOnlySpan<float> levels = [0, .17f, seam - .04f, seam, seam + .04f, .8f, .91f, 1];
-        ReadOnlySpan<float> profile = [1.32f, 1.05f, 1, .84f, .98f, .89f, 1.02f, .81f];
+        ReadOnlySpan<float> profile = [1.32f, 1.05f, 1, .8f + .17f * wear, .98f, .89f, .84f + .2f * wear, .48f + .4f * wear];
         // Keep all eight rings and the cap. A few pixels of talus need fewer
         // facets around each ring than the large pillars. Fix the profile at
         // the 1440p hero shot so the columns never pop during a turn or zoom.

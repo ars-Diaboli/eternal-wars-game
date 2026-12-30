@@ -1,5 +1,5 @@
 // Low banks, rising spray and sun shafts. INSTANCE_CUSTOM contains the patch
-// dimensions in metres, its opacity and a stable starting phase.
+// dimensions in metres, its opacity (negative for soot) and a stable starting phase.
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled, skip_vertex_transform;
 
@@ -58,6 +58,12 @@ void vertex() {
         }
         VERTEX = (VIEW_MATRIX * vec4(origin, 1.)).xyz;
         VERTEX.xy += vec2(UV.x - .5, .5 - UV.y) * size;
+        if (patch_data.z < 0.) {
+            // Advection starts at the outlet. The top leans with the prevailing wind.
+            VERTEX.x += sign(wind) * (.94 - UV.y) * size.x * .51;
+        } else if (patch_data.x > 0.) {
+            VERTEX.y += (UV.x - .5) * size.y * .44 * cos(phase);
+        }
     }
 }
 
@@ -74,6 +80,19 @@ void fragment() {
         float taper = smoothstep(.0, .21, p.y) * (1. - smoothstep(.48, 1., p.y));
         density = taper * (1. - smoothstep(.08, .5, abs(s))) * smoothstep(.29, .94, slit);
         radiance = sunlight * 1.16;
+    } else if (patch_data.z < 0.) {
+        float rise = max(0., p.y - .06);
+        vec2 st = p * vec2(3.8, 4.7) - vec2(.05, .45) * t;
+        float curl = noise_at(st * .52 + 6. * seed);
+        float soot = billows(st + curl * 1.56);
+        float width = .09 + .34 * smoothstep(0., .73, rise);
+        float bend = rise * (.1 * sin(7. * rise - t * .58) + .28 * (curl - .5));
+        float edge = 1. - smoothstep(.08, 1., abs(p.x - bend) / width);
+        float trail = smoothstep(.03, .087, p.y) * (1. - smoothstep(.5, 1., p.y));
+        density = edge * trail * (.23 + .77 * smoothstep(.18, .72, soot));
+        density *= 1. - smoothstep(.35, .50, abs(p.x));
+        radiance = mix(tint, vec3(.022, .016, .023), smoothstep(.02, .38, rise) * .79);
+        radiance *= .55 + .67 * soot;
     } else {
         bool plume = patch_data.x < 0.;
         vec2 q = p;
@@ -84,12 +103,12 @@ void fragment() {
         uv += vec2(17., 4.) * seed;
         float curl = noise_at(uv * .66 + .09 * t);
         float cloud = billows(uv + 1.15 * curl);
-        q.y -= .46 + .41 * (curl - .5);
+        q.y -= .46 + (plume ? .41 : .57) * (curl - .5);
         if (plume) q.x *= 1.33 - .74 * p.y;
         float edge = 1. - smoothstep(.018, .25, dot(q, q));
         float ends = smoothstep(.0, .15, p.y) * (1. - smoothstep(.78, 1., p.y));
         ends *= 1. - smoothstep(.34, .5, abs(p.x));
-        float texture_weight = plume ? smoothstep(.18, .79, cloud) : .08 + .81 * smoothstep(.31, .76, cloud);
+        float texture_weight = plume ? smoothstep(.18, .79, cloud) : .81 * smoothstep(.29, .72, cloud);
         density = edge * ends * texture_weight * (.88 + .12 * sin(t * .74));
         radiance *= .74 + .48 * cloud;
     }
@@ -104,9 +123,11 @@ void fragment() {
         vec3 axis = mat3(VIEW_MATRIX) * sunward;
         float thickness = patch_data.x * .5 / max(.18, length(cross(axis, VIEW)));
         soft = smoothstep(-thickness, thickness, gap);
+    } else if (patch_data.z < 0.) {
+        soft = smoothstep(0., min(1.7, .07 * patch_data.y), gap);
     } else {
         soft = smoothstep(0., min(8., .43 * patch_data.y), gap);
     }
     ALBEDO = radiance;
-    ALPHA = density * soft * patch_data.z * smoothstep(25., 86., -view_z);
+    ALPHA = density * soft * abs(patch_data.z) * smoothstep(25., 86., -view_z);
 }

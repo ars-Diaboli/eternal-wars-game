@@ -26,6 +26,8 @@ internal sealed class TownPlot
     private readonly Node3D? _land;
     private readonly Node3D? _homes;
     private Node3D? _look;
+    internal MultiMeshInstance3D? Wisps => _look?.GetNodeOrNull<MultiMeshInstance3D>("TownWisps");
+    internal MultiMeshInstance3D? Smoke => _look?.GetNodeOrNull<MultiMeshInstance3D>("ForgeSmoke");
     private Node3D? _extra;
     private Area3D? _generatedHover;
     private Node3D? _ghost;
@@ -100,8 +102,8 @@ internal sealed class TownPlot
             }
             else
             {
-                var block = PlotBlock.Size(kind, tier);
-                _extra = dressing.Homes(new Vector2(Mathf.Max(block.X, 7), Mathf.Max(block.Z, 7)));
+                var lot = Marker.GetMeta("size", PlotBlock.Size(kind, tier)).AsVector3();
+                _extra = dressing.Homes(new Vector2(lot.X, lot.Z).Min(Vector2.One * 7), tier);
                 Marker.AddChild(_extra);
             }
 
@@ -158,6 +160,13 @@ internal sealed class TownPlot
             bounds = BoundsOf(model);
             // Follow construction and upgrades, without enlarging the picking box or decorating a preview.
             if (info.Id == BuiltInBuildings.Fort) dressing.FlyFlags(model, info.Level);
+            if (info.Id == BuiltInBuildings.Blacksmith) TownAir.ForgeSmoke(model, townType);
+            if (townType == TownIds.Sylvan && info.Id is UniqueBuildings.ElderGrove or BuiltInBuildings.Grail)
+            {
+                bool elder = info.Id == UniqueBuildings.ElderGrove;
+                TownBlossoms.Attach(model, elder);
+                TownAir.GroveWisps(model, elder);
+            }
             foreach (var mesh in meshes) dressing.Shadows.Attach(mesh);
         }
         else if (_model is not null)

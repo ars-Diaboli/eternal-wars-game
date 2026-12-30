@@ -45,10 +45,10 @@ internal static class TownSky
         var (zenith, haze, shadow, sun, bearing, altitude, power, rim) = townType switch
         {
             TownIds.Haven => ("165ab3", "dde4e3", "456198", "fff0cd", -.294f, .103f, 1.14f, .38f),
-            TownIds.Sylvan => ("203e51", "87b7a3", "314c55", "fff1b3", -.212f, .116f, .54f, .34f),
+            TownIds.Sylvan => ("35698e", "96cddd", "355773", "ffe3a2", -.188f, .131f, .83f, .76f),
             TownIds.Academy => ("1d518d", "c8dcf3", "5a759b", "fff2d6", -.325f, .111f, 1.14f, .38f),
-            TownIds.Necropolis => ("141627", "865e5d", "252438", "d5a19a", -.302f, .091f, .18f, .21f),
-            TownIds.Inferno => ("15121d", "c82716", "2e2430", "ff361c", -.269f, .101f, .35f, .48f),
+            TownIds.Necropolis => ("141627", "865e5d", "252438", "d5a19a", -.302f, .091f, .18f, .29f),
+            TownIds.Inferno => ("15121d", "c82716", "2e2430", "ff361c", -.269f, .101f, .35f, .54f),
             TownIds.Dungeon => ("0b1021", "482f68", "211c3e", "a583ee", .202f, .108f, .15f, .32f),
             TownIds.Stronghold => ("2e507b", "f1b878", "805c50", "ffdd94", .256f, .101f, 1.06f, .36f),
             _ => ("233d42", "858759", "414843", "ffc15e", .253f, .125f, .50f, .44f),
@@ -75,6 +75,22 @@ internal static class TownSky
         environment.Sky = sky;
         world.Environment = environment;
         shared.Dispose();
+
+        if (townType == TownIds.Sylvan)
+        {
+            // Warm bounced light under the three openings in the canopy.
+            Clearing(new(-19, 53, -174));
+            Clearing(new(38, 40, -61));
+            Clearing(new(-47, 30, -35));
+        }
+
+        void Clearing(Vector3 point)
+        {
+            var pool = TownFinishes.Spill(point, new Color("fff1b6"), 61);
+            pool.LightEnergy = 66;
+            pool.OmniAttenuation = 1.16f;
+            layout.AddChild(pool);
+        }
 
         if (layout.GetNodeOrNull<DirectionalLight3D>("SkyRim") is { } light)
         {

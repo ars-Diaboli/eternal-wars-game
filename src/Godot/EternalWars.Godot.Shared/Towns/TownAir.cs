@@ -18,9 +18,9 @@ internal static class TownAir
         var (mist, density) = town switch
         {
             TownIds.Haven => ("c6deea", .16f),
-            TownIds.Sylvan => ("b6dbbc", .26f),
+            TownIds.Sylvan => ("a1deef", .26f),
             TownIds.Academy => ("ddebff", .29f),
-            TownIds.Necropolis => ("94b2c8", .37f),
+            TownIds.Necropolis => ("94b2c8", .32f),
             TownIds.Inferno => ("912528", .21f),
             TownIds.Dungeon => ("9e71dc", .27f),
             TownIds.Stronghold => ("e5a564", .34f),
@@ -57,9 +57,9 @@ internal static class TownAir
                 Shaft(19, -231, 66, 690, .095f);
                 break;
             case TownIds.Sylvan:
-                Shaft(-56, -92, 24, 490, .13f);
-                Shaft(-18, -171, 49, 570, .135f);
-                Shaft(68, -221, 37, 600, .11f);
+                Shaft(-56, -92, 32, 490, .155f);
+                Shaft(-18, -171, 57, 570, .14f);
+                Shaft(68, -221, 42, 600, .11f);
                 Bank(-89, 2, -86, 51, 13, .52f);
                 Bank(-127, 2, -193, 72, 12, .43f);
                 break;
@@ -70,16 +70,24 @@ internal static class TownAir
                 Shaft(-14, -187, 67, 620, .092f);
                 break;
             case TownIds.Necropolis:
-                DriftBank(-36, -21, 54, 7, .39f);
-                DriftBank(39, -64, 76, 11, .38f);
-                DriftBank(-58, -136, 112, 14, .42f);
-                DriftBank(71, -204, 126, 16, .31f);
+                DriftBank(-36, -21, 47, 7, .31f);
+                DriftBank(39, -64, 68, 11, .30f);
+                // Follow the hollow behind the chapel instead of blowing through its door.
+                DriftBank(-64, -181, 81, 13, .39f);
+                DriftBank(71, -204, 104, 16, .28f);
                 break;
             case TownIds.Inferno:
                 Rise(-179, .3f, -250, 47, 68, .68f);
                 Rise(-206, 15, -293, 33, 54, .52f);
                 Rise(107, 0, -21, 33, 39, .49f);
                 Rise(157, 0, -150, 51, 48, .57f);
+                // Co-locate soot with the rear calderas and the cinder vents in TownBadlands.
+                // Negative opacity selects smoke in the same transparent batch as the vapour.
+                Rise(-122, lanes.Height(-122, -411) + 22, -411, 96, 143, -.84f);
+                Rise(21, lanes.Height(21, -402) + 14, -402, 63, 117, -.73f);
+                Rise(-103, lanes.Height(-103, -90) + 3, -90, 15, 20, -.55f);
+                Rise(-76, lanes.Height(-76, -31) + 2, -31, 8, 12, -.46f);
+                Rise(60, lanes.Height(60, 26) + 2, 26, 11, 14, -.48f);
                 break;
             case TownIds.Dungeon:
                 DriftBank(17, -31, 51, 6, .29f);
@@ -108,9 +116,9 @@ internal static class TownAir
             float z = 18 - 487 * Sample(i, 1);
             float side = i % 2 == 0 ? 1 : -1;
             float x = 3 + side * (.44f + .72f * Sample(i, 2)) * (88 - .36f * z);
-            float width = (29 + 55 * Sample(i, 3)) * (1 - z * .0014f);
-            float height = width * (.095f + .18f * Sample(i, 4));
-            float y = lanes.Height(x, z) + height * (.08f + .21f * Sample(i, 5));
+            float width = (26 + 46 * Sample(i, 3)) * (1 - z * .0014f);
+            float height = width * (.16f + .16f * Sample(i, 4));
+            float y = lanes.Height(x, z) + height * (.03f + .16f * Sample(i, 5));
             Bank(x, y, z, width, height, density * (.64f + .48f * Sample(i, 6)));
         }
         // Mist between the foot of the distant ridges and the rear arc.
@@ -171,6 +179,53 @@ internal static class TownAir
         Batch(root, "TownWisps", air, lights);
     }
 
+    // Each batch rides with its tree during construction. Positions use model
+    // coordinates but the billboard width and height are measured in metres.
+    internal static void GroveWisps(Node3D tree, bool elder)
+    {
+        var lights = new List<Patch>();
+        for (int i = 0; i < (elder ? 14 : 9); i++)
+        {
+            float angle = i * 2.4f;
+            float radius = (elder ? 4.65f : 2.26f) * (.8f + .44f * Sample(i, 22));
+            var height = elder ? 5 + Sample(i, 23) * 13 : 1 + Sample(i, 24) * 6;
+            var at = new Vector3(Mathf.Cos(angle) * radius, height, Mathf.Sin(angle) * radius);
+            float size = (elder ? 4.4f : 2.9f) * (.74f + .53f * Sample(i, 25));
+            lights.Add(new(at, size, size * 1.5f, .76f));
+        }
+        using var glow = Material("town_motes", "c4ffab");
+        glow.SetShaderParameter("grove", true);
+        Batch(tree, "TownWisps", glow, lights);
+    }
+
+    // Outlets in model space from _smith in tools/town_trades.py. One quad
+    // per flue (at most six triangles) follows the built model during construction.
+    internal static void ForgeSmoke(Node3D forge, string town)
+    {
+        ReadOnlySpan<Vector3> stacks = town switch
+        {
+            TownIds.Haven => [new(.81f, 7.23f, -.72f)],
+            TownIds.Academy => [new(1.912f, 7.638f, -1.23f), new(1.059f, 6.859f, -1.34f)],
+            TownIds.Sylvan => [new(-.691f, 5.97f, -.934f)],
+            TownIds.Necropolis => [new(-2.116f, 7.641f, -1.288f)],
+            TownIds.Dungeon => [new(1.931f, 6.632f, -.791f), new(-1.945f, 6.592f, -.782f)],
+            TownIds.SwampBestiary => [new(-1.851f, 6.336f, -.963f)],
+            TownIds.Inferno => [new(-1.68f, 9.07f, -.78f), new(0, 10.51f, -.78f), new(1.68f, 9.07f, -.78f)],
+            TownIds.Stronghold => [new(-1.12f, 5.25f, -1.226f), new(1.12f, 5.25f, -1.226f)],
+            _ => [],
+        };
+        if (stacks.IsEmpty) return;
+        var smoke = new List<Patch>(stacks.Length);
+        for (int i = 0; i < stacks.Length; i++)
+        {
+            float height = (town == TownIds.Inferno ? 21 : 13) * (.8f + Sample(i, 31) * .4f);
+            smoke.Add(new(stacks[i], -.69f * height, height, -.56f));
+        }
+        using var air = Material("town_mist", town == TownIds.Inferno ? "562b2b" : "c2b9ae");
+        air.SetShaderParameter("wind", town is TownIds.Sylvan or TownIds.Academy or TownIds.Dungeon ? -1f : 1f);
+        Batch(forge, "ForgeSmoke", air, smoke);
+    }
+
     private static ShaderMaterial Material(string name, string tint)
     {
         using var shader = GD.Load<Shader>($"res://shared/shaders/{name}.gdshader");
@@ -204,16 +259,30 @@ internal static class TownAir
         });
     }
 
-    public static void Apply(Node3D root, GraphicsLevel graphics, bool enabled)
+    public static void Apply(TownLayout layout, GraphicsLevel graphics, bool enabled)
     {
+        var root = layout.Root;
+        ApplyBuildingAir(layout, graphics, enabled);
         if (root.GetNodeOrNull<MultiMeshInstance3D>("TownMist") is { } mist)
             mist.Visible = enabled && graphics.VolumetricMist;
-        if (root.GetNodeOrNull<MultiMeshInstance3D>("TownWisps") is { } wisps)
-        {
-            wisps.Visible = enabled && graphics.Fireflies > 0;
-            using var batch = wisps.Multimesh;
-            batch.VisibleInstanceCount = Mathf.RoundToInt(batch.InstanceCount * graphics.Fireflies);
-        }
+        ApplyWisps(root.GetNodeOrNull<MultiMeshInstance3D>("TownWisps"), graphics, enabled);
+    }
+
+    public static void ApplyBuildingAir(TownLayout layout, GraphicsLevel graphics, bool enabled)
+    {
+        if (layout.Plot(BuiltInBuildings.Blacksmith)?.Smoke is { } smoke)
+            smoke.Visible = enabled && graphics.VolumetricMist;
+        if (layout.Type != TownIds.Sylvan) return;
+        ApplyWisps(layout.Plot(UniqueBuildings.ElderGrove)?.Wisps, graphics, enabled);
+        ApplyWisps(layout.Plot(BuiltInBuildings.Grail)?.Wisps, graphics, enabled);
+    }
+
+    private static void ApplyWisps(MultiMeshInstance3D? wisps, GraphicsLevel graphics, bool enabled)
+    {
+        if (wisps is null) return;
+        wisps.Visible = enabled && graphics.Fireflies > 0;
+        using var batch = wisps.Multimesh;
+        batch.VisibleInstanceCount = Mathf.RoundToInt(batch.InstanceCount * graphics.Fireflies);
     }
 
     // Visual phases are fixed per instance, independent of play and of town load order.

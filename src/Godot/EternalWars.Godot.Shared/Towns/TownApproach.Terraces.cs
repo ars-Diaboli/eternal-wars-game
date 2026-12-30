@@ -112,14 +112,26 @@ internal static partial class TownApproach
             var hall = name == "plot_town-hall";
             var count = fort ? 188 : hall ? 124 : site.Height > 12 ? 92 : 52;
             var seed = Mathf.RoundToInt(site.Centre.X * 13 + site.Centre.Y * 7);
-            var spread = (2.6f + site.Height * (summit ? 1.55f : 1.26f)) * (_ground.Bedding == 0 ? .81f : 1);
+            var bank = _route.Town switch
+            {
+                TownIds.Inferno => .83f,
+                TownIds.Haven or TownIds.Sylvan => 1.31f,
+                TownIds.Academy or TownIds.Stronghold => 1.17f,
+                _ => 1f,
+            };
+            var spread = (2.6f + site.Height * (summit ? 1.55f : 1.26f)) * bank;
             Span<Vector3> prev = stackalloc Vector3[Profile.Length];
             Span<Vector3> next = stackalloc Vector3[Profile.Length];
             for (var i = 0; i <= count; i++)
             {
                 var k = i % count;
-                var side = k * 4 / count;
-                var u = 8f * k / count - 2 * side - 1;
+                // Spend twice as many cross sections on the exposed bluff as on
+                // the reverse slope, retaining exact corners and a closed seam.
+                var quarter = count / 4;
+                var extra = quarter / 3;
+                var side = k < quarter ? 0 : k < quarter * 2 + extra ? 1 : k < quarter * 3 + extra ? 2 : 3;
+                var width = side switch { 1 => quarter + extra, 3 => quarter - extra, _ => quarter };
+                var u = 2f * (k - side * quarter - (side >= 2 ? extra : 0)) / width - 1;
                 var ray = side switch
                 {
                     0 => new Vector2(1, u),
@@ -129,10 +141,10 @@ internal static partial class TownApproach
                 };
                 var normal = (site.Right * ray.X + site.Front * ray.Y).Normalized();
                 var rim = site.World(ray * site.Half);
-                var angle = k * Mathf.Tau / count;
+                var angle = (side + (u + 1) * .5f) * Mathf.Pi * .5f;
                 var lobe = .26f * Mathf.Cos(3 * angle + seed) + .18f * Mathf.Sin(7 * angle - seed)
                     + .11f * Mathf.Cos(13 * angle + seed);
-                var run = spread * (.93f + lobe + .26f * Variation(k + seed));
+                var run = spread * (1.01f + lobe + .1f * Variation(k + seed));
                 // Leave the opening in front of the Bestiary's arcade clear.
                 if (fort && _route.Town == TownIds.SwampBestiary && side == 1)
                 {
@@ -148,7 +160,9 @@ internal static partial class TownApproach
                     }
                     Stitch(stone, prev, next, k + seed, false);
                 }
-                if (i < count)
+                // Preserve the reverse slope, but reserve its projecting stones
+                // for the wider, visible apron on the town side.
+                if (i < count && side != 3)
                 {
                     Breaks(stone, next, normal, run, k + seed);
                 }
@@ -172,10 +186,15 @@ internal static partial class TownApproach
             for (var j = 0; j < slice.Length; j++)
             {
                 var f = Profile[j];
-                var shift = .024f * Variation(n * 7 + j);
+                var shift = .016f * Variation(n * 7 + j);
                 var point = start + direction * (reach * (j == 0 ? 0 : f + shift));
-                var fracture = .083f * (Variation(n * 3 - j) - .5f);
-                var drop = Fall[j] + (drift * .45f + fracture) * Mathf.Sin(Mathf.Pi * Fall[j]);
+                var fracture = .055f * (Variation(n * 3 - j) - .5f);
+                // Beds dip together across several neighbouring cuts. Soften
+                // shelves in wet ground where soil fills the broken joints.
+                var soil = _ground.Cover * .48f;
+                var bed = Mathf.Lerp(Fall[j], f, soil);
+                var dip = .061f * Mathf.Sin(.33f * n + 4 * bed);
+                var drop = bed + (drift * .36f + dip + fracture) * Mathf.Sin(Mathf.Pi * bed);
                 var level = height * (1 - drop) - .013f;
                 var y = j == 0 ? level : j == slice.Length - 1 ? -.34f : Limit(point, level, .64f);
                 slice[j] = At(point, Mathf.Max(-.34f, y));
@@ -187,14 +206,13 @@ internal static partial class TownApproach
             for (var j = 1; j < a.Length; j++)
             {
                 var shelf = j is 1 or 2 or 5 or 6 or 12 or 13;
-                var tint = _ground.Crag.Lerp(_ground.Shelf, shelf ? .69f : .07f);
-                var shade = tint.Darkened(.04f + .18f * Variation(seed * 7 + j));
+                var tint = _ground.Crag.Lerp(_ground.Shelf, shelf ? .38f : .07f)
+                    .Darkened(.025f + .08f * Variation(seed * 7 + j));
                 var p = a[j - 1];
                 var q = a[j];
                 var r = b[j];
                 var s = b[j - 1];
-                stone.Triangle(p, reverse ? s : q, r, shade);
-                stone.Triangle(p, r, reverse ? q : s, tint);
+                stone.Bank(p, reverse ? s : q, r, reverse ? q : s, tint);
             }
         }
 
@@ -207,7 +225,7 @@ internal static partial class TownApproach
             {
                 var n = seed * 2 + i + (i >= 2 ? 713 : 0);
                 var j = (i switch { 0 => 2, 1 => 8, 2 => 4, _ => 6 }) + Mathf.FloorToInt(4.99f * Variation(n + .12f));
-                var radius = Mathf.Clamp(reach * (.047f + .077f * Variation(n + .44f)), .43f, 5.2f);
+                var radius = Mathf.Clamp(reach * (.032f + .063f * Variation(n + .44f)), .43f, 4.7f);
                 if (i is 1 or 3)
                 {
                     radius *= .58f;
@@ -215,13 +233,13 @@ internal static partial class TownApproach
                 var point = Horizontal(slice[j]);
                 // Tilt the broken middle shelf across the radial fracture pattern.
                 if (i >= 2) point += outward.Orthogonal() * radius * (Variation(n) - .5f);
-                var lift = (i == 2 ? .88f : .39f) + .59f * Variation(n + .81f);
+                var lift = (i == 2 ? .91f : .27f) + .53f * Variation(n + .81f);
                 var cap = Limit(point, slice[j].Y + radius * lift, radius * 1.43f);
                 if (cap > .14f)
                 {
                     var tint = _ground.Crag.Lerp(_ground.Shelf, .23f * Variation(n));
-                    var fall = Mathf.Min(cap + .27f, radius * (1.3f + 2.45f * Variation(n + .3f)));
-                    stone.Crag(point, radius, cap - fall, cap, tint, n, outward * (radius * .69f));
+                    var fall = Mathf.Min(cap + .27f, radius * (1.24f + 1.74f * Variation(n + .3f)));
+                    stone.Crag(point, radius, cap - fall, cap, tint, n, outward * (radius * .91f));
                 }
             }
         }

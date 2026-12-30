@@ -860,7 +860,7 @@ directional_shadow_fade_start = 0.925
 [node name="SkyRim" type="DirectionalLight3D" parent="."]
 transform = Transform3D(-0.891007, -0.102126, 0.442355, 0, 0.97437, 0.224951, -0.45399, 0.200433, -0.86817, 0, 40, 0)
 light_color = Color(0.972549, 0.678431, 0.517647, 1)
-light_energy = 0.16
+light_energy = 0.25
 light_specular = 0.66
 
 [node name="Camera" type="Camera3D" parent="."]
@@ -881,7 +881,7 @@ position = Vector3(30, 0, -5)
 metadata/size = Vector3(5, 6, 5)
 
 [node name="plot_necromancy-amplifier" type="Marker3D" parent="Town"]
-transform = Transform3D(3.04279657, 0, -1.90135032, 0, 3.588, 0, 1.90135032, 0, 3.04279657, 56, 0, -226)
+transform = Transform3D(3.04279657, 0, -1.90135032, 0, 3.588, 0, 1.90135032, 0, 3.04279657, 62, 0, -317)
 metadata/size = Vector3(4.7, 23, 5)
 
 [node name="Model" type="Node3D" parent="Town/plot_necromancy-amplifier"]
@@ -1012,7 +1012,7 @@ shape = SubResource("hover_mage_guild_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.175, 0)
 
 [node name="plot_dwelling-necropolis_vampire" type="Marker3D" parent="Town"]
-transform = Transform3D(2.6301052, 0, 1.2264382, 0, 2.902, 0, -1.2264382, 0, 2.6301052, -61, 1, -155)
+transform = Transform3D(2.6301052, 0, 1.2264382, 0, 2.902, 0, -1.2264382, 0, 2.6301052, -69, 1, -166)
 metadata/size = Vector3(12.2, 12.8, 5.4)
 
 [node name="Model" type="Node3D" parent="Town/plot_dwelling-necropolis_vampire"]
@@ -1213,7 +1213,7 @@ metadata/size = Vector3(5.7, 3.1, 4.9)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_growth-2" type="Marker3D" parent="Town"]
-transform = Transform3D(2.57649308, 0, -1.09365643, 0, 2.799, 0, 1.09365643, 0, 2.57649308, 52, 4, -183)
+transform = Transform3D(2.57649308, 0, -1.09365643, 0, 2.799, 0, 1.09365643, 0, 2.57649308, 47, 4, -172)
 metadata/size = Vector3(5.5, 5.2, 5.5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_growth-2"]

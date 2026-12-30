@@ -1800,7 +1800,7 @@ position = Vector3(11, 0, -4)
 metadata/size = Vector3(5, 6, 5)
 
 [node name="plot_mana-spring" type="Marker3D" parent="Town"]
-transform = Transform3D(3.07753653, 0, 1.56808319, 0, 3.454, 0, -1.56808319, 0, 3.07753653, -19, 7, -184)
+transform = Transform3D(3.07753653, 0, 1.56808319, 0, 3.454, 0, -1.56808319, 0, 3.07753653, -31, 11, -310)
 metadata/size = Vector3(6.6, 16.9, 6.4)
 
 [node name="Model" type="Node3D" parent="Town/plot_mana-spring"]
@@ -2084,7 +2084,7 @@ metadata/size = Vector3(6.1, 6.8, 5.3)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_grail" type="Marker3D" parent="Town"]
-transform = Transform3D(4.57496195, 0, 1.39870624, 0, 4.784, 0, -1.39870624, 0, 4.57496195, -61, 31, -432)
+transform = Transform3D(4.57496195, 0, 1.39870624, 0, 4.784, 0, -1.39870624, 0, 4.57496195, -62, 31, -431)
 metadata/size = Vector3(5.4, 10.9, 5.3)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_grail"]
@@ -2098,7 +2098,7 @@ metadata/size = Vector3(4.8, 8.6, 4.7)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_school-necropolis" type="Marker3D" parent="Town"]
-transform = Transform3D(3.25812842, 0, 1.58909541, 0, 3.625, 0, -1.58909541, 0, 3.25812842, -56, 4, -254)
+transform = Transform3D(3.25812842, 0, 1.58909541, 0, 3.625, 0, -1.58909541, 0, 3.25812842, -76, 4, -237)
 metadata/size = Vector3(4.8, 6.7, 4.5)
 
 [node name="Focus" type="Marker3D" parent="Town/plot_school-necropolis"]

@@ -42,7 +42,7 @@ internal static class TownBadlands
             ]);
             Scatter("obstacle_ochre_hoodoos",
             [
-                (-144, -186, 28, 31, -.37f), (-157, -220, 19, 18, 1.74f), (-80, -28, 11, 9, .61f),
+                (-172, -226, 23, 24, -.37f), (-161, -243, 14, 15, 1.74f), (-80, -28, 11, 9, .61f),
                 (125, -118, 18, 17, .8f),
             ]);
             Scatter("obstacle_sandstone_steps",

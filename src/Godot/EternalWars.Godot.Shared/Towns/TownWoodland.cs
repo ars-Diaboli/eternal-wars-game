@@ -18,15 +18,15 @@ internal static class TownWoodland
 
         // Keep the skyline groves and side framing. Thin overlapping rows and leave the
         // near approach clear, particularly the two Bestiary trees in front of the hall.
-        // Up to 18 living trees (~3,000 triangles each) or 22 bare oaks (~1,840 each).
+        // Up to 18 conifers (~3,000 triangles each), 6 cypresses (~7,860 each)
+        // or 22 bare oaks (~1,840 each).
         string[] retained = townType switch
         {
             "haven" => ["Pine54", "Pine4", "Pine28", "Pine58", "Pine35", "Pine17", "Pine21", "Pine33", "Pine2",
                         "Pine14", "Pine53", "Pine31", "Pine39", "Pine40", "Pine59", "PineRight2", "PineRight6", "PineRight14"],
             "academy" => ["Cyl91", "Cyl37", "Cyl106", "Cyl52", "Cyl31", "Cyl49", "Cyl73", "Cyl139", "Cyl28",
                           "Cyl55", "Cyl43", "Cyl142", "Cyl112", "Cyl64", "Cyl97", "Cyl34", "Cyl118", "Cyl109"],
-            "swamp-bestiary" => ["Cyl148", "Cyl157", "Cyl88", "Cyl103", "Cyl13", "Cyl166", "Cyl130", "Cyl187", "Cyl55",
-                                 "Cyl73", "Cyl133", "Cyl112", "Cyl16", "Cyl136", "Cyl94", "Cyl37", "Cyl10", "Cyl19"],
+            "swamp-bestiary" => ["Cyl157", "Cyl103", "Cyl166", "Cyl130", "Cyl112", "Cyl136"],
             "sylvan" => ["Cyl140", "Cyl107", "Cyl113", "Cyl119", "Cyl71", "Cyl65", "Cyl101", "Cyl104", "Cyl77", "Cyl83"],
             _ => [],
         };
@@ -35,7 +35,7 @@ internal static class TownWoodland
         var source = townType switch
         {
             "necropolis" => "deadtree_charred_oak",
-            "swamp-bestiary" => "tree_subalpine_fir",
+            "swamp-bestiary" => "tree_bald_cypress",
             "sylvan" => "tree_eastern_hemlock",
             _ => "tree_engelmann_spruce",
         };
@@ -61,7 +61,7 @@ internal static class TownWoodland
             var parts = land.GetChildren().OfType<MeshInstance3D>().ToArray();
             if (townType == "sylvan" && models.BattleProp("tree_rowan") is { } giants)
             {
-                Giants(land, parts, giants);
+                Giants(land, parts, giants, models.BattleProp("tree_pedunculate_oak"));
             }
 
             CollectTrees(parts, trees, retained, townType == "necropolis", places);
@@ -78,7 +78,7 @@ internal static class TownWoodland
         {
             TownIds.Haven or TownIds.Academy => ("tree_engelmann_spruce", .44f),
             TownIds.Sylvan => ("tree_eastern_hemlock", .58f),
-            TownIds.SwampBestiary => ("tree_subalpine_fir", .61f),
+            TownIds.SwampBestiary => ("obstacle_weeping_willow", 1.05f),
             TownIds.Necropolis => ("deadtree_charred_oak", .68f),
             TownIds.Stronghold => ("dryland_plum", 1.18f),
             TownIds.Inferno => ("obstacle_basalt_fangs", 1.31f),
@@ -98,8 +98,9 @@ internal static class TownWoodland
             TownIds.Stronghold => [(-163,-295,12,5), (162,-281,10,5), (-40,-164,8,4), (64,-239,9,6),
                 (-85,-98,6,4), (64,-76,5,4), (-27,-66,4,3), (38,-88,5,4)],
             TownIds.Inferno => [(163,-261,22,2), (-56,-154,9,2), (89,-110,10,2), (39,-91,5,1)],
-            _ => [(-154,-318,29,6), (178,-315,27,6), (3,-232,21,6), (-86,-181,18,5),
-                (124,-152,15,5), (-74,-104,14,5), (46,-96,11,3), (-21,-71,9,4)],
+            // Willows form wider, lower stands than the cypresses on the banks.
+            _ => [(-154,-318,23,4), (178,-315,21,4), (3,-232,14,3), (-86,-181,15,3),
+                (124,-152,14,3), (-74,-104,11,3), (46,-96,9,2), (-21,-71,7,2)],
         };
         var places = new List<Transform3D>();
         var shadows = new Shadows(42);
@@ -255,9 +256,10 @@ internal static class TownWoodland
         }
     }
 
-    private static void Giants(Node3D land, MeshInstance3D[] parts, SceneryModel model)
+    private static void Giants(Node3D land, MeshInstance3D[] parts, SceneryModel rowan, SceneryModel? oak)
     {
-        var places = new List<Transform3D>();
+        var oldGrowth = new List<Transform3D>();
+        var skyline = new List<Transform3D>();
         for (var i = 0; i + 2 < parts.Length; i++)
         {
             var giant = parts[i];
@@ -266,10 +268,17 @@ internal static class TownWoodland
                 parts[i + 1].Mesh is not SphereMesh crown || parts[i + 2].Mesh is not SphereMesh) continue;
             giant.Visible = parts[i + 1].Visible = parts[i + 2].Visible = false;
             var height = trunk.Height * giant.Scale.Y;
-            places.Add(Fit(model, giant.Position, height, height, crown.Radius * 2 * parts[i + 1].Scale.X));
+            var width = crown.Radius * 2 * parts[i + 1].Scale.X;
+            // Articulated oak boughs frame the river and crown the two outer
+            // ridges. Stagger the skyline to leave sky around the castle flags.
+            if (oak is not null && (giant.Position.Z > -350 || Mathf.Abs(giant.Position.X) > 180))
+                oldGrowth.Add(Fit(oak, giant.Position, height, .85f * height, width * 1.18f));
+            else
+                skyline.Add(Fit(rowan, giant.Position, height, .8f * height, width * .98f));
         }
 
-        Plant(land, model, places);
+        Plant(land, rowan, skyline);
+        if (oak is not null) Plant(land, oak, oldGrowth);
     }
 
     private static Transform3D Fit(SceneryModel model, Vector3 centre, float stemHeight, float height, float width)

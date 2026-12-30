@@ -407,7 +407,7 @@ shape = SubResource("hover_dwelling_haven_archer_0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 
 [node name="plot_dwelling-haven_monk" type="Marker3D" parent="Town"]
-transform = Transform3D(2.36806544, 0, 1.25912273, 0, 2.682, 0, -1.25912273, 0, 2.36806544, -95, 5, -154)
+transform = Transform3D(2.36806544, 0, 1.25912273, 0, 2.682, 0, -1.25912273, 0, 2.36806544, -80, 5, -161)
 metadata/size = Vector3(7.3, 14.8, 13.9)
 
 [node name="Model" type="Node3D" parent="Town/plot_dwelling-haven_monk"]
