@@ -13,6 +13,7 @@ import numpy as np
 from beasts import griffin, rider
 from glb import export, fit_skeleton, fitted_pivots, guard, reduce_skin, resample
 from people import infantry
+from physique import sculpt
 from patina import dress
 from roster import academy, conflux, dragons, dungeon, inferno, necropolis, stronghold, swamp, sylvan
 
@@ -70,9 +71,9 @@ def build(job):
     detailed = scratch / f'{key}.detail.glb'
     detailed.write_bytes(fit_skeleton(export(close, dict(size=size, clips=[]))))
     data, triangles = guard(detailed)
-    (scratch / f'{key}.glb').write_bytes(data)
+    (scratch / f'{key}.glb').write_bytes(sculpt(data))
     combat, count = reduce_skin(detailed, 'combat')
-    detailed.write_bytes(combat)
+    detailed.write_bytes(sculpt(combat))
     return triangles, count, len(m.joints), max(p[1] for p in close.xyz) * close.metres
 
 

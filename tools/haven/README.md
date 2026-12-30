@@ -51,6 +51,21 @@ mesh keeps at most 70% of its input triangles. It protects ground contact patche
 on the combat rig and complete faces at the guard's silhouette extremes.
 Apply it once at build time. Resampling motion does not simplify either mesh.
 
+## Portrait anatomy
+
+The [finishing pass](physique.py) works in the fitted bind pose on both
+reduced meshes. It shapes the torso and limbs along the joints, then uses
+the [human](portrait_human.py), [fantasy humanoid](portrait_kindred.py)
+or [animal](portrait_fauna.py) landmarks to shape the face. Measure the eye
+line relative to the skull pivot, including any tilt. Keep the same units
+as the workshop, with +X forward and +Y up. The pass transports smooth
+normals and bakes short-range occlusion into the existing paint. It keeps
+the original index order, UVs, weights, bind transforms and motion tracks.
+
+Use the full generator when editing anatomy. The `--guards-only` command
+derives its mesh directly from the finished combat skin. Neither that
+command nor `--motion-only` should repeat the finishing pass.
+
 Check the lowest contact point and the silhouette at travel zoom after importing. The map uses
 the same surface regions as combat, packed into one 16 × 14 atlas of 128 px
 tiles. Each tile contains mip 4 of the corresponding combat sheet, indexed
