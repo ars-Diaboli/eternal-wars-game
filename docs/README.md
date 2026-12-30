@@ -74,6 +74,7 @@ Check the [research directory](papers/README.md) for status, area and related de
 |---|---|
 | [battle-scene-plan.md](papers/battle-scene-plan.md) | Twelve steps to bring battlefields and sieges up to adventure-map quality, with camera findings, a scaled layout, asset choices and performance checks |
 | [Battle landscapes](papers/battle-landscape-plan.md) | Game camera comparisons, terrain treatments, siege streets, lighting and verification across 19 terrains |
+| [Combat scenery after the terrain pass](papers/battle-landscape-review.md) | Controlled camera comparisons and a plan for ground detail, reach visibility, atmosphere and siege approaches |
 | [game-ui-review-2026-12-20.md](papers/game-ui-review-2026-12-20.md) | Compact game UI review, accepted improvements and outstanding proposals |
 | [game-ui-review-2026-12-14.md](papers/game-ui-review-2026-12-14.md) | Visual directions and decisions by game screen |
 | [master-material-library-plan.md](papers/master-material-library-plan.md) | Shared environment materials, deadwood pilot, art contract and batch criteria |
@@ -113,6 +114,7 @@ Check the [research directory](papers/README.md) for status, area and related de
 | [code-review-2026-11.md](papers/code-review-2026-11.md) | The November 2026 code review and what became of each item (ADR-165 … ADR-175) |
 | [relief-plan.md](papers/relief-plan.md) | How the adventure map's relief was built in five steps (ADR-181, ADR-182) |
 | [town-screen-plan.md](papers/town-screen-plan.md) | The town screen overhaul: a study of today's screen, HoMM3 with HotA and HoMM5, the target, every screen, the technical and art plan, six steps and the open questions (ADR-246) |
+| [Town landscape concepts](papers/town-landscapes/index.html) | Compare Haven and Inferno game captures with proposed surroundings. |
 | [Town models](papers/town-models/README.md) | Compare each building level, dwelling choices, game camera, reserved sites and faction paintings (ADR-807, ADR-808) |
 | [Adventure site entrances](papers/site-entrances/README.md) | Compare 81 models on current and older footprints, with camera views, placement counts and geometry checks (ADR-803) |
 | [editor-plan.md](papers/editor-plan.md) | How the map and template editor overhaul was planned and built: the study of the old editor, the HoMM3 / HotA and HoMM5 editors and creator tools, the target and how it was checked, the workspace and every tool, the technical plan and its seven steps (ADR-247, ADR-280) |

@@ -2,6 +2,9 @@
 
 **Camera review and implementation · 28 December 2026**
 
+For the remaining gaps, see the [camera review after the terrain pass](battle-landscape-review.md).
+It compares the same encounter beside a mine and on open ground, then tests the two overlays separately.
+
 ## What changed in the game camera
 
 The [battle guide](../design/presentation/battle.md#battle-screen) describes the result (ADR-814).

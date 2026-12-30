@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beyond the town · Eternal Wars</title>
+<style>
+*{box-sizing:border-box}
+body{background:#121716;color:#eee9da;margin:0 auto;width:min(95vw,1480px);font:16px/1.5 system-ui,sans-serif}
+header,nav,footer,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin:22px 0 16px}
+h1,h2{font:normal clamp(27px,3vw,42px)/1.1 Georgia,serif;margin:4px 0}
+h2{font-size:26px}
+small,.tag{font:600 11px/1.4 system-ui;letter-spacing:2px;text-transform:uppercase;color:#d4be91}
+button,a{color:#e6d1a7;font:inherit}
+button{border:1px solid #625946;background:transparent;border-radius:4px;padding:7px 16px;cursor:pointer}
+button[aria-pressed=true],button:hover{background:#dfc898;color:#191911}
+.stage{position:relative;aspect-ratio:16/9;overflow:hidden;--cut:33%;border:1px solid #655d4e;background:#080b09}
+.stage img,.stage input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#concept{clip-path:inset(0 0 0 var(--cut))}
+.stage input{opacity:0;cursor:ew-resize;touch-action:pan-y}
+.stage:focus-within{outline:2px solid #ffe2ae}
+.line{position:absolute;left:var(--cut);height:100%;border-left:2px solid #fff4dc;box-shadow:0 0 6px #000}
+.line:after{content:"↔";position:absolute;top:50%;transform:translate(-52%,-50%);border-radius:50%;background:#ffefd2;color:#151c1c;padding:3px 9px;font-size:21px}
+.tag{position:absolute;top:7%;background:#111c;padding:6px 10px;color:white;letter-spacing:1px}
+#left{left:1%}#right{right:1%}
+.controls,footer{margin:14px 0 20px}
+p,.controls,footer{color:#bbbfb8}
+p{margin:.5em 0;max-width:80ch}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:4vw;border-top:1px solid #4a4b41;padding-top:22px}
+footer{border-top:1px solid #4a4b41;padding:18px 0 30px;font-size:14px}
+@media(max-width:650px){body{font-size:14px}.tag{font-size:9px;padding:2px 6px}button{padding:5px 10px}}
+</style>
+<header><div><small>Eternal Wars &nbsp; / &nbsp; Environment study</small><h1>Beyond the town</h1></div>
+<nav aria-label="Town"><button id="haven" aria-pressed="true">Haven</button><button id="inferno" aria-pressed="false">Inferno</button></nav></header>
+<main>
+<div class="stage">
+<img id="game" src="haven-game.png" alt="Haven in the game">
+<img id="concept" src="haven.png" alt="Haven landscape concept">
+<div class="line"></div><span class="tag" id="left">In game</span><span class="tag" id="right">Concept</span>
+<input id="split" type="range" min="0" max="100" value="33" aria-label="Percentage of in-game capture visible">
+</div>
+<div class="controls"><nav aria-label="Comparison"><button data-cut="100">In game</button><button data-cut="50">Split</button><button data-cut="0">Concept</button></nav><span>Drag across the scene or focus it and use the arrow keys.</span><a id="open" href="haven.png">Full concept ↗</a></div>
+<section>
+<div aria-live="polite"><small id="place">Haven</small><h2 id="title"></h2><p id="notes"></p></div>
+<div><small>Proposed in-game treatment</small><h2>Depth as the camera turns</h2>
+<p>Build the cliff, shoreline and nearby trees in 3D. Set a second ridge farther back so it moves more slowly against the horizon. Keep the distant peaks in a panorama and let a thin layer of drifting mist separate the ridges.</p>
+<p>Check both 25° camera turns, both future plots and every clickable entrance. Measure depth and shadow passes against the 4M triangle frame limit (ADR-829).</p></div>
+</section>
+<footer><span>AI concept paintovers of game captures. Buildings and HUD details can vary. The FPS labels come from recording.</span><a href="../town-models/index.html">All eight towns in game ↗</a></footer>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+const notes={
+ haven:["Haven","A lake below the snowline","Carry the water past the jetty into a narrow inlet. Tuck a waterfall between the forested slopes and use smaller stands of spruce on each successive ridge. Keep a pale gap in the mist behind the blue roofs. Break the stone terraces with moss and wet ledges."],
+ inferno:["Inferno","On the rim of a caldera","Cut a deep ravine into the left flank. Let lava spill from shelf to shelf, with a much thinner glow at the distant rim. Use cooled basalt under the stairs and ash drifting across the far slopes. Keep the brightest fire on the town itself."]
+};
+function show(id){
+ for(const key of Object.keys(notes))byId(key).setAttribute("aria-pressed",String(key===id));
+ const [place,title,text]=notes[id];
+ byId("place").textContent=place;
+ byId("title").textContent=title;
+ byId("notes").textContent=text;
+ byId("game").src=id+"-game.png";
+ byId("game").alt=place+" in the game";
+ byId("open").href=byId("concept").src=id+".png";
+ byId("concept").alt=place+" landscape concept";
+}
+function cut(val){
+ byId("split").value=val;
+ document.querySelector(".stage").style.setProperty("--cut",val+"%");
+ byId("left").hidden=val<20;
+ byId("right").hidden=val>80;
+ document.querySelector(".line").hidden=val==0||val==100;
+ document.querySelectorAll("[data-cut]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cut==val)));
+}
+for(const id of Object.keys(notes))byId(id).onclick=()=>show(id);
+for(const button of document.querySelectorAll("[data-cut]"))button.onclick=()=>cut(button.dataset.cut);
+byId("split").oninput=e=>cut(e.target.value);
+show(location.hash==="#inferno"?"inferno":"haven");
+cut(33);
+</script>
+</html>
