@@ -6,6 +6,8 @@ ADR-048 (roster, skills, levels), ADR-055 (primary stats), ADR-056 (war machines
 folder, ADR-071, not done yet); update this page when the table changes. Skill effects are listed in [skills.md](skills.md), towns
 and dwellings in [town-buildings.md](town-buildings.md). Names and numbers are a draft.
 
+See the [mounted hero concepts](art/mounted-heroes/README.md) for the adventure map appearance of each class and figure.
+
 ## What every hero has
 
 - **Town and class**: every playable town has **16 heroes**, a **Might** hero and a **Magic** hero for each of its eight

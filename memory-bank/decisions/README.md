@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-845**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-846**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -23,7 +23,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 | [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 60 |
 | [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 21 |
-| [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
+| [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 21 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 94 |
 | [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 68 |
@@ -878,3 +878,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [842](presentation-rendering.md#adr-842-adventure-map-detail-bands-for-mounted-heroes-and-skinned-guards-2026-12-30) | presentation-rendering | Adventure map detail bands for mounted heroes and skinned guards (2026-12-30) | implemented. Extends ADR-658 and ADR-836. |
 | [843](presentation-rendering.md#adr-843-cull-the-adventure-map-perimeter-in-independent-cliff-sections-2026-12-30) | presentation-rendering | Cull the adventure map perimeter in independent cliff sections (2026-12-30) | implemented |
 | [844](presentation-towns.md#adr-844-town-ownership-banners-on-the-fort-2026-12-30) | presentation-towns | Town ownership banners on the fort (2026-12-30) | implemented |
+| [845](presentation-heroes.md#adr-845-mounted-hero-concepts-and-models-2026-12-30) | presentation-heroes | Mounted hero concepts and models (2026-12-30) | implemented |

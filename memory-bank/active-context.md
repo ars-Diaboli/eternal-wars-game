@@ -4,6 +4,8 @@
 
 ## Current work
 
+- [Mounted hero studies](../docs/content/art/mounted-heroes/README.md) (ADR-845). Review all 36 poses with their painted sheets. Keep these dense workshop meshes separate from the travel actors in ADR-842.
+
 - [Town banners](../docs/design/presentation/towns.md#town-screen) (ADR-844). Check both flags at each fort level and after capture. Verify the town emblem stays legible at the opening camera and the streets stay clear when a hero joins the garrison.
 - [Outer cliffs](../docs/technical/geometry.md#outer-cliffs) (ADR-843). Check corner seams, the ornamental frame switch and camera submission counts after perimeter changes.
 

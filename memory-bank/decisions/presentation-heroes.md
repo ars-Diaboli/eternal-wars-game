@@ -26,6 +26,7 @@
 | [710](#adr-710-war-machines-above-miscellaneous-artifacts-2026-12-20) | War machines above miscellaneous artifacts (2026-12-20) | implemented |
 | [712](#adr-712-shared-equipment-column-2026-12-20) | Shared equipment column (2026-12-20) | implemented |
 | [714](#adr-714-equipment-actions-beside-the-boots-2026-12-20) | Equipment actions beside the boots (2026-12-20) | implemented |
+| [845](#adr-845-mounted-hero-concepts-and-models-2026-12-30) | Mounted hero concepts and models (2026-12-30) | implemented |
 
 ### ADR-433: Heroes shown by their portraits: a table of the town's heroes on the new-game screen, the army rows' frames, the town bar two rows tall (owner, ADR-225, ADR-294, ADR-407, 2026-11-29)
 **Status**: implemented (2026-11-29). View only: no rule, save, map format or LAN change.
@@ -297,3 +298,18 @@ edge aligned with the actions. See the [equipment layout](../../docs/design/pres
 The owner asked for the same controls on both screens. Flanking the boots leaves more height for
 the figure. In exchange the book supports inspection while a transfer is pending, so spells cannot
 interrupt that decision. See the [equipment actions](../../docs/design/presentation.md#hero-and-exchange-screens).
+
+### ADR-845: Mounted hero concepts and models (2026-12-30)
+
+**Status**: implemented
+
+Use one mounted figure for each faction, class and gender combination in the
+[painted sheets](../../docs/content/art/mounted-heroes/README.md). Conflux uses Magic and
+Dragon Utopia uses Might. The resulting 36 designs can share a pose and mount across
+individual heroes while preserving the faction silhouette. A taller standard carries
+the pennant behind the rider to keep it clear of the face in profile.
+
+Keep a skinned combat master and a close-view LOD0 with each study. The
+[model brief](../../tools/haven/heroes/README.md) budgets both tiers for the entire
+mounted figure so that armour, hair and tack compete for the same detail allowance.
+These idle studies leave the live map assets and travel budgets in ADR-842 unchanged.

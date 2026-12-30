@@ -96,6 +96,8 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 
 ### Heroes and skills
 
+- [x] [Mounted hero studies](../docs/content/art/mounted-heroes/README.md) for all ten factions, with paired combat and LOD0 models (ADR-845).
+
 [Delivery history](completed/towns-and-progression.md)
 
 - [ ] Spell Power strengthens Blood Rage and warcries for Primal Fury mages (ADR-072, MAG-10; numbers not set)

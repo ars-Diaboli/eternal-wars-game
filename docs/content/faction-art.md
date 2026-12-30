@@ -9,6 +9,11 @@ others show the room the look allows.
 The paintings are in [art/towns/](art/towns/), saved as `key_<town>[-n].jpg` (about 1670 × 940; Stronghold's two, the Bestiary's second and
 Dragon Utopia's 1774 × 887).
 
+## Mounted heroes
+
+The [mounted hero sheets](art/mounted-heroes/README.md) show each faction’s mounts, armour and pennants
+for the adventure map. The ten sheets show 36 rider designs.
+
 ## What all the paintings share
 
 - **Painterly realism**: a concept painting, natural light and believable materials. Not a cartoon, a board-game diorama, a toy or an
