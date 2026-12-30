@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
+using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Domain.Visibility;
 using Godot;
 
@@ -11,6 +12,7 @@ internal sealed class MapTownDraw(SceneryModels scenery)
 {
     private readonly MapTownModels _models = new(scenery);
     private readonly ArrayMesh _court = Court();
+    private ArrayMesh? _track;
 
     public static bool Supports(KnownObject known) =>
         known.Definition.Town is { } faction && !known.Look.IsRandom &&
@@ -90,16 +92,85 @@ internal sealed class MapTownDraw(SceneryModels scenery)
         RegionBatches regions, int tiles, List<(CellBatch Batch, int Slot)> cells)
     {
         var gate = place * new Vector3(0, 0, 2.45f);
-        var entry = MapSpace.GroundY(map, known.Position.Level, gate.X, gate.Z);
-        var drop = Mathf.Clamp((place.Origin.Y - entry + .012f) / depth, 0, 1);
+        var forward = place.Basis.Z.Normalized().Round();
+        var visit = MapSpace.ToWorld(known.Position.Offset(3, 3)) + forward * 3;
+        var end = visit + forward * .49f;
+        var inner = Ground(gate) + .022f;
+        var outer = Ground(visit) + .018f;
+        var lip = Ground(end) + .009f;
+        depth = Math.Max(depth, place.Origin.Y - Math.Min(inner, Math.Min(outer, lip)) + .15f);
         var footing = new Transform3D(place.Basis.Orthonormalized() * Basis.FromScale(new Vector3(
             place.Basis.X.Length(), depth, place.Basis.Z.Length())), place.Origin);
-        var paint = new Color(drop, known.Look.FortLevel / 3f, (int)region / 8f, 1f);
+        var paint = new Color(Drop(inner), Drop(outer), Drop(lip), Finish(known, region));
         cells.Add(regions.Batch(_court, null, place.Origin, fitTiles: tiles).Add(footing, paint));
+
+        float Ground(Vector3 point) => MapSpace.GroundY(map, known.Position.Level, point.X, point.Z);
+        float Drop(float height) => (place.Origin.Y - height) / depth;
     }
 
-    // 12 sides, 36 triangles for the entire 6×5.7 tile plinth, including the entrance ramp.
-    // The top stops short of the walkable cell. Its skirt extends to the lowest occupied corner.
+    // Keep all 288 looks in one instance channel on both pieces.
+    private static float Finish(KnownObject known, RegionalFinish region)
+    {
+        var faction = known.Definition.Town?.Value switch
+        {
+            TownIds.Sylvan => 1, TownIds.Academy => 2, TownIds.Necropolis => 3,
+            TownIds.Inferno => 4, TownIds.Dungeon => 5, TownIds.Stronghold => 6,
+            TownIds.SwampBestiary => 7, _ => 0,
+        };
+        var look = (int)region * 32 + known.Look.FortLevel * 8 + faction;
+        return look / 287f;
+    }
+
+    // Called after SiteTracks approves an explored, unobstructed straight exit.
+    // Leave distant roads to the existing track mask and never pave over a ford.
+    public void JoinRoad(KnownObject known, Transform3D gate, MapViewContext context, DrawnObjectTiles tiles,
+        RegionBatches regions, List<(CellBatch Batch, int Slot)> pieces)
+    {
+        var map = context.State.Map;
+        var forward = gate.Basis.Z.Normalized().Round();
+        var visit = known.VisitPosition;
+        var next = visit.Offset((int)forward.X, (int)forward.Z);
+        if (!map.Contains(next) || !context.IsExplored(next) || tiles.At(next) is not null ||
+            map.GetRoad(visit) != RoadType.None || map.GetRoad(next) == RoadType.None ||
+            map.GetRiver(next) != RiverType.None || !context.State.Terrains.IsPassable(map.GetTerrain(next)) ||
+            known.Definition.Town is not { } town || _models.Find(town.Value, known.Look.FortLevel) is null)
+            return;
+
+        // Start just beneath the broken sill. The narrow end follows the road's
+        // lateral bend and stops at the shoulder before the wheel tracks.
+        var start = gate.Origin + forward * .24f;
+        var bent = RoadBed.Bend(new Vector2(next.X, next.Y));
+        var end = new Vector3(bent.X, 0, bent.Y) - forward * .11f;
+        var lip = gate.Origin + forward * .49f;
+        start.Y = Mathf.Lerp(gate.Origin.Y, MapSpace.GroundY(map, visit.Level, lip.X, lip.Z), .24f / .49f) + .005f;
+        end.Y = MapSpace.GroundY(map, visit.Level, end.X, end.Z) + .004f;
+        var transform = new Transform3D(new Basis(Vector3.Up.Cross(forward), Vector3.Up, end - start), start);
+        var region = SnowCover.Finish(map, known.Definition, known.Position, known.Footprint);
+        var paint = new Color(0, 0, (int)map.GetRoad(next) / 3f, Finish(known, region));
+        _track ??= Track();
+        pieces.Add(regions.Batch(_track, null, start).Add(transform, paint));
+    }
+
+    private static ArrayMesh Track()
+    {
+        using var tool = new SurfaceTool();
+        tool.Begin(Mesh.PrimitiveType.Triangles);
+        tool.SetNormal(Vector3.Up);
+        tool.AddVertex(new(-.48f, 0, 0));
+        tool.AddVertex(new(.48f, 0, 0));
+        tool.AddVertex(new(.23f, 0, 1));
+        tool.AddVertex(new(-.48f, 0, 0));
+        tool.AddVertex(new(.23f, 0, 1));
+        tool.AddVertex(new(-.23f, 0, 1));
+        var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/map_town_ground.gdshader") };
+        TerrainSplat.BindCourt(material);
+        material.SetShaderParameter("track_link", true);
+        tool.SetMaterial(material);
+        return tool.Commit();
+    }
+
+    // 36 triangles for the court, plus two skirted strips of 6 each. The extensions
+    // are flush with the visit tile and stop inside its far edge at every fitted angle.
     private static ArrayMesh Court()
     {
         Vector3[] edge =
@@ -119,6 +190,31 @@ internal sealed class MapTownDraw(SceneryModels scenery)
             tool.AddVertex(new Vector3(0, 0, .74f));
             tool.AddVertex(a);
             tool.AddVertex(b);
+            if (i == 6)
+            {
+                Extend(new Vector3(.59f, 0, 3));
+                Extend(new Vector3(.51f, 0, 3.49f));
+            }
+            Skirt(a, b);
+
+            void Extend(Vector3 right)
+            {
+                var left = new Vector3(-right.X, 0, right.Z);
+                tool.SetNormal(Vector3.Up);
+                tool.AddVertex(b);
+                tool.AddVertex(a);
+                tool.AddVertex(right);
+                tool.AddVertex(b);
+                tool.AddVertex(right);
+                tool.AddVertex(left);
+                Skirt(a, right);
+                Skirt(left, b);
+                (a, b) = (right, left);
+            }
+        }
+
+        void Skirt(Vector3 a, Vector3 b)
+        {
             tool.SetNormal(Vector3.Up.Cross(b - a).Normalized());
             tool.AddVertex(a);
             tool.AddVertex(a + Vector3.Down);
@@ -132,6 +228,8 @@ internal sealed class MapTownDraw(SceneryModels scenery)
         TerrainSplat.BindCourt(material);
         tool.SetMaterial(material);
         var mesh = tool.Commit();
+        // The shader moves the last two rows into tile coordinates after fitting.
+        mesh.CustomAabb = mesh.GetAabb().Expand(new Vector3(0, 1, 4.5f));
         mesh.ResourceName = "town_courtyard";
         return mesh;
     }

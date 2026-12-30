@@ -23,6 +23,22 @@ func panel(b, i:int, t:int, length:float, h:float):
         gallery(b,i,length,h,t,p)
     else:
         curtain(b,i,length,h,t,p)
+    if t>0:
+        # A visible walkway on the sheltered side. A plain timber ledge
+        # becomes a raised deck on corbels, then a capped stone walk.
+        var wood=i in [1,6,7]
+        var width=[0.,.057,.082,.107][t]
+        var y=h*([0.,.52,.59,.65][t] if not wood else [.0,.25,.36,.48][t])
+        var inner=-.133+width*.5
+        b.box(0,y,inner,length,.056,width,p[1] if wood else p[0])
+        if t>=2:
+            var n=clampi(roundi(length/.94),1,4)
+            for k in n:
+                var span=length/n
+                var x=(k+.5)*span-length*.5
+                b.box(x,y+.041,-.109,span-.018,.033,.077,p[2] if not wood else "98754d")
+        if t==3:
+            b.box(0,y-.045,-.114,length,.047,.046,p[0])
 
 func fence(b,i:int,l:float,h:float,p:Array):
     # Split rails, split boughs, bronze rods, grave iron, slag stakes, crystal teeth,
@@ -34,6 +50,17 @@ func fence(b,i:int,l:float,h:float,p:Array):
     b.box(0,.69*h,0,l,.052,.09,beam)
     for k in n:
         var x=(k+.5)*step-.5*l
+        if k%2==0:
+            # The bindings face both sides on the low, open settlement rail.
+            if i in [0,1,6]:
+                b.box(x,.61*h,0,.139,.036,.14,p[0])
+                b.box(x,.78*h,0,.144,.034,.14,p[2])
+            elif i==7:
+                b.box(x,.39*h,0,.17,.047,.17,p[0])
+                b.box(x,.77*h,0,.18,.032,.18,p[4])
+            else:
+                b.box(x,.62*h,0,.100,.032,.124,p[2])
+                b.box(x,.294*h,0,.137,.060,.14,p[1])
         match i:
             0:
                 b.box(x,.45*h,0,.117,.9*h,.127,p[1])

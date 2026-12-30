@@ -13,7 +13,19 @@ const BASELINE=[
     [645478,743761,789419,791084],
     [667809,761736,807908,819115],
 ]
-const COURT=36
+# Per-model production ceilings include the terrain-following courtyard.
+const LIMITS=[
+    [260469,347198,401605,420122],
+    [256881,353333,392723,401800],
+    [222072,313327,365218,383189],
+    [298829,387595,436250,450941],
+    [272550,371397,429029,455097],
+    [253237,351695,408560,429825],
+    [400288,498571,544229,545894],
+    [446901,540828,587000,598207],
+]
+const COURT=50
+var homes
 var builder
 var perimeter
 var panels
@@ -37,6 +49,7 @@ var aux=["dwelling-haven.monk_2","dwelling-sylvan.hunter_2","mage-guild_4","dwel
 func _initialize():
     check_only="--check" in OS.get_cmdline_user_args()
     var folder=get_script().resource_path.get_base_dir()+"/"
+    homes=load(folder+"homes.gd").new()
     perimeter=load(folder+"perimeter.gd")
     panels=load(folder+"panels.gd").new()
     bastions=load(folder+"bastions.gd").new()
@@ -64,7 +77,7 @@ func bake(t):
     cost+=triangles(walls)+triangles(cloth)
     var limit=BASELINE[i][t]
     print("%s,%d,%d,%d,%d,%.3f"%[town,t,limit,cost,standards.raw_cost,2.*builder.clearance])
-    if cost*4>limit*3 or not builder.issues.is_empty() or standards.bounds.size()!=5 or standards.raw_cost>320:
+    if cost>LIMITS[i][t] or cost*4>limit*3 or not builder.issues.is_empty() or standards.bounds.size()!=5 or standards.raw_cost>320:
         failed=true
         push_error("Check %s %d cost or placement %s"%[town,t,builder.issues])
         return
@@ -145,8 +158,18 @@ func arrangement(t):
     builder.build(panels,bastions,i,t,rise,middle,gate_x)
     var zkeep=-1.67
     if t>0:
-        place("fort_"+str(t),middle,zkeep,[0.,3.12,3.54,3.83][t],[0.,1.95,2.52,3.02][t],[0.,1.94,2.08,2.17][t],angle,rise-.035)
-    var hall=place("town-hall_"+str(t+1),middle-.08,zkeep-.125,[2.32,1.98,2.13,2.23][t],[2.25,2.54,3.05,3.63][t],[1.54,1.18,1.25,1.31][t],angle,rise)
+        place("fort_"+str(t),middle,zkeep,[0.,3.12,3.54,3.83][t],[0.,1.69,2.36,2.95][t]*(.89 if i==0 else 1.),[0.,1.94,2.08,2.17][t],angle,rise-.035)
+    # Leave the clock and belfry visible between the forward towers.
+    var offset=[.13,.05,-.10,.09,-.13,.14,-.12,-.17][i]
+    var width=[1.70,1.87,2.06,2.23][t]
+    var hall_height=[1.57,2.21,2.84,3.54][t]
+    if i==3 and t==0:
+        width=1.48
+        hall_height=1.24
+    if i==7:
+        width=[1.48,1.74,2.03,2.28][t]
+        hall_height=[1.34,2.07,2.92,3.43][t]
+    var hall=place("town-hall_"+str(t+1),middle+offset,zkeep-.14,width,hall_height,[1.26,1.16,1.25,1.31][t],angle+(-13. if i==7 and t<2 else 0.),rise)
     # Lateral buttresses and steps in the natural ledge anchor the summit.
     var crag=["scenery/scenery_shelf_rock","nature/obstacle_fern_ledge","nature/wild_ice_serac","scenery/scenery_rock_large_rock","nature/obstacle_basalt_organ","nature/obstacle_basalt_fangs","scenery/scenery_rock_huge_rock","nature/obstacle_lichen_erratic"][i]
     for j in 17:
@@ -160,52 +183,58 @@ func arrangement(t):
         place(crag,side*1.94,-2.16,.85,rise+.28,1.01,side*10.,-.15)
     var dwell=["stables_1","dwelling-sylvan.pixie_1","dwelling-academy.gremlin_1","dwelling-necropolis.skeleton_1","dwelling-inferno.imp_1","dwelling-dungeon.scout_1","dwelling-stronghold.goblin_1","dwelling-swamp-bestiary.kappa_1"]
     var extra=["dwelling-haven.archer_2","dwelling-sylvan.druid_2","dwelling-academy.naga_2","undead-transformer_1","dwelling-inferno.succubus_2","dwelling-dungeon.medusa_2","dwelling-stronghold.roc_2","dwelling-swamp-bestiary.wyvern_2"]
-    var hx=[1.54,1.49,1.45,1.48,1.44,1.48,1.39,1.46][i]
-    var dz=[.02,-.08,.04,-.11,.04,.09,.06,-.04][i]
-    var houses=[
-        ["hearth_cottage","weaver_house","dyer_cottage"],
-        ["turf_longhouse","woodcutter_lodge","hearth_cottage"],
-        ["alpine_home","weaver_house","hearth_cottage"],
-        ["alpine_home","ruined_dovecote","weaver_house"],
-        ["charcoal_hut","clay_house","dyer_cottage"],
-        ["corbel_huts","clay_house","charcoal_hut"],
-        ["hay_barn","reed_farmstead","clay_house"],
-        ["fisher_stilts","raised_granary","reed_farmstead"]][i]
-    var rear=[2.09,2.04,2.09,2.11,2.1,2.08,2.04,2.08][i]
-    var side1=[-1.42,-1.32,-1.41,-1.33,-1.33,-1.48,-1.55,-1.42][i]
-    var side2=[1.36,1.57,1.36,1.51,1.43,1.33,1.39,1.46][i]
+    # Street plans in local metres. Each row orders the same six uses:
+    # inn, forge, guild, rear dwelling, landmark, second rear dwelling.
+    # X, Z and yaw are independent of tier so upgrades inherit their plot.
     var plots=[
-        [side1,1.455+.075*flip,15.+i*.95,"tavern_",1.50,1.56,1.18,.068],
-        [side2,1.49-.10*flip,-15.-i*.9,"blacksmith_1",1.48,1.49,1.21,.068],
-        [flip*1.61,.028-dz,-flip*21.,aux[i],1.45,[2.49,2.03,2.44,2.41,2.28,2.49,2.14,2.34][i],1.36,.26],
-        [-flip*rear,-1.49+dz,flip*22.,dwell[i],.93,1.48,1.04,rise*.77],
-        [-flip*hx,.046+dz,flip*25.,marker[i],[1.32,2.15,1.68,1.26,1.64,1.36,1.61,1.37][i],[3.36,4.0,3.05,3.91,2.98,3.78,1.53,3.49][i],1.44,.34],
-        [flip*rear,-1.48-dz,-flip*24.,extra[i],1.02,1.72,1.03,rise*.77]]
+        [[-1.42,1.54,23],[1.46,1.39,-48],[1.62,-.09,-28],[-2.09,-1.51,22],[-1.59,.04,17],[2.09,-1.46,-24]],
+        [[1.39,1.51,-28],[-1.69,.13,38],[-1.40,1.52,15],[2.04,-1.49,-22],[1.64,-.10,-14],[-2.04,-1.53,24]],
+        [[-1.67,.04,14],[-1.37,1.51,27],[1.42,1.49,-9],[2.09,-1.51,-22],[1.61,.01,-34],[-2.09,-1.49,24]],
+        [[1.68,.04,-33],[-1.39,1.48,11],[1.48,1.52,-25],[-2.11,-1.55,22],[-1.56,-.11,9],[2.11,-1.42,-24]],
+        [[1.48,1.32,-12],[-1.43,1.49,24],[-1.55,.14,18],[2.10,-1.49,-22],[1.64,-.16,-29],[-2.10,-1.51,24]],
+        [[-1.43,1.39,12],[1.69,.09,-16],[1.39,1.58,-27],[-2.08,-1.48,22],[-1.61,-.14,36],[2.08,-1.56,-24]],
+        [[-1.66,.08,34],[1.48,1.51,-30],[-1.45,1.49,11],[2.04,-1.48,-22],[1.64,-.07,-17],[-2.04,-1.51,24]],
+        [[1.45,1.41,-15],[1.59,-.04,-32],[-1.40,1.57,28],[-2.08,-1.52,22],[-1.65,.10,12],[2.08,-1.44,-24]]][i]
+    var uses=["tavern_1" if t==1 else "tavern_2","blacksmith_1",aux[i],dwell[i],marker[i],extra[i]]
+    var heights=[1.49,1.37,[2.14,1.79,1.96,2.12,2.13,2.03,1.89,1.94][i],1.28,[2.59,3.04,2.62,2.91,2.48,2.69,1.49,2.39][i],1.53]
     for j in 6:
-        var p=plots[j]
-        if j>1:
-            place("scenery/scenery_shelf_rock",p[0],p[1],1.1 if j in [3,5] else 1.67,p[7]+.123,1.14 if j in [3,5] else 1.44,p[2],-.085)
-        if j>=2*t:
-            var hut="nature/building_"+houses[[1,2,0,2,0,1][j]]
-            var sw=[1.22,1.27,1.26,.94,1.25,1.][j]
-            place(hut,p[0],p[1],sw,[1.02,1.16,1.25,1.03,1.37,1.15][j],.88*sw,p[2],p[7]-.025)
+        var x=plots[j][0]
+        var z=plots[j][1]
+        var yaw=plots[j][2]
+        var front=z>1.
+        var rear=z< -1.
+        var base=.068 if front else rise*.77 if rear else .24
+        builder.pivot=Transform3D(Basis(Vector3.UP,deg_to_rad(yaw)),Vector3(x,0,z))
+        if front:
+            var finish=panels.PALETTE[i]
+            builder.box(0,.026,0,1.31,.082,1.11,finish[0])
+            for k in 3:
+                builder.box(-sign(x)*(.67+k*.076),.063-k*.022,.045,.089,.092,.60,finish[1])
         else:
-            var key=p[3] if j else ("tavern_1" if t==1 else "tavern_2")
-            place(key,p[0],p[1],p[4],p[5],p[6],p[2],p[7])
+            place("scenery/scenery_shelf_rock",x,z,1.10 if rear else 1.59,base+.123,1.14 if rear else 1.39,yaw,-.085)
+        if j>=2*t:
+            builder.pivot.origin.y=base-.025
+            var sw=[1.17,1.26,1.20,.94,1.25,.98][j]
+            homes.house(builder,i,j,sw,[1.06,1.17,1.22,1.03,1.31,1.14][j],.84*sw)
+        else:
+            var w=[1.41,1.39,1.34,.93,[1.25,1.86,1.51,1.21,1.49,1.27,1.54,1.22][i],1.02][j]
+            place(uses[j],x,z,w,heights[j],[1.10,1.12,1.11,1.04,1.32,1.03][j],yaw,base)
+    builder.pivot=Transform3D.IDENTITY
     var spire=["mage-guild_1","elder-grove_1","observatory_1","necromancy-amplifier_1","altar-of-brimstone_1","mana-spring_1","war-lodge_2","war-lodge_2"][i]
     if t<3:
-        place(spire,1.29 if i==1 else -flip*1.67,-.58 if i==1 else -.79,1.16 if i==1 else .86,[2.13,2.96,2.44,2.86,2.03,2.87,2.13,2.09][i]+.10*t,1.01,18*flip,rise*.74)
+        place(spire,-flip*1.39,-.81,1.13 if i==1 else .75,[1.43,1.86,1.62,1.58,1.41,1.35,1.44,1.39][i]+.28*t,.80,18*flip,rise*.74)
     border=true
     var tree=["tree_engelmann_spruce","tree_european_beech","tree_alpine_larch","deadtree_gnarled_oak","deadtree_burnt_cedar","deadtree_dry_thorn","deadtree_crooked_juniper","tree_bald_cypress"][i]
     for j in 8:
         var side=-1 if j<4 else 1
         var deep=[-2.21,-.57,.79,1.98,-2.24,-.68,.71,1.54][j]
-        var height=[2.82,1.53,1.13,.97,2.54,1.70,.96,.96][j]*[.98,1.55,1.02,.92,.72,.69,.78,1.32][i]
+        var height=[2.82,1.53,1.13,.97,2.54,1.70,.96,.96][j]*[.98,1.07,1.02,.92,.72,.69,.78,1.32][i]
         var x=[1.57,2.45,2.29,1.93,1.52,2.36,2.32,2.2][j]
         if i==1 and j==5:height*=.45 # Clear the rear pennant from the canopy.
-        var w=minf(height*.69,1.19 if j in [0,4] else .79)
+        var w=minf(height*.78,1.37 if i==1 and j in [0,4] else 1.19 if j in [0,4] else .79)
         place("nature/"+tree,side*x,deep,w,height,w,49*j,-.06 if j not in [0,4] else -.49)
     for j in 34:
+        if j%3==1:continue
         var a=.37+j*.167+.044*sin(j*2.7)
         var r=3.04+.08*sin(j*9.)
         var size=.25+.22*abs(sin(j*2.14))
@@ -224,7 +253,7 @@ func furnishings():
         if abs(x)>2.17 and abs(z)>2.14:continue
         var w=.29+.18*abs(sin(62.*j))
         place("nature/"+shrub,x,z,w,.16+.15*abs(sin(j*3.)),w*.78,j*31,-.03)
-    for j in 10:
-        var x=[-2.14,-2.42,-2.23,-1.98,-.84,.85,1.87,2.23,2.32,2.2][j]
-        var z=[.32,1.19,-.7,1.83,.56,.63,1.95,1.56,-.63,.32][j]
+    for j in 8:
+        var x=[-2.14,-2.42,-2.23,-1.98,1.87,2.23,2.32,2.2][j]
+        var z=[.32,1.19,-.7,1.83,1.95,1.56,-.63,.32][j]
         place("nature/"+shrub,x,z,.54,.35,.47,214*j,-.048)

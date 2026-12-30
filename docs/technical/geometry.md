@@ -90,7 +90,9 @@ The eight playable 7 × 7 towns use [four assemblies each](asset-pipeline.md#roa
 (ADR-858). Count the walls, ground, all five flags and every placed mesh instance at its
 highest available detail. The limit for each assembly is 75% of the corresponding study
 in [the bake tool](../../tools/map-towns/bake.gd). For example, Haven Castle has 493,626
-triangles available. This exception applies only to the 32 complete assemblies.
+triangles available. The bake also checks each model against its own tighter production
+count in `LIMITS`, including 48 courtyard triangles and two for a possible road connection.
+This exception applies only to the 32 complete assemblies.
 Keep the GLB intake limits for the source models, including single-piece town fallbacks.
 At travel zoom inspect the projected area below 2 px², the gateway and the skyline.
 Count the 45 occupied cells for the separate planning estimate. Runtime effects and shadow

@@ -158,68 +158,10 @@ func build(wall,guard,i,t,altitude,middle,gate_x):
         if t==3:
             column(0,height+.083,0,rad,.031,.17,p[3],6)
     painting=false
-    # Fitted foundation, parapets, corbels and masonry stairs cut into the spur.
-    var plinth_width=[2.6,3.14,3.48,3.65][t]
-    var front=-.61
-    var deck=altitude
-    pivot=Transform3D(Basis.IDENTITY,Vector3(middle,0,front-1.0))
-    var timber=i in [1,6,7]
-    var dark=["685e55","402f23","63636b","363440","392525","342c47","543528","444436"][i]
-    var top=["9a9080","785537","9ba2a9","545666","664540","544960","91633e","818465"][i]
-    box(0,deck*.46,0,plinth_width-.14,.92*deck,1.88,dark)
-    box(0,deck-.066,0,plinth_width,.132,2.,top)
-    for k in range(13):
-        var x=(k-6)*plinth_width/13.
-        if absf(middle+x-gate_x)<.38:continue
-        var deep=.985+.034*sin(19*k)
-        box(x,deck*.415,deep,plinth_width/13.-.008,deck*.86,.096,dark if k%3==0 else p[0])
-        box(x,deck*.85,deep,.14,.12,.19,p[0])
-        if timber or k%2==0:
-            box(x,deck*.43,deep+.044,.074,deck*.9,.135,p[1])
-            box(x,deck*.92,deep+.044,.112,.049,.169,p[2])
-    var steps=roundi(deck/.059)
-    var run=1.38
-    var start=.71
-    var dx=gate_x*.75
-    var frame=Basis(Vector3.UP,-atan2(dx,run))
-    var length=sqrt(dx*dx+run*run)
-    pivot=Transform3D(frame,Vector3(gate_x-dx,0,start))
-    for k in steps:
-        var y=deck*(k+1)/steps
-        var z=-(k+.5)*length/steps
-        var w=.63-.095*k/steps
-        box(0,y*.5,z,w,y,length/steps+.003,top)
-        box(0,y-.012,z+.43*length/steps,w+.016,.025,.02,p[1])
-        for side in [-1,1]:
-            box(side*w*.5,y*.5+.036,z,.062,y+.072,length/steps+.002,p[0])
-    for side in [-1,1]:
-        var a=Vector3(side*.315,.105,0)
-        var b=Vector3(side*.267,deck+.10,-length)
-        beam(a,b,.055,p[2])
-        for k in 4:
-            var v=a.lerp(b,k/3.)
-            box(v.x,v.y-.01,v.z,.091,.22,.091,dark)
-            box(v.x,v.y+.109,v.z,.106,.037,.106,p[2])
-            if k%3==0:
-                column(v.x,v.y+.19,v.z,.044,.026,.13,jewel,5)
-    pivot=Transform3D(Basis.IDENTITY,Vector3(-.81 if gate_x>0 else .78,0,.74))
-    pivot.basis=Basis.from_scale(Vector3(.63,.77,.63))
-    var sides=[8,6,10,4,8,6,8,8][i]
-    column(0,.027,0,.372,.34,.06,p[0],sides)
-    column(0,.082,0,.29,.26,.055,p[2],sides)
-    column(0,.158,0,.215,.212,.12,p[1],sides)
-    column(0,.223,0,.252,.252,.038,p[2],sides)
-    column(0,.248,0,.204,.204,.015,"32565c" if i!=4 else "+fb6423",sides)
-    if t<2:
-        for s in [-1,1]:
-            box(.20*s,.33,0,.041,.43,.042,p[0])
-        box(0,.52,0,.54,.044,.055,p[0])
-        column(0,.585,0,.334,.04,.155,p[3],6)
-    else:
-        column(0,.34,0,.116,.08,.23,p[0],sides)
-        column(0,.48,0,.105,.17,.086,p[2],sides)
-        column(0,.562,0,.094,.145,.12,jewel,sides)
-        column(0,.71,0,.145,.004,.19,jewel,sides)
+    terrace(i,t,altitude,middle,gate_x,p)
+    ascent(i,t,altitude,gate_x,p,jewel)
+    court(i,t,p,jewel)
+    # These are landmarks on the approach. Keep their centres fixed across tiers.
     for s in [-1,1]:
         pivot=Transform3D(Basis.IDENTITY,Vector3(.75*s,0,2.15))
         column(0,.092,0,.097,.083,.18,p[0],6)
@@ -227,11 +169,183 @@ func build(wall,guard,i,t,altitude,middle,gate_x):
         box(0,.47,0,.127,.056,.127,p[2])
         box(0,.56,0,.096,.138,.096,jewel)
         column(0,.66,0,.115,.008,.088,p[3],4)
+
+func terrace(i,t,deck,middle,gate_x,p):
+    var width=[2.6,3.14,3.48,3.65][t]
+    pivot=Transform3D(Basis.IDENTITY,Vector3(middle,0,-1.61))
+    var dark=["685e55","402f23","63636b","363440","392525","342c47","543528","444436"][i]
+    var top=["9a9080","785537","9ba2a9","545666","664540","544960","91633e","818465"][i]
+    box(0,deck*.46,0,width-.14,.92*deck,1.88,dark)
+    box(0,deck-.066,0,width,.132,2.,top)
+    # Keep the bearing plane intact. Split the exposed apron into sawn planks,
+    # glazed paving or broad coping stones, with a threshold under the door.
+    var boards=i in [1,6,7]
+    var cuts=roundi(width/(.153 if boards else .293))
+    var size=width/cuts
+    for j in cuts:
+        var x=(j+.5)*size-width*.5
+        var deep=.34+.031*sin(19.*j)
+        var shade=p[1] if j%3 else top
+        if boards:
+            box(x,deck-.006,1.-deep*.47,size-.009,.048,deep,shade)
+        else:
+            box(x,deck-.006,.866,size-.01,.039,.30,shade)
+            if absf(middle+x-gate_x)>.49:
+                box(x,deck+.022,1.016,size-.008,.061,.088,p[3] if i in [3,5] else p[2])
+    if boards:
+        box(0,deck-.042,1.039,.98*width,.047,.048,p[0])
+    box(gate_x-middle,deck+.01,.895,.531,.036,.235,p[2] if i in [0,2] else p[1])
+    var n=[11,8,12,10,14,9,10,8][i]
+    var bay=width/n
+    for k in n:
+        var x=(k+.5)*bay-width*.5
+        if absf(middle+x-gate_x)<.38:continue
+        var z=1.008+.025*sin(19*k)
+        if i in [1,6,7]:
+            # Forked boughs, trestle braces and the masonry piles of the stilt town.
+            var spread=[.46,.21,.33][[1,6,7].find(i)]*bay
+            column(x,deck*.46,z,.101,.072,.94*deck,p[0],6)
+            for s in [-1,1]:
+                beam(Vector3(x,.33*deck,z),Vector3(x+s*spread,deck-.06,z+.056),.067,p[1])
+            box(x,deck-.078,z,bay-.006,.10,.245,p[1])
+            box(x,deck-.153,z+.074,.163,.064,.148,p[2])
+        else:
+            var y=deck*([.87,.69,.97][k%3] if i in [4,5] else .9)
+            box(x,y*.5,z,bay-.008,y,.124,dark if k%3==0 else p[0])
+            var pier=i in [0,2,3]
+            box(x,y*.5,z+.073,.072 if pier else .14,y,.105,p[1])
+            box(x,y-.028,z+.071,bay*.7,.067,.145,p[2])
+            if not pier:
+                column(x,y+.059,z+.12,.105,.006,.145,p[3],5)
+            elif i==2 or i==3:
+                box(x,deck*.59,z+.126,.047,.237,.016,"232539")
+
+# Cubic bends stay parallel to the street and keep door at the two landings.
+# All flights meet the deck at (gate_x, deck, -.67). The two boardwalks and
+# the timber ramp have an open underside and piers instead of stone risers.
+func flight(i,deck,gate_x,u):
+    var start=[.03,-.12,.08,-.06,.12,-.11,.1,-.11][i]
+    var bend=[.0,-.214,.143,-.04,.158,-.17,.09,-.129][i]
+    var foot=[.73,.69,.76,.62,.65,.74,.66,.72][i]
+    var eased=u*u*(3.-2.*u)
+    var x=lerpf(start,gate_x,eased)+bend*pow(sin(PI*u),2.)
+    var lift=lerpf(u,eased,[.04,.45,.24,.0,.13,.28,.05,.53][i])
+    return Vector3(x,deck*lift,lerpf(foot,-.67,u))
+
+func ascent(i,t,deck,gate_x,p,jewel):
+    var overpass=i in [1,6,7]
+    var boards=["c0ae92","926c45","e1e4e6","646677","513733","625474","9b6537","817552"][i]
+    var steps=roundi(deck/[.055,.065,.057,.060,.069,.061,.071,.064][i])
+    var ends=[.94,.56,.83,.62,.72,.58,.75,.66][i]
+    var start_w=ends*.5
+    var end_w=[.294,.254,.315,.285,.28,.25,.298,.25][i]
+    pivot=Transform3D.IDENTITY
+    for k in steps:
+        var u=float(k)/steps
+        var a=flight(i,deck,gate_x,u)
+        var v=flight(i,deck,gate_x,(k+1.)/steps)
+        var half=lerpf(start_w,end_w,u)
+        var x=(a.x+v.x)*.5
+        var z=(a.z+v.z)*.5
+        var d=a.z-v.z
+        var thick=.068 if overpass else v.y
+        box(x,v.y-.5*thick,z,2.*half,thick,d+.005,boards if k%4 else p[1])
+        if i in [0,2,3,5]:
+            box(x,v.y-.012,a.z,2.*half+.014,.025,.023,p[2])
+        for s in [-1,1]:
+            if not overpass:
+                box(x+s*half,v.y*.5+.028,z,.061,v.y+.057,d+.005,p[0])
+            if i==4:
+                box(x+s*(half-.048),v.y+.005,z,.021,.014,d,jewel)
+            if i==2:
+                box(x+s*(half-.059),v.y+.006,z,.033,.015,d,p[3])
     for s in [-1,1]:
-        pivot=Transform3D(Basis.IDENTITY,Vector3(s*1.55,0,1.50))
-        box(0,.026,0,1.35,.082,1.27,p[0],s*(-8.))
-        for k in 3:
-            box(-s*(.65+k*.076),.063-k*.022,.045,.089,.092,.60,top)
+        var prev=Vector3.ZERO
+        var bays=[4,6,5,4,4,6,4,5][i]
+        var rail=[.14,.20,.16,.18,.132,.16,.205,.18][i]
+        for j in range(bays+1):
+            var u=float(j)/bays
+            var point=flight(i,deck,gate_x,u)+Vector3(s*lerpf(start_w,end_w,u),rail,0)
+            var high=point.y if overpass else rail+.06
+            box(point.x,point.y-high*.5,point.z,.064,high,.064,p[0])
+            if j:
+                var colour=p[1] if overpass else p[2]
+                beam(prev,point,.049,colour)
+                if i in [1,7]:
+                    var drop=Vector3.DOWN*.22
+                    beam(prev+drop,point+drop,.067,p[0])
+                if i==6:
+                    beam(prev+Vector3.DOWN*.18,point,.035,p[2])
+            prev=point
+            box(point.x,point.y,point.z,.095,.054,.094,p[2])
+            if (j==0 or j==bays or (j*2==bays and i in [1,3,5])) and (t>0 or j==0):
+                column(point.x,point.y+.098,point.z,.046,.017,.14,jewel,5)
+                if i in [0,1,2,7]:
+                    column(point.x,point.y+.186,point.z,.067,.006,.076,p[3],5)
+            elif i in [3,4,5,6]:
+                column(point.x,point.y+.072,point.z,.041,.002,.125,p[2],4)
+
+func court(i,t,p,jewel):
+    # Beside the low end of the stairs. The opposite bank has space for stores.
+    var side=[-1,1,-1,1,-1,1,-1,1][i]
+    var x=[.745,.714,.731,.707,.746,.748,.764,.734][i]
+    var z=[.62,.55,.69,.58,.66,.61,.65,.62][i]
+    var n=[8,6,10,4,8,6,8,8][i]
+    pivot=Transform3D(Basis.IDENTITY,Vector3(x*side,0,z))
+    column(0,.028,0,.197,.18,.064,p[0],n)
+    column(0,.101,0,.144,.139,.111,p[1],n)
+    column(0,.161,0,.165,.164,.035,p[2],n)
+    column(0,.184,0,.139,.139,.013,"32565c" if i!=4 else "+fb6423",n)
+    match i:
+        0,6:
+            # Parish well with windlass or a hide awning over the water trough.
+            for s in [-1,1]:
+                box(.131*s,.254,0,.027,.33,.041,p[0])
+            box(0,.341,0,.355,.035,.038,p[1])
+            box(.164,.307,0,.028,.092,.032,p[0])
+            box(0,.273,0,.015,.142,.017,p[2])
+            column(0,.226,0,.035,.048,.077,p[0],6)
+            column(0,.476,0,.223,.022,.148,p[3],4 if i==0 else 7)
+        1,7:
+            # Bell flowers over a spring, or a marsh shrine with carved tusks.
+            column(0,.275,0,.061,.035,.196,p[0],6)
+            for j in 4:
+                var a=TAU*j/4.
+                var leaf=Vector3(.124*sin(a),.399,.124*cos(a))
+                beam(Vector3(0,.225,0),leaf,.038,p[3] if i==1 else p[2])
+                column(leaf.x,.443,leaf.z,.029,.008,.098,jewel if i==1 else p[4],5)
+            column(0,.391,0,.081,.013,.162,p[2] if i==1 else jewel,6)
+        2:
+            column(0,.277,0,.095,.041,.186,p[3],8)
+            for j in 10:
+                var a=TAU*j/10.
+                var b=a+TAU/10.
+                beam(Vector3(.121*sin(a),.443+.129*cos(a),0),Vector3(.121*sin(b),.443+.129*cos(b),0),.021,p[4])
+            column(0,.423,0,.036,.058,.081,jewel,6)
+            column(0,.49,0,.058,.009,.061,jewel,6)
+        3,5:
+            column(0,.305,0,.092,.067,.244,p[0],n)
+            column(0,.436,0,.075,.007,.19,jewel,n)
+            for s in [-1,1]:
+                column(s*.104,.246,0,.038,.018,.14,p[2],4)
+        4:
+            for j in 5:
+                var a=TAU*j/5.
+                column(.072*sin(a),.262,.072*cos(a),.055,.001,.171+.052*sin(2*a),jewel,5)
+            column(0,.349,0,.062,.007,.334,"+ff993e",6)
+    # A stack of supplies by the stair. Leave the street south of z=1 open.
+    pivot=Transform3D(Basis(Vector3.UP,side*.19),Vector3(-.72*side,0,.68))
+    for k in 2:
+        var u=(k-.5)*.167
+        var h=.167+.042*k
+        box(u,.5*h,0,.158,h,.143,p[1])
+        for y in [.2,.82]:
+            box(u,y*h,0,.164,.022,.152,p[0])
+        box(u,h+.015,0,.150,.026,.144,p[2])
+    if t>=2:
+        column(.035,.082,.135,.063,.071,.168,p[0],7)
+        column(.035,.17,.135,.074,.074,.022,p[2],7)
+
 func finish():
     var arrays=[]
     arrays.resize(Mesh.ARRAY_MAX)

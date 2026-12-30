@@ -4,6 +4,7 @@ shader_type spatial;
 
 uniform bool amethyst = false;
 uniform bool diamond_lead = true;
+uniform bool miniature = false;
 uniform float gain = 1.0;
 varying vec3 site;
 varying vec3 face;
@@ -116,4 +117,25 @@ void fragment() {
     EMISSION = gain * radiance;
     ROUGHNESS = .25;
     SPECULAR = .32;
+    if (miniature) {
+        vec2 span = fwidth(site.xz);
+        if (kind >= 2.0 && face.y > .98 && tint.r > .95 && tint.g < .42 && tint.b < .12) {
+            // Inferno's open crucibles have horizontal lids. Use local space
+            // for the hot seams since their height UV is constant on top.
+            float detail = 1.0 - smoothstep(.10, .38, max(span.x, span.y));
+            vec2 pool = site.xz * 7.0 + phase;
+            float ripple = sin(pool.x + 1.4 * sin(pool.y + .65 * TIME))
+                         + .72 * sin(1.7 * pool.y - .8 * pool.x - .42 * TIME);
+            float heat = mix(.42, smoothstep(.03, 1.1, abs(ripple)), detail);
+            EMISSION = mix(vec3(1.5, .34, .018), vec3(.24, .013, .003), heat);
+        } else if (kind >= 2.0) {
+            // A broad crystal fills many more pixels from above. Compress its
+            // highlights together to keep the colour and recover the facets.
+            float peak = max(EMISSION.r, max(EMISSION.g, EMISSION.b));
+            float facet = dot(face, normalize(vec3(-.72, .59, .54)));
+            EMISSION *= (.82 + .18 * facet) / (1.0 + .72 * peak);
+            ROUGHNESS = .36;
+            SPECULAR = .20;
+        }
+    }
 }

@@ -1,12 +1,12 @@
 extends RefCounted
 
 # Per corner and gate module. Radius includes all feet, supports, finials and roof overhangs.
-# Fit inside the map model's 45 occupied cells, ~400 px at 1440p. Target 300–520
-# triangles per large tower within 20k full / 10k travel for the complete map model.
+# The 45-cell town projects to ~400 px at 1440p. Reserve at most 340 extra
+# triangles per crown for seams, dormers and lamps within bake.gd's tier limits.
 const WALL = ["bfb59f","654329","d7d4cb","4d4d60","462a29","322946","72472e","748361"]
 const FOOT = ["847965","48311e","90959b","323140","271f26","211e37","4c2b1d","425949"]
 const TRIM = ["decfae","c7985d","d7ad60","777887","a55337","796095","b18350","cbb078"]
-const ROOF = ["414c66","3f6956","387975","262534","391e25","3a2c57","b78954","c69b58"]
+const ROOF = ["586276","497764","34716d","262534","391e25","483564","b78954","c69b58"]
 const LIGHT = ["+ffbe62","+ffe5a0","+94dcff","+62e6ff","+ff5221","+d398ff","+ffaf51","+56ecdc"]
 
 func tower(b, i:int, t:int, gate:bool, h:float):
@@ -20,9 +20,14 @@ func tower(b, i:int, t:int, gate:bool, h:float):
     if t == 0:
         # Fence posts carry just the seed of the later crown.
         b.column(0,.35*h,0,r*.52,r*.41,h*.70,wall,6)
+        b.column(0,.105*h,0,r*.63,r*.56,h*.21,foot,6)
+        b.column(0,.603*h,0,r*.52,r*.52,h*.08,foot,6)
         b.column(0,.69*h,0,r*.59,r*.59,h*.1,trim,6)
         if gate:
             b.column(0,.795*h,0,r*.37,r*.38,h*.14,light,6)
+            for k in 4:
+                var a = TAU*k/4.
+                b.box(.39*r*sin(a),.8*h,.39*r*cos(a),.11*r,.18*h,.11*r,foot)
         b.column(0,(.925 if gate else .87)*h,0,r*.64,.003,(.15 if gate else .26)*h,roof,6)
         return
     var e:float = [.73,.72,.76,.87,.74,.62,.72,.69][i]
@@ -74,9 +79,19 @@ func tower(b, i:int, t:int, gate:bool, h:float):
     if t==1 and not square:
         b.column(0,(e+.011)*h,0,.92*r,.90*r,.054*h,trim,n)
         b.column(0,(e+.049)*h,0,.76*r,.72*r,.037*h,foot,n)
+        # A timber watch platform inside the crenels. Give the open fort a
+        # visible floor and a hatch to distinguish it from the roofs above.
+        for k in range(-2,3):
+            var depth = [1.32,1.22,.84][absi(k)]
+            b.box(k*.23*r,(e+.068)*h,0,.214*r,.022*h,depth*r,wall if k%2 else trim)
+        b.box(0,(e+.079)*h,.11*r,.46*r,.013*h,.56*r,foot)
         for k in 5:
             var a=TAU*k/5.
-            b.column(sin(a)*.69*r,(e+.112)*h,cos(a)*.69*r,.23*r,.07*r if i in [1,4,5,6,7] else .23*r,.16*h,wall,5)
+            var spike = i in [1,4,5,6,7]
+            var x = sin(a)*.69*r
+            var z = cos(a)*.69*r
+            b.column(x,(e+.112)*h,z,.23*r,.07*r if spike else .23*r,.16*h,wall,5)
+            b.column(x,(e+.17)*h,z,(.13 if spike else .23)*r,(.071 if spike else .23)*r,.044*h,trim,5)
         return
     if square:
         b.box(0,.86*h,0,1.34*r,.056*h,1.34*r,trim)
@@ -84,6 +99,18 @@ func tower(b, i:int, t:int, gate:bool, h:float):
         for side in [-1,1]:
             for z in [-1,1]:
                 b.box(side*.51*r,.943*h,z*.51*r,.32*r,.114*h,.32*r,wall)
+                b.box(side*.50*r,.985*h,z*.50*r,.33*r,.027*h,.33*r,trim)
+                if t>=2:
+                    # Deep corbels below each corner merlon and a diagonal
+                    # slate brace on the crown pointing into the lantern.
+                    b.box(side*.512*r,.811*h,z*.512*r,.295*r,.084*h,.295*r,wall)
+                    b.beam(Vector3(side*.39*r,.92*h,z*.39*r),Vector3(side*.105*r,.906*h,z*.105*r),.117*r,trim)
+        if t==3:
+            for k in 4:
+                var a = TAU*k/4.
+                b.box(sin(a)*.573*r,.929*h,cos(a)*.573*r,.23*r,.076*h,.19*r,wall,rad_to_deg(a))
+                b.box(sin(a)*.56*r,.969*h,cos(a)*.56*r,.246*r,.021*h,.21*r,trim,rad_to_deg(a))
+            b.column(0,.92*h,0,.32*r,.24*r,.043*h,foot,8)
         if gate or t==3:
             b.column(0,.95*h,0,.22*r,.02*r,.096*h,light,4)
         return
@@ -93,18 +120,40 @@ func tower(b, i:int, t:int, gate:bool, h:float):
     match i:
         0: # Flared slate eaves with a gilt finial
             b.column(0,y+.105*rise,0,r,.68*r,.21*rise,roof,n)
-            b.column(0,y+.532*rise,0,.69*r,.047*r,.65*rise,roof,n)
+            # Overlapping courses expose a narrow shadow under each lip.
+            for j in 4:
+                var rb=.714-.163*j
+                b.column(0,y+(.289+.162*j)*rise,0,r*rb,r*(rb-.186),rise*.169,["505969","626a79","576071","5c6879"][j],n)
             b.column(0,y+.925*rise,0,.098*r,.003,.15*rise,"dbb364",6)
+            for k in (3 if t==2 else 4):
+                var a=TAU*k/(3. if t==2 else 4.)
+                var x=.646*r*sin(a)
+                var z=.646*r*cos(a)
+                b.box(x,y+.235*rise,z,.28*r,.234*rise,.27*r,trim,rad_to_deg(a))
+                b.box(x*1.22,y+.245*rise,z*1.22,.127*r,.146*rise,.038*r,foot,rad_to_deg(a))
+                b.column(x,y+.425*rise,z,.237*r,.005,.187*rise,"39475a",5)
         1: # Nested leaf canopies
             b.column(0,y+.18*rise,0,r,.39*r,.36*rise,roof,n)
             b.column(0,y+.49*rise,0,.73*r,.23*r,.39*rise,"507e64",n)
             b.column(0,y+.79*rise,0,.39*r,.006,.42*rise,roof,n)
+            # Scalloped ribs on the two skirts. The upper ribs are shorter.
+            ribs(b,7,r,y,rise,Vector2(.936,.033),Vector2(.495,.313),.061,"8e9b64")
+            ribs(b,7,r,y,rise,Vector2(.70,.337),Vector2(.31,.648),.051,"acc18a")
+            if t==3:
+                b.column(0,y+.76*rise,0,.32*r,.265*r,.067*rise,trim,7)
+                b.column(0,y+.932*rise,0,.116*r,.009,.136*rise,"e6ce81",6)
         2: # Patinated copper dome
-            b.column(0,y+.185*rise,0,.90*r,.80*r,.37*rise,roof,n)
-            b.column(0,y+.588*rise,0,.80*r,.16*r,.44*rise,"438d84",n)
+            b.column(0,y+.185*rise,0,.90*r,.816*r,.37*rise,roof,n)
+            b.column(0,y+.479*rise,0,.816*r,.637*r,.218*rise,"44857b",n)
+            b.column(0,y+.698*rise,0,.637*r,.16*r,.22*rise,"528f84",n)
             b.column(0,y+.9*rise,0,.13*r,.006,.20*rise,trim,6)
+            var count_ribs=5 if t==2 else 10
+            ribs(b,count_ribs,r,y,rise,Vector2(.905,.018),Vector2(.82,.378),.053,trim)
+            ribs(b,count_ribs,r,y,rise,Vector2(.82,.378),Vector2(.64,.595),.053,trim)
+            ribs(b,5,r,y,rise,Vector2(.64,.595),Vector2(.156,.816),.053,trim)
         4: # Braziers between raised horns
             b.column(0,y+.04*rise,0,.79*r,.71*r,.08*rise,foot,n)
+            b.column(0,y+.086*rise,0,.621*r,.555*r,.076*rise,"+c53213",n)
             b.column(0,y+.215*rise,0,.42*r,.05*r,.31*rise,light,7)
             for k in 6:
                 var a=TAU*k/6.
@@ -115,18 +164,61 @@ func tower(b, i:int, t:int, gate:bool, h:float):
             for s in [-1,1]:
                 b.beam(Vector3(.56*s*r,y,0),Vector3(.80*s*r,y+.55*rise,0),r*.23,trim)
                 b.beam(Vector3(.80*s*r,y+.55*rise,0),Vector3(.49*s*r,y+.95*rise,0),r*.145,"c47348")
+                b.box(.70*s*r,y+.30*rise,0,.30*r,.076*rise,.30*r,foot)
+                b.box(.79*s*r,y+.53*rise,0,.28*r,.082*rise,.26*r,foot)
+                if t==3:
+                    # A second pair of scythes encloses the flame.
+                    b.beam(Vector3(0,y,s*.49*r),Vector3(0,y+.3*rise,s*.76*r),.227*r,foot)
+                    b.beam(Vector3(0,y+.3*rise,s*.76*r),Vector3(0,y+.61*rise,s*.60*r),.143*r,trim)
+                    b.column(0,y+.652*rise,s*.60*r,.112*r,.003,.17*rise,"d47436",5)
+            for k in 4:
+                var a=TAU*(k+.5)/4.
+                b.column(sin(a)*r*.205,y+.32*rise,cos(a)*r*.205,.148*r,.004,.46*rise,"+ffaf34",5)
         5: # Faceted needle with smaller side spires
             b.column(0,y+.39*rise,0,.75*r,.05*r,.78*rise,roof,n)
             b.column(0,y+.89*rise,0,.125*r,.003,.22*rise,light,5)
-            if t>=2:
-                for k in 4:
-                    var a = TAU*k/4.
-                    b.column(sin(a)*.67*r,y+.223*rise,cos(a)*.67*r,.257*r,.002,.446*rise,"55426e",5)
+            ribs(b,n,r,y,rise,Vector2(.76,.01),Vector2(.07,.782),.051,"9579ba")
+            for k in 4:
+                var a = TAU*k/4.
+                var x = sin(a)*.67*r
+                var z = cos(a)*.67*r
+                var tip = .446 if t==2 else .50+.114*(k%2)
+                b.column(x,y+.5*tip*rise,z,.257*r,.002,tip*rise,"55426e",5)
+                b.column(x,y+.086*rise,z,.227*r,.20*r,.054*rise,trim,5)
+                if t==3:
+                    b.column(x,y+tip*rise,z,.066*r,.003,.113*rise,light,4)
+            b.column(0,y+.72*rise,0,.203*r,.136*r,.09*rise,trim,6)
         6: # Hide roof, bone ridge poles
             b.column(0,y+.36*rise,0,r,.23*r,.72*rise,roof,n)
+            ribs(b,n,r,y,rise,Vector2(.953,.045),Vector2(.239,.724),.074,"694029")
+            b.column(0,y+.18*rise,0,.885*r,.789*r,.105*rise,"8c4426",n)
+            b.column(0,y+.66*rise,0,.356*r,.267*r,.097*rise,foot,n)
+            # Lashed shields hang below alternating eaves.
+            for k in (3 if t==2 else 6):
+                var a=TAU*k/(3. if t==2 else 6.)+PI/6.
+                var x=sin(a)*.82*r
+                var z=cos(a)*.82*r
+                b.box(x,y-.07*h,z,.273*r,.27*r,.087*r,"9e4229",rad_to_deg(a),45.)
+                b.box(x*1.073,y-.07*h,z*1.073,.143*r,.142*r,.04*r,"ecd5a0",rad_to_deg(a),45.)
             for s in [-1,1]:
                 b.beam(Vector3(s*.61*r,y+.27*rise,0),Vector3(-s*.2*r,y+.94*rise,0),r*.085,"dcc49d")
         7: # Bell-shaped reed roofs on carved stone
             b.column(0,y+.10*rise,0,r,.67*r,.2*rise,"a88144",n)
             b.column(0,y+.45*rise,0,.69*r,.38*r,.50*rise,roof,n)
             b.column(0,y+.84*rise,0,.42*r,.009,.32*rise,roof,n)
+            b.column(0,y+.33*rise,0,.654*r,.585*r,.082*rise,"836032",n)
+            b.column(0,y+.672*rise,0,.493*r,.407*r,.115*rise,"917242",n)
+            ribs(b,n,r,y,rise,Vector2(.68,.236),Vector2(.464,.656),.065,"ecd189")
+            if t==3:
+                for s in [-1,1]:
+                    b.beam(Vector3(.63*s*r,y+.04*rise,0),Vector3(s*.87*r,y+.37*rise,0),.151*r,"dec799")
+                    b.beam(Vector3(.87*s*r,y+.37*rise,0),Vector3(s*.79*r,y+.61*rise,0),.107*r,"fff0be")
+                b.column(0,y+.837*rise,0,.266*r,.176*r,.072*rise,foot,n)
+
+# Endpoints are fractions of radius and roof rise. Follow the ridges of the
+# polygon rather than cutting across the roof's shaded faces.
+func ribs(b, n:int, r:float, y:float, rise:float, start:Vector2, finish:Vector2, size:float, tint:String):
+    for k in n:
+        var a=TAU*k/n
+        var dir=Vector3(sin(a)*r,0,cos(a)*r)
+        b.beam(dir*start.x+Vector3.UP*(y+start.y*rise),dir*finish.x+Vector3.UP*(y+finish.y*rise),r*size,tint)

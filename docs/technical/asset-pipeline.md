@@ -44,6 +44,12 @@ dotnet run --file tools/geometry-audit.cs
 
 Append `-- --check` to the Godot command to verify the saved meshes and placements without writing files.
 The bake writes 32 wall meshes with cloth and placements under `models/map-towns/`.
+`homes.gd` builds three house variants per faction directly into each settlement.
+Keep the six plots fixed through upgrades. Fit the main staff against the solid hall roof
+and check its full length against horns, flames and neighbouring towers. The approach
+follows the visit tile to its outer edge. A short taper connects to an explored, open
+road straight ahead. Check the transition on snow and lava as well as grass.
+
 Its `detail/` folder holds shared reduced props with the original vertex attributes and
 remaining distance levels. The game binds their materials from the source art. Review
 the [assembly counts](geometry.md#adventure-town-assemblies) and check the four stages

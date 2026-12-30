@@ -291,7 +291,9 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Light or dark stitching contrasts with the cloth and fades at overview distance so the colour remains clear.
 - **Adventure towns** (ADR-858). The eight playable towns show Settlement, Fort, Citadel or Castle
   according to the last fort level seen by the viewer. A faction fence gives way to stronger defences
-  around the entire town. Two of six homes become faction buildings at each upgrade. These landmarks
+  around the entire town. Give each faction its own street plan, stair profile and roof palette.
+  Keep the entry legible against the local terrain and place the tallest landmarks behind it.
+  Two of six homes become faction buildings at each upgrade. These landmarks
   suggest the town's character and do not reveal its building list. Fly the owner's colours and the
   town's arms on the hall, both rear towers and two hangings beside the recessed, open entrance.
 - **Adventure map reactions** (ADR-645). Single-model fallback towns gain courtyard details at

@@ -4,24 +4,32 @@ extends RefCounted
 # Anchor coordinates in the fitted hall's unrotated XZ plane, before placement.
 const ROOFS=[
     [[.36,-.25],[-.25,.375],[.616,.255],[.645,.267]],
-    [[0.,.66],[-.664,-.147],[-.714,-.157],[0.,-.34]],
+    [[.23,-.21],[-.664,-.147],[-.714,-.157],[0.,-.34]],
     [[-.082,-.087],[-.063,-.067],[-.067,-.071],[-.071,-.082]],
     [[.51,.31],[-.52,-.28],[0.,-.09],[0.,-.09]],
-    [[.2,-.18],[-.2,-.23],[-.09,-.23],[0.,-.24]],
+    [[.2,-.18],[-.2,-.23],[-.09,-.23],[.49,.30]],
     [[-.829,.441],[0.,-.13],[0.,-.137],[0.,-.138]],
     [[.095,.39],[.11,.29],[.83,.40],[0.,-.32]],
-    [[1.12,.03],[.94,.025],[1.,.026],[1.045,.009]]]
+    [[1.07,.03],[.90,.025],[.96,.026],[1.01,.009]]]
 var cloth=SurfaceTool.new()
 var raw_cost=0
 var bounds=[]
 func build(b,hall,i,t):
     var roof=ROOFS[i][t]
-    var anchor=hall.transform*hall.mesh.get_aabb().get_center()+hall.basis.orthonormalized()*Vector3(roof[0],0.,roof[1])
-    anchor.y=(hall.transform*hall.mesh.get_aabb()).end.y
+    var box=hall.mesh.get_aabb()
+    var u=roof[0]/[2.32,1.98,2.13,2.23][t]
+    var v=roof[1]/[1.54,1.18,1.25,1.31][t]
+    var anchor=hall.transform*(box.get_center()+box.size*Vector3(u,.5,v))
+    var seat=roof_height(hall,anchor)
+    if not is_finite(seat):
+        b.issues.append(["missing mast seat",anchor])
+        seat=anchor.y
+    var mast=anchor.y-seat+.94+.036*t
+    anchor.y=seat
     var prev=b.indices.size()
     b.pivot=Transform3D.IDENTITY
     cloth.begin(Mesh.PRIMITIVE_TRIANGLES)
-    fly(b,anchor,1.04+t*.085,.535+.023*t,.87+.036*t,.6)
+    fly(b,anchor,.94+t*.083,.48+.024*t,mast,.6,.055)
     for side in [-1,1]:
         var peak=b.turrets[side]
         fly(b,peak,.543,.299+.022*t,[1.04,.93,.825,.774][t]+(.12 if side==1 and i==1 else 0.),side*1.1)
@@ -31,9 +39,24 @@ func build(b,hall,i,t):
     raw_cost+=mesh.surface_get_array_len(0)/3
     return mesh
 
-func fly(b,base,w,h,rise,phase):
+# Fit the staff to solid roof geometry, even when a horn, flame or finial
+# stands higher than its mounting point. Only runs during the offline bake.
+func roof_height(hall,anchor):
+    var ray=hall.transform.affine_inverse()*(anchor+Vector3.UP*.1)
+    var seat=-INF
+    for s in hall.mesh.get_surface_count():
+        if hall.mesh.surface_get_material(s).resource_name in ["Ember","Glow"]:continue
+        var arrays=hall.mesh.surface_get_arrays(s)
+        var points=arrays[Mesh.ARRAY_VERTEX]
+        var faces=arrays[Mesh.ARRAY_INDEX]
+        for j in range(0,faces.size(),3):
+            var hit=Geometry3D.ray_intersects_triangle(ray,Vector3.DOWN,points[faces[j]],points[faces[j+1]],points[faces[j+2]])
+            if hit!=null:seat=maxf(seat,(hall.transform*hit).y)
+    return seat
+
+func fly(b,base,w,h,rise,phase,buried=.23):
     var top=base+Vector3.UP*rise
-    b.column(top.x,top.y-(rise+.23)*.5,top.z,.018,.012,rise+.23,"755026",5)
+    b.column(top.x,top.y-(rise+buried)*.5,top.z,.018,.012,rise+buried,"755026",5)
     b.column(top.x,top.y+.042,top.z,.035,.002,.102,"f6cf73",5)
     var grid=[]
     for v in [0.,.5,1.]:
@@ -48,8 +71,9 @@ func fly(b,base,w,h,rise,phase):
         grid.append(row)
     emit(b,grid,false)
 func hang(b,socket,t):
+    socket.origin.y+=.05
     b.pivot=socket
-    var w=[.365,.415,.46,.49][t]
+    var w=[.422,.47,.51,.54][t]
     var h=[.36,.48,.605,.71][t]
     b.box(0,0,0,w+.123,.035,.034,"c59b4e")
     b.box(0,-.014,-.079,.035,.048,.172,"806034")
@@ -60,7 +84,7 @@ func hang(b,socket,t):
         for j in 7:
             var u=j/6.
             var y=v*(1.-.235*(1.-abs(2.*u-1.)))
-            var pt=socket*Vector3((u-.5)*w,-h*y,.018+.022*sin(13.*u)+y*.031)
+            var pt=socket*Vector3((u-.5)*w,-h*y,.018+.022*sin(13.*u)+y*.124)
             row.append([pt,Vector2(u,y)])
         grid.append(row)
     emit(b,grid,true)

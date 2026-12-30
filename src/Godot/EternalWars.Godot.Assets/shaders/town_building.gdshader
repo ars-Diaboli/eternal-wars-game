@@ -9,6 +9,7 @@ uniform bool timber;
 uniform bool alloy;
 uniform bool damp;
 uniform bool miniature = false;
+uniform vec3 weathering = vec3(0.0);
 uniform float courses;
 uniform vec4 deposit : source_color;
 
@@ -119,6 +120,10 @@ void fragment() {
         float polish = (1.0 - oxide) * (1.0 - cavity);
         ALBEDO *= 1.08 + .17 * exposed + .26 * (runoff - .5);
         ALBEDO *= vec3(1.0) + vec3(.042, .015, -.035) * (2.0 * exposed - 1.0);
+        // A pale worn edge on upward faces separates stepped rooflines from
+        // one another. Keep the recesses and the shadow under each eave dark.
+        float wear = (.34 + .66 * exposed) * (1.0 - shelter) * (1.0 - wet * .68) * (1.0 - cavity);
+        ALBEDO += weathering * sqrt(max(ALBEDO, vec3(0.0))) * wear;
         ROUGHNESS = alloy ? mix(.62, .26, polish)
             : clamp(ROUGHNESS - .11 * exposed - .09 * (runoff - .5), .36, .94);
         NORMAL_MAP_DEPTH = alloy ? .42 : (timber ? .70 : .97);

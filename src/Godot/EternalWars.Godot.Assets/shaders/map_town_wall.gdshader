@@ -7,6 +7,7 @@ uniform sampler2D grain : source_color, repeat_enable, filter_linear_mipmap_anis
 uniform sampler2D relief : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform sampler2D fibres : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform sampler2D orm : repeat_enable, filter_linear_mipmap;
+uniform vec3 weathering = vec3(0.0);
 
 varying vec3 site;
 varying vec3 facing;
@@ -91,6 +92,11 @@ void fragment() {
     tint *= 1. + .20 * (runoff - .5) - .20 * wet;
     tint *= mix(vec3(1.), vec3(.52, .58, .63), foot);
     ALBEDO = paint * tint * (1. - .51 * cavity);
+    // Let the sloping caps and exposed coping pick up the same wear as the
+    // roofs inside the town. Keep the damp plinth in the surrounding soil.
+    float exposed = smoothstep(-.24, .78, face.y);
+    float wear = (.32 + .68 * exposed) * (1. - foot) * (1. - cavity) * (1. - .54 * wet);
+    ALBEDO += weathering * sqrt(max(ALBEDO, vec3(0.))) * wear;
     AO = pores.r * (1. - .44 * cavity) * (1. - .34 * foot);
     AO_LIGHT_AFFECT = .36;
     METALLIC = metal * (.62 - .43 * oxide);
@@ -106,6 +112,8 @@ void fragment() {
     vec3 tilt = to_view * (along * slope.x - down * slope.y);
     NORMAL = normalize(NORMAL + tilt * inversesqrt(max(.0001, dot(to_view[0], to_view[0]))));
     if (COLOR.a < .5) {
-        EMISSION = paint * 1.85;
+        // Let individual lantern facets remain visible through the glow.
+        float side = dot(face, normalize(vec3(-.72, .59, .54)));
+        EMISSION = paint * (.94 + .38 * side + .28 * runoff);
     }
 }

@@ -16,6 +16,7 @@ const float SPREAD = 0.1396; // 8° in radians
 #include "meadow_wind.gdshaderinc"
 
 varying float fade;
+varying vec3 plume_colour;
 
 uint mixed(uint n) {
 	n = (n ^ 61u) ^ (n >> 16u);
@@ -50,6 +51,13 @@ void vertex() {
 	float scale = mix(0.7, 1.0, next(life)) * mix(0.4, 2.6, smoothstep(0.0, 1.0, age));
 	float angle = next(life) * TAU;
 	fade = (age < 0.2 ? age / 0.2 : (1.0 - age) / 0.8) * OPACITY;
+	// Town forges supply a translucent tint. Ordinary site chimneys still pass opaque white.
+	plume_colour = COLOUR;
+	if (COLOR.a < 1.0) {
+		plume_colour = COLOR.rgb;
+		scale *= mix(0.78, 0.54, age);
+		fade *= COLOR.a * (1.0 - smoothstep(0.55, 1.0, age));
+	}
 
 	float t = age * LIFETIME;
 	float slowing = min(t, speed / damping); // the damping stops the rise, then only the wind carries it
@@ -66,6 +74,6 @@ void vertex() {
 
 void fragment() {
 	float r = length(UV - 0.5) * 2.0;
-	ALBEDO = COLOUR;
+	ALBEDO = plume_colour;
 	ALPHA = (1.0 - clamp(r, 0.0, 1.0)) * fade * clear_background(SCREEN_UV, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 }

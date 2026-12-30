@@ -13,7 +13,6 @@ internal sealed class MapTownModels(SceneryModels scenery)
     private readonly Dictionary<(string Key, string Finish), Mesh> _parts = [];
     private readonly Dictionary<(string Town, string Finish), ShaderMaterial> _materials = [];
     private readonly Surfaces? _surfaces = Surfaces.Load();
-    private ShaderMaterial? _wall;
 
     public static bool IsFlag(Mesh mesh) => mesh.ResourceName == "town_standards";
 
@@ -35,7 +34,9 @@ internal sealed class MapTownModels(SceneryModels scenery)
         using var placements = wall.GetMeta("placements").AsGodotDictionary();
         var border = wall.GetMeta("border").AsStringArray();
         var cloth = wall.GetMeta("flags").As<ArrayMesh>();
-        wall.SurfaceSetMaterial(0, _wall ??= Wall(_surfaces));
+        if (!_materials.TryGetValue((faction, "Wall"), out var masonry))
+            _materials[(faction, "Wall")] = masonry = Wall(_surfaces, faction);
+        wall.SurfaceSetMaterial(0, masonry);
         cloth.ResourceName = "town_standards";
         List<(Mesh, Transform3D)> parts = [(wall, Transform3D.Identity), (cloth, Transform3D.Identity)];
         foreach (var (source, positions) in placements)
@@ -72,6 +73,7 @@ internal sealed class MapTownModels(SceneryModels scenery)
                 if (!_materials.TryGetValue((faction, name), out var finish))
                 {
                     finish = name is "Glow" or "Ember" ? TownFinishes.Light(faction) : Architecture(source, faction, surfaces);
+                    finish.SetShaderParameter("miniature", true);
                     _materials[(faction, name)] = finish;
                 }
                 mesh.SurfaceSetMaterial(i, finish);
@@ -88,9 +90,8 @@ internal sealed class MapTownModels(SceneryModels scenery)
     private Mesh? Prop(string key, string faction, bool border)
     {
         var name = key.GetFile();
-        var house = name.StartsWith("building_", StringComparison.Ordinal);
         var beech = faction == TownIds.Sylvan && name.StartsWith("tree_", StringComparison.Ordinal);
-        var paint = house || beech ? faction : "";
+        var paint = beech ? faction : "";
         if (_parts.TryGetValue((key, paint), out var cached)) return cached;
         var folder = key.StartsWith("nature/", StringComparison.Ordinal) ? SceneryModels.NatureFolder : SceneryModels.Folder;
         if (scenery.Load(folder, name, 0) is not { } source) return null;
@@ -104,23 +105,10 @@ internal sealed class MapTownModels(SceneryModels scenery)
         for (var i = 0; i < mesh.GetSurfaceCount(); i++)
         {
             var material = source.Material ?? original.SurfaceGetMaterial(i);
-            if ((house || beech) && material is BaseMaterial3D basePaint)
+            if (beech && material is BaseMaterial3D basePaint)
             {
                 var copy = (BaseMaterial3D)basePaint.Duplicate();
-                if (house)
-                {
-                    // Retain the house's own tiered texture atlas. Roof tiles
-                    // and plaster need to read at the same angle as the keep.
-                    copy.TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic;
-                    copy.NormalScale = 1.12f;
-                    copy.Roughness = .86f;
-                }
-                copy.AlbedoColor = new Color(beech ? "719447" : faction switch
-                {
-                    TownIds.Sylvan => "c8d9a5", TownIds.Academy => "eef0ff", TownIds.Necropolis => "c8cee4",
-                    TownIds.Inferno => "ffb58f", TownIds.Dungeon => "c5b2fc", TownIds.Stronghold => "f9c38b",
-                    TownIds.SwampBestiary => "cfdcb6", _ => "ebdbc3",
-                });
+                copy.AlbedoColor = new Color("719447");
                 material = copy;
             }
             mesh.SurfaceSetMaterial(i, material);
@@ -153,10 +141,23 @@ internal sealed class MapTownModels(SceneryModels scenery)
         return ImageTexture.CreateFromImage(image);
     }
 
+    // At travel scale separate the exposed stone, roofs and timber from the
+    // matching terrain. Leave Haven limestone and Academy snow at full contrast.
+    private static Vector3 Weathering(string faction) => faction switch
+    {
+        TownIds.Dungeon => new(.19f, .16f, .28f),
+        TownIds.Necropolis => new(.16f, .19f, .22f),
+        TownIds.Inferno => new(.19f, .15f, .17f),
+        TownIds.Sylvan => new(.07f, .12f, .15f),
+        TownIds.SwampBestiary => new(.14f, .10f, .07f),
+        TownIds.Stronghold => new(.16f, .11f, .08f),
+        _ => Vector3.Zero,
+    };
+
     private static ShaderMaterial Architecture(StandardMaterial3D source, string faction, Surfaces surfaces)
     {
         var material = TownFinishes.Create(source, faction);
-        material.SetShaderParameter("miniature", true);
+        material.SetShaderParameter("weathering", Weathering(faction));
         var wood = source.ResourceName == "Timber";
         material.SetShaderParameter("paint", wood ? surfaces.Wood : surfaces.Stone);
         material.SetShaderParameter("relief", wood ? surfaces.Fibres : surfaces.Normal);
@@ -164,9 +165,10 @@ internal sealed class MapTownModels(SceneryModels scenery)
         return material;
     }
 
-    private static ShaderMaterial Wall(Surfaces surfaces)
+    private static ShaderMaterial Wall(Surfaces surfaces, string faction)
     {
         var stone = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/map_town_wall.gdshader") };
+        stone.SetShaderParameter("weathering", Weathering(faction));
         stone.SetShaderParameter("finish", surfaces.Stone);
         stone.SetShaderParameter("grain", surfaces.Wood);
         stone.SetShaderParameter("fibres", surfaces.Fibres);

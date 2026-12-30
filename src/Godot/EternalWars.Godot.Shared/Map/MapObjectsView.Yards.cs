@@ -159,6 +159,11 @@ public partial class MapObjectsView
                     continue;
                 }
 
+                if (MapTownDraw.Supports(yard.Owner))
+                {
+                    owner._scenery.Towns.JoinRoad(yard.Owner, yard.Place, owner._context, owner._objectsAt, owner._regions, yard.Pieces);
+                }
+
                 var layout = new HamletYard(owner._context, owner._objectsAt, yard.Owner, yard.Place);
                 foreach (var part in layout.Draw())
                 {

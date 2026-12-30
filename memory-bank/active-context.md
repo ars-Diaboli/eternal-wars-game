@@ -6,7 +6,7 @@
 
 - [Object shadow detail](../docs/technical/geometry.md#object-shadow-detail) (ADR-859). Recheck both bands at five sun angles after mesh edits. Compare the dense route on lower-end hardware.
 
-- [Adventure town exteriors](../docs/technical/asset-pipeline.md#roadside-services-and-town-exteriors) (ADR-858). Rebake after changing a shared building's bounds or a prop's imported levels. Check the gate on slopes, flags at travel zoom and fort upgrades through refog.
+- [Adventure town exteriors](../docs/technical/asset-pipeline.md#roadside-services-and-town-exteriors) (ADR-858). Rebake after changing a shared building's bounds or a prop's imported levels. Check the gate on slopes, road joins at both zoom limits, roof flags and fort upgrades through refog.
 
 - [Town landscapes](../docs/technical/content-authoring.md#town-layouts) (ADR-828, ADR-830, ADR-832). After moving a plot, check entrances at both camera limits and the alternate dwelling choices. Recheck the Bestiary waterline and the Dungeon skyline after terrain edits.
 

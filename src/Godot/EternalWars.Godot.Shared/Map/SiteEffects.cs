@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
+using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared.Towns;
 using Godot;
 
@@ -22,10 +23,12 @@ internal sealed partial class SiteEffects(Texture2D? mask, Func<Mesh, Vector3, C
         return finish;
     }
 
-    public (CellBatch Batch, int Slot) Smoke(Vector3 at)
+    public (CellBatch Batch, int Slot) Smoke(Vector3 at) => Smoke(at, Colors.White);
+
+    private (CellBatch Batch, int Slot) Smoke(Vector3 at, Color plume)
     {
         var smoke = _smoke ??= LastingEffects.SmokeMesh(mask);
-        return batch(smoke, at).Add(new Transform3D(Basis.Identity, at), Colors.White);
+        return batch(smoke, at).Add(new Transform3D(Basis.Identity, at), plume);
     }
 
     // Share the object's lifetime, draw layer and exact placement, including the fallback art and snow.
@@ -63,8 +66,16 @@ internal sealed partial class SiteEffects(Texture2D? mask, Func<Mesh, Vector3, C
         }
 
         if (forge is not { } smithy) return;
+        // Linear smoke colour and opacity multiplier. Closely spaced stacks overlap as they drift.
+        var plume = faction switch
+        {
+            TownIds.Inferno => new Color(.15f, .11f, .09f, .32f),
+            TownIds.Dungeon => new Color(.16f, .14f, .21f, .36f),
+            TownIds.Necropolis => new Color(.17f, .19f, .21f, .38f),
+            _ => new Color(.31f, .29f, .26f, .46f)
+        };
         foreach (var outlet in TownAir.ForgeStacks(faction))
-            cells.Add(Smoke(smithy * outlet));
+            cells.Add(Smoke(smithy * outlet, plume));
     }
 
     private (CellBatch Batch, int Slot) Light(SiteLight light, Basis basis, Vector3 at)
