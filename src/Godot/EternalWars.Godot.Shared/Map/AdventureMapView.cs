@@ -220,9 +220,10 @@ public partial class AdventureMapView : Node3D
         var rivers = new Node3D { Name = "Rivers" };
         AddChild(roads);
         AddChild(rivers);
-        _roads = new PathStrips(roads, map, level, rivers: false, RoadWidth, RoadLift, RoadPriority, _chunkTiles, _bed, _roadBed, ObjectGround.Tracks, first);
+        var pathTiles = PathRegions.Tiles(_chunkTiles);
+        _roads = new PathStrips(roads, map, level, rivers: false, RoadWidth, RoadLift, RoadPriority, pathTiles, _bed, _roadBed, ObjectGround.Tracks, first);
         ObjectGround.Roads = _roads;
-        _rivers = new PathStrips(rivers, map, level, rivers: true, RiverWidth, RiverLift, RiverPriority, _chunkTiles, _bed, _roadBed, first: first);
+        _rivers = new PathStrips(rivers, map, level, rivers: true, RiverWidth, RiverLift, RiverPriority, pathTiles, _bed, _roadBed, first: first);
 
         // The editor's layers (ADR-262): the ground, the roads and the rivers each hide.
         void ShowLayers()
@@ -491,17 +492,20 @@ public partial class AdventureMapView : Node3D
     private void RebuildChunks(IReadOnlyList<(int X, int Y)> chunks, (int Left, int Top, int Right, int Bottom)? moved = null,
         CornerArea? reshape = null)
     {
-        _roads?.BuildMissing(chunks);
-        _rivers?.BuildMissing(chunks);
         var map = _map!;
+        // Initial terrain can build before the strips exist. Later work uses the same
+        // path squares for both layers, including river flow changes after reshaping.
+        var paths = _roads is null ? Array.Empty<(int, int)>() : PathRegions.FromGround(chunks, _chunkTiles, map.Width, map.Height);
+        _roads?.BuildMissing(paths);
+        _rivers?.BuildMissing(paths);
         List<PathStrips.StripChunk> strips = [];
         var redirected = false;
         if (reshape is { } reach)
         {
-            _roads!.PrepareReground(chunks, reach, strips);
+            _roads!.PrepareReground(paths, reach, strips);
             // A new outlet can reverse the current well outside the edited area.
             redirected = _bed.Layout.Nodes.Any(p => reach.Contains(p.X, p.Y)) && _bed.Redirect(map, _level);
-            if (!redirected) _rivers!.PrepareReground(chunks, reach, strips);
+            if (!redirected) _rivers!.PrepareReground(paths, reach, strips);
         }
 
         if (chunks.Count > 0) ShownRelief.Corners(map, _level); // publish the shared heights before the workers fan out
@@ -534,7 +538,7 @@ public partial class AdventureMapView : Node3D
 
         UpdateContact(chunks);
         foreach (var strip in strips) strip.Apply();
-        if (redirected) _rivers!.RefreshChunks([.. chunks]);
+        if (redirected) _rivers!.RefreshChunks([.. paths]);
     }
 
     /// <summary>

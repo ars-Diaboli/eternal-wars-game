@@ -8,7 +8,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// The roads and rivers of one level (ADR-428, ADR-572). Roads use world-space materials on the
 /// smooth centre line (ADR-482). Their joints and ribbons use the same bend and stone pattern.
 /// Rivers use the same spline ribbons with a broader meander and flowing materials (ADR-598).
-/// The pieces lie on the ground's surface. The meshes are built per square of the ground's chunks (<see cref="MapViewContext.GroundChunkTiles"/>),
+/// The pieces lie on the ground's surface. Each terrain chunk contains one or more drawing squares (ADR-854),
 /// and a change rebuilds only the squares it reaches. Without a kind's texture the strip is its flat <see cref="Palette"/> colour.
 /// </summary>
 internal sealed partial class PathStrips

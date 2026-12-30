@@ -450,6 +450,11 @@ copies. A dirty batch with holes uploads a packed prefix of live transforms and 
 slots stay stable for undo and later changes. Empty batches remain available for reuse with rendering
 disabled.
 
+Draw roads and rivers in 16 × 16 tile sections at every game zoom (ADR-854).
+Each 32 × 32 terrain chunk updates its four sections together, clipped at map edges.
+The editor keeps its 8 × 8 terrain and strip grid. Grouping changes neither the
+curves nor the spacing of samples along a bank or a crossing.
+
 Ground cover keeps 16 × 16 tile chunks for placement, model selection and edits. Below
 12 m in play, draw grass and other ground cover in 8 × 8 tile groups within each chunk
 (ADR-853). A model confined to one quadrant can share its original draw. Both sizes use

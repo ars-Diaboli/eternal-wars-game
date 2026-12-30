@@ -81,6 +81,7 @@
 | [850](#adr-850-batch-adventure-ruins-and-craters-in-eight-tile-regions-2026-12-30) | Batch adventure ruins and craters in eight-tile regions (2026-12-30) | implemented |
 | [851](#adr-851-batch-resource-piles-and-treasure-chests-in-eight-tile-regions-2026-12-30) | Batch resource piles and treasure chests in eight-tile regions (2026-12-30) | implemented |
 | [853](#adr-853-split-ground-cover-into-smaller-groups-only-at-close-zoom-2026-12-30) | Split ground cover into smaller groups only at close zoom (2026-12-30) | implemented |
+| [854](#adr-854-draw-roads-and-rivers-in-sixteen-tile-sections-2026-12-30) | Draw roads and rivers in sixteen-tile sections (2026-12-30) | implemented |
 
 ### ADR-453: Code health Phase 4: the question card by one builder per decision with Core's words; the object panel's refusals and texts from Core (ADR-170, ADR-438, 2026-11-30)
 **Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S7, part). Two buttons follow their command's refusal
@@ -1047,3 +1048,16 @@ per view for six extra draws. At 28 m, the gain fell to about 3,100 for 47 extra
 Prepare both groups on chunk edits and switch their visibility on camera changes.
 Keep the density rules of ADR-665 and the placement grid of ADR-625. The extra buffers
 trade memory for avoiding regeneration on zoom.
+
+### ADR-854: Draw roads and rivers in sixteen-tile sections (2026-12-30)
+
+**Status**: implemented
+
+Supersede the in-game section size of ADR-428.
+Use smaller [drawing sections](../../docs/technical/geometry.md#spatial-groups) for
+the strips of ADR-482 and ADR-598 so a visible bend submits less off-screen geometry.
+In 16 travel views on Eight Kingdoms the trial saved about 30,600 triangles for
+3.4 extra draws per view. Eight-tile sections saved another 11,000 for 11.1 more
+draws, rising to 30.9 more draws at wide zoom. Keep the terrain grid and expand
+its deferred builds and edit notifications to the corresponding strip sections.
+Direct path edits already use strip coordinates.

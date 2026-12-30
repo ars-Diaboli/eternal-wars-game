@@ -189,6 +189,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Simplify [gentle ground](../docs/technical/geometry.md#ground-terrain) within 10 mm while preserving shared edges (ADR-849).
 - [x] Group [scenery ruins and craters](../docs/technical/geometry.md#spatial-groups) in 8 × 8 tile regions at all zoom levels (ADR-850).
 - [x] Use 8 × 8 tile groups for fitted [resource piles and treasure chests](../docs/technical/geometry.md#spatial-groups) in play (ADR-851).
+- [x] Draw [roads and rivers](../docs/technical/geometry.md#spatial-groups) in smaller sections at every game zoom (ADR-854).
 - [x] Split [ground-cover draws](../docs/technical/geometry.md#spatial-groups) at close zoom while keeping the original planting grid (ADR-853).
 - [x] Set [per-step triangle targets](../docs/technical/geometry.md#lod-targets-for-future-models) for adventure map model briefs and reviews (ADR-836).
 - [x] Apply [reviewed living tree reductions](../docs/technical/geometry.md#regenerate-the-catalog-buffers) to 49 species and retain the other four (ADR-837).
