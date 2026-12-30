@@ -45,6 +45,10 @@ zoom allow up to 10,000 triangles, including weapons, mounts and wings.
 [The reducer](guard_mesh.mjs) collapses edges to original vertex samples.
 It gives extra weight to faces, hands, weapons, fangs and heraldry and retains
 the original two-joint skin weights and both paint channels.
+Give narrow attachments such as chains and weapon grips extra weight in
+both passes. Keep the end rings on skeletal wing fingers. On the Medusa
+guards, retain both bowstring segments and widen their cross sections
+around the existing nock and bow tips.
 The authoring limits above apply to the fitted sculpture. Export the guard draft
 from that sculpture before reducing combat geometry. The final pass on each
 mesh keeps at most 70% of its input triangles. It protects ground contact patches
@@ -59,8 +63,11 @@ the [human](portrait_human.py), [fantasy humanoid](portrait_kindred.py)
 or [animal](portrait_fauna.py) landmarks to shape the face. Measure the eye
 line relative to the skull pivot, including any tilt. Keep the same units
 as the workshop, with +X forward and +Y up. The pass transports smooth
-normals and bakes short-range occlusion into the existing paint. It keeps
-the original index order, UVs, weights, bind transforms and motion tracks.
+normals and bakes short-range occlusion into the existing paint. The
+[clearance pass](clearance.py) fits the riders’ armour and the Dire Wolf’s
+collar, and blends the Footman, Marksman and Priest hems toward each
+advancing thigh. Preserve index order, UVs, bind transforms and animation
+tracks. Check both stride extremes from the front and side.
 
 Use the full generator when editing anatomy. The `--guards-only` command
 derives its mesh directly from the finished combat skin. Neither that

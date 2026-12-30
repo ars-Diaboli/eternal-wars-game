@@ -161,11 +161,25 @@ def reduce_skin(source, tier):
     if not np.array_equal(np.unique(joints[weights > 0]), np.unique(joints[keep][weights[keep] > 0])):
         raise ValueError(f'{source}: reduction lost an animated joint')
 
+    # Give the guards' subpixel bowstrings a readable width. Expand each
+    # ring about its own centre without moving the nock or either bow tip.
+    positions = values(attrs['POSITION'])[keep]
+    if tier == 'map' and scene['nodes'][0]['name'] in ('medusa', 'putrid-medusa'):
+        names = [scene['nodes'][j]['name'] for j in scene['skins'][0]['joints']]
+        string = np.isin(joints[keep, 0], [names.index('Bow_C'), names.index('Nock_C')])
+        string &= np.abs(finishes[keep]) % 32 == 0
+        rings = positions[:, 1] / (scene['nodes'][1]['translation'][1] / .39)
+        for ring in (rings < .5, (rings >= .5) & (rings <= .9), rings > .9):
+            part = string & ring
+            positions[part] += positions[part] - positions[part].mean(axis=0)
+
     # Preserve accessor order, bind matrices, sampler inputs and outputs.
     buf = Buffer()
     for i, acc in enumerate(scene['accessors']):
         if i == primitive['indices']:
             buf.store(compact, '<u2' if len(keep) < 65536 else '<u4')
+        elif i == attrs['POSITION']:
+            buf.store(positions, bounds=True)
         elif i in attrs.values():
             buf.store(values(i)[keep], 'u1' if i == attrs['JOINTS_0'] else '<f4', bounds='min' in acc)
         else:

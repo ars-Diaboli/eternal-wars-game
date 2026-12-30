@@ -31,9 +31,48 @@ const count = xyz.length / 3;
 const style = i => Math.abs(field[2*i]) % 32;
 const skeletalDragon = tier === 'map' && ['bone-dragon', 'ghost-dragon'].includes(scene.meshes[0].name);
 
+// A small absolute error can erase the entire connection between two larger
+// shapes. Increase its local scale in both guard passes, before it vanishes.
+function attachmentScale(name, kind, paint, span) {
+    switch (name) {
+        case 'priest':
+            if (kind === 'Censer') return span < .032 ? 6 : 1.6;
+            break;
+        case 'efreet': case 'gnoll':
+            if (kind === 'Censer') return 3.5;
+            break;
+        case 'naga-queen':
+            if (kind === 'Sword') return 2;
+            break;
+        case 'bone-dragon': case 'lich-dragon':
+            if (kind === 'Primary' && paint === 8 && span > .55) return 2.45;
+            if (kind === 'Hoof' || kind === 'Toe') return 2;
+            break;
+        case 'cerberus': case 'devil':
+            if (kind === 'Tail') return 3;
+            break;
+        case 'medusa': case 'putrid-medusa':
+            if (kind === 'Body' && paint === 6) return 4;
+            if (kind === 'Nock') return 1.8;
+            break;
+        case 'dark-raider': case 'grim-raider':
+            if (kind === 'Lance') return 2.4;
+            break;
+        case 'shaman': case 'witch-doctor':
+            if (kind === 'Relic' && paint === 7) return 9;
+            if (kind === 'Relic') return 2.2;
+            break;
+        case 'jungle-horror':
+            if (kind === 'Body' && span > .12) return 1.35;
+            if (kind === 'Tail' && span > .4) return 2;
+            break;
+    }
+    return 1;
+}
+
 // Score each connected piece in its own scale. Emphasise eyes, fangs,
 // hands, weapons and heraldry without changing the exported positions.
-function metricPositions() {
+function metricPositions(lock) {
     const parent = meshopt.generatePositionRemap(xyz, 3);
     function root(i) {
         while (parent[i] !== i) {
@@ -74,7 +113,23 @@ function metricPositions() {
             if (kind === 'Primary') scale = small ? 5 : 2;
             if (head) scale *= .75;
         }
+        if (tier !== 'combat')
+            scale = Math.max(scale, attachmentScale(scene.meshes[0].name, kind, paint, span[j]/metre));
         size[j] = Math.max(size[j], scale);
+    }
+    // Keep an actual end ring where each thin finger meets its separate
+    // claw. Weight alone can leave a short gap on the far side of the wing.
+    if (tier === 'map' && ['bone-dragon', 'lich-dragon'].includes(scene.meshes[0].name)) {
+        const distal = new Float32Array(count).fill(Infinity);
+        for (let i = 0; i < count; ++i) {
+            const j = root(i);
+            if (names[joint[4*i]] === 'Primary' && style(i) === 8 && span[j] > .55*metre)
+                distal[j] = Math.min(distal[j], xyz[3*i]);
+        }
+        for (let i = 0; i < count; ++i) {
+            const x = distal[root(i)];
+            if (Number.isFinite(x) && xyz[3*i] < x + .008*metre) lock[i] = 1;
+        }
     }
     const metric = xyz.slice();
     for (let i = 0; i < count; i++) {
@@ -158,7 +213,12 @@ function reduce() {
     }
     if (tier === 'combat') protectContacts(lock);
     const goal = tier === 'draft' ? Math.min(9950, faces.length / 3) : Math.floor(faces.length * 7 / 30);
-    const metric = metricPositions();
+    const metric = metricPositions(lock);
+    if (tier !== 'combat' && ['medusa', 'putrid-medusa'].includes(scene.meshes[0].name)) {
+        const string = scene.skins[0].joints.map(j => /^(Nock|Bow)_/.test(scene.nodes[j].name));
+        for (let i = 0; i < count; ++i)
+            if (string[joint[4*i]] && style(i) === 0) lock[i] = 1;
+    }
     const collapse = flags => meshopt.simplifyWithAttributes(faces, metric, 3, data, penalty.length,
         penalty, lock, goal * 3, 1, flags)[0];
     let result = collapse(['RegularizeLight']);

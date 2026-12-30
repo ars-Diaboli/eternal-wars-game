@@ -254,10 +254,11 @@ def relief(xyz, normals, faces, finish, color):
 
 
 def sculpt(data):
-    """Finish each reduced mesh once. Preserve all skin and motion streams."""
+    """Finish each reduced mesh once. Keep the rig and motion tracks intact."""
     import json
     from struct import unpack_from
     from glb import Buffer
+    import clearance
     import portrait_fauna
     import portrait_human
     import portrait_kindred
@@ -310,6 +311,17 @@ def sculpt(data):
     points[:] = xyz*scale
     rotate_normals(start,points.astype(float)/scale,normal,faces)
     relief(xyz,normal,faces,uv[:,0],color)
+    # Fit the seams against the final rounded positions. Only the loose
+    # hems need a second, leg-driven influence during the stride.
+    if name in ('footman', 'marksman', 'priest', 'pegasus', 'silver-pegasus', 'dire-wolf'):
+        start = points.astype(float)/scale
+        xyz = start.copy()
+        if name in ('footman', 'marksman', 'priest'):
+            clearance.hems(name, xyz, bones, joints, weights, uv)
+        else:
+            clearance.collars(name, xyz, bones, joints, uv, color)
+        points[:] = xyz*scale
+        rotate_normals(start, points.astype(float)/scale, normal, faces)
     np.clip(color,0.,1.,out=color)
     if not all(np.isfinite(s).all() for s in (points,normal,color)):
         raise ValueError(f'{name} has non-finite sculpt data')

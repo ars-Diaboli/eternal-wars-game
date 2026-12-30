@@ -911,10 +911,10 @@ def arm(m, upper, lower, wrist, a, elbow, hand, s, hide, w, bracer):
         for j in range(4):
             t = .293+.126*j
             for sign in SIDES:
-                a = strap(t,.21*sign)
-                b = strap(t+.106,-.21*sign)
-                trail(m,lower,[(a,.036*w,TAR),(.5*(a+b)+.059*w*norm,.044*w,CORD),
-                               (b,.038*w,'8b6744')],LEATHER,7,2,axis)
+                start = strap(t,.21*sign)
+                end = strap(t+.106,-.21*sign)
+                trail(m,lower,[(start,.036*w,TAR),(.5*(start+end)+.059*w*norm,.044*w,CORD),
+                               (end,.038*w,'8b6744')],LEATHER,7,2,axis)
     if name in ('hobgoblin','orc-berserker','ogre-mage','troll'):
         for i in range(3):
             p = a+(.11+.059*i)*(elbow-a)+w*(1.15*s*Z+.52*X)
