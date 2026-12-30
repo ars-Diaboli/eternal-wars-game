@@ -99,6 +99,19 @@ internal static class TerrainSplat
 
     private static Layers? _layers;
 
+    // Sample the same mip chains as the ground, including when a map object's base
+    // uses only a pair of materials. Zero in the terrain tables means no layer.
+    internal static void BindCourt(ShaderMaterial material)
+    {
+        var layers = _layers ??= BuildLayers();
+        material.SetShaderParameter("albedo_layers", layers.Textures);
+        material.SetShaderParameter("detail_layers", layers.Details);
+        material.SetShaderParameter("stone", Slots(TerrainType.RockyGround));
+        material.SetShaderParameter("earth", Slots(TerrainType.Dirt));
+
+        Vector2I Slots(TerrainType type) => new(layers.LayerOf[(int)type] - 1, layers.DetailOf[(int)type] - 1);
+    }
+
     /// <summary>Each terrain's flat palette colour, which another level's ground mixes in where this level is ghosted through it (ADR-287).</summary>
     private static readonly Color[] GhostColours = [.. Enumerable.Range(0, MaxTerrains)
         .Select(i => Enum.IsDefined((TerrainType)i) ? Palette.ForTerrain((TerrainType)i) : Colors.Magenta)];

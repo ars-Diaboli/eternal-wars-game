@@ -50,6 +50,13 @@ the [assembly counts](geometry.md#adventure-town-assemblies) and check the four 
 in play at 2560 × 1440. Compare with the same view using the original props, especially
 the snow ledges and tree line. Check both player and neutral flags on the editor map.
 
+The map view filters the four workshop textures once for all eight factions. Timber
+relief follows the grain. Keep the larger tile and masonry courses in the building
+shader's `miniature` branch so the full town screen retains its own scale. Wall
+facets project their own texture axes. Courtyards use the terrain arrays for dirt
+and rocky ground. Check paving, cloth trim and slate in motion at travel zoom and
+inspect the diagonal foundation faces at close range.
+
 Use `tools/site-models.py` with `--group roadside` for the [shared tavern and marketplace](../../tools/site_roadside.py),
 `--group towns` for [ten fallback exteriors](../../tools/site_towns.py) and `--group lodges` for ten dwellings.
 Compare each skyline with [the faction paintings](../content/faction-art.md). Keep the 7 × 7 town

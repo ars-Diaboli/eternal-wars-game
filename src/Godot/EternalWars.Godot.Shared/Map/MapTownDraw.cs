@@ -129,8 +129,7 @@ internal sealed class MapTownDraw(SceneryModels scenery)
         }
 
         var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/map_town_ground.gdshader") };
-        material.SetShaderParameter("stone", GD.Load<Texture2D>("res://shared/textures/terrain/rocky_ground.png"));
-        material.SetShaderParameter("earth", GD.Load<Texture2D>("res://shared/textures/terrain/dirt.png"));
+        TerrainSplat.BindCourt(material);
         tool.SetMaterial(material);
         var mesh = tool.Commit();
         mesh.ResourceName = "town_courtyard";

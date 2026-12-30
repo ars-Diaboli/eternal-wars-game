@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Towns;
+using EternalWars.Godot.Shared.Art;
 using EternalWars.Godot.Shared.Towns;
 using Godot;
 
@@ -11,7 +12,8 @@ internal sealed class MapTownModels(SceneryModels scenery)
     private readonly Dictionary<(string Town, int Tier), SceneryModel?> _models = [];
     private readonly Dictionary<(string Key, string Finish), Mesh> _parts = [];
     private readonly Dictionary<(string Town, string Finish), ShaderMaterial> _materials = [];
-    private ShaderMaterial? _stone;
+    private readonly Surfaces? _surfaces = Surfaces.Load();
+    private ShaderMaterial? _wall;
 
     public static bool IsFlag(Mesh mesh) => mesh.ResourceName == "town_standards";
 
@@ -23,6 +25,7 @@ internal sealed class MapTownModels(SceneryModels scenery)
 
     private SceneryModel? Assemble(string faction, int tier)
     {
+        if (_surfaces is null) return null;
         var path = $"{Folder}{faction}_{tier}.res";
         if (!ResourceLoader.Exists(path)) return null;
         // The layout is a wall mesh with a small cloth mesh and placements keyed by
@@ -32,14 +35,14 @@ internal sealed class MapTownModels(SceneryModels scenery)
         using var placements = wall.GetMeta("placements").AsGodotDictionary();
         var border = wall.GetMeta("border").AsStringArray();
         var cloth = wall.GetMeta("flags").As<ArrayMesh>();
-        wall.SurfaceSetMaterial(0, _stone ??= Stone());
+        wall.SurfaceSetMaterial(0, _wall ??= Wall(_surfaces));
         cloth.ResourceName = "town_standards";
         List<(Mesh, Transform3D)> parts = [(wall, Transform3D.Identity), (cloth, Transform3D.Identity)];
         foreach (var (source, positions) in placements)
         {
             var key = source.AsString();
             var mesh = key.StartsWith("towns/", StringComparison.Ordinal)
-                ? Building(key, faction)
+                ? Building(key, faction, _surfaces)
                 : Prop(key, faction, border.Contains(key));
             if (mesh is null) return null;
             using var transforms = positions.AsGodotArray();
@@ -49,7 +52,7 @@ internal sealed class MapTownModels(SceneryModels scenery)
         return new SceneryModel(parts);
     }
 
-    private Mesh? Building(string key, string faction)
+    private Mesh? Building(string key, string faction, Surfaces surfaces)
     {
         if (_parts.TryGetValue((key, faction), out var cached)) return cached;
         using var packed = GD.Load<PackedScene>($"res://shared/models/{key}.glb");
@@ -68,7 +71,7 @@ internal sealed class MapTownModels(SceneryModels scenery)
                 var name = source.ResourceName;
                 if (!_materials.TryGetValue((faction, name), out var finish))
                 {
-                    finish = name is "Glow" or "Ember" ? TownFinishes.Light(faction) : TownFinishes.Create(source, faction);
+                    finish = name is "Glow" or "Ember" ? TownFinishes.Light(faction) : Architecture(source, faction, surfaces);
                     _materials[(faction, name)] = finish;
                 }
                 mesh.SurfaceSetMaterial(i, finish);
@@ -104,6 +107,14 @@ internal sealed class MapTownModels(SceneryModels scenery)
             if ((house || beech) && material is BaseMaterial3D basePaint)
             {
                 var copy = (BaseMaterial3D)basePaint.Duplicate();
+                if (house)
+                {
+                    // Retain the house's own tiered texture atlas. Roof tiles
+                    // and plaster need to read at the same angle as the keep.
+                    copy.TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic;
+                    copy.NormalScale = 1.12f;
+                    copy.Roughness = .86f;
+                }
                 copy.AlbedoColor = new Color(beech ? "719447" : faction switch
                 {
                     TownIds.Sylvan => "c8d9a5", TownIds.Academy => "eef0ff", TownIds.Necropolis => "c8cee4",
@@ -118,10 +129,49 @@ internal sealed class MapTownModels(SceneryModels scenery)
         return _parts[(key, paint)] = mesh;
     }
 
-    private static ShaderMaterial Stone()
+    private sealed record Surfaces(Texture2D Stone, Texture2D Wood, Texture2D Fibres, Texture2D Normal, Texture2D Orm)
+    {
+        public static Surfaces? Load() =>
+            Filtered("stone") is { } stone && Filtered("grain") is { } wood &&
+            Filtered("grain", woodRelief: true) is { } fibres &&
+            Filtered("normal") is { } normal && Filtered("orm") is { } orm
+                ? new(stone, wood, fibres, normal, orm) : null;
+    }
+
+    // The four 256 px workshop maps have no mip chain. Filter once per map view
+    // for the small projected buildings without changing the shared imports.
+    private static ImageTexture? Filtered(string channel, bool woodRelief = false)
+    {
+        var path = $"res://shared/models/objects/textures/object_quarry_{channel}.png";
+        if (!ResourceLoader.Exists(path)) return null;
+        using var image = ImportedPictures.Read(path, out _) ?? GD.Load<Texture2D>(path)?.GetImage();
+        if (image is null || image.IsEmpty()) return null;
+        if (image.IsCompressed() && image.Decompress() != Error.Ok) return null;
+        // Follow the painted fibres instead of embossing wood with quarry pits.
+        if (woodRelief) image.BumpMapToNormalMap(1.7f);
+        if (image.GenerateMipmaps(woodRelief || channel == "normal") != Error.Ok) return null;
+        return ImageTexture.CreateFromImage(image);
+    }
+
+    private static ShaderMaterial Architecture(StandardMaterial3D source, string faction, Surfaces surfaces)
+    {
+        var material = TownFinishes.Create(source, faction);
+        material.SetShaderParameter("miniature", true);
+        var wood = source.ResourceName == "Timber";
+        material.SetShaderParameter("paint", wood ? surfaces.Wood : surfaces.Stone);
+        material.SetShaderParameter("relief", wood ? surfaces.Fibres : surfaces.Normal);
+        material.SetShaderParameter("orm", surfaces.Orm);
+        return material;
+    }
+
+    private static ShaderMaterial Wall(Surfaces surfaces)
     {
         var stone = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/map_town_wall.gdshader") };
-        stone.SetShaderParameter("finish", GD.Load<Texture2D>("res://shared/models/objects/textures/object_quarry_stone.png"));
+        stone.SetShaderParameter("finish", surfaces.Stone);
+        stone.SetShaderParameter("grain", surfaces.Wood);
+        stone.SetShaderParameter("fibres", surfaces.Fibres);
+        stone.SetShaderParameter("relief", surfaces.Normal);
+        stone.SetShaderParameter("orm", surfaces.Orm);
         return stone;
     }
 }
