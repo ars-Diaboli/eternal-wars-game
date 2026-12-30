@@ -85,6 +85,7 @@
 | [856](#adr-856-group-sites-and-artifacts-in-sixteen-tile-regions-2026-12-30) | Group sites and artifacts in sixteen-tile regions (2026-12-30) | implemented |
 | [857](#adr-857-group-dead-trees-in-eight-tile-regions-only-at-close-zoom-2026-12-30) | Group dead trees in eight-tile regions only at close zoom (2026-12-30) | implemented |
 | [858](#adr-858-show-remembered-fortifications-on-playable-adventure-towns-2026-12-30) | Show remembered fortifications on playable adventure towns (2026-12-30) | implemented |
+| [859](#adr-859-use-earlier-shadow-cuts-on-screened-adventure-map-objects-2026-12-30) | Use earlier shadow cuts on screened adventure map objects (2026-12-30) | implemented |
 
 ### ADR-453: Code health Phase 4: the question card by one builder per decision with Core's words; the object panel's refusals and texts from Core (ADR-170, ADR-438, 2026-11-30)
 **Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S7, part). Two buttons follow their command's refusal
@@ -1101,3 +1102,18 @@ first. For these 32 assemblies, measure the [entire composition](../../docs/tech
 against three quarters of its original study count. This supersedes the single exterior
 budget of ADR-643 for those assemblies only. Keep the individual asset checks, projected
 triangle review and existing single-model fallbacks. Check silhouettes and gates in play.
+
+### ADR-859: Use earlier shadow cuts on screened adventure map objects (2026-12-30)
+
+**Status**: implemented
+
+The rock experiment showed that a separate caster can reuse a fitted instance
+buffer. Extend this to [reviewed object transitions](../../docs/technical/geometry.md#object-shadow-detail)
+where the sun sees a similar outline. Keep the camera geometry and depth mesh
+paired. Test each band independently because branches that survive a camera
+switch can lose their shape at low sun. This revises the dead tree shadow
+choice in ADR-857 while keeping its close regions and the living tree path.
+
+Across 48 dense views, fewer primitives reached the shadow passes with the
+same number of shadow draws. Warmed timings on the RX 7900 XT showed no
+consistent GPU gain. Keep the debug comparison for checking other adapters.

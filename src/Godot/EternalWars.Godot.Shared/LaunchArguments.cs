@@ -92,6 +92,8 @@ public static class LaunchArguments
     /// <summary>Keep camera culling but use the visible tree mesh for every shadow.</summary>
     internal static bool FullTreeShadows { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-full-tree-shadows");
 
+    internal static bool FullObjectShadows { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-full-object-shadows");
+
     internal static bool UnsplitTreeShadows { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-unsplit-tree-shadows");
 
     internal static bool FullLeafShadows { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-full-leaf-shadows");

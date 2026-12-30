@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-859**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-860**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -26,7 +26,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 21 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 94 |
-| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 79 |
+| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 80 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 29 |
 | [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 86 |
 
@@ -892,3 +892,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [856](presentation-rendering.md#adr-856-group-sites-and-artifacts-in-sixteen-tile-regions-2026-12-30) | presentation-rendering | Group sites and artifacts in sixteen-tile regions (2026-12-30) | implemented |
 | [857](presentation-rendering.md#adr-857-group-dead-trees-in-eight-tile-regions-only-at-close-zoom-2026-12-30) | presentation-rendering | Group dead trees in eight-tile regions only at close zoom (2026-12-30) | implemented |
 | [858](presentation-rendering.md#adr-858-show-remembered-fortifications-on-playable-adventure-towns-2026-12-30) | presentation-rendering | Show remembered fortifications on playable adventure towns (2026-12-30) | implemented |
+| [859](presentation-rendering.md#adr-859-use-earlier-shadow-cuts-on-screened-adventure-map-objects-2026-12-30) | presentation-rendering | Use earlier shadow cuts on screened adventure map objects (2026-12-30) | implemented |

@@ -131,6 +131,7 @@ internal sealed class CellBatch
     {
         _close?.Release();
         _casters?.Release();
+        if (Node is SceneryBatch batch) batch.ReleaseCaster();
         Node.Multimesh = null;
         Node.MaterialOverride = null;
         Node.MaterialOverlay = null;

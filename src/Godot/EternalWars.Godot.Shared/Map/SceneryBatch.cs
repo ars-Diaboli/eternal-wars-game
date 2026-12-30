@@ -6,21 +6,32 @@ using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
 
-/// <summary>One hysteresis history per fitted batch with reviewed index buffers (ADR-658).</summary>
+/// <summary>Independent colour and shadow histories per fitted batch (ADR-658, ADR-859).</summary>
 internal partial class SceneryBatch : MultiMeshInstance3D
 {
     private static readonly ConditionalWeakTable<Viewport, View> Views = new();
+    private static readonly string[] CasterParameters = ["scenery_batch", "scenery_contact", "site_batch", "winter_batch"];
     private View? _view;
     private Aabb _bounds;
     private float _bias;
     private float _applied;
     private bool _shown;
     private SceneryDetail? _detail;
+    private SceneryShadowBands _bands;
+    private SceneryDetail? _shadowDetail;
+    private MultiMeshInstance3D? _caster;
+    private float _shadowBias;
     internal MeshInstance3D? CachedShadow { get; set; }
     internal float FittedBias => _bias;
 
     public override void _EnterTree()
     {
+        if (!LaunchArguments.FullObjectShadows && !LaunchArguments.CachedShadows &&
+            CastShadow == ShadowCastingSetting.On && MaterialOverlay is null &&
+            Multimesh?.Mesh is ArrayMesh mesh && SceneryLod.BiasOf(mesh) > 0)
+        {
+            _bands = SceneryShadowBands.For(mesh.ResourceName);
+        }
         _shown = IsVisibleInTree();
         _view = Views.GetValue(GetViewport(), static viewport => new View(viewport));
         _view.Add(this);
@@ -30,7 +41,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
     {
         _view?.Remove(this);
         _view = null;
-        _detail = null;
+        _detail = _shadowDetail = null;
     }
 
     public override void _Notification(int what)
@@ -38,7 +49,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
         if (what == NotificationVisibilityChanged)
         {
             _shown = IsVisibleInTree();
-            _detail = null;
+            _detail = _shadowDetail = null;
             _view?.Queue();
         }
     }
@@ -48,7 +59,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
         // Keep hysteresis through an edit to the same group. A replacement
         // elsewhere starts fresh. Forward+ includes the motion margin.
         var fitted = bounds.Grow(ExtraCullMargin);
-        if (_bias != bias || !_bounds.Intersects(fitted)) _detail = null;
+        if (_bias != bias || !_bounds.Intersects(fitted)) _detail = _shadowDetail = null;
         _bounds = fitted;
         _bias = bias;
         _view?.Queue();
@@ -103,7 +114,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
         }
     }
 
-    private void Select(in MapLodCamera camera)
+    private void Select(in MapLodCamera camera, bool play)
     {
         if (_bias == 0 || !_shown)
         {
@@ -111,12 +122,66 @@ internal partial class SceneryBatch : MultiMeshInstance3D
         }
 
         // On an identity batch the per-copy scale is already in the fitted bias.
-        var bias = camera.Select(_bounds, _bias, 1f, ref _detail);
+        var bias = camera.Select(_bounds, _bias, 1f, ref _detail, out var pixels, out var colour);
         if (bias != _applied)
         {
             LodBias = _applied = bias;
             if (CachedShadow is not null) CachedShadow.LodBias = bias;
         }
+        if (_bands != default) SelectShadow(camera, play, pixels, colour);
+    }
+
+    private void SelectShadow(in MapLodCamera camera, bool play, float pixels, SceneryDetail colour)
+    {
+        var size = pixels * SceneryShadowBands.Scale;
+        var shadow = SceneryDetailBands.Select(size, _shadowDetail);
+        _shadowDetail = play && _detail.HasValue ? shadow : null;
+        var shadowBias = play && _bands.Allows(colour, shadow)
+            ? _bias * camera.RenderScale * camera.DistanceScale * SceneryShadowBands.Scale *
+              SceneryDetailBands.NativeBias(shadow, size)
+            : 0f;
+        if (shadowBias == _shadowBias) return;
+        if (shadowBias == 0f)
+        {
+            _caster!.Visible = false;
+            CastShadow = ShadowCastingSetting.On;
+        }
+        else
+        {
+            // Some effects disable casting after adding the batch to the level.
+            if (_shadowBias == 0f && CastShadow != ShadowCastingSetting.On) return;
+            _caster ??= CreateCaster();
+            _caster.LodBias = shadowBias;
+            CastShadow = ShadowCastingSetting.Off;
+            _caster.Visible = true;
+        }
+        _shadowBias = shadowBias;
+    }
+
+    // The second draw borrows the live instance buffer, including the visible
+    // prefix, fitted bounds and mirrored mesh. Only one draw casts at a time.
+    private MultiMeshInstance3D CreateCaster()
+    {
+        var caster = new MultiMeshInstance3D
+        {
+            Name = "ObjectShadow", Visible = false, Multimesh = Multimesh, Layers = Layers,
+            MaterialOverride = MaterialOverride, ExtraCullMargin = ExtraCullMargin,
+            CastShadow = ShadowCastingSetting.ShadowsOnly,
+        };
+        foreach (var name in CasterParameters)
+        {
+            using var value = GetInstanceShaderParameter(name);
+            if (value.VariantType != Variant.Type.Nil) caster.SetInstanceShaderParameter(name, value);
+        }
+        AddChild(caster);
+        return caster;
+    }
+
+    internal void ReleaseCaster()
+    {
+        if (_caster is null) return;
+        _caster.Multimesh = null;
+        _caster.MaterialOverride = null;
     }
 
     // Sample the final camera once after a move, resize, quality change or dirty upload.
@@ -258,9 +323,10 @@ internal partial class SceneryBatch : MultiMeshInstance3D
                 cover.SelectDensity(pose, orthographic, projection, close);
             }
 
+            var play = !orthographic && camera is StrategyCamera { Cinematic: false };
             foreach (var batch in _batches)
             {
-                batch.Select(_sample);
+                batch.Select(_sample, play);
             }
         }
     }

@@ -330,6 +330,7 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
 
     internal static void ReleaseDraw(MultiMeshInstance3D draw)
     {
+        if (draw is SceneryBatch batch) batch.ReleaseCaster();
         var multi = draw.Multimesh;
         draw.Multimesh = null;
         draw.MaterialOverride = null;

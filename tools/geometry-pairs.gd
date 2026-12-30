@@ -1,5 +1,5 @@
 # Render the packed pairs at both switch sizes, including meshes selected by terrain.
-# Pass -- <resource directory> <levels.csv with family,model> <output directory>.
+# Pass -- <resource directory> <levels.csv with family,model> <output directory> [--sun].
 extends "geometry-index.gd"
 
 const Comparison = preload("geometry-pilots.gd")
@@ -8,14 +8,18 @@ var samples: Array[MeshInstance3D] = []
 var output: FileAccess
 var errors: FileAccess
 var failed := false
+var sun_review := false
 
 func _initialize():
     review.call_deferred()
 
 func review():
     var args := OS.get_cmdline_user_args()
+    if args.size() == 4 and args[3] == "--sun":
+        sun_review = true
+        args = args.slice(0, 3)
     if args.size() != 3 or DisplayServer.get_name() == "headless" or not DirAccess.dir_exists_absolute(args[2]):
-        push_error("Use a renderer and pass -- <resources> <levels.csv> <output directory>")
+        push_error("Use a renderer and pass -- <resources> <levels.csv> <output directory> [--sun]")
         quit(1)
         return
     var source := FileAccess.open(args[1], FileAccess.READ)
@@ -25,10 +29,14 @@ func review():
         quit(1)
         return
     var columns := [header.find("full"), header.find("medium"), header.find("low")]
-    output = FileAccess.open(args[2].path_join("coverage.csv"), FileAccess.WRITE)
-    errors = FileAccess.open(args[2].path_join("misses.csv"), FileAccess.WRITE)
-    errors.store_csv_line(["model", "pixels", "yaw", "x", "y"])
-    output.store_csv_line(["model", "pixels", "yaw", "covered", "changed", "outside_1px", "outside_2px"])
+    if sun_review:
+        output = FileAccess.open(args[2].path_join("sun.csv"), FileAccess.WRITE)
+        output.store_csv_line(["model", "mesh", "level", "pixels", "elevation", "yaw", "covered", "outside", "eligible"])
+    else:
+        output = FileAccess.open(args[2].path_join("coverage.csv"), FileAccess.WRITE)
+        errors = FileAccess.open(args[2].path_join("misses.csv"), FileAccess.WRITE)
+        errors.store_csv_line(["model", "pixels", "yaw", "x", "y"])
+        output.store_csv_line(["model", "pixels", "yaw", "covered", "changed", "outside_1px", "outside_2px"])
     for i in 2:
         var view := SubViewport.new()
         view.own_world_3d = true
@@ -71,7 +79,8 @@ func review():
         await inspect_pair(mesh, levels, name, args[2], expected)
         count += 1
     output.close()
-    errors.close()
+    if errors:
+        errors.close()
     print("Reviewed ", count, " models")
     quit(1 if failed or not count else 0)
 
@@ -106,15 +115,21 @@ func inspect_pair(mesh: ArrayMesh, levels: Resource, name: String, folder: Strin
             failed = true
         previous = count
         variants.append(variant)
+    # Model-local sun directions from WeekLight. The ordinary camera test
+    # still requires zero misses and keeps its original switch sizes.
+    var angles := [[32, -80], [42, -55], [55, -35], [34, 10], [24, 35]] if sun_review else [[63.5, -45], [63.5, 0], [63.5, 45]]
     for level in [1, 2]:
         var pixels := 160 if level == 1 else 50
-        var size := ceili(extent * pixels / side) + 12
+        if sun_review:
+            pixels = 240 if level == 1 else 75
+        var size := ceili(extent * pixels / side) + (16 if sun_review else 12)
         for i in 2:
             samples[i].mesh = variants[level - 1 + i]
             views[i].size = Vector2i(size, size)
             views[i].get_camera_3d().set_orthogonal(size * side / pixels, .001, extent * 4)
-        for yaw in [-45, 0, 45]:
-            var tilt := deg_to_rad(26.5)
+        for angle in angles:
+            var yaw := int(angle[1])
+            var tilt := deg_to_rad(90.0 - float(angle[0]))
             var direction := Vector3(0, cos(tilt), sin(tilt)).rotated(Vector3.UP, deg_to_rad(yaw))
             for view in views:
                 view.get_camera_3d().look_at_from_position(bounds.get_center() + direction * extent * 2, bounds.get_center())
@@ -130,6 +145,15 @@ func inspect_pair(mesh: ArrayMesh, levels: Resource, name: String, folder: Strin
             b = b.get_region(clip)
             var misses := []
             var diff := Comparison.compare_coverage(a, b, misses, 3 - level)
+            if sun_review:
+                # Eligibility requires every sun direction to pass this band.
+                var eligible := diff.x > 0 and misses.size() * 100 <= diff.x
+                output.store_csv_line([name, mesh.resource_name, str(level), str(pixels), str(angle[0]),
+                    str(yaw), str(diff.x), str(misses.size()), str(eligible)])
+                if diff.x == 0:
+                    push_error("Empty sun silhouette for " + name)
+                    failed = true
+                continue
             for point in misses:
                 # Pixel centres relative to the AABB centre in this orthographic projection.
                 var p := Vector2(clip.position + point) + Vector2.ONE * (0.5 - size * 0.5)

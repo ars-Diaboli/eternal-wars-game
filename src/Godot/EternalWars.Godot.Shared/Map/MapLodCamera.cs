@@ -25,10 +25,14 @@ internal readonly record struct MapLodCamera(Vector3 Eye, bool Orthographic, flo
         return false;
     }
 
-    public float Select(Aabb bounds, float bias, float nodeScale, ref SceneryDetail? previous)
+    public float Select(Aabb bounds, float bias, float nodeScale, ref SceneryDetail? previous) =>
+        Select(bounds, bias, nodeScale, ref previous, out _, out _);
+
+    public float Select(Aabb bounds, float bias, float nodeScale, ref SceneryDetail? previous,
+        out float lodPixels, out SceneryDetail detail)
     {
-        var lodPixels = ProjectedPixels(bounds, bias * nodeScale * 150f) * DistanceScale;
-        var detail = SceneryDetailBands.Select(lodPixels, previous);
+        lodPixels = ProjectedPixels(bounds, bias * nodeScale * 150f) * DistanceScale;
+        detail = SceneryDetailBands.Select(lodPixels, previous);
         // Keep the bias for off-screen casters but restart hysteresis on re-entry.
         previous = Outside(bounds) ? null : detail;
         return bias * RenderScale * DistanceScale * SceneryDetailBands.NativeBias(detail, lodPixels);

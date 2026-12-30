@@ -562,6 +562,33 @@ The editor, other presets and cinematic views keep their ordinary paths.
 Use `--legacy-tree-submission`, `--legacy-tree-wind` and `--legacy-edge-fog`
 in debug builds for [matched forest checks](../papers/low-forest-2026-12-20.md).
 
+### Object shadow detail
+
+In the game, fitted nature obstacles, buildings, sites and selected dead trees can
+cast with the next coarser authored level (ADR-859). The [band rules](../../src/Core/EternalWars.Core.Domain/Presentation/SceneryShadowBands.cs)
+screen the two transitions separately. The visible batch keeps its normal level.
+When the two levels differ, switch casting to a shadow-only child that shares the
+live MultiMesh, instance colours, fitted bounds and materials. Keep one caster
+per batch. The editor, cinematic views, cached shadow tests and unreviewed
+branches retain ordinary casting. Living trees use their own controls below.
+
+Use two thirds of the normal quality-adjusted pixel size for the shadow history.
+On zooming out, the middle cut starts at 225 px and the far cut below 67.5 px.
+On return, move back to middle at 75 px and to full above 240 px.
+For a matched comparison, pass `--geometry-full-object-shadows` to a debug game.
+Record the raw shadow counter and shadow draw calls separately from the camera
+triangle estimate. Check contact, moving foliage and low sun in play.
+
+When adding or changing these meshes, run [geometry-pairs.gd](../../tools/geometry-pairs.gd)
+with `-- <resource directory> <levels.csv> <output directory> --sun`. Supply
+`family,model` columns as in the camera check. Review `sun.csv` for both bands.
+The five model-local sun directions use a fitted side of 240 px for full to
+middle and 75 px for middle to far. Count pixels missing or added beyond two
+pixels and one pixel respectively. Allow an earlier transition only when every
+view stays within 1% of the finer silhouette's area. Keep the camera level for
+any transition that fails. Confirm placements, cutouts and mirrored instances
+with their final materials as well.
+
 ### Tree shadows
 
 During play, two-surface nature trees can use a separate mesh for the sun (ADR-706, ADR-711).
