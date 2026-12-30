@@ -113,6 +113,28 @@ class SceneryLevelTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "connected component"):
             obstacle_cut(self.surface, None, recipe, [])
 
+    def test_far_repair_uses_the_repaired_middle_after_both_cuts(self):
+        fixed = [0, 1, 2, 0, 2, 3]
+        self.surface.update(indices=fixed + [4, 5, 6, 4, 6, 7, 4, 7, 8], positions=[0.] * 27)
+        mask = encode_locks([1] * 4 + [0] * 5)
+        middle = [0, 1, 3, 4, 5, 6, 4, 6, 8]
+        self.catalog.return_value = [[middle]]
+        self.reduce.return_value = [[0, 1, 3, 4, 5, 8]]
+        recipe = dict(target=2, locks=mask, normal=.01, uv=.02, error=.03, from_medium=True)
+        cuts = [[[4, 5, 6, 4, 6, 8] + fixed, [4, 5, 8] + fixed]]
+        self.profile.update(surfaces=[["catalog", recipe]], repairs=[[0, 0, mask], [0, 1, mask]],
+                            counts=[5, 4, 3], digest=index_digest(cuts))
+        self.assertEqual(self.replay(), (cuts, [5, 4, 3]))
+        self.assertEqual(self.reduce.call_args.args[0]["indices"], middle)
+
+    def test_repair_requires_whole_components_and_existing_bands(self):
+        self.profile["repairs"] = [[0, 0, self.mask]]
+        with self.assertRaisesRegex(ValueError, "connected component"):
+            self.replay()
+        self.profile["repairs"] = [[0, -1, self.mask]]
+        with self.assertRaisesRegex(ValueError, "repair band"):
+            self.replay()
+
     def test_profiles_are_static_and_keep_useful_bands(self):
         from geometry_levels import retained_levels
         for model, profile in PROFILES.items():

@@ -146,6 +146,18 @@ def refine_bands(surfaces, cuts, targets, simplify):
     return result, totals
 
 
+def restore_components(source, reduced, mask):
+    """Keep complete components from the preceding band, including all their seam copies."""
+    def select(indices, restore):
+        triangles = np.asarray(indices).reshape(-1, 3)
+        belongs = mask[triangles]
+        if np.any(belongs.any(axis=1) != belongs.all(axis=1)):
+            raise ValueError("Scenery restoration splits a connected component")
+        return triangles[belongs[:, 0] == restore].ravel().tolist()
+
+    return select(reduced, False) + select(source, True)
+
+
 def scenery_levels(path, data, simplify, catalog):
     """Replay only the retained cuts. Evaluate the original catalog lazily for cheaper existing bands."""
     profile = PROFILES[path.stem]
@@ -174,7 +186,18 @@ def scenery_levels(path, data, simplify, catalog):
                 cut = reduce_surface(surface, simplify, recipe)
             levels.append(cut)
         cuts.append(levels)
-        bands = [source, *levels]
+    # Both cuts must be built before repairs. A far cut can depend on the
+    # unmodified middle mesh, then take exposed parts from the repaired one.
+    for slot, band, encoded in profile.get("repairs", []):
+        if not 0 <= slot < len(cuts) or not 0 <= band < len(cuts[slot]):
+            raise ValueError("Invalid scenery repair band")
+        surface = surfaces[slot]
+        mask = decode_locks(encoded, len(surface["positions"]) // 3)
+        levels = cuts[slot]
+        source = levels[band - 1] if band else surface["indices"]
+        levels[band] = restore_components(source, levels[band], mask)
+    for surface, levels in zip(surfaces, cuts, strict=True):
+        bands = [surface["indices"], *levels]
         for j in range(3):
             totals[j] += len(bands[min(j, len(levels))]) // 3
     cuts, totals = select_cuts(surfaces, cuts, totals)

@@ -839,7 +839,11 @@ damage the silhouette, texture boundaries, water line or ground contact.
     locks computed from the full surface at 384 pixels across eight headings and
     overhead. A named recipe supplies its own locks, attribute weights and error
     limit for that band.
-  Review changed indices even if the counts match. Recheck the affected surfaces and
+    Apply `repairs` after building both cuts and before refinement. Each entry gives
+    the surface, the band (0 for middle, 1 for far) and a vertex mask. Restore whole
+    disconnected components from the preceding band, including seam copies. Replay
+    entries in order so the far cut can reuse a repaired middle component.
+    Review changed indices even if the counts match. Recheck the affected surfaces and
   update the digest with `index_digest` only after screening.
 - For obstacles with foliage, a named recipe can vary the normal and UV weights and
   error limit. `edits` replace individual index entries with coincident vertices at UV
