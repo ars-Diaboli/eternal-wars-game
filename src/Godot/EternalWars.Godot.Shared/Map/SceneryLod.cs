@@ -28,6 +28,10 @@ internal static class SceneryLod
             }
         }
 
+        // Keep distant ruins and craters from sharing the nearest copy's LOD (ADR-850).
+        if (name.StartsWith("scenery_ruins_", StringComparison.Ordinal) ||
+            name.StartsWith("scenery_crater_", StringComparison.Ordinal)) return 8;
+
         // Large wetland stands otherwise keep distant copies in the nearest plant's LOD (ADR-846).
         return name switch
         {

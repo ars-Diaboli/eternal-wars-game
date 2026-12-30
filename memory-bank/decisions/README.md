@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-850**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-851**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -26,7 +26,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 21 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 94 |
-| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 72 |
+| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 73 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 29 |
 | [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 84 |
 
@@ -689,7 +689,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [653](presentation-interface.md#adr-653-square-army-slots-on-the-adventure-map-2026-12-19) | presentation-interface | Square army slots on the adventure map (2026-12-19) | implemented |
 | [654](presentation-rendering.md#adr-654-adventure-camera-and-capture-2026-12-19) | presentation-rendering | Adventure camera and capture (2026-12-19) | implemented |
 | [655](architecture.md#adr-655-bounded-searches-and-frame-work-2026-12-19) | architecture | Bounded searches and frame work (2026-12-19) | implemented |
-| [656](presentation-rendering.md#adr-656-scenery-region-sizes-and-live-instances-2026-12-19) | presentation-rendering | Scenery region sizes and live instances (2026-12-19) | implemented, superseded in part by ADR-846 and ADR-848 |
+| [656](presentation-rendering.md#adr-656-scenery-region-sizes-and-live-instances-2026-12-19) | presentation-rendering | Scenery region sizes and live instances (2026-12-19) | implemented, superseded in part by ADR-846, ADR-848 and ADR-850 |
 | [657](presentation-battle.md#adr-657-square-battle-timeline-slots-2026-12-19) | presentation-battle | Square battle timeline slots (2026-12-19) | implemented |
 | [658](presentation-rendering.md#adr-658-hysteresis-for-scenery-batches-2026-12-19) | presentation-rendering | Hysteresis for scenery batches (2026-12-19) | implemented |
 | [659](presentation-world.md#adr-659-local-weather-and-water-reflections-2026-12-19) | presentation-world | Local weather and water reflections (2026-12-19) | implemented |
@@ -883,3 +883,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [847](presentation-rendering.md#adr-847-lower-the-visible-rise-of-impassable-rock-2026-12-30) | presentation-rendering | Lower the visible rise of impassable rock (2026-12-30) | implemented |
 | [848](presentation-rendering.md#adr-848-use-smaller-living-tree-regions-only-at-close-zoom-2026-12-30) | presentation-rendering | Use smaller living tree regions only at close zoom (2026-12-30) | implemented |
 | [849](presentation-rendering.md#adr-849-simplify-gentle-adventure-terrain-without-moving-its-edges-2026-12-30) | presentation-rendering | Simplify gentle adventure terrain without moving its edges (2026-12-30) | implemented |
+| [850](presentation-rendering.md#adr-850-batch-adventure-ruins-and-craters-in-eight-tile-regions-2026-12-30) | presentation-rendering | Batch adventure ruins and craters in eight-tile regions (2026-12-30) | implemented |

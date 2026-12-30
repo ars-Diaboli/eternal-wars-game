@@ -24,7 +24,7 @@
 | [650](#adr-650-geometry-comparison-set-2026-12-19) | Geometry comparison set (2026-12-19) | accepted |
 | [651](#adr-651-adaptive-scenery-pilot-2026-12-19) | Adaptive scenery pilot (2026-12-19) | accepted |
 | [654](#adr-654-adventure-camera-and-capture-2026-12-19) | Adventure camera and capture (2026-12-19) | implemented |
-| [656](#adr-656-scenery-region-sizes-and-live-instances-2026-12-19) | Scenery region sizes and live instances (2026-12-19) | implemented, superseded in part by ADR-846 and ADR-848 |
+| [656](#adr-656-scenery-region-sizes-and-live-instances-2026-12-19) | Scenery region sizes and live instances (2026-12-19) | implemented, superseded in part by ADR-846, ADR-848 and ADR-850 |
 | [658](#adr-658-hysteresis-for-scenery-batches-2026-12-19) | Hysteresis for scenery batches (2026-12-19) | implemented |
 | [663](#adr-663-map-rendering-and-editor-refresh-costs-2026-12-19) | Map rendering and editor refresh costs (2026-12-19) | implemented |
 | [665](#adr-665-ground-cover-density-and-canopy-overdraw-2026-12-19) | Ground cover density and canopy overdraw (2026-12-19) | implemented |
@@ -78,6 +78,7 @@
 | [847](#adr-847-lower-the-visible-rise-of-impassable-rock-2026-12-30) | Lower the visible rise of impassable rock (2026-12-30) | implemented |
 | [848](#adr-848-use-smaller-living-tree-regions-only-at-close-zoom-2026-12-30) | Use smaller living tree regions only at close zoom (2026-12-30) | implemented |
 | [849](#adr-849-simplify-gentle-adventure-terrain-without-moving-its-edges-2026-12-30) | Simplify gentle adventure terrain without moving its edges (2026-12-30) | implemented |
+| [850](#adr-850-batch-adventure-ruins-and-craters-in-eight-tile-regions-2026-12-30) | Batch adventure ruins and craters in eight-tile regions (2026-12-30) | implemented |
 
 ### ADR-453: Code health Phase 4: the question card by one builder per decision with Core's words; the object panel's refusals and texts from Core (ADR-170, ADR-438, 2026-11-30)
 **Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S7, part). Two buttons follow their command's refusal
@@ -425,7 +426,7 @@ viewer, map level and open session. Only the optional cinematic lens uses depth 
 strength, half the reviewed example. The Graphics preference lives in local interface settings.
 
 ### ADR-656: Scenery region sizes and live instances (2026-12-19)
-**Status**: implemented for the spatial pilot under ADR-649. Superseded for four wetland obstacles by ADR-846 and close living trees by ADR-848.
+**Status**: implemented for the spatial pilot under ADR-649. Superseded in part by ADR-846 for four wetland obstacles, ADR-848 for close living trees and ADR-850 for scenery ruins and craters.
 
 Keep 32 × 32 tile groups for fitted map meshes. In the [four-way comparison](../../docs/papers/geometry-regions-2026-12-19.md),
 smaller groups increased draw counts for little GPU benefit. Even a targeted split lost frame time in
@@ -1013,3 +1014,12 @@ inside individual squares. In dense views the 10 mm limit saved about one in fiv
 triangles without changing draw counts. A shared edge never moves, so adjacent chunks
 can rebuild independently. Keep the original samples for placement, picking, ledges
 and steep casters. Preserve full detail along paths, water and rock.
+
+### ADR-850: Batch adventure ruins and craters in eight-tile regions (2026-12-30)
+
+**Status**: implemented
+
+Use smaller [spatial groups](../../docs/technical/geometry.md#spatial-groups) for scenery
+ruins and craters. On Eight Kingdoms at travel zoom, this saved about 46,300 triangles
+per view for 7.5 additional draws. Including craters cost roughly the same number of draws
+as ruins alone. Keep the existing LOD thresholds, placements, shadows and debug overrides.

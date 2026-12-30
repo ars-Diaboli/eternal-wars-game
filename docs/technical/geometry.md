@@ -417,9 +417,10 @@ The graphics preset determines which model textures load with the next game.
 ### Spatial groups
 
 Map objects normally use the [spatial pilot's](../papers/geometry-regions-2026-12-19.md) 32 × 32 tile
-regions. Curtain willow, bald cypress, willow stool and red mangrove use 8 × 8 tile regions in
-the game and editor (ADR-846). This limits how many distant plants share the nearest plant's
-detail level in dense wetland stands. Each fitted mesh and material uses its own batch. Bounds include wind sway and ignore removed
+regions. Curtain willow, bald cypress, willow stool and red mangrove (ADR-846) and all
+scenery ruins and craters (ADR-850) use 8 × 8 tile regions in the game and editor at every
+zoom. This limits how many distant copies share the nearest copy's detail level.
+Each fitted mesh and material uses its own batch. Bounds include wind sway and ignore removed
 copies. A dirty batch with holes uploads a packed prefix of live transforms and colours. The logical
 slots stay stable for undo and later changes. Empty batches remain available for reuse with rendering
 disabled. Ground cover continues to use its own 16 × 16 chunks.

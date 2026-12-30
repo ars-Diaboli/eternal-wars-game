@@ -4,6 +4,7 @@
 
 ## Current work
 
+- [Ruins and craters](../docs/technical/geometry.md#spatial-groups) (ADR-850). Check dense ruin fields and the cost of wide views when changing scenery batches.
 - [Gentle ground](../docs/technical/geometry.md#ground-terrain) (ADR-849). Check shared edges and path contact after painting and undoing edits on flat terrain.
 - [Close tree regions](../docs/technical/geometry.md#spatial-groups) (ADR-848). Check both zoom directions and off-screen casters on High and Low after changing tree submission.
 - [Wetland groups](../docs/technical/geometry.md#spatial-groups) and [rock relief](../docs/design/presentation/art-direction.md) (ADR-846, ADR-847). Recheck dense swamp draws, one-tile ridges, shoreline contact and picking after terrain edits.
