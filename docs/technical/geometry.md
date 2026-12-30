@@ -816,7 +816,7 @@ An empty list requests independent middle and far reductions. Each nonempty entr
 also records the projected size, yaw and pixel centres to protect relative to the
 mesh bounds. Triangle counts must never increase at a switch. Follow the
 [retention thresholds](#lod-targets-for-future-models) when adjacent bands share a mesh.
-Keep moving parts, light markers and cutouts outside the reviewed tree and shrub sets intact. Where multiple disconnected
+Keep moving parts, light markers and cutouts outside the reviewed tree, shrub and obstacle recipes intact. Where multiple disconnected
 parts share a mesh, a middle cut can restore a whole part of a passing far mesh.
 
 For non-interactive scenery, aim for the [whole-model targets](#lod-targets-for-future-models)
@@ -832,10 +832,19 @@ damage the silhouette, texture boundaries, water line or ground contact.
   reserves LOD0 for the middle band and `catalog` reuses that band's original catalog
   reduction, including its [camera constraints](../../tools/geometry-pairs.json).
   Otherwise supply the triangle target and a vertex lock mask, optionally followed by
-  `"fine"` for the tighter geometric error limit. Both cuts start from LOD0.
+  `"fine"` for the tighter geometric error limit. These cuts start from LOD0.
   Use [encode_locks](../../tools/scenery_lod.py) on one flag per imported vertex.
   Review changed indices even if the counts match. Recheck the affected surfaces and
   update the digest with `index_digest` only after screening.
+- For obstacles with foliage, a named recipe can vary the normal and UV weights and
+  error limit. `edits` replace individual index entries with coincident vertices at UV
+  seams. A card recipe groups `width` consecutive triangles, checks the number of unique
+  vertices against `grid` and applies a pattern from `groups` to those vertices in sorted
+  index order. Each `choice` follows the output `order` of the cards, by default the source order.
+  When foliage shares a surface with wood, `retain` selects triangles to set aside
+  and optionally retriangulate with `cards`. Use `restore` for complete silhouette components.
+  Both masks use one bit per input triangle. Only `from_medium` uses LOD1 as input to LOD2.
+  Check cutout coverage at 150 and 160 px within two pixels and at 45 and 50 px within one.
 - For [fitted walkable cover](asset-pipeline.md#walkable-ground-cover), the
   [cover recipes](../../tools/cover-lod.json) use the dead tree collapse format below.
   Keep coincident corners together, preserve ground contact and check both closer

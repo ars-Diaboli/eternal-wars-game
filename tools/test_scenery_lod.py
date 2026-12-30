@@ -5,7 +5,8 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
-from scenery_lod import PROFILES, builder, decode_locks, encode_locks, index_digest, scenery_levels
+from scenery_lod import (PROFILES, builder, decode_locks, encode_locks, index_digest,
+                         leaf_cards, obstacle_cut, scenery_levels)
 
 
 class SceneryLevelTests(unittest.TestCase):
@@ -55,6 +56,36 @@ class SceneryLevelTests(unittest.TestCase):
         for size in (5, 9):
             with self.assertRaisesRegex(ValueError, "lock mask"):
                 decode_locks(self.mask, size)
+
+    def test_card_patterns_preserve_membership_and_reviewed_order(self):
+        recipe = dict(width=2, grid=4, groups=[[0, 1, 3], [0, 2, 3]], choice=[0, 1], order=[1, 0])
+        indices = [0, 1, 2, 0, 2, 3, 5, 6, 4, 4, 6, 7]
+        self.assertEqual(leaf_cards(indices, recipe), [4, 5, 7, 0, 2, 3])
+        with self.assertRaisesRegex(ValueError, "card order"):
+            leaf_cards(indices, dict(recipe, order=[1, 1]))
+        with self.assertRaisesRegex(ValueError, "leaf card"):
+            leaf_cards(indices, dict(recipe, grid=6))
+
+    def test_mixed_surface_keeps_leaflets_out_of_the_wood_cut(self):
+        medium = [0, 1, 2, 0, 2, 3, 3, 4, 5]
+        self.reduce.return_value = [self.far]
+        recipe = dict(target=1, locks=self.mask, normal=.01, uv=.02, error=.03,
+                      from_medium=True, retain=encode_locks([0, 0, 1]))
+        result = obstacle_cut(self.surface, None, recipe, [medium])
+        self.assertEqual(self.reduce.call_args.args[0]["indices"], medium[:6])
+        self.assertEqual(result, self.far + medium[6:])
+
+    def test_uv_edit_must_keep_the_same_position(self):
+        self.surface["positions"][-1] = 1.
+        recipe = dict(target=2, locks=self.mask, normal=.01, uv=.02, error=.03, edits=[[0, 5]])
+        with self.assertRaisesRegex(ValueError, "UV correction"):
+            obstacle_cut(self.surface, None, recipe, [])
+
+    def test_restore_cannot_cut_across_a_connected_component(self):
+        recipe = dict(target=2, locks=self.mask, normal=.01, uv=.02, error=.03,
+                      restore=encode_locks([0, 0, 1, 0]))
+        with self.assertRaisesRegex(ValueError, "connected component"):
+            obstacle_cut(self.surface, None, recipe, [])
 
     def test_profiles_are_static_and_keep_useful_bands(self):
         from geometry_levels import retained_levels

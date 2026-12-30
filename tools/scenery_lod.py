@@ -34,17 +34,80 @@ def index_digest(cuts):
     return hashlib.sha256(json.dumps(cuts, separators=(",", ":")).encode()).hexdigest()
 
 
+def leaf_cards(indices, recipe):
+    """Replay the reviewed triangulation of each consecutive card without joining leaves."""
+    cards = np.asarray(indices).reshape(-1, 3 * recipe["width"])
+    order = recipe.get("order", range(len(cards)))
+    if sorted(order) != list(range(len(cards))):
+        raise ValueError("Invalid scenery card order")
+    output = []
+    for card, choice in zip(order, recipe["choice"], strict=True):
+        if not 0 <= choice < len(recipe["groups"]):
+            raise ValueError("Invalid scenery leaf pattern")
+        vertices = np.unique(cards[card])
+        pattern = recipe["groups"][choice]
+        if (len(vertices) != recipe["grid"] or not pattern or len(pattern) % 3
+                or min(pattern) < 0 or max(pattern) >= len(vertices)):
+            raise ValueError("Invalid scenery leaf card")
+        output.extend(vertices[pattern].tolist())
+    return output
+
+
 def reduce_surface(surface, simplify, recipe):
-    target, mask, *flags = recipe
-    if flags not in ([], ["fine"]) or not 0 < target < len(surface["indices"]) // 3:
+    if isinstance(recipe, list):
+        target, mask, *flags = recipe
+        if flags not in ([], ["fine"]):
+            raise ValueError("Invalid scenery reduction recipe")
+        normal, uv, error = (.004, .007, .015) if flags else (.014, .012, .025)
+    else:
+        target, mask = recipe["target"], recipe["locks"]
+        normal, uv, error = recipe["normal"], recipe["uv"], recipe["error"]
+    if not 0 < target < len(surface["indices"]) // 3:
         raise ValueError("Invalid scenery reduction recipe")
     pins = decode_locks(mask, len(surface["positions"]) // 3)
-    normal, uv, error = (.004, .007, .015) if flags else (.014, .012, .025)
     options = SimpleNamespace(normal_weight=normal, uv_weight=uv, permissive=True, error1=error, error2=error)
     cuts = builder.make_levels(surface, simplify, options, pinned=pins, target_triangles=target)
     if not cuts:
         raise ValueError("Expected a reduced scenery mesh")
     return cuts[0]
+
+
+def obstacle_cut(surface, simplify, recipe, levels):
+    if "grid" in recipe:
+        return leaf_cards(surface["indices"], recipe)
+    # Palm leaflets share a material with the trunk. Separate them before simplifying
+    # the wood, and continue the far cut from the reviewed middle band if specified.
+    source = levels[0] if recipe.get("from_medium") else surface["indices"]
+    retained = []
+    if "retain" in recipe:
+        faces = np.asarray(source).reshape(-1, 3)
+        mask = decode_locks(recipe["retain"], len(faces)).astype(bool)
+        surface = dict(surface, indices=faces[~mask].ravel().tolist())
+        retained = faces[mask].ravel().tolist()
+        if "cards" in recipe:
+            retained = leaf_cards(retained, recipe["cards"])
+    elif recipe.get("from_medium"):
+        surface = dict(surface, indices=source)
+    cut = reduce_surface(surface, simplify, recipe) + retained
+    # At UV seams the same position can have several atlas addresses.
+    if "edits" in recipe:
+        points = np.asarray(surface["positions"]).reshape(-1, 3)
+        for offset, vertex in recipe["edits"]:
+            if not 0 <= offset < len(cut) or not 0 <= vertex < len(points):
+                raise ValueError("Invalid scenery UV correction")
+            if not np.array_equal(points[cut[offset]], points[vertex]):
+                raise ValueError("Scenery UV correction moved a vertex")
+            cut[offset] = vertex
+    if "restore" in recipe:
+        # Restore complete disconnected components visible at the silhouette.
+        original = np.asarray(source).reshape(-1, 3)
+        restored = original[decode_locks(recipe["restore"], len(original)).astype(bool)]
+        reduced = np.asarray(cut).reshape(-1, 3)
+        belongs = np.isin(reduced, restored)
+        if np.any(belongs.any(axis=1) != belongs.all(axis=1)):
+            raise ValueError("Scenery restoration splits a connected component")
+        cut = reduced[~belongs[:, 0]].ravel().tolist() + restored.ravel().tolist()
+    return cut
 
 
 def scenery_levels(path, data, simplify, catalog):
@@ -69,6 +132,8 @@ def scenery_levels(path, data, simplify, catalog):
                     original = catalog()
                 previous = original[i]
                 cut = previous[min(band, len(previous) - 1)] if previous else source
+            elif isinstance(recipe, dict):
+                cut = obstacle_cut(surface, simplify, recipe, levels)
             else:
                 cut = reduce_surface(surface, simplify, recipe)
             levels.append(cut)
