@@ -25,6 +25,13 @@ class CoverLodTests(unittest.TestCase):
         self.assertEqual(totals, [4, 3, 2])
         self.assertEqual(cuts, [[self.indices[3:], self.indices[6:]]])
 
+    def test_independent_far_profile_restarts_from_the_import(self):
+        profile = dict(signature="current", levels=[[[1]], [[11], [9]]], far_from_source=True)
+        with patch.dict(PROFILES, {self.path.stem: profile}):
+            cuts, totals = cover_levels(self.path, dict(signature="current", surfaces=[self.surface]))
+        self.assertEqual(totals, [4, 3, 2])
+        self.assertEqual(cuts, [[self.indices[3:], self.indices[:6]]])
+
     def test_far_only_cut_keeps_full_placeholder(self):
         cuts, totals = self.reduce([[], [[1], [1]]])
         self.assertEqual(totals, [4, 4, 2])

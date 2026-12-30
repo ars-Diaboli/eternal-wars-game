@@ -833,7 +833,10 @@ damage the silhouette, texture boundaries, water line or ground contact.
   reduction, including its [camera constraints](../../tools/geometry-pairs.json).
   Otherwise supply the triangle target and a vertex lock mask, optionally followed by
   `"fine"` for the tighter geometric error limit. These cuts start from LOD0.
-  Use [encode_locks](../../tools/scenery_lod.py) on one flag per imported vertex.
+    Use [encode_locks](../../tools/scenery_lod.py) on one flag per imported vertex.
+    An optional `refine` pair per surface reduces each retained band independently.
+    A zero keeps that band. Other values set triangle targets with outline locks
+    computed from the full surface at 384 pixels across eight headings and overhead.
   Review changed indices even if the counts match. Recheck the affected surfaces and
   update the digest with `index_digest` only after screening.
 - For obstacles with foliage, a named recipe can vary the normal and UV weights and
@@ -848,7 +851,9 @@ damage the silhouette, texture boundaries, water line or ground contact.
 - For [fitted walkable cover](asset-pipeline.md#walkable-ground-cover), the
   [cover recipes](../../tools/cover-lod.json) use the dead tree collapse format below.
   Keep coincident corners together, preserve ground contact and check both closer
-  bands after a far cut. Unlisted cover uses the catalog checks (ADR-790).
+  bands after a far cut. With `far_from_source`, replay the far collapse sequence
+  from the original surface so it can retain different stems from the middle band.
+  Unlisted cover uses the catalog checks (ADR-790).
 
 For [static interactables](../../tools/object-lod.json), count all surfaces of each town
 exterior, mine, site, pickup and artifact against the [same targets](#lod-targets-for-future-models)
@@ -865,6 +870,9 @@ weight and geometric error limit in that order. A `parts` list combines selected
 triangles from several cuts. Each entry pairs a cut with a mask in that cut's triangle
 order. Use [encode_locks](../../tools/scenery_lod.py) for either type of mask. Review
 parts and regenerate masks if the source order changes.
+
+For a `collapses` recipe, `from_full` starts the sequence at the original surface
+when the reviewed far level is independent of the middle cut.
 
 The gold pile uses `parts` masks on `full` to retain the stamped faces and visible
 edges of the stacks in source order. Check the sides from several map headings.
@@ -898,7 +906,9 @@ opposite diagonal. Review stem continuity under the crown as well as the outline
 Scots pine, betel nut palm and Chinese fan palm use the same branch and leaf card
 controls as shrubs. In [tree-lod.json](../../tools/tree-lod.json), the optional
 `restore` lists identify whole wood and leaf components to keep from the preceding
-level. Check exposed stems and the outer bends of fronds at both switches.
+level. The optional `order` lists move restored components to the end of the
+draw order. A `collapse` pair maps a stem vertex to its surviving vertex after
+the branch reduction. Check exposed stems and the outer bends of fronds at both switches.
 
 For shrubs, [shrub-lod.json](../../tools/shrub-lod.json) specifies two independent cuts
 from LOD0 (ADR-838). Each level sets a wood triangle target, simplification error limit

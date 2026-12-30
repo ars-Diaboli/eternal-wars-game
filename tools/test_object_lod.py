@@ -65,6 +65,14 @@ class ObjectLodTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "regenerated cuts"):
             self.rebuild()
 
+    def test_far_collapse_can_replay_from_full_after_restoring_middle(self):
+        self.surface.update(positions=[x for i in range(6) for x in (i, i*i, 0)],
+                            normals=[0, 0, 1] * 6, uv=[0, 0] * 6)
+        cuts = [[self.full[:9], [0, 2, 3, 0, 3, 5]]]
+        far = {"from_full": True, "collapses": [[2], [8]]}
+        self.profile.update(surfaces=[["catalog1", far]], counts=[4, 3, 2], digest=index_digest(cuts))
+        self.assertEqual(self.rebuild(), (cuts, [4, 3, 2]))
+
     def test_profiles_only_apply_to_objects_and_retain_useful_steps(self):
         for key, profile in PROFILES.items():
             with self.subTest(model=key):

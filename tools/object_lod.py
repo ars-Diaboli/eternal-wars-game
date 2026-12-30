@@ -45,7 +45,10 @@ def object_levels(path, data, simplify, catalog):
         if not isinstance(recipe, dict):
             return source(i, recipe)
         if "collapses" in recipe:
-            # Corner offsets for the far band refer to the surviving middle faces.
+            # A far cut can retain the original collapse sequence even if the
+            # middle cut failed its visual check and was restored independently.
+            if recipe.get("from_full"):
+                previous = surfaces[i]["indices"]
             groups, copies, uv = vertex_copies(surfaces[i])
             normals = np.asarray(surfaces[i]["normals"], dtype=np.float32).reshape(len(groups), 3)
             faces = np.asarray(previous).reshape(-1, 3)

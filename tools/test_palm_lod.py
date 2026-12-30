@@ -1,12 +1,39 @@
 """Regression checks for indexed palm frond supports and cutouts."""
+from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
-from tree_lod import palm_corners, palm_stem, restore_parts, strip_corners
+from tree_lod import (PROFILES, collapse_stems, ordered_parts, palm_corners, palm_stem,
+                      restore_parts, strip_corners, tree_levels)
 
 
 class PalmLodTests(unittest.TestCase):
+    def test_tree_card_profiles_require_counts_and_digest(self):
+        data = {"signature": "source", "surfaces": [{}, {}]}
+        for missing in ("counts", "digest"):
+            profile = dict(signature="source", levels=[{}, {}], counts=[4, 2, 1], digest="expected")
+            del profile[missing]
+            with patch.dict(PROFILES, tree_sample=profile), self.assertRaisesRegex(ValueError, "index digest"):
+                tree_levels(Path("tree_sample.json"), data, 1, None)
+
+    def test_restored_cards_follow_the_reviewed_order_and_keep_winding(self):
+        source = {"positions": [0] * 30, "indices": [0, 1, 2, 0, 2, 3, 4, 5, 6, 7, 8, 9]}
+        result = ordered_parts(source, source["indices"], [2, 0])
+        self.assertEqual(result, [4, 5, 6, 7, 8, 9, 0, 1, 2, 0, 2, 3])
+        with self.assertRaisesRegex(ValueError, "order"):
+            ordered_parts(source, result, [0, 0])
+        with self.assertRaisesRegex(ValueError, "order"):
+            ordered_parts(source, result, [3])
+
+    def test_stem_collapses_remove_degenerate_faces_and_reject_chains(self):
+        indices = [0, 1, 2, 0, 2, 3, 1, 4, 2]
+        self.assertEqual(collapse_stems(indices, [[1, 0]]), [0, 2, 3, 0, 4, 2])
+        for pairs in ([[0, 1], [1, 2]], [[1, 5]], [[1, 0], [1, 4]]):
+            with self.assertRaisesRegex(ValueError, "collapse"):
+                collapse_stems(indices, pairs)
+
     def test_restore_keeps_the_previous_band_on_only_the_exposed_component(self):
         source = {"positions": [0] * 27, "indices": [0, 1, 2, 0, 2, 3, 0, 3, 4, 5, 6, 7, 5, 7, 8]}
         middle = [0, 1, 3, 0, 3, 4, 5, 6, 7, 5, 7, 8]

@@ -33,6 +33,20 @@ class SceneryLevelTests(unittest.TestCase):
         self.catalog.assert_called_once_with()
         np.testing.assert_array_equal(self.reduce.call_args.kwargs["pinned"], self.pins)
 
+    def test_refine_middle_keeps_the_approved_far_band(self):
+        self.profile.update(surfaces=[["catalog", "catalog"]], refine=[[2, 0]])
+        with patch.object(builder, "outline_locks", return_value=self.pins) as locks:
+            self.assertEqual(self.replay(), ([[self.middle, self.far]], [4, 2, 1]))
+        self.assertEqual(locks.call_args.args[1], self.source)
+        self.assertEqual(self.reduce.call_args.args[0]["indices"], self.source[:9])
+
+    def test_equal_size_refinements_share_the_middle_band(self):
+        self.profile.update(surfaces=[["catalog", "catalog"]], refine=[[1, 0]],
+                            counts=[4, 1, 1], digest=index_digest([[self.source[-3:]]]))
+        self.reduce.return_value = [self.source[-3:]]
+        with patch.object(builder, "outline_locks", return_value=self.pins):
+            self.assertEqual(self.replay(), ([[self.source[-3:]]], [4, 1, 1]))
+
     def test_protected_surface_counts_even_when_only_far_is_reduced(self):
         self.data["surfaces"].append(dict(indices=self.far))
         cuts = [[self.source, self.middle], []]

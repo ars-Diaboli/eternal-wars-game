@@ -30,9 +30,14 @@ def cover_levels(path, data):
 
     # As on dead trees, offsets refer to the current flat list, including any
     # earlier collapses. Empty passes retain that level's preceding geometry.
-    faces = np.asarray(surface["indices"]).reshape(-1, 3)
+    source = np.asarray(surface["indices"]).reshape(-1, 3)
+    faces = source
     totals, levels = [len(faces)], []
-    for passes in profile["levels"]:
+    for band, passes in enumerate(profile["levels"]):
+        # A separately reviewed far mesh can retain a different set of stems
+        # from the middle mesh. Replay its complete sequence from the import.
+        if band == 1 and profile.get("far_from_source", False):
+            faces = source
         for batch in passes:
             faces = collapse(faces, batch, groups, copies, uv)
         if not len(faces) or (passes and len(faces) >= totals[-1]):

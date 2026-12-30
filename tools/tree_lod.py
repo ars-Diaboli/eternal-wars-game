@@ -139,6 +139,8 @@ def shrub_levels(path, data, simplify, extra=None):
     profile = SHRUB_PROFILES[path.stem]
     if data["signature"] != profile["signature"]:
         raise ValueError(f"{path.stem}: review shrub-lod.json against the changed import")
+    if extra is not None and "digest" in profile:
+        raise ValueError(f"{path.stem}: review shrub-lod.json before applying new silhouette constraints")
     return card_levels(data, profile, simplify, extra)
 
 
@@ -159,6 +161,31 @@ def restore_parts(source, reduced, previous, keep):
     return select(reduced, False) + select(previous, True)
 
 
+def ordered_parts(source, indices, tail):
+    """Keep the reviewed draw order of cards and stems restored during silhouette checks."""
+    faces = np.asarray(source["indices"]).reshape(-1, 3)
+    labels = np.zeros(len(source["positions"]) // 3, dtype=int)
+    _, groups = card_groups(faces, len(labels))
+    labels[faces.ravel()] = np.repeat(groups, 3)
+    triangles = np.asarray(indices).reshape(-1, 3)
+    ids = labels[triangles[:, 0]]
+    rank = {key: i + 1 for i, key in enumerate(tail)}
+    if len(rank) != len(tail) or rank.keys() - set(ids):
+        raise ValueError("Invalid tree component order")
+    order = np.argsort([rank.get(key, 0) for key in ids], kind="stable")
+    return triangles[order].ravel().tolist()
+
+
+def collapse_stems(indices, pairs):
+    """Apply the remaining signed bark collapses without changing surviving face order."""
+    remap = dict(pairs)
+    vertices = set(indices)
+    if len(remap) != len(pairs) or remap.keys() - vertices or set(remap.values()) - (vertices - remap.keys()):
+        raise ValueError("Invalid stem collapse")
+    faces = np.array([remap.get(i, i) for i in indices]).reshape(-1, 3)
+    return faces[np.all(np.diff(np.sort(faces, axis=1), axis=1) != 0, axis=1)].ravel().tolist()
+
+
 def card_levels(data, profile, simplify, extra=None):
     if len(profile["levels"]) != 2:
         raise ValueError("Expected two foliage cuts")
@@ -173,15 +200,21 @@ def card_levels(data, profile, simplify, extra=None):
         if extra is not None:
             pins |= extra[0]
         branches = branch_level(wood, simplify, pins, recipe["target"], recipe["error"])
-        foliage = shrub_cards(leaves, recipe, extra[1] if extra is not None else None)
+        foliage = shrub_cards(leaves, recipe, extra[1] if extra is not None else None, flatten_card=palm_corners)
         for i, (surface, indices) in enumerate(zip(cuts, (branches, foliage))):
             if "restore" in recipe:
                 source = data["surfaces"][i]
                 previous = surface[-1] if surface else source["indices"]
                 indices = restore_parts(source, indices, previous, recipe["restore"][i])
+            if i == 0 and "collapse" in recipe:
+                indices = collapse_stems(indices, recipe["collapse"])
+            if recipe.get("order") and recipe["order"][i]:
+                indices = ordered_parts(data["surfaces"][i], indices, recipe["order"][i])
             if not surface or len(indices) < len(surface[0]):
                 surface.append(indices)
         totals.append(sum(len(surface[-1]) for surface in cuts) // 3)
+    if "digest" in profile and (totals != profile["counts"] or index_digest(cuts) != profile["digest"]):
+        raise ValueError("Regenerated foliage differs from the reviewed cuts")
     return cuts, totals
 
 
@@ -251,14 +284,13 @@ def tree_levels(path, data, side, simplify, extra=None):
         raise ValueError(f"{path.stem}: review tree-lod.json pins against the changed import")
     wood, leaves = data["surfaces"]
     if "levels" in profile:
+        if "digest" not in profile or "counts" not in profile:
+            raise ValueError(f"{path.stem}: reviewed tree levels require counts and an index digest")
         if extra is not None:
             raise ValueError(f"{path.stem}: review tree-lod.json before applying new silhouette constraints")
         if "stems" in profile:
             return palm_levels(wood, leaves, profile, simplify)
-        cuts, totals = card_levels(data, profile, simplify)
-        if totals != profile["counts"] or index_digest(cuts) != profile["digest"]:
-            raise ValueError(f"{path.stem}: regenerated tree differs from the reviewed cuts")
-        return cuts, totals
+        return card_levels(data, profile, simplify)
     trunk, crown = (np.asarray(s["positions"], dtype=float).reshape(-1, 3) for s in (wood, leaves))
     points = np.vstack([trunk, crown])
     crown -= (points.min(axis=0) + points.max(axis=0))/2

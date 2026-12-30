@@ -110,6 +110,40 @@ def obstacle_cut(surface, simplify, recipe, levels):
     return cut
 
 
+def refine_bands(surfaces, cuts, targets, simplify):
+    """Reduce selected bands independently, using the full mesh for outline locks."""
+    result = []
+    totals = [0, 0, 0]
+    for surface, levels, pair in zip(surfaces, cuts, targets, strict=True):
+        source = surface["indices"]
+        pins = None
+        bands = [source]
+        for band, (target, error) in enumerate(zip(pair, (.012, .022), strict=True)):
+            indices = levels[min(band, len(levels) - 1)] if levels else source
+            if target:
+                if not 0 < target < len(indices) // 3:
+                    raise ValueError("Invalid scenery refinement target")
+                if pins is None:
+                    pins = builder.outline_locks(surface["positions"], source, 384, 1, 8)
+                options = SimpleNamespace(normal_weight=.014, uv_weight=.012, permissive=True,
+                                          error1=error, error2=error)
+                reduced = builder.make_levels(dict(surface, indices=indices), simplify, options,
+                                              pinned=pins, target_triangles=target)
+                if not reduced:
+                    raise ValueError("Expected a reduced scenery band")
+                indices = reduced[0]
+            if len(indices) > len(bands[-1]):
+                raise ValueError("Scenery refinement increased triangle count")
+            bands.append(indices)
+        for i, indices in enumerate(bands):
+            totals[i] += len(indices) // 3
+        # A same-size far band cannot be stored as a separate Godot switch.
+        if len(bands[2]) == len(bands[1]):
+            bands.pop()
+        result.append([] if bands == [source, source] else bands[1:])
+    return result, totals
+
+
 def scenery_levels(path, data, simplify, catalog):
     """Replay only the retained cuts. Evaluate the original catalog lazily for cheaper existing bands."""
     profile = PROFILES[path.stem]
@@ -142,6 +176,9 @@ def scenery_levels(path, data, simplify, catalog):
         for j in range(3):
             totals[j] += len(bands[min(j, len(levels))]) // 3
     cuts, totals = select_cuts(surfaces, cuts, totals)
+    if "refine" in profile:
+        cuts, totals = refine_bands(surfaces, cuts, profile["refine"], simplify)
+        cuts, totals = select_cuts(surfaces, cuts, totals)
     if totals != profile["counts"] or index_digest(cuts) != profile["digest"]:
         raise ValueError(f"{path.stem}: regenerated cuts differ from the reviewed scenery mesh")
     return cuts, totals
