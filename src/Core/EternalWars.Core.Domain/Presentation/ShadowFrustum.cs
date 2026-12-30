@@ -24,7 +24,7 @@ public sealed class ShadowFrustum
     {
         _ready = planes.Length == _sides.Length && light.Y < -0.001f;
         // The four-cascade sun reaches its 24 m minimum range at 12 m from the focus.
-        CloseTrees = _ready && distance < 12f;
+        CloseTrees = _ready && distance < SceneryDetailBands.CloseRegionDistance;
         Close = CloseTrees && fourCascades;
         TreeLod = _ready ? SelectTreeLod(distance) : 0;
         // Keep the close four-cascade partition. At travel and overview its

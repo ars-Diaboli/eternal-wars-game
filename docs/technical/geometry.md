@@ -448,7 +448,14 @@ zoom. This limits how many distant copies share the nearest copy's detail level.
 Each fitted mesh and material uses its own batch. Bounds include wind sway and ignore removed
 copies. A dirty batch with holes uploads a packed prefix of live transforms and colours. The logical
 slots stay stable for undo and later changes. Empty batches remain available for reuse with rendering
-disabled. Ground cover continues to use its own 16 × 16 chunks.
+disabled.
+
+Ground cover keeps 16 × 16 tile chunks for placement, model selection and edits. Below
+12 m in play, draw grass and other ground cover in 8 × 8 tile groups within each chunk
+(ADR-853). A model confined to one quadrant can share its original draw. Both sizes use
+the same roots, colours, density ranks and parent height for grass flattening. Keep
+meadow flight anchors on their original sight grid. Travel, overview, cinematic and
+editor views use the original chunks.
 
 During play, test scenery copies against the camera and sweep their bounds along
 the sun rays down to the lowest possible receiver on the current level. Include wind, soft

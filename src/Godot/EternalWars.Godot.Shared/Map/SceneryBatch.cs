@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
+using EternalWars.Godot.Shared.Cameras;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
@@ -250,9 +251,11 @@ internal partial class SceneryBatch : MultiMeshInstance3D
                 update(pose.Origin, projection, scale, _lodQuality);
             }
 
+            var close = !orthographic && camera is StrategyCamera
+                { Cinematic: false, FocusDistance: < SceneryDetailBands.CloseRegionDistance };
             foreach (var cover in _cover)
             {
-                cover.SelectDensity(pose, orthographic, projection);
+                cover.SelectDensity(pose, orthographic, projection, close);
             }
 
             foreach (var batch in _batches)

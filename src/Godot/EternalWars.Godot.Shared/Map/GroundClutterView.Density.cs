@@ -33,12 +33,15 @@ public partial class GroundClutterView
         }
     }
 
-    internal void SelectDensity(Transform3D pose, bool orthographic, float projection)
+    internal void SelectDensity(Transform3D pose, bool orthographic, float projection, bool close)
     {
-        if (!_built || !IsVisibleInTree() || LaunchArguments.FullCover)
+        if (!_built || !IsVisibleInTree()) return;
+        if (_closeCover is not null && _closeCover.Visible != close)
         {
-            return;
+            _wideCover!.Visible = !close;
+            _closeCover.Visible = close;
         }
+        if (LaunchArguments.FullCover) return;
 
         // Project at the plane of this level. Panning at fixed zoom must not shuffle the meadow.
         var height = pose.Origin.Y + (_level * MapSpace.LevelSpacing);
@@ -64,7 +67,7 @@ public partial class GroundClutterView
         private int _visible;
         private float _highest;
 
-        public void Order(Span<float> data, int level, float pixels, float eyeHeight)
+        public void Order(Span<float> data, int level, float pixels, float eyeHeight, float highest)
         {
             // Each 16-float record contains three transform rows and the colour. Move them together.
             var records = MemoryMarshal.Cast<float, System.Numerics.Matrix4x4>(data);
@@ -74,7 +77,8 @@ public partial class GroundClutterView
                 Array.Resize(ref _thresholds, _count);
             }
 
-            _highest = float.NegativeInfinity;
+            // Both partitions use the same height bound for shader flattening.
+            _highest = highest;
             for (var i = 0; i < _count; i++)
             {
                 ref readonly var record = ref records[i];

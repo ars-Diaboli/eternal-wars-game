@@ -80,6 +80,7 @@
 | [849](#adr-849-simplify-gentle-adventure-terrain-without-moving-its-edges-2026-12-30) | Simplify gentle adventure terrain without moving its edges (2026-12-30) | implemented |
 | [850](#adr-850-batch-adventure-ruins-and-craters-in-eight-tile-regions-2026-12-30) | Batch adventure ruins and craters in eight-tile regions (2026-12-30) | implemented |
 | [851](#adr-851-batch-resource-piles-and-treasure-chests-in-eight-tile-regions-2026-12-30) | Batch resource piles and treasure chests in eight-tile regions (2026-12-30) | implemented |
+| [853](#adr-853-split-ground-cover-into-smaller-groups-only-at-close-zoom-2026-12-30) | Split ground cover into smaller groups only at close zoom (2026-12-30) | implemented |
 
 ### ADR-453: Code health Phase 4: the question card by one builder per decision with Core's words; the object panel's refusals and texts from Core (ADR-170, ADR-438, 2026-11-30)
 **Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S7, part). Two buttons follow their command's refusal
@@ -1035,3 +1036,14 @@ kept distant copies at high detail. The smaller groups saved about 75,800 visibl
 triangles per view for ten additional draws at travel zoom on Eight Kingdoms.
 The raw shadow count increased, particularly at wide zoom. Check frame time separately.
 Retain the editor override and the existing handling of effects and unreviewed meshes.
+
+### ADR-853: Split ground cover into smaller groups only at close zoom (2026-12-30)
+
+**Status**: implemented
+
+Extend the close distance of ADR-848 to [ground cover](../../docs/technical/geometry.md#spatial-groups).
+On Eight Kingdoms at 7 m, splitting the whole layer saved about 25,750 visible triangles
+per view for six extra draws. At 28 m, the gain fell to about 3,100 for 47 extra draws.
+Prepare both groups on chunk edits and switch their visibility on camera changes.
+Keep the density rules of ADR-665 and the placement grid of ADR-625. The extra buffers
+trade memory for avoiding regeneration on zoom.

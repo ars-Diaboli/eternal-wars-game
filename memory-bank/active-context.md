@@ -4,6 +4,7 @@
 
 ## Current work
 
+- [Close ground cover](../docs/technical/geometry.md#spatial-groups) (ADR-853). Check both directions across 12 m and compare visible patch counts after exploration and edits.
 - [Pile and chest groups](../docs/technical/geometry.md#spatial-groups) (ADR-851). Check pickup visibility, collection and wide-view shadow cost after changing interactive batches.
 - [Ruins and craters](../docs/technical/geometry.md#spatial-groups) (ADR-850). Check dense ruin fields and the cost of wide views when changing scenery batches.
 - [Mounted heroes](../docs/technical/geometry.md#mounted-heroes) (ADR-852). Check the flag cut and owner colour at both map zooms and [in battle](../docs/design/presentation/battle.md#battle-screen). Compare new poses against the [painted sheets](../docs/content/art/mounted-heroes/README.md) and check ground contact during turns.

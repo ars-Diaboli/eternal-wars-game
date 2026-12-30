@@ -94,9 +94,14 @@ func run():
         root.close_requested.emit()
 
 func position_camera(distance: int, pan: float, ortho: bool):
+    # Keep the focus used for spatial grouping in sync with this manually posed camera.
+    camera.set("Distance", float(distance))
+    check(is_equal_approx(camera.get("FocusDistance"), float(distance)), "Incorrect cover focus distance")
     var tilt := deg_to_rad(30.0 - (distance - 6.0) * 15.0 / 34.0)
     var direction := Vector3(0, cos(tilt), sin(tilt))
     if ortho:
+        # The last pose emulates the editor. Its camera has no perspective-only map compositor.
+        camera.compositor = null
         camera.set_orthogonal(distance * 2.0 * tan(deg_to_rad(37.5)), 0.05, 4000)
         direction = Vector3.UP
     var sun := root.get_node("Main/Game/Sun") as DirectionalLight3D
@@ -136,6 +141,10 @@ func copies(multi: MultiMesh) -> int:
 
 func sample(pose: String, distance: int, pan: float, measure: bool):
     await position_camera(distance, pan, pose == "ortho")
+    var layer := root.get_node("Main/Game/World/Level0/Clutter")
+    var close := distance < 12 and pose != "ortho"
+    check(layer.get_node("CloseCover").visible == close and layer.get_node("WideCover").visible != close,
+        "Wrong ground-cover grouping at " + pose)
     if measure or pose.begins_with("pan-"):
         var image := root.get_texture().get_image()
         if not measure:
@@ -148,6 +157,7 @@ func sample(pose: String, distance: int, pan: float, measure: bool):
     for family in FAMILIES:
         var allocated := 0
         var shown := 0
+        var active := 0
         var keys := PackedStringArray()
         for node in groups[family]:
             var multi: MultiMesh = node.multimesh
@@ -159,15 +169,27 @@ func sample(pose: String, distance: int, pan: float, measure: bool):
             var signature := digest(bytes)
             check(signatures.get(node.name, signature) == signature, "Buffer changed during camera motion: " + str(node.name))
             signatures[node.name] = signature
+            # Flight anchors follow sight and atmosphere settings, outside the two cover layouts.
+            if multi.mesh.resource_name == "MeadowFlight":
+                check(node.get_parent() == layer and node.visible == (tier != "Low" and visible > 0),
+                    "Unexpected meadow flight grouping or visibility: " + str(node.name))
+                continue
+            if node.is_visible_in_tree():
+                active += visible
+            check(node.visible == (visible > 0) and node.is_visible_in_tree() == (visible > 0 and node.get_parent().is_visible_in_tree()),
+                "Visibility differs from the active prefix: " + str(node.name))
+            # Hash both representations, but count logical pieces once using the 16-tile groups.
+            if str(node.name).begins_with("CloseClutter"):
+                continue
             keys.append(str(node.name, "=", signature))
             allocated += multi.instance_count
             shown += visible
             if family == "other":
-                check(visible == multi.instance_count and node.is_visible_in_tree(), "Density changed a control: " + str(node.name))
+                check(visible == multi.instance_count, "Density changed a control: " + str(node.name))
             else:
-                check(node.is_visible_in_tree() == (visible > 0), "Visibility differs from the active prefix: " + str(node.name))
                 chunks.store_csv_line([pose, family, str(node.name), str(multi.instance_count), str(visible),
                     signature, digest(bytes.slice(0, visible * 64))])
+        check(active == shown, "Cover partition changed the visible count for " + family + " at " + pose)
         keys.sort()
         var row := PackedStringArray([pose, str(distance), str(pan), family, str(keys.size()), str(allocated),
             str(shown), "|".join(keys).sha256_text()])

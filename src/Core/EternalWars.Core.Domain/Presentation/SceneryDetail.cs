@@ -6,6 +6,9 @@ public enum SceneryDetail { Full, Medium, Low }
 
 public static class SceneryDetailBands
 {
+    /// <summary>Below this focus distance living trees and ground cover use smaller spatial groups.</summary>
+    public const float CloseRegionDistance = 12f;
+
     // The two native cuts are D and D / 3.5. Keep both away from the selected level:
     // 140 / 40 for full and lower medium, 180 / 51.4 for low and upper medium.
     // Crossing 100 changes bias within medium without changing the submitted indices.

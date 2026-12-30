@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
@@ -16,7 +17,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// object the viewer knows stands on stay bare apart from the outer edges of site foundations.
 /// </summary>
 /// <remarks>
-/// The pieces are instances of one <see cref="MultiMesh"/> per model and square of <see cref="ChunkTiles"/> tiles, so a 192 map's tens of
+/// Each model uses one <see cref="MultiMesh"/> per square, split into quadrants at close zoom (ADR-853), so a 192 map's tens of
 /// thousands of pieces are a few draw calls near the camera: a square past <see cref="RangeEnd"/> is not drawn, and none casts a shadow.
 /// A change of terrain, roads, rivers, heights or objects marks the squares it reaches (a new viewer, those where it knows a tile taken or
 /// free otherwise), which are built again once in the next frame. While
@@ -26,7 +27,7 @@ namespace EternalWars.Godot.Shared.Map;
 public partial class GroundClutterView : Node3D
 {
     /// <summary>The side of a square of clutter, in tiles.</summary>
-    public const int ChunkTiles = 16;
+    public const int ChunkTiles = CoverRegions.ChunkTiles;
 
     /// <summary>How far from the camera a square's clutter is drawn, in world units.</summary>
     public const float RangeEnd = 34f;
@@ -67,7 +68,15 @@ public partial class GroundClutterView : Node3D
     {
         _flights.Clear();
         _density.Clear();
-        foreach (var chunk in _chunks)
+        foreach (var chunk in _chunks) Release(chunk);
+        foreach (var parts in _parts.Values)
+        {
+            foreach (var part in parts) Release(part);
+        }
+        _parts.Clear();
+        _grass?.Dispose();
+
+        static void Release(MultiMeshInstance3D? chunk)
         {
             if (chunk is not null)
             {
@@ -78,8 +87,6 @@ public partial class GroundClutterView : Node3D
                 batch?.Dispose();
             }
         }
-
-        _grass?.Dispose();
     }
 
     /// <summary>Pieces built on the level before density and range culling (for the editor's timing).</summary>
@@ -252,6 +259,11 @@ public partial class GroundClutterView : Node3D
         if (shown && !_built)
         {
             _models = ClutterModels.For(_context.ModelQuality);
+            if (_context.Viewer is not null)
+            {
+                AddChild(_wideCover = new Node3D { Name = "WideCover" });
+                AddChild(_closeCover = new Node3D { Name = "CloseCover", Visible = false });
+            }
             var count = _models.Count;
             _chunks = new MultiMeshInstance3D?[(_map.Width + ChunkTiles - 1) / ChunkTiles, (_map.Height + ChunkTiles - 1) / ChunkTiles, count];
             _built = true;
@@ -638,80 +650,107 @@ public partial class GroundClutterView : Node3D
         return new Transform3D(basis, origin);
     }
 
-    /// <summary>The square's nodes, one a model with pieces, given the pieces <see cref="Pieces"/> wrote.</summary>
+    private readonly CoverRegions _regions = new();
+    private readonly Dictionary<MultiMeshInstance3D, MultiMeshInstance3D?[]> _parts = [];
+    private Node3D? _closeCover;
+    private Node3D? _wideCover;
+
+    // Keep the 16-tile build grid, model choices and dirty marks. Only separate
+    // draws for models that cross a midpoint. Flights keep their sight anchors.
     private void Show(int cx, int cy, float[][] buffers, int[] counts)
     {
         var models = _models!;
         for (var k = 0; k < models.Count; k++)
         {
             var count = counts[k];
-            var node = _chunks[cx, cy, k];
-            if (count == 0 && node is null)
-            {
-                continue;
-            }
-
-            if (node is null)
-            {
-                node = models[k].Bias > 0 ? new SceneryBatch() : new MultiMeshInstance3D();
-                node.Name = $"Clutter{cx}_{cy}_{k}";
-                node.Multimesh = new MultiMesh
-                {
-                    TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = models[k].Mesh,
-                };
-                node.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
-                node.VisibilityRangeEnd = models.IsGrass(k) ? GrassRange : RangeEnd;
-                node.VisibilityRangeEndMargin = FadeMargin;
-                node.VisibilityRangeFadeMode = GeometryInstance3D.VisibilityRangeFadeModeEnum.Self;
-                if (models.IsGrass(k))
-                {
-                    if (_grass is null)
-                    {
-                        _grass = (ShaderMaterial)models[k].Mesh.SurfaceGetMaterial(0).Duplicate();
-                        Tracks.Bind(_grass);
-                    }
-
-                    node.MaterialOverride = _grass;
-                }
-
-                AddChild(node);
-                _chunks[cx, cy, k] = node;
-                if (models[k].DensitySide > 0)
-                {
-                    _density.Add(node, new CoverBatch(node, models[k], k));
-                    if (OS.IsDebugBuild())
-                    {
-                        node.SetMeta("density_family", models[k].Family);
-                    }
-                }
-            }
-
-            var multimesh = node.Multimesh;
-            var oldCount = multimesh.InstanceCount;
-            if (oldCount != count)
-            {
-                PieceCount += count - oldCount;
-                multimesh.InstanceCount = count; // a new count makes the buffer again; the same count keeps it (ADR-533)
-            }
+            ref var node = ref _chunks[cx, cy, k];
+            if (count == 0 && node is null) continue;
 
             var data = buffers[k].AsSpan(0, count * Stride);
-            if (k == models.Flight)
+            var split = _wideCover is not null && k != models.Flight &&
+                _regions.Partition(MemoryMarshal.Cast<float, System.Numerics.Matrix4x4>(data), cx, cy, MapSpace.TileSize);
+            node ??= CreateGroup(split ? _wideCover! : this, $"Clutter{cx}_{cy}_{k}", k);
+            PieceCount += count - node.Multimesh.InstanceCount;
+            if (!_parts.TryGetValue(node, out var parts) && split)
             {
-                node.ExtraCullMargin = 1f;
-                _flights[node] = data.ToArray();
-                ShowFlights(node, _flights[node]);
-                continue;
-            }
-            if (models[k].DensitySide > 0)
-            {
-                _density[node].Order(data, _level, _coverPixels, _eyeHeight);
+                if (node.GetParent() != _wideCover) node.Reparent(_wideCover!, false);
+                _parts.Add(node, parts = new MultiMeshInstance3D?[CoverRegions.Groups]);
             }
 
-            if (count > 0)
+            // Refresh both sizes even while one is hidden. A previously split
+            // model may now occupy only one quadrant or have no pieces left.
+            if (parts is not null)
             {
-                if (node is SceneryBatch adaptive) FitCover(adaptive, models[k], data);
-                RenderingServer.MultimeshSetBuffer(multimesh.GetRid(), data);
+                for (var q = 0; q < parts.Length; q++)
+                {
+                    var records = _regions.Group(q);
+                    if (records.IsEmpty && parts[q] is null) continue;
+                    var part = parts[q] ??= CreateGroup(_closeCover!, $"CloseClutter{cx}_{cy}_{k}_{q}", k);
+                    Upload(part, k, MemoryMarshal.Cast<System.Numerics.Matrix4x4, float>(records), _regions.Highest);
+                }
             }
+
+            Upload(node, k, data, float.NegativeInfinity);
+        }
+    }
+
+    private MultiMeshInstance3D CreateGroup(Node3D parent, string name, int k)
+    {
+        var models = _models!;
+        MultiMeshInstance3D node = models[k].Bias > 0 ? new SceneryBatch() : new MultiMeshInstance3D();
+        node.Name = name;
+        node.Multimesh = new MultiMesh
+        {
+            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = models[k].Mesh,
+        };
+        node.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        node.VisibilityRangeEnd = models.IsGrass(k) ? GrassRange : RangeEnd;
+        node.VisibilityRangeEndMargin = FadeMargin;
+        node.VisibilityRangeFadeMode = GeometryInstance3D.VisibilityRangeFadeModeEnum.Self;
+        if (models.IsGrass(k))
+        {
+            if (_grass is null)
+            {
+                _grass = (ShaderMaterial)models[k].Mesh.SurfaceGetMaterial(0).Duplicate();
+                Tracks.Bind(_grass);
+            }
+
+            node.MaterialOverride = _grass;
+        }
+
+        parent.AddChild(node);
+        if (models[k].DensitySide > 0)
+        {
+            _density.Add(node, new CoverBatch(node, models[k], k));
+            if (OS.IsDebugBuild()) node.SetMeta("density_family", models[k].Family);
+        }
+
+        return node;
+    }
+
+    private void Upload(MultiMeshInstance3D node, int k, Span<float> data, float highest)
+    {
+        var models = _models!;
+        var multimesh = node.Multimesh;
+        var count = data.Length / Stride;
+        if (multimesh.InstanceCount != count) multimesh.InstanceCount = count;
+        if (k == models.Flight)
+        {
+            node.ExtraCullMargin = 1f;
+            _flights[node] = data.ToArray();
+            ShowFlights(node, _flights[node]);
+            return;
+        }
+
+        if (models[k].DensitySide > 0)
+        {
+            _density[node].Order(data, _level, _coverPixels, _eyeHeight, highest);
+        }
+
+        if (count > 0)
+        {
+            if (node is SceneryBatch adaptive) FitCover(adaptive, models[k], data);
+            RenderingServer.MultimeshSetBuffer(multimesh.GetRid(), data);
         }
     }
 }
