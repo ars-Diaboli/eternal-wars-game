@@ -24,6 +24,22 @@ public class CampaignHeroTests
     }
 
     [Fact]
+    public void ConfluxFieldsOnlyMagesAndDragonUtopiaOnlyWarriors()
+    {
+        var roster = HeroCatalog.Default.All;
+        Assert.All(roster.Where(h => h.Town == TownIds.Conflux), hero =>
+        {
+            Assert.Equal(HeroClass.Mage, hero.Class);
+            Assert.NotNull(hero.FirstSpell);
+        });
+        Assert.All(roster.Where(h => h.Town == TownIds.DragonUtopia), hero =>
+        {
+            Assert.Equal(HeroClass.Warrior, hero.Class);
+            Assert.Null(hero.FirstSpell);
+        });
+    }
+
+    [Fact]
     public void TavernsAndRandomPrisons_NeverDrawACampaignHero_EvenWhenEveryStandardHeroIsBanned()
     {
         var bans = HeroCatalog.Default.Standard.Aggregate(MapBans.None, (b, h) => b.With(MapBanKind.Hero, h.Id.Value, banned: true));

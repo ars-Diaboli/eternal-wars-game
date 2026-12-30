@@ -98,6 +98,8 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 
 ### Heroes and skills
 
+- [x] Assign [Conflux and Dragon Utopia](../docs/content/hero-roster.md#conflux) one campaign hero class each (ADR-864).
+
 - [x] [Mounted hero studies](../docs/content/art/mounted-heroes/README.md) for all ten factions, with paired combat and LOD0 models (ADR-845).
 - [x] Show the [mounted heroes](../docs/technical/geometry.md#mounted-heroes) with faction pennants on the map and beside their armies [in battle](../docs/design/presentation/battle.md#battle-screen) (ADR-852).
 - [x] Animate [mount movement](../docs/design/presentation/controls-and-navigation.md#speed-settings) and [commander spells](../docs/design/presentation/battle.md#battle-screen) and add [intermediate map detail](../docs/technical/geometry.md#mounted-heroes) (ADR-855).

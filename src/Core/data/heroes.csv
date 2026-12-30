@@ -159,10 +159,10 @@ swamp-bestiary.ssethrak,Ssethrak,swamp-bestiary,Warrior,Male,swamp-bestiary.gorg
 swamp-bestiary.nhalla,Nhalla,swamp-bestiary,Mage,Female,swamp-bestiary.lizardman,skill rage.first,rage.first Basic; estates.treasury Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Hissla
 swamp-bestiary.krusk,Krusk,swamp-bestiary,Warrior,Male,swamp-bestiary.lizardman,skill offense.melee,offense.melee Basic; defense.armor Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Ssarkh
 swamp-bestiary.ruuk,Ruuk,swamp-bestiary,Mage,Male,swamp-bestiary.owlbear,skill rage.second,rage.first Basic; defense.armor Basic,,0,1,2,2,yes,campaign hero (ADR-298); copies Gossk
-conflux.orrath,Orrath,conflux,Warrior,Male,conflux.earth-spirit,skill defense.armor,defense.armor Basic; offense.melee Basic,,1,2,1,1,yes,campaign hero (ADR-298); copies Stellan Frost
-conflux.zephra,Zephra,conflux,Warrior,Female,conflux.wisp,skill offense.archery,pathfinding.logistics Basic; offense.archery Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Corwin Ashby
-conflux.ignar,Ignar,conflux,Warrior,Male,conflux.fire-spirit,skill offense.melee,offense.melee Basic; tactics.tactics Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Azgaroth
-conflux.maerin,Maerin,conflux,Warrior,Male,conflux.void-elemental,skill tactics.tactics,tactics.tactics Basic; defense.armor Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Varis
+conflux.orrath,Orrath,conflux,Mage,Male,conflux.earth-spirit,skill magic.academy.attunement,magic.academy.spells Basic; magic.academy.attunement Basic,arcana.arcane-ward,0,1,2,2,yes,campaign hero (ADR-298); copies Seraphine Lux
+conflux.zephra,Zephra,conflux,Mage,Female,conflux.wisp,spell light.heal,magic.haven.spells Basic; pathfinding.logistics Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Matthias Crane
+conflux.ignar,Ignar,conflux,Mage,Male,conflux.fire-spirit,skill magic.inferno.attunement,magic.inferno.spells Basic; magic.inferno.attunement Basic,chaos.firebolt,0,1,2,2,yes,campaign hero (ADR-298); copies Veshra
+conflux.maerin,Maerin,conflux,Mage,Male,conflux.void-elemental,spell nature.barkskin,magic.sylvan.spells Basic; pathfinding.pathfinding Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Calen
 conflux.ilumiel,Ilumiel,conflux,Mage,Male,conflux.void-elemental,spell light.bless,magic.haven.spells Basic; estates.treasury Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Ansel Wren
 conflux.kalderon,Kalderon,conflux,Mage,Male,conflux.psychic-elemental,spell chaos.fireball,magic.inferno.spells Basic; estates.treasury Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Belzra
 conflux.vaeyra,Vaeyra,conflux,Mage,Male,conflux.air-spirit,spell arcana.haste,magic.academy.spells Basic; pathfinding.logistics Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Tariq
@@ -171,7 +171,7 @@ dragon-utopia.vharos,Vharos,dragon-utopia,Warrior,Male,dragon-utopia.azure-drago
 dragon-utopia.seravyn,Seravyn,dragon-utopia,Warrior,Male,dragon-utopia.green-dragon,skill offense.archery,pathfinding.logistics Basic; offense.archery Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Ilvara
 dragon-utopia.garundar,Garundar,dragon-utopia,Warrior,Male,dragon-utopia.dragonyte,skill defense.armor,defense.armor Basic; offense.melee Basic,,1,2,1,1,yes,campaign hero (ADR-298); copies Faelar
 dragon-utopia.kaira,Kaira Ashwing,dragon-utopia,Warrior,Female,dragon-utopia.gold-dragon,skill pathfinding.scouting,pathfinding.scouting Basic; offense.melee Basic,,1,2,1,1,yes,campaign hero (ADR-298); copies Dorian Quill
-dragon-utopia.solvaric,Solvaric,dragon-utopia,Mage,Male,dragon-utopia.haspid,spell light.heal,magic.haven.spells Basic; pathfinding.logistics Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Matthias Crane
-dragon-utopia.nymeriss,Nymeriss,dragon-utopia,Mage,Male,dragon-utopia.faerie-dragon,spell nature.entangle,magic.sylvan.spells Basic; estates.treasury Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Elowen
-dragon-utopia.ruvak,Ruvak,dragon-utopia,Mage,Male,dragon-utopia.red-dragon,spell chaos.hellfire,magic.inferno.spells Basic; pathfinding.pathfinding Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Orzhul
-dragon-utopia.morvayne,Morvayne,dragon-utopia,Mage,Male,dragon-utopia.black-dragon,spell shadow.despair,magic.dungeon.spells Basic; estates.prospecting Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Dryel
+dragon-utopia.solvaric,Solvaric,dragon-utopia,Warrior,Male,dragon-utopia.haspid,skill estates.treasury,estates.treasury Basic; tactics.tactics Basic,,1,2,1,1,yes,campaign hero (ADR-298); copies Sabine Kell
+dragon-utopia.nymeriss,Nymeriss,dragon-utopia,Warrior,Male,dragon-utopia.faerie-dragon,skill tactics.wartempo,tactics.wartempo Basic; defense.armor Basic,,1,2,1,1,yes,campaign hero (ADR-298); copies Caelwyn
+dragon-utopia.ruvak,Ruvak,dragon-utopia,Warrior,Male,dragon-utopia.red-dragon,skill tactics.tactics,tactics.tactics Basic; defense.armor Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Zarduk
+dragon-utopia.morvayne,Morvayne,dragon-utopia,Warrior,Male,dragon-utopia.black-dragon,skill offense.archery,offense.archery Basic; pathfinding.pathfinding Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Shyrran

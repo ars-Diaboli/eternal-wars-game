@@ -382,25 +382,25 @@ unless the Copies column names another (ADR-518).
 
 ## Conflux
 
-The Firstborn's elemental wardens (non-playable town, [lore.md](lore.md)): only campaign heroes. Each copies a standard hero's specialty,
+The Firstborn's eight elemental wardens are all Magic campaign heroes (ADR-864). Conflux is a [non-playable town](lore.md). Each copies a standard mage's specialty,
 starting skills and stats, magic school included; its preferred creature is its own element's line (the storm and frost wardens' are the air and
 water spirits, whose upgrades are the Storm and Ice Elementals). Seven are elementals, one of each kind (earth, fire, void, energy,
 magic, storm and ice), and Zephra is a djinn.
 
 | Hero | Class | Preferred creature | Copies | Who |
 |---|---|---|---|---|
-| Orrath | Might | Earth Spirit (T2) | Stellan Frost (Academy) | An earth elemental, the warden of the mountain roots |
-| Zephra | Might | Wisp (T1) | Corwin Ashby (Haven) | A djinn, the wind warden who rides the high storms |
-| Ignar | Might | Fire Spirit (T2) | Azgaroth (Inferno) | A fire elemental, the flame warden of the burning gate |
-| Maerin | Might | Void Elemental (T5) | Varis (Sylvan) | A void elemental, the warden of the dark beneath the drowned shore |
+| Orrath | Magic | Earth Spirit (T2) | Seraphine Lux (Academy) | An earth elemental, the warden of the mountain roots |
+| Zephra | Magic | Wisp (T1) | Matthias Crane (Haven) | A djinn, the wind warden who rides the high storms |
+| Ignar | Magic | Fire Spirit (T2) | Veshra (Inferno) | A fire elemental, the flame warden of the burning gate |
+| Maerin | Magic | Void Elemental (T5) | Calen (Sylvan) | A void elemental, the warden of the dark beneath the drowned shore |
 | Ilumiel | Magic | Void Elemental (T5) | Ansel Wren (Haven) | An energy elemental, the light warden, a voice of the Wheel itself |
 | Kalderon | Magic | Psychic Elemental (T4) | Belzra (Inferno) | A magic elemental, the forge warden, smith of the elemental lords |
-| Vaeyra | Magic | Air Spirit (T2) | Theodric Wynn (Academy) | A storm elemental, the storm warden of the high peaks |
-| Hrimnar | Magic | Water Spirit (T2) | Cassius Thorne (Academy) | An ice elemental, the frost warden of the world's northern edge |
+| Vaeyra | Magic | Air Spirit (T2) | Tariq (Academy) | A storm elemental, the storm warden of the high peaks |
+| Hrimnar | Magic | Water Spirit (T2) | Qadir (Academy) | An ice elemental, the frost warden of the world's northern edge |
 
 ## Dragon Utopia
 
-The last dragons and their wardens (non-playable town): only campaign heroes, copied like Conflux's. Five are dragons, two are
+Dragon Utopia is a non-playable town. All eight campaign heroes are Might heroes who copy standard warriors (ADR-864). Five are dragons, two are
 humans with patches of scales on the cheeks (no horns) and one is a dwarf (no horns).
 
 | Hero | Class | Preferred creature | Copies | Who |
@@ -409,7 +409,7 @@ humans with patches of scales on the cheeks (no horns) and one is a dwarf (no ho
 | Seravyn | Might | Green Dragon (T5) | Ilvara (Dungeon) | A green dragon of the cliff eyries |
 | Garundar | Might | Dragonyte (T4) | Faelar (Sylvan) | A dwarf, the old shield of the Utopia's gate |
 | Kaira Ashwing | Might | Gold Dragon (T5) | Dorian Quill (Academy) | A human scout who maps the dragons' lost lands |
-| Solvaric | Magic | Haspid / Royal Haspid (T4) | Matthias Crane (Haven) | A wizard, the gold dragon's high priest |
-| Nymeriss | Magic | Faerie Dragon (T5) | Elowen (Sylvan) | A dark purple dragon, the faerie dragons' singer |
-| Ruvak | Magic | Red Dragon (T5) | Orzhul (Inferno) | A red dragon, the fire-speaker |
-| Morvayne | Magic | Black Dragon (T5) | Dryel (Dungeon) | A black dragon, the keeper of old secrets |
+| Solvaric | Might | Haspid / Royal Haspid (T4) | Sabine Kell (Haven) | A wizard, the gold dragon's high priest |
+| Nymeriss | Might | Faerie Dragon (T5) | Caelwyn (Sylvan) | A dark purple dragon, the faerie dragons' singer |
+| Ruvak | Might | Red Dragon (T5) | Zarduk (Inferno) | A red dragon, the fire-speaker |
+| Morvayne | Might | Black Dragon (T5) | Shyrran (Dungeon) | A black dragon, the keeper of old secrets |

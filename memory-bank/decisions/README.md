@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-864**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-865**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -12,7 +12,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 45 |
 | [map-events.md](map-events.md) | Pandora's Box, the event tree (triggers, conditions, actions), quests and quest objects, loops, campaign variables. | 11 |
 | [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 34 |
-| [heroes.md](heroes.md) | Primary stats, skills and levels, specialties, Necromancy, governors, the tavern. | 24 |
+| [heroes.md](heroes.md) | Primary stats, skills and levels, specialties, Necromancy, governors, the tavern. | 25 |
 | [artifacts.md](artifacts.md) | Artifact slots, tiers and effects, assembled relics, the exchange screen. | 11 |
 | [magic.md](magic.md) | Schools, spell levels and ranks, guilds and spell books, scrolls, every battle and adventure spell. | 17 |
 | [combat.md](combat.md) | The battlefield, turn order, damage and cover, morale and luck, capabilities, war machines, deployment, sieges, the 3D battle scene. | 25 |
@@ -897,3 +897,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [861](presentation-rendering.md#adr-861-specialise-opaque-adventure-scenery-shaders-2026-12-30) | presentation-rendering | Specialise opaque adventure scenery shaders (2026-12-30) | implemented |
 | [862](presentation-rendering.md#adr-862-index-shown-scenery-batches-for-camera-updates-2026-12-30) | presentation-rendering | Index shown scenery batches for camera updates (2026-12-30) | implemented |
 | [863](presentation-assets.md#adr-863-recruit-specific-adventure-dwellings-and-adjacent-visits-2026-12-30) | presentation-assets | Recruit-specific adventure dwellings and adjacent visits (2026-12-30) | implemented |
+| [864](heroes.md#adr-864-conflux-uses-magic-heroes-and-dragon-utopia-uses-might-heroes-2026-12-30) | heroes | Conflux uses Magic heroes and Dragon Utopia uses Might heroes (2026-12-30) | implemented |

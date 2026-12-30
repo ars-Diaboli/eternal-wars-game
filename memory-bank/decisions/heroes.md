@@ -30,6 +30,7 @@
 | [510](#adr-510-a-mage-whose-specialty-is-its-schools-attunement-starts-with-its-schools-magic-and-that-attunement-no-other-skill-owner-adr-114-2026-12-06) | A mage whose specialty is its school's attunement starts with its school's magic and that attunement, no other skill (owner, ADR-114, 2026-12-06) | implemented |
 | [511](#adr-511-every-mage-with-a-spell-book-starts-with-one-spell-its-specialty-spell-else-a-level-1-spell-of-its-school-chosen-for-it-owner-adr-071-2026-12-06) | Every mage with a spell book starts with one spell: its specialty spell, else a level-1 spell of its school chosen for it (owner, ADR-071, 2026-12-06) | implemented |
 | [518](#adr-518-the-owners-preferred-creatures-lines-swapped-among-havens-and-dungeons-heroes-sesha-and-valeska-rune-swapped-and-campaign-heroes-free-to-prefer-another-line-than-the-hero-they-copy-owner-adr-048-adr-298-2026-12-07) | The owner's preferred creatures: lines swapped among Haven's and Dungeon's heroes, Sesha and Valeska Rune swapped, and campaign heroes free to prefer another line than the hero they copy (owner, ADR-048, ADR-298, 2026-12-07) | implemented |
+| [864](#adr-864-conflux-uses-magic-heroes-and-dragon-utopia-uses-might-heroes-2026-12-30) | Conflux uses Magic heroes and Dragon Utopia uses Might heroes (2026-12-30) | implemented |
 
 
 ### ADR-048: Heroes, skills and levels
@@ -591,3 +592,15 @@ Kaira Ashwing the Golden Dragon, Garundar the Dragonyte, Seravyn the Green Drago
   tavern draws those, ADR-048). The starter army (ADR-499) brings as many of the line as half its worth buys, none of a tier-5 one, so
   such a hero starts with its town's tier-1 creatures; the line's battle bonus and its school's town are the preferred creature's other
   uses, and take any tier. Test `HeroProgressionTests.ACampaignHero_MayPreferATierFiveLine_AStandardHeroMayNot`.
+
+### ADR-864: Conflux uses Magic heroes and Dragon Utopia uses Might heroes (2026-12-30)
+
+**Status**: implemented
+
+The owner chose one class for each campaign-only town. All eight Conflux wardens use Magic and all eight
+Dragon Utopia heroes use Might. This gives each town a single mounted hero type with both figures.
+
+Keep the campaign copying rule from ADR-298. The eight heroes changing class take a standard hero's
+specialty, skills, spells and primary stats together so their starting abilities fit their class. Preserve
+identities, figures, preferred creatures (ADR-518) and campaign availability. See the
+[roster](../../docs/content/hero-roster.md#conflux) and `CampaignHeroTests`.
