@@ -4,6 +4,8 @@
 
 ## Current work
 
+- [Adventure shadow coverage](../docs/technical/geometry.md#adventure-shadow-coverage) (ADR-860). Recheck the far edge at low sun if terrain depth, camera lift, tilt or field of view changes.
+
 - [Object shadow detail](../docs/technical/geometry.md#object-shadow-detail) (ADR-859). Recheck both bands at five sun angles after mesh edits. Compare the dense route on lower-end hardware.
 
 - [Adventure town exteriors](../docs/technical/asset-pipeline.md#roadside-services-and-town-exteriors) (ADR-858). Rebake after changing a shared building's bounds or a prop's imported levels. Check the gate on slopes, road joins at both zoom limits, roof flags and fort upgrades through refog.

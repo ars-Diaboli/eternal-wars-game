@@ -404,7 +404,8 @@ public partial class AtmosphereView : Node3D
     // fixed filter width with the sky and keep the default width in battle.
     private void UpdateShadowBlur() => _sun.ShadowBlur = _battleDepth.HasValue ? 1f : _mapShadowBlur;
 
-    private void ApplySun() => GraphicsLevels.ApplyToSun(_sun, _level, _strategy?.FocusDistance, _battleDepth);
+    private void ApplySun() => GraphicsLevels.ApplyToSun(_sun, _level, _strategy?.FocusDistance, _battleDepth,
+        fitOverview: _strategy is { Cinematic: false } && !LaunchArguments.GeometryReferenceCamera);
 
     private void ApplyOcclusion()
     {

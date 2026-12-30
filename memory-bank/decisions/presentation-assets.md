@@ -33,7 +33,7 @@
 | [587](#adr-587-modeled-pickups-2026-12-17) | Modeled pickups (2026-12-17) | implemented |
 | [588](#adr-588-scenery-variation-and-shadow-range-2026-12-17) | Scenery variation and shadow range (2026-12-17) | implemented |
 | [592](#adr-592-named-artifact-models-and-shared-rarity-colours-2026-12-17) | Named artifact models and shared rarity colours (2026-12-17) | implemented |
-| [593](#adr-593-production-deadwood-and-sun-coverage-2026-12-17) | Production deadwood and sun coverage (2026-12-17) | implemented |
+| [593](#adr-593-production-deadwood-and-sun-coverage-2026-12-17) | Production deadwood and sun coverage (2026-12-17) | wide range superseded by ADR-860 |
 | [594](#adr-594-mirrored-scenery-2026-12-17) | Mirrored scenery (2026-12-17) | implemented |
 | [601](#adr-601-reuse-prepared-ground-plants-2026-12-17) | Reuse prepared ground plants (2026-12-17) | implemented |
 | [603](#adr-603-compact-mine-architecture-2026-12-17) | Compact mine architecture (2026-12-17) | implemented |
@@ -670,7 +670,7 @@ green set-piece override. Colour the edge and glints, leaving the ground clear.
 
 ### ADR-593: Production deadwood and sun coverage (2026-12-17)
 
-**Status**: implemented
+**Status**: partly superseded by ADR-860 for wide play views
 
 Use the ADR-585 wood recipe for six further dead trees. Keep separate albedos when their colour
 helps identify the tree and share the complete winter elm finish with windthrow. Check actual

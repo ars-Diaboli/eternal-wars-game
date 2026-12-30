@@ -11,7 +11,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 [Delivery history](completed/engineering.md)
 
 - [ ] Continue reducing draw calls, geometry and video memory in the fully revealed dense-map stress test. Report it separately from the [normal-sight hardware targets](../docs/technical/performance.md#game-timing).
-- [ ] Compare [object shadow detail](../docs/technical/geometry.md#object-shadow-detail) on integrated graphics, including frame time while panning (ADR-859).
+- [ ] Compare [object shadow detail](../docs/technical/geometry.md#object-shadow-detail) and [wide cascade coverage](../docs/technical/geometry.md#adventure-shadow-coverage) on integrated graphics, including frame time while panning (ADR-859, ADR-860).
 
 ## Interface
 

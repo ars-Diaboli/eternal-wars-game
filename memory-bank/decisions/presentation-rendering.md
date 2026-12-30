@@ -86,6 +86,7 @@
 | [857](#adr-857-group-dead-trees-in-eight-tile-regions-only-at-close-zoom-2026-12-30) | Group dead trees in eight-tile regions only at close zoom (2026-12-30) | implemented |
 | [858](#adr-858-show-remembered-fortifications-on-playable-adventure-towns-2026-12-30) | Show remembered fortifications on playable adventure towns (2026-12-30) | implemented |
 | [859](#adr-859-use-earlier-shadow-cuts-on-screened-adventure-map-objects-2026-12-30) | Use earlier shadow cuts on screened adventure map objects (2026-12-30) | implemented |
+| [860](#adr-860-fit-wide-adventure-shadows-to-the-strategy-camera-2026-12-30) | Fit wide adventure shadows to the strategy camera (2026-12-30) | implemented |
 
 ### ADR-453: Code health Phase 4: the question card by one builder per decision with Core's words; the object panel's refusals and texts from Core (ADR-170, ADR-438, 2026-11-30)
 **Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S7, part). Two buttons follow their command's refusal
@@ -1117,3 +1118,18 @@ choice in ADR-857 while keeping its close regions and the living tree path.
 Across 48 dense views, fewer primitives reached the shadow passes with the
 same number of shadow draws. Warmed timings on the RX 7900 XT showed no
 consistent GPU gain. Keep the debug comparison for checking other adapters.
+
+### ADR-860: Fit wide adventure shadows to the strategy camera (2026-12-30)
+
+**Status**: implemented
+
+The overhead view concentrates visible terrain around the last split, drawing
+many objects into two shadow maps. Fit the [cascade coverage](../../docs/technical/geometry.md#adventure-shadow-coverage)
+to that view. This supersedes the wide play range in ADR-593 and keeps the
+other cameras, filtering, caster selection and atlas unchanged.
+
+In the 28 m dense-map trial, shadow primitives fell 34.5% across 16 views.
+Warmed viewport GPU time on an RX 7900 XT fell from 8.45 to 7.86 ms across
+three positions. A single map was slower than four fitted cascades. Rejecting
+more distant casters saved only another 0.02 ms before the CPU cost of tracking
+them during movement, so retain the existing visibility rules.

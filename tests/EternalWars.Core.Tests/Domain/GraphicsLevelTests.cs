@@ -41,9 +41,38 @@ public class GraphicsLevelTests
     [InlineData(50f, 100f)]
     public void FourShadowCascades_FollowTheStrategyZoom_WithinTheQualityLimit(float distance, float range)
     {
-        Assert.Equal(range, GraphicsLevel.High.MapShadowRange(distance));
-        Assert.Equal(range, GraphicsLevel.Medium.MapShadowRange(distance));
-        Assert.Equal(60f, GraphicsLevel.Low.MapShadowRange(distance));
+        Assert.Equal((range, 0.5f), GraphicsLevel.High.SunCoverage(distance, null, fitOverview: false));
+        Assert.Equal((range, 0.5f), GraphicsLevel.Medium.SunCoverage(distance, null, fitOverview: false));
+        Assert.Equal((60f, 0.5f), GraphicsLevel.Low.SunCoverage(distance, null, fitOverview: false));
+    }
+
+    [Theory]
+    [InlineData(7f, 24f, 0.5f)]
+    [InlineData(15f, 30f, 0.5f)]
+    [InlineData(20f, 40f, 0.5f)]
+    [InlineData(22f, 44f, 0.4734375f)]
+    [InlineData(24f, 48f, 0.415f)]
+    [InlineData(26f, 48f, 0.3565625f)]
+    [InlineData(28f, 48f, 0.33f)]
+    public void OnlyFourCascadePlayViewsEaseIntoTheOverview(float distance, float range, float split)
+    {
+        foreach (var level in new[] { GraphicsLevel.High, GraphicsLevel.Medium })
+        {
+            var coverage = level.SunCoverage(distance, null, fitOverview: true);
+            Assert.Equal(range, coverage.Range);
+            Assert.Equal(split, coverage.LastSplit, tolerance: 0.000001f);
+        }
+
+        Assert.Equal((60f, 0.5f), GraphicsLevel.Low.SunCoverage(distance, null, fitOverview: true));
+    }
+
+    [Fact]
+    public void LeavingTheOverviewRestoresTheOtherViewsCoverage()
+    {
+        var level = GraphicsLevel.High;
+        Assert.Equal((56f, 0.5f), level.SunCoverage(28f, null, fitOverview: false));
+        Assert.Equal((level.ShadowDistance, 0.5f), level.SunCoverage(null, null, fitOverview: false));
+        Assert.Equal((level.BattleShadowRange(44f), 0.5f), level.SunCoverage(28f, 44f, fitOverview: true));
     }
 
     [Theory]

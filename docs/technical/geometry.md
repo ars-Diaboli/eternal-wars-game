@@ -564,6 +564,20 @@ The editor, other presets and cinematic views keep their ordinary paths.
 Use `--legacy-tree-submission`, `--legacy-tree-wind` and `--legacy-edge-fog`
 in debug builds for [matched forest checks](../papers/low-forest-2026-12-20.md).
 
+### Adventure shadow coverage
+
+High and Medium use four blended sun cascades in play (ADR-860). Set their
+range to twice the focus distance, clamped to 24–48 m. Keep the third split at
+50% through 20 m, then ease it to 33% at 28 m with a cubic smoothstep. The first
+two splits stay at 10% and 20%. At the widest zoom, fading starts at 39.36 m of
+camera depth, beyond the lowest visible ground at the standard tilt and field of view.
+
+On cinematic and reference cameras, keep the 50% split and allow twice the
+focus distance up to the preset limit, with the same 24 m minimum. Low keeps
+two cascades and a 60 m range. Battle coverage follows the far rank. Restore
+the current camera's settings when returning to the map. These settings leave
+the [scenery visibility tests](#spatial-groups) unchanged.
+
 ### Object shadow detail
 
 In the game, fitted nature obstacles, buildings, sites and selected dead trees can

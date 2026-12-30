@@ -36,7 +36,7 @@ public static class GraphicsLevels
     }
 
     /// <summary>The map's sun: its cascades and how far it casts shadows.</summary>
-    public static void ApplyToSun(DirectionalLight3D sun, GraphicsLevel level, float? focusDistance, float? battleDepth = null)
+    public static void ApplyToSun(DirectionalLight3D sun, GraphicsLevel level, float? focusDistance, float? battleDepth, bool fitOverview)
     {
         sun.DirectionalShadowMode = level.ShadowSplits switch
         {
@@ -44,8 +44,9 @@ public static class GraphicsLevels
             2 => DirectionalLight3D.ShadowMode.Parallel2Splits,
             _ => DirectionalLight3D.ShadowMode.Parallel4Splits,
         };
-        sun.DirectionalShadowMaxDistance = battleDepth is { } depth ? level.BattleShadowRange(depth)
-            : focusDistance is { } distance ? level.MapShadowRange(distance) : level.ShadowDistance;
+        var coverage = level.SunCoverage(focusDistance, battleDepth, fitOverview);
+        sun.DirectionalShadowMaxDistance = coverage.Range;
+        sun.DirectionalShadowSplit3 = coverage.LastSplit;
         sun.DirectionalShadowBlendSplits = level.ShadowSplits > 1;
         sun.DirectionalShadowFadeStart = GraphicsLevel.ShadowFadeStart;
     }

@@ -43,9 +43,22 @@ public sealed record GraphicsLevel(
         RenderScale = 0.75f, ModelTextures = ModelTextureSets.Light,
     };
 
-    /// <summary>Fit the four sun cascades to the strategy camera, allowing for relief at its closest zoom (ADR-588).</summary>
-    public float MapShadowRange(float distance) => ShadowSplits == 4
-        ? Math.Min(ShadowDistance, Math.Max(24f, distance * 2f)) : ShadowDistance;
+    /// <summary>Return both settings so leaving the wide map also restores the usual last split (ADR-860).</summary>
+    public (float Range, float LastSplit) SunCoverage(float? focusDistance, float? battleDepth, bool fitOverview)
+    {
+        const float usualSplit = 0.5f;
+        if (battleDepth is { } depth) return (BattleShadowRange(depth), usualSplit);
+        if (ShadowSplits != 4 || focusDistance is not { } distance) return (ShadowDistance, usualSplit);
+
+        var range = Math.Min(ShadowDistance, Math.Max(24f, distance * 2f));
+        if (!fitOverview || distance <= 20f) return (range, usualSplit);
+
+        // Ease the third boundary in as the camera tilts overhead. At 28 m the
+        // lowest ground is within 38.9 m of view depth, ahead of the 39.36 m fade.
+        var t = Math.Min(1f, (distance - 20f) / 8f);
+        var smooth = t * t * (3f - (2f * t));
+        return (Math.Min(range, 48f), float.Lerp(usualSplit, 0.33f, smooth));
+    }
 
     public const float ShadowFadeStart = 0.82f;
 

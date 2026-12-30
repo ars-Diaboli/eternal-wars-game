@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-860**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-861**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -26,7 +26,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 21 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 94 |
-| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 80 |
+| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 81 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 29 |
 | [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 86 |
 
@@ -626,7 +626,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [590](presentation-rendering.md#adr-590-editor-hardware-and-material-review-2026-12-17) | presentation-rendering | Editor hardware and material review (2026-12-17) | accepted |
 | [591](presentation-world.md#adr-591-land-patterns-2026-12-17) | presentation-world | Land patterns (2026-12-17) | implemented |
 | [592](presentation-assets.md#adr-592-named-artifact-models-and-shared-rarity-colours-2026-12-17) | presentation-assets | Named artifact models and shared rarity colours (2026-12-17) | implemented |
-| [593](presentation-assets.md#adr-593-production-deadwood-and-sun-coverage-2026-12-17) | presentation-assets | Production deadwood and sun coverage (2026-12-17) | implemented |
+| [593](presentation-assets.md#adr-593-production-deadwood-and-sun-coverage-2026-12-17) | presentation-assets | Production deadwood and sun coverage (2026-12-17) | wide range superseded by ADR-860 |
 | [594](presentation-assets.md#adr-594-mirrored-scenery-2026-12-17) | presentation-assets | Mirrored scenery (2026-12-17) | implemented |
 | [595](presentation-world.md#adr-595-hero-selection-by-faction-2026-12-17) | presentation-world | Hero selection by faction (2026-12-17) | implemented |
 | [596](artifacts.md#adr-596-treasure-tier-and-set-colour-2026-12-17) | artifacts | Treasure tier and set colour (2026-12-17) | implemented |
@@ -893,3 +893,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [857](presentation-rendering.md#adr-857-group-dead-trees-in-eight-tile-regions-only-at-close-zoom-2026-12-30) | presentation-rendering | Group dead trees in eight-tile regions only at close zoom (2026-12-30) | implemented |
 | [858](presentation-rendering.md#adr-858-show-remembered-fortifications-on-playable-adventure-towns-2026-12-30) | presentation-rendering | Show remembered fortifications on playable adventure towns (2026-12-30) | implemented |
 | [859](presentation-rendering.md#adr-859-use-earlier-shadow-cuts-on-screened-adventure-map-objects-2026-12-30) | presentation-rendering | Use earlier shadow cuts on screened adventure map objects (2026-12-30) | implemented |
+| [860](presentation-rendering.md#adr-860-fit-wide-adventure-shadows-to-the-strategy-camera-2026-12-30) | presentation-rendering | Fit wide adventure shadows to the strategy camera (2026-12-30) | implemented |
