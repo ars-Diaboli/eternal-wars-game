@@ -56,19 +56,21 @@ internal static partial class TownApproach
         return new(end.X, end.Z);
     }
 
-    public static void Dress(Node3D root, string townType)
+    // Sample all marker transforms here on the scene thread. Only the returned
+    // action creates resources, changes the layout or touches it again.
+    public static Action? Prepare(Node3D root, string townType)
     {
         if (root.GetNodeOrNull<Node3D>("Town") is not { } plots ||
             plots.GetNodeOrNull<Marker3D>("plot_fort") is not { } marker)
         {
-            return;
+            return null;
         }
 
         var land = root.GetNodeOrNull<Node3D>(townType == TownIds.Haven ? "Town" : "Land");
         var marsh = townType == TownIds.SwampBestiary;
         if (land?.GetNodeOrNull<Node3D>(marsh ? "Platform" : "Rise") is not { } rise)
         {
-            return;
+            return null;
         }
 
         var ground = Palette(townType);
@@ -80,27 +82,44 @@ internal static partial class TownApproach
         var gate = new Vector2(townType == TownIds.Sylvan ? .37f : 2, 7);
         var shoulder = gate + Vector2.Down * (marsh ? 4.4f : 2.9f);
         var route = new Route(shoulder, new Vector2(end.X, end.Z), townType, bed.Basis.X.Length());
+        var hillside = new Hillside(ground, height, route);
+        hillside.Measure(plots, bed);
+        var terraces = new Terraces(plots, ground, bed, route, height);
+        var job = Build(ground, gate, route, height, bed, hillside, terraces);
+        return () => Attach(plots, land, rise, bed, ground, townType, job.GetAwaiter().GetResult());
+    }
+
+    private sealed record Geometry(RelicMesh Masonry, Surface Hillside, Action<Node3D> Rails, Surface Terraces);
+
+    private static Task<Geometry> Build(Ground ground, Vector2 gate, Route route, float height, Transform3D bed,
+        Hillside hillside, Terraces terraces) => Task.Run(() =>
+    {
         var masonry = new RelicMesh();
         Street(masonry, ground, gate, route, height);
-        if (marsh)
+        if (route.Town == TownIds.SwampBestiary)
         {
             // The shell wall's two runs flank the archway at local x = 2.
             Arcade(masonry, ground, -11.23f, -.49f, 4, height);
             Arcade(masonry, ground, 4.19f, 11.44f, 3, height);
         }
 
-        using var facing = TownGround.Rock();
-        var mesh = (ArrayMesh)masonry.Finish(facing);
-        var hillside = new Hillside(ground, height, route, plots, bed);
-        hillside.AddTo(mesh);
-
-        plots.AddChild(new MeshInstance3D { Name = "CastleApproach", Transform = bed, Mesh = mesh });
         // The ramp lives in the scaled fort frame. Fit the stonework in metres
         // so the railings stay at the same height as those on the hall stair.
-        TownApproachRails.Dress(plots, bed.Orthonormalized(), townType, height,
+        var rails = TownApproachRails.Prepare(bed.Orthonormalized(), route.Town, height,
             route.HalfWidth / route.Metre, t => route.Point(t) / route.Metre, hall: false);
+        return new Geometry(masonry, hillside.Build(), rails, terraces.Build());
+    });
+
+    private static void Attach(Node3D plots, Node3D land, Node3D rise, Transform3D bed, Ground ground,
+        string townType, Geometry geometry)
+    {
+        using var facing = TownGround.Rock();
+        var mesh = (ArrayMesh)geometry.Masonry.Finish(facing);
+        geometry.Hillside.Append(mesh, ground);
+        plots.AddChild(new MeshInstance3D { Name = "CastleApproach", Transform = bed, Mesh = mesh });
+        geometry.Rails(plots);
         rise.Visible = false;
-        if (marsh)
+        if (townType == TownIds.SwampBestiary)
         {
             Hide(land, "PlatformSteps");
             for (var i = 0; i < 7; i++)
@@ -116,7 +135,7 @@ internal static partial class TownApproach
             Hide(land, "RiseRock2");
         }
 
-        RaisedPlots(plots, land, ground, bed, route, height);
+        RaisedPlots(plots, land, ground, townType, geometry.Terraces);
     }
 
     private static void Hide(Node3D land, string name)
@@ -180,27 +199,22 @@ internal static partial class TownApproach
         }
     }
 
+    private static string? Support(string name) => name switch
+    {
+        "plot_dwelling-academy_colossus" => "Peak",
+        "plot_observatory" => "Spur",
+        "plot_dwelling-sylvan_pegasus" => "Ledge",
+        _ => null,
+    };
+
     // Keep the slopes in the layout when the building is absent or the player chooses its alternative.
     // One static surface for every plot outside the keep, transformed from its marker's own axes.
-    private static void RaisedPlots(Node3D plots, Node3D land, Ground ground, Transform3D bed, Route route, float height)
+    private static void RaisedPlots(Node3D plots, Node3D land, Ground ground, string townType, Surface terrain)
     {
-        var terrain = new Terraces(plots, ground, bed, route, height);
         foreach (var marker in plots.GetChildren().OfType<Marker3D>())
         {
             var name = marker.Name.ToString();
-            if (!name.StartsWith(TownOverview.PlotNodePrefix, StringComparison.Ordinal) ||
-                name == "plot_shell-wall")
-            {
-                continue;
-            }
-
-            var support = name switch
-            {
-                "plot_dwelling-academy_colossus" => "Peak",
-                "plot_observatory" => "Spur",
-                "plot_dwelling-sylvan_pegasus" => "Ledge",
-                _ => null,
-            };
+            var support = Support(name);
             if (support is not null)
             {
                 Hide(land, support);
@@ -213,20 +227,19 @@ internal static partial class TownApproach
                 }
             }
 
-            if (marker.Position.Y <= .5f)
-            {
-                continue;
-            }
-
-            terrain.Raise(marker, support is not null);
-            if (name == "plot_town-hall")
+            if (name == "plot_town-hall" && marker.Position.Y > .5f)
             {
                 var size = (Vector3)marker.GetMeta("size");
-                TownHallSteps.Dress(plots, marker, size.Z * marker.Scale.Z, ground.Road, route.Town);
+                TownHallSteps.Dress(plots, marker, size.Z * marker.Scale.Z, ground.Road, townType);
             }
         }
 
-        terrain.Finish();
+        var mesh = new ArrayMesh();
+        terrain.Append(mesh, ground);
+        plots.AddChild(new MeshInstance3D
+        {
+            Name = "PlotHills", Mesh = mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        });
     }
 
     // A repeatable surface pattern, independent of the order in which the layouts are opened.
@@ -391,12 +404,12 @@ internal static partial class TownApproach
 
     // The steep faces and the thin soil on their shelves share a surface. Flat normals keep the
     // larger breaks in the rock readable even when the street is only a few dozen pixels across.
-    private sealed class Hillside(Ground ground, float height, Route route, Node3D plots, Transform3D bed)
+    private sealed class Hillside(Ground ground, float height, Route route)
     {
         private readonly StoneSurface _stone = new(ground);
         private readonly List<(Transform3D Local, Vector3 Half, float Height)> _plots = [];
 
-        public void AddTo(ArrayMesh mesh)
+        public void Measure(Node3D plots, Transform3D bed)
         {
             // Trim the foot of the escarpment where it meets a lower building or reserved site.
             foreach (var plot in plots.GetChildren().OfType<Marker3D>())
@@ -415,13 +428,16 @@ internal static partial class TownApproach
                     _plots.Add((local, half, plot.Position.Y));
                 }
             }
+        }
 
+        public Surface Build()
+        {
             Slope();
             if (route.Earth)
             {
                 Ramp();
             }
-            _stone.Append(mesh);
+            return StoneSurface.Combine([_stone]);
         }
 
         private float ClearPlots(Vector2 point, float level, float margin)
@@ -558,25 +574,43 @@ internal static partial class TownApproach
 
     }
 
-    private sealed class StoneSurface(Ground ground)
+    private readonly record struct Surface(Vector3[] Points, Vector3[] Normals, Color[] Paint)
     {
-        private readonly List<Vector3> _points = [];
-        private readonly List<Vector3> _normals = [];
-        private readonly List<Color> _paint = [];
-
-        public void Append(ArrayMesh mesh)
+        public void Append(ArrayMesh mesh, Ground ground)
         {
             using var arrays = new global::Godot.Collections.Array();
             arrays.Resize((int)Mesh.ArrayType.Max);
-            arrays[(int)Mesh.ArrayType.Vertex] = _points.ToArray();
-            arrays[(int)Mesh.ArrayType.Normal] = _normals.ToArray();
-            arrays[(int)Mesh.ArrayType.Color] = _paint.ToArray();
+            arrays[(int)Mesh.ArrayType.Vertex] = Points;
+            arrays[(int)Mesh.ArrayType.Normal] = Normals;
+            arrays[(int)Mesh.ArrayType.Color] = Paint;
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
             using var finish = TownGround.Rock();
             finish.SetShaderParameter("shelf", ground.Shelf);
             finish.SetShaderParameter("cover", ground.Cover);
             finish.SetShaderParameter("bedding", ground.Bedding);
             mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, finish);
+        }
+    }
+
+    private sealed class StoneSurface(Ground ground)
+    {
+        private readonly List<Vector3> _points = [];
+        private readonly List<Vector3> _normals = [];
+        private readonly List<Color> _paint = [];
+
+        public static Surface Combine(StoneSurface[] parts)
+        {
+            int count = parts.Sum(part => part._points.Count);
+            var surface = new Surface(new Vector3[count], new Vector3[count], new Color[count]);
+            int start = 0;
+            foreach (var part in parts)
+            {
+                part._points.CopyTo(surface.Points, start);
+                part._normals.CopyTo(surface.Normals, start);
+                part._paint.CopyTo(surface.Paint, start);
+                start += part._points.Count;
+            }
+            return surface;
         }
 
         public void Triangle(Vector3 a, Vector3 b, Vector3 c, Color colour)

@@ -38,19 +38,31 @@ internal static class TownRidges
         new(647, 817, 61, -.13f), new(831, 1024, 87, .04f),
     ];
 
-    public static void Dress(Node3D layout, string town)
+    private readonly record struct Patch(Vector3[] Positions, Vector3[] Normals, Vector2[] UVs, int[] Indices);
+
+    // Only managed geometry runs on workers. Invoke the returned action on the
+    // scene thread once the layout and its sun are ready.
+    public static Task<Action<Node3D>> Prepare(string town) => Task.Run<Action<Node3D>>(() =>
     {
         var range = Palette(town);
+        var patches = Build(town, range);
+        return layout => Attach(layout, town, range, patches);
+    });
+
+    private static Patch[] Build(string town, Range range)
+    {
         int rows = range.Trees > 0 ? 26 : 32;
-        int terrain = Layers * (Columns + 1) * (rows + 1);
+        int beltSize = (Columns + 1) * (rows + 1);
+        int terrain = Layers * beltSize;
         int crowns = range.Trees > 0 ? (Layers - 1) * Columns * TreesPerColumn : 0;
-        var vertices = new List<Vector3>(terrain + crowns * 8);
-        var uvs = new List<Vector2>(vertices.Capacity);
-        var indices = new List<int>(6 * Layers * Columns * rows + crowns * 18);
-        var reduced = new List<int>(indices.Capacity * 2 / 3);
-        for (int layer = 0; layer < Layers; layer++)
+
+        // The four noise fields are independent. Write disjoint slices, then
+        // interleave their canopies in belt order so normal sums and patch
+        // indices never depend on which worker finished first.
+        var slopes = new Vector3[terrain];
+        Parallel.For(0, Layers, layer =>
         {
-            int start = vertices.Count;
+            int cursor = layer * beltSize;
             var belt = Belts[layer];
             for (int i = 0; i <= Columns; i++)
             {
@@ -80,17 +92,31 @@ internal static class TownRidges
                         r += fan * (14 * Noise(rib, t * 5) + 5 * Noise(rib * 4, t * 11));
                         y += fan * (9 * Noise(rib * 1.4f, t * 4) + 4 * Noise(rib * 3, t * 12));
                     }
-                    vertices.Add(new Vector3(3, y, -165) + ray * r);
-                    uvs.Add(new Vector2(layer / (Layers - 1f), 0));
-                    if (i == 0 || j == 0) continue;
-                    int d = vertices.Count - 1, b = d - rows - 1;
-                    Triangle(indices, b - 1, b, d);
-                    Triangle(indices, b - 1, d, d - 1);
+                    slopes[cursor++] = new Vector3(3, y, -165) + ray * r;
                 }
+            }
+        });
+
+        var vertices = new List<Vector3>(terrain + crowns * 8);
+        var uvs = new List<Vector2>(vertices.Capacity);
+        var indices = new List<int>(6 * Layers * Columns * rows + crowns * 18);
+        var reduced = new List<int>(indices.Capacity * 2 / 3);
+        for (int layer = 0; layer < Layers; layer++)
+        {
+            int start = vertices.Count;
+            vertices.AddRange(slopes.AsSpan(layer * beltSize, beltSize));
+            var uv = new Vector2(layer / (Layers - 1f), 0);
+            for (int i = 0; i < beltSize; i++) uvs.Add(uv);
+            for (int i = 1; i <= Columns; i++)
+            for (int j = 1; j <= rows; j++)
+            {
+                int d = start + i * (rows + 1) + j, b = d - rows - 1;
+                Triangle(indices, b - 1, b, d);
+                Triangle(indices, b - 1, d, d - 1);
             }
 
             int canopyStart = indices.Count;
-            var keep = new bool[(Columns + 1) * (rows + 1)];
+            var keep = new bool[beltSize];
             if (range.Trees > 0 && layer < Layers - 1)
             {
                 Canopy(range, town == TownIds.Haven, layer, rows, start, vertices, uvs, indices, keep);
@@ -99,6 +125,12 @@ internal static class TownRidges
             for (int i = canopyStart; i < indices.Count; i++) reduced.Add(indices[i]);
         }
 
+        // Retained vertices still receive light from the full-resolution slopes.
+        return Patches(vertices, Normals(vertices, indices), uvs, reduced);
+    }
+
+    private static void Attach(Node3D layout, string town, Range range, Patch[] patches)
+    {
         using var mat = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/town_ridge.gdshader") };
         mat.SetShaderParameter("stone", new Color(range.Stone));
         mat.SetShaderParameter("cover", new Color(range.Cover));
@@ -115,8 +147,25 @@ internal static class TownRidges
         mat.SetShaderParameter("terracing", range.Terraces);
         mat.SetShaderParameter("snowline", town == TownIds.Haven ? 114f : town == TownIds.Academy ? 44f : 400f);
         mat.SetShaderParameter("cliff", GD.Load<Texture2D>("res://shared/textures/terrain/cliff.png"));
-        // Retained vertices still receive light from the full-resolution slopes.
-        Patches(layout, mat, vertices, Normals(vertices, indices), uvs, reduced);
+
+        var root = new Node3D { Name = "DistantRidges" };
+        layout.AddChild(root);
+        foreach (var patch in patches)
+        {
+            using var mesh = new ArrayMesh();
+            using var arrays = new global::Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex] = patch.Positions;
+            arrays[(int)Mesh.ArrayType.Normal] = patch.Normals;
+            arrays[(int)Mesh.ArrayType.TexUV] = patch.UVs;
+            arrays[(int)Mesh.ArrayType.Index] = patch.Indices;
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            root.AddChild(new MeshInstance3D
+            {
+                Mesh = mesh, MaterialOverride = mat,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+            });
+        }
     }
 
     // Thin only the radial samples. Keep every angular sample, the foot, the
@@ -191,7 +240,7 @@ internal static class TownRidges
     // of half-width per metre from the camera at Z=171). The inner cuts also help
     // when turning or zooming. These are batch boundaries only; the engine culls
     // the real bounds of every patch for the current camera and aspect ratio.
-    private static void Patches(Node3D layout, Material material, List<Vector3> vertices,
+    private static Patch[] Patches(List<Vector3> vertices,
         Vector3[] normals, List<Vector2> uvs, List<int> indices)
     {
         var patches = new Dictionary<(int Band, int Column), List<int>>();
@@ -216,8 +265,8 @@ internal static class TownRidges
 
         // Remap each patch to local indices. A shared vertex gets its exact original
         // position and normal on both sides, including contributions across the cut.
-        var root = new Node3D { Name = "DistantRidges" };
-        layout.AddChild(root);
+        var result = new Patch[patches.Count];
+        int index = 0;
         var local = new int[vertices.Count];
         var positions = new List<Vector3>();
         var directions = new List<Vector3>();
@@ -242,20 +291,9 @@ internal static class TownRidges
             }
             foreach (int v in patch) local[v] = 0;
 
-            using var mesh = new ArrayMesh();
-            using var arrays = new global::Godot.Collections.Array();
-            arrays.Resize((int)Mesh.ArrayType.Max);
-            arrays[(int)Mesh.ArrayType.Vertex] = positions.ToArray();
-            arrays[(int)Mesh.ArrayType.Normal] = directions.ToArray();
-            arrays[(int)Mesh.ArrayType.TexUV] = coords.ToArray();
-            arrays[(int)Mesh.ArrayType.Index] = elements;
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-            root.AddChild(new MeshInstance3D
-            {
-                Mesh = mesh, MaterialOverride = material,
-                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
-            });
+            result[index++] = new Patch(positions.ToArray(), directions.ToArray(), coords.ToArray(), elements);
         }
+        return result;
     }
 
     // The asymmetric passes and headlands are composed from the hero view. Smaller

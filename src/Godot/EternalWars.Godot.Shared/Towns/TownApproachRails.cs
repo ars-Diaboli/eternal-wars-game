@@ -43,6 +43,9 @@ internal sealed class TownApproachRails
     }
 
     internal static void Dress(Node3D plots, Transform3D bed, string town, float height, float half,
+        Func<float, Vector2> centre, bool hall) => Prepare(bed, town, height, half, centre, hall)(plots);
+
+    internal static Action<Node3D> Prepare(Transform3D bed, string town, float height, float half,
         Func<float, Vector2> centre, bool hall)
     {
         var railing = new TownApproachRails(town, hall);
@@ -77,11 +80,16 @@ internal sealed class TownApproachRails
             }
         }
 
-        var name = hall ? "Hall" : "Castle";
+        return plots => railing.Attach(plots, bed, height, half, centre);
+    }
+
+    private void Attach(Node3D plots, Transform3D bed, float height, float half, Func<float, Vector2> centre)
+    {
+        var name = _hall ? "Hall" : "Castle";
         using var stone = TownGround.Rock();
-        railing._work.Attach(plots, bed, name + "Balustrade", stone);
-        using var glazing = TownFinishes.Light(town);
-        var lamps = railing._lit.Attach(plots, bed, name + "Lanterns", glazing);
+        _work.Attach(plots, bed, name + "Balustrade", stone);
+        using var glazing = TownFinishes.Light(_town);
+        var lamps = _lit.Attach(plots, bed, name + "Lanterns", glazing);
         // A pool on either side of each landing. Keep the centre of the
         // staircase in shadow so the lit steps remain legible from a distance.
         foreach (float t in new[] { 0f, 1f })
@@ -91,8 +99,8 @@ internal sealed class TownApproachRails
             for (int side = -1; side <= 1; side += 2)
             {
                 var place = landing + across * ((half - .54f) * side);
-                var at = new Vector3(place.X, (1 - t) * height + (hall ? 3.2f : 4.1f), place.Y);
-                lamps.AddChild(TownFinishes.Spill(at, railing._glass, hall ? 6.6f : 8.5f));
+                var at = new Vector3(place.X, (1 - t) * height + (_hall ? 3.2f : 4.1f), place.Y);
+                lamps.AddChild(TownFinishes.Spill(at, _glass, _hall ? 6.6f : 8.5f));
             }
         }
     }

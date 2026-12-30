@@ -159,27 +159,47 @@ levels. A separate caster uses the fixed sun direction to omit back faces and
 fully hidden triangles. Buildings in reach of local shadow lights keep their
 original casters.
 
-Both 1440p budget runs passed the count and memory checks on a Radeon RX 7900 XT
-at High with Direct3D 12, 150 m frontage, atmosphere and all upgrades. The table
-gives the largest sampled frame per town in `game-town-budget` (**Keep less**).
+Town preparation overlaps background reads with the terrain survey, ridge
+and terrace geometry and building shadows. Workers use copies of marker
+data. Godot node and mesh updates stay on the main thread. With only one
+layout kept and enough video memory to open another, idle frames read one
+neighbour's packed scene, sky and models in town list order. They prepare one
+scenery prop at a time. Switching direction changes the prediction. Only
+the chosen town is instantiated.
 
-| Town | Submitted triangles |
-| --- | ---: |
-| Haven | 2,483,497 |
-| Sylvan | 2,354,402 |
-| Academy | 2,459,284 |
-| Necropolis | 2,417,791 |
-| Inferno | 2,727,631 |
-| Dungeon | 2,595,044 |
-| Stronghold | 2,260,393 |
-| Bestiary | 2,187,547 |
+## Opening measurements
 
-Across 56 town samples including transitions, separate peaks were 2,727,631
-submitted triangles, 651 draws and 2,865 MB. GPU time reached 6.6 ms.
-CPU time exceeded 16.7 ms in 53 samples. Measure frame pacing outside movie
-capture before drawing conclusions about 60 fps.
+The two town budget sequences ran twice at native 2560 × 1440, High,
+Direct3D 12 on a Radeon RX 7900 XT, with all upgrades and atmosphere.
+Each run used a new game process and empty shader cache. In a local copy of the
+smoke script, replace the movie and fixed FPS arguments with
+`--resolution 2560x1440` while keeping the input, frame count and budget
+arguments unchanged. The ordinary recording uses a smaller window, which
+can change the mesh levels selected by the renderer.
 
-Both modes exceeded the one-second opening target during capture.
-With **Keep less**, the slowest switch took 2.66 s and the second circuit
-took 1.70–1.93 s per town. With **Auto**, the slowest switch took 1.68 s
-and the second circuit took 4.6–9.6 ms per town.
+Times below are the slower of the two measurements in milliseconds.
+The opening timer includes the wait for loading. Haven was prepared during
+map startup, so its first opening excludes that initial preparation.
+The triangle column gives the highest **Keep less** sample per town after
+excluding transition frames that still show the previous scene.
+
+| Town | Submitted triangles | Keep less first | Keep less repeat | Auto first | Auto repeat |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Haven | 2,545,684 | 5.5 | 349.4 | 3.0 | 1.7 |
+| Sylvan | 2,396,014 | 480.1 | 391.8 | 2.2 | 1.7 |
+| Academy | 2,493,312 | 466.2 | 371.4 | 2.1 | 2.1 |
+| Necropolis | 2,455,365 | 829.0 | 335.5 | 2.7 | 1.8 |
+| Inferno | 2,748,052 | 370.3 | 350.7 | 376.2 | 1.7 |
+| Dungeon | 2,578,370 | 344.6 | 339.3 | 350.6 | 1.9 |
+| Stronghold | 2,319,473 | 341.9 | 331.9 | 348.6 | 1.8 |
+| Bestiary | 2,232,690 | 389.0 | 400.1 | 414.2 | 2.1 |
+
+All 64 openings took less than one second. These circuits followed the town
+list in order. A jump to a different faction can miss the prefetch. The
+timer ends when the scene, plots and camera are ready. It excludes the
+subsequent crossfade.
+
+Across 112 town samples the separate peaks were 2,748,052 triangles,
+692 draw calls and 2,991 MB of video memory. GPU time reached 5.3 ms.
+CPU frame times include scene changes and exceeded 16.7 ms in 76 samples.
+These measurements do not establish steady 60 fps.

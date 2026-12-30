@@ -1,4 +1,7 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Towns;
+using EternalWars.Godot.Shared.Map;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Towns;
@@ -11,6 +14,91 @@ namespace EternalWars.Godot.Shared.Towns;
 /// </summary>
 internal sealed class TownLayoutLoader
 {
+    // Only the chosen town's built levels. Fetch consumes each request while
+    // dressing. Drop any that were superseded, skipped or abandoned.
+    private readonly HashSet<string> _models = [];
+
+    private SceneryModels? _scenery;
+    private MapObjectId? _loadingTown;
+
+    private MapObjectId? _next;
+    private int _idleFrames;
+
+    // With only one layout, use idle frames to read one neighbour's imports.
+    // No layout, nodes, lights or plot state are created. Follow the town list
+    // in the direction the player last used, wrapping at either end.
+    public void LookAhead(GameState state, Town shown, MapObjectId? previous)
+    {
+        if (shown.Owner is not { } owner) return;
+        var towns = state.ObjectsOf<Town>().Where(t => t.Owner == owner).OrderBy(t => t.Id.Value).ToList();
+        if (towns.Count < 2) return;
+        var index = towns.FindIndex(t => t.Id == shown.Id);
+        var forward = towns[(index + 1) % towns.Count];
+        var next = previous == forward.Id ? towns[(index + towns.Count - 1) % towns.Count] : forward;
+        if (next.TownType == shown.TownType || !TownScene3D.HasLayout(next.TownType.Value)) return;
+        _next = next.Id;
+        _idleFrames = 2;
+    }
+
+    public void Advance(GameState state)
+    {
+        if (_next is { } id && --_idleFrames == 0)
+        {
+            _next = null;
+            if (state.FindObject(id) is Town next)
+            {
+                var type = next.TownType.Value;
+                RequestModels(type, id, TownOverview.PlotsOf(state, next));
+                // Keep the packed data only. Instantiation waits for an actual
+                // visit, and an abandoned prediction drops its loads with the props.
+                Start(TownScene3D.LayoutPath(type));
+                if (ResourceLoader.Exists(TownScene3D.SkyPath(type))) Start(TownScene3D.SkyPath(type));
+            }
+        }
+        else _scenery?.AdvanceTown();
+    }
+
+    public void RequestModels(string type, MapObjectId town, IEnumerable<PlotInfo> plots)
+    {
+        if (_loadingTown == town) return;
+        ReleaseModels();
+        _loadingTown = town;
+        _scenery = TownDressing.RequestScenery(type);
+        foreach (var path in TownGround.Textures(type))
+            if (ResourceLoader.Exists(path)) Start(path);
+        foreach (var plot in plots)
+        {
+            if (plot.State is not (PlotState.Built or PlotState.BuiltToday)
+                || TownPlot.ModelPath(type, plot) is not { } path) continue;
+            // Buildings share imported finishes. Wait for the normal synchronous
+            // load when two workers could contend for an uncached dependency.
+            if (ResourceLoader.GetDependencies(path).All(ResourceLoader.HasCached)) Start(path);
+        }
+    }
+
+    private void Start(string path)
+    {
+        if (!ResourceLoader.HasCached(path) && ResourceLoader.LoadThreadedGetStatus(path) == ResourceLoader.ThreadLoadStatus.InvalidResource
+            && ResourceLoader.LoadThreadedRequest(path) == Error.Ok) _models.Add(path);
+    }
+
+    public SceneryModels TakeScenery(string type)
+    {
+        var models = _scenery ?? TownDressing.RequestScenery(type);
+        _scenery = null;
+        return models;
+    }
+
+    public void ReleaseModels()
+    {
+        _next = null;
+        _loadingTown = null;
+        _scenery?.ReleaseModels();
+        _scenery = null;
+        foreach (var path in _models) Drop(path);
+        _models.Clear();
+    }
+
     private readonly HashSet<string> _abandoned = [];
     private readonly HashSet<string> _failed = [];
     private readonly HashSet<string> _requested = [];
@@ -172,9 +260,18 @@ internal sealed class TownLayoutLoader
         && (!ResourceLoader.Exists(TownScene3D.SkyPath(townType))
             || ResourceLoader.LoadThreadedGetStatus(TownScene3D.SkyPath(townType)) != ResourceLoader.ThreadLoadStatus.InProgress);
 
+    public void Cancel(string type)
+    {
+        ReleaseModels();
+        var index = _wanted.FindIndex(w => w.Type == type);
+        if (index >= 0) Abandon(index);
+        Pump();
+    }
+
     /// <summary>The game is leaving: nothing stays with the loader.</summary>
     public void Release()
     {
+        ReleaseModels();
         while (_wanted.Count > 0)
         {
             Abandon(0);

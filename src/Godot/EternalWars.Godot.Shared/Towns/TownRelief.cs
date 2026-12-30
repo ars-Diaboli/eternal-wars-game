@@ -27,7 +27,38 @@ internal sealed class TownRelief
             + (u - diagonal) * _heights[k + 1] + (v - diagonal) * _heights[k + Stride];
     }
 
-    internal void Build(Node3D layout, string town, ShaderMaterial ground, Func<Vector2, float> traffic)
+    // Read markers on the scene thread. Run the returned work once the traffic
+    // mask is complete, then post its upload action back to the scene thread.
+    internal Func<Action<Node3D, ShaderMaterial>> Plan(Node3D layout, string town, Func<Vector2, float> traffic)
+    {
+        var lots = new List<Lot>();
+        if (layout.GetNodeOrNull<Node3D>("Town") is { } plots)
+        {
+            foreach (var marker in plots.GetChildren().OfType<Marker3D>())
+            {
+                string name = marker.Name;
+                if (name.StartsWith("plot_", StringComparison.Ordinal) || name is "ReserveA" or "ReserveB")
+                    lots.Add(Snapshot(marker, town, name));
+            }
+        }
+        if (layout.GetNodeOrNull<Node3D>("Scenery/Streets") is { } streets)
+        {
+            foreach (var house in streets.FindChildren("House*", nameof(Marker3D), owned: false).OfType<Marker3D>())
+                lots.Add(Snapshot(house, town, "house"));
+        }
+
+        return () =>
+        {
+            var tiles = Build(town, lots, traffic);
+            return (target, ground) =>
+            {
+                Attach(target, ground, tiles);
+                Settle(target, town);
+            };
+        };
+    }
+
+    private TileData[] Build(string town, List<Lot> lots, Func<Vector2, float> traffic)
     {
         var (seed, amplitude, tilt) = town switch
         {
@@ -43,9 +74,10 @@ internal sealed class TownRelief
 
         // Broad folds run obliquely to the roads. Near the upper town the relief
         // becomes a succession of spurs separated by runnels and shallow saddles.
+        // The lanes are fully painted. Each worker reads the same traffic mask
+        // and writes independent rows before any plot grading begins.
         var limit = new float[_heights.Length];
-        Array.Fill(limit, 80f);
-        for (int j = 0; j <= Rows; j++)
+        Parallel.For(0, Rows + 1, j =>
         {
             float z = Back + Step * j;
             var banks = TownLanes.BanksAt(town, z);
@@ -78,22 +110,10 @@ internal sealed class TownRelief
                 // Keep both sides of each inlet at a single water level after fairing.
                 limit[at] = dry * 60;
             }
-        }
+        });
 
-        if (layout.GetNodeOrNull<Node3D>("Town") is { } plots)
-        {
-            foreach (var marker in plots.GetChildren().OfType<Marker3D>())
-            {
-                string name = marker.Name;
-                if (name.StartsWith("plot_", StringComparison.Ordinal) || name is "ReserveA" or "ReserveB")
-                    Grade(marker, town, name, limit);
-            }
-        }
-        if (layout.GetNodeOrNull<Node3D>("Scenery/Streets") is { } streets)
-        {
-            foreach (var house in streets.FindChildren("House*", nameof(Marker3D), owned: false).OfType<Marker3D>())
-                Grade(house, town, "house", limit);
-        }
+        foreach (var lot in lots)
+            Grade(lot, limit);
 
         // Carry the grade into the adjoining land without seams at lot edges.
         var work = new float[_heights.Length];
@@ -101,8 +121,7 @@ internal sealed class TownRelief
         Smooth(work, _heights, limit);
         Smooth(_heights, work, limit);
         Smooth(work, _heights, limit);
-        Attach(layout, ground);
-        Settle(layout, town);
+        return SampleTiles();
     }
 
     private static float Dry(string town, float x, float z, (float Left, float Right) banks)
@@ -125,13 +144,28 @@ internal sealed class TownRelief
         return Mathf.SmoothStep(1, 17, distance);
     }
 
-    private void Grade(Marker3D marker, string town, string name, float[] limit)
+    private readonly record struct Lot(Vector3 Position, Vector2 Half, Vector2 Front,
+        (Vector2 Top, Vector2 Foot, float Width)? Access);
+
+    private static Lot Snapshot(Marker3D marker, string town, string name)
     {
         var p = marker.Position;
         var centre = new Vector2(p.X, p.Z);
         var size = marker.GetMeta("size", new Vector3(5, 0, 5)).AsVector3();
         var half = new Vector2(size.X * marker.Scale.X, size.Z * marker.Scale.Z) * .5f;
         var front = new Vector2(marker.Basis.Z.X, marker.Basis.Z.Z).Normalized();
+        return new Lot(p, half, front, name switch
+        {
+            "plot_town-hall" => (centre + front * half.Y, centre + front * (half.Y + TownHallSteps.Run(marker)), 6f),
+            "plot_fort" => (centre + front * (half.Y * .74f), TownApproach.Foot(marker, town), 9f),
+            _ => null,
+        });
+    }
+
+    private void Grade(Lot lot, float[] limit)
+    {
+        var (p, half, front, access) = lot;
+        var centre = new Vector2(p.X, p.Z);
         var right = new Vector2(front.Y, -front.X);
         var pad = Mathf.Max(0, p.Y - .6f);
         bool tall = p.Y > 12;
@@ -151,10 +185,8 @@ internal sealed class TownRelief
             _heights[k] = Mathf.Max(_heights[k], shoulder * (1 - Mathf.SmoothStep(0, blend, d)));
         }
 
-        if (name == "plot_town-hall")
-            Approach(centre + front * half.Y, centre + front * (half.Y + TownHallSteps.Run(marker)), 6, p.Y, limit);
-        if (name == "plot_fort")
-            Approach(centre + front * (half.Y * .74f), TownApproach.Foot(marker, town), 9, p.Y, limit);
+        if (access is { } path)
+            Approach(path.Top, path.Foot, path.Width, p.Y, limit);
     }
 
     private static void Approach(Vector2 top, Vector2 foot, float width, float height, float[] limit)
@@ -178,13 +210,19 @@ internal sealed class TownRelief
 
     private static void Smooth(float[] input, float[] output, float[] limit)
     {
-        for (int k = 0; k < input.Length; k++)
+        // Each pass finishes before the next reads its neighbours.
+        Parallel.For(0, Rows + 1, j =>
         {
-            float h = input[k];
-            if (k >= Stride && k < input.Length - Stride && k % Stride is > 0 and < Columns)
-                h = .46f * h + .135f * (input[k + 1] + input[k - 1] + input[k - Stride] + input[k + Stride]);
-            output[k] = Mathf.Min(h, limit[k]);
-        }
+            int row = j * Stride;
+            for (int i = 0; i <= Columns; i++)
+            {
+                int k = row + i;
+                float h = input[k];
+                if (j is > 0 and < Rows && i is > 0 and < Columns)
+                    h = .46f * h + .135f * (input[k + 1] + input[k - 1] + input[k - Stride] + input[k + Stride]);
+                output[k] = Mathf.Min(h, limit[k]);
+            }
+        });
     }
 
     // Existing instanced trees, bushes, ruins and boulders are rooted at sea level.
@@ -207,28 +245,47 @@ internal sealed class TownRelief
         }
     }
 
-    private void Attach(Node3D layout, Material material)
+    private TileData[] SampleTiles()
     {
         // Fit one central strip to the widest part of each band in the 16:9
         // hero shot. The half-width grows by tan(15°) * 16/9 * cos(6°) per
         // metre, plus just over 2 m for camera height. Keep both flanks as
         // independent meshes for turns and wider displays. Never clip terrain.
         const int band = 18;
-        var floor = new Node3D { Name = "ValleyFloor" };
-        layout.AddChild(floor);
+        var strips = new List<(int Left, int Back, int Width, int Depth)>();
         for (int j = 0; j < Rows; j += band)
         {
             int depth = Math.Min(band, Rows - j);
             float halfWidth = .475f * (HeroZ - (Back + j * Step)) + 3;
             int flank = Math.Max(0, (int)(Columns / 2 - halfWidth / Step)) & ~1;
-            Tile(floor, material, flank, j, Columns - 2 * flank, depth);
+            strips.Add((flank, j, Columns - 2 * flank, depth));
             if (flank == 0) continue;
-            Tile(floor, material, 0, j, flank, depth);
-            Tile(floor, material, Columns - flank, j, flank, depth);
+            strips.Add((0, j, flank, depth));
+            strips.Add((Columns - flank, j, flank, depth));
         }
+
+        // Workers only sample the finished survey into managed arrays. Upload
+        // the results in strip order on the scene thread.
+        var tiles = new TileData[strips.Count];
+        Parallel.For(0, strips.Count, i =>
+        {
+            var (left, back, width, depth) = strips[i];
+            tiles[i] = SampleTile(left, back, width, depth);
+        });
+        return tiles;
     }
 
-    private void Tile(Node3D floor, Material material, int left, int back, int width, int depth)
+    private static void Attach(Node3D layout, Material material, TileData[] tiles)
+    {
+        var floor = new Node3D { Name = "ValleyFloor" };
+        layout.AddChild(floor);
+        foreach (var tile in tiles)
+            Upload(floor, material, tile);
+    }
+
+    private readonly record struct TileData(Vector3[] Points, Vector3[] Normals, Color[] Shade, int[] Indices);
+
+    private TileData SampleTile(int left, int back, int width, int depth)
     {
         int stride = width + 1;
         var points = new Vector3[stride * (depth + 1)];
@@ -254,13 +311,18 @@ internal sealed class TownRelief
             var dz = _heights[j == 0 ? k : k - Stride] - _heights[j == Rows ? k : k + Stride];
             normals[vertex++] = new Vector3(dx, 2 * Step, dz).Normalized();
         }
+        return new TileData(points, normals, shade, Triangulate(width, depth, points, normals, shade));
+    }
+
+    private static void Upload(Node3D floor, Material material, TileData tile)
+    {
         using var mesh = new ArrayMesh();
         using var arrays = new global::Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex] = points;
-        arrays[(int)Mesh.ArrayType.Normal] = normals;
-        arrays[(int)Mesh.ArrayType.Color] = shade;
-        arrays[(int)Mesh.ArrayType.Index] = Triangulate(width, depth, points, normals, shade);
+        arrays[(int)Mesh.ArrayType.Vertex] = tile.Points;
+        arrays[(int)Mesh.ArrayType.Normal] = tile.Normals;
+        arrays[(int)Mesh.ArrayType.Color] = tile.Shade;
+        arrays[(int)Mesh.ArrayType.Index] = tile.Indices;
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         floor.AddChild(new MeshInstance3D
         {

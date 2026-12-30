@@ -53,9 +53,46 @@ internal sealed partial class SceneryModels
         }
     }
 
+    // A town only needs the mesh from a static prop. Instancing and freeing
+    // an intermediate MeshInstance3D can synchronize the rendering server.
+    // Match exactly a root and a single imported mesh. Keep the ordinary
+    // hierarchy path for nested scenes, converted materials and other assets.
+    private SceneryModel? PackedProp(string path, PackedScene file)
+    {
+        using var state = file.GetState();
+        if (state.GetNodeCount() != 2 || state.GetNodeType(0) != "Node3D" || state.GetNodeType(1) != "MeshInstance3D")
+            return null;
+        static Variant Property(SceneState state, int node, string key)
+        {
+            for (int i = 0; i < state.GetNodePropertyCount(node); i++)
+                if (state.GetNodePropertyName(node, i) == key) return state.GetNodePropertyValue(node, i);
+            return default;
+        }
+
+        using var metadata = Property(state, 0, "metadata/" + NatureMaps);
+        if (metadata.VariantType != Variant.Type.Array) return null;
+        using var resource = Property(state, 1, "mesh");
+        if (resource.AsGodotObject() is not ArrayMesh imported) return null;
+        if (Enumerable.Range(0, imported.GetSurfaceCount()).Any(i =>
+                imported.SurfaceGetMaterial(i)?.ResourceName.StartsWith("ew_", StringComparison.Ordinal) == true))
+            throw new InvalidDataException($"Undeclared converted mesh {path}");
+
+        using var transform = Property(state, 1, "transform");
+        var place = transform.VariantType == Variant.Type.Transform3D ? transform.AsTransform3D() : Transform3D.Identity;
+        var mesh = SceneryLod.LevelsFor(path) is { } levels && TakeResource(levels) is { } indices
+            ? SceneryLod.Prepare(path, imported, indices) : imported;
+        using var maps = metadata.AsGodotArray();
+        return new SceneryModel([(PaintNature(NatureFolder, mesh, imported, maps), place)]);
+    }
+
     private Mesh PaintNature(string folder, Mesh mesh, Mesh imported, Node root)
     {
         using var maps = root.GetMeta(NatureMaps).AsGodotArray();
+        return PaintNature(folder, mesh, imported, maps);
+    }
+
+    private Mesh PaintNature(string folder, Mesh mesh, Mesh imported, global::Godot.Collections.Array maps)
+    {
         if (maps.Count != mesh.GetSurfaceCount()) throw new InvalidDataException($"Missing maps on {mesh.ResourceName}");
         if (mesh == imported) mesh = (Mesh)mesh.Duplicate();
         for (var i = 0; i < maps.Count; i++)

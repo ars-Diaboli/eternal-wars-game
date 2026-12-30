@@ -15,34 +15,34 @@ internal static partial class TownApproach
             public Vector2 World(Vector2 point) => Centre + Right * point.X + Front * point.Y;
         }
 
-        private readonly Node3D _plots;
         private readonly Ground _ground;
-        private readonly StoneSurface _stone;
         private readonly Route _route;
         private readonly Transform3D _bed;
         private readonly Transform3D _inverse;
         private readonly float _height;
         private readonly List<Site> _sites = [];
+        private readonly List<(Site Site, string Name)> _raised = [];
         private readonly Site _hall;
 
         public Terraces(Node3D plots, Ground ground, Transform3D bed, Route route, float height)
         {
-            _plots = plots;
             _ground = ground;
-            _stone = new(ground);
             _route = route;
             _bed = bed;
             _inverse = bed.AffineInverse();
             _height = height;
             foreach (var marker in plots.GetChildren().OfType<Marker3D>())
             {
-                if (!marker.HasMeta("size") || marker.Name == "plot_shell-wall")
-                {
-                    continue;
-                }
+                var name = marker.Name.ToString();
+                if (name == "plot_shell-wall") continue;
+                bool raised = marker.Position.Y > .5f && name.StartsWith(TownOverview.PlotNodePrefix, StringComparison.Ordinal);
+                bool sized = marker.HasMeta("size");
+                if (!sized && !raised) continue;
                 var site = Bounds(marker);
+                if (raised) _raised.Add((site, name));
+                if (!sized) continue;
                 _sites.Add(site);
-                if (marker.Name == "plot_town-hall")
+                if (name == "plot_town-hall")
                 {
                     _hall = site;
                 }
@@ -58,14 +58,19 @@ internal static partial class TownApproach
                 Horizontal(marker.Basis.Z).Normalized(), Horizontal(size * marker.Scale) * .5f, marker.Position.Y);
         }
 
-        public void Finish()
+        public Surface Build()
         {
-            var mesh = new ArrayMesh();
-            _stone.Append(mesh);
-            _plots.AddChild(new MeshInstance3D
+            // Each plot only reads the site's bounds. Collect the independent
+            // batches in marker order, retaining the original single surface.
+            var parts = new StoneSurface[_raised.Count];
+            Parallel.For(0, parts.Length, new ParallelOptions { MaxDegreeOfParallelism = 3 }, i =>
             {
-                Name = "PlotHills", Mesh = mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                var (site, name) = _raised[i];
+                var stone = new StoneSurface(_ground);
+                Raise(stone, site, name);
+                parts[i] = stone;
             });
+            return StoneSurface.Combine(parts);
         }
 
         // Cut the shared surface around lower foundations and both paths. The margin is the
@@ -100,11 +105,11 @@ internal static partial class TownApproach
 
         // Follow the rectangular building line only at the crown. The foot spreads as an uneven fan,
         // with long spurs separated by gullies and an intermittent middle shelf.
-        public void Raise(Marker3D marker, bool summit)
+        private void Raise(StoneSurface stone, Site site, string name)
         {
-            var site = Bounds(marker);
-            var fort = marker.Name == "plot_fort";
-            var hall = marker.Name == "plot_town-hall";
+            var summit = Support(name) is not null;
+            var fort = name == "plot_fort";
+            var hall = name == "plot_town-hall";
             var count = fort ? 188 : hall ? 124 : site.Height > 12 ? 92 : 52;
             var seed = Mathf.RoundToInt(site.Centre.X * 13 + site.Centre.Y * 7);
             var spread = (2.6f + site.Height * (summit ? 1.55f : 1.26f)) * (_ground.Bedding == 0 ? .81f : 1);
@@ -139,19 +144,19 @@ internal static partial class TownApproach
                     // The castle has its own continuous stone foundation under the courtyard.
                     if (!fort)
                     {
-                        _stone.Triangle(At(site.Centre, site.Height - .013f), prev[0], next[0], _ground.Shelf);
+                        stone.Triangle(At(site.Centre, site.Height - .013f), prev[0], next[0], _ground.Shelf);
                     }
-                    Stitch(prev, next, k + seed, false);
+                    Stitch(stone, prev, next, k + seed, false);
                 }
                 if (i < count)
                 {
-                    Breaks(next, normal, run, k + seed);
+                    Breaks(stone, next, normal, run, k + seed);
                 }
                 next.CopyTo(prev);
             }
             if (fort || hall)
             {
-                Banks(site, fort, seed);
+                Banks(stone, site, fort, seed);
             }
         }
 
@@ -177,7 +182,7 @@ internal static partial class TownApproach
             }
         }
 
-        private void Stitch(ReadOnlySpan<Vector3> a, ReadOnlySpan<Vector3> b, int seed, bool reverse)
+        private void Stitch(StoneSurface stone, ReadOnlySpan<Vector3> a, ReadOnlySpan<Vector3> b, int seed, bool reverse)
         {
             for (var j = 1; j < a.Length; j++)
             {
@@ -188,12 +193,12 @@ internal static partial class TownApproach
                 var q = a[j];
                 var r = b[j];
                 var s = b[j - 1];
-                _stone.Triangle(p, reverse ? s : q, r, shade);
-                _stone.Triangle(p, r, reverse ? q : s, tint);
+                stone.Triangle(p, reverse ? s : q, r, shade);
+                stone.Triangle(p, r, reverse ? q : s, tint);
             }
         }
 
-        private void Breaks(ReadOnlySpan<Vector3> slice, Vector2 outward, float reach, int seed)
+        private void Breaks(StoneSurface stone, ReadOnlySpan<Vector3> slice, Vector2 outward, float reach, int seed)
         {
             // Alternating buttresses break up the main cliff. A smaller stone is carried downslope
             // along the same fracture line into the talus. Root each below the local surface.
@@ -216,14 +221,14 @@ internal static partial class TownApproach
                 {
                     var tint = _ground.Crag.Lerp(_ground.Shelf, .23f * Variation(n));
                     var fall = Mathf.Min(cap + .27f, radius * (1.3f + 2.45f * Variation(n + .3f)));
-                    _stone.Crag(point, radius, cap - fall, cap, tint, n, outward * (radius * .69f));
+                    stone.Crag(point, radius, cap - fall, cap, tint, n, outward * (radius * .69f));
                 }
             }
         }
 
         // Build lateral cuts in the same cross-sections as the road. They merge the masonry into
         // the surrounding bedrock while keeping the open trestle beneath Sylvan's wooden bridge.
-        private void Banks(Site site, bool fort, int seed)
+        private void Banks(StoneSurface stone, Site site, bool fort, int seed)
         {
             if (fort && _route.Town == TownIds.Sylvan)
             {
@@ -249,8 +254,8 @@ internal static partial class TownApproach
                     Slice(next, start, outward, run, y, n, lobe);
                     if (i > 0)
                     {
-                        Stitch(prev, next, n, side < 0);
-                        Breaks(next, outward, run, n);
+                        Stitch(stone, prev, next, n, side < 0);
+                        Breaks(stone, next, outward, run, n);
                     }
                     next.CopyTo(prev);
                 }

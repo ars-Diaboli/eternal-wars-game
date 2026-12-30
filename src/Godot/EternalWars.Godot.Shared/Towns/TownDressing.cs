@@ -24,21 +24,65 @@ internal sealed class TownDressing
     private readonly string _townType;
     private readonly SiegeLook _look;
     // House markers occupy a few metres each. Share the smaller exterior textures across the street.
-    private readonly SceneryModels _houses = new(ModelTextureSets.Light);
+    private readonly SceneryModels _houses;
     private readonly Dictionary<Settlement, Node3D> _streets = [];
     private readonly Marker3D? _heroMarker;
     private Color? _colour;
     private Node3D? _heroBanner;
     private (Core.Domain.Common.HeroId Hero, Core.Domain.Common.TownTypeId? Town, Color Colour, Aabb Keep)? _heroShown;
 
-    public TownDressing(Node3D layout, string townType)
+    private static (string, string) Houses(string town) => town switch
     {
+        TownIds.Haven => ("hearth-cottage", "weaver-house"),
+        TownIds.Sylvan => ("woodcutter-lodge", "dyer-cottage"),
+        TownIds.Academy => ("alpine-home", "weaver-house"),
+        TownIds.Necropolis => ("ivy-shell", "derelict-croft"),
+        TownIds.Inferno => ("fire-damaged-inn", "charcoal-hut"),
+        TownIds.Dungeon => ("corbel-huts", "charcoal-hut"),
+        TownIds.Stronghold => ("clay-house", "turf-longhouse"),
+        TownIds.SwampBestiary => ("reed-farmstead", "fisher-stilts"),
+        _ => ("hearth-cottage", "weaver-house"),
+    };
+
+    // Hints only. Missing hints (including new scenery) still load normally.
+    public static SceneryModels RequestScenery(string type)
+    {
+        string[] props = type switch
+        {
+            TownIds.Necropolis => ["forsaken_arch", "forsaken_graves", "deadtree_charred_oak", "deadtree_split_ash",
+                "obstacle_leaning_graves", "obstacle_riven_tomb", "wild_curse_root"],
+            TownIds.Sylvan => ["tree_eastern_hemlock", "tree_rowan", "tree_pedunculate_oak", "obstacle_old_root",
+                "obstacle_moss_twins", "obstacle_fern_ledge", "wild_under_bracken", "wild_under_fern"],
+            TownIds.SwampBestiary => ["tree_subalpine_fir", "tree_bald_cypress", "obstacle_weeping_willow",
+                "obstacle_flooded_arch", "obstacle_cypress_knees", "obstacle_lily_shoal", "obstacle_swamp_arum", "tidal_arrowhead"],
+            TownIds.Inferno => ["obstacle_basalt_fangs", "obstacle_basalt_pipes", "tor_caldera", "obstacle_volcanic_teeth",
+                "regional_lava_flow", "obstacle_obsidian_scree", "cinder_vent", "wild_lava_skylight"],
+            TownIds.Stronghold => ["obstacle_fortress_mesa", "obstacle_sandstone_wave", "obstacle_ochre_hoodoos",
+                "obstacle_sandstone_steps", "dryland_pillars", "obstacle_desert_sage", "obstacle_yucca_bells", "dryland_plum"],
+            TownIds.Dungeon => ["peak_cavern", "tor_cavern", "obstacle_basalt_pipes", "wild_fungi_inkcaps",
+                "wild_fungi_antlers", "wild_fungi_trumpets"],
+            TownIds.Haven or TownIds.Academy => ["tree_engelmann_spruce"],
+            _ => [],
+        };
+        var houses = new SceneryModels(ModelTextureSets.Light);
+        var (first, second) = Houses(type);
+        houses.RequestTown(props.Concat(new[] { first, second, "faction-" + type }
+            .Select(id => SceneryArt.Default.OfRow("scenery.hamlet." + id)?.Model).OfType<string>()));
+        return houses;
+    }
+
+    public TownDressing(Node3D layout, string townType, bool landscape, SceneryModels houses)
+    {
+        _houses = houses;
+        var approach = TownApproach.Prepare(layout, townType);
+        var ridges = landscape ? TownRidges.Prepare(townType) : null;
+        var ground = landscape ? TownGround.Prepare(layout, townType) : null;
         _townType = townType;
         Finishes = new TownFinishes(layout, townType);
         Shadows = new TownShadows(layout);
         _look = SiegeLook.Of(townType);
         TownWoodland.Dress(layout, townType, _houses);
-        TownApproach.Dress(layout, townType);
+        approach?.Invoke();
         // The fort plot carries all visible fortifications. Leave the town edges open (ADR-809).
         TownWilds.Dress(layout, townType, _houses);
         TownHollows.Dress(layout, townType, _houses);
@@ -54,19 +98,18 @@ internal sealed class TownDressing
             }
         }
 
+        if (ridges is not null)
+        {
+            ridges.GetAwaiter().GetResult()(layout);
+            TownCascades.Dress(layout, townType);
+            ground?.Invoke(_houses);
+        }
+
         _heroMarker = layout.FindChild("HeroBanner", recursive: true, owned: false) as Marker3D;
     }
 
     public TownFinishes Finishes { get; }
     public TownShadows Shadows { get; }
-
-    // Keep a layout's own horizon and ground when the town sky is unavailable.
-    public void Landscape(Node3D layout)
-    {
-        TownRidges.Dress(layout, _townType);
-        TownCascades.Dress(layout, _townType);
-        TownGround.Dress(layout, _townType, _houses);
-    }
 
     /// <summary>
     /// Shows the town's <paramref name="scenery"/> with banners of <paramref name="colour"/>; <paramref name="keep"/> is the town hall's plot, whose
@@ -126,18 +169,7 @@ internal sealed class TownDressing
             if (name.StartsWith("House", StringComparison.Ordinal))
             {
                 var size = (Vector3)marker.GetMeta("size", new Vector3(4, 3, 4));
-                var (first, second) = _townType switch
-                {
-                    TownIds.Haven => ("hearth-cottage", "weaver-house"),
-                    TownIds.Sylvan => ("woodcutter-lodge", "dyer-cottage"),
-                    TownIds.Academy => ("alpine-home", "weaver-house"),
-                    TownIds.Necropolis => ("ivy-shell", "derelict-croft"),
-                    TownIds.Inferno => ("fire-damaged-inn", "charcoal-hut"),
-                    TownIds.Dungeon => ("corbel-huts", "charcoal-hut"),
-                    TownIds.Stronghold => ("clay-house", "turf-longhouse"),
-                    TownIds.SwampBestiary => ("reed-farmstead", "fisher-stilts"),
-                    _ => ("hearth-cottage", "weaver-house"),
-                };
+                var (first, second) = Houses(_townType);
                 var house = (name[^1] & 1) == 0 ? first : second;
                 marker.AddChild(Residence(house, size) ?? SceneryKit.House(_look, Vector3.Zero, size));
             }

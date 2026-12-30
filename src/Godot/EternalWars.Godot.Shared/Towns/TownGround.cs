@@ -16,15 +16,7 @@ internal static class TownGround
         return finish;
     }
 
-    public static void Dress(Node3D root, string town, SceneryModels models)
-    {
-        var land = root.GetNodeOrNull<Node3D>(town == TownIds.Haven ? "Town" : "Land");
-        if (land?.GetNodeOrNull<GeometryInstance3D>("Ground") is not { } floor)
-        {
-            return;
-        }
-
-        var (soil, track, terrain) = town switch
+    private static (string Soil, string Track, string Terrain) Palette(string town) => town switch
         {
             TownIds.Haven => ("829344", "c0a57b", "highlands"),
             TownIds.Sylvan => ("4d663c", "a48965", "forest_floor"),
@@ -35,6 +27,31 @@ internal static class TownGround
             TownIds.Stronghold => ("ad6d43", "d9a770", "wasteland"),
             _ => ("485934", "927d56", "swamp"),
         };
+
+    public static IEnumerable<string> Textures(string town)
+    {
+        var terrain = Palette(town).Terrain;
+        foreach (var suffix in new[] { "", "_normal", "_ao", "_roughness" })
+            yield return $"res://shared/textures/terrain/{terrain}{suffix}.png";
+    }
+
+    public static Action<SceneryModels>? Prepare(Node3D root, string town)
+    {
+        var land = root.GetNodeOrNull<Node3D>(town == TownIds.Haven ? "Town" : "Land");
+        if (land?.GetNodeOrNull<GeometryInstance3D>("Ground") is not { } floor)
+        {
+            return null;
+        }
+
+        var lanes = new TownLanes();
+        var paint = lanes.Prepare(root, town);
+        return models => Attach(root, town, land, floor, lanes, paint, models);
+    }
+
+    private static void Attach(Node3D root, string town, Node3D land, GeometryInstance3D floor, TownLanes lanes,
+        Task<Action<Node3D, ShaderMaterial, SceneryModels>> paint, SceneryModels models)
+    {
+        var (soil, track, terrain) = Palette(town);
         using var mat = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/town_ground.gdshader") };
         mat.SetShaderParameter("soil", new Color(soil));
         mat.SetShaderParameter("track", new Color(track));
@@ -51,15 +68,14 @@ internal static class TownGround
             mat.SetShaderParameter("paving", new Vector2(axis.X, axis.Z).Normalized());
         }
 
-        mat.SetShaderParameter("earth", GD.Load<Texture2D>($"res://shared/textures/terrain/{terrain}.png"));
-        mat.SetShaderParameter("earth_normal", GD.Load<Texture2D>($"res://shared/textures/terrain/{terrain}_normal.png"));
-        mat.SetShaderParameter("earth_ao", GD.Load<Texture2D>($"res://shared/textures/terrain/{terrain}_ao.png"));
-        mat.SetShaderParameter("earth_roughness", GD.Load<Texture2D>($"res://shared/textures/terrain/{terrain}_roughness.png"));
+        mat.SetShaderParameter("earth", TownLayoutLoader.Fetch<Texture2D>($"res://shared/textures/terrain/{terrain}.png"));
+        mat.SetShaderParameter("earth_normal", TownLayoutLoader.Fetch<Texture2D>($"res://shared/textures/terrain/{terrain}_normal.png"));
+        mat.SetShaderParameter("earth_ao", TownLayoutLoader.Fetch<Texture2D>($"res://shared/textures/terrain/{terrain}_ao.png"));
+        mat.SetShaderParameter("earth_roughness", TownLayoutLoader.Fetch<Texture2D>($"res://shared/textures/terrain/{terrain}_roughness.png"));
         mat.SetShaderParameter("gravel", GD.Load<Texture2D>("res://shared/textures/terrain/rocky_ground.png"));
         mat.SetShaderParameter("relief", GD.Load<Texture2D>("res://shared/textures/terrain/rocky_ground_normal.png"));
         mat.SetShaderParameter("cliff", GD.Load<Texture2D>("res://shared/textures/terrain/cliff.png"));
-        var lanes = new TownLanes();
-        lanes.Paint(mat, root, town, models);
+        paint.GetAwaiter().GetResult()(root, mat, models);
         TownLakeside.Dress(root, town, models, lanes);
         TownAir.Dress(root, town, lanes);
         floor.Visible = false;

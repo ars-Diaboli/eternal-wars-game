@@ -37,12 +37,18 @@ internal sealed class TownForest
         };
     }
 
-    public static void Dress(Node3D layout, string town, TownLanes lanes)
+    public static Action<Node3D> Prepare(string town, TownLanes lanes)
     {
-        if (town is not (TownIds.Haven or TownIds.Academy or TownIds.Sylvan or TownIds.SwampBestiary)) return;
+        if (town is not (TownIds.Haven or TownIds.Academy or TownIds.Sylvan or TownIds.SwampBestiary))
+            return static _ => { };
         var forest = new TownForest(town, lanes);
         forest.Scatter(town);
-        forest.Attach(layout);
+        var shadows = forest._shadows;
+        var points = forest._points.ToArray();
+        var normals = forest._normals.ToArray();
+        var colours = forest._colours.ToArray();
+        var indices = forest._indices.ToArray();
+        return layout => Attach(layout, shadows, points, normals, colours, indices);
     }
 
     private float Next()
@@ -188,10 +194,11 @@ internal sealed class TownForest
         Triangle(a, c, d);
     }
 
-    private void Attach(Node3D layout)
+    private static void Attach(Node3D layout, TownWoodland.Shadows shadows, Vector3[] points,
+        Vector3[] normals, Color[] colours, int[] indices)
     {
-        if (_points.Count == 0) return;
-        _shadows.Attach(layout, "HillsideShadows");
+        if (points.Length == 0) return;
+        shadows.Attach(layout, "HillsideShadows");
         using var foliage = new StandardMaterial3D
         {
             VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true,
@@ -200,10 +207,10 @@ internal sealed class TownForest
         using var mesh = new ArrayMesh();
         using var arrays = new global::Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex] = _points.ToArray();
-        arrays[(int)Mesh.ArrayType.Normal] = _normals.ToArray();
-        arrays[(int)Mesh.ArrayType.Color] = _colours.ToArray();
-        arrays[(int)Mesh.ArrayType.Index] = _indices.ToArray();
+        arrays[(int)Mesh.ArrayType.Vertex] = points;
+        arrays[(int)Mesh.ArrayType.Normal] = normals;
+        arrays[(int)Mesh.ArrayType.Color] = colours;
+        arrays[(int)Mesh.ArrayType.Index] = indices;
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         layout.AddChild(new MeshInstance3D
         {

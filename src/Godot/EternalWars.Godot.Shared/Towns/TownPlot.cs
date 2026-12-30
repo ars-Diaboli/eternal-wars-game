@@ -397,30 +397,31 @@ internal sealed class TownPlot
     }
 
     /// <summary>The model for the plot's level, or the nearest lower level's; null when there is none.</summary>
-    private Node3D? LoadModel(string townType, PlotInfo info, bool preview = false)
+    internal static string? ModelPath(string townType, PlotInfo info)
     {
         for (var level = info.Level; level >= 1; level--)
         {
             var path = $"{ModelFolder}{townType}/{info.Id}_{level}.glb";
-            if (ResourceLoader.Exists(path))
+            if (ResourceLoader.Exists(path)) return path;
+        }
+        return null;
+    }
+
+    private Node3D? LoadModel(string townType, PlotInfo info, bool preview = false)
+    {
+        if (ModelPath(townType, info) is not { } path) return null;
+        if (preview)
+        {
+            if (_ghostPath != path)
             {
-                if (preview)
-                {
-                    if (_ghostPath != path)
-                    {
-                        _ghostScene = GD.Load<PackedScene>(path);
-                        _ghostPath = path;
-                    }
-
-                    return _ghostScene!.Instantiate<Node3D>();
-                }
-
-                using var scene = GD.Load<PackedScene>(path); // disposed now, not by the garbage collector: it keeps the model's meshes (ADR-308)
-                return scene.Instantiate<Node3D>();
+                _ghostScene = GD.Load<PackedScene>(path);
+                _ghostPath = path;
             }
+            return _ghostScene!.Instantiate<Node3D>();
         }
 
-        return null;
+        using var scene = TownLayoutLoader.Fetch<PackedScene>(path); // release the wrapper after instancing (ADR-308)
+        return scene.Instantiate<Node3D>();
     }
 
     /// <summary>

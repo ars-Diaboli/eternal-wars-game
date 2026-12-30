@@ -7,6 +7,7 @@ namespace EternalWars.Godot.Shared.Towns;
 /// <summary>One opaque shadow surface for the fixed town sun. Built only when a plot changes model.</summary>
 internal sealed class TownShadows
 {
+    private readonly List<(MeshInstance3D Building, Task<(Vector3[], int[])?> Faces)> _pending = [];
     private readonly Node3D _layout;
     private readonly Basis? _toSun;
     private readonly List<Aabb> _localLights = [];
@@ -65,6 +66,20 @@ internal sealed class TownShadows
         }
 
         var projection = toSun * place.Basis;
+        _pending.Add((building, Task.Run(() => Compact(points, indices, projection))));
+    }
+
+    // Worker jobs own the copied arrays. Only the main thread touches Godot
+    // objects, in the same plot order, before presenting the finished town.
+    public void Finish()
+    {
+        foreach (var (building, faces) in _pending)
+            if (faces.GetAwaiter().GetResult() is { } result) Install(building, result.Item1, result.Item2);
+        _pending.Clear();
+    }
+
+    private static (Vector3[], int[])? Compact(Vector3[] points, int[] indices, Basis projection)
+    {
         var projected = new Point3[points.Length];
         for (int i = 0; i < points.Length; i++)
         {
@@ -72,23 +87,28 @@ internal sealed class TownShadows
             projected[i] = new Point3(p.X, p.Y, p.Z);
         }
         int kept = TownShadowFaces.Compact(projected, indices);
-        if (kept == 0 || kept == indices.Length) return;
+        if (kept == 0 || kept == indices.Length) return null;
         // Drop unused vertices too. Renumber in source order so the copy
         // can only move points left. Never write into a shared model.
-        var remap = new int[vertices];
+        var remap = new int[points.Length];
         for (int i = 0; i < kept; i++) remap[indices[i]] = 1;
         int used = 0;
-        for (int i = 0; i < vertices; i++)
+        for (int i = 0; i < points.Length; i++)
         {
             if (remap[i] == 0) continue;
             points[used] = points[i];
             remap[i] = used++;
         }
         for (int i = 0; i < kept; i++) indices[i] = remap[indices[i]];
+        return (points[..used], indices[..kept]);
+    }
+
+    private static void Install(MeshInstance3D building, Vector3[] points, int[] indices)
+    {
         using var surface = new global::Godot.Collections.Array();
         surface.Resize((int)Mesh.ArrayType.Max);
-        surface[(int)Mesh.ArrayType.Vertex] = points[..used];
-        surface[(int)Mesh.ArrayType.Index] = indices[..kept];
+        surface[(int)Mesh.ArrayType.Vertex] = points;
+        surface[(int)Mesh.ArrayType.Index] = indices;
         using var mesh = new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, surface);
         building.AddChild(new MeshInstance3D

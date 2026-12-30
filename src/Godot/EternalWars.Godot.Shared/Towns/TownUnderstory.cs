@@ -13,7 +13,7 @@ internal static class TownUnderstory
 {
     private readonly record struct Habitat(string Rock, string Stem, string Tip, string Flower, int Seed, int RockBudget);
 
-    public static void Dress(Node3D layout, string town, TownLanes lanes)
+    public static Action<Node3D> Prepare(string town, TownLanes lanes)
     {
         var habitat = town switch
         {
@@ -26,7 +26,7 @@ internal static class TownUnderstory
             TownIds.Inferno => new Habitat("4a3834", "322421", "8c4732", "ff8534", 89, 154_000),
             _ => new Habitat("716a53", "3b5731", "afb855", "dabd82", 35, 29_000),
         };
-        new Cover(town, habitat, lanes).Scatter(layout);
+        return new Cover(town, habitat, lanes).Scatter();
     }
 
     private sealed class Cover(string town, Habitat habitat, TownLanes lanes)
@@ -52,7 +52,7 @@ internal static class TownUnderstory
 
         private float Signed() => 2 * Next() - 1;
 
-        public void Scatter(Node3D layout)
+        public Action<Node3D> Scatter()
         {
             // Concentrate detail towards the camera. The distant clumps have a broader
             // silhouette to keep the smaller leaves and flowers from sparkling.
@@ -71,15 +71,23 @@ internal static class TownUnderstory
                 Drift(p, .85f + 1.6f * t * t, bank);
             }
 
+            var rocks = _rocks.Finish();
+            var leaves = _leaves.Finish();
+            var shadows = _shadows;
+            return layout => Attach(layout, rocks, leaves, shadows);
+        }
+
+        private static void Attach(Node3D layout, Surface rocks, Surface leaves, TownWoodland.Shadows shadows)
+        {
             using var rock = TownGround.Rock();
             using var brush = new StandardMaterial3D
             {
                 VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true,
                 CullMode = BaseMaterial3D.CullModeEnum.Disabled, Roughness = .96f,
             };
-            _rocks.AddTo(layout, rock, "Talus");
-            _leaves.AddTo(layout, brush, "Meadow");
-            _shadows.Attach(layout, "TalusShadows");
+            rocks.AddTo(layout, rock, "Talus");
+            leaves.AddTo(layout, brush, "Meadow");
+            shadows.Attach(layout, "TalusShadows");
         }
 
         private void Drift(Vector2 centre, float scale, bool bank)
@@ -283,15 +291,22 @@ internal static class TownUnderstory
             _count += 3;
         }
 
+        public Surface Finish() => Room == 0
+            ? new Surface(_points, _normals, _colours)
+            : new Surface(_points[.._count], _normals[.._count], _colours[.._count]);
+    }
+
+    private readonly record struct Surface(Vector3[] Points, Vector3[] Normals, Color[] Colours)
+    {
         public void AddTo(Node3D layout, Material material, string name)
         {
-            if (_count == 0) return;
+            if (Points.Length == 0) return;
             using var mesh = new ArrayMesh();
             using var arrays = new global::Godot.Collections.Array();
             arrays.Resize((int)Mesh.ArrayType.Max);
-            arrays[(int)Mesh.ArrayType.Vertex] = Room == 0 ? _points : _points[.._count];
-            arrays[(int)Mesh.ArrayType.Normal] = Room == 0 ? _normals : _normals[.._count];
-            arrays[(int)Mesh.ArrayType.Color] = Room == 0 ? _colours : _colours[.._count];
+            arrays[(int)Mesh.ArrayType.Vertex] = Points;
+            arrays[(int)Mesh.ArrayType.Normal] = Normals;
+            arrays[(int)Mesh.ArrayType.Color] = Colours;
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
             layout.AddChild(new MeshInstance3D
             {

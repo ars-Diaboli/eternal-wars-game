@@ -30,9 +30,11 @@ internal sealed class TownLanes
 
     internal float Height(float x, float z) => _relief.Height(x, z);
 
-    public void Paint(ShaderMaterial material, Node3D layout, string town, SceneryModels models)
+    // Snapshot markers on the main thread. The worker uses only the surveyed
+    // values and private arrays. All engine resources are attached by Paint.
+    public Task<Action<Node3D, ShaderMaterial, SceneryModels>> Prepare(Node3D layout, string town)
     {
-        Banks(town);
+        var plotsToGrade = new List<(Vector2 Centre, Vector2 Forward, Vector2 Half, bool Shade)>();
         var landing = Vector2.Zero;
         if (layout.GetNodeOrNull<Node3D>("Town") is { } plots)
         {
@@ -45,11 +47,11 @@ internal sealed class TownLanes
                     {
                         landing = TownApproach.Foot(marker, town);
                     }
-                    Plot(marker, name, 6);
+                    Plot(plotsToGrade, marker, name, 6);
                 }
                 else if (name is "ReserveA" or "ReserveB")
                 {
-                    Plot(marker, null, 5);
+                    Plot(plotsToGrade, marker, null, 5);
                 }
             }
         }
@@ -58,29 +60,55 @@ internal sealed class TownLanes
         {
             foreach (var house in streets.FindChildren("House*", nameof(Marker3D), owned: false).OfType<Marker3D>())
             {
-                Plot(house, "house", 4);
+                Plot(plotsToGrade, house, "house", 4);
             }
         }
 
-        _road[Cell(landing)] = true;
-        Connect(new Vector2(Approach(town), 90), 3.2f);
         if (town == TownIds.Sylvan && layout.GetNodeOrNull<Node3D>("Land/Footbridge") is { } bridge)
         {
             // The final span of TownWilds.Crossing meets the town on the eastern bank.
             var end = bridge.Position + bridge.Basis.X * 6.5f;
             _doors.Add((new Vector2(end.X, end.Z), 2.2f));
         }
+        var terrain = _relief.Plan(layout, town, Traffic);
+        return Task.Run<Action<Node3D, ShaderMaterial, SceneryModels>>(() =>
+        {
+            Banks(town);
+            foreach (var plot in plotsToGrade)
+                Foundation(plot.Centre, plot.Forward, plot.Half, plot.Shade);
+            Route(landing, town);
+            var ground = terrain();
+            var cover = TownUnderstory.Prepare(town, this);
+            var trees = TownForest.Prepare(town, this);
+            var cliffs = TownEscarpments.Prepare(town, this);
+
+            // Groves and the other plants darken a shared channel by maximum.
+            // Keep writes sequential, and retain the original scene order.
+            return (root, material, models) =>
+            {
+                ground(root, material);
+                cover(root);
+                TownWoodland.Groves(root, town, models, this);
+                trees(root);
+                cliffs(root);
+                Paint(material);
+            };
+        });
+    }
+
+    private void Route(Vector2 landing, string town)
+    {
+        _road[Cell(landing)] = true;
+        Connect(new Vector2(Approach(town), 90), 3.2f);
         // Join the market and wagon yards first. Lesser paths branch off the nearest existing lane.
         foreach (var (door, radius) in _doors.OrderByDescending(d => d.Radius))
         {
             Connect(door, radius);
         }
+    }
 
-        _relief.Build(layout, town, material, Traffic);
-        TownUnderstory.Dress(layout, town, this);
-        TownWoodland.Groves(layout, town, models, this);
-        TownForest.Dress(layout, town, this);
-        TownEscarpments.Dress(layout, town, this);
+    private void Paint(ShaderMaterial material)
+    {
         using var image = Image.CreateFromData(Width * Samples, Depth * Samples, false, Image.Format.Rg8, _pixels);
         using var texture = ImageTexture.CreateFromImage(image);
         material.SetShaderParameter("lanes", texture);
@@ -188,7 +216,7 @@ internal sealed class TownLanes
         return (-Width, Width);
     }
 
-    private void Plot(Marker3D marker, string? name, float fallback)
+    private void Plot(List<(Vector2, Vector2, Vector2, bool)> plots, Marker3D marker, string? name, float fallback)
     {
         var size = (Vector3)marker.GetMeta("size", new Vector3(fallback, 0, fallback));
         var centre = new Vector2(marker.Position.X, marker.Position.Z);
@@ -196,7 +224,7 @@ internal sealed class TownLanes
         // Built sizes include eaves and ornaments. Leave a road's half-width around future sites.
         var sizeOnGround = new Vector2(size.X * marker.Scale.X, size.Z * marker.Scale.Z);
         var half = name is null ? sizeOnGround * .5f + Vector2.One * 3 : sizeOnGround * .38f;
-        Foundation(centre, forward, half, name is not null);
+        plots.Add((centre, forward, half, name is not null));
         if (name == "plot_town-hall")
         {
             _doors.Add((centre + forward * (sizeOnGround.Y * .5f + TownHallSteps.Run(marker) + 1), 3));

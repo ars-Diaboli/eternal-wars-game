@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Towns;
+using EternalWars.Godot.Shared.Map;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Towns;
@@ -16,7 +17,7 @@ internal sealed class TownLayout
     /// Builds the layout <paramref name="root"/> of <paramref name="townType"/>, just instantiated and out of the tree: its plots, its hero shot
     /// and pivot, defaults for what it lacks, its scenery and its sky.
     /// </summary>
-    public TownLayout(string townType, Node3D root)
+    public TownLayout(string townType, Node3D root, SceneryModels houses)
     {
         (Type, Root) = (townType, root);
         foreach (var marker in root.FindChildren(TownOverview.PlotNodePrefix + "*", nameof(Marker3D), recursive: true, owned: false).OfType<Marker3D>())
@@ -40,8 +41,7 @@ internal sealed class TownLayout
 
         Pivot = middle ?? PivotOf(Shot); // the camera turns round the plots' middle
         TownSky.AddDefaults(root);
-        Dressing = new TownDressing(root, townType);
-        if (TownSky.Paint(root, townType, Shot)) Dressing.Landscape(root);
+        Dressing = new TownDressing(root, townType, TownSky.Paint(root, townType, Shot), houses);
     }
 
     /// <summary>The town type whose layout this is.</summary>

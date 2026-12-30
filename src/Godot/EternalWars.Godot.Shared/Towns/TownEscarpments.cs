@@ -24,13 +24,20 @@ internal sealed class TownEscarpments(string town, TownLanes lanes)
         _ => new(new("231f23"), new("53443f"), .05f, .35f, .44f, .87f),
     };
 
-    internal static void Dress(Node3D layout, string town, TownLanes lanes)
+    internal static Action<Node3D> Prepare(string town, TownLanes lanes)
     {
-        if (town is not (TownIds.Stronghold or TownIds.Necropolis or TownIds.Dungeon or TownIds.Inferno)) return;
+        if (town is not (TownIds.Stronghold or TownIds.Necropolis or TownIds.Dungeon or TownIds.Inferno))
+            return static _ => { };
         var cliffs = new TownEscarpments(town, lanes);
         cliffs.Headlands();
         cliffs.Foothills();
-        cliffs.Finish(layout);
+        var shadows = cliffs._shadows;
+        var stone = cliffs._stone;
+        var points = cliffs._points.ToArray();
+        var colours = cliffs._colours.ToArray();
+        var indices = cliffs._indices.ToArray();
+        var normals = Normals(points, indices);
+        return layout => Attach(layout, shadows, stone, points, normals, colours, indices);
     }
 
     private void Headlands()
@@ -187,32 +194,37 @@ internal sealed class TownEscarpments(string town, TownLanes lanes)
         _indices.Add(c);
     }
 
-    private void Finish(Node3D layout)
+    private static Vector3[] Normals(Vector3[] points, int[] indices)
     {
-        _shadows.Attach(layout, "CragShadows");
-        var normals = new Vector3[_points.Count];
-        for (int i = 0; i < _indices.Count; i += 3)
+        var normals = new Vector3[points.Length];
+        for (int i = 0; i < indices.Length; i += 3)
         {
-            int a = _indices[i], b = _indices[i + 1], c = _indices[i + 2];
-            var normal = (_points[c] - _points[a]).Cross(_points[b] - _points[a]).Normalized();
+            int a = indices[i], b = indices[i + 1], c = indices[i + 2];
+            var normal = (points[c] - points[a]).Cross(points[b] - points[a]).Normalized();
             normals[a] += normal;
             normals[b] += normal;
             normals[c] += normal;
         }
         for (int i = 0; i < normals.Length; i++) normals[i] = normals[i].Normalized();
+        return normals;
+    }
 
+    private static void Attach(Node3D layout, TownWoodland.Shadows shadows, Stone stone, Vector3[] points,
+        Vector3[] normals, Color[] colours, int[] indices)
+    {
+        shadows.Attach(layout, "CragShadows");
         using var arrays = new global::Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex] = _points.ToArray();
+        arrays[(int)Mesh.ArrayType.Vertex] = points;
         arrays[(int)Mesh.ArrayType.Normal] = normals;
-        arrays[(int)Mesh.ArrayType.Color] = _colours.ToArray();
-        arrays[(int)Mesh.ArrayType.Index] = _indices.ToArray();
+        arrays[(int)Mesh.ArrayType.Color] = colours;
+        arrays[(int)Mesh.ArrayType.Index] = indices;
         using var mesh = new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         using var finish = TownGround.Rock();
-        finish.SetShaderParameter("shelf", _stone.Cap);
+        finish.SetShaderParameter("shelf", stone.Cap);
         finish.SetShaderParameter("cover", .46f);
-        finish.SetShaderParameter("bedding", _stone.Bedding);
+        finish.SetShaderParameter("bedding", stone.Bedding);
         layout.AddChild(new MeshInstance3D
         {
             Name = "Escarpments", Mesh = mesh, MaterialOverride = finish,

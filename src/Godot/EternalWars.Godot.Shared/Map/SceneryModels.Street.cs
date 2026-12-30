@@ -22,6 +22,35 @@ internal sealed partial class SceneryModels
         }
     }
 
+    // A fresh town layout owns this batch. The first TakeResource collects it,
+    // just as for another viewer. Only request independent imports.
+    private Queue<string>? _town;
+
+    internal void RequestTown(IEnumerable<string> names)
+    {
+        var files = BattleSources(names).Distinct().ToArray();
+        _town = new Queue<string>(files);
+        var levels = files.Select(SceneryLod.LevelsFor).OfType<string>();
+        Request(files.Concat(levels).Distinct().Where(path =>
+            ResourceLoader.LoadThreadedGetStatus(path) == ResourceLoader.ThreadLoadStatus.InvalidResource));
+    }
+
+    // After the images arrive, bind at most one static prop's maps per idle
+    // frame. A town opened earlier takes the same models through LoadSource.
+    internal void AdvanceTown()
+    {
+        if (IsPreparing)
+        {
+            Advance();
+            return;
+        }
+
+        if (_town is null || !_town.TryDequeue(out var path) || !_prefetched.ContainsKey(path)) return;
+        var name = path.GetFile().GetBaseName();
+        if (IsTownProp(path, MaterialCatalog.Default.For(name) is not null) && ScreeArt.For(name) is null)
+            BattleProp(name);
+    }
+
     internal SceneryModel? BattleProp(string name)
     {
         var art = SceneryArt.Default.Models.FirstOrDefault(a => a.Model == name);

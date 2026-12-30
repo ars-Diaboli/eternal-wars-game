@@ -496,6 +496,9 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
         }
     }
 
+    private bool IsTownProp(string path, bool converted) =>
+        _town is not null && !converted && path.StartsWith(NatureFolder, StringComparison.Ordinal);
+
     private SceneryModel? LoadSource(string path, bool converted, string? guardPaint = null)
     {
         if (_loaded.TryGetValue(path, out var model))
@@ -508,6 +511,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
         if (file is { } loaded)
         {
             using var scene = loaded; // disposed now: the meshes are kept, not the scene (ADR-308)
+            if (IsTownProp(path, converted) && PackedProp(path, scene) is { } prop) return _loaded[path] = prop;
             var root = scene.Instantiate<Node3D>();
             var parts = new List<(Mesh Mesh, Transform3D Place)>();
             foreach (var instance in root.FindChildren("*", nameof(MeshInstance3D), recursive: true, owned: false).Prepend(root).OfType<MeshInstance3D>())

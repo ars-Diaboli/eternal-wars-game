@@ -249,6 +249,7 @@ public partial class TownScene3D : Node3D
         var type = shown.TownType.Value;
         var since = _loaded is var (loaded, at) && loaded == town ? at
             : _opening is var (waiting, _, asked, _) && waiting == town ? asked : Time.GetTicksUsec();
+        if (_opening is { } pending && pending.Town != town) _loads.Cancel(pending.Type);
         if (Built(type) is null && !TownLayoutLoader.IsIn(type))
         {
             // The screen shows its backdrop and the loading panel until the layout is built; a town shown stays open under it, so the map does not
@@ -256,6 +257,8 @@ public partial class TownScene3D : Node3D
             FinishConstruction();
             HideGhost();
             _hover.Set(null);
+            _loads.Prepare(type, town, held: false);
+            _loads.RequestModels(type, town, TownOverview.PlotsOf(_session.State, shown));
             _opening = (town, type, since, 0);
             return TownSceneShow.Loading;
         }
@@ -273,7 +276,7 @@ public partial class TownScene3D : Node3D
 
         if (_layout?.Type != type)
         {
-            Use(type);
+            Use(type, town);
         }
 
         var layout = _layout!;
@@ -294,6 +297,7 @@ public partial class TownScene3D : Node3D
             _camera.Reset();
         }
 
+        var previousTown = _town;
         _town = town;
         Visible = true;
         ShowPlots();
@@ -301,6 +305,8 @@ public partial class TownScene3D : Node3D
         if (another)
         {
             LastOpenMilliseconds = (Time.GetTicksUsec() - since) / 1000.0; // shown on the budget overlay (ADR-308), with the wait for a load (ADR-558)
+            if (_kept.Most == 1 && KeptTownLayouts.VideoUsed() + MemoryUses.TownLayouts.VideoBytesEach <= _kept.Policy.VideoBudgetBytes)
+                _loads.LookAhead(_session.State, shown, previousTown);
             if (LastOpenMilliseconds > 1000)
             {
                 GD.PushWarning($"Town scene: {shown.TownType} took {LastOpenMilliseconds:0} ms to open (TOWN-23 allows a second)");
@@ -333,7 +339,7 @@ public partial class TownScene3D : Node3D
         _loads.Prepare(type, town, held: Built(type) is not null);
         if (Built(type) is not null)
         {
-            Use(type);
+            Use(type, town);
             _undressed = (_layout!, town);
         }
     }
@@ -372,6 +378,7 @@ public partial class TownScene3D : Node3D
 
     public void Close()
     {
+        if (_opening is { } pending) _loads.Cancel(pending.Type);
         _opening = null; // a town waiting for its layout opens no more, and its layout is not built for it
         if (!IsOpen)
         {
@@ -381,6 +388,7 @@ public partial class TownScene3D : Node3D
         FinishConstruction();
         HideGhost();
         _builds.Clear();
+        _loads.ReleaseModels();
         _town = null;
         _hover.Set(null);
         Visible = false;
@@ -530,8 +538,9 @@ public partial class TownScene3D : Node3D
 
     public override void _Process(double delta)
     {
-        if (_opening is not null && BuildOpening())
+        if (_opening is not null)
         {
+            BuildOpening();
             return;
         }
 
@@ -541,6 +550,7 @@ public partial class TownScene3D : Node3D
             return;
         }
 
+        _loads.Advance(_session.State);
         if (_construction is { } scene && scene.Advance(delta))
         {
             FinishConstruction();
@@ -558,24 +568,22 @@ public partial class TownScene3D : Node3D
     }
 
     /// <summary>
-    /// The town waiting for its layout (<see cref="Open"/> said <see cref="TownSceneShow.Loading"/>, ADR-558): in the scene's first frame after the
-    /// request nothing (the screen draws its loading panel), in the next the layout is loaded and built on this thread, taken from the loader where
-    /// it loads it already (the loader's threads finish a layout's many resources a frame at a time, several times slower), and
-    /// <see cref="LayoutLoaded"/> is raised. True when it did that frame's work.
+    /// Give the loading panel one frame while the requested assets load, then build
+    /// the layout on this thread and raise <see cref="LayoutLoaded"/> (ADR-558).
     /// </summary>
-    private bool BuildOpening()
+    private void BuildOpening()
     {
         var (town, type, since, frames) = _opening!.Value;
         if (frames < 1 && Built(type) is null)
         {
             _opening = (town, type, since, frames + 1);
-            return false;
+            return;
         }
 
         if (Built(type) is null)
         {
             var started = Time.GetTicksUsec();
-            Use(type); // a town shown meanwhile leaves the tree; the screen opens the one waiting in its place
+            Use(type, town); // a town shown meanwhile leaves the tree; the screen opens the one waiting in its place
             AfterBuild(started);
         }
 
@@ -583,7 +591,6 @@ public partial class TownScene3D : Node3D
         _loaded = (town, since);
         LayoutLoaded?.Invoke();
         _loaded = null;
-        return true;
     }
 
     /// <summary>
@@ -611,7 +618,7 @@ public partial class TownScene3D : Node3D
         if (_loads.Poll() is var (type, wanted))
         {
             var started = Time.GetTicksUsec();
-            Use(type); // built out of the tree as the one used last (Open adds it), the one used longest ago going past those kept
+            Use(type, wanted); // built out of the tree as the one used last (Open adds it), the one used longest ago going past those kept
             _undressed = (_layout!, wanted);
             AfterBuild(started);
         }
@@ -713,6 +720,8 @@ public partial class TownScene3D : Node3D
             }
         }
 
+        layout.Dressing.Shadows.Finish();
+        _loads.ReleaseModels();
         var colour = town.Owner is { } owner ? Palette.ForPlayer(_session.State, owner) : Palette.Neutral;
         layout.Dressing.Show(TownScenery.Of(_session.State, town), colour, layout.Plot(BuiltInBuildings.TownHall));
     }
@@ -725,14 +734,17 @@ public partial class TownScene3D : Node3D
     /// (from the loader when it is in) and built. The one used before is kept out of the tree, first, or goes when no more are kept (ADR-308,
     /// ADR-558); the camera's hero shot becomes the layout's.
     /// </summary>
-    private void Use(string townType)
+    private void Use(string townType, MapObjectId town)
     {
         if (Built(townType) is null && _kept.Count > 0 && !_kept.RoomForAnother)
         {
             _kept.DropOldest(); // no video memory left for the layout about to load: the one used longest ago goes first (ADR-558)
         }
 
-        var layout = Built(townType) ?? Build(townType);
+        var cached = Built(townType);
+        if (cached is null && _session.State.FindObject(town) is Town shown && shown.TownType.Value == townType)
+            _loads.RequestModels(townType, town, TownOverview.PlotsOf(_session.State, shown));
+        var layout = cached ?? Build(townType);
         if (layout == _layout)
         {
             return;
@@ -765,7 +777,7 @@ public partial class TownScene3D : Node3D
             root = packed.Instantiate<Node3D>(); // the packed scene's wrapper goes now: a layout let go takes its resources with it (ADR-308)
         }
 
-        var layout = new TownLayout(townType, root);
+        var layout = new TownLayout(townType, root, _loads.TakeScenery(townType));
         TownLayoutLoader.Drop(SkyPath(townType)); // a cloud texture loaded for a layout without a sky: the loader lets it go
         return layout;
     }
