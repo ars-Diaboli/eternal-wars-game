@@ -14,7 +14,7 @@ from site_groves import limb, spray, yew
 from site_town_stronghold import stronghold_hide, stronghold_skin
 from town_academy import bronze, flag, lantern as observatory_tower, snow
 from town_dungeon import _needle, _spire
-from town_haven import lookout, pennant
+from town_haven import lookout
 from town_necropolis import _tower as grave_tower
 from town_fort_detail import ward
 
@@ -109,7 +109,6 @@ def _haven():
     lookout(-3.77, 7, 1.96, 10.31, 4.12)
     lookout(10, -7, 1.71, 9.84, 3.49)
     lookout(10, 7, 1.32, 7.61, 2.98)
-    pennant(-10, 11.59, -5.73, 2.51, "f3e7d4")
     # A short length of timber hoarding projects out of the west wall.
     for j in range(7):
         z = -3.2+j*1.17

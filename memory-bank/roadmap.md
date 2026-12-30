@@ -276,6 +276,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Tie mist, shafts of light and local wisps to the [town landscape](../docs/technical/content-authoring.md#town-layouts) under the Atmosphere setting (ADR-832).
 - [x] Separate [clouds and sky light](../docs/technical/content-authoring.md#town-layouts) from the 3D terrain and architecture in town views and reflections (ADR-830).
 - [x] Match the [town lighting and surface finishes](../docs/technical/content-authoring.md#town-layouts) to each faction painting across building levels, streets, groves and ridges (ADR-284, ADR-827, ADR-828).
+- [x] Give each faction a pair of distinctive [ownership banners](../docs/design/presentation/towns.md#town-screen) on every built fort and upgrade (ADR-844).
 - [ ] Refine local paths and foreground gates, add street life and check the new scenery at both turn limits on the Deck.
 - [ ] The budget measured with `game-town-budget` or F3 on the reference PC at 1440p and on the Deck (ADR-308)
 - [ ] Step 4: Haven and Inferno in full art, light, life, sound and music; Hall pictures; the Deck preset

@@ -193,6 +193,9 @@ def draw(town, plot, level, room):
     shade, trim, gilding, arch = _CRAFT[town]
     fine = level > (2 if plot == "town-hall" else 1)
     panels = list(_panels())
+    if town == "academy" and plot == "town-hall":
+        # Reserve the rooftop trim allowance for the live flags on the castle.
+        room -= 280 if level == 4 else 140
     room = _aisles(town, plot, level, room)
     for index, q, normal, relief in panels:
         if room < 10:

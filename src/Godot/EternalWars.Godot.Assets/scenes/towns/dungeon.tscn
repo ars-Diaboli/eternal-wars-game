@@ -3176,9 +3176,6 @@ metadata/size = Vector3(3.2, 2.6, 2.9)
 transform = Transform3D(1.30676244, 0, 0.69481791, 0, 1.48, 0, -0.69481791, 0, 1.30676244, -29, 0, -59)
 metadata/size = Vector3(3, 2.9, 3.5)
 
-[node name="Banner0" type="Marker3D" parent="Scenery/Streets/Village"]
-transform = Transform3D(1.04187816, 0, 0.55397644, 0, 1.18, 0, -0.55397644, 0, 1.04187816, -29, 4.2, -59)
-
 [node name="Town" type="Node3D" parent="Scenery/Streets"]
 
 [node name="House0" type="Marker3D" parent="Scenery/Streets/Town"]
@@ -3216,9 +3213,6 @@ metadata/size = Vector3(3.4, 2.9, 3.2)
 [node name="House8" type="Marker3D" parent="Scenery/Streets/Town"]
 transform = Transform3D(1.32372601, 0, 0.45579542, 0, 1.4, 0, -0.45579542, 0, 1.32372601, -19, 0, -1)
 metadata/size = Vector3(3, 3.2, 3)
-
-[node name="Banner0" type="Marker3D" parent="Scenery/Streets/Town"]
-transform = Transform3D(1.11571192, 0, 0.38417042, 0, 1.18, 0, -0.38417042, 0, 1.11571192, -19, 4.2, -1)
 
 [node name="City" type="Node3D" parent="Scenery/Streets"]
 
@@ -3265,6 +3259,3 @@ metadata/size = Vector3(3.3, 3.2, 3.1)
 [node name="House10" type="Marker3D" parent="Scenery/Streets/City"]
 transform = Transform3D(0.9903133, 0, 1.09985434, 0, 1.48, 0, -1.09985434, 0, 0.9903133, -47, 0, -13)
 metadata/size = Vector3(3, 3.4, 3.2)
-
-[node name="Banner0" type="Marker3D" parent="Scenery/Streets/City"]
-transform = Transform3D(0.78957412, 0, 0.87691089, 0, 1.18, 0, -0.87691089, 0, 0.78957412, -47, 4.2, -13)

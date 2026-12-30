@@ -16,7 +16,6 @@ from site_town_stronghold import stronghold_hide, stronghold_skin
 from town_dungeon import _needle
 from town_forts import build as fort
 from town_fort_detail import monument
-from town_haven import pennant
 from town_inferno import flame
 
 
@@ -158,7 +157,6 @@ def _castle(style):
         for side in (-1, 1):
             m.beam((2, 8.92, 7), (2+side*2.16, 7.14, 7), .24, style.roof, 10.4)
         _banner(style, -3.77, 8.86, 9.32, 2.19, 6.27)
-        pennant(-3.77, 14.64, 7, 3.18, "f3e7d4")
     elif style == academy:
         # A rooftop telescope on the open eastern bulwark.
         drum(10.3, 7, 5.13, 1.62, .64, style.trim)

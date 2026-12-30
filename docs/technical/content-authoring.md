@@ -290,15 +290,14 @@ and back of the settlement with scenery from its painting. Leave breaks between 
 for sightlines to the distance. Use the fort plot for the keep's defences. Siege walls,
 their towers, gates and moat belong to the battlefield.
 
-`TownDressing` uses `TownScenery` for settlement growth and banners (ADR-301).
-Markers with their own children show the layout's art.
+`TownDressing` uses `TownScenery` for settlement growth (ADR-301).
+Leave the [town banners](../design/presentation/towns.md#town-screen) to the fort plot.
+Keep flag markers out of the street groups and town hall. Markers with their own children show the layout's art.
 
 | Node | Meaning |
 |---|---|
 | `Streets/Village`, `Streets/Town`, `Streets/City` | shown from that settlement on (the town hall's level 1, 2, 3) |
 | `House*` in a street group | a cottage from the scenery catalogue fitted to the marker's `size` (`Vector3`) |
-| `Banner*` in a street group | a banner in the owner's colour with the faction's charge |
-| `HeroBanner` | where the garrison hero's banner flies; without it, on top of the town hall's plot |
 | a plot's `Land` | shown while the plot is not built or its line is closed |
 | a plot's `Homes` | the citizens' homes on a closed line once the town has the Capitol. Defaults to the faction's village model |
 

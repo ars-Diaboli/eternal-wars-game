@@ -95,7 +95,9 @@ def courses(town, hall):
         terrace(town)
     if not hall and town == "sylvan":
         return
-    room = 19600 - sum(len(p)-2 for p, _, _ in m.faces)
+    # Keep the Academy's share for the live castle flags out of its automatic cladding.
+    budget = 19460 if hall and town == "academy" else 19600
+    room = budget - sum(len(p)-2 for p, _, _ in m.faces)
     panels = []
     wood = town in ("stronghold", "sylvan")
     for idx, (poly, tint, pigment) in enumerate(m.faces):

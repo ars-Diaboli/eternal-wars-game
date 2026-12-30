@@ -609,7 +609,7 @@ def _depot(style):
         m.beam((s*2.32, .42, -2.02), (s*2.32, h-.21, -.176), .164, m.post)
         lantern(s*2.36, h-.704, .197, .159, style.light)
         m.box(s*2.36, h-.781, .148, .31, .087, .472, m.iron)
-    if style in (haven, academy, necropolis):
+    if style in (haven, necropolis):
         pennant(-2.31, h-.08, -1.077, 1.35, _cloth[style])
 
 

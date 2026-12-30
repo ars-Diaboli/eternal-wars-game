@@ -1,6 +1,4 @@
 using EternalWars.Core.Domain.Common;
-using EternalWars.Core.Domain.Game;
-using EternalWars.Core.Domain.Heroes;
 
 namespace EternalWars.Core.Domain.Towns;
 
@@ -20,16 +18,8 @@ public enum Settlement
     City,
 }
 
-/// <summary>
-/// The houses and banners around the town's plots (ADR-301, ADR-809). The settlement
-/// controls which streets are populated. The owner supplies the colours and the hero’s
-/// school supplies the charge on the garrison banner above the keep (TOWN-22).
-/// </summary>
-public sealed record TownScenery(
-    Settlement Settlement,
-    PlayerId? Owner,
-    HeroId? GarrisonHero,
-    Common.TownTypeId? GarrisonHeroTown)
+/// <summary>Street population and the owner whose colours fly on the fort (ADR-844).</summary>
+public sealed record TownScenery(Settlement Settlement, PlayerId? Owner)
 {
     /// <summary>The settlement a town hall level gives: none at 0, a village at 1, a town at 2, a city from 3 on (the Capitol too).</summary>
     public static Settlement SettlementOf(int townHallLevel) => townHallLevel switch
@@ -41,15 +31,9 @@ public sealed record TownScenery(
     };
 
     /// <summary>The town's scenery today.</summary>
-    public static TownScenery Of(GameState state, Town town)
+    public static TownScenery Of(Town town)
     {
-        ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(town);
-        var hero = town.GarrisonHero;
-        return new TownScenery(
-            SettlementOf(town.Level(BuiltInBuildings.TownHall)),
-            town.Owner,
-            hero?.Id,
-            hero is null ? null : ProgressionService.TownOf(state, hero));
+        return new TownScenery(SettlementOf(town.Level(BuiltInBuildings.TownHall)), town.Owner);
     }
 }

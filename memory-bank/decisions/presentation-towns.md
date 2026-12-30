@@ -7,12 +7,12 @@
 | ADR | Title | Status |
 |---|---|---|
 | [246](#adr-246-town-screen-overhaul-a-3d-town-scene-with-full-town-windows-planned-in-six-steps-owner-adr-050-adr-114-adr-223-2026-11-20) | Town screen overhaul: a 3D town scene with full town windows, planned in six steps (owner, ADR-050, ADR-114, ADR-223, 2026-11-20) | accepted |
-| [292](#adr-292-town-screen-answers-the-proposals-no-creatures-or-hero-models-in-the-scene-art-after-the-key-paintings-town-14--town-23-owner-adr-246-2026-11-22) | Town screen answers: the proposals, no creatures or hero models in the scene, art after the key paintings (TOWN-14 … TOWN-23, owner, ADR-246, 2026-11-22) | accepted |
+| [292](#adr-292-town-screen-answers-the-proposals-no-creatures-or-hero-models-in-the-scene-art-after-the-key-paintings-town-14--town-23-owner-adr-246-2026-11-22) | Town screen answers: the proposals, no creatures or hero models in the scene, art after the key paintings (TOWN-14 … TOWN-23, owner, ADR-246, 2026-11-22) | accepted, superseded in part by ADR-844 |
 | [294](#adr-294-town-screen-steps-0-and-1-the-shell-behind---town-screennew-havens-style-frame-two-font-pairings-nine-slice-frames-the-shared-widgets-the-heroes-swap-adr-246-adr-292-2026-11-22) | Town screen steps 0 and 1: the shell behind --town-screen=new, Haven's style frame, two font pairings, nine-slice frames, the shared widgets, the heroes' swap (ADR-246, ADR-292, 2026-11-22) | implemented |
 | [296](#adr-296-town-screen-step-2-the-windows-over-the-key-painting-the-overview-and-plans-in-core-recruit-all-upgrade-all-dismissing-renaming-the-rumour-table-resource-for-resource-sending-to-an-ally-town-17-adr-246-adr-292-2026-11-22) | Town screen step 2: the windows over the key painting, the overview and plans in core, Recruit all, Upgrade all, dismissing, renaming, the rumour table, resource for resource, sending to an ally (TOWN-17, ADR-246, ADR-292, 2026-11-22) | implemented |
 | [297](#adr-297-town-screen-step-3-task-1-the-3d-town-scene-behind-the-bars-plots-read-from-layout-scenes-greybox-blocks-hover-and-pick-adr-246-adr-292-2026-11-22) | Town screen step 3, task 1: the 3D town scene behind the bars, plots read from layout scenes, greybox blocks, hover and pick (ADR-246, ADR-292, 2026-11-22) | implemented |
 | [300](#adr-300-town-screen-step-3-task-2-greybox-layouts-for-the-eight-towns-after-their-key-paintings-the-layout-check-in-the-game-the-towns-painting-as-the-sky-adr-246-adr-292-adr-297-2026-11-22) | Town screen step 3, task 2: greybox layouts for the eight towns after their key paintings, the layout check in the game, the town's painting as the sky (ADR-246, ADR-292, ADR-297, 2026-11-22) | implemented |
-| [301](#adr-301-town-screen-step-3-task-3-plot-states-walls-as-the-siege-has-them-streets-by-the-town-hall-banners-and-the-garrison-heros-banner-town-15-town-19-town-22-adr-291-2026-11-22) | Town screen step 3, task 3: plot states, walls as the siege has them, streets by the town hall, banners and the garrison hero's banner (TOWN-15, TOWN-19, TOWN-22, ADR-291, 2026-11-22) | implemented, superseded in part by ADR-809 and ADR-826 |
+| [301](#adr-301-town-screen-step-3-task-3-plot-states-walls-as-the-siege-has-them-streets-by-the-town-hall-banners-and-the-garrison-heros-banner-town-15-town-19-town-22-adr-291-2026-11-22) | Town screen step 3, task 3: plot states, walls as the siege has them, streets by the town hall, banners and the garrison hero's banner (TOWN-15, TOWN-19, TOWN-22, ADR-291, 2026-11-22) | implemented, superseded in part by ADR-809, ADR-826 and ADR-844 |
 | [302](#adr-302-town-screen-step-3-task-4-the-town-camera-turned-25-round-the-town-and-zoomed-in-two-steps-by-the-lens-easing-toward-a-building-behind-its-window-town-14-adr-292-2026-11-22) | Town screen step 3, task 4: the town camera, turned ±25° round the town and zoomed in two steps by the lens, easing toward a building behind its window (TOWN-14, ADR-292, 2026-11-22) | implemented |
 | [304](#adr-304-town-screen-step-3-tasks-5-and-6-the-bronze-outline-picking-unused-land-the-ring-of-plots-show-in-town-and-the-construction-scene-town-14-town-15-adr-090-adr-292-2026-11-23) | Town screen step 3, tasks 5 and 6: the bronze outline, picking unused land, the ring of plots, "Show in town" and the construction scene (TOWN-14, TOWN-15, ADR-090, ADR-292, 2026-11-23) | implemented |
 | [306](#adr-306-town-screen-step-3-task-7-the-fade-through-black-into-the-hero-shot-and-the-layout-loaded-ahead-town-23-adr-090-adr-292-2026-11-23) | Town screen step 3, task 7: the fade through black into the hero shot and the layout loaded ahead (TOWN-23, ADR-090, ADR-292, 2026-11-23) | implemented; partly superseded by ADR-558 |
@@ -34,6 +34,7 @@
 | [829](#adr-829-allow-four-million-triangles-for-town-architecture-and-its-surroundings-2026-12-29) | Allow four million triangles for town architecture and its surroundings (2026-12-29) | implemented |
 | [830](#adr-830-keep-scenery-out-of-3d-town-skies-and-reflections-2026-12-29) | Keep scenery out of 3D town skies and reflections (2026-12-29) | implemented |
 | [832](#adr-832-anchor-town-atmosphere-to-the-landscape-2026-12-29) | Anchor town atmosphere to the landscape (2026-12-29) | implemented |
+| [844](#adr-844-town-ownership-banners-on-the-fort-2026-12-30) | Town ownership banners on the fort (2026-12-30) | implemented |
 
 ### ADR-246: Town screen overhaul: a 3D town scene with full town windows, planned in six steps (owner, ADR-050, ADR-114, ADR-223, 2026-11-20)
 **Status**: accepted (the direction and the plan); nothing built. Supersedes ADR-050's "the town screen is 2D, also in the 3D game"
@@ -54,7 +55,7 @@ once step 3 of the plan lands. Plan, study and questions: [town-screen-plan.md](
   trading any pair, …) each get their own ADR and tests.
 
 ### ADR-292: Town screen answers: the proposals, no creatures or hero models in the scene, art after the key paintings (TOWN-14 … TOWN-23, owner, ADR-246, 2026-11-22)
-**Status**: accepted; nothing built. The owner's answers in the [town screen plan](../../docs/papers/town-screen-plan.md#questions);
+**Status**: accepted, superseded in part by ADR-844 (TOWN-22). The owner's answers in the [town screen plan](../../docs/papers/town-screen-plan.md#questions);
 TOWN-15 is ADR-291. The plan's step-by-step implementation is in its [roadmap](../../docs/papers/town-screen-plan.md#implementation-plan).
 
 - **The proposals** (TOWN-14, TOWN-16, TOWN-17, TOWN-18, TOWN-19, TOWN-23): a fixed hero shot turned ±25° and zoomed in two steps, the
@@ -206,7 +207,7 @@ TOWN-15 is ADR-291. The plan's step-by-step implementation is in its [roadmap](.
   are made; Dungeon's cavern has no sky and keeps none.
 
 ### ADR-301: Town screen step 3, task 3: plot states, walls as the siege has them, streets by the town hall, banners and the garrison hero's banner (TOWN-15, TOWN-19, TOWN-22, ADR-291, 2026-11-22)
-**Status**: implemented, superseded in part by ADR-809 and ADR-826. The [town screen plan](../../docs/papers/town-screen-plan.md#implementation-plan)'s step 3, task 3.
+**Status**: implemented, superseded in part by ADR-809, ADR-826 and ADR-844. The [town screen plan](../../docs/papers/town-screen-plan.md#implementation-plan)'s step 3, task 3.
 
 - **Plot states** (`TownPlot`, as `TownOverview.PlotsOf` has them): a plot not built, or a closed line, is unused land (its `Land` child
   when the layout has one, else the layout's ground) with nothing to pick; a building built today stands in scaffolding round its model
@@ -616,3 +617,17 @@ stay with their sources as the camera turns.
 Let the existing Atmosphere setting switch these layers off. Scale their density
 with graphics quality and share the town frame budget. Keep motion cosmetic,
 independent of game state, picking and the 2D fallback.
+
+### ADR-844: Town ownership banners on the fort (2026-12-30)
+
+**Status**: implemented
+
+Small flags scattered among houses compete with the buildings players need to pick.
+Concentrate ownership on the skyline of the [town screen](../../docs/design/presentation/towns.md#town-screen).
+Fly two matching banners on the built fort at every upgrade level. Give each faction its own
+cut and the town's heraldic charge (ADR-211). The owner's colour, grey for a neutral town,
+can change independently of the town's identity.
+
+This replaces the street and garrison hero banners in ADR-292 (TOWN-22) and ADR-301.
+The bottom bar already identifies the garrison hero. Garrison rules, adventure map flags
+and siege scenes stay unchanged.

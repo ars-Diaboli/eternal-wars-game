@@ -4,7 +4,7 @@ using Godot;
 namespace EternalWars.Godot.Shared.Towns;
 
 /// <summary>
-/// Scaffolding, fallback homes and owner banners (ADR-301, ADR-809).
+/// Scaffolding and fallback homes (ADR-301, ADR-809).
 /// </summary>
 internal static class SceneryKit
 {
@@ -87,41 +87,6 @@ internal static class SceneryKit
         var node = new Node3D { Name = "House", Position = at, RotationDegrees = new Vector3(0, yawDegrees, 0) };
         node.AddChild(Box("Walls", Vector3.Zero, size, look.Stone.Lerp(look.Yard, 0.35f)));
         Roof(node, look, size.X, size.Z, size.Y);
-        return node;
-    }
-
-    /// <summary>
-    /// A banner on a pole standing on <paramref name="at"/>: cloth of <paramref name="colour"/> bearing <paramref name="charge"/> (the faction's
-    /// figure, when there is one). The garrison hero's banner is <paramref name="scale"/> times bigger.
-    /// </summary>
-    public static Node3D Banner(string name, Vector3 at, Color colour, Texture2D? charge, float scale = 1f)
-    {
-        var node = new Node3D { Name = name, Position = at, Scale = Vector3.One * scale };
-        node.AddChild(new MeshInstance3D
-        {
-            Name = "Pole",
-            Mesh = new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.07f, Height = 3.4f, RadialSegments = 6, Material = Material(new Color(0.3f, 0.24f, 0.18f)) },
-            Position = Vector3.Up * 1.7f,
-        });
-        node.AddChild(Box("Cloth", new Vector3(0.6f, 1.75f, 0), new Vector3(1.1f, 1.5f, 0.05f), colour));
-        if (charge is not null)
-        {
-            foreach (var side in new[] { 1f, -1f })
-            {
-                node.AddChild(new MeshInstance3D
-                {
-                    Name = "Charge",
-                    Mesh = new QuadMesh
-                    {
-                        Size = new Vector2(0.85f, 0.85f),
-                        Material = new StandardMaterial3D { AlbedoTexture = charge, Transparency = BaseMaterial3D.TransparencyEnum.AlphaScissor, Roughness = 0.9f },
-                    },
-                    Position = new Vector3(0.6f, 2.5f, 0.03f * side),
-                    RotationDegrees = new Vector3(0, side > 0 ? 0 : 180, 0),
-                });
-            }
-        }
-
         return node;
     }
 

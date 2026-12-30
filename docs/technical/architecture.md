@@ -368,8 +368,9 @@ writes each candidate in its viewer's projection and reuses the bytes used for h
   day. Picking is a ray against the plots' hover boxes, not physics, so it works in the frame a plot appears. A layout missing a
   plot reports an error when it loads. `TownSky` combines the town's cloud lighting with its atmospheric colours and
   backlight (`town_sky.gdshader`, ADR-830). `TownDressing` builds the surrounding landscape when loading the layout.
-  The core's `TownScenery` supplies the settlement level and banner details (ADR-301, ADR-809).
-  The fort's plot shows its upgrade level. Siege geometry stays in battle. `TownPlot` adds scaffolding the day
+  The core's `TownScenery` supplies the settlement level and town owner (ADR-301, ADR-809).
+  The fort's plot shows its upgrade level and [ownership banners](../design/presentation/towns.md#town-screen).
+  Siege geometry stays in battle. `TownPlot` adds scaffolding the day
   a building goes up and places citizens' homes on closed plots at Capitol level. The camera
   (ADR-302) rests at the hero shot, turns and zooms (`Turn`, `Zoom`, by the town screen's keys and wheel) and eases toward a building
   behind its window (`FocusOn`, `Unfocus`). Hover and pick (ADR-304): the hovered building's meshes get `town_outline.gdshader` as their

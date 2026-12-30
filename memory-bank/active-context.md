@@ -4,6 +4,7 @@
 
 ## Current work
 
+- [Town banners](../docs/design/presentation/towns.md#town-screen) (ADR-844). Check both flags at each fort level and after capture. Verify the town emblem stays legible at the opening camera and the streets stay clear when a hero joins the garrison.
 - [Outer cliffs](../docs/technical/geometry.md#outer-cliffs) (ADR-843). Check corner seams, the ornamental frame switch and camera submission counts after perimeter changes.
 
 - [Map heroes and guards](../docs/technical/geometry.md#map-pilot-levels) (ADR-842). Check both zoom directions and mounted movement after changing a rig or figure. Recheck the actor indices against the travel meshes.

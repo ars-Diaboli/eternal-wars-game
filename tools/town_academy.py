@@ -6,7 +6,7 @@ from math import cos, sin, tau
 
 from site_architecture import academy, drum, lancet, taper
 from site_art import finish, m
-from town_haven import pennant, portal
+from town_haven import portal
 
 
 granite = ("717b8b", "848994", "757d8a", "9399a8")
@@ -126,7 +126,6 @@ def hall(level=1):
     southeast = (7.319, 11.265, 12.69, 12.69)[level-1]
     lantern(3.05, 2.85, 0, southeast, 1.37)
     lantern(-2.87, -2.95, 0, 10.19 if level < 3 else 12.03, 1.01)
-    pennant(3.05, southeast+2.03, 2.85, 1.87, blue)
     # Deep buttresses cast shadows on the pale side walls. Snow fills the broad stepped caps.
     for s in (-1, 1):
         for j in range(4):
@@ -146,7 +145,6 @@ def hall(level=1):
         _loggia(level)
     if level == 4:
         lantern(2.89, -2.36, 0, 15.55, 1.14)
-        pennant(-2.88, 13.29, 2.89, 2.13, blue)
 
 
 def observatory():

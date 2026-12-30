@@ -18,7 +18,10 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504;
   Streets and houses fill the town in three steps as the hall grows from village to town to city.
   Keep the edges open to the faction's landscape at every level (ADR-809). The fort, citadel and castle show their
   defences on the keep's plot. The perimeter walls and moat belong to the siege battlefield.
-  Banners fly in the owner's colour, with the garrison hero's banner on the keep. The pointer over a building outlines it in bronze and
+  A built Fort, Citadel or Castle flies two banners (ADR-844). Each faction has a distinctive banner shape and emblem.
+  When a town changes hands, the banners keep the town's shape and emblem but take the new owner's colour.
+  Neutral towns use grey. Streets stay clear of flags, and the bottom bar identifies the garrison hero without a separate banner.
+  The pointer over a building outlines it in bronze and
   shows the hand, and the status bar names it and says whether it can be built or upgraded, or what that waits for; a click opens its window (or
   its information, for one without a window) and a right click its information. Bare land the town can still build on picks too: it shows
   a ghost of its building, and a click opens the Hall with that building selected. ← and → (the controller's d-pad) walk the plots as a

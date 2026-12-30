@@ -23,8 +23,7 @@ namespace EternalWars.Godot.Shared.Towns;
 /// A town whose layout is neither built nor loaded opens once its layout is in (<see cref="Open"/> says <see cref="TownSceneShow.Loading"/>, the
 /// screen shows a loading panel, <see cref="LayoutLoaded"/>). A layout missing a plot for one of the town type's buildings or lines reports an error
 /// when it loads (smoke <c>game-town-layouts</c>). Besides the plots the layout shows the town's <see cref="TownScenery"/> (<see cref="TownDressing"/>,
-/// ADR-301, ADR-809): streets and houses by the town hall's level, banners in the owner's colour and the garrison hero's
-/// banner on the keep; they follow the owner and the garrison hero too.
+/// ADR-301, ADR-809, ADR-844). Streets follow the hall's level and the pair of flags on the fort follows the owner.
 /// The scene composes its parts (ADR-456): the camera (<see cref="TownCamera"/>, TOWN-14, ADR-302) starts at the hero shot each time a town opens;
 /// the player turns it (<see cref="Turn"/>) and zooms it (<see cref="Zoom"/>); <see cref="FocusOn"/> eases it toward a building whose window has
 /// opened, and <see cref="Unfocus"/> back. Hover and pick (<see cref="TownHover"/>, ADR-304): <see cref="Step"/> walks the pickable plots as a ring
@@ -215,8 +214,6 @@ public partial class TownScene3D : Node3D
             .On<DwellingBuilt>(session.Events)
             .On<TownBuildingDowngraded>(session.Events)
             .On<ObjectOwnerChanged>(session.Events, e => e.Kind == MapObjectKind.Town)
-            .On<HeroEnteredGarrison>(session.Events)
-            .On<HeroLeftGarrison>(session.Events)
             .On<TurnStarted>(session.Events);
 
         // A building put up in the town shown plays its construction scene once the plots show it (ShowPlots, at the end of the frame).
@@ -722,8 +719,9 @@ public partial class TownScene3D : Node3D
 
         layout.Dressing.Shadows.Finish();
         _loads.ReleaseModels();
-        var colour = town.Owner is { } owner ? Palette.ForPlayer(_session.State, owner) : Palette.Neutral;
-        layout.Dressing.Show(TownScenery.Of(_session.State, town), colour, layout.Plot(BuiltInBuildings.TownHall));
+        var scenery = TownScenery.Of(town);
+        var colour = scenery.Owner is { } owner ? Palette.ForPlayer(_session.State, owner) : Palette.Neutral;
+        layout.Dressing.Show(scenery.Settlement, colour);
     }
 
     /// <summary>The built layout of <paramref name="townType"/> (the one used last or one kept), if any.</summary>

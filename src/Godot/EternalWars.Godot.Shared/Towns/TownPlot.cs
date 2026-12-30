@@ -156,6 +156,8 @@ internal sealed class TownPlot
             _look = model;
             Marker.AddChild(model);
             bounds = BoundsOf(model);
+            // Follow construction and upgrades, without enlarging the picking box or decorating a preview.
+            if (info.Id == BuiltInBuildings.Fort) dressing.FlyFlags(model, info.Level);
             foreach (var mesh in meshes) dressing.Shadows.Attach(mesh);
         }
         else if (_model is not null)
